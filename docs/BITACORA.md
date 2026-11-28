@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-466: verificar modelo o respaldo de cada enemigo (Junie)
+
+**Archivos:** `tests/jl466_enemyModelCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre los 72 enemigos de `data/rpg/enemies.json`, resuelve la herencia de plantillas de `data/assets.json` y exige un GLB existente o un respaldo procedural válido declarado. Los 72 enemigos tienen actualmente un GLB existente; no se cambiaron datos, modelos ni procedencia.
+
+**Validación:** Prueba dirigida 2/2; `npx tsc --noEmit` y `npm run typecheck` limpios. `npm run docs:check` (235 rutas) y `git diff --check` limpios. `npm test` y la repetición final `npx vitest run`: 453 archivos pasaron, 2 fallaron y 1 se omitió (5.172 aprobadas, 2 fallidas); ambas fallas de procedencia señalan los tres GLB femeninos de OMP sin fila en `PROCEDENCIA.md`, igual que la línea base. No se modificaron esos archivos ni las pruebas que fallaron. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl466/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-465: validar nombres y saludos bilingües de PNJ (Junie)
 
 **Archivos:** `tests/jl465_npcNameGreetingTranslations.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

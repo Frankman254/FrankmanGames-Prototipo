@@ -845,6 +845,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-465 | Junie | Hecha (commit «JL-465: validar nombres y saludos bilingües de PNJ») | `tests/jl465_npcNameGreetingTranslations.test.ts` exige nombre y saludo no vacíos en español, además de traducción inglesa, para los 11 PNJ cargados (incluye nombres resueltos desde `merchants.json` y saludos `hello`/`greet`). No se modificaron datos. Prueba dirigida: 1/1; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (235 rutas) limpios. `npm test`: 454 archivos pasan, 1 omitido; 5.172 pruebas pasan y 1 `todo`. Una ejecución previa y la aislada agotaron 5 s en `tests/junie/jl42_compPreview.test.ts` (5.069 ms); la suite final pasó sin modificar esa prueba. `git diff --check` limpio. Evidencia: `work/junie-jl465/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
 
+## Cierre de JL-466 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-466 | Junie | Hecha (commit «JL-466: verificar modelo o respaldo de cada enemigo») | `tests/jl466_enemyModelCoverage.test.ts` recorre los 72 enemigos, resuelve las plantillas del manifiesto y exige un GLB existente o un fallback procedural válido declarado. Los 72 tienen actualmente un GLB existente; no se modificaron datos ni assets. Prueba dirigida 2/2; `npx tsc --noEmit` y `npm run typecheck` limpios. `npm run docs:check` (235 rutas) y `git diff --check` limpios. `npm test` y la repetición final `npx vitest run`: 453 archivos pasan, 2 fallan en las pruebas de procedencia por tres GLB femeninos de OMP aún no registrados; el mismo fallo ya estaba presente en la línea base y no se tocó. Evidencia: `work/junie-jl466/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

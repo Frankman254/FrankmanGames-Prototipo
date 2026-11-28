@@ -1824,7 +1824,7 @@ Reglas de la tanda:
 
 ### D. Datos: integridad (solo pruebas; si una falla, anota el dato, no lo cambies)
 - [x] JL-465 Cada PNJ de `data/rpg/npcs.json` tiene nombre y saludo en español y en inglés. — commit «JL-465: validar nombres y saludos bilingües de PNJ» — `tests/jl465_npcNameGreetingTranslations.test.ts` (1/1; 11 PNJ); `npm test`: 454 archivos, 5.172 pruebas, sin fallos; typecheck y `docs:check` limpios. Una ejecución anterior y la aislada agotaron el timeout de `tests/junie/jl42_compPreview.test.ts`, que no se modificó; la suite final pasó. Evidencia: `work/junie-jl465/RESULTADO.md`.
-- [ ] JL-466 Cada enemigo de `data/rpg/enemies.json` tiene un modelo GLB que existe o un respaldo declarado.
+- [x] JL-466 Cada enemigo de `data/rpg/enemies.json` tiene un modelo GLB que existe o un respaldo declarado. — commit «JL-466: verificar modelo o respaldo de cada enemigo» — `tests/jl466_enemyModelCoverage.test.ts` (2/2; 72 enemigos); `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (235 rutas) y `git diff --check` limpios. `npm test` y la repetición final `npx vitest run`: 2 fallos de procedencia de los GLB femeninos de OMP, iguales a la línea base; no se tocaron. Evidencia: `work/junie-jl466/RESULTADO.md`.
 - [ ] JL-467 Cada tabla de `loot.json` y `spoils.json` apunta a objetos que existen.
 - [ ] JL-468 Cada misión de `quests.json` apunta a PNJ, objetos y enemigos que existen.
 - [ ] JL-469 Cada mercader de `merchants.json` vende objetos que existen y tienen precio mayor que 0.
