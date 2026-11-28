@@ -8477,6 +8477,6 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 **Qué se hizo:** Añadí una prueba dedicada que verifica todas las recetas contra `rules.maxLevel`, el máximo común declarado por el esquema actual de `professions.json`. El control negativo acepta una receta al nivel máximo y detecta una por encima; no se modificaron datos, cifras ni comportamiento.
 
-**Validación:** Prueba dirigida 2/2; `npm test`: 464 archivos pasan, 1 omitido, 5.203 pruebas aprobadas y 1 `todo`, sin fallos. `npm run typecheck` y Prettier específico limpios. No aplica Electron: comprobación de integridad de datos sin cambio visual.
+**Validación:** Prueba dirigida 2/2; `npm test`: 464 archivos pasan, 1 omitido, 5.203 pruebas aprobadas y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (242 rutas), Prettier específico y `git diff --check` limpios. No aplica Electron: comprobación de integridad de datos sin cambio visual.
 
 **Evidencia:** `work/junie-jl472/RESULTADO.md`.

@@ -878,7 +878,7 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 
 | ID | Quién | Estado | Evidencia |
 |---|---|---|---|
-| JL-472 | Junie | Hecho (commit «JL-472: validar el nivel máximo de recetas de oficio») | `tests/jl472_recipeProfessionLevel.test.ts` comprueba las 13 recetas contra el máximo común de `professions.rules.maxLevel` (20) y detecta un exceso en un control negativo, aceptando el nivel límite exacto. La receta de mayor nivel actual es 8; no se modificaron datos ni cifras. Prueba dirigida 2/2; suite completa: 464 archivos pasan, 1 omitido, 5.203 aprobadas y 1 `todo`, sin fallos; `npm run typecheck` y Prettier específico limpios. Evidencia: `work/junie-jl472/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
+| JL-472 | Junie | Hecho (commit «JL-472: validar el nivel máximo de recetas de oficio») | `tests/jl472_recipeProfessionLevel.test.ts` comprueba las 13 recetas contra el máximo común de `professions.rules.maxLevel` (20) y detecta un exceso en un control negativo, aceptando el nivel límite exacto. La receta de mayor nivel actual es 8; no se modificaron datos ni cifras. Prueba dirigida 2/2; suite completa: 464 archivos pasan, 1 omitido, 5.203 aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (242 rutas), Prettier específico y `git diff --check` limpios. Evidencia: `work/junie-jl472/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
 
 ## Bloqueadas
 
