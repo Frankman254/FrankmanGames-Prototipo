@@ -1,3 +1,38 @@
+## 2026-11-28 — ASSET-FACTORY-01: fábrica de assets, primera tanda (Claude)
+
+**Archivos:** `scripts/art/auditar_glb.py`, `scripts/blender/fabrica.py`, `data/art/fabrica.json`, `src/render/characters/benchCrowd.ts`, `src/main.ts`, `electron/main.ts`, `docs/GUIA_BLENDER_MCP.md`, `docs/diseno/00_DECISIONES.md`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`.
+
+**Qué se hizo:**
+- *Auditoría* de los 143 GLB (105 MB, 0 errores). Los más pesados son `equipo.glb` (98.273 triángulos) y la moneda (69.852). Las criaturas tienen entre 700 y 1.100 triángulos, unas 6 primitivas y ninguna textura.
+- *Láminas* de cinco vistas de los ocho pilotos.
+- *Medición en Electron* con un modelo elegido y 1, 10, 25, 50 y 100 entidades. Hasta 50 todo va a unos 120 fps. Con 100: jaguar ~84 fps con 756 draw calls; heroína ~76 fps con 1.089; mezcla ~85 fps.
+- *Presupuestos* por familia como `PROPUESTA` y un validador.
+- *Comparativa* de herramientas de IA, sin instalar ninguna.
+
+**Hallazgos:**
+- El jaguar tiene el cuerpo separado de las patas de caja.
+- El diablillo es tosco.
+- La heroína en 3D no se parece a su retrato.
+- Los draw calls por ranura de paleta limitan más que los triángulos.
+
+**Validación:** `npm test`, `npm run typecheck`, `npm run build` (checkPublishable limpio) y `npm run docs:check`.
+
+**Evidencia:** `work/claude-assetfactory01/`: `auditoria.md`, `laminas/*/hoja.png`, `bench/*.txt` y `HERRAMIENTAS.md`.
+
+---
+
+## 2026-11-28 — JL-463: informar las capas sintéticas por región (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Revisé el flujo de audio y las 18 zonas no seguras de `data/zones.json`. Todas comparten la receta global de `data/audio/ambience.json`: pájaros de día, grillos de noche, viento en ambos ciclos y agua solo cerca de estanques; el sistema no selecciona ambientes por ID de región. Los tres WAV de costa, sabana y bosque nuboso que existen en `assets/audio/ambience/` no se cargan. Las zonas seguras y la cripta también reciben la receta común. No cambié el runtime, datos ni assets.
+
+**Validación:** `npx vitest run tests/audio.test.ts tests/jl462_regionMusicFolders.test.ts`: 40/40; `npx tsc --noEmit`: correcto. `npx vitest run` de línea base: fallan `tests/assets.test.ts` y `tests/jl168_procedencia.test.ts` porque `assets/models/heroes_h/cazador.glb` no está mencionado en `PROCEDENCIA.md`; no se tocaron esos archivos. No aplica Electron: es un informe sin cambio visual.
+
+**Evidencia:** `work/junie-jl463/INFORME.md`.
+
+---
+
 ## 2026-11-28 — JL-462: comprobar contexto y carpeta de música por región (Junie)
 
 **Archivos:** `tests/jl462_regionMusicFolders.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

@@ -18,6 +18,13 @@ proyecto: violarían el flujo clean-room y el registro previo en
 `PROCEDENCIA.md`. Para arte productivo se mantienen los scripts reproducibles
 de `scripts/blender/`, el editable final y los validadores del proyecto.
 
+Excepción del creador (2026-11-28, encargo ASSET-FACTORY-01; ver
+[00_DECISIONES](diseno/00_DECISIONES.md)): se admiten modelos base CC0 o de
+licencia permisiva verificada, descargados a mano con permiso y registrados en
+`PROCEDENCIA.md` antes de usarlos, y herramientas de IA **sin conexión**
+(generación y rig) ejecutadas por el creador en su PC. Ninguna IA corre dentro
+del juego, nada se compra y nada sale de juegos. Detalle en §8.
+
 ### 1a. Mac (migrado el 2026-11-16)
 
 | Pieza | Valor en este Mac |
@@ -345,3 +352,32 @@ Método con el que Claude pasó de modelos de bloques a una criatura esculpida. 
 - **Apoyo.** Tras animar, `plant()` evalúa la malla con piel y mueve la raíz para que lo más bajo toque z = 0. En los clips de suelo se aplica a todos los fotogramas; en el despegue y el aterrizaje, a los de suelo, y al resto solo «hacia arriba», para que nunca atraviese el suelo. El validador mide la z mínima por clip.
 - **Claves.** `key()` convierte rotaciones del espacio de la armadura al del hueso (`rest⁻¹ @ r @ rest`).
 - **Datos.** Las imágenes horneadas se cargan desde el PNG: en el `.blend` de piezas quedaban sin usuarios y desaparecían.
+
+## 8. Fábrica de assets (ASSET-FACTORY-01)
+
+Pasos reproducibles para auditar, revisar, limpiar, reducir y validar cualquier modelo. Todo corre en el Mac sin interfaz:
+
+```bash
+python3 -I scripts/art/auditar_glb.py assets --json work/<agente>-<tarea>/auditoria.json --md work/<agente>-<tarea>/auditoria.md
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B -b --factory-startup --python scripts/blender/fabrica.py -- laminas <modelo.glb> work/<agente>-<tarea>/laminas/<id> [--ref retrato.png] [--nodo obj_x]
+$B -b --factory-startup --python scripts/blender/fabrica.py -- limpiar <entrada> <salida.glb>
+$B -b --factory-startup --python scripts/blender/fabrica.py -- lod <entrada> <carpeta> --ratios 0.5,0.25
+$B -b --factory-startup --python scripts/blender/fabrica.py -- validar <modelo.glb> --familia criatura
+```
+
+- **`auditar_glb.py`**: sin dependencias. Por GLB cuenta triángulos, primitivas, materiales, tamaño de texturas, huesos, clips y peso, y qué entradas de `data/assets.json` lo usan.
+- **`laminas`**: frente, perfil, espalda, tres cuartos y primer plano de la cabeza en la pose de reposo, con la referencia de cara a la izquierda si se pasa `--ref`. Es la revisión de fidelidad facial: el retrato debe estar aprobado por el creador.
+- **`limpiar`** y **`lod`**: nunca sobrescriben la entrada. Lo que producen es candidato, no sustituye al original hasta que el creador lo vea.
+- **`validar`**: compara con los presupuestos por familia de `data/art/fabrica.json` (`PROPUESTA`) y sale con código 1 si alguno se pasa.
+
+**Medir en el juego**: `electron . --bench=humans --asset=<id de assets.json> --counts=1,10,25,50,100` imprime una línea `BENCH` con FPS y draw calls por ronda. Con 100 entidades pesan más los draw calls por entidad que los triángulos.
+
+**Límite conocido**: el teñido por paleta va por nombre de material (`gltfCharacter.applyPalette`): skin, cloth, trim, hair, gear, brillo_*. Un atlas de materiales rompería las variantes. Bajar a 1–2 draw calls por entidad pide una tarea de render aparte (PAL-ATLAS, propuesta).
+
+**Herramientas de IA estudiadas** (2026-11-28; comparativa y fuentes en `work/claude-assetfactory01/HERRAMIENTAS.md`):
+- *Descartadas*: TRELLIS y TRELLIS.2 (dependencias NVIDIA solo para investigación, 16–24 GB de VRAM).
+- *Pendiente del creador*: Hunyuan3D 2.x. Su licencia excluye la UE, el Reino Unido y Corea del Sur.
+- *Legales pero pobres para personajes*: TripoSR (MIT) y Stable Fast 3D (comunitaria de Stability).
+- *Rig automático*: UniRig y SkinTokens (MIT, CUDA), solo en el PC de Windows.
+- Rig propio y Rigify siguen siendo el camino en el Mac.

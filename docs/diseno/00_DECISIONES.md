@@ -93,6 +93,13 @@ Actualización del creador (2026-11-25, cripta; respuestas en el chat con el coo
 Actualización del creador (2026-11-28, plano de Villa Raspadura; en el chat con el coordinador):
 - **Plano urbano aprobado.** Sus palabras: «Apruebo el plano». Queda aprobado el trazado de VIA-01 en `data/urbanismo/villa_raspadura.json` (dibujo en `work/claude-via01/plano.png`): plaza mayor peatonal con calle en anillo, avenidas de entrada este y oeste, calles norte y sur, cuatro puertas, ocho manzanas, arboledas en las esquinas, callejón de borde y la lista `reubicar` (nada se borra). Es la plantilla para las ciudades de las demás provincias. VIA-04 puede construirlo en cuanto estén VIA-02 y VIA-03.
 
+Actualización del creador (2026-11-28, encargo ASSET-FACTORY-01; en el chat con el coordinador):
+- **Fábrica de assets.** Pide un pipeline reutilizable para obtener, generar, personalizar, riggear, animar, optimizar, validar e integrar modelos 3D, con resultados reales: «No te detengas únicamente después de redactar el plan […] Quiero resultados visuales, modelos reales».
+- **Fuentes y herramientas.** El encargo admite modelos base CC0 o de licencia permisiva verificada, y estudiar e instalar herramientas de IA para generar o riggear sin conexión. Esto deja una excepción a la regla de `GUIA_BLENDER_MCP.md` §1. La excepción no admite assets sacados de juegos, compras, IA dentro del juego, cambio de motor ni cambios de balance.
+- **Sustitución.** Ningún original se sustituye hasta validar la versión nueva. Tampoco hay producción en masa antes de que el creador apruebe el piloto de ocho modelos.
+- **Agentes disponibles.** Sus palabras: «aqui de momento solo tenemos junie claude y codex asi que hazlo en base a lo que tenemos por ahora, omp esta abajo».
+- Los presupuestos de `data/art/fabrica.json` son `PROPUESTA`.
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

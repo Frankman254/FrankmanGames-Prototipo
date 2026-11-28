@@ -27,12 +27,18 @@ export class CharacterCrowd {
             addCasters(m: readonly AbstractMesh[]): void;
             removeCasters(m: readonly AbstractMesh[]): void;
         },
+        /** Ids de `data/assets.json` que forman el corro (`?asset=`, ASSET-FACTORY-01); sin ellos, jugador y PNJ. */
+        assetIds?: readonly string[],
     ) {
         const variants: Array<[string, string]> = [];
-        for (const id of ['player', 'npc']) {
+        for (const id of assetIds ?? ['player', 'npc']) {
             const e = chars.assets[id];
-            if (e) for (const p of Object.keys(e.palettes)) variants.push([id, p]);
+            if (!e) continue;
+            const palettes = Object.keys(e.palettes);
+            if (palettes.length === 0) variants.push([id, 'default']);
+            for (const p of palettes) variants.push([id, p]);
         }
+        if (variants.length === 0) throw new Error(`corro sin modelos: ${(assetIds ?? []).join(', ')}`);
         for (let i = 0; i < n; i++) {
             const [id, palette] = variants[i % variants.length]!;
             const m = createCharacter(scene, id, `crowd${i}`, chars.assets[id]!, chars.animation, cache, palette);

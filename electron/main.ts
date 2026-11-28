@@ -4,8 +4,22 @@ import { app, BrowserWindow, ipcMain, Menu, screen } from 'electron';
 import path from 'node:path';
 
 const devUrl = process.env['VITE_DEV_SERVER_URL'];
-/** Modo medición: `--bench` ejecuta la prueba de carga y cierra. */
-const benchMode = process.argv.includes('--bench');
+/** Modo medición: `--bench` ejecuta la prueba de carga y cierra. `--bench=humans --asset=<id> --counts=1,10`
+ * mide el corro de un modelo de `data/assets.json` (ASSET-FACTORY-01). */
+const benchArg = process.argv.find((a) => a === '--bench' || a.startsWith('--bench='));
+const benchMode = benchArg !== undefined;
+const argValue = (name: string): string | undefined =>
+    process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+// Sólo letras, dígitos, puntos, guiones, barras bajas y comas: nada que cambie la URL.
+const safe = (v: string | undefined): string | undefined => (v && /^[\w.,-]+$/.test(v) ? v : undefined);
+const benchQuery: Record<string, string> = {};
+if (benchMode) {
+    benchQuery['bench'] = safe(benchArg?.split('=')[1]) ?? '1';
+    const asset = safe(argValue('asset'));
+    const counts = safe(argValue('counts'));
+    if (asset) benchQuery['asset'] = asset;
+    if (counts) benchQuery['counts'] = counts;
+}
 
 function isAllowedUrl(url: string): boolean {
     if (devUrl) return url.startsWith(devUrl);
@@ -96,9 +110,9 @@ function createWindow(): void {
         });
     }
 
-    const query = benchMode ? { bench: '1' } : undefined;
+    const query = benchMode ? benchQuery : undefined;
     if (devUrl) {
-        void win.loadURL(devUrl + (benchMode ? '?bench=1' : ''));
+        void win.loadURL(devUrl + (benchMode ? `?${new URLSearchParams(benchQuery).toString()}` : ''));
     } else {
         void win.loadFile(path.join(__dirname, '../dist/index.html'), query ? { query } : {});
     }

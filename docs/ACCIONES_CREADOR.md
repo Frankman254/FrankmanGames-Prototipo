@@ -8,6 +8,20 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 El creador autoriza la tanda JL-384…JL-423 y una nueva, JL-424…JL-453, con «Sí, autorizo ambas». Las tareas JL-391, 392, 394, 401 y 403…408 se reabren.
 
+## Pregunta pendiente (ASSET-FACTORY-01: fábrica de assets)
+
+Hecho el 2026-11-28 (detalle en TAREAS y BITACORA):
+- auditoría de los 143 GLB;
+- láminas de los ocho pilotos;
+- medición de 1 a 100 entidades en Electron;
+- presupuestos `PROPUESTA` por familia.
+
+Para seguir:
+1. ¿Autorizas descargar bases CC0 de Quaternius para cuadrúpedo, bípedo no humano y mascota? El coordinador dirá antes el archivo, la página y el tamaño de cada uno.
+2. ¿Instalas UniRig o SkinTokens (rig automático, MIT) en el PC de Windows? Hunyuan3D 2.x da mejor forma, pero su licencia excluye la UE, el Reino Unido y Corea del Sur: ¿se descarta?
+3. ¿Se autoriza PAL-ATLAS? Es una tarea de render: la ranura de paleta pasa a un atributo de vértice, para bajar de 6–14 draw calls por entidad a 1–2 sin perder variantes.
+4. ¿Qué retrato es la referencia aprobada de cara de la heroína y el héroe? Los de CDX-IMG-02 esperan tu revisión, y hoy el modelo 3D no se parece al retrato: pelo blanco frente a oscuro y piel clara frente a morena.
+
 ## Pregunta pendiente (JL-417: balance fiel)
 
 La batería fiel compara el bot `malo` y `bueno` con 10 semillas; el TTK es la mediana de las victorias y agrupa clases, perfiles, enemigos y cantidades. ¿Qué tiempo objetivo para derrotar enemigos de nivel equivalente quieres en cada franja? ¿Debe definirse por enemigo individual y por grupo? Referencia medida (TTK mediano, `malo` / `bueno`, segundos):

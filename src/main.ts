@@ -119,6 +119,14 @@ let runIndex = 0;
 const benchMode = new URLSearchParams(location.search).has('bench');
 // `?bench=humans`: sólo la medición del corro de humanoides (personaje procedural).
 const benchHumansOnly = new URLSearchParams(location.search).get('bench') === 'humans';
+// `?bench=humans&asset=enemy.baru_jaguar&counts=1,10,25,50,100`: el corro con un modelo concreto
+// y esas cantidades (ASSET-FACTORY-01, presupuestos medidos y no inventados).
+const benchAssets = new URLSearchParams(location.search).get('asset')?.split(',').filter(Boolean);
+const benchCounts = new URLSearchParams(location.search)
+    .get('counts')
+    ?.split(',')
+    .map(Number)
+    .filter((v) => Number.isInteger(v) && v > 0);
 // La fachada del banco ocupa suelo real: ni jugador ni rutas la atraviesan.
 if (!benchMode) data.zone.obstacles.push({ ...BANK_LOCATION.building });
 // Hasta que el título cree o cargue una partida, el mundo usa un personaje de
@@ -1620,6 +1628,7 @@ async function bench(
                   { x: world.player.pos.x, z: world.player.pos.y },
                   humans,
                   view.atmosphere,
+                  benchAssets,
               )
             : null;
     view.chasers.mode = mode;
@@ -1763,11 +1772,13 @@ if (benchMode) {
         const results = [];
         // Corro de humanoides: compara la carga adicional sobre el personaje base constante.
         if (benchHumansOnly) {
-            const rounds = [
-                [1, 10, 40],
-                [40, 10, 1],
-                [1, 10, 40],
-            ];
+            const rounds = benchCounts?.length
+                ? [benchCounts, [...benchCounts].reverse()]
+                : [
+                      [1, 10, 40],
+                      [40, 10, 1],
+                      [1, 10, 40],
+                  ];
             for (let round = 0; round < rounds.length; round++) {
                 for (const humans of rounds[round]!) {
                     Object.assign(window, { __benchCrowdState: { active: humans, results } });
@@ -1778,7 +1789,9 @@ if (benchMode) {
                 }
             }
             Object.assign(window, { __benchCrowdState: { active: 0, results } });
-            console.log(`BENCH ${JSON.stringify({ userAgent: navigator.userAgent, results })}`);
+            console.log(
+                `BENCH ${JSON.stringify({ userAgent: navigator.userAgent, asset: benchAssets ?? ['player', 'npc'], results })}`,
+            );
             return;
         }
         for (const [n, mode, t] of runs) results.push(await bench(n, mode, 5, t));

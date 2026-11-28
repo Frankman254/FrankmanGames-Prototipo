@@ -1,0 +1,96 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "Presupuestos por familia de la fábrica de assets (ASSET-FACTORY-01). Los valida `scripts/blender/fabrica.py -- validar <glb> --familia <f>`. Salen de la medición del 2026-11-28 en Electron 33 (M5, `--bench=humans --asset=… --counts=1,10,25,50,100`; datos en work/claude-assetfactory01/bench/). Con 100 entidades, el fotograma depende de los draw calls por entidad y apenas de los triángulos: 100 jaguares de 1.128 triángulos y 6 primitivas dan 82 fps, y 100 heroínas de 28.066 triángulos y 14 primitivas dan 75 fps. Por eso las primitivas (pares malla-material) se limitan más que los triángulos. Hay que repetir la medición en el PC de Windows (RTX 3080) antes de darlos por buenos. Límite actual: el render tiñe cada material por su nombre de ranura de paleta (skin, cloth, trim, hair, gear, brillo_*; `gltfCharacter.applyPalette`), y de eso dependen las variantes regionales y elementales. Unir materiales en un atlas rompería el teñido, así que criaturas, mascotas y objetos admiten de momento una primitiva por ranura (6-7). Bajar a 1-2 por entidad pide la tarea propuesta PAL-ATLAS: la ranura en un atributo de vértice y un solo material que tiña por paleta.",
+  "familias": {
+    "heroe": {
+      "_nota": "Clases jugables, hombre y mujer. Los actuales tienen 14-15 primitivas: se mantienen hasta hacer atlas.",
+      "triangulos": 30000,
+      "primitivas": 16,
+      "huesos": 80,
+      "materiales": 14,
+      "texturaMax": 1024,
+      "clips": [
+        "Reposo",
+        "Correr",
+        "Atacar",
+        "Lanzar",
+        "Golpeado",
+        "Morir",
+        "Rodar"
+      ]
+    },
+    "criatura": {
+      "_nota": "Monstruos comunes (cuadrúpedos, bípedos, reptiles, insectos…). Hoy tienen entre 700 y 1.100 triángulos y 6-7 primitivas, una por ranura de paleta. Con 100 en pantalla los triángulos no son el cuello de botella: se pueden quintuplicar.",
+      "triangulos": 6000,
+      "primitivas": 7,
+      "huesos": 48,
+      "materiales": 7,
+      "texturaMax": 1024,
+      "clips": [
+        "Reposo",
+        "Atacar",
+        "Golpeado",
+        "Morir"
+      ]
+    },
+    "jefe": {
+      "_nota": "Uno o pocos en pantalla: más detalle.",
+      "triangulos": 25000,
+      "primitivas": 8,
+      "huesos": 96,
+      "materiales": 8,
+      "texturaMax": 2048,
+      "clips": [
+        "Reposo",
+        "Atacar",
+        "Golpeado",
+        "Morir"
+      ]
+    },
+    "montura": {
+      "_nota": "Objetivo de GUIA_BLENDER_MCP §10: 18.000 triángulos. La arpía de MOD-01 tiene 17.778 y una sola primitiva.",
+      "triangulos": 18000,
+      "primitivas": 3,
+      "huesos": 64,
+      "materiales": 3,
+      "texturaMax": 2048,
+      "clips": []
+    },
+    "mascota": {
+      "triangulos": 4000,
+      "primitivas": 7,
+      "huesos": 32,
+      "materiales": 7,
+      "texturaMax": 512,
+      "clips": [
+        "Reposo"
+      ]
+    },
+    "arma": {
+      "triangulos": 1500,
+      "primitivas": 2,
+      "huesos": 0,
+      "materiales": 2,
+      "texturaMax": 512,
+      "clips": []
+    },
+    "objeto": {
+      "_nota": "Cofres, puertas, recolectables y objetos interactivos.",
+      "triangulos": 3000,
+      "primitivas": 8,
+      "huesos": 4,
+      "materiales": 6,
+      "texturaMax": 512,
+      "clips": []
+    },
+    "escenario": {
+      "_nota": "Piezas modulares de mapa: muchas copias, mejor instanciadas.",
+      "triangulos": 5000,
+      "primitivas": 2,
+      "huesos": 0,
+      "materiales": 2,
+      "texturaMax": 1024,
+      "clips": []
+    }
+  }
+}
