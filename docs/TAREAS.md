@@ -839,6 +839,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-464 | Junie | Hecha (commit «JL-464: comprobar volumen ambiente a cero tras reiniciar») | `tests/jl464_ambienceVolumePersistence.test.ts`: 1/1; Electron `jl464AmbienteTrasReinicio`: 4/4, consola limpia. El deslizador cambia de `70 %` a `0 %` y, tras reiniciar Electron, la interfaz, `localStorage` y el bus runtime siguen en cero. Capturas revisadas en `work/junie-jl464/electron/`. `npm run typecheck`, `npx tsc --noEmit`, `node --check scripts/qaElectron.mjs`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. `npm test`: 451 archivos pasan y 1 falla en `tests/eq10_diablicaEspeja.test.ts:106` (espera 6 modelos, encuentra 3 por los cambios concurrentes preexistentes en `data/assets.json`/modelos; fuera de esta tarea). |
 
+## Cierre de JL-465 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-465 | Junie | Hecha (commit «JL-465: validar nombres y saludos bilingües de PNJ») | `tests/jl465_npcNameGreetingTranslations.test.ts` exige nombre y saludo no vacíos en español, además de traducción inglesa, para los 11 PNJ cargados (incluye nombres resueltos desde `merchants.json` y saludos `hello`/`greet`). No se modificaron datos. Prueba dirigida: 1/1; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (235 rutas) limpios. `npm test`: 454 archivos pasan, 1 omitido; 5.172 pruebas pasan y 1 `todo`. Una ejecución previa y la aislada agotaron 5 s en `tests/junie/jl42_compPreview.test.ts` (5.069 ms); la suite final pasó sin modificar esa prueba. `git diff --check` limpio. Evidencia: `work/junie-jl465/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

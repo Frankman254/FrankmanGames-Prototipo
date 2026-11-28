@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-465: validar nombres y saludos bilingües de PNJ (Junie)
+
+**Archivos:** `tests/jl465_npcNameGreetingTranslations.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba de integridad para los 11 PNJ de `data/rpg/npcs.json`: sus nombres no pueden estar vacíos y deben tener traducción inglesa; su saludo inicial (`hello` o `greet`) no puede estar vacío y debe tener traducción inglesa. El parser oficial resuelve los nombres de mercaderes desde `merchants.json`, incluidos en la comprobación. Los datos no se modificaron.
+
+**Validación:** `npx vitest run tests/jl465_npcNameGreetingTranslations.test.ts`: 1/1; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (235 rutas) limpios. `npm test`: 454 archivos pasan, 1 omitido; 5.172 pruebas pasan y 1 `todo`. Una ejecución previa y la aislada agotaron 5 s en `tests/junie/jl42_compPreview.test.ts` (5.069 ms), pero la suite completa final pasó sin tocar esa prueba. `git diff --check` limpio. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl465/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — ASSET-FACTORY-01: fábrica de assets, primera tanda (Claude)
 
 **Archivos:** `scripts/art/auditar_glb.py`, `scripts/blender/fabrica.py`, `data/art/fabrica.json`, `src/render/characters/benchCrowd.ts`, `src/main.ts`, `electron/main.ts`, `docs/GUIA_BLENDER_MCP.md`, `docs/diseno/00_DECISIONES.md`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`.

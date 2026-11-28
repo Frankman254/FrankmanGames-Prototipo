@@ -1823,7 +1823,7 @@ Reglas de la tanda:
 - [x] JL-464 Electron: el volumen de ambiente a 0 se guarda y sigue así tras reiniciar. Captura de opciones antes y después. — commit «JL-464: comprobar volumen ambiente a cero tras reiniciar» — Electron 4/4, consola limpia; capturas antes y después revisadas en `work/junie-jl464/electron/`; prueba de persistencia 1/1. `npm test`: 1 fallo concurrente preexistente en `tests/eq10_diablicaEspeja.test.ts:106` (3/6 modelos).
 
 ### D. Datos: integridad (solo pruebas; si una falla, anota el dato, no lo cambies)
-- [ ] JL-465 Cada PNJ de `data/rpg/npcs.json` tiene nombre y saludo en español y en inglés.
+- [x] JL-465 Cada PNJ de `data/rpg/npcs.json` tiene nombre y saludo en español y en inglés. — commit «JL-465: validar nombres y saludos bilingües de PNJ» — `tests/jl465_npcNameGreetingTranslations.test.ts` (1/1; 11 PNJ); `npm test`: 454 archivos, 5.172 pruebas, sin fallos; typecheck y `docs:check` limpios. Una ejecución anterior y la aislada agotaron el timeout de `tests/junie/jl42_compPreview.test.ts`, que no se modificó; la suite final pasó. Evidencia: `work/junie-jl465/RESULTADO.md`.
 - [ ] JL-466 Cada enemigo de `data/rpg/enemies.json` tiene un modelo GLB que existe o un respaldo declarado.
 - [ ] JL-467 Cada tabla de `loot.json` y `spoils.json` apunta a objetos que existen.
 - [ ] JL-468 Cada misión de `quests.json` apunta a PNJ, objetos y enemigos que existen.
