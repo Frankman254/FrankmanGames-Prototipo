@@ -9,6 +9,7 @@ No es una copia: parte del Fox de Quaternius (CC0, ver PROCEDENCIA.md) y lo camb
 - Materiales renombrados a las ranuras de paleta del juego (skin, cloth, hair, trim, brillo_*),
   así `pet.ash_fox` y `enemy.fortuna_coyote` lo tiñen con sus paletas.
 - Clips renombrados a los del juego: Reposo, Correr, Atacar, Golpeado, Morir y extras.
+- Escalado a la altura del zorro del juego (0,60 m); la base mide unos 2,8 m.
 
 Uso (sin interfaz):
   Blender -b --factory-startup --python scripts/blender/zorro_cc0.py -- <Fox.glb> <salida.glb>
@@ -26,6 +27,7 @@ from mathutils import Matrix, Vector
 argv = sys.argv[sys.argv.index("--") + 1 :]
 SRC, OUT = argv[0], argv[1]
 
+ALTURA = 0.60  # metros, la de assets/models/zorro.glb (orejas incluidas)
 MATERIALES = {  # material de la base → ranura de paleta del juego
     "Main": "skin",
     "Main_Light": "cloth",
@@ -213,7 +215,21 @@ for name in sorted(keep):
     if hasattr(act, "slots") and act.slots:
         st.action_slot = act.slots[0]
 
-# --- 5. Exportar -----------------------------------------------------------------------------
+# --- 5. Escala del juego -----------------------------------------------------------------------
+# La base mide unos 2,8 m de alto; el render no normaliza el tamaño (`height` de la plantilla es
+# solo un dato), así que se escala la raíz hasta la altura de assets/models/zorro.glb.
+bpy.context.view_layer.update()
+dg = bpy.context.evaluated_depsgraph_get()
+ev = body.evaluated_get(dg)
+zs = [(ev.matrix_world @ v.co).z for v in ev.data.vertices]
+root = arm
+while root.parent:
+    root = root.parent
+k = ALTURA / (max(zs) - min(zs))
+root.scale = root.scale * k
+bpy.context.view_layer.update()
+
+# --- 6. Exportar -----------------------------------------------------------------------------
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(
     filepath=OUT,
@@ -225,4 +241,4 @@ bpy.ops.export_scene.gltf(
     export_yup=True,
     export_apply=False,
 )
-print("ZORRO_CC0", OUT, "tris", sum(len(p.vertices) - 2 for p in me.polygons), "mats", [m.name for m in me.materials], "clips", sorted(keep))
+print("ZORRO_CC0", OUT, "escala", round(k, 4), "tris", sum(len(p.vertices) - 2 for p in me.polygons), "mats", [m.name for m in me.materials], "clips", sorted(keep))

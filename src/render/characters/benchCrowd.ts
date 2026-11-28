@@ -3,13 +3,25 @@
 // correr, reposo, ataque, hechizo, evasión e impacto. Sólo render: no existen
 // en la simulación.
 import type { AbstractMesh, Observer, Scene } from '@babylonjs/core';
-import type { AnimationDataDef, AssetManifest } from '../../data/worldSchema';
+import type { AnimationDataDef, AssetEntry, AssetManifest } from '../../data/worldSchema';
 import type { AnimState } from '../../world/rigs';
 import type { HeightField } from '../../world/terrain';
 import type { AssetCache } from '../assetCache';
 import { createCharacter, type CharacterModel } from './characterModel';
 
-const CYCLE: AnimState[] = ['run', 'idle', 'attack', 'run', 'cast', 'evade', 'run', 'hit'];
+/**
+ * `id@nombre` (solo medición): la entrada `id` con su plantilla, paletas y clips, pero con el
+ * modelo candidato `assets/models/candidatos/<nombre>.glb`. Sirve para comparar un modelo de la
+ * fábrica con el original sin tocar `data/assets.json` (ASSET-FACTORY-01).
+ */
+const CANDIDATOS = 'assets/models/candidatos/';
+
+export function candidateEntry(e: AssetEntry, candidate: string | undefined): AssetEntry {
+    if (!candidate || e.kind !== 'gltf' || !/^[\w-]+$/.test(candidate)) return e;
+    return { ...e, file: `${CANDIDATOS}${candidate}.glb` };
+}
+
+const CYCLE: AnimState[] =['run', 'idle', 'attack', 'run', 'cast', 'evade', 'run', 'hit'];
 
 export class CharacterCrowd {
     private readonly models: CharacterModel[] = [];
@@ -30,18 +42,22 @@ export class CharacterCrowd {
         /** Ids de `data/assets.json` que forman el corro (`?asset=`, ASSET-FACTORY-01); sin ellos, jugador y PNJ. */
         assetIds?: readonly string[],
     ) {
-        const variants: Array<[string, string]> = [];
-        for (const id of assetIds ?? ['player', 'npc']) {
-            const e = chars.assets[id];
-            if (!e) continue;
+        const variants: Array<[string, AssetEntry, string]> = [];
+        for (const spec of assetIds ?? ['player', 'npc']) {
+            const [id, candidate] = spec.split('@') as [string, string | undefined];
+            const base = chars.assets[id];
+            if (!base) continue;
+            const e = candidateEntry(base, candidate);
+            // La caché carga por id del manifiesto: el candidato se registra solo en memoria.
+            if (e !== base) chars.assets[spec] = e;
             const palettes = Object.keys(e.palettes);
-            if (palettes.length === 0) variants.push([id, 'default']);
-            for (const p of palettes) variants.push([id, p]);
+            if (palettes.length === 0) variants.push([spec, e, 'default']);
+            for (const p of palettes) variants.push([spec, e, p]);
         }
         if (variants.length === 0) throw new Error(`corro sin modelos: ${(assetIds ?? []).join(', ')}`);
         for (let i = 0; i < n; i++) {
-            const [id, palette] = variants[i % variants.length]!;
-            const m = createCharacter(scene, id, `crowd${i}`, chars.assets[id]!, chars.animation, cache, palette);
+            const [id, entry, palette] = variants[i % variants.length]!;
+            const m = createCharacter(scene, id, `crowd${i}`, entry, chars.animation, cache, palette);
             const a = (i / Math.max(1, n)) * Math.PI * 2;
             const r = 4 + (i % 3) * 1.5;
             const x = center.x + Math.cos(a) * r;

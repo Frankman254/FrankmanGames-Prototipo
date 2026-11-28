@@ -10,8 +10,8 @@ const benchArg = process.argv.find((a) => a === '--bench' || a.startsWith('--ben
 const benchMode = benchArg !== undefined;
 const argValue = (name: string): string | undefined =>
     process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
-// Sólo letras, dígitos, puntos, guiones, barras bajas y comas: nada que cambie la URL.
-const safe = (v: string | undefined): string | undefined => (v && /^[\w.,-]+$/.test(v) ? v : undefined);
+// Sólo letras, dígitos, puntos, guiones, barras bajas, comas y @ (`id@candidato`): nada que cambie la URL.
+const safe = (v: string | undefined): string | undefined => (v && /^[\w.,@-]+$/.test(v) ? v : undefined);
 const benchQuery: Record<string, string> = {};
 if (benchMode) {
     benchQuery['bench'] = safe(benchArg?.split('=')[1]) ?? '1';
