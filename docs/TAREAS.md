@@ -806,6 +806,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-457 | Junie | Hecha (commit «JL-457: informar cobertura de imágenes esperadas») | `scripts/art/coberturaImagenes.mjs` informa cinco familias derivadas de `data/`: 6/6 retratos de héroes presentes; faltan 11 PNG de PNJ, 72 de enemigos, 24 JPG de zonas, el alias de cripta y la portada. Las ausencias no cambian el código de salida. `tests/jl457_imageCoverage.test.ts`: 1/1; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npx tsc --noEmit` limpios. No aplica Electron: auditoría de archivos sin cambio visual. Informe: `work/junie-jl457/INFORME.md`. |
 
+## Cierre de JL-458 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-458 | Junie | Hecha (commit «JL-458: verificar fallbacks de diálogo, carga y portada») | Electron 81/81: `dialogo` 60/60 (28 opciones y 7 nodos), `pantallaCarga` 18/18 y `jl456Portada` 3/3 a 1920×1080 y 3440×1440; las tres consolas están limpias. `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. Capturas revisadas y resultados en `work/junie-jl458/electron/{dialogo,carga,portada}/`. Se verificó la ausencia de retratos `npc_*.png`, fondos JPG de `assets/art/carga/` y `assets/art/portada/portada.jpg`. Sin cambios de código, pruebas, datos ni assets. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

@@ -1,3 +1,11 @@
+## 2026-11-28 — JL-458: verificar fallbacks de diálogo, carga y portada (Junie)
+
+**Qué se hizo:** Verifiqué en Electron el diálogo sin retrato de PNJ, las pantallas de carga sin ilustración y la portada sin JPG. Los tres respaldos existentes se muestran; no se añadieron ni modificaron imágenes, código, pruebas o datos. No hay `npc_*.png` de PNJ, JPG en `assets/art/carga/` ni `assets/art/portada/portada.jpg`.
+
+**Validación:** Electron 81/81: `dialogo` 60/60 (28 opciones y 7 nodos), `pantallaCarga` 18/18 y `jl456Portada` 3/3 a 1920×1080 y 3440×1440. Las tres consolas están limpias. `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. Capturas revisadas y resultados en `work/junie-jl458/electron/{dialogo,carga,portada}/`.
+
+---
+
 ## 2026-11-28 — JL-457: informar cobertura de imágenes esperadas (Junie)
 
 **Qué se hizo:** Añadí `scripts/art/coberturaImagenes.mjs`, que contrasta las rutas esperadas con archivos existentes por familia y lista las ausencias sin fallar. Los IDs de héroes, PNJ, enemigos y zonas salen de `data/`; también reporta el alias de carga `crypt` → `cripta.jpg` y la portada fija. No se modificaron assets ni datos.
