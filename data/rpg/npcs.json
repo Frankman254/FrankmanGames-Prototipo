@@ -831,6 +831,56 @@
                 "next": null
               },
               {
+                "text": "Bajar al piso 60.",
+                "actions": [
+                  {
+                    "type": "enterDungeon",
+                    "floor": 59
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Bajar al piso 70.",
+                "actions": [
+                  {
+                    "type": "enterDungeon",
+                    "floor": 69
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Bajar al piso 80.",
+                "actions": [
+                  {
+                    "type": "enterDungeon",
+                    "floor": 79
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Bajar al piso 90.",
+                "actions": [
+                  {
+                    "type": "enterDungeon",
+                    "floor": 89
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Bajar al piso 100.",
+                "actions": [
+                  {
+                    "type": "enterDungeon",
+                    "floor": 99
+                  }
+                ],
+                "next": null
+              },
+              {
                 "text": "Me lo pienso.",
                 "next": null
               }

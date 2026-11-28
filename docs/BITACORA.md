@@ -8338,3 +8338,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Cómo se verificó:** validador 3/3; `tests/characterAppearance.test.ts` 8/8 y EQ-10 6/6; `npm test` sin fallos propios (fallan JL-167 por `assets/models/candidatos/` de `benchCrowd.ts`, trabajo en curso de otro agente, y por carga a veces jl42, que pasa solo); `npm run typecheck`, `npm run build`, `checkPublishable` y `npm run docs:check` limpios. Electron (`work/claude-pjh01/qa.js`): los tres cargan con sus ranuras, frente, 3/4, espalda y andar.
 
 **Evidencia:** `work/claude-pjh01/electron_v1.jpg` (antes: ropa blanca y piel en la nuca), `electron_v2.jpg`, `electron_v3.jpg`, `caras_v1.jpg`, `oraculo_pelo.jpg`.
+
+## 2026-11-28 — CRIPTA-100: Berto baja hasta el piso 100 (Claude)
+
+**Archivos:** `data/rpg/npcs.json`, `data/i18n/en.content.json`, `tests/cripta100_bertoPisos.test.ts`, docs.
+
+**Qué se hizo:** Berto Candado ofrecía bajar sólo hasta el piso 50; la cripta tiene 100 y `enterDungeon` no tenía tope, así que bastaba con las opciones. Se añaden «Bajar al piso 60.» … «Bajar al piso 100.» (índices 59…99) con su traducción.
+
+**Cómo se verificó:** `tests/cripta100_bertoPisos.test.ts` 2/2 (pisos ofrecidos y texto/traducción de cada uno). Electron: con llave, el diálogo lista las 13 opciones y elegir el piso 100 entra en «Cripta de la Tulivieja · piso 100 · niv. 99–100». El servidor Vite del QA manual servía el `npcs.json` anterior hasta reiniciarlo (no detectó el cambio). El escenario `criptaBerto` de `qaElectron.mjs` comprueba con `includes`, así que sigue valiendo.
+
+**Evidencia:** `work/claude-cripta100/cripta100-berto-opciones.jpg`, `cripta100-piso-100.jpg`.
