@@ -1813,7 +1813,7 @@ Reglas de la tanda:
 - [x] JL-458 Electron: diálogo, carga y portada **sin** ninguna imagen nueva. Capturas y consola limpia. Esto demuestra que el respaldo funciona. — commit «JL-458: verificar fallbacks de diálogo, carga y portada» — Electron 81/81, consolas limpias; capturas revisadas en `work/junie-jl458/electron/{dialogo,carga,portada}/`.
 
 ### B. Equipo nuevo (MOD-09b)
-- [ ] JL-459 Informe de triángulos de `equipo.glb` por ranura y los 30 nodos `obj_*` más pesados, en `work/junie-jl459/`. Claude lo usa para MOD-09c: el catálogo está en 98.245 de 100.000.
+- [x] JL-459 Informe de triángulos de `equipo.glb` por ranura y los 30 nodos `obj_*` más pesados, en `work/junie-jl459/`. Claude lo usa para MOD-09c: el catálogo está en 98.245 de 100.000. — commit «JL-459: informar triángulos de equipo.glb por ranura» — evidencia: `work/junie-jl459/INFORME.md`; total real 98.273 (1.727 libres); JL-259 omite 28 de `obj_abismo_crossbow` por `POSITION` accessor 0.
 - [ ] JL-460 Electron: 10 objetos «Mochila» puestos en héroe y heroína. Lista los que atraviesan el cuerpo o flotan, con captura. No edites `ajusteEquipo.json`: anota.
 - [ ] JL-461 Electron: un tocado de cada una de las 10 siluetas (ala ancha, copa alta, pluma, concha, gorro de piel, tricornio, morrión, diadema, visera y birrete) en los seis héroes. Lista los que atraviesan el pelo.
 

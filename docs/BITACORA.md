@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-459: informar triángulos de `equipo.glb` por ranura (Junie)
+
+**Qué se hizo:** Medí el catálogo en el JSON del GLB y preparé el desglose por ranura y los 30 nodos de malla `obj_*` más pesados para MOD-09c. El conteo directo es 98.273 triángulos (1.727 bajo el tope de 100.000), con 402 IDs en 424 nodos. JL-259 imprime 98.245 porque su parser omite 28 triángulos de `obj_abismo_crossbow`: su accessor `POSITION` válido tiene índice 0 y la condición del test lo toma por ausente. No modifiqué el modelo ni el test.
+
+**Validación:** `npx vitest run tests/jl259_glbValidator.test.ts`: 8/8 (el resumen imprime 98.245 por el defecto descrito); `npx vitest run`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. No aplica Electron: es un informe de datos, no un cambio visual.
+
+**Evidencia:** `work/junie-jl459/INFORME.md` (incluye SHA-256 del GLB, método, desglose por ranura y listado de los 30 nodos).
+
+---
+
 ## 2026-11-28 — JL-458: verificar fallbacks de diálogo, carga y portada (Junie)
 
 **Qué se hizo:** Verifiqué en Electron el diálogo sin retrato de PNJ, las pantallas de carga sin ilustración y la portada sin JPG. Los tres respaldos existentes se muestran; no se añadieron ni modificaron imágenes, código, pruebas o datos. No hay `npc_*.png` de PNJ, JPG en `assets/art/carga/` ni `assets/art/portada/portada.jpg`.
