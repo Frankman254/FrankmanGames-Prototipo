@@ -736,6 +736,38 @@ const uiFaults = () =>
   return out; })()`);
 
 const scenarios = {
+    async jl456Portada() {
+        await cdp('Page.navigate', { url });
+        await until(`!!document.querySelector('.title-screen')?.offsetParent`, 30000, 'portada');
+        for (const [width, height, ratio] of [
+            [1920, 1080, '16-9'],
+            [3440, 1440, '21-9'],
+        ]) {
+            await resize(width, height);
+            await sleep(500);
+            const state = await js(`(() => {
+                const screen = document.querySelector('.title-screen');
+                return {
+                    title: screen?.querySelector('.title-logo')?.textContent ?? '',
+                    optionalImage: screen?.style.getPropertyValue('--title-background-image') ?? '',
+                    background: screen ? getComputedStyle(screen).backgroundImage : '',
+                    width: innerWidth,
+                    height: innerHeight,
+                };
+            })()`);
+            check(
+                `JL-456: portada ${ratio} con fondo CSS cuando falta el JPG`,
+                state.title === 'FrankmanGames' &&
+                    state.optionalImage === '' &&
+                    state.background.includes('linear-gradient') &&
+                    state.width === width &&
+                    state.height === height,
+                JSON.stringify(state),
+            );
+            await shot(`jl456-portada-${ratio}-sin-imagen`);
+        }
+    },
+
     async jl341DatosIncompletos() {
         await sleep(6000);
         const missingFileError = 'No se encontró el archivo opcional data/weather.json.';

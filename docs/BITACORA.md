@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-456: mostrar fondo opcional en portada (Junie)
+
+**Qué se hizo:** `title.ts` busca `assets/art/portada/portada.jpg` con `import.meta.glob` y aplica su URL en una capa bajo el título. `titleBackgroundUrl()` selecciona solo esa ruta; si el archivo falta, quedan los gradientes y el fondo 3D actuales. No se añadieron ni modificaron assets.
+
+**Validación:** `tests/ui/titleBackgroundLogic.test.ts`: 2/2; `npm test`: 449 archivos, 5.159 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check`, `node --check scripts/qaElectron.mjs` y `git diff --check` limpios. Electron `jl456Portada`: 3/3, consola limpia; a 1920×1080 y 3440×1440 confirmó título visible, URL opcional ausente y fondo CSS.
+
+**Evidencia:** `work/junie-jl456/electron/resultado.json`, `work/junie-jl456/electron/jl456-portada-16-9-sin-imagen.jpg`, `work/junie-jl456/electron/jl456-portada-21-9-sin-imagen.jpg` y `tests/ui/titleBackgroundLogic.test.ts`. No existe `assets/art/portada/portada.jpg`; la selección de la rama positiva se probó pasando un mapa con esa ruta.
+
+---
+
 ## 2026-11-28 — JL-455: conectar fondo de carga por zona (Junie)
 
 **Qué se hizo:** `LoadingScreen` busca fondos JPG con `import.meta.glob('/assets/art/carga/*.jpg')`. `loadingBackgroundPath()` convierte el ID de zona en ruta y mapea `crypt`/`cripta` a `cripta.jpg`; viajes, regresos, guardados, editor y transiciones de la cripta pasan su zona actual o de destino. Si no hay archivo, el CSS previo permanece intacto. No se modificaron assets.

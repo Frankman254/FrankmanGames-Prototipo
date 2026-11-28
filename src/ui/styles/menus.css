@@ -341,7 +341,9 @@ input:focus-visible {
             rgba(var(--bg-rgb), 0.25) 70%,
             rgba(var(--bg-rgb), 0.45) 100%
         ),
-        radial-gradient(ellipse at 75% 40%, transparent 30%, rgba(0, 0, 0, 0.5));
+        radial-gradient(ellipse at 75% 40%, transparent 30%, rgba(0, 0, 0, 0.5)),
+        var(--title-background-image, none);
+    background-size: auto, auto, cover;
 }
 .title-block {
     margin-left: max(48px, 8vw);

@@ -2,6 +2,13 @@
 import { button, h } from '../dom';
 import { artIcon } from '../artIcons';
 import type { SlotSummary } from '../saveStore';
+import { titleBackgroundUrl } from './titleLogic';
+
+const TITLE_BACKGROUNDS: Record<string, string> = import.meta.glob('/assets/art/portada/*.jpg', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+});
 
 export interface TitleActions {
     newGame(): void;
@@ -54,7 +61,7 @@ export function titleScreen(
           })()
         : null;
 
-    return h(
+    const screen = h(
         'div.screen.title-screen',
         null,
         h(
@@ -81,4 +88,7 @@ export function titleScreen(
         ),
         h('div.title-foot', { text: 'Prototipo — clases, hechizos, objetos y números son PROPUESTA y se revisarán.' }),
     );
+    const background = titleBackgroundUrl(TITLE_BACKGROUNDS);
+    if (background) screen.style.setProperty('--title-background-image', `url(${JSON.stringify(background)})`);
+    return screen;
 }
