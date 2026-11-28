@@ -207,7 +207,7 @@ export type EffectDef =
     | { type: 'critChance'; value: number; duration: number }
     /**
      * HZ-04b-potenciadores: más multiplicador de crítico (stat `critBonus`).
-     * `value` = puntos extra al multiplicador (ej. 25 = +25 % de daño crítico);
+     * `value` = fracción extra al multiplicador (ej. 0,15 = +15 % de daño crítico);
      * `duration` = segundos.
      */
     | { type: 'critDamage'; value: number; duration: number }

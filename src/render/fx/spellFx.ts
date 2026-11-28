@@ -314,6 +314,14 @@ export class SpellFx {
                     line: { from, to, t: 0, total: this.fx.lineSweepSeconds },
                 });
             }
+            // Un proyectil de perfil sólo viaja en áreas single y line. En las demás (self, circle,
+            // cone) nadie lo movería ni lo borraría: se quedaba quieto en el suelo con su estela
+            // (las «manchas» que veía el creador en la mazmorra). Se libera aquí.
+            if (castResult.mesh && a.type !== 'single' && a.type !== 'line') {
+                castResult.mesh.dispose();
+                if (castResult.trail) retire(castResult.trail);
+                castResult.mesh = undefined;
+            }
             // Para áreas sin proyectil (self, circle, cone), el perfil ya pintó los efectos visuales.
             // Pero la forma real del área sigue siendo útil como referencia visual.
             if (!castResult.mesh) {

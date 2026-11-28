@@ -441,13 +441,18 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
     return `Al usar: ${use.effects.map((e) => effectText(e, content, 1)).join('; ')} · espera ${trim(use.cooldown, 1)} s`;
 }
 
-export function effectText(e: SpellDef['effects'][number], content: ContentDb, scale: number): string {
+/**
+ * Texto de un efecto. `level` = nivel del lanzador para los efectos con `perLevel` (se suma
+ * antes del rango, igual que en `src/rpg/effects.ts`); sin nivel, 0.
+ */
+export function effectText(e: SpellDef['effects'][number], content: ContentDb, scale: number, level = 0): string {
     const n = (v: number): string => String(Math.round(v * scale));
+    const lv = (x: { perLevel?: number }): number => (x.perLevel ?? 0) * level;
     switch (e.type) {
         case 'damage':
-            return `${n(e.min)}–${n(e.max)} de daño de ${ELEMENT_LABEL[e.element]}`;
+            return `${n(e.min + lv(e))}–${n(e.max + lv(e))} de daño de ${ELEMENT_LABEL[e.element]}`;
         case 'heal':
-            return `cura ${n(e.min)}–${n(e.max)}`;
+            return `cura ${n(e.min + lv(e))}–${n(e.max + lv(e))}`;
         case 'status': {
             const s = content.statuses[e.statusId];
             const chance = e.chance !== undefined && e.chance < 1 ? ` (${Math.round(e.chance * 100)} %)` : '';
@@ -455,7 +460,7 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
             return `${s?.name ?? e.statusId}${dur ? ` ${trim(dur, 1)} s` : ''}${chance}`;
         }
         case 'shield':
-            return `escudo de ${n(e.amount)} durante ${trim(e.duration, 1)} s`;
+            return `escudo de ${n(e.amount + lv(e))} durante ${trim(e.duration, 1)} s`;
         case 'knockback':
             return `empuja ${trim(e.distance, 1)} m`;
         case 'dash':
@@ -469,7 +474,7 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
             return `invoca ${e.count > 1 ? `${e.count} × ` : ''}${who} durante ${trim(e.duration, 1)} s`;
         }
         case 'zone':
-            return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s; cada ${trim(e.every, 1)} s: ${e.effects.map((x) => effectText(x, content, scale)).join(', ')}`;
+            return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s; cada ${trim(e.every, 1)} s: ${e.effects.map((x) => effectText(x, content, scale, level)).join(', ')}`;
         case 'blink':
             return `aparece en el punto elegido (hasta ${trim(e.maxDistance, 1)} m)`;
         case 'swap':
@@ -479,7 +484,7 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
         case 'recoil':
             return `salta ${trim(e.distance, 1)} m hacia atrás`;
         case 'trap':
-            return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s); al pisarla: ${e.effects.map((x) => effectText(x, content, scale)).join(', ')}`;
+            return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s); al pisarla: ${e.effects.map((x) => effectText(x, content, scale, level)).join(', ')}`;
         case 'reveal':
             return `revela las trampas a ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s`;
         case 'chain': {
@@ -500,11 +505,12 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
         case 'critChance':
             return `+${n(e.value)} % de crítico durante ${trim(e.duration, 1)} s`;
         case 'critDamage':
-            return `+${n(e.value)} % de daño crítico durante ${trim(e.duration, 1)} s`;
+            // `value` es fracción del multiplicador (0,15 = +15 % de daño crítico).
+            return `+${n(e.value * 100)} % de daño crítico durante ${trim(e.duration, 1)} s`;
         case 'fixedDamage':
-            return `+${n(e.value)} de daño fijo a todo elemento durante ${trim(e.duration, 1)} s`;
+            return `+${n(e.value + lv(e))} de daño fijo a todo elemento durante ${trim(e.duration, 1)} s`;
         case 'pushDamage':
-            return `+${n(e.value)} de daño por metro de choque durante ${trim(e.duration, 1)} s`;
+            return `+${n(e.value + lv(e))} de daño por metro de choque durante ${trim(e.duration, 1)} s`;
         case 'dispel': {
             const que = e.statusId
                 ? (content.statuses[e.statusId]?.name ?? e.statusId)
@@ -618,7 +624,12 @@ export function spellTooltip(
     lines.push({ kind: 'section', text: 'EFECTO' });
     for (const e of sp.effects) {
         const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
-        lines.push({ kind: 'stat', text: capitalize(effectText(e, content, scale)), tone: 'implicit', color });
+        lines.push({
+            kind: 'stat',
+            text: capitalize(effectText(e, content, scale, player?.level ?? 1)),
+            tone: 'implicit',
+            color,
+        });
         // Sub-desglose limpio para estados: duración, cada mod, narrativa
         if (e.type === 'status') {
             lines.push(...statusDetailLines(e, content, scale));

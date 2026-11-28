@@ -1,3 +1,15 @@
+## 2026-11-28 — HZ-BUG-02 y HZ-FX-01: potenciadores a 0 % y manchas de hechizos (Claude)
+
+**Archivos:** `src/rpg/effects.ts`, `src/rpg/contracts.ts`, `src/ui/menus/format.ts`, `src/render/fx/particles.ts`, `src/render/fx/spellFx.ts`, `tests/hzBug02_potenciadoresUnidades.test.ts`, `tests/hzFx01_texturaCompartida.test.ts`, `tests/hz04b_potenciadores.test.ts`, docs.
+
+**Causas:** (HZ-BUG-02) el efecto `critChance` pasaba el % del hechizo tal cual a una estadística de 0 a 1, y las mejoras se redondeaban a décimas, así que el +0,15 de daño crítico salía 0,2 o 0; el tooltip no sumaba el `perLevel` del daño fijo. (HZ-FX-01) `ParticleSystem.dispose()` libera su textura; la de punto suave es compartida, así que el primer emisor que se apagaba dejaba congeladas, en el sitio, las partículas de todos los demás (estelas, chispas de zona, auras). Además, los proyectiles de perfil de hechizos de área no single/line se creaban y nadie los movía ni borraba.
+
+**Validación:** pruebas nuevas 2/2 y 2/2 (la de textura falla sin el arreglo); `tests/hz04b_potenciadores.test.ts` esperaba el valor erróneo 10 y se corrigió a 0,1. `npm test`: 464 archivos, 5.200 aprobadas y 1 fallo ajeno (`tests/junie/jl42_compPreview.test.ts`: la importación en frío tarda ~6 s contra el límite de 5 s; falla igual sin estos cambios y pasa con más margen). `npm run typecheck`, `npm run build` + `checkPublishable` y `npm run docs:check` limpios. En Electron (Cazador nivel 60, 33 hechizos ×3 en la Cripta, piso 2): a los 10 s quedaban 6 proyectiles y 17 emisores congelados; tras el arreglo, 0 mallas de efectos, 40 sistemas de partículas (como al entrar) y 0 congelados; los FPS pasan de ~31 a ~120 en la misma escena.
+
+**Evidencia:** `work/claude-hzbug01/manchas.js`, `work/claude-hzbug01/npmtest.log`, `work/qa-manual/shots/hzfx01-despues.jpg`.
+
+---
+
 ## 2026-11-28 — JL-471: verificar modelos e iconos de mascotas (Junie)
 
 **Archivos:** `tests/jl471_petAssetCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
@@ -8458,3 +8470,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Cómo se verificó:** `tests/cripta100_bertoPisos.test.ts` 2/2 (pisos ofrecidos y texto/traducción de cada uno). Electron: con llave, el diálogo lista las 13 opciones y elegir el piso 100 entra en «Cripta de la Tulivieja · piso 100 · niv. 99–100». El servidor Vite del QA manual servía el `npcs.json` anterior hasta reiniciarlo (no detectó el cambio). El escenario `criptaBerto` de `qaElectron.mjs` comprueba con `includes`, así que sigue valiendo.
 
 **Evidencia:** `work/claude-cripta100/cripta100-berto-opciones.jpg`, `cripta100-piso-100.jpg`.
+
+## 2026-11-28 — JL-472: nivel de recetas dentro del máximo del oficio (Junie)
+
+**Archivos:** `tests/jl472_recipeProfessionLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba dedicada que verifica todas las recetas contra `rules.maxLevel`, el máximo común declarado por el esquema actual de `professions.json`. El control negativo acepta una receta al nivel máximo y detecta una por encima; no se modificaron datos, cifras ni comportamiento.
+
+**Validación:** Prueba dirigida 2/2; `npm test`: 464 archivos pasan, 1 omitido, 5.203 pruebas aprobadas y 1 `todo`, sin fallos. `npm run typecheck` y Prettier específico limpios. No aplica Electron: comprobación de integridad de datos sin cambio visual.
+
+**Evidencia:** `work/junie-jl472/RESULTADO.md`.

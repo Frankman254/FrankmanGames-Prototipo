@@ -465,7 +465,8 @@ abstract class BuffEffect extends Effect {
             kind: 'buff',
             duration: dur,
             maxStacks: 1,
-            modifiers: [{ stat: stat as StatId, op: 'flat', value: Math.round(val * power * 10) / 10 }],
+            // A la milésima: critChance y critBonus van en fracciones (0,15), una décima las falsea.
+            modifiers: [{ stat: stat as StatId, op: 'flat', value: Math.round(val * power * 1000) / 1000 }],
         };
         ctx.applyStatus(target, modStatus, dur);
     }
@@ -485,7 +486,8 @@ export class CritChanceEffect extends BuffEffect {
         super();
     }
     getStat(): string { return 'critChance'; }
-    getValue(): number { return this.def.value; }
+    /** `value` va en % (15 = +15 %); la estadística `critChance` va de 0 a 1. */
+    getValue(): number { return this.def.value / 100; }
     getDuration(): number { return this.def.duration; }
 }
 

@@ -31,6 +31,16 @@ export function softDot(scene: Scene): Texture {
     ctx.fillRect(0, 0, size, size);
     tex.update(false);
     tex.hasAlpha = true;
+    // HZ-FX-01: `ParticleSystem.dispose()` (y `disposeOnStop`) libera también su textura. Como ésta
+    // la comparten todos, el primer efecto que se apagaba la destruía y las partículas vivas de los
+    // demás se quedaban congeladas en el sitio para siempre (las «manchas» del suelo de la cripta).
+    // Sólo se libera con la escena.
+    const free = tex.dispose.bind(tex);
+    tex.dispose = () => {};
+    scene.onDisposeObservable.addOnce(() => {
+        free();
+        if (softTexture === tex) softTexture = null;
+    });
     softTexture = tex;
     return tex;
 }

@@ -96,7 +96,8 @@ describe('HZ-04b-potenciadores: efectos nuevos de potenciador', () => {
             const ctx = new FakeCtx(h);
             eff.apply(ctx, h, 1);
             expect(ctx.statusesApplied[0]!.def.modifiers![0]!.stat).toBe('critChance');
-            expect(ctx.statusesApplied[0]!.def.modifiers![0]!.value).toBe(10);
+            // HZ-BUG-02: `value` va en % y la estadística critChance de 0 a 1 (10 % = 0,1).
+            expect(ctx.statusesApplied[0]!.def.modifiers![0]!.value).toBe(0.1);
         });
     });
 
