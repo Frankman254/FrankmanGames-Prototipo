@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-468: validar referencias de misiones (Junie)
+
+**Archivos:** `tests/jl468_questReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba integral para las referencias de las misiones: PNJ que las ofrecen, reciben o aparecen en objetivos; objetos de objetivos, pesca y recompensas; y enemigos de objetivos de eliminación, contrastados con `data/enemies.json` y `data/rpg/enemies.json`. Incluye un control negativo para cada ruta. Las 9 misiones actuales pasan y no se modificaron datos ni cifras.
+
+**Validación:** `tests/jl468_questReferences.test.ts`: 2/2; `npm test`: 457 archivos pasan, 1 omitido; 5.179 pruebas aprobadas y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (236 rutas), Prettier específico y `git diff --check` limpios. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl468/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-467: validar referencias de botín y reparto (Junie)
 
 **Archivos:** `tests/jl467_lootSpoilsReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

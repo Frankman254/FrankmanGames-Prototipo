@@ -858,6 +858,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-467 | Junie | Hecha (commit «JL-467: validar referencias de botín y reparto») | `tests/jl467_lootSpoilsReferences.test.ts` comprueba referencias `itemId`/`itemIds` en `loot.json` y `spoils.json`, con control negativo. Las 53 tablas de botín contienen 774 referencias y todas resuelven a objetos existentes; `spoils.json` no contiene referencias directas hoy. No se modificaron datos ni cifras. Pruebas relacionadas 18/18; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` y `git diff --check` limpios. Suite completa: 454 archivos pasan y 2 fallan por tres GLB femeninos de OMP sin fila en `PROCEDENCIA.md`, el mismo fallo que la línea base; el fallo adicional de `eq10_diablicaEspeja.test.ts` de la línea base no se reprodujo. Evidencia: `work/junie-jl467/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
 
+## Cierre de JL-468 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-468 | Junie | Hecha (commit «JL-468: validar referencias de misiones») | `tests/jl468_questReferences.test.ts` valida las referencias de PNJ, objetos y enemigos de todas las misiones, incluidos los PNJ de objetivos, objetos de pesca y recompensas, y ambos catálogos de enemigos. El control negativo cubre dador, entrega, objetivos y recompensas. Las 9 misiones actuales pasan; no se modificaron datos ni cifras. Prueba dirigida 2/2; `npm test`: 457 archivos pasan, 1 omitido, 5.179 pruebas aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (236 rutas), Prettier específico y `git diff --check` limpios. Evidencia: `work/junie-jl468/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
