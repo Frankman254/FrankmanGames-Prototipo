@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-453: preparar propuesta de pruebas de render y UI (Junie)
+
+**Qué se hizo:** Preparé `work/junie-propuestas/BOLSA_SIGUIENTE_8.md` con 20 propuestas técnicas de integración de render y UI. Búsquedas `grep` confirmaron las declaraciones en `src/` y no encontraron instanciaciones directas de esas 20 clases en `tests/`; se excluyó `DungeonFloorView`, ya instanciada en una prueba. Ninguna propuesta se ejecutó y no se modificaron código, pruebas, datos, reglas, cifras ni assets.
+
+**Validación:** `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (228 rutas) y `git diff --check` limpios. No aplica Electron: entrega documental sin cambio visual.
+
+**Evidencia:** `work/junie-propuestas/BOLSA_SIGUIENTE_8.md`; búsquedas de declaración de clases en `src/` y construcción directa en `tests/`.
+
+---
+
 ## 2026-11-28 — JL-452: auditar reserva sin nuevas coincidencias (Junie)
 
 **Qué se hizo:** Revisé las 40 tareas de `work/prompts-noche/RESERVA_JUNIE.md` frente a las tareas JL-420…JL-451. Las cinco ya marcadas (RJ-07, RJ-15, RJ-18, RJ-23 y RJ-38) siguen cubiertas por MUN-01, JL-47, las pruebas de progresión, JL-14/JL-304 y JL-246; no encontré otra tarea que cubra íntegramente una reserva pendiente. Conservé sin cambios las 35 casillas restantes y el texto de las 40 líneas.

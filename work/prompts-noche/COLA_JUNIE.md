@@ -1794,7 +1794,7 @@ Contexto del coordinador: esta tanda termina lo que quedó a medias, sin abrir f
 - [x] JL-450 `docs:check` limpio y `docs/TAREAS.md` sin filas de JL-384…449 en estado ambiguo. — commit «JL-450: aclarar estados de JL-384…449» — `docs:check`: 228 rutas; `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npx tsc --noEmit` limpios.
 - [x] JL-451 `work/junie-jl451/PREGUNTAS.md` con las preguntas de las tandas JL-384…450. Cada una con su opción recomendada. — commit «JL-451: reunir preguntas y recomendaciones de las tandas» — `work/junie-jl451/PREGUNTAS.md` (siete preguntas, recomendaciones y bases); validación documental y suite registradas en `docs/BITACORA.md`.
 - [x] JL-452 Revisa `RESERVA_JUNIE.md`: marca `[x]` lo que ya esté hecho por otra tarea, con la referencia. — commit «JL-452: auditar reserva sin nuevas coincidencias» — se conservaron las cinco referencias verificadas; las otras 35 reservas permanecen pendientes; ver `docs/TAREAS.md` y `docs/BITACORA.md`.
-- [ ] JL-453 `work/junie-propuestas/BOLSA_SIGUIENTE_8.md` con 20 tareas comprobadas con `grep`. Son propuestas: no se ejecutan.
+- [x] JL-453 `work/junie-propuestas/BOLSA_SIGUIENTE_8.md` con 20 tareas comprobadas con `grep`. Son propuestas: no se ejecutan. — commit «JL-453: preparar propuesta de pruebas de render y UI» — 20 clases confirmadas en `src/`, sin instanciación directa en `tests/`; se excluyó `DungeonFloorView`, ya probada. `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; typecheck y `docs:check` limpios.
 
 ## Tanda JL-454…JL-492 — AUTORIZADA (creador, 2026-11-27: «prepara otra tanda de tareas para junie…», confirmado: «autorizo todo mi rey»)
 
