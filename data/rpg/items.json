@@ -1321,7 +1321,8 @@
         "accent": "#3f342a",
         "scale": 0.9,
         "rideHeight": 0.85,
-        "seatDrop": 0.35
+        "seatDrop": 0.35,
+        "model": "montura_mula"
       },
       "dropWeight": 0
     },
@@ -1355,7 +1356,8 @@
         "accent": "#26231f",
         "scale": 0.95,
         "rideHeight": 0.9,
-        "seatDrop": 0.35
+        "seatDrop": 0.35,
+        "model": "montura_tapir"
       },
       "dropWeight": 0
     },
@@ -1389,7 +1391,8 @@
         "accent": "#2b1a10",
         "scale": 1.1,
         "rideHeight": 1.1,
-        "seatDrop": 0.38
+        "seatDrop": 0.38,
+        "model": "montura_caballo"
       },
       "dropWeight": 0
     },

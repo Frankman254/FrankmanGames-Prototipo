@@ -76,7 +76,14 @@ import { ZoneMap } from './sim/zones';
 import { DamageMeter } from './sim/damageMeter';
 import { computeDamageBreakdown, type SpellDamageLine, type SpellHitData } from './sim/damageBreakdown';
 import { DamageMeterView } from './ui/dev/damageMeterView';
-import { addPowerKit, buildPresetSave, loadPresets, type PresetWorld } from './dev/presets';
+import {
+    addLevelCatalog,
+    addPowerKit,
+    LEVEL_CATALOG_FREE_SLOTS,
+    buildPresetSave,
+    loadPresets,
+    type PresetWorld,
+} from './dev/presets';
 import {
     dungeonCoverageProfiles,
     guardianCoverageProfiles,
@@ -90,7 +97,7 @@ import {
 import { withProgressionGains } from './rpg/progressionConfig';
 import { buildAcquisitionIndex } from '../scripts/balance/v3/acquisition';
 import { buildProfile, generateProfiles, type BalanceProfile } from '../scripts/balance/v3/profiles';
-import type { DungeonSaveState, SavePlace } from './rpg/contracts';
+import type { DungeonSaveState, SaveData, SavePlace } from './rpg/contracts';
 import { ResurrectorView } from './render/resurrectorView';
 import { UI_LAYER_Z } from './ui/menus/windows';
 import { LoadingScreen, type LoadingText } from './ui/loadingScreen';
@@ -689,14 +696,7 @@ function getDamageBreakdown(): SpellDamageLine[] | null {
         elementStat: rpg.rules.elementStat,
         resistCap: rpg.progression.resistCap,
     };
-    return computeDamageBreakdown(
-        hitDatas,
-        ch.stats,
-        ch.mainStat,
-        ch.affinity,
-        ch.affinityBonus,
-        damageRules,
-    );
+    return computeDamageBreakdown(hitDatas, ch.stats, ch.mainStat, ch.affinity, ch.affinityBonus, damageRules);
 }
 
 const meterView = devTools
@@ -1112,9 +1112,7 @@ function enterPlace(place: SavePlace | null, seed: number, dungeonState?: Dungeo
     if (interior) {
         const exterior = interior.exterior;
         const at =
-            exterior.kind === 'overworld'
-                ? exterior.pos
-                : arriveAt(stones.get(exterior.stone) ?? stones.respawn);
+            exterior.kind === 'overworld' ? exterior.pos : arriveAt(stones.get(exterior.stone) ?? stones.respawn);
         newWorld(seed, at);
         if (houses) {
             switch (interior.interior.kind) {
@@ -1170,7 +1168,7 @@ function currentPlace(): SavePlace {
               ? 'Villa Raspadura'
               : worldInfo().zone;
     // JL-254: guardar la sala si el jugador está dentro de una casa (no la barriada).
-    const houseRoom = houses?.inside && !houses.inBarriada && !houses.inNavidad ? houses.currentRoom ?? null : null;
+    const houseRoom = houses?.inside && !houses.inBarriada && !houses.inNavidad ? (houses.currentRoom ?? null) : null;
     return {
         scene: inside ? 'dungeon' : 'overworld',
         dungeon: inside ? 'crypt' : null,
@@ -1234,56 +1232,63 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
             ...coverageGroups(coverage),
         ],
         build: (id, progression) => {
-            const qaRpg = withProgressionGains(data.rpg, progression);
-            const qaData = { ...data, rpg: qaRpg };
-            const spellPreset = spellPresetsById.get(id);
-            if (spellPreset) return buildPresetSave(qaRpg, spellPreset, pw, file.allStones);
-            const itemPreset = itemPresetsById.get(id);
-            if (itemPreset) return buildPresetSave(qaRpg, itemPreset, pw, file.allStones);
-            const setPreset = setPresetsById.get(id);
-            if (setPreset) return buildPresetSave(qaRpg, setPreset, pw, file.allStones);
-            const region = regionsById.get(id);
-            if (region) {
-                const built = buildProfile(qaData, region, acquisition);
-                return {
-                    ...addPowerKit(qaRpg, built.session.save()),
-                    label: `Mapa · ${qaRpg.classes[region.classId]!.name} · ${region.band.label}`,
-                    place: coveragePlace(region, pw),
-                };
-            }
-            const dungeon = dungeonById.get(id);
-            if (dungeon) {
-                const built = buildProfile(qaData, dungeon.profile, acquisition);
-                built.session.character.give('health_potion', 20);
-                built.session.character.give('resource_tonic', 20);
-                built.session.character.give('crypt_key', 2);
-                return {
-                    ...addPowerKit(qaRpg, built.session.save()),
-                    label: `Cripta · ${'guardian' in dungeon ? 'jefe del ' : ''}piso ${dungeon.floor + 1} · ${qaRpg.classes[dungeon.profile.classId]!.name}`,
-                    place: {
-                        scene: 'dungeon',
-                        dungeon: 'crypt',
-                        floor: dungeon.floor,
-                        x: null,
-                        y: null,
-                        stone: pw.home,
-                        knownStones: [...pw.stones],
-                        timeOfDay: 0.25,
-                        name: floorTitle(dungeonDef, dungeon.floor),
-                    },
-                };
-            }
-            const profile = coverageById.get(id);
-            if (!profile) return null;
-            const built = buildProfile(qaData, profile, acquisition);
-            const save = addPowerKit(qaRpg, built.session.save());
-            return {
-                ...save,
-                label: `QA · ${qaRpg.classes[profile.classId]!.name} · ${profile.band.label}`,
-                place: coveragePlace(profile, pw),
-            };
+            const save = buildDevPreset(id, progression);
+            // Creador (2026-11-28): todos los objetos de su nivel, salvo en los lotes del catálogo de objetos.
+            if (!save || itemPresetsById.has(id)) return save;
+            return addLevelCatalog(withProgressionGains(data.rpg, progression), save);
         },
     };
+
+    function buildDevPreset(id: string, progression: Parameters<typeof withProgressionGains>[1]): SaveData | null {
+        const qaRpg = withProgressionGains(data.rpg, progression);
+        const qaData = { ...data, rpg: qaRpg };
+        const spellPreset = spellPresetsById.get(id);
+        if (spellPreset) return buildPresetSave(qaRpg, spellPreset, pw, file.allStones);
+        const itemPreset = itemPresetsById.get(id);
+        if (itemPreset) return buildPresetSave(qaRpg, itemPreset, pw, file.allStones);
+        const setPreset = setPresetsById.get(id);
+        if (setPreset) return buildPresetSave(qaRpg, setPreset, pw, file.allStones);
+        const region = regionsById.get(id);
+        if (region) {
+            const built = buildProfile(qaData, region, acquisition);
+            return {
+                ...addPowerKit(qaRpg, built.session.save()),
+                label: `Mapa · ${qaRpg.classes[region.classId]!.name} · ${region.band.label}`,
+                place: coveragePlace(region, pw),
+            };
+        }
+        const dungeon = dungeonById.get(id);
+        if (dungeon) {
+            const built = buildProfile(qaData, dungeon.profile, acquisition);
+            built.session.character.give('health_potion', 20);
+            built.session.character.give('resource_tonic', 20);
+            built.session.character.give('crypt_key', 2);
+            return {
+                ...addPowerKit(qaRpg, built.session.save()),
+                label: `Cripta · ${'guardian' in dungeon ? 'jefe del ' : ''}piso ${dungeon.floor + 1} · ${qaRpg.classes[dungeon.profile.classId]!.name}`,
+                place: {
+                    scene: 'dungeon',
+                    dungeon: 'crypt',
+                    floor: dungeon.floor,
+                    x: null,
+                    y: null,
+                    stone: pw.home,
+                    knownStones: [...pw.stones],
+                    timeOfDay: 0.25,
+                    name: floorTitle(dungeonDef, dungeon.floor),
+                },
+            };
+        }
+        const profile = coverageById.get(id);
+        if (!profile) return null;
+        const built = buildProfile(qaData, profile, acquisition);
+        const save = addPowerKit(qaRpg, built.session.save());
+        return {
+            ...save,
+            label: `QA · ${qaRpg.classes[profile.classId]!.name} · ${profile.band.label}`,
+            place: coveragePlace(profile, pw),
+        };
+    }
 }
 
 function spellCatalogGroup(
@@ -2032,9 +2037,10 @@ menus?.onSession((s) => {
     // F21: en desarrollo, la montura rápida va puesta desde el nivel 1.
     if (import.meta.env.DEV && devMountWanted() && grantDevMount(s.character))
         menus?.toast('Montura de pruebas puesta (solo en desarrollo)', 'info');
-    // Catálogo de pruebas: una unidad de cada objeto del juego (mochila y, lo que no cabe, banco).
+    // Catálogo de pruebas: una unidad de cada objeto de su nivel o menor (creador, 2026-11-28),
+    // en la mochila dejando huecos para el botín y el resto en el banco.
     if (import.meta.env.DEV && devMountWanted()) {
-        const got = grantAllItems(s.character);
+        const got = grantAllItems(s.character, s.character.level, LEVEL_CATALOG_FREE_SLOTS);
         if (got.bag + got.bank > 0)
             menus?.toast(`Catálogo de pruebas: ${got.bag} objetos en la mochila y ${got.bank} en el banco`, 'info');
         // V3: hechizos de prueba (devOnly, multilínea): no se aprenden de ninguna otra forma.
@@ -2043,7 +2049,7 @@ menus?.onSession((s) => {
     }
     const place = s.startPlace;
     // DUN-02: estado de la mazmorra a restaurar después de enterPlace.
-    const loadedDungeonState = place?.scene === 'dungeon' ? s.loadedDungeonState ?? null : null;
+    const loadedDungeonState = place?.scene === 'dungeon' ? (s.loadedDungeonState ?? null) : null;
     // Piedras: las del guardado si las trae; si no (guardados antiguos), las guardadas aparte por personaje.
     if (place?.knownStones) stones = new StoneBook(stonesDef, { known: place.knownStones, respawn: place.stone });
     else {
@@ -2416,8 +2422,7 @@ view.engine.runRenderLoop(() => {
                 deathCtx.level = session.player().level;
             }
             menus.showDeath(stones.respawn.name, respawn, session?.onDeath?.(), deathCtx);
-        }
-        else benchHud?.showOutcome(run, (id) => world.labelOf(id));
+        } else benchHud?.showOutcome(run, (id) => world.labelOf(id));
         notice(`[telemetría] partida ${run.run}: ${e.outcome} — ${JSON.stringify(run)}`, 'aviso');
     }
     view.handleEvents(world, events);

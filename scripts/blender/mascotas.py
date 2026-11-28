@@ -340,7 +340,8 @@ def fantasma():
     rig.export('fantasma.glb')
 
 
-zorro()
+# zorro(): desde 2026-11-28 assets/models/zorro.glb lo genera scripts/blender/zorro_cc0.py
+# (creador: «sustituyelo»). La función se conserva como referencia.
 tortuga()
 buho()
 fantasma()

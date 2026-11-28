@@ -18,6 +18,7 @@ import {
     type SavePlace,
     type StatId,
 } from '../rpg/contracts';
+import { grantAllItems } from '../rpg/devItems';
 import { isPowerKitItem } from '../rpg/devMount';
 import { slotsFor } from '../rpg/items';
 import { requiredLevel } from '../rpg/spells';
@@ -445,6 +446,21 @@ export function addPowerKit(content: RpgContent, save: SaveData): SaveData {
     }
     const out = c.toSave(new Date(0));
     return { ...save, equipment: out.equipment, inventory: out.inventory };
+}
+
+/** Huecos de mochila que el catálogo de nivel deja libres para recoger botín. */
+export const LEVEL_CATALOG_FREE_SLOTS = 6;
+
+/**
+ * Creador (2026-11-28): las partidas de prueba llevan todos los objetos disponibles para su nivel.
+ * Una unidad de cada objeto de nivel igual o menor que no tengan ya: la mochila hasta dejar
+ * `LEVEL_CATALOG_FREE_SLOTS` huecos libres y el resto en el banco. No cambia equipo ni cifras.
+ */
+export function addLevelCatalog(content: RpgContent, save: SaveData): SaveData {
+    const c = Character.fromSave(content, save, new Rng(1));
+    grantAllItems(c, c.level, LEVEL_CATALOG_FREE_SLOTS);
+    const out = c.toSave(new Date(0));
+    return { ...save, inventory: out.inventory, bank: out.bank };
 }
 
 let cached: PresetsFile | null = null;

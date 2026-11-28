@@ -76,6 +76,8 @@ const GROUP_COVERED = new Set([
   'npc_portero_cripta.glb',
   // validar_hilo_retorno.py
   'prop_hilo_retorno.glb',
+  // validar_animales_cc0.py (creador, 2026-11-28: monturas y lobo espiritual desde bases CC0)
+  'montura_caballo.glb', 'montura_mula.glb', 'montura_tapir.glb', 'lobo_espiritual.glb',
 ]);
 
 // Excepciones: GLB sin validador dedicado, con motivo
