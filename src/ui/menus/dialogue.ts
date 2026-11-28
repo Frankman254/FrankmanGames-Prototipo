@@ -5,8 +5,9 @@ import type { DialogueOptionKind, DialogueView } from '../../rpg/contracts';
 import { tr } from '../../i18n';
 import type { UiContext } from './context';
 import { clear, h, retranslate } from './dom';
-import { dialogueChoiceIndex, dialogueTransition } from './dialogueLogic';
+import { dialogueChoiceIndex, dialoguePortraitId, dialogueTransition } from './dialogueLogic';
 import { objectiveText, rewardText } from './questFormat';
+import { portraitImg } from './artIcons';
 
 const KIND_MARK: Record<DialogueOptionKind, string> = {
     talk: '',
@@ -20,6 +21,7 @@ const KIND_MARK: Record<DialogueOptionKind, string> = {
 
 export class DialogueWindow {
     readonly el: HTMLElement;
+    private readonly portraitEl: HTMLElement;
     private readonly nameEl: HTMLElement;
     private readonly titleEl: HTMLElement;
     private readonly textEl: HTMLElement;
@@ -28,6 +30,7 @@ export class DialogueWindow {
     private view: DialogueView | null = null;
 
     constructor(private readonly ctx: UiContext) {
+        this.portraitEl = h('span.dlg-portrait');
         this.nameEl = h('div.dlg-name');
         this.titleEl = h('div.dlg-title');
         this.textEl = h('p.dlg-text');
@@ -36,7 +39,7 @@ export class DialogueWindow {
         this.el = h(
             'div.dialogue',
             null,
-            h('header.dlg-head', null, this.nameEl, this.titleEl),
+            h('header.dlg-head', null, this.portraitEl, this.nameEl, this.titleEl),
             this.textEl,
             this.questEl,
             this.optionsEl,
@@ -121,6 +124,9 @@ export class DialogueWindow {
     private render(): void {
         const v = this.view;
         if (!v) return;
+        const portrait = portraitImg(dialoguePortraitId(v.npcId));
+        this.portraitEl.hidden = !portrait;
+        this.portraitEl.innerHTML = portrait ?? '';
         this.nameEl.textContent = tr(v.name);
         this.titleEl.textContent = tr(v.title);
         this.textEl.textContent = `«${tr(v.text)}»`;

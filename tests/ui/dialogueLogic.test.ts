@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DialogueView } from '../../src/rpg/contracts';
-import { dialogueChoiceIndex, dialogueTransition } from '../../src/ui/menus/dialogueLogic';
+import { dialogueChoiceIndex, dialoguePortraitId, dialogueTransition } from '../../src/ui/menus/dialogueLogic';
 
 const view: DialogueView = {
     npcId: 'npc',
@@ -12,6 +12,10 @@ const view: DialogueView = {
 };
 
 describe('dialogueLogic', () => {
+    it('elige el retrato por el id del PNJ', () => {
+        expect(dialoguePortraitId('la_espeja')).toBe('npc_la_espeja');
+    });
+
     it('solo devuelve el índice de una opción existente en la vista actual', () => {
         expect(dialogueChoiceIndex(null, 0)).toBeNull();
         expect(dialogueChoiceIndex(view, -1)).toBeNull();

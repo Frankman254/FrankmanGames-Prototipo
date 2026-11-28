@@ -1717,6 +1717,16 @@ input[type='search'] {
     border: 0;
     background: var(--band);
 }
+.dlg-portrait {
+    align-self: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--br-sm);
+    background: var(--well);
+}
 .dlg-name {
     font: 700 var(--fs-lg) var(--serif);
     font-variant: normal;

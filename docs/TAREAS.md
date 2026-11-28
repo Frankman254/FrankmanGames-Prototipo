@@ -792,6 +792,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-453 | Junie | Hecha (commit «JL-453: preparar propuesta de pruebas de render y UI») | `work/junie-propuestas/BOLSA_SIGUIENTE_8.md` contiene 20 propuestas no ejecutadas, verificadas con búsquedas `grep` de declaración en `src/` y ausencia de instanciación directa en `tests/`; se excluyó `DungeonFloorView`, ya instanciada en una prueba. `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (228 rutas) y `git diff --check` limpios. Sin cambios de juego, reglas, cifras ni assets; no aplica Electron. |
 
+## Cierre de JL-454 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-454 | Junie | Hecha (commit «JL-454: mostrar retrato de PNJ en diálogo») | `dialogueLogic.ts` elige `npc_<idPNJ>` y `dialogue.ts` muestra `portraitImg()` cuando el PNG existe; si falta, el contenedor queda oculto. `tests/ui/dialogueLogic.test.ts`: 4/4; `npm test`: 448 archivos, 5.155 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run build`, `npm run docs:check` (232 rutas) y `git diff --check` correctos. Electron `dialogo`: 60/60, consola limpia; captura de respaldo en `work/junie-jl454/dialogo-sin-retrato.jpg`. No hay PNG `npc_*` en `assets/portraits/`, así que no se pudo revisar visualmente la rama positiva. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
