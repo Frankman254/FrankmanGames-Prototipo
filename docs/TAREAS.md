@@ -800,6 +800,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-454 | Junie | Hecha (commit «JL-454: mostrar retrato de PNJ en diálogo») | `dialogueLogic.ts` elige `npc_<idPNJ>` y `dialogue.ts` muestra `portraitImg()` cuando el PNG existe; si falta, el contenedor queda oculto. `tests/ui/dialogueLogic.test.ts`: 4/4; `npm test`: 448 archivos, 5.155 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run build`, `npm run docs:check` (232 rutas) y `git diff --check` correctos. Electron `dialogo`: 60/60, consola limpia; captura de respaldo en `work/junie-jl454/dialogo-sin-retrato.jpg`. No hay PNG `npc_*` en `assets/portraits/`, así que no se pudo revisar visualmente la rama positiva. |
 
+## Cierre de JL-457 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-457 | Junie | Hecha (commit «JL-457: informar cobertura de imágenes esperadas») | `scripts/art/coberturaImagenes.mjs` informa cinco familias derivadas de `data/`: 6/6 retratos de héroes presentes; faltan 11 PNG de PNJ, 72 de enemigos, 24 JPG de zonas, el alias de cripta y la portada. Las ausencias no cambian el código de salida. `tests/jl457_imageCoverage.test.ts`: 1/1; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npx tsc --noEmit` limpios. No aplica Electron: auditoría de archivos sin cambio visual. Informe: `work/junie-jl457/INFORME.md`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

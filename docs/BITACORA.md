@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-457: informar cobertura de imágenes esperadas (Junie)
+
+**Qué se hizo:** Añadí `scripts/art/coberturaImagenes.mjs`, que contrasta las rutas esperadas con archivos existentes por familia y lista las ausencias sin fallar. Los IDs de héroes, PNJ, enemigos y zonas salen de `data/`; también reporta el alias de carga `crypt` → `cripta.jpg` y la portada fija. No se modificaron assets ni datos.
+
+**Validación:** El script reporta 6/6 retratos de héroes presentes y 109 imágenes ausentes (11 PNJ, 72 enemigos, 24 fondos de zona, `cripta.jpg` y portada), con código de salida 0. `tests/jl457_imageCoverage.test.ts`: 1/1; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit` y `node --check scripts/art/coberturaImagenes.mjs` limpios. No aplica Electron: no hubo cambio visual.
+
+**Evidencia:** `work/junie-jl457/INFORME.md`.
+
+---
+
 ## 2026-11-28 — JL-456: mostrar fondo opcional en portada (Junie)
 
 **Qué se hizo:** `title.ts` busca `assets/art/portada/portada.jpg` con `import.meta.glob` y aplica su URL en una capa bajo el título. `titleBackgroundUrl()` selecciona solo esa ruta; si el archivo falta, quedan los gradientes y el fondo 3D actuales. No se añadieron ni modificaron assets.
