@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-462: comprobar contexto y carpeta de música por región (Junie)
+
+**Archivos:** `tests/jl462_regionMusicFolders.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre las 18 zonas no seguras de `data/zones.json`, comprueba que `musicContext()` obtiene su contexto regional desde `REGION_TRACK` y que la carpeta `assets/audio/music/region/` y cada archivo Ogg asignado existen. No se cambiaron el runtime, los datos ni los assets.
+
+**Validación:** Prueba dirigida: 1/1; `npm test`: 451 archivos, 5.161 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. La primera suite completa previa al cambio falló una medición de `tests/jl70_secondaryIntegration.test.ts` (20 `SecondaryPhysics`: 0,8458 ms frente al límite de 0,5 ms); la suite final pasó sin ese fallo. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl462/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-461: revisar siluetas de tocados en Electron (Junie)
 
 **Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
