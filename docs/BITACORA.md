@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-467: validar referencias de botín y reparto (Junie)
+
+**Archivos:** `tests/jl467_lootSpoilsReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba recursiva para localizar `itemId` e `itemIds` en `loot.json` y `spoils.json`, validar cada ID contra `items.json` y comprobar el detector con referencias sintéticas rotas. Las 53 tablas de `loot.json` contienen 774 referencias válidas. `spoils.json` solo declara reglas de reparto y no contiene referencias directas a objetos; si se añaden campos `itemId`/`itemIds`, la prueba también los validará. No se cambiaron los JSON, reglas ni cifras.
+
+**Validación:** Las pruebas dirigidas de JL-467, JL-303, JL-13 y D-45 pasan 18/18; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` y `git diff --check` limpios. `npm test`: 454 archivos pasan, 2 fallan y 1 se omite (5.175 aprobadas, 2 fallidas y 1 `todo`); las dos fallas son las pruebas de procedencia por los GLB femeninos de OMP aún sin fila en `PROCEDENCIA.md`, igual que en la línea base. El fallo adicional de `eq10_diablicaEspeja.test.ts` que apareció en la línea base no se reprodujo. No se modificaron los archivos ajenos ni sus pruebas. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl467/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-466: verificar modelo o respaldo de cada enemigo (Junie)
 
 **Archivos:** `tests/jl466_enemyModelCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

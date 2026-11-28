@@ -851,6 +851,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-466 | Junie | Hecha (commit «JL-466: verificar modelo o respaldo de cada enemigo») | `tests/jl466_enemyModelCoverage.test.ts` recorre los 72 enemigos, resuelve las plantillas del manifiesto y exige un GLB existente o un fallback procedural válido declarado. Los 72 tienen actualmente un GLB existente; no se modificaron datos ni assets. Prueba dirigida 2/2; `npx tsc --noEmit` y `npm run typecheck` limpios. `npm run docs:check` (235 rutas) y `git diff --check` limpios. `npm test` y la repetición final `npx vitest run`: 453 archivos pasan, 2 fallan en las pruebas de procedencia por tres GLB femeninos de OMP aún no registrados; el mismo fallo ya estaba presente en la línea base y no se tocó. Evidencia: `work/junie-jl466/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
 
+## Cierre de JL-467 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-467 | Junie | Hecha (commit «JL-467: validar referencias de botín y reparto») | `tests/jl467_lootSpoilsReferences.test.ts` comprueba referencias `itemId`/`itemIds` en `loot.json` y `spoils.json`, con control negativo. Las 53 tablas de botín contienen 774 referencias y todas resuelven a objetos existentes; `spoils.json` no contiene referencias directas hoy. No se modificaron datos ni cifras. Pruebas relacionadas 18/18; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` y `git diff --check` limpios. Suite completa: 454 archivos pasan y 2 fallan por tres GLB femeninos de OMP sin fila en `PROCEDENCIA.md`, el mismo fallo que la línea base; el fallo adicional de `eq10_diablicaEspeja.test.ts` de la línea base no se reprodujo. Evidencia: `work/junie-jl467/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
