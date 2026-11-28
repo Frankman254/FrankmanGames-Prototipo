@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-470: validar umbrales de bonificación de sets (Junie)
+
+**Archivos:** `tests/jl470_setBonusThresholds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba que cuenta las piezas de cada conjunto desde el `setId` de `items.json` y comprueba que ningún umbral de `sets.json` lo supera. Los 137 sets tienen 812 piezas asignadas y 282 umbrales válidos; el control negativo verifica que se detecta un valor superior y acepta el umbral igual al número de piezas. No se modificaron los catálogos ni las cifras.
+
+**Validación:** `tests/jl470_setBonusThresholds.test.ts`: 2/2; `npx vitest run`: 460 archivos pasan, 1 omitido, 5.192 pruebas aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl470/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — HZ-BUG-01: los apoyos se lanzan sobre uno mismo (Claude)
 
 **Archivos:** `src/sim/world.ts`, `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/hzBug01_apoyoUnoMismo.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`.

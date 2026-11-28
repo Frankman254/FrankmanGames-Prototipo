@@ -865,6 +865,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-468 | Junie | Hecha (commit «JL-468: validar referencias de misiones») | `tests/jl468_questReferences.test.ts` valida las referencias de PNJ, objetos y enemigos de todas las misiones, incluidos los PNJ de objetivos, objetos de pesca y recompensas, y ambos catálogos de enemigos. El control negativo cubre dador, entrega, objetivos y recompensas. Las 9 misiones actuales pasan; no se modificaron datos ni cifras. Prueba dirigida 2/2; `npm test`: 457 archivos pasan, 1 omitido, 5.179 pruebas aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (236 rutas), Prettier específico y `git diff --check` limpios. Evidencia: `work/junie-jl468/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
 
+## Cierre de JL-470 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-470 | Junie | Hecho (commit «JL-470: validar umbrales de bonificación de sets») | `tests/jl470_setBonusThresholds.test.ts` cuenta las piezas por `setId` en `items.json` y exige que cada umbral de `sets.json` no supere ese total. Los 137 sets, 812 objetos asignados y 282 umbrales actuales pasan; el control negativo confirma que se detecta un umbral superior y acepta uno igual. No se modificaron datos ni cifras. Prueba dirigida 2/2; suite completa: 460 archivos pasan, 1 omitido, 5.192 aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. Evidencia: `work/junie-jl470/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
