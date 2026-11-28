@@ -108,6 +108,17 @@ describe('aspecto del personaje', () => {
         expect(keep()).toEqual(['Cara_0', 'Ceja_natural', 'Ojos']);
     });
 
+    it('PJ-H04: un modelo con una sola cara la usa para cualquier variante elegida', () => {
+        const parts = ['Cara_0', 'Ropa', 'Pelo_short', 'Pelo_long'];
+        const keep = (look?: Partial<CharacterLook>): string[] =>
+            parts.filter(pieceChooser(look as CharacterLook | undefined, new Set(parts)));
+        expect(keep({ face: 2, hairCut: 'long' })).toEqual(['Cara_0', 'Ropa', 'Pelo_long']);
+        expect(keep({ face: 0 })).toEqual(['Cara_0', 'Ropa', 'Pelo_short']);
+        // con las cuatro caras sigue eligiendo la pedida
+        const cuatro = ['Cara_0', 'Cara_1', 'Cara_2', 'Cara_3'];
+        expect(cuatro.filter(pieceChooser({ face: 2 } as CharacterLook, new Set(cuatro)))).toEqual(['Cara_2']);
+    });
+
     it('PJ-H01: la ranura de tinte es lo que va tras el último «:» (copia + héroe + ranura)', () => {
         expect(paletteSlot('player:heroe_cazador:cloth')).toBe('cloth');
         expect(paletteSlot('player:heroe_cazador:skin.001')).toBe('skin');

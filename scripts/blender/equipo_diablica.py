@@ -47,7 +47,8 @@ PADRE = {'falda': 'hips', 'coleta': 'head', 'careta': 'head', 'cintas_oreja': 'h
 # PJ-H01 (2026-11-28): los hombres pasan a `heroes_h/<clase>`; la clave de la tabla es el nombre
 # del GLB sin carpeta, como la busca el motor.
 HEROES = ['centinela_anime', 'centinela_f_anime', 'oraculo_anime', 'oraculo_f_anime', 'cazador_anime',
-          'cazador_f_anime', 'heroes_h/centinela', 'heroes_h/oraculo', 'heroes_h/cazador']
+          'cazador_f_anime', 'heroes_h/centinela', 'heroes_h/oraculo', 'heroes_h/cazador',
+          'heroes_m/centinela_f', 'heroes_m/oraculo_f', 'heroes_m/cazador_f']
 # Lo que no cuenta como cuerpo al medir un héroe: lo quita lo puesto o es pelo, arma o accesorio.
 NO_CUERPO = ('Pelo', 'Capa', 'Banda', 'Yelmo', 'Capucha', 'Lanza', 'Arma_', 'Escudo')
 LARGO_E = {}  # largo de cada hueso de La Espeja

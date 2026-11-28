@@ -186,10 +186,10 @@
     },
     "centinela_f": {
       "kind": "gltf",
-      "file": "assets/models/centinela_f_anime.glb",
+      "file": "assets/models/heroes_m/centinela_f.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
-      "height": 1.62,
+      "height": 1.65,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -240,18 +240,18 @@
           "joint": "head",
           "at": [
             0,
-            1.46,
+            1.52,
             0.02
           ],
-          "scale": 0.75,
+          "scale": 0.58,
           "kinds": {
             "hat": {
               "at": [
                 0,
-                1.525,
+                1.585,
                 0
               ],
-              "scale": 0.78
+              "scale": 0.64
             }
           }
         },
@@ -259,8 +259,8 @@
           "joint": "chest",
           "at": [
             0,
-            1.32,
-            -0.1
+            1.3,
+            -0.13
           ],
           "scale": 0.85
         }
@@ -350,10 +350,10 @@
     },
     "oraculo_f": {
       "kind": "gltf",
-      "file": "assets/models/oraculo_f_anime.glb",
+      "file": "assets/models/heroes_m/oraculo_f.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
-      "height": 1.62,
+      "height": 1.65,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -404,18 +404,18 @@
           "joint": "head",
           "at": [
             0,
-            1.46,
+            1.52,
             0.02
           ],
-          "scale": 0.75,
+          "scale": 0.58,
           "kinds": {
             "hat": {
               "at": [
                 0,
-                1.525,
+                1.585,
                 0
               ],
-              "scale": 0.78
+              "scale": 0.64
             }
           }
         },
@@ -423,8 +423,8 @@
           "joint": "chest",
           "at": [
             0,
-            1.32,
-            -0.1
+            1.3,
+            -0.13
           ],
           "scale": 0.85
         }
@@ -514,10 +514,10 @@
     },
     "cazador_f": {
       "kind": "gltf",
-      "file": "assets/models/cazador_f_anime.glb",
+      "file": "assets/models/heroes_m/cazador_f.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
-      "height": 1.62,
+      "height": 1.65,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -568,18 +568,18 @@
           "joint": "head",
           "at": [
             0,
-            1.46,
+            1.52,
             0.02
           ],
-          "scale": 0.75,
+          "scale": 0.58,
           "kinds": {
             "hat": {
               "at": [
                 0,
-                1.525,
+                1.585,
                 0
               ],
-              "scale": 0.78
+              "scale": 0.64
             }
           }
         },
@@ -587,8 +587,8 @@
           "joint": "chest",
           "at": [
             0,
-            1.32,
-            -0.1
+            1.3,
+            -0.13
           ],
           "scale": 0.85
         }

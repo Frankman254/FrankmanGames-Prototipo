@@ -146,7 +146,11 @@ export class GltfCharacter implements CharacterModel {
                 for (const n of inst.rootNodes) n.parent = this.inner;
                 this.gltfRoot = inst.rootNodes[0] ?? null;
                 const wanted = look && entry.parts ? modelPartsFor(look) : null;
-                const pick = pieceChooser(look);
+                const parts = new Set<string>();
+                for (const n of inst.rootNodes)
+                    for (const m of n.getChildMeshes(false))
+                        parts.add(m.name.slice(m.name.indexOf(':') + 1).replace(/_primitive\d+$/, ''));
+                const pick = pieceChooser(look, parts);
                 const unused: AbstractMesh[] = [];
                 for (const n of inst.rootNodes) {
                     for (const d of n.getDescendants(false)) this.joints.set(d.name.slice(d.name.indexOf(':') + 1), d);
@@ -735,8 +739,10 @@ export function paletteSlot(materialName: string): string {
  * no deja ninguno. Sin corte elegido queda el primero que aparezca. De las cejas `Ceja_<estilo>`
  * (PJ-H01), la elegida o `natural`. El resto pasa siempre.
  */
-export function pieceChooser(look?: CharacterLook): (part: string) => boolean {
-    const face = `Cara_${look?.face ?? 0}`;
+export function pieceChooser(look?: CharacterLook, parts?: ReadonlySet<string>): (part: string) => boolean {
+    // Un modelo con una sola cara (la cabeza anime de PJ-H04) la usa para cualquier variante.
+    const wantedFace = `Cara_${look?.face ?? 0}`;
+    const face = !parts || parts.has(wantedFace) ? wantedFace : 'Cara_0';
     let firstHair: string | null = null;
     return (part) => {
         if (/^Cara_\d+$/.test(part)) return part === face;

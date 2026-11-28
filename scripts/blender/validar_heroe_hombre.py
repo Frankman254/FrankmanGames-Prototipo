@@ -1,4 +1,5 @@
-# Valida los héroes hombre de scripts/blender/heroe_hombre.py (PJ-H01).
+# Valida los héroes de scripts/blender/heroe_hombre.py: hombre (PJ-H01, heroes_h/) y mujer con
+# cabeza anime (PJ-H04, heroes_m/, `--sexo m --anime`).
 #   Blender -b --factory-startup -P scripts/blender/validar_heroe_hombre.py
 # Sale con código 1 si algún GLB incumple: triángulos, tamaño, ranuras de tinte, piel que
 # asome bajo el cuello por detrás, peinados por debajo de la coronilla o piel sin neutralizar.
@@ -10,11 +11,16 @@ import bpy
 import numpy as np
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CARPETA = os.path.join(RAIZ, 'assets', 'models', 'heroes_h')
 MAX_TRI = 19000
-MAX_MB = 5.0
-RANURAS = {'skin', 'hair', 'cloth', 'trim', 'gear', 'eyes', 'iris', 'pupila'}
-PIEZAS = {'Cara_0', 'Ropa', 'Ropa2', 'Botas', 'Ojos', 'Ceja_natural', 'Pelo_short', 'Pelo_long'}
+# carpeta → (MB máximos, piezas obligatorias). La cabeza anime es una sola Cara_0 (el motor la
+# usa para cualquier variante).
+CARPETAS = {
+    'heroes_h': (5.0, {'Cara_0', 'Ropa', 'Ropa2', 'Botas', 'Ojos', 'Ceja_natural', 'Pelo_short',
+                       'Pelo_long'}),
+    'heroes_m': (5.0, {'Cara_0', 'Ropa', 'Botas', 'Pelo_short',
+                       'Pelo_long', 'Pelo_bun'}),
+}
+RANURAS = {'skin', 'hair', 'cloth', 'trim', 'gear', 'eyes', 'iris', 'pupila', 'rostro'}
 
 fallos = []
 
@@ -23,7 +29,7 @@ def mal(clase, msg):
     fallos.append(f'{clase}: {msg}')
 
 
-def revisar(path):
+def revisar(path, MAX_MB, PIEZAS):
     clase = os.path.splitext(os.path.basename(path))[0]
     mb = os.path.getsize(path) / 1e6
     if mb > MAX_MB:
@@ -68,9 +74,11 @@ def revisar(path):
     print(f'VALIDAR {clase}: {tri} tri, {mb:.1f} MB')
 
 
-for f in sorted(os.listdir(CARPETA)):
-    if f.endswith('.glb'):
-        revisar(os.path.join(CARPETA, f))
+for carpeta, (mb, piezas) in CARPETAS.items():
+    d = os.path.join(RAIZ, 'assets', 'models', carpeta)
+    for f in sorted(os.listdir(d)):
+        if f.endswith('.glb'):
+            revisar(os.path.join(d, f), mb, piezas)
 for x in fallos:
     print('FALLO', x)
 print('VALIDAR', 'OK' if not fallos else f'{len(fallos)} fallos')

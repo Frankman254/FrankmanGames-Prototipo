@@ -25,10 +25,15 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location('heroes_cc0', os.path.join(AQUI, 'heroes_cc0.py'))
 H = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(H)
+_spec = importlib.util.spec_from_file_location('cabeza_anime', os.path.join(AQUI, 'cabeza_anime.py'))
+CA = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(CA)
 
 FANTASY = os.path.join(H.DESC, 'Modular_Character_Outfits_Fantasy',
                        'Modular Character Outfits - Fantasy[Standard]', 'Exports', 'glTF (Godot-Unreal)')
 SALIDA = os.path.join(H.RAIZ, 'assets', 'models', 'heroes_h')
+ANIME = False                           # --anime: cabeza anime (cabeza_anime.py, PJ-H04)
+SEXO, GENERO, SUF = 'h', 'Male', ''     # --sexo m: mujer (Female_*, heroes_m/, sufijo _f)
 TEX_N = 1024
 TRI_CARA = 1600          # cabeza y cuello (Cara_N), tras el recorte
 Z_CUELLO = 1.455          # (m, antes de escalar) bajo esto el cuerpo de la base lo tapa la ropa
@@ -165,8 +170,8 @@ def pintar_iris(ojos, clase):
     import bmesh
     bpy.context.view_layer.update()
     mw = ojos.matrix_world
-    m_iris = H.ranura(f'heroe_{clase}:iris', rough=0.3, rgb=(0.16, 0.09, 0.05))
-    m_pupila = H.ranura(f'heroe_{clase}:pupila', rough=0.2, rgb=(0.02, 0.02, 0.02))
+    m_iris = H.ranura(f'heroe_{clase}{SUF}:iris', rough=0.3, rgb=(0.16, 0.09, 0.05))
+    m_pupila = H.ranura(f'heroe_{clase}{SUF}:pupila', rough=0.2, rgb=(0.02, 0.02, 0.02))
     mats = ojos.data.materials
     for m in (m_iris, m_pupila):
         mats.append(m)
@@ -229,13 +234,13 @@ def recortar_a_cabeza(piel, z_corte):
 
 def importar_traje(kind, k):
     prev = set(bpy.context.scene.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(FANTASY, 'Outfits', f'Male_{kind}.gltf'))
+    bpy.ops.import_scene.gltf(filepath=os.path.join(FANTASY, 'Outfits', f'{GENERO}_{kind}.gltf'))
     H.basura()
     nuevos = [o for o in bpy.context.scene.objects if o not in prev]
     arm = next(o for o in nuevos if o.type == 'ARMATURE')
     arm.scale = (k, k, k)
     bpy.context.view_layer.update()
-    piezas = {o.name.replace(f'Male_{kind}_', ''): o for o in nuevos if o.type == 'MESH'}
+    piezas = {o.name.replace(f'{GENERO}_{kind}_', ''): o for o in nuevos if o.type == 'MESH'}
     return arm, piezas
 
 
@@ -245,9 +250,9 @@ def construir(clase, exportar=True):
     H.operaciones_clase = lambda c, s: []
     H.TRI['cuerpo'] = 100000                # sin decimar: sólo queda la cabeza (TRI_CARA)
     H.TRI['cara'] = 100000                 # sin decimar aún: se recorta al cuello y luego
-    arm_b, cuerpo, cejas, ojos, k, head_off = H.importar_armazon(clase, 'h')
+    arm_b, cuerpo, cejas, ojos, k, head_off = H.importar_armazon(clase, SEXO)
     actos = H.cargar_acciones()
-    piezas = H.construir_piezas(arm_b, cuerpo, cejas, ojos, clase, 'h', head_off)
+    piezas = H.construir_piezas(arm_b, cuerpo, cejas, ojos, clase, SEXO, head_off)
     # La isla UV de la cara cubre toda la piel de la base: Cara_N y Piel se recortan al cuello.
     for o in piezas['caras'] + [cuerpo]:
         recortar_a_cabeza(o, Z_CUELLO * k)
@@ -268,13 +273,13 @@ def construir(clase, exportar=True):
                 m.object = arm
     bpy.data.objects.remove(arm_b, do_unlink=True)
     gris, clases, nrm = textura_gris(kind)
-    m_cloth = material_tela(f'heroe_{clase}:cloth', gris, nrm, rough=0.85)
-    m_trim = material_tela(f'heroe_{clase}:trim', gris, nrm, rough=0.6)
-    m_gear = material_tela(f'heroe_{clase}:gear', gris, nrm, rough=0.35, metal=0.7)
-    m_piel = next(m for m in bpy.data.materials if m.name == f'heroe_{clase}:skin')
-    m_manos = H.ranura(f'heroe_{clase}:skin_manos', img=_img(os.path.join(
-        FANTASY, 'Modular Parts', 'T_Regular_Male_Dark_BaseColor.png'), TEX_N // 2))
-    m_manos.name = f'heroe_{clase}:skin.001'     # misma ranura de tinte que la cara
+    m_cloth = material_tela(f'heroe_{clase}{SUF}:cloth', gris, nrm, rough=0.85)
+    m_trim = material_tela(f'heroe_{clase}{SUF}:trim', gris, nrm, rough=0.6)
+    m_gear = material_tela(f'heroe_{clase}{SUF}:gear', gris, nrm, rough=0.35, metal=0.7)
+    m_piel = next(m for m in bpy.data.materials if m.name == f'heroe_{clase}{SUF}:skin')
+    m_manos = H.ranura(f'heroe_{clase}{SUF}:skin_manos', img=_img(os.path.join(
+        FANTASY, 'Modular Parts', f'T_Regular_{GENERO}_Dark_BaseColor.png'), TEX_N // 2))
+    m_manos.name = f'heroe_{clase}{SUF}:skin.001'     # misma ranura de tinte que la cara
     for m in (m_piel, m_manos):
         piel_neutra(m)
     pintar_iris(piezas['ojos'], clase)
@@ -289,6 +294,8 @@ def construir(clase, exportar=True):
         H.shape_keys_pieza(o)
         ropa.append(o)
     H.encadenar_pelo_largo(arm, piezas['pelos']['long'], 3)
+    if ANIME:
+        CA.poner_cabeza_anime(arm, f'{clase}{SUF}', Z_CUELLO * k)
     # clips (como heroes_cc0.construir)
     tracks = []
     for dest, src in H.MAPA_CLIPS.items():
@@ -330,7 +337,7 @@ def construir(clase, exportar=True):
         for o in vis:
             o.select_set(True)
         bpy.context.view_layer.objects.active = arm
-        bpy.ops.export_scene.gltf(filepath=os.path.join(SALIDA, f'{clase}.glb'),
+        bpy.ops.export_scene.gltf(filepath=os.path.join(SALIDA, f'{clase}{SUF}.glb'),
                                   export_format='GLB', use_selection=True,
                                   export_animations=True, export_animation_mode='NLA_TRACKS',
                                   export_apply=False, export_materials='EXPORT',
@@ -339,10 +346,15 @@ def construir(clase, exportar=True):
 
 
 def main(argv):
+    global SEXO, GENERO, SUF, SALIDA, ANIME
+    ANIME = '--anime' in argv
+    if '--sexo' in argv and argv[argv.index('--sexo') + 1] == 'm':
+        SEXO, GENERO, SUF = 'm', 'Female', '_f'
+        SALIDA = os.path.join(H.RAIZ, 'assets', 'models', 'heroes_m')
     clases = [argv[argv.index('--hero') + 1]] if '--hero' in argv else list(TRAJE)
     for c in clases:
         _, vis, total = construir(c)
-        print(f'HEROE_H {c}: {total} triangulos, {len(vis) - 1} mallas')
+        print(f'HEROE_{SEXO.upper()} {c}{SUF}: {total} triangulos, {len(vis) - 1} mallas')
 
 
 if __name__ == '__main__':

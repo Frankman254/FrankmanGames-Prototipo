@@ -8375,6 +8375,18 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 **Evidencia:** `work/claude-pjh01/electron_v1.jpg` (antes: ropa blanca y piel en la nuca), `electron_v2.jpg`, `electron_v3.jpg`, `caras_v1.jpg`, `oraculo_pelo.jpg`.
 
+## 2026-11-28 — PJ-H04: cara anime de la Diablica en las heroínas, retratos y emblemas de Codex (Claude)
+
+**Archivos:** `scripts/blender/cabeza_anime.py` (nuevo), `scripts/blender/heroe_hombre.py` (`--sexo m`, `--anime`), `scripts/blender/validar_heroe_hombre.py`, `scripts/blender/equipo_diablica.py`, `assets/models/heroes_m/{centinela,oraculo,cazador}_f.glb`, `assets/portraits/{ember_vanguard,storm_weaver,mangrove_hunter}_{m,f}.png`, `assets/icons/classes/*.png`, `data/assets.json`, `data/art/ajusteEquipo.json`, `src/render/characters/gltfCharacter.ts`, `tests/characterAppearance.test.ts`, `tests/eq10_diablicaEspeja.test.ts`, `PROCEDENCIA.md`, docs.
+
+**Qué se hizo:** Las tres heroínas pasan al cuerpo nuevo (ropa Fantasy femenina de Quaternius sobre la base UBC, mismos clips que los hombres) con la cabeza de la Diablica Espeja: cara y cuello de su malla `Cuerpo` con su textura pintada (ranura `:rostro`, sin tinte), escalados a la cabeza del héroe y con los pesos de la cara UBC copiados por cercanía; del pelo de la Diablica queda el flequillo y los mechones de los lados (la coleta chocaba). La calva que en la Diablica tapa el tocado se cubre con los peinados UBC (corto, largo y moño) escalados a la cabeza nueva, con el flequillo unido y pasado a gris para que se tiña igual. Sólo hay `Cara_0`: el motor la usa para cualquier variante de cara (`pieceChooser` con las piezas del modelo). Plantillas `*_f` a `heroes_m/` con altura 1,65 y anclas de cabeza/sombrero/espalda medidas (PROPUESTA, sombrero sin revisar). Ajuste del ajuar de La Espeja añadido para los tres GLB nuevos sin tocar las entradas anteriores. Con las imágenes de Codex se sustituyen los seis retratos de clase y los tres emblemas por los «base» (el emblema del espejo no tiene clase); las hojas de personaje quedan como referencia para las caras de hombre.
+
+**Cómo se verificó:** validador 6/6 (heroínas 10 027–11 638 triángulos, 4,1–4,8 MB); `validar_aux_icons.py` 101 PNG; `tests/characterAppearance.test.ts` 9/9, EQ-10 6/6; `npm test` sin fallos propios (jl42 por carga, pasa solo); `npm run typecheck`, `npm run build`, `checkPublishable` y `npm run docs:check` limpios. Electron (`work/claude-pjh04/qa.js`): las tres cargan `heroes_m/` con cara, peinado y flequillo teñidos; frente, 3/4, espalda y andar.
+
+**Pendiente:** caras de hombre anime (las hojas de Codex piden rasgos propios; la de la Diablica es femenina), caras distintas por variante, que el tono de piel elegido llegue a la cara pintada (hoy sólo a las manos) y bajar algo el rubor, que en el juego se ve fuerte.
+
+**Evidencia:** `work/claude-pjh04/electron_mujeres.jpg`, `electron_caras.jpg`, `cf_cortes.png`, `retratos_antes_despues.jpg`, `emblemas.jpg`; versiones anteriores de retratos y emblemas en `work/claude-pjh04/antes/`.
+
 ## 2026-11-28 — CRIPTA-100: Berto baja hasta el piso 100 (Claude)
 
 **Archivos:** `data/rpg/npcs.json`, `data/i18n/en.content.json`, `tests/cripta100_bertoPisos.test.ts`, docs.
