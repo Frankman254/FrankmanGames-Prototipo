@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-450: aclarar estados de JL-384…449 (Junie)
+
+**Qué se hizo:** Corregí el resumen del lote JL-384…JL-423: JL-423 ya no figura pendiente y JL-421 permanece explícitamente bloqueada. El resumen JL-424…JL-453 refleja JL-450 cerrada, las bloqueadas JL-430/431/439 y las pendientes JL-451…453; también aclaré que el cierre JL-420 describe el corte del 2026-11-27. Sin cambios de código, pruebas, datos ni assets.
+
+**Validación:** `npm run docs:check` (228 rutas), `npm test` (448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npx tsc --noEmit` y `git diff --check` limpios. No aplica Electron: cambio documental sin elemento visual.
+
+**Evidencia:** resúmenes vigentes en `docs/TAREAS.md` y estados de la cola en `work/prompts-noche/COLA_JUNIE.md`.
+
+---
+
 ## 2026-11-28 — JL-449: validar suite completa y QA por tandas (Junie)
 
 **Qué se hizo:** Repetí los diez escenarios Electron de JL-424…JL-448 en seis tandas y verifiqué suite, typecheck y build. No cambié código, pruebas, datos ni assets.
