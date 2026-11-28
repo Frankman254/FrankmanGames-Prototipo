@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-471: verificar modelos e iconos de mascotas (Junie)
+
+**Archivos:** `tests/jl471_petAssetCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre las cuatro mascotas de `data/rpg/pets.json`, resuelve sus entradas `pet.<id>` y plantillas de `data/assets.json`, comprueba que sus cuatro modelos GLB existen y que cada icono `assets/icons/pets/<id>.png` existe. En la verificación final, los modelos son `zorro.glb`, `buho.glb`, `tortuga.glb` y `lobo_espiritual.glb` (para `spirit_wolf`). OMP cambió en paralelo la plantilla local de `spirit_wolf` desde `bestia` a `lobo_espiritual`; ambos GLB existen, y el cambio en `data/assets.json` no forma parte de este commit. El control negativo detecta referencias ausentes, plantillas desconocidas, rutas inseguras y modelos procedurales inválidos. No cambié datos ni assets como parte de JL-471.
+
+**Validación:** `tests/jl471_petAssetCoverage.test.ts`: 2/2; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. La primera ejecución de `npm test` detectó cuatro GLB concurrentes sin validador declarado; OMP añadió después el validador y el registro en archivos ajenos, que no se incluyeron. Repeticiones finales de `npm test` y `npx vitest run`: 462 archivos, 5.199 aprobadas, 1 omitida y 1 `todo`, sin fallos. No aplica Electron: prueba de integridad sin cambio visual.
+
+**Evidencia:** `work/junie-jl471/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-470: validar umbrales de bonificación de sets (Junie)
 
 **Archivos:** `tests/jl470_setBonusThresholds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
