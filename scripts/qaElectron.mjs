@@ -172,6 +172,7 @@ async function restartElectron() {
         ws.once('open', resolve);
         ws.once('error', reject);
     });
+    attachMessageHandler(ws);
     // Reiniciar el contador de ids CDP.
     nextId = 1;
     waiting.clear();
@@ -182,56 +183,59 @@ async function restartElectron() {
     await cdp('Page.navigate', { url });
     await sleep(2000);
 }
-ws.on('message', (raw) => {
-    const m = JSON.parse(raw);
-    if (m.id && waiting.has(m.id)) {
-        const { ok, fail } = waiting.get(m.id);
-        waiting.delete(m.id);
-        if (m.error) fail(new Error(m.error.message));
-        else ok(m.result);
-    } else if (
-        m.method === 'Network.requestWillBeSent' &&
-        !m.params.request.url.includes('?import') &&
-        /\/equipo(?:-[^/?#]+)?\.glb(?:[?#]|$)/i.test(m.params.request.url)
-    ) {
-        const load = {
-            requestId: m.params.requestId,
-            url: m.params.request.url,
-            startedAtSeconds: m.params.timestamp,
-            wallTime: m.params.wallTime,
-        };
-        assetLoadEvents.push(load);
-        assetLoadsByRequest.set(m.params.requestId, load);
-    } else if (m.method === 'Network.responseReceived' && assetLoadsByRequest.has(m.params.requestId)) {
-        const load = assetLoadsByRequest.get(m.params.requestId);
-        load.response = {
-            status: m.params.response.status,
-            mimeType: m.params.response.mimeType,
-            receivedAtSeconds: m.params.timestamp,
-        };
-    } else if (m.method === 'Network.loadingFinished' && assetLoadsByRequest.has(m.params.requestId)) {
-        const load = assetLoadsByRequest.get(m.params.requestId);
-        load.finishedAtSeconds = m.params.timestamp;
-        load.durationMs = +((m.params.timestamp - load.startedAtSeconds) * 1000).toFixed(3);
-        load.encodedDataLength = m.params.encodedDataLength;
-    } else if (m.method === 'Network.loadingFailed' && assetLoadsByRequest.has(m.params.requestId)) {
-        assetLoadsByRequest.get(m.params.requestId).error = m.params.errorText;
-    } else if (m.method === 'Runtime.exceptionThrown') {
-        consoleErrors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
-    } else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
-        consoleErrors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
-    } else if (m.method === 'Page.screencastFrame') {
-        const frame = m.params;
-        screencastFrames?.push({
-            data: frame.data,
-            timestamp: frame.metadata?.timestamp ?? null,
-            receivedAt: Date.now(),
-        });
-        void cdp('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch((error) => {
-            consoleErrors.push(`CDP screencastFrameAck: ${error.message}`);
-        });
-    }
-});
+function attachMessageHandler(socket) {
+    socket.on('message', (raw) => {
+        const m = JSON.parse(raw);
+        if (m.id && waiting.has(m.id)) {
+            const { ok, fail } = waiting.get(m.id);
+            waiting.delete(m.id);
+            if (m.error) fail(new Error(m.error.message));
+            else ok(m.result);
+        } else if (
+            m.method === 'Network.requestWillBeSent' &&
+            !m.params.request.url.includes('?import') &&
+            /\/equipo(?:-[^/?#]+)?\.glb(?:[?#]|$)/i.test(m.params.request.url)
+        ) {
+            const load = {
+                requestId: m.params.requestId,
+                url: m.params.request.url,
+                startedAtSeconds: m.params.timestamp,
+                wallTime: m.params.wallTime,
+            };
+            assetLoadEvents.push(load);
+            assetLoadsByRequest.set(m.params.requestId, load);
+        } else if (m.method === 'Network.responseReceived' && assetLoadsByRequest.has(m.params.requestId)) {
+            const load = assetLoadsByRequest.get(m.params.requestId);
+            load.response = {
+                status: m.params.response.status,
+                mimeType: m.params.response.mimeType,
+                receivedAtSeconds: m.params.timestamp,
+            };
+        } else if (m.method === 'Network.loadingFinished' && assetLoadsByRequest.has(m.params.requestId)) {
+            const load = assetLoadsByRequest.get(m.params.requestId);
+            load.finishedAtSeconds = m.params.timestamp;
+            load.durationMs = +((m.params.timestamp - load.startedAtSeconds) * 1000).toFixed(3);
+            load.encodedDataLength = m.params.encodedDataLength;
+        } else if (m.method === 'Network.loadingFailed' && assetLoadsByRequest.has(m.params.requestId)) {
+            assetLoadsByRequest.get(m.params.requestId).error = m.params.errorText;
+        } else if (m.method === 'Runtime.exceptionThrown') {
+            consoleErrors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+        } else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+            consoleErrors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+        } else if (m.method === 'Page.screencastFrame') {
+            const frame = m.params;
+            screencastFrames?.push({
+                data: frame.data,
+                timestamp: frame.metadata?.timestamp ?? null,
+                receivedAt: Date.now(),
+            });
+            void cdp('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch((error) => {
+                consoleErrors.push(`CDP screencastFrameAck: ${error.message}`);
+            });
+        }
+    });
+}
+attachMessageHandler(ws);
 const cdp = (method, params = {}) =>
     new Promise((ok, fail) => {
         const id = nextId++;
@@ -2773,6 +2777,75 @@ const scenarios = {
             `pico ${peak}, al principio ${mix.voices}`,
         );
         await js('clearInterval(window.__qaVida)');
+    },
+
+    /** JL-464: el volumen de ambiente en cero sobrevive un reinicio de Electron. */
+    async jl464AmbienteTrasReinicio() {
+        await resize(1920, 1080);
+        await cdp('Page.navigate', { url });
+        await until(`!!document.querySelector('.title-screen')?.offsetParent`, 30000, 'portada antes del reinicio');
+        await button('Opciones');
+        await until(`!!document.querySelector('.opt-tab')`, 5000, 'opciones antes del reinicio');
+        await click('.opt-tab', 'Sonido');
+        await until(`!!document.querySelector('[data-opt="ambienceVolume"]')`, 5000, 'volumen de ambiente');
+
+        const before = await js(`(() => {
+            const input = document.querySelector('[data-opt="ambienceVolume"]');
+            return { value: input?.value ?? null, label: input?.nextElementSibling?.textContent ?? null };
+        })()`);
+        check('JL-464: opciones muestra el volumen ambiente inicial', Number(before.value) > 0, JSON.stringify(before));
+        await shot('jl464-ambiente-antes');
+
+        await js(`(() => {
+            const input = document.querySelector('[data-opt="ambienceVolume"]');
+            input.value = '0';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+        await until(
+            `JSON.parse(localStorage.getItem('frankmangames.options') || '{}').ambienceVolume === 0`,
+            5000,
+            'ambiente guardado en cero',
+        );
+        const savedBeforeRestart = await js(`(() => {
+            const input = document.querySelector('[data-opt="ambienceVolume"]');
+            return {
+                value: input?.value ?? null,
+                label: input?.nextElementSibling?.textContent ?? null,
+                saved: JSON.parse(localStorage.getItem('frankmangames.options') || '{}').ambienceVolume,
+            };
+        })()`);
+        check(
+            'JL-464: el deslizador muestra y guarda ambiente a 0 antes del reinicio',
+            savedBeforeRestart.value === '0' && savedBeforeRestart.label === '0 %' && savedBeforeRestart.saved === 0,
+            JSON.stringify(savedBeforeRestart),
+        );
+        await shot('jl464-ambiente-cero-antes-reinicio');
+
+        await restartElectron();
+        await resize(1920, 1080);
+        await until(`!!document.querySelector('.title-screen')?.offsetParent`, 30000, 'portada tras reiniciar');
+        await button('Opciones');
+        await until(`!!document.querySelector('.opt-tab')`, 5000, 'opciones tras reiniciar');
+        await click('.opt-tab', 'Sonido');
+        await until(`!!document.querySelector('[data-opt="ambienceVolume"]')`, 5000, 'volumen tras reiniciar');
+        const afterRestart = await js(`(() => {
+            const input = document.querySelector('[data-opt="ambienceVolume"]');
+            return {
+                value: input?.value ?? null,
+                label: input?.nextElementSibling?.textContent ?? null,
+                saved: JSON.parse(localStorage.getItem('frankmangames.options') || '{}').ambienceVolume,
+                runtime: window.__audio?.vol?.ambienceVolume ?? null,
+            };
+        })()`);
+        check(
+            'JL-464: ambiente sigue a 0 en opciones después de reiniciar Electron',
+            afterRestart.value === '0' &&
+                afterRestart.label === '0 %' &&
+                afterRestart.saved === 0 &&
+                afterRestart.runtime === 0,
+            JSON.stringify(afterRestart),
+        );
+        await shot('jl464-ambiente-despues-reinicio');
     },
 
     /** Música por contexto (creador, 2026-11-19): pueblo, pelea en pueblo, cripta y guardián, cada una en bucle. */

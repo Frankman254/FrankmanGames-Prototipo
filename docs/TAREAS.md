@@ -833,6 +833,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-461 | Junie | Hecha (commit «JL-461: revisar siluetas de tocados en Electron») | Revisé las diez siluetas en los seis modelos (tres clases, ambos sexos), de frente y perfil. Cruzan el pelo: Centinela M/F — ala ancha, copa alta, pluma, concha, gorro de piel, diadema y visera; Oráculo M/F — ala ancha, copa alta, pluma, concha, gorro de piel, morrión, diadema, visera y birrete; Oráculo F — también tricornio; Cazador M/F — diadema. Electron `jl461Tocados`: 243/243 comprobaciones, 120/120 capturas, consola limpia. `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. Manifiesto, capturas y revisión visual en `work/junie-jl461/`. |
 
+## Cierre de JL-464 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-464 | Junie | Hecha (commit «JL-464: comprobar volumen ambiente a cero tras reiniciar») | `tests/jl464_ambienceVolumePersistence.test.ts`: 1/1; Electron `jl464AmbienteTrasReinicio`: 4/4, consola limpia. El deslizador cambia de `70 %` a `0 %` y, tras reiniciar Electron, la interfaz, `localStorage` y el bus runtime siguen en cero. Capturas revisadas en `work/junie-jl464/electron/`. `npm run typecheck`, `npx tsc --noEmit`, `node --check scripts/qaElectron.mjs`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. `npm test`: 451 archivos pasan y 1 falla en `tests/eq10_diablicaEspeja.test.ts:106` (espera 6 modelos, encuentra 3 por los cambios concurrentes preexistentes en `data/assets.json`/modelos; fuera de esta tarea). |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

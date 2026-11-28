@@ -21,6 +21,18 @@
 
 ---
 
+## 2026-11-28 — JL-464: comprobar volumen ambiente a cero tras reiniciar (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `tests/jl464_ambienceVolumePersistence.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí la prueba de persistencia de `ambienceVolume: 0` y el escenario Electron `jl464AmbienteTrasReinicio`: opciones parte de `70 %`, guarda `0 %` y, tras cerrar y volver a abrir el proceso con el mismo perfil, la interfaz, `localStorage` y el volumen runtime permanecen en cero. No hizo falta modificar el runtime del juego: `normalizeOptions` y `saveOptions` ya conservaban el cero. Corregí el arnés para enlazar el receptor CDP al WebSocket nuevo tras reiniciar Electron.
+
+**Validación:** Prueba dirigida: 1/1; Electron: 4/4, consola limpia; `npm run typecheck`, `npx tsc --noEmit`, `node --check scripts/qaElectron.mjs`, `npm run docs:check` (233 rutas) y `git diff --check` correctos. `npm test`: 451 archivos pasan, 1 falla en `tests/eq10_diablicaEspeja.test.ts:106` (espera 6 modelos y encuentra 3 debido a cambios concurrentes preexistentes en `data/assets.json`/modelos; no se modificaron).
+
+**Evidencia:** Capturas antes y después del reinicio `work/junie-jl464/electron/jl464-ambiente-cero-antes-reinicio.jpg` y `work/junie-jl464/electron/jl464-ambiente-despues-reinicio.jpg`; `resultado.json` en el mismo directorio.
+
+---
+
 ## 2026-11-28 — JL-463: informar las capas sintéticas por región (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
