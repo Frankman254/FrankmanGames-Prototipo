@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-452: auditar reserva sin nuevas coincidencias (Junie)
+
+**Qué se hizo:** Revisé las 40 tareas de `work/prompts-noche/RESERVA_JUNIE.md` frente a las tareas JL-420…JL-451. Las cinco ya marcadas (RJ-07, RJ-15, RJ-18, RJ-23 y RJ-38) siguen cubiertas por MUN-01, JL-47, las pruebas de progresión, JL-14/JL-304 y JL-246; no encontré otra tarea que cubra íntegramente una reserva pendiente. Conservé sin cambios las 35 casillas restantes y el texto de las 40 líneas.
+
+**Validación:** `npm test`, `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: auditoría documental sin cambio visual.
+
+**Evidencia:** Referencias y casillas en `work/prompts-noche/RESERVA_JUNIE.md`; pruebas existentes en `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts`, `tests/rpg/progression.test.ts`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`.
+
+---
+
 ## 2026-11-28 — JL-451: reunir preguntas y recomendaciones de las tandas (Junie)
 
 **Qué se hizo:** Reuní en `work/junie-jl451/PREGUNTAS.md` las siete preguntas abiertas surgidas en JL-384…450: las de balance JL-389, JL-390 y JL-417, los bloqueos JL-430 y JL-431 (acciones contextuales y representación del compañero) y la fuente de asociaciones enemigo→zona de JL-439. Cada pregunta incluye opciones, recomendación provisional y referencias; no se aprobaron reglas ni se modificaron código, cifras, datos o assets.

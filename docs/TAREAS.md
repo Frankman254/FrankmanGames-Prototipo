@@ -780,6 +780,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-451 | Junie | Hecha (commit «JL-451: reunir preguntas y recomendaciones de las tandas») | `work/junie-jl451/PREGUNTAS.md` reúne siete preguntas con su opción recomendada: armadura por nivel (JL-389), XP mínima (JL-390), TTK (JL-417), audios sin referencia (JL-430), acciones contextuales y representación del compañero (JL-431), y fuente independiente de asociaciones enemigo→zona (JL-439). `npm test`, `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: entregable documental sin cambio visual. |
 
+## Cierre de JL-452 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-452 | Junie | Hecha (commit «JL-452: auditar reserva sin nuevas coincidencias») | Revisé las 40 reservas: se mantienen las cinco ya cubiertas (RJ-07, RJ-15, RJ-18, RJ-23 y RJ-38) con referencias a MUN-01, JL-47, progresión, JL-14/JL-304 y JL-246; ninguna tarea JL-420…JL-451 cubre otra reserva completa. Las otras 35 casillas y todas las líneas quedan intactas. Pruebas de referencia: `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts`, `tests/rpg/progression.test.ts`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`. `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (228 rutas) y `git diff --check` limpios. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
