@@ -12,6 +12,18 @@
 
 ---
 
+## 2026-11-28 — JL-469: comprobar stock y precios efectivos de los mercaderes (Junie)
+
+**Archivos:** `tests/jl469_merchantStock.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre todas las existencias de los mercaderes, verifica que cada objeto está en `items.json` y exige un precio efectivo finito y mayor que cero mediante `Shop.priceOf()`. Las 1.304 ofertas de los cuatro mercaderes cumplen. `mount_dev_falcopama` tiene `value: 0`, pero `dev_buhonero` fija su precio efectivo en 1; la prueba comprueba el importe real de compra y no confunde el valor base con la excepción del mercader. No se cambiaron catálogos ni cifras. Un control negativo confirma que se detectan referencias ausentes y precio cero.
+
+**Validación:** `tests/jl469_merchantStock.test.ts`: 2/2; `npm test`: 459 archivos aprobados, 5.188 tests aprobados, 1 omitido y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check`, Prettier específico y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos, sin cambios visuales.
+
+**Evidencia:** `work/junie-jl469/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-468: validar referencias de misiones (Junie)
 
 **Archivos:** `tests/jl468_questReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
