@@ -39,6 +39,8 @@ import { button, clear, h, retranslate } from './dom';
 import { DragController } from './drag';
 import { applyDrop, resolveDrop, type DragSource, type DropTarget } from './dragModel';
 import { pulseText } from './format';
+import { accessState } from '../spellAccess';
+import { installSpellAccess } from './spellAccessInput';
 import { GameHud } from './hud';
 import { RARITY_COLOR } from './icons';
 import { InventoryPanel } from './inventory';
@@ -725,6 +727,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         clear(gameLayer);
         gameLayer.appendChild(sysMenu);
         hud = new GameHud(ctx, (a) => handleAction(a));
+        hud.markAccessRow(accessState.activeRow());
         inventory = new InventoryPanel(
             ctx,
             () => togglePanel('inventory', false),
@@ -1173,6 +1176,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (!hud || !session) return;
         const old = hud.el;
         hud = new GameHud(ctx, (a) => handleAction(a));
+        hud.markAccessRow(accessState.activeRow());
         old.replaceWith(hud.el);
         const bar = hud.el.querySelector<HTMLElement>('.hud-actionbar');
         if (bar) hudLayout.attach(bar, 'hud-bar');
@@ -1345,7 +1349,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     // ─── Teclado ──────────────────────────────────────────────────────────────
 
-    function handleAction(a: Action): void {
+    function handleAction(a: Action, code?: string): void {
         // Pantalla completa, trayectoria y cuadrícula valen en cualquier pantalla.
         if (a === 'fullscreen') return setOptions({ ...options, fullscreen: !options.fullscreen });
         if (a === 'togglePath' || a === 'toggleGrid') {
@@ -1401,7 +1405,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const hot = hotbarIndex(a);
         // Con una conversación abierta, 1–6 y las teclas numéricas eligen opción en vez de lanzar/usar.
         if (hot !== null && dialogue?.npcId) return dialogue.choose(hot);
-        if (hot !== null) hud?.cast(hot);
+        // HZ-UX-01: en páginas o capa, Q…P van a la fila activa.
+        if (hot !== null) hud?.cast(code ? accessState.press(hot, code) : hot);
         const item = itemBarIndex(a);
         if (item !== null && dialogue?.npcId) return dialogue.choose(item);
         if (item !== null) hud?.useItemSlot(item);
@@ -1438,7 +1443,19 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (!a) return;
         e.preventDefault();
         if (e.repeat) return;
-        handleAction(a);
+        handleAction(a, e.code);
+    });
+    installSpellAccess({
+        playing: () => screen === 'game' && session !== null && !modalPolicy(screen, modals.map((m) => m.mode)).keyboardCaptured,
+        hotbar: () => session?.spellbook().hotbar ?? [],
+        hasKey: (i) => keys.label(`hotbar${i + 1}` as Action) !== '',
+        icon: (i) => hud?.slotIcon(i) ?? '',
+        name: (i) => {
+            const id = session?.spellbook().hotbar[i];
+            return (id && session?.content.spells[id]?.name) || '';
+        },
+        cast: (i) => hud?.cast(i),
+        markRow: (r) => hud?.markAccessRow(r),
     });
 
     // Salir de pantalla completa con Esc (o desde el sistema) actualiza la opción.

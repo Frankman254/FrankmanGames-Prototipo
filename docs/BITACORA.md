@@ -1,3 +1,19 @@
+## 2026-11-28 — HZ-UX-01: opciones de acceso a los hechizos en Desarrollo (Claude)
+
+**Archivos:** `src/ui/spellAccess.ts`, `src/ui/menus/spellAccessInput.ts`, `src/ui/menus/screens/devSpellAccessOptions.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/index.ts`, `src/main.ts` (sólo el import, soltar la tecla y `selfBuffReach`), `src/sim/world.ts`, `data/i18n/en.json`, `scripts/i18nUi.mjs`, `tests/hzUx01_accesoHechizos.test.ts`, docs.
+
+**Qué:** el creador pidió varias opciones en Desarrollo para llegar a la fila 3 sin teclas propias. Hay cuatro modos (Fijo, Páginas, Capa y Rueda radial) con tecla a elegir, y una opción para que los apoyos «sobre ti» salgan con indicador y alcance (aliado bajo el cursor o uno mismo). Todo apagado por defecto: el juego se comporta igual hasta que se elija otra cosa.
+
+**Validación:** `tests/hzUx01_accesoHechizos.test.ts` 10/10. Las dos pruebas de idioma (`jl98_i18nCoverage`, `ui/i18n`) pedían el inglés de los textos nuevos: añadido en `data/i18n/en.json`. `scripts/i18nUi.mjs` ya no cuenta como texto los códigos de tecla (`Backquote`, `CapsLock`, `ShiftLeft`, `AltLeft`), igual que ya hacía con `Space` o `Tab`. `npm test` con `--testTimeout=30000`: 5.213 aprobadas, 0 fallos. `npm run typecheck`, `npm run build` + `checkPublishable` y `npm run docs:check`: todo limpio. En Electron (Cazador, Cripta piso 2) se probó lo siguiente:
+- **Páginas:** º pasa a la fila 3 y Q lanza Ojo de halcón.
+- **Capa:** con Mayús mantenida la fila 3 se marca y Q la lanza.
+- **Rueda:** º abre la rueda junto al cursor, señala Ojo de halcón y lo lanza al soltar.
+- **Apoyos con indicador:** a 4 casillas, Ojo de halcón pasa a apuntarse con indicador y se lanza con clic.
+
+**Evidencia:** `work/claude-hzux01/` (`qa.js`, `qa2.js`, capturas `hzux01-*.jpg`, `npmtest.log`).
+
+---
+
 ## 2026-11-28 — HZ-BUG-02 y HZ-FX-01: potenciadores a 0 % y manchas de hechizos (Claude)
 
 **Archivos:** `src/rpg/effects.ts`, `src/rpg/contracts.ts`, `src/ui/menus/format.ts`, `src/render/fx/particles.ts`, `src/render/fx/spellFx.ts`, `tests/hzBug02_potenciadoresUnidades.test.ts`, `tests/hzFx01_texturaCompartida.test.ts`, `tests/hz04b_potenciadores.test.ts`, docs.

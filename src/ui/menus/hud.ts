@@ -812,6 +812,30 @@ export class GameHud {
     }
 
     /** Devuelve el número de filas visibles (para pruebas). */
+    /**
+     * HZ-UX-01: marca la fila a la que llevan ahora las teclas de la fila 1 (páginas o capa) y le
+     * pone esas teclas; la muestra aunque esté oculta. 0 = cada fila con las suyas.
+     */
+    markAccessRow(row: number): void {
+        const lines = this.rowsContainer.children;
+        for (let r = 0; r < lines.length; r++) {
+            const line = lines[r] as HTMLElement;
+            line.classList.toggle('access-active', row > 0 && r === row);
+            line.classList.toggle('access-shown', row > 0 && r === row && r >= this.visibleRows);
+        }
+        this.slots.forEach((slot, i) => {
+            const r = Math.floor(i / HOTBAR_ROW);
+            const label = row > 0 && (r === row || r === 0) ? (r === row ? this.slots[i - r * HOTBAR_ROW]!.key : '') : slot.key;
+            const el = slot.root.querySelector('.key');
+            if (el) el.textContent = label;
+        });
+    }
+
+    /** HZ-UX-01: icono y nombre del hechizo de un hueco (para la rueda). */
+    slotIcon(index: number): string {
+        return this.slots[index]?.icon.innerHTML ?? '';
+    }
+
     getVisibleRows(): number {
         return this.visibleRows;
     }

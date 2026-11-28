@@ -206,6 +206,17 @@ interface RewindMark {
     health: number;
 }
 
+/** Mejora que, en un hechizo de un blanco, cae en el blanco (aliado) en vez de en el lanzador. */
+function passesToAlly(e: Effect): boolean {
+    return (
+        e instanceof PowerEffect ||
+        e instanceof CritChanceEffect ||
+        e instanceof CritDamageEffect ||
+        e instanceof FixedDamageEffect ||
+        (e instanceof StatusEffect && e.status.kind === 'buff')
+    );
+}
+
 /** ¿Hay que apuntar este hechizo (indicador en el suelo) o sale sobre el lanzador? */
 export function needsAim(s: CompiledSpell): boolean {
     return s.area.type !== 'self';
@@ -365,6 +376,12 @@ export class World implements SessionWorld {
     }
     /** Acercarse andando para lanzar en vez de rechazar por alcance (el juego lo activa; las pruebas no). */
     approachToCast = false;
+    /**
+     * HZ-UX-01 (Opciones › Desarrollo, prueba): alcance con el que los apoyos «sobre ti» (sólo
+     * mejoras que se pueden pasar a otro) se apuntan como los de un blanco: aliado bajo el cursor
+     * o, si no hay, uno mismo. 0 = como siempre (caen en uno mismo sin apuntar).
+     */
+    selfBuffReach = 0;
     /** HZ-04b: reacciones elementales (activadas por devReactions). */
     private reactionTracker: ElementalMarkTracker | null = null;
     private reactionByPair: Map<string, ElementalReaction> | null = null;
@@ -972,6 +989,20 @@ export class World implements SessionWorld {
             s = compileSpell(this.content, def, rank);
             this.spellCache.set(key, s);
         }
+        if (this.selfBuffReach > 0 && s.area.type === 'self' && s.effects.length > 0 && s.effects.every(passesToAlly)) {
+            const ak = `${key}:aliado:${this.selfBuffReach}`;
+            let a = this.spellCache.get(ak);
+            if (!a) {
+                a = {
+                    ...s,
+                    area: { type: 'single' },
+                    range: Math.max(s.range, this.selfBuffReach),
+                    def: { ...def, allyTargetable: true },
+                };
+                this.spellCache.set(ak, a);
+            }
+            return a;
+        }
         return s;
     }
 
@@ -1509,11 +1540,7 @@ export class World implements SessionWorld {
                 continue;
             }
             // Si es un buff y el área es single, aplicar al objetivo (aliado o enemigo) en vez del lanzador.
-            const target = (e instanceof PowerEffect || e instanceof CritChanceEffect ||
-                e instanceof CritDamageEffect || e instanceof FixedDamageEffect ||
-                (e instanceof StatusEffect && e.status.kind === 'buff'))
-                && singleTarget !== undefined
-                ? singleTarget : ch;
+            const target = passesToAlly(e) && singleTarget !== undefined ? singleTarget : ch;
             e.apply(ctx, target, s.power);
         }
     }

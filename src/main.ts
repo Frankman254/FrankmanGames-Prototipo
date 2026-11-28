@@ -40,6 +40,7 @@ import { CastInput, CAST_MODES, CAST_MODE_NAMES } from './sim/castModes';
 import { CAST_BLOCK_TEXT } from './sim/combat';
 import { button } from './ui/menus/dom';
 import { hotbarIndex } from './ui/menus/keybindings';
+import { accessState, onSpellAccess, spellAccess } from './ui/spellAccess';
 import { layoutTopStack } from './ui/menus/topStack';
 import { BenchHud } from './ui/benchHud';
 import { CombatLog } from './ui/combatLog';
@@ -840,7 +841,9 @@ window.addEventListener('keyup', (e) => {
     const a = menus?.keys.action(e.code);
     const hot = a ? hotbarIndex(a) : null;
     if (hot === null) return;
-    if (castInput.release(hot).kind === 'cast' && !(menus?.keyboardCaptured ?? false)) fireSlot(hot);
+    // HZ-UX-01: se suelta el hueco que lanzó esta tecla (en páginas o capa puede ser otra fila).
+    const slot = accessState.release(hot, e.code);
+    if (castInput.release(slot).kind === 'cast' && !(menus?.keyboardCaptured ?? false)) fireSlot(slot);
 });
 // Esc mientras se apunta cancela (y no abre la pausa): va antes que la interfaz.
 window.addEventListener(
@@ -1486,6 +1489,7 @@ function installWorld(w: World): void {
     // Creador 2026-11-20: fuera de alcance, el personaje se acerca andando y lanza.
     world.approachToCast = true;
     world.slotGate = slotGate;
+    world.selfBuffReach = spellAccess().selfBuffReach;
     world.lockMode = lockMode;
     world.onLand = () => {
         moveHold = null;
@@ -2099,6 +2103,8 @@ menus?.onSession((s) => {
 });
 world.aimProvider = cursorAim;
 world.approachToCast = true;
+// HZ-UX-01: apoyos «sobre ti» con indicador (Opciones › Desarrollo).
+onSpellAccess((v) => (world.selfBuffReach = v.selfBuffReach));
 world.slotGate = slotGate;
 world.onLand = () => {
     moveHold = null;
