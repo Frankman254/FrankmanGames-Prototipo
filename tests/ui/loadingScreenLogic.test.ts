@@ -1,5 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { LOADING_TIPS, loadingProgressPercent, nextLoadingTipIndex } from '../../src/ui/loadingScreenLogic';
+import {
+    LOADING_TIPS,
+    loadingBackgroundPath,
+    loadingProgressPercent,
+    nextLoadingTipIndex,
+} from '../../src/ui/loadingScreenLogic';
+
+describe('loadingBackgroundPath', () => {
+    it('resuelve zonas y usa el nombre cripta para la mazmorra', () => {
+        expect(loadingBackgroundPath('iguanera')).toBe('/assets/art/carga/iguanera.jpg');
+        expect(loadingBackgroundPath('crypt')).toBe('/assets/art/carga/cripta.jpg');
+        expect(loadingBackgroundPath('cripta')).toBe('/assets/art/carga/cripta.jpg');
+    });
+
+    it('no construye rutas para zonas vacías ni identificadores inválidos', () => {
+        expect(loadingBackgroundPath(undefined)).toBeNull();
+        expect(loadingBackgroundPath('')).toBeNull();
+        expect(loadingBackgroundPath('../secret')).toBeNull();
+    });
+});
 
 describe('loadingProgressPercent', () => {
     it('acota y redondea el progreso a porcentaje entero', () => {

@@ -5,7 +5,13 @@
 import './styles/carga.css';
 import { tr } from '../i18n';
 import { UI_LAYER_Z } from './menus/windows';
-import { LOADING_TIPS, loadingProgressPercent, nextLoadingTipIndex } from './loadingScreenLogic';
+import { LOADING_TIPS, loadingBackgroundPath, loadingProgressPercent, nextLoadingTipIndex } from './loadingScreenLogic';
+
+const LOADING_BACKGROUNDS: Record<string, string> = import.meta.glob('/assets/art/carga/*.jpg', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+});
 
 export interface LoadingText {
     /** Línea pequeña de arriba («Bajando a», «Viajando a», «Cargando partida»). */
@@ -14,6 +20,8 @@ export interface LoadingText {
     title: string;
     /** Detalle opcional (franja de nivel, provincia). */
     sub?: string;
+    /** Id de la zona de destino, o `crypt` para la cripta. */
+    zone?: string;
 }
 
 export interface LoadingDeps {
@@ -34,6 +42,7 @@ const FADE_MS = 150;
 
 export class LoadingScreen {
     private root: HTMLElement | null = null;
+    private background!: HTMLElement;
     private kicker!: HTMLElement;
     private title!: HTMLElement;
     private sub!: HTMLElement;
@@ -117,7 +126,7 @@ export class LoadingScreen {
         root.style.zIndex = String(UI_LAYER_Z.auxiliary + 5);
         root.setAttribute('role', 'status');
         root.setAttribute('aria-live', 'polite');
-        el('carga-fondo', root);
+        this.background = el('carga-fondo', root);
         el('carga-cenefa arriba', root);
         el('carga-cenefa abajo', root);
         const card = el('carga-tarjeta', root);
@@ -149,6 +158,11 @@ export class LoadingScreen {
         this.title.textContent = tr(text.title);
         this.sub.textContent = tr(text.sub ?? '');
         this.sub.hidden = !text.sub;
+        const path = loadingBackgroundPath(text.zone);
+        const image = path ? LOADING_BACKGROUNDS[path] : undefined;
+        this.root.classList.toggle('carga-con-imagen', !!image);
+        if (image) this.background.style.setProperty('--carga-imagen', `url(${JSON.stringify(image)})`);
+        else this.background.style.removeProperty('--carga-imagen');
     }
 
     private progress(f: number, status: string): void {

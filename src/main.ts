@@ -327,13 +327,22 @@ function openStones(): void {
             // JL-216: si viajas desde la barriada, salir primero para restaurar terreno, vegetación y cámara.
             if (houses?.inBarriada || houses?.inNavidad) houses.leave();
             audio?.cue('stone_travel');
-            veil({ kicker: tr('Viajando a'), title: z.name, sub: tr('Piedra Pintada') }, () => {
-                teleport(arriveAt(z));
-                // CLA-BARR1: la piedra de Praderas del Norte lleva a la barriada 1:1, que está aparte.
-                if (z.id === BARRIADA_STONE) houses?.enterBarriada(arriveAt(z));
-                // NAV-03: la Piedra Pintada de la Navidad lleva al mapa de Navidad, que está aparte.
-                if (z.id === NAVIDAD_STONE) houses?.enterNavidad(arriveAt(z));
-            });
+            const destination = arriveAt(z);
+            veil(
+                {
+                    kicker: tr('Viajando a'),
+                    title: z.name,
+                    sub: tr('Piedra Pintada'),
+                    zone: world.zoneMap.zoneAt(destination)?.id,
+                },
+                () => {
+                    teleport(destination);
+                    // CLA-BARR1: la piedra de Praderas del Norte lleva al mundo aparte.
+                    if (z.id === BARRIADA_STONE) houses?.enterBarriada(destination);
+                    // NAV-03: la Piedra Pintada de la Navidad lleva al mapa de Navidad, que está aparte.
+                    if (z.id === NAVIDAD_STONE) houses?.enterNavidad(destination);
+                },
+            );
         },
         saveHome,
         all,
@@ -706,6 +715,7 @@ function editorApply(
             kicker: tr('Aplicando el editor'),
             title: tr('Actualizando el mundo'),
             sub: `${files.length} archivo${files.length === 1 ? '' : 's'}`,
+            zone: crypt?.inside ? 'crypt' : world.zoneMap.zoneAt(world.player.pos)?.id,
         },
         () => {
             summary = applyHotEdits(
@@ -1972,10 +1982,18 @@ menus?.onAction((a) => {
 /** Poción de recuerdo: a la última Piedra Pintada, también desde un interior. */
 function recallToStone(stone = stones.respawn): void {
     const at = arriveAt(stone);
-    veil({ kicker: tr('Volviendo a'), title: stone.name, sub: tr('Piedra Pintada') }, () => {
-        if (world.interior) newWorld(data.loadTest.seed + ++runIndex, at);
-        else teleport(at);
-    });
+    veil(
+        {
+            kicker: tr('Volviendo a'),
+            title: stone.name,
+            sub: tr('Piedra Pintada'),
+            zone: world.zoneMap.zoneAt(at)?.id,
+        },
+        () => {
+            if (world.interior) newWorld(data.loadTest.seed + ++runIndex, at);
+            else teleport(at);
+        },
+    );
     menus?.toast(`Despiertas en ${stone.name}`, 'info');
 }
 
@@ -2044,8 +2062,20 @@ menus?.onSession((s) => {
     meter.reset();
     runIndex++;
     const seed = data.loadTest.seed + runIndex;
-    veil({ kicker: place ? tr('Cargando partida') : tr('Partida nueva'), title: s.player().name, sub: place?.name }, () =>
-        enterPlace(place, seed, loadedDungeonState),
+    const loadingZone =
+        place?.scene === 'dungeon'
+            ? 'crypt'
+            : typeof place?.x === 'number' && typeof place.y === 'number'
+              ? (world.zoneMap.zoneAt({ x: place.x, y: place.y })?.id ?? undefined)
+              : (world.weatherZone() ?? undefined);
+    veil(
+        {
+            kicker: place ? tr('Cargando partida') : tr('Partida nueva'),
+            title: s.player().name,
+            sub: place?.name,
+            zone: loadingZone,
+        },
+        () => enterPlace(place, seed, loadedDungeonState),
     );
 });
 world.aimProvider = cursorAim;

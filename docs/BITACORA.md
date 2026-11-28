@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-455: conectar fondo de carga por zona (Junie)
+
+**Qué se hizo:** `LoadingScreen` busca fondos JPG con `import.meta.glob('/assets/art/carga/*.jpg')`. `loadingBackgroundPath()` convierte el ID de zona en ruta y mapea `crypt`/`cripta` a `cripta.jpg`; viajes, regresos, guardados, editor y transiciones de la cripta pasan su zona actual o de destino. Si no hay archivo, el CSS previo permanece intacto. No se modificaron assets.
+
+**Validación:** `tests/ui/loadingScreenLogic.test.ts`: 4/4; `npm test`: 448 archivos, 5.157 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` correctos. Electron `pantallaCarga`: 18/18 y `editorCaliente`: 11/11, ambas con consola limpia; se revisaron las capturas del viaje y la entrada a la cripta, ambas con el fondo CSS. No existe `assets/art/carga/` en el checkout, por lo que la rama con JPG real no se pudo comprobar.
+
+**Evidencia:** `work/junie-jl455/electron/resultado.json`, `work/junie-jl455/electron/editor-resultado.json`, `work/junie-jl455/electron/jl455-fondo-css-viaje.jpg` y `work/junie-jl455/electron/jl455-fondo-css-cripta.jpg`.
+
+---
+
 ## 2026-11-28 — JL-454: mostrar retrato de PNJ en diálogo (Junie)
 
 **Qué se hizo:** `dialogueLogic.ts` deriva `npc_<idPNJ>` del `npcId`; `DialogueWindow` consulta `portraitImg()` y muestra el retrato junto al nombre solo cuando existe. El contenedor ausente queda oculto, por lo que no cambia el encabezado actual. No se modificaron ni añadieron assets.

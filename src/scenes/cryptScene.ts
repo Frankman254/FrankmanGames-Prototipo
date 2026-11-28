@@ -58,7 +58,7 @@ export interface CryptHost {
     /** Semilla para el próximo mundo. */
     nextSeed(): number;
     /** Tapa el cambio de piso con la pantalla de carga (sin ella, se hace en el acto). */
-    loading?(text: { kicker: string; title: string; sub?: string }, work: () => void): void;
+    loading?(text: { kicker: string; title: string; sub?: string; zone?: string }, work: () => void): void;
 }
 
 interface Pending {
@@ -467,10 +467,16 @@ export class CryptScene {
             work();
             return;
         }
+        const zone = index === null ? this.host.world().zoneMap.zoneAt(entranceExit(def))?.id : 'crypt';
         const text =
             index === null
-                ? { kicker, title: 'La superficie' }
-                : { kicker, title: floorTitle(def, index), sub: f ? `Nivel ${f.levelMin}–${f.levelMax}` : undefined };
+                ? { kicker, title: 'La superficie', zone }
+                : {
+                      kicker,
+                      title: floorTitle(def, index),
+                      sub: f ? `Nivel ${f.levelMin}–${f.levelMax}` : undefined,
+                      zone: 'crypt',
+                  };
         this.host.loading(text, work);
     }
 

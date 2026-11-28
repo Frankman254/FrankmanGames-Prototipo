@@ -17,3 +17,9 @@ export function loadingProgressPercent(progress: number): number {
 export function nextLoadingTipIndex(index: number): number {
     return (index + 1) % LOADING_TIPS.length;
 }
+
+export function loadingBackgroundPath(zone: string | null | undefined): string | null {
+    if (!zone || !/^[a-z0-9_-]+$/.test(zone)) return null;
+    const file = zone === 'crypt' || zone === 'cripta' ? 'cripta' : zone;
+    return `/assets/art/carga/${file}.jpg`;
+}
