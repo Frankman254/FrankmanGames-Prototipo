@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-451: reunir preguntas y recomendaciones de las tandas (Junie)
+
+**Qué se hizo:** Reuní en `work/junie-jl451/PREGUNTAS.md` las siete preguntas abiertas surgidas en JL-384…450: las de balance JL-389, JL-390 y JL-417, los bloqueos JL-430 y JL-431 (acciones contextuales y representación del compañero) y la fuente de asociaciones enemigo→zona de JL-439. Cada pregunta incluye opciones, recomendación provisional y referencias; no se aprobaron reglas ni se modificaron código, cifras, datos o assets.
+
+**Validación:** `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (228 rutas) y `git diff --check` limpios. No aplica Electron: cambio documental sin elemento visual.
+
+**Evidencia:** `work/junie-jl451/PREGUNTAS.md`; estados actualizados en `docs/TAREAS.md` y `work/prompts-noche/COLA_JUNIE.md`.
+
+---
+
 ## 2026-11-28 — JL-450: aclarar estados de JL-384…449 (Junie)
 
 **Qué se hizo:** Corregí el resumen del lote JL-384…JL-423: JL-423 ya no figura pendiente y JL-421 permanece explícitamente bloqueada. El resumen JL-424…JL-453 refleja JL-450 cerrada, las bloqueadas JL-430/431/439 y las pendientes JL-451…453; también aclaré que el cierre JL-420 describe el corte del 2026-11-27. Sin cambios de código, pruebas, datos ni assets.
