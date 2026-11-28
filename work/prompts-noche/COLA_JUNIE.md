@@ -1834,7 +1834,7 @@ Reglas de la tanda:
 
 ### E. Interfaz en Electron
 - [ ] JL-473 Hablar con cada uno de los 11 PNJ: una captura por diálogo y consola limpia.
-- [ ] JL-474 Pantalla de carga entre pueblo y cripta, a 3440×1440 y a 1280×720: sin texto cortado.
+- [x] JL-474 Pantalla de carga entre pueblo y cripta, a 3440×1440 y a 1280×720: sin texto cortado. — commit «JL-474: verificar texto completo en pantallas de carga» — Electron `jl474CargaResponsive` 10/10, consola limpia; cuatro capturas revisadas en `work/junie-jl474/electron/`.
 - [ ] JL-475 Inventario con muchos objetos: fps al desplazarse. Informe con la cifra; no optimices sin anotarlo.
 - [ ] JL-476 Mapa del mundo: los 10 iconos de `assets/icons/map/` se ven con los dos zooms.
 - [ ] JL-477 Juego en inglés: recorre los menús y lista los textos sin traducir. Corrige solo textos de interfaz. Los nombres del juego no se traducen sin el creador.

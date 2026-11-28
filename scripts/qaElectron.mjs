@@ -1011,6 +1011,90 @@ const scenarios = {
         await js('window.__qaLoadingObserver.disconnect()');
         check('Pantalla de carga: consola limpia', consoleErrors.length === 0, consoleErrors.slice(-3).join(' | '));
     },
+    /** JL-474: texto íntegro en las transiciones pueblo/cripta en resoluciones extremas. */
+    async jl474CargaResponsive() {
+        await newGame('QA Carga');
+        await until('!document.querySelector(".carga:not([hidden])")', 30000, 'partida lista');
+
+        const measure = `(() => {
+            const root = document.querySelector('.carga');
+            if (!root || root.hidden || root.classList.contains('fuera')) return null;
+            const rect = (element) => {
+                const r = element.getBoundingClientRect();
+                return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+            };
+            const card = root.querySelector('.carga-tarjeta');
+            const cardRect = rect(card);
+            const text = [...root.querySelectorAll('.carga-kicker, .carga-titulo, .carga-sub, .carga-estado, .carga-consejo')]
+                .filter((element) => !element.hidden && element.textContent.trim())
+                .map((element) => ({
+                    selector: element.className,
+                    text: element.textContent.trim(),
+                    bounds: rect(element),
+                    clientWidth: element.clientWidth,
+                    scrollWidth: element.scrollWidth,
+                    clientHeight: element.clientHeight,
+                    scrollHeight: element.scrollHeight,
+                    inCard: element.closest('.carga-tarjeta') !== null,
+                }));
+            return {
+                viewport: { width: innerWidth, height: innerHeight },
+                card: cardRect,
+                root: rect(root),
+                text,
+            };
+        })()`;
+        const fitsViewport = (box, width, height) =>
+            box.left >= -1 && box.top >= -1 && box.right <= width + 1 && box.bottom <= height + 1;
+        const inspectTransition = async (viewport, direction, ready) => {
+            const label = `${viewport.width}x${viewport.height}-${direction}`;
+            await until(
+                '!document.querySelector(".carga:not([hidden])")',
+                30000,
+                `${label}: pantalla anterior cerrada`,
+            );
+            await js(`void __game.crypt.veil(${JSON.stringify(direction === 'entrada' ? 'Entrando en' : 'Volviendo a')}, ${direction === 'entrada' ? 0 : 'null'}, () => ${direction === 'entrada' ? "__game.crypt.enter(0, 'above')" : '__game.crypt.leave()'})`);
+            await until(
+                'Boolean(document.querySelector(".carga:not([hidden]):not(.fuera)"))',
+                20000,
+                `${label}: pantalla visible`,
+            );
+            const layout = await js(measure);
+            const sizesMatch = layout?.viewport.width === viewport.width && layout?.viewport.height === viewport.height;
+            const panelFits = !!layout && fitsViewport(layout.card, viewport.width, viewport.height);
+            const textFits =
+                !!layout &&
+                layout.text.length > 0 &&
+                layout.text.every(
+                    (item) =>
+                        fitsViewport(item.bounds, viewport.width, viewport.height) &&
+                        item.scrollWidth <= item.clientWidth + 2 &&
+                        item.scrollHeight <= item.clientHeight + 2 &&
+                        (!item.inCard ||
+                            (item.bounds.left >= layout.card.left - 1 &&
+                                item.bounds.right <= layout.card.right + 1 &&
+                                item.bounds.top >= layout.card.top - 1 &&
+                                item.bounds.bottom <= layout.card.bottom + 1)),
+                );
+            check(`${label}: viewport y panel dentro`, sizesMatch && panelFits, JSON.stringify(layout));
+            check(`${label}: textos completos y dentro de sus contenedores`, textFits, JSON.stringify(layout?.text));
+            await shot(`jl474-carga-${label}`);
+            await until(`!document.querySelector('.carga:not([hidden])')`, 30000, `${label}: carga terminada`);
+            await until(ready, 20000, `${label}: destino listo`);
+        };
+
+        for (const viewport of [
+            { width: 3440, height: 1440 },
+            { width: 1280, height: 720 },
+        ]) {
+            await resize(viewport.width, viewport.height);
+            await inspectTransition(viewport, 'entrada', '__game.crypt.floor === 0');
+            await inspectTransition(viewport, 'salida', '__game.crypt.floor === null');
+        }
+
+        const errors = await js(`(window.__consola?.errores(20)||'')`);
+        check('JL-474: consola oculta limpia', !errors, errors);
+    },
     async piedrasLejanas() {
         await newGame('QA Piedras');
         const inspect = `(()=>{ const p=${W}.player.pos, g=${W}.grid, h=__game.view.heights.sample(p.x,p.y); return {x:p.x,y:p.y,h,walk:g.walkable(p),active:__game.view.stream.isActive(p.x,p.y)}; })()`;

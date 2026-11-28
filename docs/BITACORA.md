@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-474: verificar texto completo en pantallas de carga (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí el escenario `jl474CargaResponsive` para revisar los textos de la pantalla de carga al entrar a la cripta y volver al pueblo, en 3440×1440 y 1280×720. Las cuatro composiciones caben; el consejo se envuelve sin cortarse en 720p. No se modificaron los estilos ni el comportamiento productivo.
+
+**Validación:** Electron 10/10, consola limpia y cuatro capturas revisadas; `node --check scripts/qaElectron.mjs`, `npx tsc --noEmit`, `npm run typecheck`, `npm test` (465 archivos, 5.213 aprobadas, 1 omitida y 1 `todo`) y `npm run docs:check` limpios.
+
+**Evidencia:** `work/junie-jl474/electron/resultado.json` y `jl474-carga-{3440x1440,1280x720}-{entrada,salida}.jpg`.
+
+---
+
 ## 2026-11-28 — HZ-UX-01: opciones de acceso a los hechizos en Desarrollo (Claude)
 
 **Archivos:** `src/ui/spellAccess.ts`, `src/ui/menus/spellAccessInput.ts`, `src/ui/menus/screens/devSpellAccessOptions.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/index.ts`, `src/main.ts` (sólo el import, soltar la tecla y `selfBuffReach`), `src/sim/world.ts`, `data/i18n/en.json`, `scripts/i18nUi.mjs`, `tests/hzUx01_accesoHechizos.test.ts`, docs.
