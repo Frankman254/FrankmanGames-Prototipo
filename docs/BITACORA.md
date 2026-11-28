@@ -27,7 +27,7 @@
 
 **Qué se hizo:** Revisé el flujo de audio y las 18 zonas no seguras de `data/zones.json`. Todas comparten la receta global de `data/audio/ambience.json`: pájaros de día, grillos de noche, viento en ambos ciclos y agua solo cerca de estanques; el sistema no selecciona ambientes por ID de región. Los tres WAV de costa, sabana y bosque nuboso que existen en `assets/audio/ambience/` no se cargan. Las zonas seguras y la cripta también reciben la receta común. No cambié el runtime, datos ni assets.
 
-**Validación:** `npx vitest run tests/audio.test.ts tests/jl462_regionMusicFolders.test.ts`: 40/40; `npx tsc --noEmit`: correcto. `npx vitest run` de línea base: fallan `tests/assets.test.ts` y `tests/jl168_procedencia.test.ts` porque `assets/models/heroes_h/cazador.glb` no está mencionado en `PROCEDENCIA.md`; no se tocaron esos archivos. No aplica Electron: es un informe sin cambio visual.
+**Validación:** `npx vitest run tests/audio.test.ts tests/jl462_regionMusicFolders.test.ts`: 40/40; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (233 rutas) y `git diff --check`: correctos. Las suites completas corrieron mientras cambiaban archivos ajenos concurrentes: `npx vitest run` tuvo 2 fallos de procedencia (`tests/assets.test.ts` y `tests/jl168_procedencia.test.ts`) para `assets/models/heroes_h/{cazador,centinela,oraculo}.glb`; `npm test`, más tarde, tuvo 1 fallo en `tests/eq10_diablicaEspeja.test.ts` (esperaba 6 nombres `*_anime`, encontró 3 tras cambios en `data/assets.json`). No se tocaron assets, `PROCEDENCIA.md`, `data/assets.json` ni esos tests. No aplica Electron: es un informe sin cambio visual.
 
 **Evidencia:** `work/junie-jl463/INFORME.md`.
 
