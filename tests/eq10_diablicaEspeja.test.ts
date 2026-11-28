@@ -102,7 +102,8 @@ describe('EQ-10: ajuar de La Diablica Espeja', () => {
         };
         const heroes = Object.values(assets.templates)
             .map((t) => t.file.replace(/^.*\//, '').replace(/\.glb$/, ''))
-            .filter((f) => /^(centinela|oraculo|cazador)(_f)?_anime$/.test(f));
+            // PJ-H01: los hombres son `heroes_h/<clase>.glb`; las mujeres, `<clase>_f_anime.glb`.
+            .filter((f) => /^(centinela|oraculo|cazador)((_f)?_anime)?$/.test(f));
         expect(heroes.length).toBe(6);
         const fit = ajuste as unknown as Record<
             string,

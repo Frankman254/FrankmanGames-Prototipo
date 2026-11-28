@@ -44,8 +44,10 @@ HUESOS = ['hips', 'spine', 'chest', 'head', 'upperArmL', 'foreArmL', 'handL', 'u
 PADRE = {'falda': 'hips', 'coleta': 'head', 'careta': 'head', 'cintas_oreja': 'head', 'cola1': 'head',
          'cola2': 'head', 'cola3': 'head', 'cintas_cola': 'head'}
 # GLB de los héroes que pueden llevarlo (plantillas de data/assets.json con el esqueleto común).
+# PJ-H01 (2026-11-28): los hombres pasan a `heroes_h/<clase>`; la clave de la tabla es el nombre
+# del GLB sin carpeta, como la busca el motor.
 HEROES = ['centinela_anime', 'centinela_f_anime', 'oraculo_anime', 'oraculo_f_anime', 'cazador_anime',
-          'cazador_f_anime']
+          'cazador_f_anime', 'heroes_h/centinela', 'heroes_h/oraculo', 'heroes_h/cazador']
 # Lo que no cuenta como cuerpo al medir un héroe: lo quita lo puesto o es pelo, arma o accesorio.
 NO_CUERPO = ('Pelo', 'Capa', 'Banda', 'Yelmo', 'Capucha', 'Lanza', 'Arma_', 'Escudo')
 LARGO_E = {}  # largo de cada hueso de La Espeja
@@ -332,7 +334,7 @@ def ajuste(fr_e, caja_e):
         # los hombrones: se recorta al tope — pierde algo de manga pero sigue tapando la mano.
         for b in HUESOS:
             por[b]['scale'] = [min(1.6, max(0.8, s)) for s in por[b]['scale']]
-        out[heroe] = por
+        out[os.path.basename(heroe)] = por
     return out
 
 

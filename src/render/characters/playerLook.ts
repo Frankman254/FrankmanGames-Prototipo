@@ -98,6 +98,7 @@ export function lookSpecFor(ch: PlayerLookInput, chars: PlayerChars): PlayerLook
     );
     look.face = chosen.face;
     look.hairCut = chosen.hair;
+    look.brows = chosen.brows;
     const scale = bodyScale(chosen);
     if (scale[0] !== 1 || scale[1] !== 1) look.bodyScale = scale;
     // Los colores elegidos tiñen piel, pelo y ropa; `gear` sigue siendo el de la clase.

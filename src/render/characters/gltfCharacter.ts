@@ -520,7 +520,7 @@ export class GltfCharacter implements CharacterModel {
             const mat = m.material as unknown as Tintable | null;
             if (!mat?.albedoColor || seen.has(mat)) continue;
             seen.add(mat);
-            const slot = mat.name.slice(mat.name.indexOf(':') + 1).replace(/\.\d+$/, '');
+            const slot = paletteSlot(mat.name);
             const glows = slot.startsWith('brillo_');
             const rgb = this.palette?.[(glows ? slot.slice(7) : slot) as keyof Palette];
             if (rgb) {
@@ -721,15 +721,26 @@ export class GltfCharacter implements CharacterModel {
 }
 
 /**
+ * Ranura de tinte de un material: el tramo tras el último `:` sin el sufijo `.NNN` de Blender.
+ * La copia antepone su nombre (`player:`) y los héroes llevan el suyo (`heroe_cazador:cloth`),
+ * así que el primer `:` no basta (PJ-H01).
+ */
+export function paletteSlot(materialName: string): string {
+    return materialName.slice(materialName.lastIndexOf(':') + 1).replace(/\.\d+$/, '');
+}
+
+/**
  * Héroes por piezas (scripts/blender/heroe_piezas.py): de las variantes `Cara_N` sólo queda
  * la elegida (la 0 si no hay elección) y de los peinados `Pelo_<corte>`, el elegido; `bald`
- * no deja ninguno. Sin corte elegido queda el primero que aparezca. El resto pasa siempre.
+ * no deja ninguno. Sin corte elegido queda el primero que aparezca. De las cejas `Ceja_<estilo>`
+ * (PJ-H01), la elegida o `natural`. El resto pasa siempre.
  */
 export function pieceChooser(look?: CharacterLook): (part: string) => boolean {
     const face = `Cara_${look?.face ?? 0}`;
     let firstHair: string | null = null;
     return (part) => {
         if (/^Cara_\d+$/.test(part)) return part === face;
+        if (/^Ceja_[a-z]+$/.test(part)) return part === `Ceja_${look?.brows ?? 'natural'}`;
         if (!/^Pelo_(short|long|bun)$/.test(part)) return true;
         if (look?.hairCut !== undefined) return part === `Pelo_${look.hairCut}`;
         firstHair ??= part;

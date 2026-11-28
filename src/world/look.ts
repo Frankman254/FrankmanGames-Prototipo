@@ -88,6 +88,8 @@ export interface CharacterLook {
     /** Héroes por piezas: variante de cara (`Cara_N`) y peinado (`Pelo_<corte>`; `bald`, ninguno). */
     face?: number;
     hairCut?: string;
+    /** Cejas elegidas (`Ceja_<estilo>`, PJ-H01); sin elección, `natural`. */
+    brows?: string;
     /** Proporciones elegidas: escala visual de alto y de ancho (1 = la del modelo). */
     bodyScale?: readonly [number, number];
 }

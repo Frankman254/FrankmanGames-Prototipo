@@ -16,7 +16,7 @@ import {
     normalizeAppearance,
     SKIN_TONES,
 } from '../src/rpg/appearance';
-import { pieceChooser } from '../src/render/characters/gltfCharacter';
+import { paletteSlot, pieceChooser } from '../src/render/characters/gltfCharacter';
 import type { CharacterLook } from '../src/world/look';
 
 const data = loadGameData();
@@ -98,5 +98,20 @@ describe('aspecto del personaje', () => {
         expect(keep({ face: 1, hairCut: 'long' })).toEqual(['Piel', 'Ropa', 'Cara_1', 'Pelo_long', 'Calzado']);
         expect(keep({ face: 2, hairCut: 'bald' })).toEqual(['Piel', 'Ropa', 'Cara_2', 'Calzado']);
         expect(keep()).toEqual(['Piel', 'Ropa', 'Cara_0', 'Pelo_short', 'Calzado']);
+    });
+
+    it('PJ-H01: de las cuatro cejas sólo queda la elegida (natural si no hay elección)', () => {
+        const parts = ['Cara_0', 'Ceja_natural', 'Ceja_thick', 'Ceja_thin', 'Ceja_arched', 'Ojos'];
+        const keep = (look?: Partial<CharacterLook>): string[] =>
+            parts.filter(pieceChooser(look as CharacterLook | undefined));
+        expect(keep({ brows: 'thick' })).toEqual(['Cara_0', 'Ceja_thick', 'Ojos']);
+        expect(keep()).toEqual(['Cara_0', 'Ceja_natural', 'Ojos']);
+    });
+
+    it('PJ-H01: la ranura de tinte es lo que va tras el último «:» (copia + héroe + ranura)', () => {
+        expect(paletteSlot('player:heroe_cazador:cloth')).toBe('cloth');
+        expect(paletteSlot('player:heroe_cazador:skin.001')).toBe('skin');
+        expect(paletteSlot('npc_3:trim')).toBe('trim');
+        expect(paletteSlot('player:heroe_x:brillo_cloth')).toBe('brillo_cloth');
     });
 });
