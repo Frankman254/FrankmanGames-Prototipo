@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-461: revisar siluetas de tocados en Electron (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí `jl461Tocados`, que equipa las diez siluetas de tocado en los tres héroes y ambos sexos y captura frente y perfil. Cruzan el pelo: Centinela M/F — ala ancha, copa alta, pluma, concha, gorro de piel, diadema y visera; Oráculo M/F — ala ancha, copa alta, pluma, concha, gorro de piel, morrión, diadema, visera y birrete; Oráculo F — también tricornio; Cazador M/F — diadema. No modifiqué modelos, datos ni assets.
+
+**Validación:** Electron `jl461Tocados`: 243/243 comprobaciones, 120/120 capturas, consola limpia. `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios.
+
+**Evidencia:** `work/junie-jl461/capturas.json`, las capturas `work/junie-jl461/jl461-*.jpg`, las hojas `work/junie-jl461/contactos/` y `work/junie-jl461/REVISION_VISUAL.md`.
+
+---
+
 ## 2026-11-28 — JL-460: revisar mochilas en Electron (Junie)
 
 **Qué se hizo:** Añadí el escenario `jl460Mochilas`, que selecciona reproduciblemente diez mochilas de `data/rpg/items.json` (semilla 4602026), las equipa en el Centinela masculino y femenino y captura espalda y perfil. En ambos sexos, las diez muestran un hueco visible entre mochila y espalda al perfil: `bi_camino_cruces_back`, `learning_06_back`, `learning_01_back`, `learning_09_back`, `learning_08_back`, `bi_mareas_altas_back`, `bi_perla_coiba_back`, `learning_04_back`, `learning_03_back` y `learning_02_back`. No observé intersección clara desde atrás. `ajusteEquipo.json` y los assets no se modificaron.

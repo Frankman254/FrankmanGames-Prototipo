@@ -4704,6 +4704,156 @@ const scenarios = {
         fs.writeFileSync(path.join(outDir, 'capturas.json'), JSON.stringify({ seed, sampleSize, selected, captures }, null, 2));
     },
 
+    /** JL-461: una silueta de tocado en cada uno de los seis héroes. */
+    async jl461Tocados() {
+        const outDir = process.env.QA_EVIDENCE_DIR ?? 'work/junie-jl461';
+        fs.mkdirSync(outDir, { recursive: true });
+        await resize(1920, 1080);
+
+        const heroes = [
+            { id: 'ember_vanguard', label: 'Centinela', model: 'centinela' },
+            { id: 'storm_weaver', label: 'Oráculo', model: 'oraculo' },
+            { id: 'mangrove_hunter', label: 'Cazador', model: 'cazador' },
+        ];
+        const sexes = [
+            { id: 'masculino', suffix: '' },
+            { id: 'femenino', suffix: '_f' },
+        ];
+        const silhouettes = [
+            { id: 'ala ancha', itemId: 'route_01_earth_head' },
+            { id: 'copa alta', itemId: 'route_01_fire_head' },
+            { id: 'pluma', itemId: 'route_01_air_head' },
+            { id: 'concha', itemId: 'route_01_water_head' },
+            { id: 'gorro de piel', itemId: 'route_01_frost_head' },
+            { id: 'tricornio', itemId: 'route_01_lightning_head' },
+            { id: 'morrión', itemId: 'spec_01_endurance_head' },
+            { id: 'diadema', itemId: 'spec_01_spirit_head' },
+            { id: 'visera', itemId: 'spec_01_precision_head' },
+            { id: 'birrete', itemId: 'learning_01_head' },
+        ];
+        const { items } = JSON.parse(fs.readFileSync(path.resolve('data/rpg/items.json'), 'utf8'));
+        const selected = silhouettes.map((silhouette) => {
+            const item = items[silhouette.itemId];
+            if (!item || item.slot !== 'head' || item.kind !== 'hat') {
+                throw new Error(`Tocado inválido para ${silhouette.id}: ${silhouette.itemId}`);
+            }
+            return { ...silhouette, name: item.name ?? silhouette.itemId, slot: item.slot };
+        });
+        const complete =
+            selected.length === 10 &&
+            new Set(selected.map((item) => item.id)).size === 10 &&
+            new Set(selected.map((item) => item.itemId)).size === 10;
+        check('JL-461: diez siluetas distintas con tocado de cabeza', complete, JSON.stringify(selected));
+        if (!complete) throw new Error('La selección JL-461 no contiene las diez siluetas');
+
+        const views = [
+            { id: 'frente', yaw: 270 },
+            { id: 'perfil', yaw: 180 },
+        ];
+        const captures = [];
+
+        for (const hero of heroes) {
+            await newGame(`QA ${hero.label}`, { classId: hero.id });
+            for (const sex of sexes) {
+                const expectedFile = `assets/models/${hero.model}${sex.suffix}_anime.glb`;
+                await js(`${S}.character.sex=${JSON.stringify(sex.id)}`);
+                await until(
+                    `__game.view.player?.model?.entry?.file===${JSON.stringify(expectedFile)} && __game.view.player.model.meshes.length>0`,
+                    30000,
+                    `${hero.label} ${sex.id}`,
+                );
+                await js('__game.view.player.model.ready?.then(()=>true)');
+                await js(`(()=>{
+                  const w=${W},v=__game.view,p=w.player,g=w.grid,a=g.center(g.nearestWalkable({x:127,y:130}));
+                  w.character.level=200;w.character.spellbook.level=200;
+                  p.pos.x=a.x;p.pos.y=a.y;p.prevPos.x=a.x;p.prevPos.y=a.y;p.path=[];p.speed=0;p.facing=0;p.alive=true;
+                  v.rig.mode='manual';v.player.reset();v.player.visualYaw=0;v.player.oneShot=null;v.player.model.root.rotation.y=0;
+                  v.player.model.play('idle',{restart:true});v.rig.pitchDeg=12;v.rig.distance=2;v.rig.jumpTo(2);
+                  v.scene.meshes.filter(m=>!m.name.startsWith('player:')).forEach(m=>m.isVisible=false);
+                  let label=document.querySelector('#qa-jl461-label');
+                  if(!label){label=document.createElement('div');label.id='qa-jl461-label';document.body.append(label);}
+                  Object.assign(label.style,{position:'fixed',top:'12px',left:'12px',zIndex:'99999',padding:'8px 12px',borderRadius:'6px',color:'#fff',background:'rgba(0,0,0,.8)',font:'16px sans-serif',whiteSpace:'pre-line',pointerEvents:'none'});
+                })()`);
+                await until(`__game.view.player.model.state==='idle'`, 8000, `${hero.label} ${sex.id} en reposo`);
+
+                for (const item of selected) {
+                    const equipped = await js(`(()=>{
+                      const c=${W}.character,s=${S},id=${JSON.stringify(item.itemId)};
+                      if(c.equipment.get('head')){
+                        const removed=s.unequip('head');
+                        if(!removed.ok)return {ok:false,reason:removed.reason??'no se pudo retirar el tocado anterior'};
+                      }
+                      for(const entry of c.inventory.slots)if(entry)c.inventory.remove(entry.uid,entry.quantity);
+                      const left=c.give(id),instance=c.inventory.slots.find(i=>i?.itemId===id);
+                      if(left||!instance)return {ok:false,reason:'no se pudo crear '+id,left};
+                      const result=s.equip(instance.uid,'head');
+                      return {ok:result.ok,reason:result.reason??null,itemId:c.equipment.get('head')?.itemId??null};
+                    })()`);
+                    const equippedCorrectly = equipped.ok && equipped.itemId === item.itemId;
+                    check(`JL-461 ${item.id} ${hero.label} ${sex.id}: equipado`, equippedCorrectly, JSON.stringify(equipped));
+                    if (!equippedCorrectly)
+                        throw new Error(`No se pudo equipar ${item.itemId} en ${hero.label} ${sex.id}: ${JSON.stringify(equipped)}`);
+
+                    const meshExpression = `__game.view.player.model.meshes.some(m=>m.name.includes(${JSON.stringify(`obj_${item.itemId}`)})&&m.isEnabled()&&m.isVisible&&m.getTotalVertices()>0)`;
+                    await until(meshExpression, 20000, `malla visible ${item.itemId} ${hero.label} ${sex.id}`);
+                    const meshes = await js(`__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.itemId}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`);
+                    const visibleMeshes = meshes.filter((mesh) => mesh.enabled && mesh.visible && mesh.vertices > 0);
+                    check(
+                        `JL-461 ${item.id} ${hero.label} ${sex.id}: malla puesta visible`,
+                        visibleMeshes.length > 0,
+                        JSON.stringify(meshes),
+                    );
+                    if (!visibleMeshes.length)
+                        throw new Error(`No se ve ${item.itemId} en ${hero.label} ${sex.id}: ${JSON.stringify(meshes)}`);
+
+                    for (const view of views) {
+                        await js(`(()=>{
+                          const w=${W},p=w.player,v=__game.view,r=v.rig;
+                          p.path=[];p.speed=0;p.prevPos.x=p.pos.x;p.prevPos.y=p.pos.y;
+                          v.player.oneShot=null;v.player.model.play('idle',{restart:true});
+                          r.yawDeg=${view.yaw};r.pitchDeg=12;r.distance=2;r.jumpTo(2);
+                          document.querySelector('#qa-jl461-label').textContent=${JSON.stringify(`${item.id} · ${item.name} · ${item.itemId}\n${hero.label} ${sex.id} · ${view.id}`)};
+                        })()`);
+                        await until(
+                            `__game.view.player.model.state==='idle' && ${W}.player.path.length===0`,
+                            8000,
+                            `reposo ${item.itemId} ${hero.label} ${sex.id} ${view.id}`,
+                        );
+                        await sleep(300);
+                        const observed = await js(`(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled(),equipped:__game.session.character.equipment.get('head')?.itemId??null,pathLength:${W}.player.path.length,speed:${W}.player.speed}))()`);
+                        const valid = observed.state === 'idle' && observed.file === expectedFile && observed.visible && observed.equipped === item.itemId && observed.pathLength === 0;
+                        check(
+                            `JL-461 ${item.id} ${hero.label} ${sex.id} ${view.id}: vista válida`,
+                            valid,
+                            JSON.stringify(observed),
+                        );
+                        if (!valid)
+                            throw new Error(`Vista inválida para ${item.itemId} ${hero.label} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`);
+                        const file = `jl461-${item.id.replaceAll(' ', '-')}-${hero.model}-${sex.id}-${view.id}`;
+                        await shot(file);
+                        captures.push({
+                            screenshot: `${file}.jpg`,
+                            silhouette: item.id,
+                            id: item.itemId,
+                            name: item.name,
+                            hero: hero.label,
+                            classId: hero.id,
+                            sex: sex.id,
+                            modelFile: expectedFile,
+                            view: view.id,
+                            yaw: view.yaw,
+                            meshes,
+                            ...observed,
+                        });
+                    }
+                }
+            }
+        }
+
+        check('JL-461: diez siluetas en los seis héroes, frente y perfil', captures.length === 120, `${captures.length}/120`);
+        fs.writeFileSync(path.join(outDir, 'capturas.json'), JSON.stringify({ silhouettes: selected, heroes, sexes, views, captures }, null, 2));
+    },
+
     /** JL-436: muestra reproducible de armas de una y dos manos equipadas en el Centinela. */
     async jl436ArmasEnMano() {
         const outDir = process.env.QA_EVIDENCE_DIR ?? 'work/junie-jl436';
@@ -16777,6 +16927,8 @@ scenarios.jl434DiablicaEspeja.timeout = 550;
 scenarios.jl435TocadosCapas.timeout = 550;
 // JL-460: diez mochilas × dos sexos × dos ángulos.
 scenarios.jl460Mochilas.timeout = 550;
+// JL-461: diez tocados × seis modelos/sexos × dos vistas.
+scenarios.jl461Tocados.timeout = 550;
 // JL-436: 20 armas equipadas × dos ángulos, con todos los tipos representados.
 scenarios.jl436ArmasEnMano.timeout = 550;
 // JL-330: recorre los 72 arquetipos, carga sus modelos y muestrea hit/death.
