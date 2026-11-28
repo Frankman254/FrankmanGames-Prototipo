@@ -1071,6 +1071,52 @@ export class World implements SessionWorld {
         return e && e.state !== 'dead' ? e : undefined;
     }
 
+    /** HZ-BUG-01: hechizo de apoyo para uno mismo o un aliado (`allyTargetable`). */
+    private allyCast(s: CompiledSpell): boolean {
+        return s.area.type === 'single' && s.def?.allyTargetable === true;
+    }
+
+    /**
+     * HZ-BUG-01: ¿admite el hechizo de apoyo al propio lanzador? Sí, salvo que algo suyo vaya
+     * al objetivo alcanzado (Pluma de enlace: enlazarse con uno mismo no tiene sentido).
+     */
+    private selfCastable(s: CompiledSpell): boolean {
+        return !s.effects.some((e) => e.targeting === 'hit');
+    }
+
+    /** HZ-BUG-01: el lanzador o un aliado vivo (mascota o compañero) con ese id. */
+    private friendById(
+        id: number | null,
+    ): { actor: Actor; pos: Vec2; radius: number; self: boolean } | undefined {
+        if (id === null) return undefined;
+        const p = this.player;
+        if (id === p.id) return p.alive ? { actor: this.character, pos: p.pos, radius: p.radius, self: true } : undefined;
+        const pet = this.pets.find((x) => x.id === id && x.alive);
+        if (pet) return { actor: pet, pos: pet.pos, radius: pet.radius, self: false };
+        for (let k = 0; k < this.slots.length; k++) {
+            const sl = this.slots[k]!;
+            if (k !== this.active && sl.player.id === id && sl.player.alive)
+                return { actor: sl.character, pos: sl.player.pos, radius: sl.player.radius, self: false };
+        }
+        return undefined;
+    }
+
+    /**
+     * Blanco vivo de un hechizo de un objetivo: un enemigo o, si es de apoyo (HZ-BUG-01), el
+     * lanzador o un aliado. Undefined si no hay blanco válido.
+     */
+    private singleTarget(
+        s: CompiledSpell,
+        id: number | null,
+    ): { actor: Actor; pos: Vec2; radius: number; self: boolean } | undefined {
+        if (this.allyCast(s)) {
+            const f = this.friendById(id);
+            return f && (!f.self || this.selfCastable(s)) ? f : undefined;
+        }
+        const e = this.enemyById(id);
+        return e ? { actor: this.enemyActor(e), pos: e.pos, radius: e.radius, self: false } : undefined;
+    }
+
     /** ¿Está el objetivo al alcance (distancia)? No incluye línea de visión. */
     inRange(s: CompiledSpell, targetId: number | null, aim?: Vec2): boolean {
         const p = this.player;
@@ -1082,8 +1128,9 @@ export class World implements SessionWorld {
         )
             return aim !== undefined && dist(p.pos, aim) <= s.range;
         if (s.area.type !== 'single') return true;
-        const e = this.enemyById(targetId);
-        return Boolean(e && dist(p.pos, e.pos) - p.radius - e.radius <= s.range);
+        const e = this.singleTarget(s, targetId);
+        // HZ-BUG-01: uno mismo siempre está al alcance, sea cual sea (o valga lo que valga) el alcance.
+        return Boolean(e && (e.self || dist(p.pos, e.pos) - p.radius - e.radius <= s.range));
     }
 
     /** ¿Hay línea de visión desde el jugador hasta el objetivo del hechizo? */
@@ -1097,8 +1144,8 @@ export class World implements SessionWorld {
         )
             return aim !== undefined && this.grid.lineOfSight(p.pos, aim);
         if (s.area.type !== 'single') return true;
-        const e = this.enemyById(targetId);
-        return Boolean(e && this.grid.lineOfSight(p.pos, e.pos));
+        const e = this.singleTarget(s, targetId);
+        return Boolean(e && (e.self || this.grid.lineOfSight(p.pos, e.pos)));
     }
 
     /** JL-66: clamping del punto aim al radio máximo del hechizo. Devuelve null si no aplica. */
@@ -1125,7 +1172,7 @@ export class World implements SessionWorld {
         const control = this.character.control;
         if (control === 'stun' || control === 'silence') return 'control';
         if (this.movesCaster(s) && isDisoriented(this.character.statuses)) return 'disoriented';
-        if (s.area.type === 'single' && !this.enemyById(targetId)) return 'target';
+        if (s.area.type === 'single' && !this.singleTarget(s, targetId)) return 'target';
         if (s.id === BASIC_ID && p.basicCharges < 1) return 'charges';
         // Recurso, cooldown y GCD (orden de castBlock).
         if (p.resource < s.cost) return 'resource';
@@ -1244,10 +1291,11 @@ export class World implements SessionWorld {
             this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
             return block;
         }
-        const e = this.enemyById(targetId);
-        const to = s.area.type === 'single' && e ? e.pos : aim.point;
+        const e = s.area.type === 'single' ? this.singleTarget(s, targetId) : undefined;
+        const to = e ? e.pos : aim.point;
         const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
-        if (s.area.type === 'single') p.lastTarget = targetId;
+        // El último atacado es un enemigo: un apoyo a uno mismo o a un aliado no lo cambia.
+        if (s.area.type === 'single' && !this.allyCast(s)) p.lastTarget = targetId;
         p.attackTarget = null;
         p.pickupTarget = null;
         this.startCast(s, targetId, dir, copy(aim.point));
@@ -1318,17 +1366,17 @@ export class World implements SessionWorld {
         const next = this._castQueue.shift()!;
         const s = this.spell(next.spellId);
         let targetId = next.aim.targetId;
-        if (s.area.type === 'single' && targetId === null) targetId = p.lastTarget;
+        if (s.area.type === 'single' && targetId === null) targetId = this.targetFor(s, next.aim);
         const block = this.checkCast(s, targetId, next.aim.point);
         if (block) {
             this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
             // Si falló, intentar el siguiente en el siguiente tick.
             return;
         }
-        const e = this.enemyById(targetId);
-        const to = s.area.type === 'single' && e ? e.pos : next.aim.point;
+        const e = s.area.type === 'single' ? this.singleTarget(s, targetId) : undefined;
+        const to = e ? e.pos : next.aim.point;
         const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
-        if (s.area.type === 'single') p.lastTarget = targetId;
+        if (s.area.type === 'single' && !this.allyCast(s)) p.lastTarget = targetId;
         this.startCast(s, targetId, dir, copy(next.aim.point));
     }
 
@@ -1479,8 +1527,8 @@ export class World implements SessionWorld {
         const p = this.player;
         if (a.type === 'self') return [];
         if (a.type === 'single') {
-            const e = this.enemyById(targetId);
-            return e ? [this.enemyActor(e)] : [];
+            const e = this.singleTarget(s, targetId);
+            return e ? [e.actor] : [];
         }
         const shape: PlacedShape =
             a.type === 'circle'
@@ -2448,8 +2496,8 @@ export class World implements SessionWorld {
         const s = this.spell(spellId);
         const p = this.player;
         const targetId = this.targetFor(s, aim);
-        const first = this.enemyById(targetId);
-        const to = s.area.type === 'single' && first ? first.pos : aim.point;
+        const first = s.area.type === 'single' ? this.singleTarget(s, targetId) : undefined;
+        const to = first ? first.pos : aim.point;
         const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
         const origin = copy(p.pos);
         let caster = copy(p.pos);
@@ -2595,7 +2643,7 @@ export class World implements SessionWorld {
             const targetId = this.aimedTarget(s, aim);
             const inRange =
                 this.approachToCast ||
-                (s.area.type === 'single' && !this.enemyById(targetId)) ||
+                (s.area.type === 'single' && !this.singleTarget(s, targetId)) ||
                 (this.inRange(s, targetId, aim.point) && this.hasLineOfSight(s, targetId, aim.point));
             return {
                 spellId,
@@ -3182,11 +3230,14 @@ export class World implements SessionWorld {
      */
     targetFor(s: CompiledSpell, aim: Aim): number | null {
         if (s.area.type !== 'single') return aim.targetId;
+        // HZ-BUG-01: un apoyo nunca cae en el último enemigo atacado.
+        if (this.allyCast(s)) return this.aimedTarget(s, aim);
         return this.aimedTarget(s, aim) ?? this.player.lastTarget;
     }
 
     /** Lo que apunta el cursor (bajo él o por el imán), sin el último atacado. */
     private aimedTarget(s: CompiledSpell, aim: Aim): number | null {
+        if (this.allyCast(s)) return this.aimedFriend(s, aim);
         if (s.area.type !== 'single' || this.enemyById(aim.targetId)) return aim.targetId;
         let best: number | null = null;
         let bestD = AIM_ASSIST_RADIUS;
@@ -3201,12 +3252,37 @@ export class World implements SessionWorld {
         return best;
     }
 
+    /**
+     * HZ-BUG-01: blanco de un apoyo. El aliado bajo el cursor; si no, el aliado más cercano al
+     * cursor a ≤ AIM_ASSIST_RADIUS de su borde; si tampoco, uno mismo (si el hechizo lo admite).
+     */
+    private aimedFriend(s: CompiledSpell, aim: Aim): number | null {
+        const under = this.friendById(aim.targetId);
+        if (under && !under.self) return aim.targetId;
+        let best: number | null = null;
+        let bestD = AIM_ASSIST_RADIUS;
+        const consider = (id: number, pos: Vec2, radius: number): void => {
+            const d = dist(aim.point, pos) - radius;
+            if (d <= bestD) {
+                bestD = d;
+                best = id;
+            }
+        };
+        for (const pet of this.pets) if (pet.alive) consider(pet.id, pet.pos, pet.radius);
+        for (let k = 0; k < this.slots.length; k++) {
+            const sl = this.slots[k]!;
+            if (k !== this.active && sl.player.alive) consider(sl.player.id, sl.player.pos, sl.player.radius);
+        }
+        if (best !== null) return best;
+        return this.selfCastable(s) && this.player.alive ? this.player.id : null;
+    }
+
     /** Anda hasta tener alcance y visión para el hechizo pendiente y lo lanza. */
     private approachAndCast(dt: number): void {
         const p = this.player;
         const pc = this.pendingCast!;
         const s = this.spell(pc.spellId);
-        const e = s.area.type === 'single' ? this.enemyById(pc.targetId) : undefined;
+        const e = s.area.type === 'single' ? this.singleTarget(s, pc.targetId) : undefined;
         if (s.area.type === 'single' && !e) {
             this.pendingCast = null;
             return;

@@ -1,3 +1,17 @@
+## 2026-11-28 — HZ-BUG-01: los apoyos se lanzan sobre uno mismo (Claude)
+
+**Archivos:** `src/sim/world.ts`, `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/hzBug01_apoyoUnoMismo.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`.
+
+**Causa:** los siete hechizos de apoyo (Fervor de fragua, Poder tejido, Telar cargado, Tempo de vendaval, Velo nulo, Pluma de enlace, Tambor de caza) llevaban `allyTargetable: true` en `spells.json`, pero el cargador no leía la marca y el alcance de `area: single` sólo aceptaba enemigos. Sin enemigo el hechizo daba «Sin objetivo» o «Fuera de alcance»; con uno, la mejora caía en el enemigo.
+
+**Qué se hizo:** el blanco de un apoyo es el aliado (mascota o compañero) bajo el cursor o junto a él; si no hay, uno mismo. Uno mismo siempre está al alcance, valga lo que valga el alcance. Un apoyo nunca cae en un enemigo ni cambia el último atacado. Pluma de enlace, que va al objetivo, sigue pidiendo un aliado. Sin cambios de cifras.
+
+**Validación:** test nuevo 7/7; antes del arreglo fallaban 6. `npm test`: 458 archivos, 5.186 pruebas; `npm run typecheck` limpio. En Electron, con la Vanguardia a nivel 25 y el cursor lejos: no aparece «Fuera de alcance», la barra no marca rojo y el lanzamiento deja `buff_power` y el enfriamiento corriendo. Pendiente: probarlo con la tecla fuera del pueblo; dentro de la zona segura la tecla no lanza.
+
+**Evidencia:** `work/claude-hzbug01/` (`qa.js`, `lanzar.js`, `hzbug01-apuntando-lejos.jpg`, `hzbug01-lanzado.jpg`).
+
+---
+
 ## 2026-11-28 — JL-468: validar referencias de misiones (Junie)
 
 **Archivos:** `tests/jl468_questReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

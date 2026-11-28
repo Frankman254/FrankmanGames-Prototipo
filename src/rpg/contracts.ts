@@ -264,6 +264,12 @@ export interface SpellDef {
     tags: string[];
     /** Combate v2: un área también alcanza a aliados y mascotas (no al lanzador). Por defecto no. */
     friendlyFire?: boolean;
+    /**
+     * HZ-BUG-01: hechizo de apoyo de un blanco (`area: single`) que se lanza sobre un aliado
+     * (mascota o compañero) o sobre uno mismo, nunca sobre un enemigo. Uno mismo siempre está al
+     * alcance. Por defecto no.
+     */
+    allyTargetable?: boolean;
     /** Combate v2: se lanza sin pararse (y, con `castTime`, se carga andando). Por defecto no. */
     castWhileMoving?: boolean;
     /**
