@@ -1814,7 +1814,7 @@ Reglas de la tanda:
 
 ### B. Equipo nuevo (MOD-09b)
 - [x] JL-459 Informe de triángulos de `equipo.glb` por ranura y los 30 nodos `obj_*` más pesados, en `work/junie-jl459/`. Claude lo usa para MOD-09c: el catálogo está en 98.245 de 100.000. — commit «JL-459: informar triángulos de equipo.glb por ranura» — evidencia: `work/junie-jl459/INFORME.md`; total real 98.273 (1.727 libres); JL-259 omite 28 de `obj_abismo_crossbow` por `POSITION` accessor 0.
-- [ ] JL-460 Electron: 10 objetos «Mochila» puestos en héroe y heroína. Lista los que atraviesan el cuerpo o flotan, con captura. No edites `ajusteEquipo.json`: anota.
+- [x] JL-460 Electron: 10 objetos «Mochila» puestos en héroe y heroína. Lista los que atraviesan el cuerpo o flotan, con captura. No edites `ajusteEquipo.json`: anota. — commit «JL-460: revisar mochilas en Electron» — Electron 83/83, 40 capturas; flotan en perfil (masculino y femenino): `bi_camino_cruces_back`, `learning_06_back`, `learning_01_back`, `learning_09_back`, `learning_08_back`, `bi_mareas_altas_back`, `bi_perla_coiba_back`, `learning_04_back`, `learning_03_back` y `learning_02_back`; sin intersección clara observada desde atrás. Evidencia: `work/junie-jl460/capturas.json` y `work/junie-jl460/jl460-*.jpg`.
 - [ ] JL-461 Electron: un tocado de cada una de las 10 siluetas (ala ancha, copa alta, pluma, concha, gorro de piel, tricornio, morrión, diadema, visera y birrete) en los seis héroes. Lista los que atraviesan el pelo.
 
 ### C. Audio

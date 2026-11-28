@@ -812,6 +812,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-458 | Junie | Hecha (commit «JL-458: verificar fallbacks de diálogo, carga y portada») | Electron 81/81: `dialogo` 60/60 (28 opciones y 7 nodos), `pantallaCarga` 18/18 y `jl456Portada` 3/3 a 1920×1080 y 3440×1440; las tres consolas están limpias. `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. Capturas revisadas y resultados en `work/junie-jl458/electron/{dialogo,carga,portada}/`. Se verificó la ausencia de retratos `npc_*.png`, fondos JPG de `assets/art/carga/` y `assets/art/portada/portada.jpg`. Sin cambios de código, pruebas, datos ni assets. |
 
+## Cierre de JL-460 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-460 | Junie | Hecha (commit «JL-460: revisar mochilas en Electron») | Muestra reproducible de 10 mochilas (semilla 4602026) equipada en Centinela masculino y femenino, desde espalda y perfil. Las diez presentan un hueco visible con la espalda en perfil, en ambos sexos: `bi_camino_cruces_back`, `learning_06_back`, `learning_01_back`, `learning_09_back`, `learning_08_back`, `bi_mareas_altas_back`, `bi_perla_coiba_back`, `learning_04_back`, `learning_03_back` y `learning_02_back`. No observé intersección clara desde atrás; no se modificó `ajusteEquipo.json`. | Electron `jl460Mochilas`: 83/83 comprobaciones, 40 capturas y consola limpia; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. Capturas revisadas y manifiesto en `work/junie-jl460/`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

@@ -4593,6 +4593,117 @@ const scenarios = {
         );
     },
 
+    /** JL-460: diez mochilas en el Centinela masculino y femenino. */
+    async jl460Mochilas() {
+        const outDir = process.env.QA_EVIDENCE_DIR ?? 'work/junie-jl460';
+        fs.mkdirSync(outDir, { recursive: true });
+        await resize(1920, 1080);
+
+        const seed = 4602026;
+        const sampleSize = 10;
+        const { items } = JSON.parse(fs.readFileSync(path.resolve('data/rpg/items.json'), 'utf8'));
+        const definitions = Object.entries(items)
+            .filter(([, item]) => item.slot === 'back' && item.name?.startsWith('Mochila'))
+            .map(([id, item]) => ({ id, name: item.name, slot: item.slot }))
+            .sort((a, b) => a.id.localeCompare(b.id));
+        const select = (initialSeed) => {
+            let state = initialSeed >>> 0;
+            const random = () => {
+                state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+                return state / 0x100000000;
+            };
+            const shuffled = definitions.slice();
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, sampleSize);
+        };
+        const selected = select(seed);
+        const reproducible = JSON.stringify(selected) === JSON.stringify(select(seed));
+        const complete = selected.length === sampleSize && new Set(selected.map((item) => item.id)).size === sampleSize;
+        check('JL-460: muestra reproducible de diez mochilas distintas', reproducible && complete, JSON.stringify(selected.map((item) => item.id)));
+        if (!reproducible || !complete) throw new Error(`La selección JL-460 no contiene diez mochilas distintas: ${JSON.stringify(selected)}`);
+
+        await newGame('QA Mochilas', { classId: 'ember_vanguard' });
+        const sexes = [
+            { id: 'masculino', suffix: '' },
+            { id: 'femenino', suffix: '_f' },
+        ];
+        const views = [
+            { id: 'espalda', yaw: 90 },
+            { id: 'perfil', yaw: 180 },
+        ];
+        const captures = [];
+
+        for (const sex of sexes) {
+            await js(`${S}.character.sex=${JSON.stringify(sex.id)}`);
+            const expectedFile = `assets/models/centinela${sex.suffix}_anime.glb`;
+            await until(
+                `__game.view.player.model?.entry?.file===${JSON.stringify(expectedFile)} && __game.view.player.model.meshes.length>0`,
+                30000,
+                `Centinela ${sex.id}`,
+            );
+            await js('__game.view.player.model.ready?.then(()=>true)');
+            await js(`(()=>{
+              const w=${W},v=__game.view,p=w.player,g=w.grid,a=g.center(g.nearestWalkable({x:127,y:130}));
+              w.character.level=200;w.character.spellbook.level=200;
+              p.pos.x=a.x;p.pos.y=a.y;p.prevPos.x=a.x;p.prevPos.y=a.y;p.path=[];p.speed=0;p.facing=0;p.alive=true;
+              v.rig.mode='manual';v.player.reset();v.player.visualYaw=0;v.player.oneShot=null;v.player.model.root.rotation.y=0;
+              v.player.model.play('idle',{restart:true});v.rig.pitchDeg=14;v.rig.distance=5;v.rig.jumpTo(5);
+              v.scene.meshes.filter(m=>!m.name.startsWith('player:')).forEach(m=>m.isVisible=false);
+              let label=document.querySelector('#qa-jl460-label');
+              if(!label){label=document.createElement('div');label.id='qa-jl460-label';document.body.append(label);}
+              Object.assign(label.style,{position:'fixed',top:'12px',left:'12px',zIndex:'99999',padding:'8px 12px',borderRadius:'6px',color:'#fff',background:'rgba(0,0,0,.8)',font:'16px sans-serif',whiteSpace:'pre-line',pointerEvents:'none'});
+            })()`);
+            await until(`__game.view.player.model.state==='idle'`, 8000, `Centinela ${sex.id} en reposo`);
+
+            for (const item of selected) {
+                const equipped = await js(`(()=>{
+                  const c=${W}.character,s=${S},id=${JSON.stringify(item.id)};
+                  if(c.equipment.get('back')){
+                    const removed=s.unequip('back');
+                    if(!removed.ok)return {ok:false,reason:removed.reason??'no se pudo retirar la mochila anterior'};
+                  }
+                  for(const entry of c.inventory.slots)if(entry)c.inventory.remove(entry.uid,entry.quantity);
+                  c.level=200;c.spellbook.level=200;
+                  const left=c.give(id),instance=c.inventory.slots.find(i=>i?.itemId===id);
+                  if(left||!instance)return {ok:false,reason:'no se pudo crear '+id,left};
+                  const result=s.equip(instance.uid,'back');
+                  return {ok:result.ok,reason:result.reason??null,itemId:c.equipment.get('back')?.itemId??null};
+                })()`);
+                const equippedCorrectly = equipped.ok && equipped.itemId === item.id;
+                check(`JL-460 ${item.id} ${sex.id}: equipada`, equippedCorrectly, JSON.stringify(equipped));
+                if (!equippedCorrectly) throw new Error(`No se pudo equipar ${item.id} en ${sex.id}: ${JSON.stringify(equipped)}`);
+
+                const meshExpression = `__game.view.player.model.meshes.some(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})&&m.isEnabled()&&m.isVisible&&m.getTotalVertices()>0)`;
+                await until(meshExpression, 20000, `malla visible ${item.id} ${sex.id}`);
+                const meshes = await js(`__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`);
+                const visibleMeshes = meshes.filter((mesh) => mesh.enabled && mesh.visible && mesh.vertices > 0);
+                check(`JL-460 ${item.id} ${sex.id}: malla puesta visible`, visibleMeshes.length > 0, JSON.stringify(meshes));
+                if (!visibleMeshes.length) throw new Error(`No se ve ${item.id} en ${sex.id}: ${JSON.stringify(meshes)}`);
+
+                for (const view of views) {
+                    await js(`(()=>{
+                      const r=__game.view.rig;r.yawDeg=${view.yaw};r.pitchDeg=14;r.distance=5;r.jumpTo(5);
+                      document.querySelector('#qa-jl460-label').textContent=${JSON.stringify(`${item.name} · ${item.id}\nCentinela ${sex.id} · ${view.id}`)};
+                    })()`);
+                    await sleep(350);
+                    const observed = await js(`(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled(),equipped:__game.session.character.equipment.get('back')?.itemId??null}))()`);
+                    const valid = observed.state === 'idle' && observed.file === expectedFile && observed.visible && observed.equipped === item.id;
+                    check(`JL-460 ${item.id} ${sex.id} ${view.id}: vista válida`, valid, JSON.stringify(observed));
+                    if (!valid) throw new Error(`Vista inválida para ${item.id} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`);
+                    const file = `jl460-${item.id}-${sex.id}-${view.id}`;
+                    await shot(file);
+                    captures.push({ screenshot: `${file}.jpg`, id: item.id, name: item.name, sex: sex.id, modelFile: expectedFile, view: view.id, yaw: view.yaw, meshes, ...observed });
+                }
+            }
+        }
+
+        check('JL-460: diez mochilas en ambos sexos, espalda y perfil', captures.length === 40, `${captures.length}/40`);
+        fs.writeFileSync(path.join(outDir, 'capturas.json'), JSON.stringify({ seed, sampleSize, selected, captures }, null, 2));
+    },
+
     /** JL-436: muestra reproducible de armas de una y dos manos equipadas en el Centinela. */
     async jl436ArmasEnMano() {
         const outDir = process.env.QA_EVIDENCE_DIR ?? 'work/junie-jl436';
@@ -16664,6 +16775,8 @@ scenarios.trajes.timeout = 600;
 scenarios.jl434DiablicaEspeja.timeout = 550;
 // JL-435: 20 piezas equipadas × dos ángulos, con la selección fijada por semilla.
 scenarios.jl435TocadosCapas.timeout = 550;
+// JL-460: diez mochilas × dos sexos × dos ángulos.
+scenarios.jl460Mochilas.timeout = 550;
 // JL-436: 20 armas equipadas × dos ángulos, con todos los tipos representados.
 scenarios.jl436ArmasEnMano.timeout = 550;
 // JL-330: recorre los 72 arquetipos, carga sus modelos y muestrea hit/death.

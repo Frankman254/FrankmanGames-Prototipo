@@ -1,3 +1,13 @@
+## 2026-11-28 — JL-460: revisar mochilas en Electron (Junie)
+
+**Qué se hizo:** Añadí el escenario `jl460Mochilas`, que selecciona reproduciblemente diez mochilas de `data/rpg/items.json` (semilla 4602026), las equipa en el Centinela masculino y femenino y captura espalda y perfil. En ambos sexos, las diez muestran un hueco visible entre mochila y espalda al perfil: `bi_camino_cruces_back`, `learning_06_back`, `learning_01_back`, `learning_09_back`, `learning_08_back`, `bi_mareas_altas_back`, `bi_perla_coiba_back`, `learning_04_back`, `learning_03_back` y `learning_02_back`. No observé intersección clara desde atrás. `ajusteEquipo.json` y los assets no se modificaron.
+
+**Validación:** Electron `jl460Mochilas`: 83/83 comprobaciones, 40/40 capturas, consola limpia; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-jl460/capturas.json` y las 40 capturas `work/junie-jl460/jl460-*.jpg`.
+
+---
+
 ## 2026-11-28 — JL-459: informar triángulos de `equipo.glb` por ranura (Junie)
 
 **Qué se hizo:** Medí el catálogo en el JSON del GLB y preparé el desglose por ranura y los 30 nodos de malla `obj_*` más pesados para MOD-09c. El conteo directo es 98.273 triángulos (1.727 bajo el tope de 100.000), con 402 IDs en 424 nodos. JL-259 imprime 98.245 porque su parser omite 28 triángulos de `obj_abismo_crossbow`: su accessor `POSITION` válido tiene índice 0 y la condición del test lo toma por ausente. No modifiqué el modelo ni el test.
