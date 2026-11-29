@@ -1905,8 +1905,7 @@
       }
     },
     "npc": {
-      "template": "personaje",
-      "model": "humanoid",
+      "template": "cazador",
       "scale": 1,
       "palettes": {
         "default": {
@@ -2077,25 +2076,29 @@
           "bodyType": "average",
           "hairStyle": "short",
           "outfit": "tunic",
-          "weapon": "none"
+          "weapon": "none",
+          "hairCut": "short"
         },
         "smith": {
           "bodyType": "stout",
           "hairStyle": "bald",
           "outfit": "apron",
           "beard": true,
-          "weapon": "mace"
+          "weapon": "mace",
+          "hairCut": "short"
         },
         "apothecary": {
           "bodyType": "slim",
           "hairStyle": "bun",
           "outfit": "robe",
-          "headgear": "band"
+          "headgear": "band",
+          "hairCut": "bun"
         },
         "fisher": {
           "hairStyle": "ponytail",
           "outfit": "tunic",
-          "headgear": "band"
+          "headgear": "band",
+          "hairCut": "long"
         },
         "guard": {
           "bodyType": "stout",
@@ -2104,14 +2107,321 @@
           "headgear": "helm",
           "cape": true,
           "weapon": "sword",
-          "offhand": "shield"
+          "offhand": "shield",
+          "hairCut": "short"
         },
         "elder": {
           "bodyType": "slim",
           "hairStyle": "long",
           "outfit": "robe",
           "beard": true,
-          "weapon": "staff"
+          "weapon": "staff",
+          "hairCut": "long"
+        }
+      },
+      "_pjh02": "PJ-H02 (2026-11-29): sin `model` propio, el PNJ usa el cuerpo nuevo de hombre (`cazador`) con la paleta de su `look`; antes, `personaje` (humanoide viejo)."
+    },
+    "npc.guardia_h": {
+      "template": "centinela",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.72,
+            0.54,
+            0.42
+          ],
+          "cloth": [
+            0.5,
+            0.18,
+            0.16
+          ],
+          "trim": [
+            0.8,
+            0.68,
+            0.36
+          ],
+          "hair": [
+            0.12,
+            0.1,
+            0.08
+          ],
+          "gear": [
+            0.7,
+            0.72,
+            0.76
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "short"
+        }
+      }
+    },
+    "npc.guardia_m": {
+      "template": "centinela_f",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.72,
+            0.54,
+            0.42
+          ],
+          "cloth": [
+            0.5,
+            0.18,
+            0.16
+          ],
+          "trim": [
+            0.8,
+            0.68,
+            0.36
+          ],
+          "hair": [
+            0.12,
+            0.1,
+            0.08
+          ],
+          "gear": [
+            0.7,
+            0.72,
+            0.76
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "bun"
+        }
+      }
+    },
+    "npc.herrera": {
+      "template": "centinela_f",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.78,
+            0.58,
+            0.45
+          ],
+          "cloth": [
+            0.3,
+            0.22,
+            0.18
+          ],
+          "trim": [
+            0.55,
+            0.32,
+            0.18
+          ],
+          "hair": [
+            0.55,
+            0.25,
+            0.12
+          ],
+          "gear": [
+            0.55,
+            0.56,
+            0.6
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "bun"
+        }
+      }
+    },
+    "npc.anciano": {
+      "template": "oraculo",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.88,
+            0.74,
+            0.64
+          ],
+          "cloth": [
+            0.36,
+            0.32,
+            0.46
+          ],
+          "trim": [
+            0.62,
+            0.58,
+            0.5
+          ],
+          "hair": [
+            0.92,
+            0.92,
+            0.9
+          ],
+          "gear": [
+            0.42,
+            0.3,
+            0.2
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "long"
+        }
+      }
+    },
+    "npc.anciana": {
+      "template": "oraculo_f",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.88,
+            0.74,
+            0.64
+          ],
+          "cloth": [
+            0.36,
+            0.32,
+            0.46
+          ],
+          "trim": [
+            0.62,
+            0.58,
+            0.5
+          ],
+          "hair": [
+            0.92,
+            0.92,
+            0.9
+          ],
+          "gear": [
+            0.42,
+            0.3,
+            0.2
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "long"
+        }
+      }
+    },
+    "npc.boticario": {
+      "template": "oraculo",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.9,
+            0.75,
+            0.62
+          ],
+          "cloth": [
+            0.22,
+            0.42,
+            0.3
+          ],
+          "trim": [
+            0.82,
+            0.72,
+            0.45
+          ],
+          "hair": [
+            0.85,
+            0.85,
+            0.8
+          ],
+          "gear": [
+            0.45,
+            0.32,
+            0.2
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "short"
+        }
+      }
+    },
+    "npc.pescadora": {
+      "template": "cazador_f",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.8,
+            0.62,
+            0.48
+          ],
+          "cloth": [
+            0.26,
+            0.4,
+            0.52
+          ],
+          "trim": [
+            0.78,
+            0.7,
+            0.52
+          ],
+          "hair": [
+            0.2,
+            0.14,
+            0.1
+          ],
+          "gear": [
+            0.5,
+            0.42,
+            0.3
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "long"
+        }
+      }
+    },
+    "npc.buhonero": {
+      "template": "cazador",
+      "_nota": "PJ-H02: PNJ sobre el cuerpo nuevo (PJ-H01/H04) con los colores de su oficio (paleta de `npc`).",
+      "palettes": {
+        "default": {
+          "skin": [
+            0.86,
+            0.68,
+            0.55
+          ],
+          "cloth": [
+            0.45,
+            0.4,
+            0.32
+          ],
+          "trim": [
+            0.7,
+            0.6,
+            0.4
+          ],
+          "hair": [
+            0.3,
+            0.22,
+            0.15
+          ],
+          "gear": [
+            0.6,
+            0.6,
+            0.62
+          ]
+        }
+      },
+      "looks": {
+        "default": {
+          "hairCut": "short"
         }
       }
     },

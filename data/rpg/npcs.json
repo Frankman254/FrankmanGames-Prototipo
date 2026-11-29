@@ -10,6 +10,7 @@
         "y": 127
       },
       "look": "fisher",
+      "model": "npc.pescadora",
       "dialogue": {
         "entry": [
           {
@@ -91,6 +92,7 @@
         "y": 134
       },
       "look": "guard",
+      "model": "npc.guardia_m",
       "dialogue": {
         "entry": [
           {
@@ -179,6 +181,7 @@
         "y": 142
       },
       "look": "elder",
+      "model": "npc.anciano",
       "dialogue": {
         "entry": [
           {
@@ -256,6 +259,7 @@
     },
     "smith": {
       "merchant": true,
+      "model": "npc.herrera",
       "dialogue": {
         "entry": [
           {
@@ -300,6 +304,7 @@
     },
     "apothecary": {
       "merchant": true,
+      "model": "npc.boticario",
       "dialogue": {
         "entry": [
           {
@@ -351,6 +356,7 @@
         "y": 232.61
       },
       "look": "elder",
+      "model": "npc.anciano",
       "dialogue": {
         "entry": [
           {
@@ -408,6 +414,7 @@
         "y": 238
       },
       "look": "fisher",
+      "model": "npc.pescadora",
       "dialogue": {
         "entry": [
           {
@@ -739,6 +746,7 @@
         "y": 157.5
       },
       "look": "guard",
+      "model": "npc.guardia_h",
       "dialogue": {
         "entry": [
           {
@@ -891,6 +899,7 @@
     },
     "dev_buhonero": {
       "merchant": true,
+      "model": "npc.buhonero",
       "dialogue": {
         "entry": [
           {
@@ -932,6 +941,7 @@
       },
       "look": "elder",
       "crypt": true,
+      "model": "npc.anciana",
       "dialogue": {
         "entry": [
           {
@@ -956,5 +966,6 @@
         }
       }
     }
-  }
+  },
+  "_pjh02": "PJ-H02 (2026-11-29): `model` elige el cuerpo nuevo (hombre o mujer) y la ropa por oficio, entradas `npc.*` de data/assets.json; también en los mercaderes con diálogo."
 }

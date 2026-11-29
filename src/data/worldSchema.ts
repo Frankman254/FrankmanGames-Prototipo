@@ -427,7 +427,7 @@ function readLooks(r: Reader, v: unknown): Record<string, CharacterLook> {
   const read = (id: string, base: CharacterLook): CharacterLook => {
     const c = r.child(id);
     const e = c.obj(o[id]);
-    const known = ['bodyType', 'hairStyle', 'outfit', 'headgear', 'cape', 'beard', 'weapon', 'offhand'];
+    const known = ['bodyType', 'hairStyle', 'outfit', 'headgear', 'cape', 'beard', 'weapon', 'offhand', 'hairCut'];
     for (const k of Object.keys(e)) if (!k.startsWith('_') && !known.includes(k)) c.fail(k, `campo desconocido (válidos: ${known.join(', ')})`);
     const pick = <T extends string>(k: keyof CharacterLook, allowed: readonly T[]): T => (e[k] === undefined ? (base[k] as T) : (c.str(e, k, allowed) as T));
     const flag = (k: 'cape' | 'beard'): boolean => {
@@ -444,6 +444,12 @@ function readLooks(r: Reader, v: unknown): Record<string, CharacterLook> {
       beard: flag('beard'),
       weapon: pick('weapon', WEAPON_LOOKS),
       offhand: pick('offhand', OFFHAND_LOOKS),
+      // PJ-H02: corte de los modelos por piezas (`Pelo_<corte>`) para los PNJ con el cuerpo nuevo.
+      ...(e['hairCut'] !== undefined
+        ? { hairCut: c.str(e, 'hairCut', ['short', 'long', 'bun']) }
+        : base.hairCut !== undefined
+          ? { hairCut: base.hairCut }
+          : {}),
     };
   };
   const base = o['default'] === undefined ? DEFAULT_LOOK : read('default', DEFAULT_LOOK);

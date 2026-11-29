@@ -1737,6 +1737,8 @@ if (import.meta.env.DEV) {
                 return stones;
             },
             view,
+            /** PJ-H02: PNJ en pantalla (QA de modelos). */
+            npcView,
             perf,
             clickLatency,
             bench,

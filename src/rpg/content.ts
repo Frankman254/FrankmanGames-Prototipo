@@ -1337,6 +1337,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
                 title: m.title,
                 position: { ...m.position },
                 look: m.look,
+                ...(o['model'] === undefined ? {} : { model: r.str(o, 'model') }),
                 merchantId: id,
                 dialogue,
                 ...(m.crypt ? { crypt: true } : {}),

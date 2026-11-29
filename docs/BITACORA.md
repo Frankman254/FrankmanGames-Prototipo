@@ -1,3 +1,36 @@
+## 2026-11-29 — PJ-H02: PNJ sobre el cuerpo nuevo (Claude)
+
+**Archivos:**
+- Datos: `data/assets.json`, `data/rpg/npcs.json`.
+- Código: `src/rpg/content.ts`, `src/data/worldSchema.ts`, `src/main.ts`.
+- Docs: `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
+
+**Qué se hizo:** Los PNJ dejan el humanoide viejo (`personaje.glb`). Ahora usan los héroes nuevos con cara anime, y cada oficio tiene su traje:
+- guardia y herrera: `centinela`;
+- anciano, anciana y boticario: `oraculo`;
+- pescadora y buhonero: `cazador`.
+
+El sexo sigue el nombre del PNJ. Cada uno conserva su paleta de oficio de `npc`.
+
+Cambios en código y datos:
+- Nuevas entradas `npc.*` en `data/assets.json`.
+- `model` en `npcs.json`, que ahora también vale para los mercaderes con diálogo.
+- `npc` pasa a `cazador` para los PNJ sin modelo (por ejemplo, Chalo Farol).
+- Los `looks` admiten `hairCut`.
+- En desarrollo, `__game.npcView` queda expuesto para QA.
+
+No cambia ninguna cifra ni ningún nombre.
+
+**Validación:** En Electron, en Villa Raspadura, cada PNJ carga su GLB nuevo: herrera, boticario, pescadora, sargento, anciano, portero de la cripta y buhonero; la Espeja conserva el suyo. `npm test`, `npm run typecheck`, `npm run build` y `checkPublishable` (ver `npmtest2.log`).
+
+**Pendiente:**
+- ropa propia de oficio, en lugar del traje de héroe;
+- la Iguana (Eligio, Nena) no se fotografió, porque está en otra zona.
+
+**Evidencia:** `work/claude-pjh04b/electron_pnj.jpg` y `pjh02-*.jpg`; script `qa_pnj.js`.
+
+---
+
 ## 2026-11-29 — PJ-H04: cara anime para los héroes hombres (Claude)
 
 **Archivos:** `scripts/blender/cabeza_anime.py`, `scripts/blender/heroe_hombre.py`, `scripts/blender/validar_heroe_hombre.py`, `assets/models/heroes_h/{centinela,oraculo,cazador}.glb`, `PROCEDENCIA.md`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
