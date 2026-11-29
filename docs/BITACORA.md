@@ -98,6 +98,18 @@
 
 ---
 
+## 2026-11-28 — JL-488: auditar la reserva sin nuevas coincidencias (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Revisé las 40 reservas. Se conservaron las cinco ya marcadas con sus referencias: RJ-07 (MUN-01), RJ-15 (compendio), RJ-18 (reinicio de puntos), RJ-23 (iconos de hechizos) y RJ-38 (procedencia de assets). Las otras 35 siguen pendientes: el cruce con JL-454…487 no encontró cobertura completa adicional. No se modificó el contenido de la reserva ni se marcaron tareas parciales como hechas.
+
+**Validación:** `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (251 rutas) limpios.
+
+**Evidencia:** `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts:9-37`, `tests/rpg/progression.test.ts:187-208`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`; reserva en `work/prompts-noche/RESERVA_JUNIE.md`.
+
+---
+
 ## 2026-11-28 — JL-479: medir benchmark de simulación sobre HEAD (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
