@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-08: validar hechizos referenciados por objetos (Junie)
+
+**Archivos:** `tests/rj08_learnSpellReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba de integridad para todos los objetos cuyo `use.kind` es `learnSpell`: `spellId` debe existir en `spells.json` y el hechizo debe tener una clase registrada en `classes.json` o `classId: null` para universal. Los diez objetos actuales cumplen; el control negativo detecta referencias a hechizos inexistentes y clases no registradas. No se modificaron datos ni comportamiento productivo.
+
+**Validación:** `tests/rj08_learnSpellReferences.test.ts` (2/2); `npm test`: 472 archivos, 5.236 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit` y `npm run typecheck` limpios; `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos sin cambio visual.
+
+**Evidencia:** `work/junie-rj08/RESULTADO.md`.
+
+---
+
 ## 2026-11-29 — RJ-05: medir la batería fiel de la Tejedora en todas las franjas (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; medición con `scripts/balance/fiel.ts`.

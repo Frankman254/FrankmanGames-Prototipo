@@ -984,6 +984,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-06 | Junie | Hecha (commit «RJ-06: escenario Electron de jefes por zona») | Añadí `rj06JefesZona` al arnés Electron y una prueba de cobertura: el único enemigo con nombre explícito de jefe es Sato (`alpha_wolf`), presente en Azuero, Canajagua y Sabanas. En cada zona el jefe aparece, ejecuta un ataque que daña al jugador y muere por ataque básico después de fijar su vida a 1 mediante depuración; no se modificaron reglas, cifras ni datos productivos. | Electron 12/12, 21/22/19 de daño, bajas confirmadas y consola limpia; nueve capturas revisadas en `work/junie-rj06/electron/`. `tests/rj06_zoneBosses.test.ts` (1/1); suite: 471 archivos, 5.234 aprobadas, 1 omitida y 1 `todo`. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios. |
 
+## Cierre de RJ-08 (2026-11-29)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-08 | Junie | Hecha (commit «RJ-08: validar hechizos referenciados por objetos») | Añadí una prueba para cada objeto cuyo `use.kind` es `learnSpell`: el hechizo debe existir y su `classId` debe identificar una clase existente o ser `null` (universal). Los diez objetos actuales pasan; el control negativo detecta hechizos inexistentes y clases no registradas. No se modificaron datos ni comportamiento productivo. | `tests/rj08_learnSpellReferences.test.ts` (2/2); suite completa y validaciones finales registradas en la bitácora. Evidencia: `work/junie-rj08/RESULTADO.md`. No aplica Electron: es una prueba de integridad de datos sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
