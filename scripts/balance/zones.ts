@@ -10,6 +10,7 @@ import { World } from '../../src/sim/world';
 import { rollLevel } from '../../src/sim/zones';
 import { PlayerBot } from './bot';
 import { FIELD_CENTER, openField } from './data';
+import { assertFiniteSimulationLimit } from './limits';
 import { median } from './metrics';
 import { DT, makeSessionAt, SKILLS, type SkillId } from './scenarios';
 
@@ -77,6 +78,7 @@ export function runZoneWithSession(
     seed: number,
     o: ZoneOptions,
 ): ZoneRun {
+    assertFiniteSimulationLimit(o.limit);
     const d = openField(data);
     const w = new World(d, { encounter: false, character: s.character, seed });
     s.attach(w);

@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-02: proteger límites finitos de simulación de balance (Junie)
+
+**Archivos:** `scripts/balance/limits.ts`, `scripts/balance/economy.ts`, `scripts/balance/scenarios.ts`, `scripts/balance/zones.ts`, `scripts/balance/fiel.ts`, `tests/balance/loopLimits.test.ts`, `tests/balance/loopLimitProbe.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Audité las 16 condiciones `while` de `scripts/balance/`. `farmRun`, `fishRun`, `runScenario`, `runZoneWithSession` y `runFiel` podían quedarse en un bucle cuando recibían `Infinity` como duración/límite; las cinco rutas ahora rechazan límites no finitos antes de empezar. Las otras condiciones avanzan el tiempo/contador, tienen un tope explícito o salen ante una operación fallida. El bucle `spendPoints` ya tenía la protección y la regresión existente. No cambié cifras ni datos productivos.
+
+**Validación:** Antes del arreglo, la reproducción de cada una de las cinco rutas en un proceso separado agotó la alarma externa de 4 s (código 142); después, `tests/balance/loopLimits.test.ts` pasa 5/5 y sus procesos de prueba terminan correctamente. Pruebas dirigidas de balance: 32/32; `npm test`: 470 archivos, 5.233 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: no hay cambio visual.
+
+**Evidencia:** `work/junie-rj02/RESULTADO.md` y `work/junie-rj02/reproInfinite.ts`.
+
+---
+
 ## 2026-11-29 — RJ-01: probar arranque de scripts de balance (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; prueba de solo lectura sobre `scripts/balance/{fielRun,grupoRun,run,t01Run,t12Run}.ts`.

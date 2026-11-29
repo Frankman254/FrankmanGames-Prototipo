@@ -12,6 +12,7 @@ import { World } from '../../src/sim/world';
 import { PlayerBot } from './bot';
 import { FIELD_CENTER, openField } from './data';
 import { equipUpgrades, learnScrolls, spendPoints, summonPet } from './gear';
+import { assertFiniteSimulationLimit } from './limits';
 import { Recorder, type CombatTally } from './metrics';
 
 export const DT = 1 / 60;
@@ -197,6 +198,7 @@ export function inventorySnapshot(s: GameSession): Map<string, number> {
 /** Juega un escenario completo. Al ganar, recoge el botín (hasta 30 s, fuera del cronómetro). */
 export function runScenario(data: GameData, spec: RunSpec): RunResult {
     const sc = spec.scenario;
+    assertFiniteSimulationLimit(sc.limit);
     const arena = sc.kind === 'arena';
     const d = arena ? data : openField(data);
     const s = makeSession(d, spec.classId, spec.prep, spec.seed * 7919 + 17);

@@ -28,6 +28,7 @@ import { World } from '../../src/sim/world';
 import { PlayerBot } from './bot';
 import { buildData, FIELD_CENTER, openField, rawData } from './data';
 import { equipUpgrades, spendPoints, summonPet } from './gear';
+import { assertFiniteSimulationLimit } from './limits';
 import { Recorder } from './metrics';
 import { DT, makeSessionAt, placeGroup, SKILLS, type SkillId } from './scenarios';
 
@@ -233,6 +234,7 @@ function dropSummons(session: GameSession): void {
 }
 
 export function runFiel(field: GameData, spec: FielSpec): FielRun {
+    assertFiniteSimulationLimit(spec.limit);
     const level = enemyLevel(field, spec.foe.id);
     const classIds = classRoster(Object.keys(field.rpg.classes), spec.classId, spec.players ?? 1);
     const sessions = classIds.map((classId, i) => {

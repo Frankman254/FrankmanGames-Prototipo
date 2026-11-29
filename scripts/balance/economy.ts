@@ -12,6 +12,7 @@ import { World } from '../../src/sim/world';
 import { PlayerBot } from './bot';
 import { pondField } from './data';
 import { equipUpgrades, learnScrolls, restockPotions, sellJunk, spendPoints } from './gear';
+import { assertFiniteSimulationLimit } from './limits';
 import { addTally, emptyRarities, emptyTally, Recorder, type CombatTally, type RarityCount } from './metrics';
 import { DT, makeSession, SKILLS, type SkillId } from './scenarios';
 
@@ -66,9 +67,10 @@ function fractionalLevel(data: GameData, level: number, xp: number): number {
 }
 
 export function farmRun(data: GameData, classId: string, skill: SkillId, seed: number, minutes: number): FarmResult {
+    const limit = minutes * 60;
+    assertFiniteSimulationLimit(limit);
     const s = makeSession(data, classId, 'inicial', seed * 104729 + 3);
     const ch = s.character;
-    const limit = minutes * 60;
     const out: FarmResult = {
         classId,
         skill,
@@ -186,6 +188,8 @@ export interface FishResult {
  * tiempo con probabilidad (1 − react) / 2. Vuelve a lanzar 1 s después.
  */
 export function fishRun(data: GameData, react: number, seed: number, minutes: number): FishResult {
+    const limit = minutes * 60;
+    assertFiniteSimulationLimit(limit);
     const { data: d, spotId } = pondField(data);
     const s = makeSession(d, Object.keys(d.rpg.classes)[0]!, 'inicial', seed);
     const ch = s.character;
@@ -201,7 +205,7 @@ export function fishRun(data: GameData, react: number, seed: number, minutes: nu
     const gold0 = ch.gold;
     const seen = new Map<string, number>();
     for (const i of ch.inventory.slots) if (i) seen.set(i.uid, i.quantity);
-    while (w.time < minutes * 60) {
+    while (w.time < limit) {
         if (!w.fishing && reelAt === null && w.time >= castAt) {
             // Con tecla: al banco de peces más cercano (si están agotados, no se lanza).
             if (w.commandFish(null) && w.fishing) out.casts++;
