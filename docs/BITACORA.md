@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-476: verificar los iconos del mapa en ambos zooms (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Verifiqué en Electron el mapa grande con los diez iconos de `assets/icons/map/`. Para mostrarlos simultáneamente, el escenario de QA inyectó marcadores sintéticos solo en memoria; no se cambiaron assets, código ni datos productivos. Los iconos quedaron separados y visibles en los zooms mínimo (1,2) y máximo (12).
+
+**Validación:** Electron dibujó 10/10 recursos en ambos zooms, consola limpia y capturas revisadas. `node work/junie-jl476/verify-map.mjs` completó el recorrido; el resumen y las capturas están en `work/junie-jl476/`.
+
+**Evidencia:** `work/junie-jl476/electron.json`, `mapa-zoom-minimo-1-2.jpg` y `mapa-zoom-maximo-12.jpg`.
+
+---
+
 ## 2026-11-28 — JL-475: medir FPS al desplazar inventario lleno (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

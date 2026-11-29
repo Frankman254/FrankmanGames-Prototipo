@@ -1836,7 +1836,7 @@ Reglas de la tanda:
 - [ ] JL-473 Hablar con cada uno de los 11 PNJ: una captura por diálogo y consola limpia.
 - [x] JL-474 Pantalla de carga entre pueblo y cripta, a 3440×1440 y a 1280×720: sin texto cortado. — commit «JL-474: verificar texto completo en pantallas de carga» — Electron `jl474CargaResponsive` 10/10, consola limpia; cuatro capturas revisadas en `work/junie-jl474/electron/`.
 - [x] JL-475 Inventario con muchos objetos: fps al desplazarse. Informe con la cifra; no optimices sin anotarlo. — commit «JL-475: medir FPS al desplazar inventario lleno» — Electron: 89,6 FPS medios con 1.000 objetos; p95 18,3 ms; 60 entradas de rueda CDP y 54 eventos `scroll`; consola limpia, sin optimizaciones. Evidencia: `work/junie-jl475/RESULTADO.md` y capturas.
-- [ ] JL-476 Mapa del mundo: los 10 iconos de `assets/icons/map/` se ven con los dos zooms.
+- [x] JL-476 Mapa del mundo: los 10 iconos de `assets/icons/map/` se ven con los dos zooms. — commit «JL-476: verificar iconos del mapa en ambos zooms» — Electron: 10/10 iconos dibujados en zoom 1,2 y 12; consola limpia; capturas revisadas en `work/junie-jl476/`.
 - [ ] JL-477 Juego en inglés: recorre los menús y lista los textos sin traducir. Corrige solo textos de interfaz. Los nombres del juego no se traducen sin el creador.
 - [ ] JL-478 `scripts/checkContraste.mjs` sobre las pantallas nuevas de esta tanda. Informe.
 
