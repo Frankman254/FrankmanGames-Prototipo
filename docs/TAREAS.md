@@ -886,6 +886,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-472 | Junie | Hecho (commit «JL-472: validar el nivel máximo de recetas de oficio») | `tests/jl472_recipeProfessionLevel.test.ts` comprueba las 13 recetas contra el máximo común de `professions.rules.maxLevel` (20) y detecta un exceso en un control negativo, aceptando el nivel límite exacto. La receta de mayor nivel actual es 8; no se modificaron datos ni cifras. Prueba dirigida 2/2; suite completa: 464 archivos pasan, 1 omitido, 5.203 aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (242 rutas), Prettier específico y `git diff --check` limpios. Evidencia: `work/junie-jl472/RESULTADO.md`. No aplica Electron: prueba de integridad sin cambio visual. |
 
+## Cierre de JL-479 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-479 | Junie | Hecho (commit «JL-479: medir benchmark de simulación sobre HEAD») | `npm run bench:sim` en `c3216c8e`, dos pasadas: con 200 perseguidores, 0,274–0,276 ms/tick de media y 1,007–1,008 ms p95; con 20, 0,046 ms de media. `npx tsc --noEmit`, `npx vitest run`, `npm run typecheck` y `npm run docs:check` limpios. La última referencia de coste por tick en `work/` (JL-387) usa otro escenario y no permite concluir una mejora o regresión. Informe: `work/junie-jl479/RESULTADO.md`. No se cambió código, datos ni cifras. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

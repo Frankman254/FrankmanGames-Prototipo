@@ -1,3 +1,17 @@
+## 2026-11-28 — JL-479: medir benchmark de simulación sobre HEAD (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Ejecuté `npm run bench:sim` dos veces sobre `c3216c8e`, sin cambios productivos. Para 20 perseguidores, ambas pasadas dieron 0,046 ms/tick de media; para 200, 0,274–0,276 ms de media y 1,007–1,008 ms p95. Con 200 se observaron 54 solapes mayores de 5 cm y un máximo de 0,35 m.
+
+**Comparación:** La medición más reciente localizada en `work/` con tiempo por tick (`work/junie-jl387/COMPARACION.md`) ejecutó `lab:grupo` con grupos de 1–4 jugadores y sus medias fueron 0,0187–0,0595 ms/tick. Como no usa el workload de perseguidores de `benchSim`, no permite afirmar una regresión o mejora. Las medidas de JL-421 y JL-475 son de FPS y tampoco son equivalentes.
+
+**Validación:** `npm run bench:sim` (dos pasadas), `npx tsc --noEmit`, `npx vitest run`, `npm run typecheck` y `npm run docs:check` limpios; salida completa de Vitest: 5.219 aprobadas, 1 omitida y 1 `todo`.
+
+**Evidencia:** `work/junie-jl479/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-478: informar contraste de pantallas nuevas (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

@@ -1841,7 +1841,7 @@ Reglas de la tanda:
 - [x] JL-478 `scripts/checkContraste.mjs` sobre las pantallas nuevas de esta tanda. Informe. — commit «JL-478: informar contraste de pantallas nuevas» — 250/250 pares estáticos; Electron 9/9, cero textos bajo umbral y consola limpia; evidencia `work/junie-jl478/` (alcance por pantalla detallado en `INFORME.md`).
 
 ### F. Rendimiento (medir; corregir solo lo seguro)
-- [ ] JL-479 `scripts/benchSim.ts` sobre HEAD: comparación con la última medición de `work/`. Informe.
+- [x] JL-479 `scripts/benchSim.ts` sobre HEAD: comparación con la última medición de `work/`. Informe. — commit «JL-479: medir benchmark de simulación sobre HEAD» — dos pasadas en `c3216c8e`: 20 perseguidores, media 0,046 ms/tick; 200, media 0,274–0,276 ms y p95 1,007–1,008 ms. Comparación no equivalente con JL-387; evidencia `work/junie-jl479/RESULTADO.md`.
 - [ ] JL-480 Electron: memoria tras 10 minutos quieto en el pueblo. Informe.
 - [ ] JL-481 `scripts/qa-cold-start.mjs`: arranque en frío. Informe.
 - [ ] JL-482 Corrige el primer hallazgo de JL-479…481 que no pida cambiar cifras ni decisión del creador. Prueba antes y después.
