@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-486: aclarar estados de JL-454…485 (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Revisé el rango JL-454…JL-485 contra las casillas de la cola y el tablero. Las 32 tareas están cerradas; las filas de progreso presentes en `TAREAS.md` tienen estado explícito. La fila JL-454…JL-492 se mantiene como autorización del lote completo y no se toma por indicación de que las tareas posteriores a JL-485 estén hechas. No cambié código, pruebas, datos ni assets.
+
+**Validación:** `npm run docs:check` encontró 251 rutas válidas; `npx tsc --noEmit` y `npm run typecheck` limpios; `npx vitest run`: 468 archivos, 5.220 pruebas aprobadas, 1 omitida y 1 `todo`, sin fallos; `git diff --check` limpio. No aplica Electron: auditoría documental, sin cambio visual.
+
+**Evidencia:** `work/junie-jl486/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-485: validar suite completa y QA por tandas (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl485/RESULTADO.md`.

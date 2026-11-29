@@ -923,6 +923,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-485 | Junie | Hecha (commit «JL-485: validar suite completa y QA por tandas») | `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run build` y `npm run docs:check` (251 rutas) correctos. Electron: 9 escenarios completos, 134/134 comprobaciones; dos escenarios de equipo terminan esperando `Centinela masculino` porque `scripts/qaElectron.mjs` aún requiere `assets/models/centinela_anime.glb`, ruta obsoleta frente a `heroes_h/` y `heroes_m/`. Los 11 escenarios quedan con consola limpia; 137/139 comprobaciones totales aprobadas. Capturas revisadas y resultados en `work/junie-jl485/RESULTADO.md` y `work/junie-jl485/electron/`. Sin cambios en código, pruebas, cifras ni assets. |
 
+## Cierre de JL-486 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-486 | J | Hecha (commit «JL-486: aclarar estados de JL-454…485») | Revisión documental de JL-454…JL-485: las 32 tareas aparecen cerradas en la cola y las filas de progreso existentes en este tablero tienen estado explícito. La fila JL-454…JL-492 conserva la autorización del lote completo; no expresa que las tareas posteriores a JL-485 estén terminadas. | `npm run docs:check` (251 rutas), `npx tsc --noEmit`, `npm run typecheck`, `npx vitest run` (468 archivos, 5.220 pruebas aprobadas, 1 omitida y 1 `todo`, sin fallos) y `git diff --check` limpios. Evidencia: `work/junie-jl486/RESULTADO.md`. No aplica Electron: sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
