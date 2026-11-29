@@ -410,8 +410,11 @@ export class BankPanel extends Panel {
             cell.classList.toggle('selected', selected);
             cell.setAttribute('aria-pressed', String(selected));
         }
-        this.counts[side].textContent =
-            `${this.visible[side].length} pilas visibles · ${this.selected[side].size} seleccionadas`;
+        this.counts[side].replaceChildren(
+            h('span', {
+                text: `${this.visible[side].length} pilas visibles · ${this.selected[side].size} seleccionadas`,
+            }),
+        );
         this.depositSelection.disabled = this.selected.bag.size === 0 || !this.ctx.session().bankDeposit;
         this.withdrawSelection.disabled = this.selected.bank.size === 0 || !this.ctx.session().bankWithdraw;
     }

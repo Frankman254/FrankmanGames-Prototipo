@@ -3,6 +3,7 @@ import { CAMERA_MODES, type CameraMode } from '../../../camera/types';
 import { DEV_INFO_MODES, type DevInfoMode } from '../../perfOverlay';
 import { LANGUAGE_NAMES, LANGUAGES, tr, trf } from '../../../i18n';
 import { button, h } from '../dom';
+import { presetDescription, presetName, presetRole } from '../presetText';
 import { devSpellAccessOptions } from './devSpellAccessOptions';
 import { devVisualOptions } from './devVisualOptions';
 import { ACTION_GROUPS, type Action, type KeyMap, type Keybindings } from '../keybindings';
@@ -762,9 +763,9 @@ export function presetsModal(
                     h(
                         'div.slot-info',
                         null,
-                        h('div.slot-name', { text: `${p.name} · ${p.role}` }),
+                        h('div.slot-name', { text: `${presetName(p.name)} · ${presetRole(p.role)}` }),
                         h('div.slot-meta', { text: `${className(p.classId)} · nivel ${p.level} · ${p.place}` }),
-                        h('div.slot-meta.preset-desc', { text: p.description }),
+                        h('div.slot-meta.preset-desc', { text: presetDescription(p.description) }),
                     ),
                     button('Jugar', () => a.pick(p.id), 'small primary'),
                 );

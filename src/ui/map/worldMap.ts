@@ -3,6 +3,7 @@
 // pone una bandera propia (se nombra y se borra en el lateral); clic derecho
 // sobre una bandera la quita. Capas que se encienden y apagan, y coordenadas
 // bajo el cursor.
+import { tr } from '../../i18n';
 import type { UiContext } from '../menus/context';
 import { button, clear, h, toggleChoice } from '../menus/dom';
 import { Panel } from '../menus/panel';
@@ -344,7 +345,7 @@ export class WorldMap extends Panel {
                   ),
               )
             : undefined;
-        this.cursorEl.textContent = `[${x}, ${y}]${zone ? ` · ${zone.name}` : known ? '' : ' · sin explorar'}`;
+        this.cursorEl.textContent = `[${x}, ${y}]${zone ? ` · ${zone.name}` : known ? '' : tr(' · sin explorar')}`;
     }
 
     /** Lista lateral de banderas; la elegida se puede renombrar y borrar. */
@@ -451,7 +452,9 @@ export class WorldMap extends Panel {
                 cw,
                 ch,
             );
-            this.exploredEl.textContent = `Regiones: ${st.regions.size} / ${w.atlas.regions.filter((r) => r.kind !== 'pais').length}`;
+            this.exploredEl.textContent = tr(
+                `Regiones: ${st.regions.size} / ${w.atlas.regions.filter((r) => r.kind !== 'pais').length}`,
+            );
             return;
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -471,7 +474,7 @@ export class WorldMap extends Panel {
             this.fogLayer.draw(ctx, st.fog, ppm, w.depth);
         }
         ctx.restore();
-        this.exploredEl.textContent = st.fog ? `Explorado: ${Math.round(st.fog.explored * 100)} %` : '';
+        this.exploredEl.textContent = st.fog ? tr(`Explorado: ${Math.round(st.fog.explored * 100)} %`) : '';
 
         const P = (p: Vec): Vec => worldToView(v, p, cw, ch);
         const seen = (p: Vec): boolean => !st.fog || st.fog.isRevealed(p.x, p.y);
@@ -528,7 +531,7 @@ export class WorldMap extends Panel {
                 ctx.restore();
                 const c = P({ x: lx / z.areas.length, y: ly / z.areas.length });
                 addLabel(z.name, c.x, c.y - 8, 13, '#f0cf8a');
-                addLabel(z.band, c.x, c.y + 8, 11, z.safe ? '#8fd47e' : '#ecdfc3');
+                addLabel(tr(z.band), c.x, c.y + 8, 11, z.safe ? '#8fd47e' : '#ecdfc3');
             }
         }
         if (f && !f.inside) {

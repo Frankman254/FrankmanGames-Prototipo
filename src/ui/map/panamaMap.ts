@@ -1,5 +1,6 @@
 // Vista de Panamá entera en el mapa grande: silueta del atlas con sus provincias y comarcas.
 // Las regiones que el personaje ya pisó se ven en color y con nombre; el resto queda en sombra.
+import { tr } from '../../i18n';
 import { atlasExtent, project, regionAt, type AtlasDef, type AtlasRegion } from '../../world/atlas';
 import { drawLabel, drawMarker } from './mapDraw';
 import type { Vec } from './mapLogic';
@@ -61,9 +62,9 @@ export function regionCenter(a: AtlasDef, r: AtlasRegion): { x: number; z: numbe
 /** Texto de la ficha lateral de una región. */
 export function regionInfo(r: AtlasRegion | null, known: boolean): string {
     if (!r) return ' ';
-    if (r.kind === 'pais') return `${r.official}\nFuera de Panamá: no se entra`;
-    if (!known) return 'Sin descubrir';
-    const levels = r.levels ? ` · niv. ${r.levels[0]}–${r.levels[1]}` : '';
+    if (r.kind === 'pais') return `${r.official}\n${tr('Fuera de Panamá: no se entra')}`;
+    if (!known) return tr('Sin descubrir');
+    const levels = r.levels ? ` · ${tr(`niv. ${r.levels[0]}–${r.levels[1]}`)}` : '';
     return `${r.name ?? r.official}${levels}\n${r.biome}`;
 }
 

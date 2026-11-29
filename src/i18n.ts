@@ -27,8 +27,41 @@ const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
         [/^niv\. (.+)$/, 'lv. $1'],
         [/^Nivel (\d+)–(\d+)$/, 'Level $1–$2'],
         [/^nivel (\d+)$/, 'level $1'],
+        [/^Piso (\d+|\?)$/, 'Floor $1'],
+        [/^Mapa \((.+)\)$/, 'Map ($1)'],
         [/^piso (\d+)$/, 'floor $1'],
+        [/^1 casilla$/, '1 tile'],
+        [/^(\d+) casillas$/, '$1 tiles'],
+        [/^1 pila visible$/, '1 visible stack'],
+        [/^(\d+) pilas visibles$/, '$1 visible stacks'],
+        [/^1 seleccionada$/, '1 selected'],
+        [/^(\d+) seleccionadas$/, '$1 selected'],
         [/^ranura (\d+)$/, 'slot $1'],
+        [/^Explorado: (\d+) %$/, 'Explored: $1 %'],
+        [/^Regiones: (\d+) \/ (\d+)$/, 'Regions: $1 / $2'],
+        [/^Reiniciar puntos \((\d+)\)$/, 'Reset points ($1)'],
+        [/^Cuesta (\d+) punto de capital por unidad$/, 'Costs $1 capital point per unit'],
+        [/^Cuesta (\d+) puntos de capital por unidad$/, 'Costs $1 capital points per unit'],
+        [/^(.+): (\d+) punto de capital por unidad$/, '$1: $2 capital point per unit'],
+        [/^(.+): (\d+) puntos de capital por unidad$/, '$1: $2 capital points per unit'],
+        [/^(.+)\. Gastar hasta (\d+) de capital \(≈ (\d+) unidad\)$/, '$1. Spend up to $2 capital (≈ $3 unit)'],
+        [/^(.+)\. Gastar hasta (\d+) de capital \(≈ (\d+) unidades\)$/, '$1. Spend up to $2 capital (≈ $3 units)'],
+        [
+            /^Gastar todo el capital \((\d+)\) en (.+): (\d+) punto por unidad$/,
+            'Spend all capital ($1) on $2: $3 point per unit',
+        ],
+        [
+            /^Gastar todo el capital \((\d+)\) en (.+): (\d+) puntos por unidad$/,
+            'Spend all capital ($1) on $2: $3 points per unit',
+        ],
+        [
+            /^Girar: (.+) y arrastrar, rueda pulsada, mantener (.+) y mover el cursor, o (.+) \/ (.+)\. Zoom: rueda o pellizco\.$/,
+            'Rotate: drag with $1, press the wheel, hold $2 and move the cursor, or use $3 / $4. Zoom: wheel or pinch.',
+        ],
+        [/^([Ff]uego|[Tt]ierra|[Aa]ire|[Aa]gua|[Hh]ielo|[Rr]ayo) \+(\d+) %$/, '$1 +$2 %'],
+        [/^([Ff]uego|[Tt]ierra|[Aa]ire|[Aa]gua|[Hh]ielo|[Rr]ayo) (\d+)$/, '$1 $2'],
+        [/^recarga (\d+) s$/, 'cooldown $1 s'],
+        [/^(\d+) de (Vigor|Maná|Puntería)$/, '$1 $2'],
         [/^(.+) \(niv\. (\d+)\)$/, '$1 (lv. $2)'],
         [/^nv\. (.+)$/, 'lv. $1'],
         [/^(.+) XP para el nivel (\d+)$/, '$1 XP to level $2'],
@@ -48,9 +81,18 @@ const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
         [/^(.+) prepara (.+)$/, '$1 readies $2'],
         [/^¡Nivel (\d+)!$/, 'Level $1!'],
         [/^Pulso: (.+)$/, 'Pulse: $1'],
+        [/^Quick potion: (.+); key (.+)$/, 'Quick potion: $1; key $2'],
+        [/^Spell (\d+): (.+); key (.+)$/, 'Spell $1: $2; key $3'],
+        [/^Item (\d+): (.+); key (.+)$/, 'Item $1: $2; key $3'],
         [/^Entregar: (.+)$/, 'Turn in: $1'],
         [/^Sobre «(.+)»…$/, 'About «$1»…'],
     ],
+};
+
+const CONTENT_VALUE_FIELDS: Readonly<Record<string, string>> = {
+    'Hechizo {slot}: {spell}; tecla {key}': 'spell',
+    'Objeto {slot}: {item}; tecla {key}': 'item',
+    'Poción rápida: {name}; tecla {key}': 'name',
 };
 
 let current: Language = 'es';
@@ -102,9 +144,12 @@ export function tr(text: string): string {
 /** Traduce y reemplaza marcadores {name} con valores de vars. */
 export function trf(template: string, vars: Readonly<Record<string, string | number>> = {}): string {
     const translated = tr(template);
+    const field = current === 'en' ? CONTENT_VALUE_FIELDS[template] : undefined;
+    const value = field ? vars[field] : undefined;
+    const values = field && typeof value === 'string' ? { ...vars, [field]: tr(value) } : vars;
     return translated.replace(/\{([^\}]*)\}/g, (match, name) => {
-        if (Object.prototype.hasOwnProperty.call(vars, name)) {
-            return String(vars[name]);
+        if (Object.prototype.hasOwnProperty.call(values, name)) {
+            return String(values[name]);
         }
         return match;
     });

@@ -1,3 +1,17 @@
+## 2026-11-28 — JL-477: traducir textos de interfaz pendientes (Junie)
+
+**Archivos:** `data/i18n/en.ui.json`, `src/i18n.ts`, `src/ui/menus/{bankPanel,dom,format,presetText}.ts`, `src/ui/menus/screens/{creation,devSpellAccessOptions,modals,title}.ts`, `src/ui/map/{dungeonFloorMap,hudLayout,minimap,panamaMap,worldMap}.ts`, `src/render/{characterPreview,compendiumPreview}.ts`, `tests/{panamaMap,ui/domI18n,ui/format,ui/i18n,ui/presetText}.test.ts`, `docs/{TAREAS,ESTADO_ACTUAL,BITACORA}.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** El recorrido inglés mostró pendientes en el HUD (`Pulso`), mapa (`Explorado`, `Piso`, regiones), opciones (`Apagado`, alcance de apoyo, ayudas y nombres de controles), banco (`N pilas visibles · N seleccionadas`) y partidas de prueba (roles y descripciones de conjuntos, hechizos y catálogos). Se añadieron formatos dinámicos y se conectaron textos y atributos a `tr()`/`h()` para que cambien de idioma sin reconstruir el panel. Las plantillas insertan cantidades y nombres de objetos literalmente; no cambian nombres, recursos ni cifras.
+
+**Restos deliberados:** QA `ingles` enumeró `Vigor 60 / 60`, `Briznas per level`, `Ñ`, `Los Santicos Province · Villa Raspadura · safe zone`, nombres de criaturas y `Guayacán`/`gives Guayacán log · lv. 5`. Son recursos, teclas o nombres de contenido que no deben renombrarse sin el creador. El campo `Enter to type · /ayuda` conserva el token funcional del comando.
+
+**Validación:** `npm test`: 467 archivos, 5.219 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`; `npm run build` (incluye `checkPublishable`); `npm run docs:check` (248 rutas); `git diff --check`; `node scripts/i18nUi.mjs`: 0 faltantes; Electron `ingles`: 11/11, consola limpia. Se revisaron las capturas de título, Opciones, partidas de prueba y banco.
+
+**Evidencia:** `work/junie-jl477/electron-task-run-2/resultado.json`, `jl345-textos-visibles.json` y capturas.
+
+---
+
 ## 2026-11-28 — JL-476: verificar los iconos del mapa en ambos zooms (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

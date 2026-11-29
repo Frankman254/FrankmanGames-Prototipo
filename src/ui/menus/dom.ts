@@ -16,16 +16,37 @@ function translatedText(text: string): Text {
 
 /**
  * Vuelve a traducir, en el idioma actual, todo lo que `h()` creó dentro de `root`
- * (textos y atributos title/placeholder). Así los paneles ya abiertos cambian de idioma.
+ * (textos y atributos title/placeholder/aria-label). Así los paneles ya abiertos cambian de idioma.
  */
 export function retranslate(root: Node): void {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     for (let n: Node | null = walker.currentNode; n; n = walker.nextNode()) {
         const text = ORIGINAL.get(n);
         if (text !== undefined) n.textContent = tr(text);
-        const attrs = n instanceof Element ? ORIGINAL_ATTR.get(n) : undefined;
-        if (attrs) for (const [k, v] of Object.entries(attrs)) (n as Element).setAttribute(k, tr(v));
+        if (!(n instanceof Element)) continue;
+        const attrs = ORIGINAL_ATTR.get(n);
+        if (attrs) {
+            for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, tr(v));
+            continue;
+        }
+        const untracked: Record<string, string> = {};
+        for (const key of ['title', 'placeholder', 'aria-label']) {
+            const original = n.getAttribute(key);
+            if (!original) continue;
+            const translated = tr(original);
+            if (translated === original) continue;
+            n.setAttribute(key, translated);
+            untracked[key] = original;
+        }
+        if (Object.keys(untracked).length > 0) ORIGINAL_ATTR.set(n, untracked);
     }
+}
+
+export function setTranslatedAttribute(el: Element, key: 'title' | 'placeholder' | 'aria-label', text: string): void {
+    el.setAttribute(key, tr(text));
+    const attrs = ORIGINAL_ATTR.get(el) ?? {};
+    attrs[key] = text;
+    ORIGINAL_ATTR.set(el, attrs);
 }
 
 /** `h('div.panel.dark', { title: 'x' }, hijo1, 'texto')`. Clases con puntos tras la etiqueta. */
@@ -42,12 +63,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(
             if (v === undefined || v === false) continue;
             if (k === 'text') el.append(translatedText(String(v)));
             else if (k === 'html') el.innerHTML = String(v);
-            else if (k === 'title' || k === 'placeholder') {
-                el.setAttribute(k, tr(String(v)));
-                const a = ORIGINAL_ATTR.get(el) ?? {};
-                a[k] = String(v);
-                ORIGINAL_ATTR.set(el, a);
-            } else el.setAttribute(k, v === true ? '' : String(v));
+            else if (k === 'title' || k === 'placeholder' || k === 'aria-label')
+                setTranslatedAttribute(el, k, String(v));
+            else el.setAttribute(k, v === true ? '' : String(v));
         }
     }
     for (const c of children)

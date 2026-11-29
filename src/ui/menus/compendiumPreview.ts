@@ -12,6 +12,7 @@ import {
     Scene,
     Vector3,
 } from '@babylonjs/core';
+import { tr } from '../../i18n';
 import { disposeWhenSettled } from '../../render/disposeWhenSettled';
 import { AssetCache } from '../../render/assetCache';
 import { createCharacter, type CharacterModel } from '../../render/characters/characterModel';
@@ -70,7 +71,7 @@ export class CreaturePreview implements CreaturePreview3d {
     constructor(opts: CreaturePreviewOptions) {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'comp-preview-3d';
-        this.canvas.setAttribute('aria-label', 'Vista 3D de la criatura (arrastra para girarla)');
+        this.canvas.setAttribute('aria-label', tr('Vista 3D de la criatura (arrastra para girarla)'));
         this.engine = new Engine(this.canvas, true, { alpha: true, premultipliedAlpha: false, stencil: false }, true);
         this.scene = new Scene(this.engine);
         this.scene.clearColor = new Color4(0, 0, 0, 0);

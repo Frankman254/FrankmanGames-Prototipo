@@ -8,7 +8,7 @@
 import { language, tr } from '../../i18n';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
-import { h } from '../menus/dom';
+import { h, setTranslatedAttribute } from '../menus/dom';
 import { FogLayer, drawBackdrop, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
 import { drawBarriadaMinimap, barriadaWorldBounds } from './barriadaMap';
 import {
@@ -164,9 +164,13 @@ export class Minimap {
 
     private syncButtons(): void {
         this.northBtn.textContent = this.prefs.rotate ? '⟳' : 'N';
-        this.northBtn.title = this.prefs.rotate
-            ? 'Gira con la cámara (clic: norte fijo)'
-            : 'Norte fijo arriba (clic: girar con la cámara)';
+        setTranslatedAttribute(
+            this.northBtn,
+            'title',
+            this.prefs.rotate
+                ? 'Gira con la cámara (clic: norte fijo)'
+                : 'Norte fijo arriba (clic: girar con la cámara)',
+        );
         this.timer = 0;
     }
 

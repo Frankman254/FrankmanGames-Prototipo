@@ -1,4 +1,5 @@
-// Textos y modelos de tooltip. Puro: devuelve datos que `tooltip.ts` pinta.
+// Textos y modelos de tooltip; los valores localizados usan el idioma actual.
+import { tr } from '../../i18n';
 import { TWO_HANDED_KINDS } from '../../rpg/contracts';
 import { scaleAreaDef } from '../../rpg/spells';
 import { CRIT_COLOR, ELEMENT_COLOR, itemIcon, spellIcon } from './icons';
@@ -275,7 +276,7 @@ export type TipLine =
 
 /** Pulso (energía) siempre en enteros, p. ej. «Pulso: 70 / 100». */
 export function pulseText(name: string, value: number, max: number): string {
-    return `${name}: ${Math.round(value)} / ${Math.round(max)}`;
+    return tr(`${name}: ${Math.round(value)} / ${Math.round(max)}`);
 }
 
 /** ¿Más es peor? Ninguna estadística actual lo es; se deja el gancho por si acaso. */
@@ -437,7 +438,8 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
         return `Enseña «${content.spells[use.spellId]?.name ?? use.spellId}» (o sube su rango)`;
     if (use.kind === 'summonPet') return `Invoca: ${content.pets[use.petId]?.name ?? use.petId}`;
     if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada · espera ${trim(use.cooldown, 1)} s`;
-    if (use.kind === 'dungeonReturn') return `Al usar: vuelves a la superficie desde la cripta · espera ${trim(use.cooldown, 1)} s`;
+    if (use.kind === 'dungeonReturn')
+        return `Al usar: vuelves a la superficie desde la cripta · espera ${trim(use.cooldown, 1)} s`;
     return `Al usar: ${use.effects.map((e) => effectText(e, content, 1)).join('; ')} · espera ${trim(use.cooldown, 1)} s`;
 }
 

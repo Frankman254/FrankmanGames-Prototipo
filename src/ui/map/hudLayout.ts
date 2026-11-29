@@ -8,7 +8,7 @@ import { artIconUrl } from '../menus/artIcons';
 
 /** Lo que usa del contexto de la interfaz (avisos y confirmaciones). */
 export type HudLayoutHost = Pick<UiContext, 'toast' | 'confirm'>;
-import { button, h } from '../menus/dom';
+import { button, h, setTranslatedAttribute } from '../menus/dom';
 import { toFraction, type WindowLayout } from '../menus/windows';
 import { clampHudScale, getDefaultPositions, HUD_ELEMENTS, HUD_KEYS, PROFILE_NAME_MAX, type HudProfileBook, type HudScale } from './hudProfiles';
 import type { Minimap } from './minimap';
@@ -419,8 +419,8 @@ export class HudLayout {
             requestAnimationFrame(() => this.windows.setPositions(keys, this.profiles.active.positions));
         }
         document.body.classList.toggle('hud-bar-unpinned', !pinned);
-        b.split.title = split ? 'Unir la barra' : 'Separar la barra en secciones';
-        b.pin.title = pinned ? 'Soltar la barra para moverla' : 'Fijar la barra';
+        setTranslatedAttribute(b.split, 'title', split ? 'Unir la barra' : 'Separar la barra en secciones');
+        setTranslatedAttribute(b.pin, 'title', pinned ? 'Soltar la barra para moverla' : 'Fijar la barra');
         const setToolState = (button: HTMLButtonElement, active: boolean): void => {
             button.classList.toggle('on', active);
             button.setAttribute('aria-pressed', String(active));

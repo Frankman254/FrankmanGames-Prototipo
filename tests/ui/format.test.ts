@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { language, setLanguage } from '../../src/i18n';
 import { FAKE_CONTENT } from '../../src/ui/menus/fake/content';
 import { FakeSession } from '../../src/ui/menus/fake/fakeSession';
 import {
@@ -6,6 +7,7 @@ import {
     formatModifier,
     formatStatValue,
     itemTooltip,
+    pulseText,
     sourceLabel,
     spellTooltip,
     statLabel,
@@ -26,6 +28,16 @@ describe('textos de estadísticas', () => {
         expect(formatModifier({ stat: 'strength', op: 'flat', value: 3 })).toBe('+3 Fuerza');
         expect(formatModifier({ stat: 'moveSpeed', op: 'percent', value: -10 })).toBe('−10 % Velocidad');
         expect(formatModifier({ stat: 'critChance', op: 'flat', value: 0.02 })).toBe('+2 % Probabilidad de crítico');
+    });
+
+    it('traduce el texto dinámico del Pulso', () => {
+        const previous = language();
+        setLanguage('en');
+        try {
+            expect(pulseText('Pulso', 70, 100)).toBe('Pulse: 70 / 100');
+        } finally {
+            setLanguage(previous);
+        }
     });
 
     it('comparación: verde si sube, rojo si baja', () => {

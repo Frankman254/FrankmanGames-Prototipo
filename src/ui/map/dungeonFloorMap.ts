@@ -252,10 +252,10 @@ export class DungeonFloorMap extends Panel {
 
         // Info del piso.
         const floorNum = f.dungeonFloor != null ? f.dungeonFloor + 1 : '?';
-        this.infoEl.textContent = `${f.inside} — Piso ${floorNum}`;
+        this.infoEl.textContent = `${f.inside} — ${tr(`Piso ${floorNum}`)}`;
         if (this.state.interiors) {
             const fogPct = Math.round(fog.explored * 100);
-            this.infoEl.textContent += ` · Explorado: ${fogPct} %`;
+            this.infoEl.textContent += ` · ${tr(`Explorado: ${fogPct} %`)}`;
         }
     }
 }

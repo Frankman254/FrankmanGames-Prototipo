@@ -63,7 +63,9 @@ export function devSpellAccessOptions(): HTMLElement[] {
     const reachSync = (): void => {
         const v = spellAccess().selfBuffReach;
         reach.value = String(v);
-        reachOut.textContent = v === 0 ? 'Apagado' : `${v} casillas`;
+        reachOut.replaceChildren(
+            h('span', { text: v === 0 ? 'Apagado' : `${v} ${v === 1 ? 'casilla' : 'casillas'}` }),
+        );
     };
     reachSync();
     reach.addEventListener('input', () => {

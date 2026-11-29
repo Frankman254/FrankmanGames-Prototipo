@@ -37,7 +37,7 @@ export function titleScreen(
     const menuButton = (label: string, icon: string, action: () => void, cls = ''): HTMLButtonElement => {
         const b = button(label, action, cls);
         const art = artIcon('ui', icon);
-        if (art) b.innerHTML = `<span class="title-btn-icon">${art}</span><span>${label}</span>`;
+        if (art) b.replaceChildren(h('span.title-btn-icon', { html: art }), h('span', { text: label }));
         return b;
     };
     const cont = menuButton('Continuar', 'continue', a.continueLatest, 'primary');

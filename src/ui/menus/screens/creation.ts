@@ -26,7 +26,7 @@ import {
 import { tr, trf } from '../../../i18n';
 import { notice } from '../../devConsole';
 import type { Preview3d } from '../context';
-import { button, clear, h } from '../dom';
+import { button, clear, h, setTranslatedAttribute } from '../dom';
 import { artIcon } from '../artIcons';
 import { ELEMENT_LABEL, capitalize, formatStatValue, spellTooltip, statLabel } from '../format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from '../icons';
@@ -231,8 +231,8 @@ export function creationScreen(
     }
     const turnBtn = (label: string, rad: number, title: string): HTMLButtonElement => {
         const b = button(label, () => preview?.turn?.(rad), 'small cr-turn');
-        b.title = title;
-        b.setAttribute('aria-label', title);
+        setTranslatedAttribute(b, 'title', title);
+        setTranslatedAttribute(b, 'aria-label', title);
         return b;
     };
 

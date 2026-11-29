@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadWorldData } from '../src/data/worldData';
+import { language, setLanguage } from '../src/i18n';
 import { MAP_DEF } from '../src/ui/map/mapData';
 import { MapState } from '../src/ui/map/mapState';
 import { fitAtlas, regionAtView, regionCenter, regionInfo, worldToAtlasView } from '../src/ui/map/panamaMap';
@@ -97,5 +98,21 @@ describe('mapa de Panamá', () => {
         expect(regionInfo(r, false)).toBe('Sin descubrir');
         expect(regionInfo(r, true)).toContain(r.name ?? r.official);
         expect(regionInfo(r, true)).toContain('niv. 1–10');
+    });
+
+    it('traduce las etiquetas sin cambiar nombres de regiones', () => {
+        const previous = language();
+        setLanguage('en');
+        try {
+            const r = atlas.regions.find((x) => x.id === 'los_santos')!;
+            expect(regionInfo(r, false)).toBe('Undiscovered');
+            const known = regionInfo(r, true);
+            expect(known).toContain(r.name ?? r.official);
+            expect(known).toContain('lv. 1–10');
+            const country = atlas.regions.find((x) => x.kind === 'pais')!;
+            expect(regionInfo(country, true)).toBe(`${country.official}\nOutside Panama: cannot enter`);
+        } finally {
+            setLanguage(previous);
+        }
     });
 });

@@ -13,6 +13,7 @@ import {
     Scene,
     Vector3,
 } from '@babylonjs/core';
+import { tr } from '../i18n';
 import { disposeWhenSettled } from './disposeWhenSettled';
 import { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
@@ -60,7 +61,7 @@ export class CharacterPreview {
     ) {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'doll-3d';
-        this.canvas.setAttribute('aria-label', 'Tu personaje (arrastra para girarlo)');
+        this.canvas.setAttribute('aria-label', tr('Tu personaje (arrastra para girarlo)'));
         this.engine = new Engine(this.canvas, true, { alpha: true, premultipliedAlpha: false, stencil: false }, true);
         this.scene = new Scene(this.engine);
         this.scene.clearColor = new Color4(0, 0, 0, 0);
