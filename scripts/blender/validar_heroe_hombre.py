@@ -1,5 +1,5 @@
-# Valida los héroes de scripts/blender/heroe_hombre.py: hombre (PJ-H01, heroes_h/) y mujer con
-# cabeza anime (PJ-H04, heroes_m/, `--sexo m --anime`).
+# Valida los héroes de scripts/blender/heroe_hombre.py con cabeza anime (PJ-H04, `--anime`):
+# hombre (heroes_h/, cara masculinizada) y mujer (heroes_m/, `--sexo m`).
 #   Blender -b --factory-startup -P scripts/blender/validar_heroe_hombre.py
 # Sale con código 1 si algún GLB incumple: triángulos, tamaño, ranuras de tinte, piel que
 # asome bajo el cuello por detrás, peinados por debajo de la coronilla o piel sin neutralizar.
@@ -15,8 +15,7 @@ MAX_TRI = 19000
 # carpeta → (MB máximos, piezas obligatorias). La cabeza anime es una sola Cara_0 (el motor la
 # usa para cualquier variante).
 CARPETAS = {
-    'heroes_h': (5.0, {'Cara_0', 'Ropa', 'Ropa2', 'Botas', 'Ojos', 'Ceja_natural', 'Pelo_short',
-                       'Pelo_long'}),
+    'heroes_h': (5.0, {'Cara_0', 'Ropa', 'Botas', 'Pelo_short', 'Pelo_long'}),
     'heroes_m': (5.0, {'Cara_0', 'Ropa', 'Botas', 'Pelo_short',
                        'Pelo_long', 'Pelo_bun'}),
 }

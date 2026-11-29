@@ -295,7 +295,7 @@ def construir(clase, exportar=True):
         ropa.append(o)
     H.encadenar_pelo_largo(arm, piezas['pelos']['long'], 3)
     if ANIME:
-        CA.poner_cabeza_anime(arm, f'{clase}{SUF}', Z_CUELLO * k)
+        CA.poner_cabeza_anime(arm, f'{clase}{SUF}', Z_CUELLO * k, hombre=SEXO == 'h')
     # clips (como heroes_cc0.construir)
     tracks = []
     for dest, src in H.MAPA_CLIPS.items():

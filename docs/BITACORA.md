@@ -1,3 +1,27 @@
+## 2026-11-29 — PJ-H04: cara anime para los héroes hombres (Claude)
+
+**Archivos:** `scripts/blender/cabeza_anime.py`, `scripts/blender/heroe_hombre.py`, `scripts/blender/validar_heroe_hombre.py`, `assets/models/heroes_h/{centinela,oraculo,cazador}.glb`, `PROCEDENCIA.md`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
+
+**Qué se hizo:** Los tres hombres llevan ahora la cabeza anime de la Diablica, como las mujeres, pero pasada por `masculinizar()` antes del trasplante:
+- quita pecas y rubor de una copia de la textura;
+- rasga los ojos;
+- ensancha y oscurece las cejas;
+- alarga la cara y ensancha la mandíbula y el cuello;
+- recorta los mechones laterales largos.
+
+Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validador ya no exige ojos ni cejas UBC en `heroes_h/`.
+
+**Validación:** `validar_heroe_hombre.py` da VALIDAR OK en los seis héroes, con 9 885 a 12 486 triángulos y ≤ 4,8 MB. Electron, con los tres en Villa Raspadura: 25, 11 y 22 mallas cargadas, cada una con su material `rostro`. `npm test` y `npm run typecheck` (ver `npmtest.log`).
+
+**Pendiente:** el creador debe revisarlo. Además:
+- pelo de pinchos como en las hojas de Codex;
+- la sombra del juego marca la barbilla, también en las mujeres;
+- la piel elegida aún no tiñe la cara.
+
+**Evidencia:** `work/claude-pjh04b/electron_hombres.jpg`, `caras_hombres.jpg`, `m3.png` (banco), `antes/` (GLB anteriores).
+
+---
+
 ## 2026-11-29 — RJ-10: probar la velocidad de cada montura (Junie)
 
 **Archivos:** `tests/rpg/mounts.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

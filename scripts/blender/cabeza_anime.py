@@ -84,7 +84,7 @@ def _pesos_de(fuente, obj, arm):
     obj.modifiers.new('arm', 'ARMATURE').object = arm
 
 
-def trasplantar(arm, cara, z_cuello, pref):
+def trasplantar(arm, cara, z_cuello, pref, hombre=False):
     """Pone la cabeza de la Diablica en lugar de `cara` (Cara_0 del héroe). Devuelve
     (cabeza, pelo) ya ligados a `arm`. `z_cuello`: altura (mundo) del borde del cuello."""
     bpy.context.view_layer.update()
@@ -116,6 +116,8 @@ def trasplantar(arm, cara, z_cuello, pref):
         o.matrix_world.identity()
         if o.data.shape_keys:
             o.shape_key_clear()
+    if hombre:
+        masculinizar(d_cuerpo, d_pelo)
     pd = _mundo(d_cuerpo)
     d_top = max(p.z for p in pd)
     cabeza_d = [p for p in pd if p.z > d_top - 0.32]
@@ -192,13 +194,13 @@ def _ajustar_peinado(peinado, cara_vieja, cabeza):
     peinado.data.update()
 
 
-def poner_cabeza_anime(arm, pref, z_cuello):
+def poner_cabeza_anime(arm, pref, z_cuello, hombre=False):
     """Sustituye cara, ojos y cejas UBC por la cabeza anime. Cada corte UBC (Pelo_short, long,
     bun) se escala a la cabeza nueva y se le une el flequillo de la Diablica. Sólo hay Cara_0
     hasta que haya caras propias (PJ-H04)."""
     escena = bpy.context.scene.objects
     cara = next(o for o in escena if o.type == 'MESH' and o.name == 'Cara_0')
-    cabeza, flequillo = trasplantar(arm, cara, z_cuello, pref)
+    cabeza, flequillo = trasplantar(arm, cara, z_cuello, pref, hombre)
     # el motor pone el color de pelo como factor base: textura gris clara, igual que los cortes
     _a_gris(flequillo.data.materials[0])
     for o in [x for x in escena if x.type == 'MESH' and x.name.startswith('Pelo_') and
@@ -218,3 +220,142 @@ def poner_cabeza_anime(arm, pref, z_cuello):
         bpy.data.objects.remove(o, do_unlink=True)
     cabeza.name = 'Cara_0'      # una sola: el motor la usa para cualquier variante (pieceChooser)
     return cabeza
+
+
+
+# --- Cara de hombre (PJ-H04, hojas de Codex: ojos más rasgados, cejas bajas y rectas, mandíbula
+# marcada, cuello ancho, sin rubor ni pecas). Medidas en el espacio de la Diablica (m). PROPUESTA.
+OJO_X, OJO_Z, OJO_R = 0.041, 1.457, (0.034, 0.030)
+CEJA_Z = 1.497
+BOCA_Z, BARBA_Z = 1.398, 1.358
+
+
+def _suave(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def _deformar_cara(o, frente):
+    mw = o.matrix_world
+    inv = mw.inverted()
+    for v in o.data.vertices:
+        p = mw @ v.co
+        x, y, z = p.x, p.y, p.z
+        delante = _suave((0.09 - (y - frente)) / 0.03)        # 1 en la cara, 0 hacia la nuca
+        # ojos: más estrechos de arriba abajo (sobre todo el párpado de arriba)
+        for sx in (-1, 1):
+            dx = (x - sx * OJO_X) / OJO_R[0]
+            dz = (z - OJO_Z) / OJO_R[1]
+            w = _suave(1 - (dx * dx + dz * dz) ** 0.5) * delante
+            if w > 0:
+                k = 0.56 if z > OJO_Z else 0.80
+                z = z + (OJO_Z + (z - OJO_Z) * k - z) * w
+                x = x + (sx * OJO_X + (x - sx * OJO_X) * 0.94 - x) * w
+        # cejas: más bajas y con el extremo de dentro caído (gesto serio)
+        wc = _suave(1 - abs(z - CEJA_Z) / 0.016) * _suave(1 - (abs(x) - 0.07) / 0.02) * delante
+        z -= wc * (0.004 + 0.005 * _suave(1 - abs(x) / 0.04))
+        # cara más larga: de los ojos para abajo baja un poco
+        wl = _suave((OJO_Z - 0.02 - z) / 0.05)
+        z -= 0.008 * wl
+        # mandíbula: más ancha y cuadrada bajo la boca; barbilla algo más larga
+        wj = _suave((BOCA_Z + 0.01 - z) / 0.04) * _suave((z - (BARBA_Z - 0.03)) / 0.02)
+        x *= 1 + 0.14 * wj
+        wb = _suave((BOCA_Z - z) / 0.04) * _suave(1 - abs(x) / 0.03) * delante
+        z -= 0.005 * wb
+        # cuello más grueso
+        wn = _suave((BARBA_Z - 0.005 - z) / 0.03)
+        k = 1 + 0.22 * wn
+        x *= k
+        y = (y - (frente + 0.10)) * (1 + 0.15 * wn) + frente + 0.10
+        v.co = inv @ Vector((x, y, z))
+    o.data.update()
+
+
+def _mascara_uv(o, W, H, elegir):
+    me = o.data
+    mw = o.matrix_world
+    me.calc_loop_triangles()
+    uv = me.uv_layers.active.data
+    mask = np.zeros((H, W), bool)
+    for t in me.loop_triangles:
+        ps = [mw @ me.vertices[i].co for i in t.vertices]
+        if not elegir(sum(ps, Vector()) / 3):
+            continue
+        u = np.array([uv[l].uv for l in t.loops]) * [W - 1, H - 1]
+        x0, y0 = np.floor(u.min(0)).astype(int)
+        x1, y1 = np.ceil(u.max(0)).astype(int) + 1
+        gx, gy = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
+        (ax, ay), (bx, by), (cx, cy) = u
+        d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(d) < 1e-9:
+            continue
+        l1 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / d
+        l2 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / d
+        dentro = (l1 >= -0.02) & (l2 >= -0.02) & (1 - l1 - l2 >= -0.02)
+        gx, gy = gx[dentro], gy[dentro]
+        ok = (gx >= 0) & (gx < W) & (gy >= 0) & (gy < H)
+        mask[gy[ok], gx[ok]] = True
+    return mask
+
+
+def _dilatar(m, r):
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r:
+                out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def _limpiar_rostro(o, frente):
+    """Quita pecas y rubor de la textura en las mejillas y la nariz (copia de la imagen)."""
+    me = o.data
+    mw = o.matrix_world
+    me.calc_loop_triangles()
+    uv = me.uv_layers.active.data
+    mat = me.materials[0]
+    nodo = next(n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and
+                not n.image.name.endswith('_mr'))
+    im = nodo.image.copy()
+    im.name = nodo.image.name + '_hombre'
+    nodo.image = im
+    W, H = im.size
+    px = np.array(im.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    mask = _mascara_uv(o, W, H, lambda c: c.y < frente + 0.09 and BOCA_Z - 0.005 < c.z < OJO_Z - 0.012)
+    cejas = _mascara_uv(o, W, H, lambda c: c.y < frente + 0.09 and abs(c.z - CEJA_Z) < 0.014
+                        and abs(c.x) < 0.075)
+    if not mask.any():
+        return
+    rgb = px[..., :3]
+    # color de piel de referencia: la mediana de la zona, sin los puntos más oscuros ni rojos
+    zona = rgb[mask]
+    lum = zona.mean(1)
+    base = np.median(zona[lum > np.percentile(lum, 40)], axis=0)
+    # pecas (más oscuras que la piel) y rubor (más rojo que la piel): se llevan a la piel
+    l_px = rgb.mean(2)
+    rojo = (rgb[..., 0] - rgb[..., 1]) - (base[0] - base[1])
+    oscuro = base.mean() - l_px
+    fuerza = np.clip(np.maximum(oscuro / 0.12, rojo / 0.08), 0, 1)
+    fuerza = np.where(mask & (oscuro < 0.30), fuerza, 0)[..., None]   # sin tocar líneas muy oscuras
+    rgb[:] = rgb * (1 - fuerza) + base * fuerza
+    # cejas más gruesas y oscuras: el trazo (más oscuro que la piel) se ensancha 3 px
+    if cejas.any():
+        trazo = cejas & (rgb.mean(2) < base.mean() - 0.18)
+        if trazo.any():
+            col = np.median(rgb[trazo], axis=0) * 0.75
+            nuevo = _dilatar(trazo, 3) & cejas
+            rgb[nuevo] = col
+    im.pixels.foreach_set(px.ravel())
+    im.pack()
+
+
+def masculinizar(cuerpo, pelo):
+    """Cara de hombre a partir de la de la Diablica (en su espacio, antes de llevarla al héroe):
+    deforma ojos, cejas, mandíbula y cuello, y limpia pecas y rubor. Del pelo sólo queda el
+    flequillo de en medio (los mechones largos de los lados son de ella)."""
+    bpy.context.view_layer.update()
+    frente = min((cuerpo.matrix_world @ v.co).y for v in cuerpo.data.vertices
+                 if (cuerpo.matrix_world @ v.co).z > BARBA_Z)
+    _limpiar_rostro(cuerpo, frente)
+    _deformar_cara(cuerpo, frente)
+    _cortar(pelo, lambda ws: min(w.z for w in ws) < OJO_Z - 0.01)
