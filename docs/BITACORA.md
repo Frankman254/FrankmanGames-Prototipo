@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-483: revalidar bloqueos de la tanda (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Revisé una por una las 29 tareas JL-454…482 de la cola. Todas están marcadas completadas; no hay casillas `[!]` que reintentar sin depender del creador. Las tareas bloqueadas JL-430, JL-431 y JL-439 están fuera del rango y no se tocaron. No cambié código, pruebas, datos ni assets.
+
+**Validación:** `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: auditoría documental, sin cambio visual.
+
+**Evidencia:** `work/junie-jl483/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-482: corregir solapes del benchmark de perseguidores (Junie)
 
 **Archivos:** `src/sim/crowd.ts`, `src/sim/world.ts`, `tests/jl205_crowd.test.ts`, `tests/jl482_chaserCrowd.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

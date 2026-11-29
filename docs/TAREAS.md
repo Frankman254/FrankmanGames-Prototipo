@@ -910,6 +910,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-482 | Junie | Hecho (commit «JL-482: corregir solapes en el benchmark de perseguidores») | `tests/jl482_chaserCrowd.test.ts` reproduce el escenario de 200 perseguidores durante 20 s: antes fallaba con 54 pares por encima de 5 cm; tras ocho pasadas de separación por tick pasa con 0. `crowd.separate` también resuelve cuerpos exactamente coincidentes. `npm run bench:sim`: 0 pares >5 cm para 20 y 200 perseguidores; el tick medio/p95 de 200 queda en 0,412/1,124 ms. `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit` limpios. Evidencia: `work/junie-jl482/RESULTADO.md`. No aplica Electron: sin cambio visual ni de cifras de balance. |
 
+## Cierre de JL-483 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-483 | Junie | Hecha (commit «JL-483: confirmar ausencia de reintentos») | Revisé las 29 tareas JL-454…482 de la cola: todas están completadas y no hay ninguna `[!]` reintentable. JL-430, JL-431 y JL-439, bloqueadas por causas ya documentadas, quedan fuera del rango. No se repitió ninguna tarea ni se modificaron código, pruebas, datos o assets. | `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. Evidencia de auditoría: `work/junie-jl483/RESULTADO.md`. No aplica Electron: no hubo cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

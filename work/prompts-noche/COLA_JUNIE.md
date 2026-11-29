@@ -1847,7 +1847,7 @@ Reglas de la tanda:
 - [x] JL-482 Corrige el primer hallazgo de JL-479…481 que no pida cambiar cifras ni decisión del creador. Prueba antes y después. — commit «JL-482: corregir solapes en el benchmark de perseguidores» — `work/junie-jl482/RESULTADO.md`: reproducción antes 54→después 0 solapes >5 cm con 200 perseguidores; suite completa y typecheck limpios.
 
 ### G. Cierre
-- [ ] JL-483 Reintento de lo que esté `[!]` en JL-454…482 y no dependa del creador.
+- [x] JL-483 Reintento de lo que esté `[!]` en JL-454…482 y no dependa del creador. — commit «JL-483: confirmar ausencia de reintentos» — cero tareas reintentables: las 29 tareas JL-454…482 están `[x]`; informe `work/junie-jl483/RESULTADO.md`.
 - [ ] JL-484 Consola limpia en los escenarios Electron nuevos de esta tanda.
 - [ ] JL-485 Suite completa, `npm run typecheck`, `npm run build` y QA por tandas, sin regresiones.
 - [ ] JL-486 `docs:check` limpio y ninguna fila de JL-454…485 en estado ambiguo en `docs/TAREAS.md`.
