@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-491: generar plano urbano desde plantilla aprobada (Junie)
+
+**Archivos:** `src/world/planUrbano.ts`, `tests/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí un módulo puro que lee la plantilla aprobada de Villa Raspadura y deriva segmentos de vía, cruces, manzanas y lotes. Reutiliza `calleAncho` e `insideLot` de `urbanizacion.ts` sin reescribirlo; los validadores comprueban solapes de lotes, calzada, acceso a calle, conectividad BFS desde cada puerta y colocación de árboles y piedras fuera de calles y lotes. No se integró en una vista, porque VIA-02 solo prepara el plano.
+
+**Validación:** `tests/via02_planUrbano.test.ts` 7/7; `npm test`: 469 archivos pasaron (5.227 pruebas aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`, Prettier y `npm run docs:check` limpios. No aplica Electron: el módulo es puro y no cambia la presentación.
+
+**Evidencia:** `work/junie-jl491/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-489: proponer pruebas de integración pendientes (Junie)
 
 **Archivos:** `work/junie-propuestas/BOLSA_SIGUIENTE_9.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
