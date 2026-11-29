@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-484: comprobar consola limpia en Electron (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Repetí en Electron los escenarios `dialogo`, `pantallaCarga`, `editorCaliente`, `jl456Portada`, `jl460Mochilas`, `jl461Tocados`, `jl464AmbienteTrasReinicio`, `jl473DialogosPnj`, `jl474CargaResponsive`, `ingles` y `contraste`. Los nueve escenarios completados dieron 134/134 comprobaciones; los once escenarios automatizados registran `consoleErrors: []`. JL-460 y JL-461 se detuvieron antes de sus capturas: ambos esperan `assets/models/centinela_anime.glb`, mientras que el mapeo actual usa `assets/models/heroes_h/` y `assets/models/heroes_m/`. No cambié el arnés compartido ni los modelos. Revisé además el resultado y las capturas existentes de JL-476 (10/10 iconos en ambos zooms, consola limpia); los informes de las mediciones manuales JL-475 y JL-480 también registran consola limpia.
+
+**Validación:** Electron 134/134 en nueve recorridos; JL-460 y JL-461, cada uno 2/3 comprobaciones y consola limpia, con fallo de timeout de modelo descrito arriba. Las capturas de portada, carga 720p, diálogo de PNJ y mapa a ambos zooms se revisaron. `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-jl484/electron/{ui,transiciones,idiomas,equipo/jl460,equipo/jl461}/resultado.json` y capturas; para JL-476, `work/junie-jl476/electron.json` y las dos capturas de zoom.
+
+---
+
 ## 2026-11-28 — JL-483: revalidar bloqueos de la tanda (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
