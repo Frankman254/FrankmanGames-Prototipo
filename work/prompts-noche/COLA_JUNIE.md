@@ -1865,7 +1865,7 @@ Reglas de la tanda:
 - [x] RJ-03 Batería fiel con la Vanguardia sola, 30 semillas, franjas 0–4. Informe de la varianza (P10 frente a P90) en `work/junie-rj03/`. — commit «RJ-03: medir varianza P10-P90 de la Vanguardia» — evidencia: `work/junie-rj03/RESULTADO.md`, `FIEL.md` y `runs.json`.
 - [x] RJ-04 Batería fiel con el Cazador solo, 30 semillas, franjas 5–9. — commit «RJ-04: medir la batería fiel del Cazador en franjas 5–9» — evidencia: `work/junie-rj04/RESULTADO.md`, `FIEL.md` y `runs.json` (99 grupos, 2.970 partidas; semillas 1–30 verificadas).
 - [x] RJ-05 Batería fiel con la Tejedora sola, 30 semillas, todas las franjas. — commit «RJ-05: medir la batería fiel de la Tejedora en todas las franjas» — evidencia: `work/junie-rj05/RESULTADO.md`, `FIEL.md` y `runs.json` (198 grupos, 5.940 partidas; semillas 1–30 verificadas).
-- [ ] RJ-06 Escenario Electron de cada jefe de zona: aparece, ataca y muere con el bot o con comandos de depuración. Capturas.
+- [x] RJ-06 Escenario Electron de cada jefe de zona: aparece, ataca y muere con el bot o con comandos de depuración. Capturas. — commit «RJ-06: escenario Electron de jefes por zona» — evidencia: Electron `rj06JefesZona` 12/12, nueve capturas en `work/junie-rj06/electron/`, consola limpia; `tests/rj06_zoneBosses.test.ts`; suite y typecheck completos.
 - [ ] RJ-08 Prueba: cada objeto con `use.kind = learnSpell` apunta a un hechizo que existe y es de una clase o universal.
 - [ ] RJ-09 Prueba: cada mascota de `data/rpg/pets.json` se invoca y sigue al jugador 10 s en campo abierto sin quedarse atascada.
 - [ ] RJ-10 Prueba: cada montura acelera al jugador y se baja al entrar en combate (si así está en datos).

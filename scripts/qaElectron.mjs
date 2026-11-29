@@ -2775,6 +2775,213 @@ const scenarios = {
         );
     },
 
+    /** RJ-06: el jefe Sato aparece, golpea al jugador y muere en cada zona que lo configura. */
+    async rj06JefesZona() {
+        await newGame('QA Jefes Zona');
+        const bossName = await js(`${W}.content.enemies.alpha_wolf?.name ?? null`);
+        const zones = await js(`(() => {
+            const w = __game.world;
+            return w.data.zones.zones
+                .filter(z => !z.planned && z.spawns?.some(s => s.archetype === 'alpha_wolf'))
+                .map(z => {
+                    const spawn = z.spawns.find(s => s.archetype === 'alpha_wolf');
+                    return { id: z.id, name: z.name, level: w.content.enemies.alpha_wolf.level + (spawn.levelBonus ?? 0) };
+                });
+        })()`);
+        const expectedZones = ['azuero', 'canajagua', 'sabanas'];
+        const rosterMatches =
+            bossName === 'Sato Jefe de la Jauría' &&
+            JSON.stringify(zones.map((zone) => zone.id)) === JSON.stringify(expectedZones);
+        check(
+            'RJ-06: identificar al jefe explícito y sus zonas activas',
+            rosterMatches,
+            JSON.stringify({ bossName, zones }),
+        );
+        if (!rosterMatches) throw new Error(`Cobertura de jefes distinta a la esperada: ${JSON.stringify(zones)}`);
+
+        await js(`(() => {
+            const w = __game.world;
+            if (!w.__rj06Wrapped) {
+                const drain = w.drainEvents.bind(w);
+                window.__rj06Events = [];
+                w.drainEvents = () => {
+                    const events = drain();
+                    window.__rj06Events.push(...events);
+                    return events;
+                };
+                w.__rj06Wrapped = true;
+            }
+            const label = document.createElement('div');
+            label.id = 'rj06-label';
+            Object.assign(label.style, {
+                position: 'fixed', top: '12px', left: '12px', zIndex: '99999',
+                padding: '8px 12px', borderRadius: '6px', color: '#fff',
+                background: 'rgba(0,0,0,.8)', font: '16px sans-serif', pointerEvents: 'none',
+            });
+            document.body.append(label);
+            __game.view.enemies.barMode = 'siempre';
+        })()`);
+
+        const placements = {
+            azuero: { x: 175, y: 124 },
+            canajagua: { x: -125, y: -20 },
+            sabanas: { x: 190, y: 124 },
+        };
+        for (const zone of zones) {
+            const target = placements[zone.id];
+            if (!target) throw new Error(`RJ-06 ${zone.id}: falta una ubicación de prueba`);
+            await js(`(() => {
+                const w = __game.world;
+                for (const other of w.enemies.list) other.frozen = true;
+                const p = w.player;
+                p.pos.x = ${target.x};
+                p.pos.y = ${target.y};
+                p.prevPos.x = ${target.x};
+                p.prevPos.y = ${target.y};
+                p.path = [];
+                p.attackTarget = null;
+                p.pickupTarget = null;
+                p.moveTarget = null;
+                p.casting = null;
+                p.health = 100000;
+                p.invulnerable = 0;
+            })()`);
+            await until(
+                `${W}.grid.nearestWalkable(${JSON.stringify(target)}) >= 0`,
+                30000,
+                `${zone.name}: página de terreno cargada`,
+            );
+            const spawn = await js(`(() => {
+                const w = __game.world;
+                const zoneId = ${JSON.stringify(zone.id)};
+                const cell = w.grid.nearestWalkable(${JSON.stringify(target)});
+                if (cell < 0) return { error: 'zona sin celda caminable', zoneId, cell };
+                const at = w.grid.center(cell);
+                if (w.zoneMap.zoneAt(at)?.id !== zoneId) return { error: 'jugador fuera de su zona', zoneId, at, actual: w.zoneMap.zoneAt(at)?.id };
+                const p = w.player;
+                p.pos.x = at.x;
+                p.pos.y = at.y;
+                p.prevPos.x = at.x;
+                p.prevPos.y = at.y;
+                p.path = [];
+                p.attackTarget = null;
+                p.pickupTarget = null;
+                p.moveTarget = null;
+                p.casting = null;
+                p.health = 100000;
+                p.invulnerable = 0;
+                const bossCell = w.grid.nearestWalkable({ x: at.x + 4.5, y: at.y });
+                if (bossCell < 0) return { error: 'jefe sin celda caminable', zoneId, at, bossCell };
+                const bossPos = w.grid.center(bossCell);
+                if (w.zoneMap.zoneAt(bossPos)?.id !== zoneId)
+                    return { error: 'jefe fuera de su zona', zoneId, bossPos, actual: w.zoneMap.zoneAt(bossPos)?.id };
+                const boss = w.spawnEnemy('alpha_wolf', bossPos, ${zone.level}, zoneId);
+                boss.targetId = p.id;
+                boss.state = 'pursue';
+                boss.stateTime = 0;
+                boss.facing = Math.atan2(p.pos.y - boss.pos.y, p.pos.x - boss.pos.x);
+                boss.attackCooldown = 0;
+                boss.spellCooldowns.fill(0);
+                const rig = __game.view.rig;
+                rig.mode = 'manual';
+                rig.lookToward(90);
+                rig.pitchDeg = 22;
+                rig.jumpTo(7);
+                __game.view.enemies.targetId = boss.id;
+                return { id: boss.id, zoneId, zoneName: ${JSON.stringify(zone.name)}, level: boss.level, at, bossPos, playerId: p.id };
+            })()`);
+            if (spawn.error) throw new Error(`RJ-06 ${zone.id}: ${JSON.stringify(spawn)}`);
+            await until(
+                `!!__game.view.scene.getTransformNodeByName('enemy${spawn.id}')?.isEnabled()`,
+                20000,
+                `${zone.name}: modelo del jefe visible`,
+            );
+            await js(`document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · aparece`)}`);
+            await sleep(500);
+            check(
+                `RJ-06 ${zone.id}: aparece el jefe en su zona`,
+                await js(`${W}.enemies.get(${spawn.id})?.zoneId === ${JSON.stringify(zone.id)} && !!__game.view.scene.getTransformNodeByName('enemy${spawn.id}')?.isEnabled()`),
+                `${bossName}, nivel ${spawn.level}`,
+            );
+            await shot(`rj06-${zone.id}-aparece`);
+
+            const healthBeforeAttack = await js(`${W}.player.health`);
+            await until(`${W}.enemies.get(${spawn.id})?.state === 'telegraph'`, 15000, `${zone.name}: aviso de ataque del jefe`);
+            const attack = await js(`(() => {
+                const boss = ${W}.enemies.get(${spawn.id});
+                return { state: boss?.state, action: boss?.current?.name ?? null, health: ${W}.player.health };
+            })()`);
+            await js(`document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · ataca`)}`);
+            await sleep(100);
+            await shot(`rj06-${zone.id}-ataca`);
+            await until(
+                `window.__rj06Events.some(ev => ev.type === 'damage' && ev.sourceId === ${spawn.id} && ev.targetId === ${spawn.playerId})`,
+                10000,
+                `${zone.name}: daño real del jefe al jugador`,
+            );
+            const hit = await js(`(() => {
+                const boss = ${W}.enemies.get(${spawn.id});
+                const event = window.__rj06Events.find(ev => ev.type === 'damage' && ev.sourceId === ${spawn.id} && ev.targetId === ${spawn.playerId});
+                return { state: boss?.state, action: ${JSON.stringify(attack.action)}, before: ${healthBeforeAttack}, after: ${W}.player.health, damage: event?.amount ?? null };
+            })()`);
+            check(
+                `RJ-06 ${zone.id}: el jefe ataca y daña al jugador`,
+                attack.state === 'telegraph' && hit.damage > 0 && hit.after < hit.before,
+                JSON.stringify(hit),
+            );
+
+            await js(`(() => {
+                const w = __game.world;
+                const boss = w.enemies.get(${spawn.id});
+                boss.frozen = true;
+                const p = w.player;
+                const sideCell = w.grid.nearestWalkable({ x: p.pos.x + 1.5, y: p.pos.y + 2 });
+                if (sideCell >= 0) {
+                    const side = w.grid.center(sideCell);
+                    boss.pos.x = side.x;
+                    boss.pos.y = side.y;
+                    boss.prevPos.x = side.x;
+                    boss.prevPos.y = side.y;
+                }
+                boss.health = 1;
+                boss.state = 'stagger';
+                boss.stateTime = -1e9;
+                boss.path.length = 0;
+                p.basicCharges = w.data.player.basicAttack.charges;
+                p.basicRecharge = 0;
+                p.cooldowns = {};
+                p.gcd = 0;
+                p.resource = 100000;
+                w.commandAttack(boss.id);
+            })()`);
+            await until(`${W}.enemies.get(${spawn.id})?.state === 'dead'`, 15000, `${zone.name}: derrota del jefe por ataque básico`);
+            const death = await js(`(() => {
+                const boss = ${W}.enemies.get(${spawn.id});
+                return {
+                    state: boss?.state,
+                    deathEvent: window.__rj06Events.some(ev => ev.type === 'enemyDeath' && ev.enemyId === ${spawn.id} && ev.archetype === 'alpha_wolf'),
+                    playerCast: window.__rj06Events.some(ev => ev.type === 'cast' && ev.targetId === ${spawn.id}),
+                };
+            })()`);
+            await js(`(() => {
+                __game.view.floating.reset();
+                const rig = __game.view.rig;
+                rig.lookToward(75);
+                rig.jumpTo(6);
+            })()`);
+            await js(`document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · muere`)}`);
+            await sleep(350);
+            check(
+                `RJ-06 ${zone.id}: muere al recibir el ataque básico`,
+                death.state === 'dead' && death.deathEvent && death.playerCast,
+                JSON.stringify(death),
+            );
+            await shot(`rj06-${zone.id}-muere`);
+        }
+        const consola = await js(`window.__consola ? window.__consola.errores(20) : []`);
+        check('RJ-06: consola sin errores', consola.length === 0, JSON.stringify(consola));
+    },
+
     /** JL-340: la interfaz y una partida arrancan aunque se rechace el desbloqueo de audio. */
     async jl340AudioBloqueado() {
         await until(
@@ -17153,6 +17360,8 @@ scenarios.guardadoBarriadaCasa.timeout = 300;
 scenarios.jl248_rendimientoTres.timeout = 300;
 // JL-321: partida + 30 s de combate real y comprobación del medidor.
 scenarios.medidorDano.timeout = 90;
+// RJ-06: tres zonas × aparición, ataque, muerte y capturas.
+scenarios.rj06JefesZona.timeout = 240;
 // JL-322: seis modelos × ocho poses × dos ángulos y sus láminas de capturas.
 scenarios.clipsHeroes.timeout = 600;
 // JL-403: seis modelos × dos estados × tres ángulos.

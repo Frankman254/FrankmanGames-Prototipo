@@ -8804,3 +8804,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Validación:** Prueba dirigida 2/2; `npm test`: 464 archivos pasan, 1 omitido, 5.203 pruebas aprobadas y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (242 rutas), Prettier específico y `git diff --check` limpios. No aplica Electron: comprobación de integridad de datos sin cambio visual.
 
 **Evidencia:** `work/junie-jl472/RESULTADO.md`.
+
+## 2026-11-29 — RJ-06: escenario Electron de jefes por zona (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `tests/rj06_zoneBosses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí `rj06JefesZona` para comprobar al Sato en Azuero, Canajagua y Sabanas. En cada zona el modelo aparece, el jefe ejecuta un ataque real que daña al jugador y muere mediante un ataque básico ordenado por `World.commandAttack()` tras preparar su vida a 1 con depuración. Añadí una prueba que fija la cobertura del jefe explícito y las tres zonas activas. No se modificaron reglas ni datos productivos.
+
+**Validación:** Electron 12/12, con 21, 22 y 19 puntos de daño en las tres zonas, eventos de baja y lanzamiento comprobados, nueve capturas revisadas y consola limpia. `tests/rj06_zoneBosses.test.ts`: 1/1; `npm test` y `npx vitest run`: 471 archivos, 5.234 aprobadas, 1 omitida y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-rj06/electron/` (capturas `rj06-<zona>-<fase>.jpg`).
