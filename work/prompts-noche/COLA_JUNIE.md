@@ -1864,7 +1864,7 @@ Reglas de la tanda:
 - [x] RJ-02 Busca otros bucles `while` sin salida en `scripts/balance/` (como el de `spendPoints`). Prueba por cada uno que encuentres. — commit «RJ-02: proteger límites finitos de simulación de balance» — evidencia: `tests/balance/loopLimits.test.ts` (5/5), suite completa y `npm run typecheck`; reproducciones previas con alarma externa en `work/junie-rj02/reproInfinite.ts` y análisis en `work/junie-rj02/RESULTADO.md`.
 - [x] RJ-03 Batería fiel con la Vanguardia sola, 30 semillas, franjas 0–4. Informe de la varianza (P10 frente a P90) en `work/junie-rj03/`. — commit «RJ-03: medir varianza P10-P90 de la Vanguardia» — evidencia: `work/junie-rj03/RESULTADO.md`, `FIEL.md` y `runs.json`.
 - [x] RJ-04 Batería fiel con el Cazador solo, 30 semillas, franjas 5–9. — commit «RJ-04: medir la batería fiel del Cazador en franjas 5–9» — evidencia: `work/junie-rj04/RESULTADO.md`, `FIEL.md` y `runs.json` (99 grupos, 2.970 partidas; semillas 1–30 verificadas).
-- [ ] RJ-05 Batería fiel con la Tejedora sola, 30 semillas, todas las franjas.
+- [x] RJ-05 Batería fiel con la Tejedora sola, 30 semillas, todas las franjas. — commit «RJ-05: medir la batería fiel de la Tejedora en todas las franjas» — evidencia: `work/junie-rj05/RESULTADO.md`, `FIEL.md` y `runs.json` (198 grupos, 5.940 partidas; semillas 1–30 verificadas).
 - [ ] RJ-06 Escenario Electron de cada jefe de zona: aparece, ataca y muere con el bot o con comandos de depuración. Capturas.
 - [ ] RJ-08 Prueba: cada objeto con `use.kind = learnSpell` apunta a un hechizo que existe y es de una clase o universal.
 - [ ] RJ-09 Prueba: cada mascota de `data/rpg/pets.json` se invoca y sigue al jugador 10 s en campo abierto sin quedarse atascada.

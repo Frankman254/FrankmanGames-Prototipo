@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-05: medir la batería fiel de la Tejedora en todas las franjas (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; medición con `scripts/balance/fiel.ts`.
+
+**Qué se hizo:** Corrí la batería fiel con `storm_weaver` como único jugador en las diez franjas (0–9), semillas 1–30 y los perfiles `sin_puntos`, `preparado` y `razonable`. El `World` real a 60 Hz produjo 198 grupos y 5.940 partidas. Victorias: 562/1.980, 1.885/1.980 y 1.797/1.980; mediana de amplitud P90−P10 por grupo: 5,52 s, 7,30 s y 9,42 s respectivamente. El TTK considera solo victorias; no hubo partidas sin victoria ni derrota. No se cambiaron código, pruebas ni cifras productivas.
+
+**Validación:** `npm run balance:fiel -- --seeds 30 --skill medio --jugadores 1 --clases storm_weaver --franjas 0,1,2,3,4,5,6,7,8,9 --out work/junie-rj05` terminó en 142 s. Los registros confirman 198 grupos con 30 semillas cada uno, siempre una clase y un jugador. `npx tsc --noEmit`, `npm run typecheck`, `npm test` (470 archivos, 5.233 aprobadas, 1 omitida y 1 `todo`, sin fallos), `npm run docs:check` y `git diff --check` limpios. No aplica Electron: es una medición de simulación, sin cambios visuales.
+
+**Evidencia:** `work/junie-rj05/RESULTADO.md`, `FIEL.md` y `runs.json`.
+
+---
+
 ## 2026-11-29 — RJ-04: medir la batería fiel del Cazador en franjas 5–9 (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; medición con `scripts/balance/fiel.ts`.
