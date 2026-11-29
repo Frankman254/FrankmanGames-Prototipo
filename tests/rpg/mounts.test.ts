@@ -5,6 +5,7 @@ import { EQUIP_SLOTS } from '../../src/rpg/contracts';
 import { fitsEquipSlot } from '../../src/rpg/items';
 import { GameSession } from '../../src/rpg/session';
 import { Rng } from '../../src/sim/rng';
+import { World } from '../../src/sim/world';
 
 function setup(): { s: GameSession; c: Character; data: ReturnType<typeof loadGameData> } {
     const data = loadGameData();
@@ -49,6 +50,28 @@ describe('monturas', () => {
         expect(c.stats.get('moveSpeed')).toBeCloseTo(base + bonus);
         expect(s.unequip('mount').ok).toBe(true);
         expect(c.stats.get('moveSpeed')).toBeCloseTo(base);
+    });
+
+    it('cada montura equipada acelera al jugador en la simulación', () => {
+        const { s, c, data } = setup();
+        c.level = 200;
+        const world = new World(data, { character: c, encounter: false });
+        s.attach(world);
+        world.tick(1 / 60);
+        let baseSpeed = world.player.speed;
+        const mounts = Object.values(data.rpg.items).filter((item) => item.slot === 'mount');
+        expect(mounts.length).toBeGreaterThan(0);
+
+        for (const mount of mounts) {
+            expect(c.give(mount.id, 1), mount.id).toBe(0);
+            const instance = c.inventory.slots.find((item) => item?.itemId === mount.id)!;
+            expect(s.equip(instance.uid, 'mount').ok, mount.id).toBe(true);
+            world.tick(1 / 60);
+            expect(world.player.speed, mount.id).toBeGreaterThan(baseSpeed);
+            expect(s.unequip('mount').ok, mount.id).toBe(true);
+            world.tick(1 / 60);
+            baseSpeed = world.player.speed;
+        }
     });
 
     it('se lleva a la vez que la mascota', () => {

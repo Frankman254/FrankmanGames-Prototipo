@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-10: probar la velocidad de cada montura (Junie)
+
+**Archivos:** `tests/rpg/mounts.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Amplié la prueba de monturas para equipar en un `World` sin encuentros cada objeto con `slot: 'mount'` y comprobar que la velocidad efectiva del jugador aumenta. Las 14 monturas actuales pasan. Revisé la parte de desmontar al entrar en combate: ni los datos ni el contrato `MountLook` contienen una opción para ello, así que no aplica el condicional y no se cambió comportamiento productivo. No hay cambio visual.
+
+**Validación:** `tests/rpg/mounts.test.ts`: 6/6; `npm test`: 473 archivos pasaron, 1 omitido; 5.241 aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit` y `npm run typecheck` limpios. No aplica Electron: prueba de simulación sin cambios visuales.
+
+**Evidencia:** `work/junie-rj10/RESULTADO.md`.
+
+---
+
 ## 2026-11-29 — RJ-09: comprobar invocación y seguimiento de las mascotas (Junie)
 
 **Archivos:** `scripts/qaElectron.mjs`, `tests/rj09_petFollowing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
