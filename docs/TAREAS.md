@@ -892,6 +892,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-479 | Junie | Hecho (commit «JL-479: medir benchmark de simulación sobre HEAD») | `npm run bench:sim` en `c3216c8e`, dos pasadas: con 200 perseguidores, 0,274–0,276 ms/tick de media y 1,007–1,008 ms p95; con 20, 0,046 ms de media. `npx tsc --noEmit`, `npx vitest run`, `npm run typecheck` y `npm run docs:check` limpios. La última referencia de coste por tick en `work/` (JL-387) usa otro escenario y no permite concluir una mejora o regresión. Informe: `work/junie-jl479/RESULTADO.md`. No se cambió código, datos ni cifras. |
 
+## Cierre de JL-480 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-480 | Junie | Hecho (commit «JL-480: medir memoria tras 10 minutos en el pueblo») | Electron, personaje inmóvil en zona segura de Villa Raspadura durante 600,018 s con mundo y render activos. Heap `performance.memory`: 660,6→532,9 MiB (pico transitorio 752,0); heap V8 CDP: 456,9→332,0 MiB; RSS agregado de procesos: 2.679,9→2.701,4 MiB, con advertencia de páginas compartidas. FPS medio 120,1; sin errores de consola, salvo aviso CSP de desarrollo. Informe, JSON y capturas revisadas en `work/junie-jl480/`. No hubo cambios de comportamiento, código ni datos. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

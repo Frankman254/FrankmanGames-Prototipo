@@ -1,3 +1,17 @@
+## 2026-11-28 — JL-480: medir memoria tras 10 minutos en el pueblo (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Medí diez minutos en Electron con `QA Quieto` sin moverse en Villa Raspadura. El mundo siguió a velocidad normal y el personaje quedó en la misma posición inicial/final; tomé 11 muestras de heap, RSS por proceso, FPS y conteos de escena. El heap `performance.memory` bajó de 660,6 a 532,9 MiB y el heap V8 de CDP de 456,9 a 332,0 MiB, con un pico común transitorio al minuto 7. El RSS sumado de procesos terminó +21,5 MiB sobre el inicio; no equivale a memoria privada porque puede contar páginas compartidas más de una vez.
+
+**Alcance:** No hay crecimiento sostenido de heap en esta ventana, pero 10 minutos en un Mac no demuestran ausencia de fugas ni predicen Windows. No se modificaron el juego, los datos ni las cifras. La consola no mostró errores/excepciones; solo el aviso CSP del build de desarrollo.
+
+**Validación:** Electron 600,018 s, 11/11 muestras, zona segura confirmada, cero metros de desplazamiento y capturas inicial/final revisadas. `npm test`: 467 archivos pasaron, 5.219 pruebas aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` (248 rutas) y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-jl480/RESULTADO.md`, `medicion.json` y `electron/jl480-minuto-{0,10}.jpg`.
+
+---
+
 ## 2026-11-28 — JL-479: medir benchmark de simulación sobre HEAD (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
