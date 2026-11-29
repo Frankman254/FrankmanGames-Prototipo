@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-489: proponer pruebas de integración pendientes (Junie)
+
+**Archivos:** `work/junie-propuestas/BOLSA_SIGUIENTE_9.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Preparé 20 propuestas de pruebas de integración para editor, HUD, escenas y audio. Las búsquedas `grep` confirmaron las clases y comprobaron que no hay instanciación directa de esos componentes en tests; donde existen pruebas de helpers, las propuestas cubren la integración que falta. No se ejecutó ninguna propuesta ni se modificaron código, pruebas, cifras ni contenido productivo del juego.
+
+**Validación:** `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: no hubo cambio visual.
+
+**Evidencia:** `work/junie-propuestas/BOLSA_SIGUIENTE_9.md`.
+
+---
+
 ## 2026-11-28 — JL-487: reunir pregunta de encaje visual de equipo (Junie)
 
 **Archivos:** `work/junie-jl487/PREGUNTAS.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

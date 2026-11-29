@@ -941,6 +941,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | JL-488 | Junie | Hecha (commit «JL-488: auditar la reserva sin nuevas coincidencias») | Revisé las 40 reservas: las cinco ya cubiertas (RJ-07, RJ-15, RJ-18, RJ-23 y RJ-38) conservan sus referencias; las otras 35 siguen pendientes. El cruce con JL-454…487 no encontró otra tarea que cubra por completo una reserva. | `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts:9-37`, `tests/rpg/progression.test.ts:187-208`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`; `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` y `npx tsc --noEmit` limpios; `npm run docs:check` (251 rutas) limpio. |
 
+## Cierre de JL-489 (2026-11-28)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| JL-489 | Junie | Hecha (commit «JL-489: proponer pruebas de integración pendientes») | `work/junie-propuestas/BOLSA_SIGUIENTE_9.md` recoge 20 propuestas nuevas, contrastadas con búsquedas en `src/` y `tests/`; quedan como propuestas no autorizadas y no se ejecutaron. | `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
