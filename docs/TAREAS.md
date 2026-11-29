@@ -960,6 +960,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-02 | Junie | Hecha (commit «RJ-02: proteger límites finitos de simulación de balance») | Audité los 16 bucles `while` de `scripts/balance/`. Cinco entradas de simulación aceptaban `Infinity` y podían no terminar: granja, pesca, escenario, zona y batería fiel. Ahora exigen un límite finito; no se cambiaron cifras ni el comportamiento de límites válidos. `spendPoints` ya tenía su salida y prueba de regresión. | La reproducción acotada de los cinco casos, antes del arreglo, agotó 4 s por proceso (`work/junie-rj02/reproInfinite.ts`); después, `tests/balance/loopLimits.test.ts` pasa 5/5. `npm test`: 470 archivos, 5.233 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: cambio solo en scripts de medición. Informe: `work/junie-rj02/RESULTADO.md`. |
 
+## Cierre de RJ-03 (2026-11-29)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-03 | Junie | Hecha (commit «RJ-03: medir varianza P10-P90 de la Vanguardia») | Batería fiel con `ember_vanguard` como único jugador, franjas 0–4, 30 semillas y los tres perfiles. Fueron 99 grupos/2.970 partidas. La mediana de la amplitud P90−P10 por grupo fue 5,86 s (`sin_puntos`), 3,77 s (`preparado`) y 4,43 s (`razonable`); TTK de victorias únicamente. No se cambiaron código, pruebas ni cifras productivas. | `npm run balance:fiel -- --seeds 30 --skill medio --jugadores 1 --clases ember_vanguard --franjas 0,1,2,3,4 --out work/junie-rj03`: 99 grupos, 2.970 partidas en 44 s; semillas 1–30 en todos los grupos. `npm test`: 470 archivos, 5.233 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron. Evidencia: `work/junie-rj03/{RESULTADO.md,FIEL.md,runs.json}`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

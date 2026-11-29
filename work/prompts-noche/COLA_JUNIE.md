@@ -1862,7 +1862,7 @@ Reglas de la tanda:
 ## Reserva pasada a la cola el 2026-11-29 00:22 (de work/prompts-noche/RESERVA_JUNIE.md)
 - [x] RJ-01 Prueba de humo de cada script de `scripts/balance/*Run.ts`: arranca y termina con la opción más pequeña en menos de 30 s. Lista los que cuelgan, con el paso donde cuelgan. — commit «RJ-01: probar arranque de scripts de balance» — evidencia: `work/junie-rj01/RESULTADO.md`; 5/5 terminan en menos de 30 s, ninguno se cuelga.
 - [x] RJ-02 Busca otros bucles `while` sin salida en `scripts/balance/` (como el de `spendPoints`). Prueba por cada uno que encuentres. — commit «RJ-02: proteger límites finitos de simulación de balance» — evidencia: `tests/balance/loopLimits.test.ts` (5/5), suite completa y `npm run typecheck`; reproducciones previas con alarma externa en `work/junie-rj02/reproInfinite.ts` y análisis en `work/junie-rj02/RESULTADO.md`.
-- [ ] RJ-03 Batería fiel con la Vanguardia sola, 30 semillas, franjas 0–4. Informe de la varianza (P10 frente a P90) en `work/junie-rj03/`.
+- [x] RJ-03 Batería fiel con la Vanguardia sola, 30 semillas, franjas 0–4. Informe de la varianza (P10 frente a P90) en `work/junie-rj03/`. — commit «RJ-03: medir varianza P10-P90 de la Vanguardia» — evidencia: `work/junie-rj03/RESULTADO.md`, `FIEL.md` y `runs.json`.
 - [ ] RJ-04 Batería fiel con el Cazador solo, 30 semillas, franjas 5–9.
 - [ ] RJ-05 Batería fiel con la Tejedora sola, 30 semillas, todas las franjas.
 - [ ] RJ-06 Escenario Electron de cada jefe de zona: aparece, ataca y muere con el bot o con comandos de depuración. Capturas.

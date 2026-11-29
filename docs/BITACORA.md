@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-03: medir varianza P10-P90 de la Vanguardia (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; medición con `scripts/balance/fiel.ts`.
+
+**Qué se hizo:** Corrí la batería fiel para `ember_vanguard` sola en las franjas 0–4, con semillas 1–30 y perfiles `sin_puntos`, `preparado` y `razonable`. El runner produjo 99 grupos y 2.970 partidas en el `World` real a 60 Hz. La mediana por grupo de la amplitud P90−P10 fue 5,86 s, 3,77 s y 4,43 s respectivamente; la amplitud máxima fue 23,02 s, 42,57 s y 40,29 s. El TTK considera solo victorias; no se cambiaron código, pruebas ni cifras productivas.
+
+**Validación:** `npm run balance:fiel -- --seeds 30 --skill medio --jugadores 1 --clases ember_vanguard --franjas 0,1,2,3,4 --out work/junie-rj03` terminó en 44 s. Se verificaron 99 grupos de 30 semillas, una clase y un jugador por partida. `npm test`: 470 archivos, 5.233 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: medición sin cambios visuales.
+
+**Evidencia:** `work/junie-rj03/RESULTADO.md`, `FIEL.md` y `runs.json`.
+
+---
+
 ## 2026-11-29 — RJ-02: proteger límites finitos de simulación de balance (Junie)
 
 **Archivos:** `scripts/balance/limits.ts`, `scripts/balance/economy.ts`, `scripts/balance/scenarios.ts`, `scripts/balance/zones.ts`, `scripts/balance/fiel.ts`, `tests/balance/loopLimits.test.ts`, `tests/balance/loopLimitProbe.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
