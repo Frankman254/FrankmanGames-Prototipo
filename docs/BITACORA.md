@@ -1,3 +1,15 @@
+## 2026-11-29 — JL-492: probar plantilla urbana con otras medidas (Junie)
+
+**Archivos:** `tests/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba que deriva un segundo plano de una copia de la plantilla de Villa Raspadura, escalada y trasladada con medidas distintas. `validarPlanUrbano()` acepta sus vías, lotes y conectividad; `validarColocacionesUrbano()` acepta un árbol en una arboleda y una piedra en la plaza. No se modificaron el juego ni los datos productivos.
+
+**Validación:** `tests/via02_planUrbano.test.ts` 8/8; `npm test`: 469 archivos, 5.228 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier y `npm run docs:check` limpios. No aplica Electron: no cambió la interfaz ni el juego.
+
+**Evidencia:** `work/junie-jl492/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-491: generar plano urbano desde plantilla aprobada (Junie)
 
 **Archivos:** `src/world/planUrbano.ts`, `tests/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

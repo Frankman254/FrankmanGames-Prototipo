@@ -4,7 +4,46 @@ import {
     validarColocacionesUrbano,
     validarPlanUrbano,
     VILLA_RASPADURA,
+    type PlanUrbanoPlantilla,
 } from '../src/world/planUrbano';
+
+function crearPlantillaEscalada(): PlanUrbanoPlantilla {
+    const escala = 1.5;
+    const mover = (x: number, y: number) => ({ x: x * escala + 300, y: y * escala + 500 });
+    const escalarRectangulo = <T extends { x0: number; y0: number; x1: number; y1: number }>(rectangulo: T): T => {
+        const desde = mover(rectangulo.x0, rectangulo.y0);
+        const hasta = mover(rectangulo.x1, rectangulo.y1);
+        return { ...rectangulo, x0: desde.x, y0: desde.y, x1: hasta.x, y1: hasta.y };
+    };
+    const plantilla = structuredClone(VILLA_RASPADURA);
+
+    plantilla.nombre = 'Pueblo de prueba';
+    plantilla.limite = escalarRectangulo(plantilla.limite);
+    plantilla.plaza = escalarRectangulo(plantilla.plaza);
+    plantilla.vias = plantilla.vias.map((via) => ({
+        ...via,
+        puntos: via.puntos.map(([x, y]) => {
+            const punto = mover(x, y);
+            return [punto.x, punto.y] as [number, number];
+        }),
+    }));
+    plantilla.puertas = plantilla.puertas.map((puerta) => ({ ...puerta, ...mover(puerta.x, puerta.y) }));
+    plantilla.manzanas = plantilla.manzanas.map((manzana) => ({
+        ...escalarRectangulo(manzana),
+        retiro: manzana.retiro * escala,
+    }));
+    plantilla.arboledas = plantilla.arboledas.map(escalarRectangulo);
+    for (const perfil of Object.values(plantilla.perfiles)) {
+        perfil.calzada *= escala;
+        perfil.cordon *= escala;
+        perfil.grama *= escala;
+        perfil.acera *= escala;
+    }
+    plantilla.reglas.loteMinimo.ancho *= escala;
+    plantilla.reglas.loteMinimo.fondo *= escala;
+
+    return plantilla;
+}
 
 describe('VIA-02: planificación urbana desde plantilla', () => {
     it('construye los segmentos, cruces, manzanas y nueve lotes de Villa Raspadura', () => {
@@ -20,6 +59,34 @@ describe('VIA-02: planificación urbana desde plantilla', () => {
 
     it('valida la plantilla aprobada: lotes separados, con calle y conectados a todas las puertas', () => {
         expect(validarPlanUrbano(crearPlanUrbano())).toEqual([]);
+    });
+
+    it('genera y valida otro pueblo a partir de la misma plantilla con medidas distintas', () => {
+        const plano = crearPlanUrbano(crearPlantillaEscalada());
+        const arboleda = plano.arboledas[0]!;
+
+        expect(plano.nombre).toBe('Pueblo de prueba');
+        expect(plano.limite).not.toEqual(crearPlanUrbano().limite);
+        expect(plano.lotes[0]!.ancho).toBeGreaterThan(crearPlanUrbano().lotes[0]!.ancho);
+        expect(validarPlanUrbano(plano)).toEqual([]);
+        expect(
+            validarColocacionesUrbano(plano, {
+                arboles: [
+                    {
+                        id: 'arbol_en_arboleda',
+                        x: arboleda.x0 + (arboleda.x1 - arboleda.x0) * 0.2,
+                        y: arboleda.y0 + (arboleda.y1 - arboleda.y0) * 0.8,
+                    },
+                ],
+                piedras: [
+                    {
+                        id: 'piedra_en_plaza',
+                        x: (plano.plaza.x0 + plano.plaza.x1) / 2,
+                        y: (plano.plaza.y0 + plano.plaza.y1) / 2,
+                    },
+                ],
+            }),
+        ).toEqual([]);
     });
 
     it('no comparte perfiles mutables con la plantilla de entrada', () => {
