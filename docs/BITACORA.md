@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-09: comprobar invocación y seguimiento de las mascotas (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `tests/rj09_petFollowing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí una prueba por cada mascota de `data/rpg/pets.json`: invoca mediante su amuleto o hechizo real, recorre durante 10 s a paso fijo en un campo despejado y comprueba en cada segundo que sigue viva, se mueve y no se separa más de 10 m. El escenario Electron `rj09Mascotas` repite las cuatro invocaciones reales en Azuero sobre un tramo caminable y despejado de 70 m; retira del escenario los enemigos sin registrarlos como bajas y toma capturas al inicio y al completar los 10 s. No se modificaron datos, cifras ni comportamiento productivo.
+
+**Validación:** `tests/rj09_petFollowing.test.ts` (4/4); `npm test`: 473 archivos, 5.240 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` limpio. Electron 20/20, consola limpia; para cada mascota el jugador recorrió 60,3–60,8 m y la mascota 54,9–60,8 m, con separación máxima de 1,47–6,99 m. Revisé capturas de las cuatro mascotas junto al jugador en el campo.
+
+**Evidencia:** `work/junie-rj09/RESULTADO.md`, `work/junie-rj09/electron/rj09-mascotas.json` y ocho capturas `rj09-<id>-{invocada,10s}.jpg`.
+
+---
+
 ## 2026-11-29 — RJ-08: validar hechizos referenciados por objetos (Junie)
 
 **Archivos:** `tests/rj08_learnSpellReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

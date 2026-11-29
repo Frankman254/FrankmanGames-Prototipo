@@ -990,6 +990,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-08 | Junie | Hecha (commit «RJ-08: validar hechizos referenciados por objetos») | Añadí una prueba para cada objeto cuyo `use.kind` es `learnSpell`: el hechizo debe existir y su `classId` debe identificar una clase existente o ser `null` (universal). Los diez objetos actuales pasan; el control negativo detecta hechizos inexistentes y clases no registradas. No se modificaron datos ni comportamiento productivo. | `tests/rj08_learnSpellReferences.test.ts` (2/2); suite completa y validaciones finales registradas en la bitácora. Evidencia: `work/junie-rj08/RESULTADO.md`. No aplica Electron: es una prueba de integridad de datos sin cambio visual. |
 
+## Cierre de RJ-09 (2026-11-29)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-09 | Junie | Hecha (commit «RJ-09: comprobar invocación y seguimiento de las mascotas») | Añadí `tests/rj09_petFollowing.test.ts`: recorre cada ID de `pets.json`, lo invoca mediante su amuleto o hechizo real y simula 10 s a 60 Hz en un campo sin obstáculos; verifica que sigue vivo, avanza y permanece a menos de 10 m del jugador en cada segundo. `scripts/qaElectron.mjs` incorpora `rj09Mascotas`, con recorrido despejado de 70 m en Azuero y captura de cada mascota al invocarla y tras seguir 10 s. No cambié datos, cifras ni comportamiento productivo. | Prueba dirigida 4/4; `npm test`: 473 archivos, 5.240 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` limpio. Electron `rj09Mascotas`: 20/20, las cuatro mascotas recorrieron 10 s, jugador 60,3–60,8 m, mascotas 54,9–60,8 m, separación máxima 1,47–6,99 m y consola limpia. Evidencia: `work/junie-rj09/RESULTADO.md`, `work/junie-rj09/electron/rj09-mascotas.json` y capturas revisadas. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

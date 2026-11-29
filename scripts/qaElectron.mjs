@@ -6054,6 +6054,155 @@ const scenarios = {
         await js('clearInterval(window.__qaVida)');
     },
 
+    /** RJ-09: invoca cada mascota por su vía real y sigue al jugador 10 s en campo abierto. */
+    async rj09Mascotas() {
+        await newGame('QA Mascotas', { classId: 'storm_weaver' });
+        const pets = JSON.parse(fs.readFileSync(path.resolve('data/rpg/pets.json'), 'utf8')).pets;
+        const items = JSON.parse(fs.readFileSync(path.resolve('data/rpg/items.json'), 'utf8')).items;
+        const spells = JSON.parse(fs.readFileSync(path.resolve('data/rpg/spells.json'), 'utf8')).spells;
+        const cases = Object.entries(pets).map(([id, def]) => ({
+            id,
+            name: def.name,
+            charmId: Object.entries(items).find(
+                ([, item]) => item.use?.kind === 'summonPet' && item.use.petId === id,
+            )?.[0],
+            spellId: Object.entries(spells).find(([, spell]) =>
+                spell.effects.some((effect) => effect.type === 'summon' && effect.archetype === id),
+            )?.[0],
+        }));
+        const invokable = cases.every((pet) => Number(!!pet.charmId) + Number(!!pet.spellId) === 1);
+        check('RJ-09: cada mascota tiene una vía de invocación', cases.length > 0 && invokable, JSON.stringify(cases));
+        if (!invokable || cases.length === 0) throw new Error('Falta una vía única de invocación en pets.json');
+
+        const field = await js(`(() => {
+          const w=${W},g=w.grid,center={x:127,y:131},directions=[];
+          for(let i=0;i<32;i++){const angle=i*Math.PI/16;directions.push({x:Math.cos(angle),y:Math.sin(angle)});}
+          const origins=[{...w.player.pos}];
+          for(const radius of [24,32,40,48]) for(let i=0;i<32;i++){
+            const angle=i*Math.PI/16;origins.push({x:center.x+Math.cos(angle)*radius,y:center.y+Math.sin(angle)*radius});
+          }
+          for(const raw of origins){
+            const cell=g.nearestWalkable(raw);if(cell<0)continue;
+            const start=g.center(cell),area=w.zoneMap.zoneAt(start);
+            if(area?.id==='raspadura')continue;
+            for(const distance of [70,65,60,55,50]) for(const dir of directions){
+              const end={x:start.x+dir.x*distance,y:start.y+dir.y*distance};
+              if(g.walkable(end)&&g.lineOfSight(start,end))return {start,end,distance,zone:area?.id??null};
+            }
+          }
+          return null;
+        })()`);
+        check('RJ-09: encuentra un tramo caminable y despejado en campo abierto', !!field, JSON.stringify(field));
+        if (!field) throw new Error('No se encontró un tramo despejado fuera de Villa Raspadura');
+
+        await js(`(()=>{
+          const w=${W};
+          if(w.population)w.population.tick=()=>{};
+          for(const enemy of [...w.enemies.list])w.enemies.remove(enemy.id);
+        })()`);
+        const observations = [];
+        for (const pet of cases) {
+            await js(`(()=>{
+              const w=${W},c=w.character,p=w.player;
+              c.setActivePet(null);w.pets.length=0;
+              p.pos.x=${field.start.x};p.pos.y=${field.start.y};p.prevPos.x=p.pos.x;p.prevPos.y=p.pos.y;
+              p.path=[];p.moveTarget=null;p.attackTarget=null;p.pickupTarget=null;p.casting=null;
+            })()`);
+            await sleep(250);
+
+            if (pet.charmId) {
+                const uid = await js(`(()=>{
+                  const c=${W}.character,id=${JSON.stringify(pet.charmId)};
+                  const left=c.give(id),item=c.inventory.slots.find(i=>i?.itemId===id);
+                  return left===0&&item?item.uid:null;
+                })()`);
+                check(`RJ-09 ${pet.id}: prepara el amuleto`, !!uid, String(uid));
+                if (!uid) throw new Error(`No se pudo crear el amuleto para ${pet.id}`);
+                const used = await js(`${S}.useItem(${JSON.stringify(uid)}).ok`);
+                check(`RJ-09 ${pet.id}: invocación por amuleto`, used);
+                if (!used) throw new Error(`No se pudo usar el amuleto para ${pet.id}`);
+            } else {
+                const learned = await js(`(()=>{
+                  const c=${W}.character,id=${JSON.stringify(pet.spellId)};
+                  c.level=Math.max(c.level,6);c.spellbook.level=c.level;
+                  return c.learnSpell(id).ok;
+                })()`);
+                check(`RJ-09 ${pet.id}: aprende su hechizo de invocación`, learned);
+                if (!learned) throw new Error(`No se pudo aprender ${pet.spellId}`);
+                const cast = await js(
+                    `${W}.commandCast(${JSON.stringify(pet.spellId)},{point:{...${W}.player.pos},targetId:null})`,
+                );
+                check(`RJ-09 ${pet.id}: el hechizo se acepta`, cast === null, String(cast));
+                if (cast !== null) throw new Error(`No se pudo lanzar ${pet.spellId}: ${String(cast)}`);
+            }
+
+            await until(`${W}.pets.some(p=>p.def.id===${JSON.stringify(pet.id)})`, 8000, `${pet.name} invocada`);
+            const petEntity = await js(`${W}.pets.find(p=>p.def.id===${JSON.stringify(pet.id)}).id`);
+            const meshCount = () =>
+                `__game.view.scene.meshes.filter(m=>m.name.startsWith('pet${petEntity}:')&&m.getTotalVertices()>0).length`;
+            await until(`${meshCount()}>0`, 15000, `modelo de ${pet.name}`);
+            await sleep(300);
+            await js(`(()=>{
+              const v=__game.view,s=v.scene;
+              v.rig.mode='manual';v.rig.yawDeg=180;v.rig.pitchDeg=45;v.rig.distance=15;v.rig.jumpTo(15);
+              s.meshes.filter(m=>!m.name.startsWith('player:')&&!m.name.startsWith('pet')&&!m.name.startsWith('npc-')&&
+                m.getBoundingInfo().boundingBox.maximumWorld.y>2.2&&m.getBoundingInfo().boundingBox.minimumWorld.y>-50)
+                .forEach(m=>m.isVisible=false);
+            })()`);
+            await sleep(300);
+            const before = await js(`(()=>{
+              const w=${W},p=w.player,a=w.pets.find(x=>x.def.id===${JSON.stringify(pet.id)});
+              return {time:w.time,player:{...p.pos},pet:{...a.pos},visible:${meshCount()}};
+            })()`);
+            await shot(`rj09-${pet.id}-invocada`);
+            await js(`${W}.commandMove(${JSON.stringify(field.end)})`);
+            const hasPath = await js(`${W}.player.path.length>0`);
+            check(`RJ-09 ${pet.id}: inicia el recorrido despejado`, hasPath, JSON.stringify(field));
+            await js(`(()=>{
+              const w=${W},id=${JSON.stringify(pet.id)},start=w.time,samples=[];let lastSecond=0;
+              const timer=setInterval(()=>{
+                const second=Math.floor(w.time-start);if(second<=lastSecond||second>10)return;
+                const a=w.pets.find(x=>x.def.id===id),p=w.player;
+                samples.push({second,distance:a?Math.hypot(p.pos.x-a.pos.x,p.pos.y-a.pos.y):Infinity,
+                  player:{...p.pos},pet:a?{...a.pos}:null});lastSecond=second;
+              },100);
+              window.__rj09Monitor={start,samples,timer};
+            })()`);
+            await until(
+                `window.__rj09Monitor&&${W}.time-window.__rj09Monitor.start>=10&&window.__rj09Monitor.samples.length>=10`,
+                25000,
+                `${pet.name} siguiendo al jugador durante 10 s`,
+            );
+            const after = await js(`(()=>{
+              const w=${W},a=w.pets.find(x=>x.def.id===${JSON.stringify(pet.id)}),m=window.__rj09Monitor;
+              const samples=m.samples.filter(s=>s.second<=10),last=samples.at(-1);
+              return {elapsed:w.time-m.start,samples,player:{...w.player.pos},pet:a?{...a.pos}:null,
+                playerTravel:Math.hypot(w.player.pos.x-${before.player.x},w.player.pos.y-${before.player.y}),
+                petTravel:a?Math.hypot(a.pos.x-${before.pet.x},a.pos.y-${before.pet.y}):0,
+                finalDistance:a?Math.hypot(w.player.pos.x-a.pos.x,w.player.pos.y-a.pos.y):Infinity,
+                maxDistance:Math.max(...samples.map(s=>s.distance)),lastDistance:last?.distance??null};
+            })()`);
+            const followed =
+                after.elapsed >= 10 &&
+                after.samples.length >= 10 &&
+                after.samples.every((sample) => sample.distance < 10) &&
+                after.playerTravel > 30 &&
+                after.petTravel > 25 &&
+                after.finalDistance < 10;
+            check(`RJ-09 ${pet.id}: sigue sin atascarse durante 10 s`, followed, JSON.stringify(after));
+            await shot(`rj09-${pet.id}-10s`);
+            observations.push({ id: pet.id, name: pet.name, ...after, followed });
+            fs.writeFileSync(path.join(OUT, 'rj09-mascotas.json'), JSON.stringify({ field, observations }, null, 2));
+            await js(`(()=>{
+              clearInterval(window.__rj09Monitor?.timer);window.__rj09Monitor=null;
+              const w=${W};w.character.setActivePet(null);w.pets.length=0;
+            })()`);
+            await sleep(250);
+        }
+        const errors = await js(`window.__consola?.errores(20) || ''`);
+        check('RJ-09: consola Electron sin errores', errors.length === 0, errors);
+    },
+
     /** JL-319: invocar una mascota y comprobar que acompaña al jugador al correr, viajar y entrar en casa. */
     async mascota() {
         await newGame('QA Mascota');
