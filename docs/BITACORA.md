@@ -1,3 +1,17 @@
+## 2026-11-28 — JL-481: medir arranque en frío de Electron (Junie)
+
+**Archivos:** `scripts/qa-cold-start.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** El arnés ahora admite rutas aisladas para datos y perfil, comprueba los campos reales de sesión/escena/velocidad y puede guardar una captura JPEG. Cuatro arranques en Electron quedaron listos en 13.972–14.076 ms (media 14.029 ms); las cuatro pasadas dieron velocidad 16 m/s, personaje/sesión y escena listos.
+
+**Alcance:** El reloj empieza al crear Electron, después de iniciar Vite; no incluye compilación ni arranque de Vite. La condición final confirma que la escena y la capacidad de movimiento están listas, pero no mide un desplazamiento físico. No se modificaron el juego ni los datos.
+
+**Validación:** `npm test`: 467 archivos pasaron, 5.219 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `node --check scripts/qa-cold-start.mjs` y `npm run docs:check` (248 rutas) limpios. Captura de Electron revisada a 3600×2160; `git diff --check` limpio.
+
+**Evidencia:** `work/junie-jl481/INFORME.md`, `datos.json` y `electron-listo.jpg`.
+
+---
+
 ## 2026-11-28 — JL-480: medir memoria tras 10 minutos en el pueblo (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.

@@ -898,6 +898,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-480 | Junie | Hecho (commit «JL-480: medir memoria tras 10 minutos en el pueblo») | Electron, personaje inmóvil en zona segura de Villa Raspadura durante 600,018 s con mundo y render activos. Heap `performance.memory`: 660,6→532,9 MiB (pico transitorio 752,0); heap V8 CDP: 456,9→332,0 MiB; RSS agregado de procesos: 2.679,9→2.701,4 MiB, con advertencia de páginas compartidas. FPS medio 120,1; sin errores de consola, salvo aviso CSP de desarrollo. Informe, JSON y capturas revisadas en `work/junie-jl480/`. No hubo cambios de comportamiento, código ni datos. |
 
+## Cierre de JL-481 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-481 | Junie | Hecho (commit «JL-481: medir arranque en frío de Electron») | `scripts/qa-cold-start.mjs` permite aislar datos/perfil, valida sesión, escena y `world.player.speed`, y captura JPEG opcional. Cuatro pasadas: 13.972–14.076 ms; media 14.029 ms; las cuatro con personaje/sesión y escena listos, velocidad 16 m/s. La captura 3600×2160 fue revisada. El reloj empieza al crear Electron con Vite ya iniciado; no se probó desplazamiento físico. `node --check`, `npm test` (467 archivos, 5.219 aprobadas, 1 omitida y 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (248 rutas) limpios. Evidencia: `work/junie-jl481/INFORME.md`, `datos.json` y `electron-listo.jpg`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

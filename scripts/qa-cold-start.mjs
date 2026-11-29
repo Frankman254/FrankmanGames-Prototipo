@@ -1,6 +1,6 @@
-// Mide el arranque en frío: desde abrir Electron hasta poder mover al personaje.
+// Mide el arranque en frío: desde abrir Electron hasta que la partida está lista.
 //   node scripts/qa-cold-start.mjs
-// Guarda los tiempos en work/junie-jl249/datos.json y un resumen en la consola.
+// QA_COLD_START_OUT y QA_COLD_START_PROFILE permiten aislar los datos y el perfil.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,12 +9,12 @@ import { createServer } from 'vite';
 import WebSocket from 'ws';
 import { buildMain } from './buildMain.mjs';
 
-const OUT = 'work/junie-jl249';
+const OUT = process.env.QA_COLD_START_OUT ?? 'work/junie-jl249';
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const PORT = 9333;
-const PROFILE = path.resolve('work/qa-electron-profile-cold-start');
+const PROFILE = path.resolve(process.env.QA_COLD_START_PROFILE ?? 'work/qa-electron-profile-cold-start');
 fs.rmSync(PROFILE, { recursive: true, force: true });
 
 await buildMain();
@@ -158,11 +158,18 @@ await until(`${S} && ${W}.character.name==='QA Arranque'`, 20000, 'partida');
 await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'escena lista');
 await sleep(500);
 
-// Hito 5: Personaje responde — verificamos que el input está activo y el jugador tiene velocidad
-const inputActive = await js(`__game.input?.active === true`);
-const hasSpeed = await js(`${W}.player.moveSpeed > 0`);
-const sessionReady = await js(`${S} !== null && ${S}.state === 'playing'`);
-const t3 = Date.now(); // Personaje controlable (input activo, sesión en playing)
+// Hito 5: el personaje, la escena y la capacidad de movimiento están listos.
+const playerSpeed = await js(`${W}.player.speed`);
+const sessionReady = await js(`${S} !== null && ${W}.character.name==='QA Arranque'`);
+const sceneReady = await js(`!document.querySelector('.carga:not([hidden])')`);
+if (!(playerSpeed > 0) || !sessionReady || !sceneReady) {
+    app.kill();
+    await server.close();
+    throw new Error(
+        `Partida no lista: velocidad=${playerSpeed}, sesión=${sessionReady}, escena=${sceneReady}`,
+    );
+}
+const t3 = Date.now(); // Personaje y escena listos para recibir órdenes.
 
 // Calcular tiempos
 const coldStartCDP = t1 - t0;
@@ -175,19 +182,26 @@ const metrics = {
     cdpToTitle_ms: cdpToTitle,
     titleToReady_ms: titleToReady,
     totalColdStart_ms: totalColdStart,
-    inputActive,
-    hasSpeed,
+    playerSpeed,
     sessionReady,
+    sceneReady,
 };
+
+if (process.env.QA_COLD_START_CAPTURE === '1') {
+    const screenshot = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
+    const screenshotPath = path.join(OUT, 'electron-listo.jpg');
+    fs.writeFileSync(screenshotPath, Buffer.from(screenshot.data, 'base64'));
+    console.log(`  Captura:                ${screenshotPath}`);
+}
 
 console.log('=== Arranque en frío ===');
 console.log(`  Spawn → CDP:            ${coldStartCDP} ms`);
 console.log(`  CDP → Nueva partida:    ${cdpToTitle} ms`);
 console.log(`  Nueva partida → Listo:  ${titleToReady} ms`);
 console.log(`  Total (spawn → listo):  ${totalColdStart} ms`);
-console.log(`  Input activo:           ${inputActive}`);
-console.log(`  Velocidad > 0:          ${hasSpeed}`);
-console.log(`  Sesión playing:         ${sessionReady}`);
+console.log(`  Velocidad del jugador:  ${playerSpeed} m/s`);
+console.log(`  Personaje y sesión:     ${sessionReady}`);
+console.log(`  Escena lista:           ${sceneReady}`);
 
 // Guardar datos
 const datosPath = path.join(OUT, 'datos.json');
