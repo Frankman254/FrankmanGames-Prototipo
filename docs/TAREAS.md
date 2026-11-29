@@ -904,6 +904,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-481 | Junie | Hecho (commit «JL-481: medir arranque en frío de Electron») | `scripts/qa-cold-start.mjs` permite aislar datos/perfil, valida sesión, escena y `world.player.speed`, y captura JPEG opcional. Cuatro pasadas: 13.972–14.076 ms; media 14.029 ms; las cuatro con personaje/sesión y escena listos, velocidad 16 m/s. La captura 3600×2160 fue revisada. El reloj empieza al crear Electron con Vite ya iniciado; no se probó desplazamiento físico. `node --check`, `npm test` (467 archivos, 5.219 aprobadas, 1 omitida y 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (248 rutas) limpios. Evidencia: `work/junie-jl481/INFORME.md`, `datos.json` y `electron-listo.jpg`. |
 
+## Cierre de JL-482 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-482 | Junie | Hecho (commit «JL-482: corregir solapes en el benchmark de perseguidores») | `tests/jl482_chaserCrowd.test.ts` reproduce el escenario de 200 perseguidores durante 20 s: antes fallaba con 54 pares por encima de 5 cm; tras ocho pasadas de separación por tick pasa con 0. `crowd.separate` también resuelve cuerpos exactamente coincidentes. `npm run bench:sim`: 0 pares >5 cm para 20 y 200 perseguidores; el tick medio/p95 de 200 queda en 0,412/1,124 ms. `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit` limpios. Evidencia: `work/junie-jl482/RESULTADO.md`. No aplica Electron: sin cambio visual ni de cifras de balance. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

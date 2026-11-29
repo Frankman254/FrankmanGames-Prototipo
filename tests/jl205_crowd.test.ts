@@ -87,7 +87,7 @@ describe('crowd.separate', () => {
         expect(dist(bodies[0]!.pos, bodies[1]!.pos)).toBeGreaterThanOrEqual(0.99);
     });
 
-    it('HALLAZGO: cuerpos exactamente superpuestos no se separan (d=1 → push=0)', () => {
+    it('separa cuerpos exactamente superpuestos con dirección determinista', () => {
         const grid = makeGrid();
         const hash = makeHash();
         const bodies: Body[] = [
@@ -95,9 +95,7 @@ describe('crowd.separate', () => {
             { pos: { x: 5, y: 5 }, radius: 0.5 },
         ];
         separate(grid, hash, bodies, 1);
-        // Bug: cuando d < 1e-6, se fija d=1 para la dirección, pero push = (minD - 1)/2 = 0.
-        // Los cuerpos no se mueven. Se informa en la casilla JL-205.
-        expect(dist(bodies[0]!.pos, bodies[1]!.pos)).toBe(0);
+        expect(dist(bodies[0]!.pos, bodies[1]!.pos)).toBeGreaterThanOrEqual(0.99);
     });
 
     it('el cuerpo fijo no se mueve, solo empuja a los demás', () => {

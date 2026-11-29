@@ -3645,7 +3645,9 @@ export class World implements SessionWorld {
         this.tickEncounter(dt);
         if (this.chasers.list.length > 0 && !this.character.spectral.active) {
             this.chasers.tick(dt, p);
-            separate(this.grid, this.hash, this.chasers.list, this.data.loadTest.radius, p);
+            // Una sola pasada deja empujes cruzados en multitudes densas.
+            for (let pass = 0; pass < 8; pass++)
+                separate(this.grid, this.hash, this.chasers.list, this.data.loadTest.radius, p);
         }
         this.time += dt;
         this.tickCount++;

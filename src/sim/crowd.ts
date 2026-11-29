@@ -28,16 +28,20 @@ export function separate(
             const minD = a.radius + b.radius;
             const d2 = dx * dx + dy * dy;
             if (d2 >= minD * minD) return;
-            let d = Math.sqrt(d2);
+            const d = Math.sqrt(d2);
+            let nx: number;
+            let ny: number;
+            let push: number;
             if (d < 1e-6) {
                 // Superpuestos exactos: separar en una dirección determinista.
-                dx = Math.cos(i * 2.399);
-                dy = Math.sin(i * 2.399);
-                d = 1;
+                nx = Math.cos(i * 2.399);
+                ny = Math.sin(i * 2.399);
+                push = minD / 2;
+            } else {
+                nx = dx / d;
+                ny = dy / d;
+                push = (minD - d) / 2;
             }
-            const push = (minD - d) / 2;
-            const nx = dx / d;
-            const ny = dy / d;
             a.pos = slide(grid, a.pos, { x: a.pos.x - nx * push, y: a.pos.y - ny * push });
             b.pos = slide(grid, b.pos, { x: b.pos.x + nx * push, y: b.pos.y + ny * push });
         });

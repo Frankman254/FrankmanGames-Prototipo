@@ -1844,7 +1844,7 @@ Reglas de la tanda:
 - [x] JL-479 `scripts/benchSim.ts` sobre HEAD: comparación con la última medición de `work/`. Informe. — commit «JL-479: medir benchmark de simulación sobre HEAD» — dos pasadas en `c3216c8e`: 20 perseguidores, media 0,046 ms/tick; 200, media 0,274–0,276 ms y p95 1,007–1,008 ms. Comparación no equivalente con JL-387; evidencia `work/junie-jl479/RESULTADO.md`.
 - [x] JL-480 Electron: memoria tras 10 minutos quieto en el pueblo. Informe. — commit «JL-480: medir memoria tras 10 minutos en el pueblo» — `work/junie-jl480/RESULTADO.md`, `medicion.json` y capturas revisadas.
 - [x] JL-481 `scripts/qa-cold-start.mjs`: arranque en frío. Informe. — commit «JL-481: medir arranque en frío de Electron» — 4/4 arranques listos; media 14.029 ms; captura revisada y datos/informe en `work/junie-jl481/`.
-- [ ] JL-482 Corrige el primer hallazgo de JL-479…481 que no pida cambiar cifras ni decisión del creador. Prueba antes y después.
+- [x] JL-482 Corrige el primer hallazgo de JL-479…481 que no pida cambiar cifras ni decisión del creador. Prueba antes y después. — commit «JL-482: corregir solapes en el benchmark de perseguidores» — `work/junie-jl482/RESULTADO.md`: reproducción antes 54→después 0 solapes >5 cm con 200 perseguidores; suite completa y typecheck limpios.
 
 ### G. Cierre
 - [ ] JL-483 Reintento de lo que esté `[!]` en JL-454…482 y no dependa del creador.

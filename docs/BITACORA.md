@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-482: corregir solapes del benchmark de perseguidores (Junie)
+
+**Archivos:** `src/sim/crowd.ts`, `src/sim/world.ts`, `tests/jl205_crowd.test.ts`, `tests/jl482_chaserCrowd.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** La reproducción del escenario JL-479 falló antes del cambio con 54 pares cuya penetración superaba 5 cm. `World.tick` rehace hasta ocho veces la separación de los perseguidores para que los empujes posteriores no vuelvan a solaparlos; además, los cuerpos exactamente coincidentes ahora reciben un empuje determinista no nulo.
+
+**Validación:** La prueba de regresión pasó 1/1; las pruebas dirigidas de crowd y benchmark pasaron 21/21. `npm run bench:sim`: los solapes >5 cm bajaron de 54 a 0 con 200 perseguidores, con tick medio/p95 de 0,412/1,124 ms; con 20 perseguidores, 0,064/0,126 ms. `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npx tsc --noEmit` limpios. No se modificaron cifras de balance; no aplica Electron.
+
+**Evidencia:** `work/junie-jl482/RESULTADO.md`.
+
+---
+
 ## 2026-11-28 — JL-481: medir arranque en frío de Electron (Junie)
 
 **Archivos:** `scripts/qa-cold-start.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
