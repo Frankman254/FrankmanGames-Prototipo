@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-475: medir FPS al desplazar inventario lleno (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Medí en Electron la rejilla de la mochila con 1.000 objetos únicos insertados solo en memoria de QA. El desplazamiento repetido dio 89,6 FPS medios por `requestAnimationFrame` (p95 18,3 ms; máximo 50,6 ms), frente a 103,2 FPS en reposo; el HUD marcó 91 FPS en la captura final. Se enviaron 60 entradas de rueda CDP y se registraron 54 eventos `scroll`. No se optimizó ni modificó código productivo; el escenario sintético excede lo que se afirma de una partida guardada.
+
+**Validación:** Electron en la zona segura, render a 3600×2160, consola limpia y capturas revisadas. `npm test`: 465 archivos, 5.213 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` limpio; `npm run docs:check` limpio (246 rutas).
+
+**Evidencia:** `work/junie-jl475/RESULTADO.md`, `prepare.js`, `measure.js` y las capturas `jl475-mochila-inicial.jpg` y `jl475-mochila-desplazamiento.jpg`.
+
+---
+
 ## 2026-11-28 — JL-474: verificar texto completo en pantallas de carga (Junie)
 
 **Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
