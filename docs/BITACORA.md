@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-04: medir la batería fiel del Cazador en franjas 5–9 (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; medición con `scripts/balance/fiel.ts`.
+
+**Qué se hizo:** Corrí la batería fiel con `mangrove_hunter` como único jugador en las franjas 5–9, con semillas 1–30 y los perfiles `sin_puntos`, `preparado` y `razonable`. El runner produjo 99 grupos y 2.970 partidas en el `World` real a 60 Hz. La mediana por grupo de la amplitud P90−P10 fue 9,02 s, 4,06 s y 4,20 s respectivamente; el TTK solo cuenta victorias. No se cambiaron código, pruebas ni cifras productivas.
+
+**Validación:** `npm run balance:fiel -- --seeds 30 --skill medio --jugadores 1 --clases mangrove_hunter --franjas 5,6,7,8,9 --out work/junie-rj04` terminó en 84 s. Se verificaron 99 grupos, 2.970 registros, semillas 1–30 en todos los grupos, una clase y un jugador por partida. `npm test`: 470 archivos, 5.233 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: medición sin cambios visuales.
+
+**Evidencia:** `work/junie-rj04/RESULTADO.md`, `FIEL.md` y `runs.json`.
+
+---
+
 ## 2026-11-29 — RJ-03: medir varianza P10-P90 de la Vanguardia (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; medición con `scripts/balance/fiel.ts`.
