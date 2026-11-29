@@ -1,3 +1,13 @@
+## 2026-11-29 — JL-490: cierre documental JL-454…JL-490 (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Revisé todas las casillas de la cola: JL-490 era la única pendiente; las tareas JL-454…JL-489 ya estaban cerradas. En el commit conjunto registré las filas que faltaban para JL-473, JL-477 y JL-478 e incorporé el escenario `jl473DialogosPnj`, que verifica los diálogos de los 11 PNJ y captura cada uno. No se modificó el comportamiento productivo, ni se incorporaron cifras o assets.
+
+**Validación:** `npm test`: 469 archivos, 5.228 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios. Electron JL-473: 14/14, consola limpia y 11 capturas en `work/junie-jl473/electron/`; revisé visualmente las capturas de Marina Junco y La Espeja.
+
+---
+
 ## 2026-11-29 — JL-492: probar plantilla urbana con otras medidas (Junie)
 
 **Archivos:** `tests/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
@@ -221,6 +231,18 @@
 **Validación:** Electron 10/10, consola limpia y cuatro capturas revisadas; `node --check scripts/qaElectron.mjs`, `npx tsc --noEmit`, `npm run typecheck`, `npm test` (465 archivos, 5.213 aprobadas, 1 omitida y 1 `todo`) y `npm run docs:check` limpios.
 
 **Evidencia:** `work/junie-jl474/electron/resultado.json` y `jl474-carga-{3440x1440,1280x720}-{entrada,salida}.jpg`.
+
+---
+
+## 2026-11-28 — JL-473: verificar diálogos de los 11 PNJ (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Añadí el escenario `jl473DialogosPnj` para iniciar una partida de QA, abrir el diálogo real de cada uno de los 11 PNJ del mundo abierto y de la cripta, comprobar que muestra nombre, texto y opciones, guardar una captura por diálogo y verificar la consola. No se cambió la lógica ni los datos del juego.
+
+**Validación:** Electron 14/14 con consola limpia; las 11 capturas se revisaron visualmente. `npm run typecheck`, `npm run docs:check` y `node --check scripts/qaElectron.mjs` limpios. `npm test`: 464 archivos pasaron, 1 falló y 1 se omitió (5.212 aprobadas, 1 fallida y 1 `todo`); el único fallo es `tests/ui/i18n.test.ts`, que detecta 15 textos ingleses sin traducir en la interfaz, ajeno a JL-473 y sin cambios aquí.
+
+**Evidencia:** `work/junie-jl473/electron/resultado.json` y las 11 capturas `jl473-dialogo-*.jpg`.
 
 ---
 

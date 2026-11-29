@@ -15482,6 +15482,97 @@ const scenarios = {
         const errors = await js(`(window.__consola?.errores(20)||'')`);
         check('JL-309 diario: consola sin errores', !errors || errors.length < 3, errors.slice(0, 200));
     },
+    /** JL-473: abre y captura el diálogo inicial de cada uno de los 11 PNJ. */
+    async jl473DialogosPnj() {
+        await newGame('QA Dialogos');
+        await resize(1920, 1080);
+
+        const npcIds = [
+            'fisher',
+            'guard',
+            'elder',
+            'smith',
+            'apothecary',
+            'la_espeja',
+            'crypt_warden',
+            'dev_buhonero',
+            'warden_igu',
+            'boat_igu',
+            'crypt_guide',
+        ];
+        const captured = [];
+        for (const npcId of npcIds) {
+            if (npcId === 'crypt_guide') {
+                await js(`__game.crypt.enter(1, 'above')`);
+                await until(`__game.crypt?.inside && __game.crypt.floor === 1`, 15000, 'piso 1 de la cripta');
+                await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'carga de la cripta');
+                await sleep(1000);
+            }
+
+            const npc = await js(
+                `(()=>{ const n=${W}.npcs.find(x=>x.npcId===${JSON.stringify(npcId)}); return n ? {x:n.pos.x,y:n.pos.y} : null; })()`,
+            );
+            if (!npc) throw new Error(`No está colocado el PNJ ${npcId} en la escena`);
+
+            await js(`(()=>{
+                const w=${W};
+                const n=w.npcs.find(x=>x.npcId===${JSON.stringify(npcId)});
+                if(!n) return false;
+                const p=w.player;
+                p.pos.x=n.pos.x+1.5;
+                p.pos.y=n.pos.y;
+                p.prevPos.x=p.pos.x;
+                p.prevPos.y=p.pos.y;
+                p.path=[];
+                p.moveTarget=null;
+                p.attackTarget=null;
+                p.facing=Math.atan2(n.pos.y-p.pos.y,n.pos.x-p.pos.x);
+                return true;
+            })()`);
+            await sleep(300);
+            await js(`${W}.commandTalk(${JSON.stringify(npcId)})`);
+            await until(`${S}.dialogue()?.npcId===${JSON.stringify(npcId)}`, 20000, `diálogo con ${npcId}`);
+            await until(`!!document.querySelector('.dialogue')?.offsetParent`, 5000, `ventana de ${npcId}`);
+
+            const dialogue = await js(`(()=>{
+                const d=${S}.dialogue();
+                const panel=document.querySelector('.dialogue');
+                return {
+                    npcId:d?.npcId ?? null,
+                    visible:!!panel?.offsetParent,
+                    name:panel?.querySelector('.dlg-name')?.textContent.trim() ?? '',
+                    text:panel?.querySelector('.dlg-text')?.textContent.trim() ?? '',
+                    options:d?.options?.length ?? 0,
+                };
+            })()`);
+            const dialogueOk =
+                dialogue.npcId === npcId &&
+                dialogue.visible &&
+                dialogue.name.length > 0 &&
+                dialogue.text.length > 0 &&
+                dialogue.options > 0;
+            check(`JL-473: diálogo visible de ${npcId}`, dialogueOk, JSON.stringify(dialogue));
+            if (!dialogueOk) throw new Error(`El diálogo de ${npcId} no muestra saludo y opciones`);
+
+            await sleep(250);
+            await shot(`jl473-dialogo-${npcId}`);
+            captured.push(npcId);
+            await key('Escape', 'Escape');
+            await until(
+                `!${S}.dialogue() && !document.querySelector('.dialogue')?.offsetParent`,
+                5000,
+                `cerrar ${npcId}`,
+            );
+        }
+
+        check(
+            'JL-473: una captura para cada uno de los 11 PNJ',
+            captured.length === 11 && new Set(captured).size === 11,
+            `${captured.length}/11: ${captured.join(', ')}`,
+        );
+        const errors = await js(`(window.__consola?.errores(20)||'')`);
+        check('JL-473: consola oculta limpia', !errors, errors);
+    },
     /** JL-308: recorrer todas las opciones y rutas del diálogo de La Espeja con clics reales. */
     async dialogo() {
         await newGame('QA Dialogo');
