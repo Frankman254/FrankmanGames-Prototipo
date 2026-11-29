@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-487: reunir pregunta de encaje visual de equipo (Junie)
+
+**Archivos:** `work/junie-jl487/PREGUNTAS.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** Reuní los hallazgos de la tanda JL-454…JL-486 y una consulta recomendada sobre el encaje visual de mochilas y tocados. Los manifiestos de JL-460/JL-461 muestran que la inspección usó `assets/models/centinela_anime.glb`, ruta que JL-485 confirma obsoleta; por eso recomiendo repetir la revisión con los modelos vigentes antes de corregir nada. No cambié código, pruebas, cifras ni assets, ni edité `ajusteEquipo.json`.
+
+**Validación:** `npm test`: 468 archivos, 5.220 pruebas aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: no se modificó la interfaz; revisé las capturas existentes de mochila y tocado en `work/junie-jl460/` y `work/junie-jl461/`.
+
+**Evidencia:** `work/junie-jl487/PREGUNTAS.md`; capturas y manifiestos citados en el informe.
+
+---
+
 ## 2026-11-28 — JL-486: aclarar estados de JL-454…485 (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
