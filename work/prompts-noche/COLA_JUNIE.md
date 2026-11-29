@@ -1858,3 +1858,15 @@ Reglas de la tanda:
 - [x] JL-491 VIA-02: módulo puro `src/world/planUrbano.ts` que lee `data/urbanismo/villa_raspadura.json` (de Claude, VIA-01) y sus validadores con prueba. Reutiliza `urbanizacion.ts`, sin reescribirlo. Si el JSON aún no existe, márcala `[!]` y sigue. — commit «JL-491: generar plano urbano desde plantilla aprobada» — `tests/via02_planUrbano.test.ts` (7/7); `npm test` (469 archivos, 5.227 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`; `npm run docs:check`; evidencia `work/junie-jl491/RESULTADO.md`.
 - [x] JL-492 VIA-05: en `tests/`, la misma plantilla con otras medidas genera el plano de un segundo pueblo sin romper ningún validador. No cambia el juego. — commit «JL-492: probar plantilla urbana con otras medidas» — `tests/via02_planUrbano.test.ts` (8/8); `npm test` (469 archivos, 5.228 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check`; evidencia `work/junie-jl492/RESULTADO.md`.
 - [x] JL-490 Si no queda nada abierto en esta cola, junta en un solo commit `docs: cierre de JL-454…JL-490` las casillas y filas pendientes. — commit «docs: cierre de JL-454…JL-490» — `npm test` (469 archivos, 5.228 aprobadas, 1 omitida, 1 `todo`), `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas) y sintaxis del arnés limpios; Electron JL-473 14/14, 11 capturas revisadas y consola limpia (`work/junie-jl473/electron/`). No quedan otras casillas `[ ]` en la cola.
+
+## Reserva pasada a la cola el 2026-11-29 00:22 (de work/prompts-noche/RESERVA_JUNIE.md)
+- [x] RJ-01 Prueba de humo de cada script de `scripts/balance/*Run.ts`: arranca y termina con la opción más pequeña en menos de 30 s. Lista los que cuelgan, con el paso donde cuelgan. — commit «RJ-01: probar arranque de scripts de balance» — evidencia: `work/junie-rj01/RESULTADO.md`; 5/5 terminan en menos de 30 s, ninguno se cuelga.
+- [ ] RJ-02 Busca otros bucles `while` sin salida en `scripts/balance/` (como el de `spendPoints`). Prueba por cada uno que encuentres.
+- [ ] RJ-03 Batería fiel con la Vanguardia sola, 30 semillas, franjas 0–4. Informe de la varianza (P10 frente a P90) en `work/junie-rj03/`.
+- [ ] RJ-04 Batería fiel con el Cazador solo, 30 semillas, franjas 5–9.
+- [ ] RJ-05 Batería fiel con la Tejedora sola, 30 semillas, todas las franjas.
+- [ ] RJ-06 Escenario Electron de cada jefe de zona: aparece, ataca y muere con el bot o con comandos de depuración. Capturas.
+- [ ] RJ-08 Prueba: cada objeto con `use.kind = learnSpell` apunta a un hechizo que existe y es de una clase o universal.
+- [ ] RJ-09 Prueba: cada mascota de `data/rpg/pets.json` se invoca y sigue al jugador 10 s en campo abierto sin quedarse atascada.
+- [ ] RJ-10 Prueba: cada montura acelera al jugador y se baja al entrar en combate (si así está en datos).
+- [ ] RJ-11 Electron: guardar, cerrar y cargar en cada zona del mapa del mundo. El jugador aparece donde guardó.

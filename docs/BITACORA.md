@@ -1,3 +1,15 @@
+## 2026-11-29 — RJ-01: probar arranque de scripts de balance (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; prueba de solo lectura sobre `scripts/balance/{fielRun,grupoRun,run,t01Run,t12Run}.ts`.
+
+**Qué se hizo:** Ejecuté cada uno de los cinco lanzadores con la configuración de menor carga disponible y límite externo de 30 s. Todos iniciaron y terminaron; ninguno se colgó, por lo que no hay paso de bloqueo que listar. `grupoRun` y `t12Run` no ofrecen opción para reducir sus semillas y se probaron con sus valores fijos (5 y 32, respectivamente). No hubo cambio de código, pruebas ni cifras; no aplica captura Electron porque no es una tarea visual.
+
+**Validación:** `fielRun` (1 clase, 1 franja, 1 semilla, límite 1 s): 0,55 s; `grupoRun` (5 semillas, 30 ejecuciones): 1,10 s; `run.ts --zones --zone-seeds 1`: 8,50 s; `t01Run --solo inicio --seeds 1`: 0,55 s; `t12Run` (32 semillas): 0,76 s; cinco procesos con código 0 y bajo el límite de 30 s. `npm test`: 469 archivos, 5.228 pruebas aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. La línea base previa también pasó `npx vitest run` (469 archivos, 5.228 pruebas aprobadas, 1 omitida y 1 `todo`).
+
+**Evidencia:** `work/junie-rj01/RESULTADO.md` y los informes producidos en esa carpeta.
+
+---
+
 ## 2026-11-29 — JL-490: cierre documental JL-454…JL-490 (Junie)
 
 **Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
