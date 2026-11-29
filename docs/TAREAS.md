@@ -917,6 +917,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|
 | JL-483 | Junie | Hecha (commit «JL-483: confirmar ausencia de reintentos») | Revisé las 29 tareas JL-454…482 de la cola: todas están completadas y no hay ninguna `[!]` reintentable. JL-430, JL-431 y JL-439, bloqueadas por causas ya documentadas, quedan fuera del rango. No se repitió ninguna tarea ni se modificaron código, pruebas, datos o assets. | `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (251 rutas) y `git diff --check` limpios. Evidencia de auditoría: `work/junie-jl483/RESULTADO.md`. No aplica Electron: no hubo cambio visual. |
 
+## Cierre de JL-485 (2026-11-28)
+
+| ID | Quién | Estado | Evidencia |
+|---|---|---|---|
+| JL-485 | Junie | Hecha (commit «JL-485: validar suite completa y QA por tandas») | `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run build` y `npm run docs:check` (251 rutas) correctos. Electron: 9 escenarios completos, 134/134 comprobaciones; dos escenarios de equipo terminan esperando `Centinela masculino` porque `scripts/qaElectron.mjs` aún requiere `assets/models/centinela_anime.glb`, ruta obsoleta frente a `heroes_h/` y `heroes_m/`. Los 11 escenarios quedan con consola limpia; 137/139 comprobaciones totales aprobadas. Capturas revisadas y resultados en `work/junie-jl485/RESULTADO.md` y `work/junie-jl485/electron/`. Sin cambios en código, pruebas, cifras ni assets. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

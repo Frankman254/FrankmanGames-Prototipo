@@ -1849,7 +1849,7 @@ Reglas de la tanda:
 ### G. Cierre
 - [x] JL-483 Reintento de lo que esté `[!]` en JL-454…482 y no dependa del creador. — commit «JL-483: confirmar ausencia de reintentos» — cero tareas reintentables: las 29 tareas JL-454…482 están `[x]`; informe `work/junie-jl483/RESULTADO.md`.
 - [x] JL-484 Consola limpia en los escenarios Electron nuevos de esta tanda. — commit «JL-484: comprobar consola limpia en Electron» — nueve escenarios completos (134/134) y los once recorridos con `consoleErrors: []`; JL-460/JL-461 paran por la ruta obsoleta del modelo antes de capturar. Evidencia: `work/junie-jl484/electron/`.
-- [ ] JL-485 Suite completa, `npm run typecheck`, `npm run build` y QA por tandas, sin regresiones.
+- [x] JL-485 Suite completa, `npm run typecheck`, `npm run build` y QA por tandas, sin regresiones. — commit «JL-485: validar suite completa y QA por tandas» — suite 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`; typecheck y build limpios. Electron: 134/134 en nueve escenarios, consola limpia en once; JL-460/JL-461 siguen agotando espera de `Centinela masculino` por ruta GLB obsoleta, sin errores de consola. Evidencia y capturas revisadas: `work/junie-jl485/RESULTADO.md`, `work/junie-jl485/electron/`.
 - [ ] JL-486 `docs:check` limpio y ninguna fila de JL-454…485 en estado ambiguo en `docs/TAREAS.md`.
 - [ ] JL-487 `work/junie-jl487/PREGUNTAS.md` con las preguntas de esta tanda, cada una con su opción recomendada.
 - [ ] JL-488 Revisa `RESERVA_JUNIE.md` y marca `[x]` lo que ya esté hecho, con la referencia.

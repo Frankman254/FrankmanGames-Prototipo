@@ -1,3 +1,15 @@
+## 2026-11-28 — JL-485: validar suite completa y QA por tandas (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl485/RESULTADO.md`.
+
+**Qué se hizo:** Sin cambios de código ni pruebas, ejecuté la suite completa, `typecheck`, build y repetí en cuatro tandas los once escenarios Electron añadidos o revisados en esta tanda. Nueve escenarios completaron 134/134 comprobaciones; los dos recorridos de equipo pararon esperando `Centinela masculino`, porque el arnés busca `assets/models/centinela_anime.glb` mientras el mapeo vigente usa `heroes_h/` y `heroes_m/`. La consola quedó limpia en los once escenarios. No modifiqué el arnés ni los modelos de otros agentes.
+
+**Validación:** `npm test` y la línea base `npx vitest run`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run build`, `npm run docs:check` (251 rutas) y `git diff --check` correctos. En total, Electron registró 137/139 comprobaciones aprobadas (las dos restantes son los timeouts de modelo descritos arriba), sin errores de consola. Revisé capturas de portada, editor, carga 720p y diálogo; el texto de carga cabe en el viewport. El build de Vite conserva su aviso de bundles mayores a 500 kB.
+
+**Evidencia:** `work/junie-jl485/RESULTADO.md` y `work/junie-jl485/electron/{fallbacks,equipo,recorridos,idioma-contraste}/`.
+
+---
+
 ## 2026-11-28 — JL-484: comprobar consola limpia en Electron (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
