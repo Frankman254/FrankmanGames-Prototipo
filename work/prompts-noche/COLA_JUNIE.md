@@ -1838,7 +1838,7 @@ Reglas de la tanda:
 - [x] JL-475 Inventario con muchos objetos: fps al desplazarse. Informe con la cifra; no optimices sin anotarlo. — commit «JL-475: medir FPS al desplazar inventario lleno» — Electron: 89,6 FPS medios con 1.000 objetos; p95 18,3 ms; 60 entradas de rueda CDP y 54 eventos `scroll`; consola limpia, sin optimizaciones. Evidencia: `work/junie-jl475/RESULTADO.md` y capturas.
 - [x] JL-476 Mapa del mundo: los 10 iconos de `assets/icons/map/` se ven con los dos zooms. — commit «JL-476: verificar iconos del mapa en ambos zooms» — Electron: 10/10 iconos dibujados en zoom 1,2 y 12; consola limpia; capturas revisadas en `work/junie-jl476/`.
 - [x] JL-477 Juego en inglés: recorre los menús y lista los textos sin traducir. Corrige solo textos de interfaz. Los nombres del juego no se traducen sin el creador. — commit «JL-477: traducir textos de interfaz pendientes» — `npm test`: 467 archivos/5.219 aprobadas; `npm run docs:check` (248 rutas); Electron `ingles` 11/11, consola limpia; restos de nombres/tokens y capturas revisadas en `work/junie-jl477/electron-task-run-2/`.
-- [ ] JL-478 `scripts/checkContraste.mjs` sobre las pantallas nuevas de esta tanda. Informe.
+- [x] JL-478 `scripts/checkContraste.mjs` sobre las pantallas nuevas de esta tanda. Informe. — commit «JL-478: informar contraste de pantallas nuevas» — 250/250 pares estáticos; Electron 9/9, cero textos bajo umbral y consola limpia; evidencia `work/junie-jl478/` (alcance por pantalla detallado en `INFORME.md`).
 
 ### F. Rendimiento (medir; corregir solo lo seguro)
 - [ ] JL-479 `scripts/benchSim.ts` sobre HEAD: comparación con la última medición de `work/`. Informe.

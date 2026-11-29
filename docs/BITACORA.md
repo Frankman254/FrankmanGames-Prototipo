@@ -1,3 +1,17 @@
+## 2026-11-28 — JL-478: informar contraste de pantallas nuevas (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** `scripts/checkContraste.mjs` aprobó los 250 pares de colores definidos para sus diez temas. El escenario Electron `contraste` pasó 9/9 comprobaciones en ocho temas, sin textos bajo los umbrales de contraste y con la consola limpia; revisé la captura del tema claro. No se modificó código ni estilos.
+
+**Alcance:** El script calcula una matriz fija de colores y no inspecciona vistas ni carga `themes.css`. El escenario Electron midió el texto visible en la vista de juego con HUD, chat, personaje y mochila; no recorrió individualmente las pantallas de carga, mapa, opciones o banco. El informe distingue estos límites de la verificación de contraste por pantalla.
+
+**Validación:** `node ../../../scripts/checkContraste.mjs` (desde `work/junie-jl478/recheck-session-261128/`): 250/250 pares; Electron `contraste`: 9/9, cero textos por debajo del umbral y consola limpia. `npx tsc --noEmit`, `npm run typecheck`, `npm test` y `npm run docs:check` limpios; `git diff --check` limpio.
+
+**Evidencia:** `work/junie-jl478/INFORME.md`, `work/junie-jl478/recheck-session-261128/work/junie-jl30/contraste.json`, `work/junie-jl478/electron-contraste-recheck/resultado.json` y `contraste-claro.jpg`.
+
+---
+
 ## 2026-11-28 — JL-477: traducir textos de interfaz pendientes (Junie)
 
 **Archivos:** `data/i18n/en.ui.json`, `src/i18n.ts`, `src/ui/menus/{bankPanel,dom,format,presetText}.ts`, `src/ui/menus/screens/{creation,devSpellAccessOptions,modals,title}.ts`, `src/ui/map/{dungeonFloorMap,hudLayout,minimap,panamaMap,worldMap}.ts`, `src/render/{characterPreview,compendiumPreview}.ts`, `tests/{panamaMap,ui/domI18n,ui/format,ui/i18n,ui/presetText}.test.ts`, `docs/{TAREAS,ESTADO_ACTUAL,BITACORA}.md`, `work/prompts-noche/COLA_JUNIE.md`.
