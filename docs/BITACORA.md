@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-25: documentar los efectos simulados de nieve y lluvia (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; auditoría en `work/junie-rj25/RESULTADO.md`.
+
+**Qué se hizo:** La hipótesis de que `snow` y `rain` solo afectan el render es falsa: la nieve acumulada reduce la velocidad del personaje (`WeatherSystem.moveMultiplier()` → `World.tickPlayer()`), y la lluvia reduce el daño de fuego (`World.strike()` → `weatherScaled()`, por `data/weather.json`). A intensidad plena el multiplicador de nieve queda en 0,6 y el de daño de fuego en 0,7; son valores `PROPUESTA` ya existentes, no se cambiaron. Partículas, niebla, oscurecimiento y tinte se procesan por separado en `src/render/`. La nocturnidad afecta spawns y pesca, pero es una regla temporal aparte, no un efecto específico de `snow` o `rain`. No se modificaron runtime, datos ni pruebas: `tests/mundoClima.test.ts` ya cubre ambos efectos simulados y `tests/weatherVisualLogic.test.ts` la presentación.
+
+**Validación:** Línea base `npx tsc --noEmit` y `npx vitest run`: 477 archivos, 5.248 aprobadas, 1 omitida y 1 `todo`, sin fallos. Pruebas dirigidas `npx vitest run tests/mundoClima.test.ts tests/weatherVisualLogic.test.ts`: 2 archivos y 33/33 pruebas aprobadas. Validación final: `npm test`, 477 archivos pasaron y 1 se omitió (5.248 aprobadas, 1 `todo`); `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (252 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual.
+
+**Evidencia:** `work/junie-rj25/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-24: listar enemigos con modelo genérico (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; lista en `work/junie-rj24/LISTA.md`.
