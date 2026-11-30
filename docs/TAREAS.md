@@ -1026,6 +1026,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-14 | Junie | Hecha (commit «RJ-14: listar clave de interfaz sin uso») | La búsqueda literal en 414 archivos de ejecución encontró una clave de `en.ui.json` sin referencia en código ejecutable: `Tope: {cap} %`. La etiqueta activa es `Por elemento (tope {cap} %)`; la clave listada solo aparece en el test `tests/r08a_i18nData.test.ts:159-161`. No borré datos ni modifiqué código o pruebas. | `npx tsc --noEmit` y `npm test` previos: limpios (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`). Evidencia: `work/junie-rj14/CLAVES_SIN_USO.txt`. Validación final: suite, `npm run typecheck`, `npm run docs:check` y `git diff --check`. No aplica Electron: sin cambio visual. |
 
+## Cierre de RJ-17 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-17 | Junie | Hecha (commit «RJ-17: conservar la barra de hechizos al progresar») | Prueba de regresión para las tres clases: sube hasta aprender un hechizo propio nuevo y después aprende un hechizo universal; comprueba que cada hechizo que ya ocupaba una ranura permanece en el mismo índice y que los nuevos quedan en la barra. No cambia código productivo, datos ni cifras. | `tests/rj17_spellbarLearning.test.ts` (1/1); `npm test`: 474 archivos, 5.243 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio; `npm run docs:check` (252 rutas), Prettier del test y `git diff --check` limpios. Electron `hechizosClases`: 27/27 comprobaciones funcionales y consola limpia; capturas revisadas. Evidencia: `work/junie-rj17/RESULTADO.md` y `work/junie-rj17/electron/`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

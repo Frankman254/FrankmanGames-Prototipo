@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-17: conservar la barra al progresar (Junie)
+
+**Archivos:** `tests/rj17_spellbarLearning.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj17/`.
+
+**Qué se hizo:** Añadí una prueba de regresión para las tres clases: sube al siguiente desbloqueo de hechizo propio, verifica que las ranuras iniciales no cambian de índice, aprende después un hechizo universal y vuelve a comprobar que las ranuras ocupadas se conservan. Se comprueba también que ambos hechizos nuevos aparecen en la barra. No se modificaron runtime, datos ni cifras.
+
+**Validación:** La prueba dirigida pasa (1/1); `npm test`: 474 archivos, 5.243 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run docs:check` (252 rutas), Prettier del test y `git diff --check` limpios. Electron `hechizosClases`: 27/27 comprobaciones funcionales y una comprobación final de consola limpia (28 resultados en total; `consoleErrors: []`); se revisó una captura de la barra a nivel alto. `scripts/qaElectron.mjs` tenía cambios ajenos previos y no se incluyó.
+
+**Evidencia:** `work/junie-rj17/RESULTADO.md`, `work/junie-rj17/electron/resultado.json` y capturas revisadas.
+
+---
+
 ## 2026-11-30 — RJ-16: medir rendimiento de Electron con 30 enemigos (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia local en `work/junie-rj16/`.
