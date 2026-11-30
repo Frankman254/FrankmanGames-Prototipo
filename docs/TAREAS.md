@@ -1060,6 +1060,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-27 | Junie | Hecha (commit «RJ-27: tooltips de objetos en inglés») | Se localizaron en inglés las líneas dinámicas de peso, requisitos, pergaminos, sets, venta, arma y comparaciones de estadísticas; los elementos en minúscula también tienen traducción. No se cambiaron nombres de contenido ni cifras. | `tests/rj27_itemTooltipI18n.test.ts` (2/2); `npm test`: 479 archivos, 5.251 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. Electron `ingles`: cinco tooltips, 17/17 comprobaciones, consola limpia y capturas revisadas en `work/junie-rj27/electron-final/`. |
 
+## Cierre de RJ-28 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Validación |
+|---|---|---|---|---|
+| RJ-28 | Junie | Hecha (commit «RJ-28: comprobar determinismo de World a 600 ticks») | Añadí una prueba de integración que crea dos `World` con la misma semilla, reproduce las mismas órdenes y compara el estado tras 600 ticks, incluidos actores, enemigos, clima, recursos, eventos y la continuación del RNG. No se modificó el runtime ni los datos. | `tests/rj28_worldDeterminism.test.ts` (1/1); `npm test`: 480 archivos, 5.252 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: prueba de simulación sin cambios visuales. Evidencia: `work/junie-rj28/RESULTADO.md`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

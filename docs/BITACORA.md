@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-28: comprobar determinismo de World a 600 ticks (Junie)
+
+**Archivos:** `tests/rj28_worldDeterminism.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj28/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba de integración que crea dos mundos independientes con semilla `28`, ejecuta las mismas cinco órdenes de movimiento y ataque en los mismos ticks y simula 600 pasos de `1/60 s`. Compara estado del jugador y su personaje, enemigos y actores, mascotas, botín, proyectiles, trampas, bancos de pesca, recursos de recolección, clima, eventos y el siguiente valor del RNG; además exige que el reloj alcance los 600 ticks y que haya actividad de combate. No se modificaron el runtime, datos, cifras ni reglas.
+
+**Validación:** Prueba dirigida: 1/1; `npm test`: 480 archivos, 5.252 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (253 rutas) y `git diff --check` limpios. No aplica Electron: prueba pura de simulación sin cambios visuales.
+
+**Evidencia:** `work/junie-rj28/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-27: tooltips de objetos en inglés (Junie)
 
 **Archivos:** `src/i18n.ts`, `data/i18n/en.json`, `src/ui/menus/format.ts`, `tests/rj27_itemTooltipI18n.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj27/electron-final/`.
