@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-22: comprobar bonos de los sets de ocho piezas (Junie)
+
+**Archivos:** `tests/rj22_eightPieceSetBonuses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj22/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba de integración que recorre los 61 sets actuales de ocho piezas. En cada uno equipa las piezas progresivamente en huecos válidos y, con el personaje refrescado, compara la fuente `set:<id>` con todos y solo los modificadores cuyos umbrales de `sets.json` ya se alcanzaron, desde 0 hasta 8 piezas. Sesenta sets declaran umbrales 2/4 y uno declara 2/4/6/8; no se modificaron runtime, datos ni cifras.
+
+**Validación:** Prueba dirigida 1/1; `npm test`: 477 archivos, 5.248 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier específico, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: prueba de simulación sin cambios visuales.
+
+**Evidencia:** `work/junie-rj22/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-21: verificar límite de nivel del botín (Junie)
 
 **Archivos:** `tests/rj21_enemyLootLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj21/RESULTADO.md`.
