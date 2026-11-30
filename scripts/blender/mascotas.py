@@ -8,6 +8,7 @@ import math
 import os
 import sys
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(bpy.path.abspath(__file__)))
 import fg
@@ -123,7 +124,47 @@ def zorro():
     rig.export('zorro.glb')
 
 
+def placa(b, center, normal, radius, mat, group, sides=6, height=0.03, inset=0.74, stretch=(1.0, 1.0), spin=0.0):
+    """Placa en relieve apoyada en una superficie: base algo hundida y cara superior biselada."""
+    c, n = Vector(center), Vector(normal).normalized()
+    t1 = Vector((0, 1, 0)) - n * n.y
+    if t1.length < 1e-4:
+        t1 = Vector((1, 0, 0)) - n * n.x
+    t1.normalize()
+    t2 = n.cross(t1)
+    low, top = [], []
+    for i in range(sides):
+        a = spin + 2 * math.pi * i / sides
+        d = t1 * (math.cos(a) * stretch[1]) + t2 * (math.sin(a) * stretch[0])
+        low.append(c - n * height * 0.6 + d * radius)
+        top.append(c + n * height + d * radius * inset)
+    b.poly(low, top, mat, group)
+
+
+def pluma(b, root, tip, width, mat, group, up=(0, 0, 1), th=0.012):
+    """Pluma plana y ahusada de `root` a `tip`, ancha en su mitad."""
+    root, tip = Vector(root), Vector(tip)
+    d = tip - root
+    side = d.cross(Vector(up))
+    side = side.normalized() * width if side.length > 1e-6 else Vector((width, 0, 0))
+    nrm = side.cross(d).normalized()
+    pts = [root - side * 0.35, root + d * 0.55 - side, tip, root + d * 0.55 + side, root + side * 0.35]
+    b.poly(pts, [p + nrm * th for p in pts], mat, group)
+
+
+def sobre_elipsoide(c, s, x, y):
+    """Punto de la cara de arriba del elipsoide (centro c, semiejes s) sobre (x, y), con su normal."""
+    u = 1 - (x / s[0]) ** 2 - (y / s[1]) ** 2
+    z = c[2] + s[2] * math.sqrt(max(u, 0.0))
+    p = Vector((c[0] + x, c[1] + y, z))
+    n = Vector(((p.x - c[0]) / s[0] ** 2, (p.y - c[1]) / s[1] ** 2, (p.z - c[2]) / s[2] ** 2))
+    return p, n
+
+
 # --- Tortuga de musgo ---
+# Pulido 2026-11-30 (creador: «pule las demás mascotas»): caparazón con escudos en relieve
+# (vertebrales, costales y marginales), cabeza con pico ganchudo y escamas, patas con escamas
+# y un jardín de musgo con dos setas. Mismos huesos, clips y canales de paleta que antes.
 
 
 def tortuga():
@@ -138,33 +179,76 @@ def tortuga():
     bones += [('footL', 'shinBL', (0.27, 0.22, 0.02), (0.27, 0.16, 0.01)), ('footR', 'shinBR', (-0.27, 0.22, 0.02), (-0.27, 0.16, 0.01))]
     rig = fg_rig.Rig(scene, 'FG_Tortuga', bones)
     b = fg.Builder('Cuerpo')
-    # Caparazón con placas, borde y musgo con una seta que luce.
-    b.blob((0, 0, 0.26), (0.38, 0.44, 0.22), m['cloth'], 'hips', subdiv=2)
-    b.tube((0, 0, 0.13), (0, 0, 0.18), 0.4, 0.4, m['trim'], 'hips', sides=12, flat=1.15)
-    b.tube((0, 0, 0.1), (0, 0, 0.13), 0.33, 0.38, m['skin'], 'hips', sides=12, flat=1.15)
-    # Placas centrales del caparazón y manchas de musgo elevadas.
-    for x, y, r in ((0, -0.02, 0.14), (0.17, -0.10, 0.10), (-0.17, -0.08, 0.10), (0.14, 0.15, 0.09), (-0.14, 0.15, 0.09)):
-        b.blob((x, y, 0.435), (r, r * 1.08, 0.025), m['skin'], 'hips', subdiv=1)
-    for x, y, r in ((0.12, -0.12, 0.13), (-0.14, 0.1, 0.11), (0.1, 0.17, 0.09), (-0.05, -0.2, 0.08)):
-        b.blob((x, y, 0.45), (r, r, r * 0.42), m['hair'], 'hips', subdiv=1)
-    b.tube((0.02, 0.02, 0.45), (0.02, 0.02, 0.53), 0.018, 0.012, m['trim'], 'hips', sides=5)
-    b.blob((0.02, 0.02, 0.55), (0.065, 0.065, 0.025), m['glow'], 'hips', subdiv=1)
-    b.blob((0.02, -0.015, 0.565), (0.025, 0.022, 0.010), m['trim'], 'hips', subdiv=1)
-    # Cabeza y cuello.
-    b.tube((0, -0.3, 0.18), (0, -0.44, 0.22), 0.06, 0.05, m['skin'], 'head', sides=6)
-    b.blob((0, -0.5, 0.24), (0.095, 0.105, 0.085), m['skin'], 'head', subdiv=1)
+    # Cúpula oscura: lo que asoma entre escudos se lee como juntas.
+    C, SZ = (0, 0, 0.23), (0.37, 0.43, 0.23)
+    b.blob(C, SZ, m['trim'], 'hips', subdiv=2)
+    # Faldón y peto.
+    b.tube((0, 0, 0.17), (0, 0, 0.23), 0.36, 0.385, m['cloth'], 'hips', sides=16, flat=1.16)
+    b.tube((0, 0, 0.10), (0, 0, 0.17), 0.30, 0.355, m['skin'], 'hips', sides=16, flat=1.16)
+    for y in (-0.12, 0.0, 0.12):
+        b.box((0, y, 0.098), (0.42, 0.012, 0.01), m['trim'], 'hips')
+    # Escudos que cubren toda la cúpula: vertebrales, un anillo costal y uno bajo.
+    def en_cupula(az, el):
+        a, e = math.radians(az), math.radians(el)
+        p = Vector((C[0] + SZ[0] * math.cos(e) * math.sin(a), C[1] - SZ[1] * math.cos(e) * math.cos(a), C[2] + SZ[2] * math.sin(e)))
+        return p, Vector(((p.x - C[0]) / SZ[0] ** 2, (p.y - C[1]) / SZ[1] ** 2, (p.z - C[2]) / SZ[2] ** 2))
+
+    escudos = [(*sobre_elipsoide(C, SZ, 0, y), r) for y, r in ((-0.2, 0.1), (-0.005, 0.11), (0.19, 0.1))]
+    escudos += [(*en_cupula(45 * k, 44), 0.1) for k in range(8)]
+    escudos += [(*en_cupula(360 * (k + 0.5) / 14, 16), 0.088) for k in range(14)]
+    tops = []
+    for p, n, r in escudos:
+        placa(b, p, n, r, m['cloth'], 'hips', sides=6, height=0.028, spin=math.pi / 6)
+        tops.append((p + n.normalized() * 0.03, n))
+    # Escudos marginales: anillo dentado sobre el faldón.
+    for i in range(22):
+        a = 2 * math.pi * (i + 0.5) / 22
+        p = Vector((0.375 * math.sin(a), 0.44 * math.cos(a), 0.215))
+        n = Vector((math.sin(a) / 0.375, math.cos(a) / 0.44, 0.9)).normalized()
+        placa(b, p, n, 0.058, m['cloth'], 'hips', sides=4, height=0.02, inset=0.7, stretch=(1.0, 0.75), spin=math.pi / 4)
+    # Musgo sobre algunos escudos, con briznas y dos setas que lucen.
+    for k, (sx, sy, sh) in ((1, (0.085, 0.075, 0.03)), (0, (0.07, 0.065, 0.025)), (5, (0.06, 0.055, 0.022)), (9, (0.055, 0.05, 0.02))):
+        p, _ = tops[k]
+        b.blob((p.x + 0.01, p.y, p.z + 0.004), (sx, sy, sh), m['hair'], 'hips', subdiv=1)
+    for x, y, h, lean in ((0.05, -0.05, 0.09, 0.03), (-0.03, -0.08, 0.07, -0.025), (0.08, 0.02, 0.06, 0.02),
+                          (-0.06, 0.0, 0.08, -0.03), (0.2, -0.14, 0.06, 0.03), (0.0, -0.24, 0.05, 0.0)):
+        p, _ = sobre_elipsoide(C, SZ, x, y)
+        b.tube((p.x, p.y, p.z + 0.03), (p.x + lean, p.y + lean * 0.4, p.z + 0.03 + h), 0.012, 0.002, m['hair'], 'hips', sides=3)
+    for (x, y), s in (((0.025, 0.0), 1.0), ((-0.09, 0.05), 0.6)):
+        p, _ = sobre_elipsoide(C, SZ, x, y)
+        base = p.z + 0.03
+        b.tube((p.x, p.y, base), (p.x, p.y, base + 0.085 * s), 0.016 * s, 0.011 * s, m['trim'], 'hips', sides=6)
+        b.blob((p.x, p.y, base + 0.09 * s), (0.06 * s, 0.06 * s, 0.028 * s), m['glow'], 'hips', subdiv=1)
+        b.blob((p.x, p.y, base + 0.075 * s), (0.045 * s, 0.045 * s, 0.008 * s), m['trim'], 'hips', subdiv=1)
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 0.4
+            b.blob((p.x + 0.032 * s * math.cos(a), p.y + 0.032 * s * math.sin(a), base + 0.108 * s),
+                   (0.008 * s, 0.008 * s, 0.005 * s), m['trim'], 'hips', subdiv=1)
+    # Cuello con pliegues.
+    b.tube((0, -0.28, 0.17), (0, -0.45, 0.225), 0.068, 0.058, m['skin'], 'head', sides=8)
+    for t in (0.35, 0.65):
+        y, z = -0.28 - 0.17 * t, 0.17 + 0.055 * t
+        b.tube((0, y + 0.012, z), (0, y - 0.012, z), 0.074 - 0.01 * t, 0.072 - 0.01 * t, m['skin'], 'head', sides=8)
+    # Cabeza: cráneo, hocico, pico ganchudo, ojos con ceja y escamas.
+    b.blob((0, -0.5, 0.245), (0.09, 0.105, 0.08), m['skin'], 'head', subdiv=2)
+    b.blob((0, -0.575, 0.228), (0.066, 0.06, 0.055), m['skin'], 'head', subdiv=1)
+    b.tube((0, -0.598, 0.255), (0, -0.648, 0.205), 0.032, 0.004, m['trim'], 'head', sides=6, flat=0.8)
+    b.blob((0, -0.6, 0.192), (0.05, 0.04, 0.016), m['trim'], 'head', subdiv=1)
     for x in (-1, 1):
-        b.blob((x * 0.052, -0.585, 0.27), (0.022, 0.014, 0.024), m['trim'], 'head', subdiv=1)
-        b.blob((x * 0.052, -0.598, 0.27), (0.010, 0.006, 0.012), m['hair'], 'head', subdiv=1)
-        b.box((x * 0.048, -0.604, 0.279), (0.004, 0.003, 0.004), m['glow'], 'head')
-    b.blob((0, -0.60, 0.215), (0.055, 0.025, 0.020), m['trim'], 'head', subdiv=1)
-    b.tube((0, 0.34, 0.14), (0, 0.46, 0.1), 0.035, 0.005, m['skin'], 'tail', sides=5)
-    for n, x, y in (('FL', 0.27, -0.22), ('FR', -0.27, -0.22), ('BL', 0.27, 0.22), ('BR', -0.27, 0.22)):
-        b.tube((x * 0.85, y * 0.9, 0.17), (x, y, 0.09), 0.07, 0.06, m['skin'], f'leg{n}', sides=6)
-        b.tube((x, y, 0.1), (x, y, 0.01), 0.06, 0.07, m['skin'], f'shin{n}', sides=6)
-        b.blob((x, y - 0.025, 0.035), (0.085, 0.10, 0.035), m['skin'], f'shin{n}', subdiv=1)
-        for toe in (-0.035, 0, 0.035):
-            b.tube((x + toe, y - 0.09, 0.035), (x + toe, y - 0.13, 0.018), 0.009, 0.003, m['trim'], f'shin{n}', sides=4)
+        b.blob((x * 0.056, -0.55, 0.268), (0.026, 0.02, 0.026), m['trim'], 'head', subdiv=1)
+        b.blob((x * 0.066, -0.558, 0.27), (0.013, 0.01, 0.015), m['hair'], 'head', subdiv=1)
+        b.box((x * 0.07, -0.566, 0.279), (0.005, 0.003, 0.005), m['glow'], 'head')
+        b.blob((x * 0.05, -0.545, 0.292), (0.036, 0.024, 0.012), m['skin'], 'head', subdiv=1)
+        b.blob((x * 0.062, -0.47, 0.215), (0.03, 0.05, 0.03), m['skin'], 'head', subdiv=1)
+    # Cola corta.
+    b.tube((0, 0.36, 0.15), (0, 0.48, 0.1), 0.04, 0.006, m['skin'], 'tail', sides=6)
+    # Patas: columna, pie redondo, uñas y escamas por delante.
+    for n_, x, y in (('FL', 0.27, -0.22), ('FR', -0.27, -0.22), ('BL', 0.27, 0.22), ('BR', -0.27, 0.22)):
+        b.tube((x * 0.85, y * 0.9, 0.17), (x, y, 0.09), 0.075, 0.065, m['skin'], f'leg{n_}', sides=8)
+        b.tube((x, y, 0.1), (x, y, 0.012), 0.065, 0.075, m['skin'], f'shin{n_}', sides=8)
+        b.blob((x, y - 0.02, 0.032), (0.088, 0.1, 0.034), m['skin'], f'shin{n_}', subdiv=1)
+        for toe in (-0.038, 0, 0.038):
+            b.tube((x + toe, y - 0.1, 0.028), (x + toe * 1.1, y - 0.122, 0.012), 0.012, 0.004, m['trim'], f'shin{n_}', sides=4)
     rig.part(b)
     rest = {}
     rig.clip('Reposo', [
@@ -199,6 +283,9 @@ def tortuga():
 
 
 # --- Búho archivero: vuela a media altura, sin patas que anden ---
+# Pulido 2026-11-30: cabeza ancha con disco facial, cejas y penachos; alas de plumas en capas
+# (cobertoras y remeras); cola en abanico; pecho con marcas en V; y el libro, que antes tapaba
+# el pecho, ahora va colgado de las garras. Mismos huesos, clips y canales de paleta.
 
 
 def buho():
@@ -216,42 +303,93 @@ def buho():
     ]
     rig = fg_rig.Rig(scene, 'FG_Buho', bones)
     b = fg.Builder('Cuerpo')
-    b.blob((0, 0, Z), (0.15, 0.15, 0.19), m['cloth'], 'hips', subdiv=2)
-    b.blob((0, -0.06, Z - 0.02), (0.1, 0.1, 0.14), m['trim'], 'hips', subdiv=1)
-    b.blob((0, 0, Z + 0.26), (0.13, 0.13, 0.12), m['cloth'], 'head', subdiv=2)
-    b.tube((0, -0.095, Z + 0.26), (0, -0.12, Z + 0.26), 0.105, 0.1, m['trim'], 'head', sides=10)
+    # Cuerpo en forma de huevo y pecho claro con marcas en V.
+    b.blob((0, 0.01, Z - 0.01), (0.155, 0.145, 0.195), m['cloth'], 'hips', subdiv=2)
+    BC, BS = (0, -0.055, Z - 0.03), (0.112, 0.095, 0.15)
+    b.blob(BC, BS, m['trim'], 'hips', subdiv=2)
+    for row, (z, xs) in enumerate(((Z + 0.06, (-0.045, 0.045)), (Z + 0.0, (-0.06, 0.0, 0.06)), (Z - 0.06, (-0.045, 0.045)), (Z - 0.115, (0.0,)))):
+        for x in xs:
+            u = 1 - (x / BS[0]) ** 2 - ((z - BC[2]) / BS[2]) ** 2
+            y = BC[1] - BS[1] * math.sqrt(max(u, 0.05)) - 0.004
+            for s in (-1, 1):
+                b.tube((x, y, z + 0.012), (x + s * 0.016, y + 0.003, z), 0.0055, 0.0045, m['hair'], 'hips', sides=4)
+    # Cabeza ancha.
+    H = Z + 0.27
+    b.blob((0, 0.0, H), (0.15, 0.135, 0.125), m['cloth'], 'head', subdiv=2)
+    # Disco facial en corazón con borde oscuro.
     for x in (-1, 1):
-        b.blob((x * 0.05, -0.118, Z + 0.28), (0.065, 0.018, 0.065), m['trim'], 'head', subdiv=1)
-        b.blob((x * 0.045, -0.139, Z + 0.28), (0.033, 0.012, 0.033), m['glow'], 'head', subdiv=1)
-        b.blob((x * 0.045, -0.150, Z + 0.28), (0.014, 0.006, 0.017), m['hair'], 'head', subdiv=1)
-        b.box((x * 0.040, -0.154, Z + 0.292), (0.006, 0.003, 0.006), m['glow'], 'head')
-        # Anteojos.
+        b.blob((x * 0.052, -0.088, H - 0.005), (0.08, 0.035, 0.088), m['hair'], 'head', subdiv=2)
+        b.blob((x * 0.05, -0.1, H - 0.002), (0.07, 0.035, 0.077), m['trim'], 'head', subdiv=2)
+    # Cejas en V y penachos.
+    for x in (-1, 1):
+        b.tube((x * 0.008, -0.135, H + 0.045), (x * 0.1, -0.11, H + 0.075), 0.014, 0.008, m['cloth'], 'head', sides=5)
+        for k in range(3):
+            b.tube((x * (0.065 + 0.012 * k), -0.03 + 0.02 * k, H + 0.09),
+                   (x * (0.1 + 0.022 * k), -0.005 + 0.025 * k, H + 0.19 - 0.025 * k),
+                   0.022 - 0.004 * k, 0.003, m['cloth'] if k != 1 else m['hair'], 'head', sides=4)
+    # Ojos, anteojos y pico.
+    for x in (-1, 1):
+        b.blob((x * 0.048, -0.128, H + 0.012), (0.036, 0.012, 0.036), m['glow'], 'head', subdiv=1)
+        b.blob((x * 0.048, -0.138, H + 0.012), (0.016, 0.006, 0.019), m['hair'], 'head', subdiv=1)
+        b.box((x * 0.042, -0.143, H + 0.024), (0.007, 0.003, 0.007), m['trim'], 'head')
         prev = None
         for i in range(13):
             t = 2 * math.pi * i / 12
-            q = (x * 0.045 + 0.042 * math.cos(t), -0.14, Z + 0.28 + 0.042 * math.sin(t))
+            q = (x * 0.048 + 0.044 * math.cos(t), -0.147, H + 0.012 + 0.044 * math.sin(t))
             if prev:
-                b.tube(prev, q, 0.005, 0.005, m['hair'], 'head', sides=3)
+                b.tube(prev, q, 0.0055, 0.0055, m['hair'], 'head', sides=3)
             prev = q
-        b.tube((x * 0.07, 0, Z + 0.34), (x * 0.085, 0.01, Z + 0.43), 0.035, 0.004, m['cloth'], 'head', sides=4)
-        b.tube((x * 0.06, -0.02, Z - 0.17), (x * 0.06, -0.06, Z - 0.21), 0.014, 0.006, m['skin'], 'foot' + ('L' if x > 0 else 'R'), sides=4)
-        for toe in (-0.016, 0, 0.016):
-            b.tube((x * 0.06 + toe, -0.06, Z - 0.21), (x * 0.06 + toe, -0.105, Z - 0.225), 0.005, 0.0015, m['hair'], 'foot' + ('L' if x > 0 else 'R'), sides=4)
-    b.tube((0, -0.125, Z + 0.24), (0, -0.16, Z + 0.2), 0.02, 0.003, m['skin'], 'head', sides=4)
-    # Pequeño libro frontal: refuerza la función de archivero sin texto.
-    b.box((0, -0.145, Z - 0.015), (0.15, 0.035, 0.11), m['hair'], 'hips')
-    b.box((0, -0.166, Z - 0.015), (0.12, 0.012, 0.085), m['trim'], 'hips')
-    b.tube((-0.11, -0.16, Z + 0.11), (0.11, -0.16, Z - 0.13), 0.012, 0.012, m['skin'], 'hips', sides=4)
+    b.tube((-0.004, -0.147, H + 0.012), (0.004, -0.147, H + 0.012), 0.005, 0.005, m['hair'], 'head', sides=3)
+    b.tube((0, -0.13, H - 0.015), (0, -0.165, H - 0.06), 0.022, 0.003, m['skin'], 'head', sides=5)
+    # Alas: brazo, cobertoras y remeras.
     for s, x in (('L', 1), ('R', -1)):
-        a = [(x * 0.12, 0.05, Z + 0.14), (x * 0.36, 0.07, Z + 0.15), (x * 0.56, 0.1, Z + 0.1), (x * 0.5, 0.14, Z + 0.04), (x * 0.3, 0.14, Z + 0.02), (x * 0.12, 0.1, Z)]
-        b.poly(a, [(c[0], c[1], c[2] + 0.015) for c in a], m['hair'], f'wing{s}')
-        for i, q in enumerate(a[2:5]):
-            start = (x * (0.14 + i * 0.015), 0.08 + i * 0.01, Z + 0.11 - i * 0.025)
-            b.poly([start, q, (q[0] - x * 0.08, q[1] + 0.025, q[2] - 0.055)],
-                   [(start[0], start[1] + 0.02, start[2]), (q[0], q[1] + 0.02, q[2]),
-                    (q[0] - x * 0.08, q[1] + 0.045, q[2] - 0.055)], m['cloth'], f'wing{s}')
-    tail = [(-0.07, 0.1, Z - 0.1), (0.07, 0.1, Z - 0.1), (0.09, 0.3, Z - 0.17), (-0.09, 0.3, Z - 0.17)]
-    b.poly(tail, [(c[0], c[1], c[2] + 0.015) for c in tail], m['hair'], 'tail')
+        g = f'wing{s}'
+
+        def borde(t):
+            return Vector((x * (0.12 + 0.4 * t), 0.03 + 0.03 * t, Z + 0.135 - 0.025 * t))
+
+        b.tube(borde(0.0), borde(0.55), 0.04, 0.03, m['cloth'], g, sides=6, flat=0.6)
+        b.tube(borde(0.55), borde(1.0), 0.03, 0.012, m['cloth'], g, sides=6, flat=0.6)
+        for i in range(8):
+            t = 0.08 + 0.92 * i / 7
+            root = borde(t) + Vector((0, 0.015, -0.006))
+            reach = 0.17 + 0.1 * t
+            tip = root + Vector((x * (0.02 + 0.17 * t * t), reach * (1 - 0.35 * t * t), -0.03 - 0.035 * t))
+            pluma(b, root, tip, 0.032 + 0.01 * t, m['hair'] if i % 2 == 0 else m['cloth'], g)
+        for i in range(6):
+            t = 0.04 + 0.8 * i / 5
+            root = borde(t) + Vector((0, -0.005, 0.004))
+            tip = root + Vector((x * 0.03 * t, 0.09, -0.005))
+            pluma(b, root, tip, 0.03, m['cloth'], g, th=0.014)
+        for t in (0.3, 0.6):
+            p = borde(t)
+            b.box((p.x, p.y + 0.055, p.z + 0.012), (0.035, 0.014, 0.008), m['trim'], g)
+    # Cola en abanico.
+    for i in range(5):
+        a = math.radians(-28 + 14 * i)
+        root = Vector((0.02 * math.sin(a), 0.11, Z - 0.1))
+        tip = root + Vector((0.2 * math.sin(a), 0.2 * math.cos(a), -0.075))
+        pluma(b, root, tip, 0.035, m['hair'] if i % 2 == 0 else m['cloth'], 'tail')
+        b.blob(tuple(tip - (tip - root) * 0.12 + Vector((0, 0, 0.012))), (0.02, 0.018, 0.005), m['trim'], 'tail', subdiv=1)
+    # Patas emplumadas, dedos y garras que sujetan el libro.
+    for x in (-1, 1):
+        f = 'foot' + ('L' if x > 0 else 'R')
+        b.tube((x * 0.055, -0.02, Z - 0.15), (x * 0.06, -0.06, Z - 0.235), 0.036, 0.024, m['cloth'], f, sides=6)
+        for toe in (-0.018, 0.0, 0.018):
+            b.tube((x * 0.06 + toe, -0.062, Z - 0.238), (x * 0.06 + toe * 1.3, -0.1, Z - 0.248), 0.008, 0.006, m['skin'], f, sides=4)
+            b.tube((x * 0.06 + toe * 1.3, -0.1, Z - 0.248), (x * 0.06 + toe * 1.3, -0.108, Z - 0.272), 0.006, 0.0015, m['hair'], f, sides=4)
+        b.tube((x * 0.06, -0.06, Z - 0.238), (x * 0.06, -0.035, Z - 0.262), 0.007, 0.0015, m['hair'], f, sides=4)
+    # Libro colgado de las garras: tapas, hojas, lomo, broche, emblema y cinta.
+    BY, BZ = -0.075, Z - 0.322
+    for dy in (-0.024, 0.024):
+        b.box((0, BY + dy, BZ), (0.19, 0.009, 0.135), m['hair'], 'hips')
+    b.box((0, BY, BZ - 0.004), (0.178, 0.04, 0.122), m['trim'], 'hips')
+    b.tube((-0.095, BY, BZ + 0.064), (0.095, BY, BZ + 0.064), 0.026, 0.026, m['hair'], 'hips', sides=6)
+    b.box((0.092, BY - 0.03, BZ), (0.018, 0.006, 0.03), m['glow'], 'hips')
+    b.box((0, BY - 0.03, BZ + 0.005), (0.04, 0.005, 0.04), m['glow'], 'hips', rot=(math.radians(45), 'Y'))
+    for x in (-1, 1):
+        b.box((x * 0.082, BY - 0.03, BZ + 0.055), (0.018, 0.005, 0.018), m['skin'], 'hips')
+        b.box((x * 0.082, BY - 0.03, BZ - 0.055), (0.018, 0.005, 0.018), m['skin'], 'hips')
     rig.part(b)
 
     def flap(frame, speed=8, up=0.0):
@@ -342,7 +480,9 @@ def fantasma():
 
 # zorro(): desde 2026-11-28 assets/models/zorro.glb lo genera scripts/blender/zorro_cc0.py
 # (creador: «sustituyelo»). La función se conserva como referencia.
-tortuga()
-buho()
-fantasma()
+# Sin argumentos genera todo; `-- buho tortuga` genera solo esos.
+_pedidos = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+for _nombre, _fn in (('tortuga', tortuga), ('buho', buho), ('fantasma', fantasma)):
+    if not _pedidos or _nombre in _pedidos:
+        _fn()
 print('listo')
