@@ -1033,6 +1033,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-17 | Junie | Hecha (commit «RJ-17: conservar la barra de hechizos al progresar») | Prueba de regresión para las tres clases: sube hasta aprender un hechizo propio nuevo y después aprende un hechizo universal; comprueba que cada hechizo que ya ocupaba una ranura permanece en el mismo índice y que los nuevos quedan en la barra. No cambia código productivo, datos ni cifras. | `tests/rj17_spellbarLearning.test.ts` (1/1); `npm test`: 474 archivos, 5.243 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio; `npm run docs:check` (252 rutas), Prettier del test y `git diff --check` limpios. Electron `hechizosClases`: 27/27 comprobaciones funcionales y consola limpia; capturas revisadas. Evidencia: `work/junie-rj17/RESULTADO.md` y `work/junie-rj17/electron/`. |
 
+## Cierre de RJ-20 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-20 | Junie | Hecha (commit «RJ-20: verificar mapa grande sin fuga en Electron») | En Electron abrí y cerré el mapa grande del mundo 20 veces en Villa Raspadura; no cambié runtime, datos ni pruebas. Heap JS: 340,93 MiB antes del primer ciclo y 341,55 MiB tras el cierre 20 (+0,61 MiB); las medianas de los primeros y últimos cinco cierres difieren +0,12 MiB. Un panel, un canvas, 50 descendientes y cinco listeners directos se mantuvieron estables. | Electron: 20/20; `work/junie-rj20/memoria.json` informa `passed: true`, sin errores nuevos durante los ciclos; captura revisada en `work/junie-rj20/mapa-grande-abierto.jpg`. Un 404 de música opcional (`__local-music/local.json`) ocurrió antes de medir y no se repitió durante el recorrido. Validación documental y suite registradas en la bitácora. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

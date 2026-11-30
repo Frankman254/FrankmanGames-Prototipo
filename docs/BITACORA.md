@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-20: verificar el mapa grande del mundo en Electron (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj20/`.
+
+**Qué se hizo:** Medición en Electron real, sin cambios de runtime, datos ni pruebas. En Villa Raspadura abrí y cerré el mapa grande 20 veces. Tras forzar GC, el heap JS pasó de 340,93 MiB antes del primer ciclo a 341,55 MiB al cierre 20 (+0,61 MiB); la mediana de los primeros cinco cierres fue 341,23 MiB y la de los últimos cinco 341,35 MiB (+0,12 MiB). El mapa conservó un panel, un canvas, 50 descendientes y los mismos cinco listeners directos; no se observó crecimiento sostenido en estas métricas.
+
+**Validación:** `node --check work/junie-rj20/measure.mjs`; Electron completó 20/20 aperturas y cierres, y todas las comprobaciones del recorrido pasaron. No hubo errores de renderer, consola ni recursos nuevos durante los ciclos. El sondeo de música opcional generó un 404 de `http://127.0.0.1:5173/__local-music/local.json` antes de medir; queda registrado, no se atribuye al mapa. `npm test`: 475 archivos, 5.246 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-rj20/memoria.json`, `work/junie-rj20/mapa-grande-abierto.jpg` (captura revisada) y `work/junie-rj20/measure.mjs`.
+
+---
+
 ## 2026-11-30 — RJ-19: probar el ataque básico del bot sin recurso (Junie)
 
 **Archivos:** `tests/rj19_botZeroResource.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj19/`.
