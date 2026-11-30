@@ -65,8 +65,8 @@ export class CameraRig {
     invertY = false;
     /**
      * `ray`: la cámara se acerca si cualquier caja tapa el rayo (exterior: casas, rocas).
-     * `inside`: sólo se acerca si la cámara quedaría dentro de una caja (interiores:
-     * los muros bajos que tapan al jugador los resuelve el recorte de oclusión).
+     * `inside`: también evita atravesar muros en interiores; el recorte de oclusión
+     * resuelve por separado los muros bajos que tapan al jugador.
      */
     blockerMode: 'ray' | 'inside' = 'ray';
     /** Tope de distancia (interiores: la cámara no se aleja tanto); null = el de los datos. */
@@ -288,9 +288,9 @@ export class CameraRig {
         }));
         const ray = { x: ox, y: oy, z: oz, dx, dy, dz };
 
-        // Modo Manual: nunca reduce la distancia por obstáculos. Solo se acerca si la cámara
-        // quedaría dentro de una caja (evita meterse en paredes sin acercar).
-        if (this.mode === 'manual') {
+        // En modo Manual exterior no se reduce la distancia por obstáculos; solo se acerca
+        // si la cámara quedaría dentro de una caja. En interiores sí debe detenerse ante muros.
+        if (this.mode === 'manual' && this.blockerMode !== 'inside') {
             const dist = distanceBeforeBlocker(ray, this.shownDistance, blockers, 0.35);
             // Solo se acerca si la cámara quedaría dentro de una caja; de lo contrario mantiene la distancia.
             const wouldBeInside = this.wouldCameraBeInside(ray, this.shownDistance, blockers);

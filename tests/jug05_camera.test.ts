@@ -77,6 +77,26 @@ describe('JUG-05: cámara — seguimiento suave, zoom y límites por escena', ()
             expect(dist).toBeGreaterThan(def.minDistance);
         });
 
+        it('la cámara interior no atraviesa un muro aunque termine más allá de él', () => {
+            const rig = rigAt({ smoothing: 0, blockerMode: 'inside' });
+            const target = new Vector3(100, 1, 100);
+            const direction = rig.camera.position.subtract(target).normalize();
+            rig.blockers = [
+                {
+                    x: 100 + direction.x * 2,
+                    z: 100 + direction.z * 2,
+                    hw: 0.6,
+                    hd: 0.6,
+                    top: 5,
+                },
+            ];
+
+            rig.update(new Vector3(100, 0, 100), 1 / 60);
+
+            const distance = rig.camera.position.subtract(target).length();
+            expect(distance).toBeLessThan(3);
+        });
+
         it('sin blockers la cámara usa la distancia deseada', () => {
             const rig = rigAt({ smoothing: 0 });
             rig.blockers = [];

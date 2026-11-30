@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-34: impedir que la cámara atraviese muros de la cripta (Junie)
+
+**Archivos:** `src/render/cameraRig.ts`, `tests/jug05_camera.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj34/electron/`.
+
+**Qué se hizo:** En modo manual, la cámara de interiores ya no conserva la distancia deseada cuando un muro cruza el rayo y la cámara terminaría al otro lado; usa la colisión analítica para detenerse antes del muro. Se conserva el comportamiento manual exterior. La prueba de regresión falló antes del arreglo (distancia de 20 m en vez de menos de 3 m). En el piso 1 la cámara se acerca al mínimo junto al muro de llegada; en los pisos 10 y 50 mantiene un encuadre despejado.
+
+**Validación:** `tests/jug05_camera.test.ts` (12/12); `npm test`: 484 archivos, 5.258 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `criptaPnjVisibilidad`: 13/13, consola limpia; capturas revisadas de pisos 1, 10 y 50.
+
+**Evidencia:** `work/junie-rj34/electron/jl369-piso-001.jpg`, `work/junie-rj34/electron/jl369-piso-010.jpg` y `work/junie-rj34/electron/jl369-piso-050.jpg`.
+
+---
+
 ## 2026-11-30 — RJ-33: probar rechazo de botín con inventario lleno (Junie)
 
 **Archivos:** `tests/rj33_fullInventoryLoot.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj33/electron/`.
