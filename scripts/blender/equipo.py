@@ -450,55 +450,161 @@ def shield(builder, item_id, item, large=False):
 
 def bandana(builder):
     """Pañuelo de algodón ceñido a la cabeza, con cenefa de mola y el nudo atrás (+Y)."""
-    builder.blob((0, 0.025, 0.045), (0.214, 0.208, 0.172), CORAL, subdiv=3)
-    builder.tube((0, 0.0, -0.035), (0, 0.0, 0.03), 0.224, 0.222, MOLA, sides=20)
-    builder.blob((0, 0.225, -0.01), (0.05, 0.035, 0.042), CORAL, subdiv=2)
+    # PJ-H03: ceñido al cráneo con la cara libre; la cenefa cruza la frente por encima de las cejas.
+    shell(builder, CORAL, dome(4, 0.25) + [(-0.06, 1.0), (-0.13, 0.96)], face_window(0.07, 62, round_=0.04),
+          radius=(0.245, 0.245))
+    shell(builder, MOLA, [(0.135, 0.985), (0.075, 1.01)], lambda h, a: False, radius=(0.252, 0.252))
+    builder.blob((0, 0.30, 0.02), (0.05, 0.035, 0.042), CORAL, subdiv=2)
     for side in (-1, 1):
-        top = [(side * 0.012, 0.235, -0.02), (side * 0.05, 0.24, -0.03), (side * 0.11, 0.30, -0.21), (side * 0.07, 0.29, -0.23)]
+        top = [(side * 0.012, 0.31, 0.0), (side * 0.05, 0.315, -0.01), (side * 0.11, 0.37, -0.19), (side * 0.07, 0.36, -0.21)]
         builder.poly(top, [(x, y + 0.012, z) for x, y, z in top], CORAL)
+
+
+def shell(builder, mat, profile, opening, center=(0.0, 0.05, 0.0), radius=(0.27, 0.25), thick=0.0, cols=14):
+    """PJ-H03: cascarón con grosor que envuelve la cabeza y deja la cara al aire.
+
+    `profile`: anillos de arriba abajo como (altura, factor de radio). `opening(h, a)` dice si el
+    trozo a esa altura y a `a` grados del frente (−Y) queda abierto. Se cierra con un canto
+    entre la cara de fuera y la de dentro allí donde termina la tela o el metal.
+    Con `thick=0` es una sola superficie (los materiales del set son de dos caras): así cabe en el
+    tope de triángulos de `equipo.glb` (tests/jl259).
+    """
+    cx, cy, cz = center
+    rx, ry = radius
+    rows = len(profile) - 1
+    angle = [-90.0 + 360.0 * j / cols for j in range(cols)]
+
+    def ring(k, scale):
+        h, f, dy = (*profile[k], 0.0)[:3]
+        if f < 1e-4:  # la coronilla: un solo vértice para todo el anillo
+            return [builder.bm.verts.new((cx, cy + dy, cz + h - (thick if scale < 1 else 0)))] * cols
+        return [builder.bm.verts.new((cx + scale * rx * f * math.cos(math.radians(t)),
+                                      cy + dy + scale * ry * f * math.sin(math.radians(t)), cz + h)) for t in angle]
+
+    outer = [ring(k, 1.0) for k in range(rows + 1)]
+    s_in = 1.0 - thick / min(rx, ry)
+    inner = [ring(k, s_in) for k in range(rows + 1)] if thick > 0 else None
+    keep = set()
+    for k in range(rows):
+        h = (profile[k][0] + profile[k + 1][0]) / 2
+        for j in range(cols):
+            a = abs(((angle[j] + 180.0 / cols) + 90.0 + 180.0) % 360.0 - 180.0)
+            if not opening(h, a):
+                keep.add((k, j))
+    faces = []
+
+    def quad(a, b, c, d):
+        if len({a, b, c, d}) == 4:
+            faces.append(builder.bm.faces.new((a, b, c, d)))
+        elif len({a, b, c, d}) == 3:
+            faces.append(builder.bm.faces.new(tuple(dict.fromkeys((a, b, c, d)))))
+
+    for k, j in keep:
+        j1 = (j + 1) % cols
+        quad(outer[k][j], outer[k + 1][j], outer[k + 1][j1], outer[k][j1])
+        if inner is None:
+            continue
+        quad(inner[k][j1], inner[k + 1][j1], inner[k + 1][j], inner[k][j])
+        if (k - 1, j) not in keep and profile[k][1] > 1e-4:
+            quad(outer[k][j1], inner[k][j1], inner[k][j], outer[k][j])
+        if (k + 1, j) not in keep:
+            quad(outer[k + 1][j], inner[k + 1][j], inner[k + 1][j1], outer[k + 1][j1])
+        if (k, (j - 1) % cols) not in keep:
+            quad(outer[k][j], inner[k][j], inner[k + 1][j], outer[k + 1][j])
+        if (k, j1) not in keep:
+            quad(outer[k + 1][j1], inner[k + 1][j1], inner[k][j1], outer[k][j1])
+    for f in faces:
+        f.smooth = True
+    used = {v for f in faces for v in f.verts}
+    for v in {v for r in outer + (inner or []) for v in r if v not in used}:
+        builder.bm.verts.remove(v)
+    builder._finish(list(used), faces, mat, None)
+
+
+HOOD_TOP, HOOD_BROW, HOOD_R = 0.28, 0.10, (0.265, 0.265)
+HELM_TOP, HELM_BROW, HELM_R = 0.265, 0.03, (0.258, 0.258)
+
+
+def dome(n=7, top=0.27, base=0.0):
+    """Anillos de una cúpula de `top` a `base` (factor de radio de 0 a 1)."""
+    return [(base + (top - base) * math.cos(math.radians(90 * i / n)), math.sin(math.radians(90 * i / n))) for i in range(n + 1)]
+
+
+def face_window(top, half, round_=0.09, low=None):
+    """Abertura de la cara: arco redondo arriba (`top`) y lados a `half` grados del frente.
+
+    `low=(h0, h1, half1)`: de `h0` a `h1` la abertura se ensancha hasta `half1` (cuello, hombros).
+    """
+    def opening(h, a):
+        if h > top:
+            return False
+        if h > top - round_:
+            u = (h - (top - round_)) / round_
+            return a < half * math.sqrt(max(0.0, 1 - u * u))
+        if low and h < low[0]:
+            u = min(1.0, (low[0] - h) / (low[0] - low[1]))
+            return a < half + (low[2] - half) * u
+        return a < half
+    return opening
 
 
 def hood(builder, item_id):
     if item_id == 'cotton_bandana':
         bandana(builder)
         return
+    cloth, accent = theme(item_id, ITEMS[item_id])
     cloth = {
         'explorer_hood': EARTH,
         'apprentice_cowl': STORM,
         'darien_hood': LEAF,
         'fortuna_hood': VIOLET,
         'tulivieja_veil': FROST,
-    }.get(item_id) or theme(item_id, ITEMS[item_id])[0]
-    builder.blob((0, 0.075, 0.035), (0.215, 0.135, 0.235), cloth, subdiv=2)
-    builder.tube((-0.17, -0.035, -0.08), (-0.13, -0.085, 0.14), 0.026, 0.024, BRONZE, sides=6)
-    builder.tube((0.17, -0.035, -0.08), (0.13, -0.085, 0.14), 0.026, 0.024, BRONZE, sides=6)
-    builder.tube((-0.13, -0.085, 0.14), (0.13, -0.085, 0.14), 0.024, 0.024, BRONZE, sides=6)
+    }.get(item_id, cloth)
+    # PJ-H03 (creador, 2026-11-28): la capucha es un cascarón que deja la cara al aire y cae
+    # sobre los hombros; nada cruza la cara. Medido sobre la cabeza anime (sitio `wear.head`).
+    crown = [(h, f, 0.07 * (1 - f) ** 2) for h, f in dome(5, HOOD_TOP)]  # la punta se va atrás
+    drape = [(-0.12, 0.97), (-0.26, 0.93), (-0.36, 1.01), (-0.46, 1.28)]
+    shell(builder, cloth, crown + drape, face_window(HOOD_BROW, 46, low=(-0.22, -0.42, 70)), radius=HOOD_R)
+    tie = BRONZE if accent in (cloth, None) else accent
+    builder.blob((0, -0.19, -0.40), (0.035, 0.022, 0.035), tie, subdiv=1)  # broche bajo la barbilla
     if item_id == 'explorer_hood':
-        builder.box((0, -0.16, 0.17), (0.25, 0.08, 0.035), LEATHER, rot=(math.radians(-8), 'X'))
+        builder.box((0, 0.275, 0.02), (0.20, 0.03, 0.16), LEATHER)  # remiendo de cuero atrás
     elif item_id == 'apprentice_cowl':
-        builder.blob((0, 0.03, 0.25), (0.045, 0.035, 0.07), STORM, subdiv=1)
-        builder.tube((0, 0.03, 0.19), (0.11, 0.03, 0.29), 0.012, 0.005, GOLD, sides=5)
+        builder.tube((0, 0.16, 0.22), (0, 0.33, 0.30), 0.07, 0.012, STORM, sides=7)  # punta caída
+        builder.blob((0, 0.33, 0.30), (0.02, 0.02, 0.02), GOLD, subdiv=1)
     elif item_id == 'darien_hood':
-        for x in (-0.14, 0.14):
-            builder.poly([(x, -0.11, 0.10), (x + 0.10 * (-1 if x < 0 else 1), -0.08, 0.02), (x, -0.08, -0.06)], [(px, -0.07, pz) for px, _, pz in [(x, 0, 0.10), (x + 0.10 * (-1 if x < 0 else 1), 0, 0.02), (x, 0, -0.06)]], LEAF)
+        for side in (-1, 1):  # hojas de mangle a los lados de la cabeza
+            leaf = [(side * 0.27, 0.0, 0.14), (side * 0.38, 0.06, 0.03), (side * 0.27, 0.04, -0.10)]
+            builder.poly(leaf, [(x + side * 0.02, y, z) for x, y, z in leaf], LEAF)
     elif item_id == 'fortuna_hood':
-        builder.tube((-0.18, -0.07, -0.05), (0.18, -0.07, -0.05), 0.028, 0.028, GOLD, sides=6)
+        builder.tube((0, 0.0, HOOD_TOP - 0.01), (0, 0.0, HOOD_TOP + 0.05), 0.03, 0.0, GOLD, sides=6)
+        for side in (-1, 1):
+            builder.blob((side * 0.25, -0.12, -0.30), (0.03, 0.03, 0.03), GOLD, subdiv=1)
     elif item_id == 'tulivieja_veil':
-        builder.poly([(-0.18, 0.10, 0.10), (0.18, 0.10, 0.10), (0.24, 0.13, -0.48), (-0.24, 0.13, -0.48)], [(-0.18, 0.14, 0.10), (0.18, 0.14, 0.10), (0.24, 0.18, -0.48), (-0.24, 0.18, -0.48)], VIOLET)
+        veil = [(-0.22, 0.26, 0.10), (0.22, 0.26, 0.10), (0.28, 0.30, -0.55), (-0.28, 0.30, -0.55)]
+        builder.poly(veil, [(x, y + 0.03, z) for x, y, z in veil], VIOLET)
+    else:  # capuchas de material: costura del color de acento por la espalda
+        builder.box((0, 0.27, -0.02), (0.035, 0.03, 0.42), accent)
 
 
 def helmet(builder, item_id):
-    shell = {'iron_helm': IRON, 'basalt_helm': BLACK, 'locks_helm': LEAF}.get(item_id) or theme(item_id, ITEMS[item_id])[0]
+    metal = {'iron_helm': IRON, 'basalt_helm': BLACK, 'locks_helm': LEAF}.get(item_id) or theme(item_id, ITEMS[item_id])[0]
     trim = {'iron_helm': BRONZE, 'basalt_helm': FIRE, 'locks_helm': BRONZE}.get(item_id) or theme(item_id, ITEMS[item_id])[1]
-    builder.blob((0, 0.035, 0.055), (0.205, 0.17, 0.20), shell, subdiv=2)
-    builder.tube((-0.22, 0, -0.03), (0.22, 0, -0.03), 0.025, 0.025, trim, sides=6)
-    builder.box((0, -0.165, 0.025), (0.045, 0.035, 0.22), trim)
+    # PJ-H03: casco abierto que deja la cara al aire, con carrilleras hasta la quijada y cubrenuca.
+    guard = [(-0.10, 1.0), (-0.20, 1.01), (-0.26, 1.08)]
+    shell(builder, metal, dome(5, HELM_TOP) + guard, face_window(HELM_BROW, 46, round_=0.05, low=(-0.13, -0.17, 105)),
+          radius=HELM_R)
+    band = [(HELM_BROW + 0.06, 1.0), (HELM_BROW - 0.005, 1.0)]  # cinta de la frente, un poco por fuera
+    shell(builder, trim, band, face_window(HELM_BROW + 0.2, 48, round_=0.001), radius=(HELM_R[0] + 0.006, HELM_R[1] + 0.006))
     if item_id == 'basalt_helm':
-        builder.tube((0, 0.05, 0.20), (0, 0.06, 0.38), 0.055, 0.012, FIRE, sides=6)
+        builder.tube((0, 0.05, HELM_TOP - 0.02), (0, 0.06, HELM_TOP + 0.16), 0.055, 0.012, FIRE, sides=6)
     elif item_id == 'locks_helm':
-        for x in (-0.13, 0.13):
-            builder.box((x, -0.16, 0.03), (0.035, 0.035, 0.22), BRONZE)
-        builder.box((0, -0.17, 0.15), (0.30, 0.035, 0.04), BRONZE)
+        for x in (-0.11, 0.11):  # remaches de esclusa sobre la frente
+            builder.blob((x, -0.285, HELM_BROW + 0.03), (0.022, 0.015, 0.022), BRONZE, subdiv=1)
+        builder.box((0, 0.0, HELM_TOP), (0.05, 0.40, 0.05), BRONZE)
+    else:  # cresta baja del color de acento, de la frente a la nuca
+        crest = [(0, -0.20, HELM_TOP - 0.12), (0, -0.05, HELM_TOP + 0.04), (0, 0.18, HELM_TOP - 0.02), (0, 0.26, HELM_TOP - 0.18)]
+        builder.poly(crest, [(0.025, y, z) for _, y, z in crest], trim)
 
 
 def hat(builder, item_id):
@@ -833,10 +939,13 @@ def make_item(item_id, item):
     return obj
 
 
+# PJ-H03: `-- --solo id1,id2 --salida RUTA.glb` construye unos pocos objetos en otro GLB (banco de pruebas).
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+SOLO = set(ARGS[ARGS.index('--solo') + 1].split(',')) if '--solo' in ARGS else None
 objects = [
     make_item(item_id, item)
     for item_id, item in ITEMS.items()
-    if item.get('slot') in ('weapon', 'offhand', 'head', 'back')
+    if item.get('slot') in ('weapon', 'offhand', 'head', 'back') and (SOLO is None or item_id in SOLO)
 ]
-fg.export('equipo.glb', scene, objects, imagenes='JPEG')
+fg.export(os.path.abspath(ARGS[ARGS.index('--salida') + 1]) if '--salida' in ARGS else 'equipo.glb', scene, objects, imagenes='JPEG')
 print('nodos', len(objects), ','.join(obj.name for obj in objects))

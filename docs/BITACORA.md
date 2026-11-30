@@ -1,3 +1,15 @@
+## 2026-11-30 — PJ-H03: tocados con la cara visible (Claude)
+
+**Archivos:** `scripts/blender/equipo.py`, `assets/models/equipo.glb`, `data/assets.json` (`wear.head` de centinela, oraculo y cazador, y sus `_f`), `PROCEDENCIA.md`.
+
+**Qué se hizo:** Las capuchas, los cascos y el pañuelo eran bultos cerrados sobre la cabeza: ahora son cascarones de una superficie (`shell`) con la cara abierta, con carrilleras, cubrenuca y caída a los hombros. Los sombreros caían sobre los ojos porque el ancla se calcula con el esqueleto en reposo y se había medido en la pose de espera (la cabeza baja ~4 cm): las anclas se midieron de nuevo en reposo. Para no pasar el tope de triángulos de JL-259 (100.000), los cascarones no llevan cara interior (los materiales del set son de dos caras) y usan 14 columnas: el catálogo queda en 99.721. `data/art/ajusteEquipo.json` sin cambios (la ejecución de `equipo_diablica.py` lo reescribe; se restauró).
+
+**Validación:** `validar_equipo.py` en verde (424 nodos, los mismos IDs). `npm test` y `npm run typecheck` en verde. Electron: los 153 tocados puestos en héroe y heroína, de frente y de lado; solo `diablo_mask` y `diablica_espejo_head` tapan la cara, a propósito.
+
+**Evidencia:** `work/claude-pjh03/lamina_pjh03_m.jpg` y `lamina_pjh03_f.jpg` (después), `lamina_ANTES_m.jpg` y `sombreros_juego.png` (antes), `t_h.png` y `t_m.png` (banco de Blender en reposo).
+
+---
+
 ## 2026-11-30 — RJ-40: preparar bolsa de reserva de pruebas (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; propuesta local en `work/junie-propuestas/BOLSA_RESERVA_2.md`.
