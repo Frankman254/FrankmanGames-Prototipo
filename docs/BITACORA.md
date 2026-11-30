@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-19: probar el ataque básico del bot sin recurso (Junie)
+
+**Archivos:** `tests/rj19_botZeroResource.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj19/`.
+
+**Qué se hizo:** Añadí una prueba de simulación para las tres clases: con el recurso fijado en 0, cada una tiene hechizos con coste en la barra, el bot detecta la falta de recurso, no lanza esos hechizos y llega a ejecutar el ataque básico. El comportamiento ya estaba implementado; no cambié runtime, cifras ni datos.
+
+**Validación:** Prueba dirigida 3/3; `npm test`: 475 archivos, 5.246 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-rj19/RESULTADO.md`. No aplica Electron: es una prueba de simulación sin cambios visuales.
+
+---
+
 ## 2026-11-30 — RJ-17: conservar la barra al progresar (Junie)
 
 **Archivos:** `tests/rj17_spellbarLearning.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj17/`.
