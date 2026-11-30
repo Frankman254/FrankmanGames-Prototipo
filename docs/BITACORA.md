@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-39: verificar hechizos libres de GCD por clase (Junie)
+
+**Archivos:** `tests/rj39_spellFreeGcdByClass.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj39/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre todas las clases cargadas y comprueba que cada una tenga un hechizo propio marcado `offGlobalCooldown`. La cobertura actual es Vanguardia de Brasa: 10, Tejedora de Tormentas: 5 y Cazador del Manglar: 7. La prueba enumera cualquier clase que no cumpla; no se tocaron datos ni se creó una regla de juego nueva.
+
+**Validación:** Línea base `npx tsc --noEmit` y `npx vitest run` limpias (486 archivos, 5.265 aprobadas, 1 omitida y 1 `todo`). La prueba dirigida pasó 1/1; `npm test`: 487 archivos, 5.266 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier, `npm run docs:check` (255 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos sin cambio visual.
+
+**Evidencia:** `work/junie-rj39/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-37: blindar el build frente a carpetas locales (Junie)
 
 **Archivos:** `scripts/checkPublishable.mjs`, `scripts/checkPublishable.d.mts`, `scripts/buildMain.mjs`, `vite.config.ts`, `tests/rj37_buildExclusions.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj37/RESULTADO.md`.
