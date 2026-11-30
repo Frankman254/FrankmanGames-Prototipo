@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-32: comprobar precios de compra y recompra (Junie)
+
+**Archivos:** `tests/rj32_merchantBuybackPrices.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj32/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre las 824 ofertas vendibles de las tres tiendas con recompra. Para cada objeto crea una instancia con sus tiradas al máximo, compara el precio efectivo de compra con el valor de venta calculado por la sesión, la vende al mercader y verifica que el precio de recompra es exactamente lo pagado. Las 824 ofertas quedan cubiertas sin margen de arbitraje. No se modificaron runtime, datos ni cifras.
+
+**Validación:** Prueba dirigida 1/1; `npm test`: 483 archivos, 5.256 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier, `npm run docs:check` (253 rutas) y `git diff --check` limpios. No aplica Electron: prueba numérica sin cambio visual.
+
+**Evidencia:** `work/junie-rj32/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-31: listar marcadores TODO y FIXME (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; inventario en `work/junie-rj31/LISTA.md`.
