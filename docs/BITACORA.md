@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-30: probar los topes del daño por diferencia de nivel (Junie)
+
+**Archivos:** `tests/rj30_levelDiffMultiplier.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj30/RESULTADO.md`.
+
+**Qué se hizo:** Añadí dos pruebas de `levelDiffMultiplier`: los datos vigentes se evalúan con diferencia de ±50 niveles y una configuración controlada verifica que el multiplicador sigue bajo el tope a ±49, lo alcanza a ±50 y no lo rebasa a ±100, en ambos sentidos. No se modificaron runtime, datos, cifras ni reglas.
+
+**Validación:** Línea base `npx tsc --noEmit` y `npx vitest run`: 481 archivos, 5.253 aprobadas, 1 omitida y 1 `todo`, sin fallos. Prueba dirigida: 2/2; `npm test`: 482 archivos, 5.255 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: prueba numérica sin cambio visual.
+
+**Evidencia:** `work/junie-rj30/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-29: probar daño y curación no negativos de hechizos (Junie)
 
 **Archivos:** `tests/rj29_spellNonnegativeEffects.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj29/RESULTADO.md`.
