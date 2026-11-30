@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-24: listar enemigos con modelo genérico (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; lista en `work/junie-rj24/LISTA.md`.
+
+**Qué se hizo:** Crucé los 72 arquetipos de `data/rpg/enemies.json` con `enemy.<id>` de `data/assets.json`. La lista identifica 53 que usan las plantillas genéricas `arquero`, `bestia`, `chaman`, `diablillo` o `personaje`, indicando su GLB genérico; no se modificaron código, pruebas, datos ni assets. No aplica Electron: la tarea solo solicita una lista.
+
+**Validación:** Línea base `npx tsc --noEmit` limpia y `npx vitest run`: 477 archivos, 5.248 aprobadas, 1 omitida y 1 `todo`, sin fallos. También pasaron `npm run typecheck`, `npm run docs:check` y `git diff --check`.
+
+**Evidencia:** `work/junie-rj24/LISTA.md`.
+
+---
+
 ## 2026-11-30 — RJ-22: comprobar bonos de los sets de ocho piezas (Junie)
 
 **Archivos:** `tests/rj22_eightPieceSetBonuses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj22/RESULTADO.md`.
