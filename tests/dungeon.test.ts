@@ -169,11 +169,13 @@ describe('mazmorra: generación', () => {
     // F25: los pisos hondos son tan grandes que un A* de punta a punta pasa del tope de nodos
     // (en juego se pincha cerca); la rejilla se recorre entera por anchura y el A* se prueba en los
     // pisos hechos a mano.
-    it('desde la llegada, con estanques y puertas abiertas, se llega a cada sala, escalera, cofre, jarra y monstruo', () => {
+    it('RJ-13: cada cofre y jarra de los 100 pisos es alcanzable desde la llegada', () => {
+        expect(def.floors).toHaveLength(100);
         for (let i = 0; i < def.floors.length; i++) {
             const f = generateFloor(def, i);
             const w = floorWorld(f);
             expect(w.grid.walkable(w.player.pos)).toBe(true);
+            expect(w.grid.cellOf(w.player.pos)).toEqual(w.grid.cellOf(f.arrivalFromAbove));
             const ts = f.tileSize;
             const roomPoint = (rm: (typeof f.rooms)[number]): Vec2 => {
                 const c = { x: (rm.x0 + rm.w / 2) * ts, y: (rm.y0 + rm.h / 2) * ts };
@@ -182,29 +184,38 @@ describe('mazmorra: generación', () => {
                     ? { x: (rm.x0 + 1) * ts, y: c.y }
                     : c;
             };
-            const targets = [
-                ...f.rooms.map(roomPoint),
-                f.upStairs,
-                ...(f.downStairs ? [f.downStairs] : []),
-                f.arrivalFromBelow,
-                ...f.chests.map((c) => c.pos),
-                ...f.breakables.map((b) => b.pos),
-                ...f.spawns.map((s) => s.pos),
-                ...f.ambushes.flatMap((a) => a.spawns.map((s) => s.pos)),
+            const targets: Array<{ label: string; pos: Vec2 }> = [
+                ...f.rooms.map((room, index) => ({ label: `sala ${index}`, pos: roomPoint(room) })),
+                { label: 'escalera de subida', pos: f.upStairs },
+                ...(f.downStairs ? [{ label: 'escalera de bajada', pos: f.downStairs }] : []),
+                { label: 'llegada desde abajo', pos: f.arrivalFromBelow },
+                ...f.chests.map((chest) => ({ label: `cofre ${chest.id}`, pos: chest.pos })),
+                ...f.breakables.map((breakable) => ({
+                    label: `${breakable.kind === 'jar' ? 'jarra' : 'barril'} ${breakable.id}`,
+                    pos: breakable.pos,
+                })),
+                ...f.spawns.map((spawn) => ({ label: `monstruo ${spawn.archetype}`, pos: spawn.pos })),
+                ...f.ambushes.flatMap((ambush) =>
+                    ambush.spawns.map((spawn) => ({
+                        label: `emboscada ${ambush.id} (${spawn.archetype})`,
+                        pos: spawn.pos,
+                    })),
+                ),
             ];
             const reached = gridFlood(w);
-            for (const t of targets) {
-                expect(w.grid.walkable(t), `piso ${i + 1}: (${t.x}, ${t.y}) caminable`).toBe(true);
-                const { cx, cy } = w.grid.cellOf(t);
-                expect(reached[w.grid.index(cx, cy)], `piso ${i + 1}: se llega a (${t.x}, ${t.y})`).toBe(1);
+            for (const { label, pos } of targets) {
+                const location = `piso ${i + 1}: ${label} en (${pos.x}, ${pos.y})`;
+                expect(w.grid.walkable(pos), `${location} caminable`).toBe(true);
+                const { cx, cy } = w.grid.cellOf(pos);
+                expect(reached[w.grid.index(cx, cy)], `${location} alcanzable desde la llegada`).toBe(1);
             }
             if (i < 5) {
-                for (const t of targets) {
-                    const path = w.pathfinder.findPath(w.player.pos, t);
+                for (const { label, pos } of targets) {
+                    const path = w.pathfinder.findPath(w.player.pos, pos);
                     const end = path[path.length - 1] ?? w.player.pos;
                     expect(
-                        Math.hypot(end.x - t.x, end.y - t.y),
-                        `piso ${i + 1}: camino a (${t.x}, ${t.y})`,
+                        Math.hypot(end.x - pos.x, end.y - pos.y),
+                        `piso ${i + 1}: camino a ${label} (${pos.x}, ${pos.y})`,
                     ).toBeLessThan(0.5);
                 }
             }

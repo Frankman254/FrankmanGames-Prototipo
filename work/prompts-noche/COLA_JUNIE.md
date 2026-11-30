@@ -1873,7 +1873,7 @@ Reglas de la tanda:
 
 ## Reserva pasada a la cola el 2026-11-30 09:07 (de work/prompts-noche/RESERVA_JUNIE.md)
 - [x] RJ-12 Prueba: ninguna zona tiene enemigos fuera de lo caminable en su generación (`grid.walkable`). — commit «RJ-12: verificar enemigos sobre terreno caminable» — `tests/zones.test.ts` (17/17); `npm test` (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`); typecheck y `docs:check` limpios; evidencia `work/junie-rj12/RESULTADO.md`.
-- [ ] RJ-13 Prueba: ningún cofre ni jarra de la cripta, en los 100 pisos, queda fuera de lo alcanzable desde la llegada.
+- [x] RJ-13 Prueba: ningún cofre ni jarra de la cripta, en los 100 pisos, queda fuera de lo alcanzable desde la llegada. — commit «RJ-13: verificar alcanzabilidad de cofres y jarras en la cripta» — `tests/dungeon.test.ts` (20/20; se comprueban cofres y objetos rompibles de los 100 pisos); `npm test` (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`); `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (252 rutas) limpios; evidencia `work/junie-rj13/RESULTADO.md`.
 - [ ] RJ-14 Lista de las claves de `data/i18n/en.ui.json` que ya no usa nadie. Solo lista.
 - [ ] RJ-16 Electron: rendimiento con 30 enemigos en pantalla en campo abierto. FPS medio y mínimo en `work/junie-rj16/`.
 - [ ] RJ-17 Prueba: la barra de hechizos se conserva igual tras subir de nivel y aprender un hechizo nuevo.

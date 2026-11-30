@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-13: cofres y jarras alcanzables desde la llegada (Junie)
+
+**Archivos:** `tests/dungeon.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj13/RESULTADO.md`.
+
+**Qué se hizo:** La prueba de conectividad de la cripta queda identificada como RJ-13 y ahora exige explícitamente 100 pisos, llegada caminable en la misma celda que `arrivalFromAbove` y accesibilidad desde ella a cada cofre y objeto rompible. Los errores identifican piso e ID; se conservan las comprobaciones de salas, escaleras y enemigos. No se modificó la simulación ni los datos. No aplica Electron: no hay cambios visuales.
+
+**Validación:** `tests/dungeon.test.ts`: 20/20; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-rj13/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-12: enemigos generados sobre terreno caminable (Junie)
 
 **Archivos:** `tests/zones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj12/RESULTADO.md`.
