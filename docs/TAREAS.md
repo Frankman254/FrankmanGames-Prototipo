@@ -1020,6 +1020,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-13 | Junie | Hecha (commit «RJ-13: verificar alcanzabilidad de cofres y jarras en la cripta») | En `tests/dungeon.test.ts`, identifiqué la prueba de conectividad de la cripta como RJ-13 y reforcé su diagnóstico por piso e ID. Comprueba los 100 pisos desde la celda de `arrivalFromAbove`, incluyendo cada cofre y objeto rompible, además de las salas, escaleras y enemigos. No cambié la simulación ni los datos. | Prueba dirigida: 20/20; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (252 rutas) limpios. `git diff --check` limpio. No aplica Electron: es una prueba de navegación sin cambios visuales. Evidencia: `work/junie-rj13/RESULTADO.md`. |
 
+## Cierre de RJ-14 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-14 | Junie | Hecha (commit «RJ-14: listar clave de interfaz sin uso») | La búsqueda literal en 414 archivos de ejecución encontró una clave de `en.ui.json` sin referencia en código ejecutable: `Tope: {cap} %`. La etiqueta activa es `Por elemento (tope {cap} %)`; la clave listada solo aparece en el test `tests/r08a_i18nData.test.ts:159-161`. No borré datos ni modifiqué código o pruebas. | `npx tsc --noEmit` y `npm test` previos: limpios (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`). Evidencia: `work/junie-rj14/CLAVES_SIN_USO.txt`. Validación final: suite, `npm run typecheck`, `npm run docs:check` y `git diff --check`. No aplica Electron: sin cambio visual. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

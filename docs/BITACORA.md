@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-14: listar clave de interfaz sin uso (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj14/CLAVES_SIN_USO.txt`.
+
+**Qué se hizo:** La búsqueda literal en 414 archivos de ejecución halló una clave de `data/i18n/en.ui.json` sin referencia en código ejecutable: `Tope: {cap} %`. `src/ui/menus/character.ts` utiliza la etiqueta distinta `Por elemento (tope {cap} %)`. La clave candidata queda citada en `tests/r08a_i18nData.test.ts:159-161`, pero esa prueba de traducción no la convierte en uso de interfaz. No se eliminó ni cambió ningún dato, código o prueba; la evidencia contiene solo la lista pedida.
+
+**Validación:** Línea base: `npx tsc --noEmit` y `npx vitest run` limpios (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`). Validación final: `npm test`, `npm run typecheck`, `npm run docs:check` y `git diff --check`.
+
+**Evidencia:** `work/junie-rj14/CLAVES_SIN_USO.txt`.
+
+---
+
 ## 2026-11-30 — RJ-13: cofres y jarras alcanzables desde la llegada (Junie)
 
 **Archivos:** `tests/dungeon.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj13/RESULTADO.md`.
