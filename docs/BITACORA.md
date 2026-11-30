@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-33: probar rechazo de botín con inventario lleno (Junie)
+
+**Archivos:** `tests/rj33_fullInventoryLoot.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj33/electron/`.
+
+**Qué se hizo:** Añadí una prueba de integración que llena la mochila, verifica que `short_sword` no cabe, intenta recogerlo desde el suelo y comprueba el mensaje literal, que no entra al inventario y que el mismo UID permanece en `World.loot`. No se modificaron runtime, datos ni cifras.
+
+**Validación:** Prueba dirigida 1/1; `npm test`: 484 archivos, 5.257 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test, `npm run docs:check` (253 rutas) y `git diff --check` limpios. Electron oficial `botin`: 9/9 y consola limpia; revisé las capturas del objeto visible en el suelo y tras la recogida normal. El intento temporal de capturar el caso exacto de mochila llena falló antes de completarlo con `CDP invalid stored block lengths`; no edité el arnés compartido. El caso exacto se verifica en Vitest.
+
+**Evidencia:** `work/junie-rj33/electron/resultado.json`, `work/junie-rj33/electron/jl313-botin-suelo.jpg` y `work/junie-rj33/electron/jl313-botin-mochila.jpg`.
+
+---
+
 ## 2026-11-30 — RJ-32: comprobar precios de compra y recompra (Junie)
 
 **Archivos:** `tests/rj32_merchantBuybackPrices.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj32/RESULTADO.md`.

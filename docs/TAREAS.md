@@ -1075,6 +1075,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-29 | Junie | Hecha (commit «RJ-29: probar daño y curación no negativos de hechizos») | `tests/rj29_spellNonnegativeEffects.test.ts` recorre los hechizos jugables, todos sus rangos y las clases aplicables; comprueba daño directo, adicional por estado y periódico, curas directas y periódicas, también en efectos de zona/trampa, con resistencias efectivas al tope. No se modificaron runtime, datos ni cifras. | Prueba dirigida 1/1; `npm test`: 481 archivos pasaron, 1 omitido, 5.253 aprobadas y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test, `npm run docs:check` (253 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual. Evidencia: `work/junie-rj29/RESULTADO.md`. |
 
+## Cierre de RJ-33 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Validación |
+|---|---|---|---|---|
+| RJ-33 | Junie | Hecha (commit «RJ-33: probar rechazo de botín con inventario lleno») | Añadí `tests/rj33_fullInventoryLoot.test.ts`: llena la mochila, verifica que `short_sword` no cabe, intenta recogerlo desde el suelo y comprueba el mensaje literal, que no entra al inventario y que el mismo objeto permanece en `World.loot`. No se modificaron runtime, datos ni cifras. | Prueba dirigida 1/1; suite completa: 484 archivos pasaron, 1 omitido, 5.257 aprobadas y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, Prettier, `npm run docs:check` (253 rutas) y `git diff --check` limpios. Electron oficial `botin`: 9/9, consola limpia; revisé capturas del objeto visible en el suelo y tras la recogida normal. No se obtuvo captura Electron del caso exacto de mochila llena: el lanzador temporal se desconectó con `CDP invalid stored block lengths`; el caso exacto queda cubierto por Vitest. Evidencia: `work/junie-rj33/electron/resultado.json` y capturas `jl313-botin-suelo.jpg`, `jl313-botin-mochila.jpg`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
