@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-40: preparar bolsa de reserva de pruebas (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; propuesta local en `work/junie-propuestas/BOLSA_RESERVA_2.md`.
+
+**Qué se hizo:** Preparé 40 propuestas de pruebas nuevas contrastadas con búsquedas `grep` sobre `tests/`, las bolsas disponibles y los resúmenes de las bolsas anteriores que sí están registrados en la cola y `docs/TAREAS.md`. Las bolsas 3, 5–9 no están presentes en este checkout. Son propuestas no autorizadas; no se implementaron ni se modificaron código, pruebas, datos, cifras o reglas.
+
+**Validación:** `npm test`: 487 archivos, 5.266 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: tarea documental, sin cambio visual.
+
+**Evidencia:** `work/junie-propuestas/BOLSA_RESERVA_2.md` (40/40 propuestas; duplicados y casos directos contrastados con `grep`).
+
+---
+
 ## 2026-11-30 — RJ-39: verificar hechizos libres de GCD por clase (Junie)
 
 **Archivos:** `tests/rj39_spellFreeGcdByClass.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj39/RESULTADO.md`.
