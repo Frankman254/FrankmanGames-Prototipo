@@ -16,6 +16,22 @@ export const FORBIDDEN_DIRS = ['assets/dev_dungeon', 'reference_assets'];
 export const OUTPUT_DIRS = ['dist', 'dist-electron'];
 const TEXT = /\.(js|mjs|cjs|html|css|json|map)$/i;
 
+/** Devuelve el directorio local excluido del que procede una entrada del build, si lo hay. */
+export function excludedBuildInput(input, root) {
+    const id = String(input)
+        .replace(/^\0+/, '')
+        .split(/[?#]/, 1)[0]
+        .replace(/^\/@fs\//, '/');
+    if (!id) return null;
+    const relative = path.relative(path.resolve(root), path.resolve(root, id));
+    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
+    const [top, second] = relative.split(path.sep);
+    if (top === 'work') return 'work';
+    if (top === 'reference_assets') return 'reference_assets';
+    if (top === 'arte' && second?.startsWith('omp-')) return 'arte/omp-*';
+    return null;
+}
+
 function* walk(dir) {
     if (!existsSync(dir)) return;
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-37: blindar el build frente a carpetas locales (Junie)
+
+**Archivos:** `scripts/checkPublishable.mjs`, `scripts/checkPublishable.d.mts`, `scripts/buildMain.mjs`, `vite.config.ts`, `tests/rj37_buildExclusions.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj37/RESULTADO.md`.
+
+**Qué se hizo:** Vite y esbuild rechazan entradas del grafo de build dentro de `work/`, `reference_assets/` y cualquier `arte/omp-*`. Se desactivó la copia implícita de `public/` para que las fuentes de assets sean visibles al guardián; la lista de electron-builder queda limitada a `dist/**`, `dist-electron/**` y `package.json`. La prueba cubre las tres rutas, nombres parecidos permitidos, activación del guardián de Vite y la lista blanca. No se recorre `work/` (47 GB en este checkout).
+
+**Validación:** `tests/rj37_buildExclusions.test.ts` (4/4); `npm test`: 486 archivos, 5.265 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. El build transformó 4.240 módulos y terminó con `checkPublishable` correcto. No aplica Electron: el cambio se limita al pipeline de empaquetado.
+
+**Evidencia:** `work/junie-rj37/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-36: distinguir muertes de límites en batería fiel (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj36/`.
