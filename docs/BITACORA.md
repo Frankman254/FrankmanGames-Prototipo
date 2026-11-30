@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-12: enemigos generados sobre terreno caminable (Junie)
+
+**Archivos:** `tests/zones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj12/RESULTADO.md`.
+
+**Qué se hizo:** Añadí al escenario `zonas: mundo poblado` una aserción para cada enemigo generado: `w.grid.walkable(e.pos)` debe ser `true`. El escenario usa el mundo real con todas las zonas y semilla 7; no se modificaron la simulación, los datos ni cifras. No aplica Electron: es una prueba de simulación sin cambios visuales.
+
+**Validación:** `tests/zones.test.ts`: 17/17; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-rj12/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-11: guardar y cargar por zona del mundo (Junie)
 
 **Archivos:** `tests/j11_saveLoadZone.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia Electron en `work/junie-rj11/electron-20261130-retry/`.

@@ -1008,6 +1008,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-11 | Junie | Hecha (commit «RJ-11: verificar el guardado y carga por zona») | Amplié `tests/j11_saveLoadZone.test.ts` para escribir y volver a leer con `SaveStore` la posición de cada zona con geometría; no cambié lógica de producción ni datos. En Electron se guardó, cerró la aplicación y cargó de nuevo en las 15 zonas caminables del mapa; el jugador reapareció en las coordenadas exactas. | Prueba dirigida: 6/6; Electron `rj11GuardadoPorZona`: 47/47, 15 capturas y consola limpia. La primera pasada perdió CDP tras Canajagua; la repetición en perfil aislado completó las 15 zonas. `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test y `npm run docs:check` (252 rutas) limpios. Evidencia: `work/junie-rj11/electron-20261130-retry/resultado.json` y capturas. |
 
+## Cierre de RJ-12 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-12 | Junie | Hecha (commit «RJ-12: verificar enemigos sobre terreno caminable») | En `tests/zones.test.ts`, el escenario `zonas: mundo poblado` ahora exige `w.grid.walkable(e.pos)` para cada enemigo generado en el mundo real y todas sus zonas, con semilla 7. No se modificaron la simulación ni los datos. | Prueba dirigida: 17/17; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: no hay cambios visuales. Evidencia: `work/junie-rj12/RESULTADO.md`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

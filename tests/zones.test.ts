@@ -329,6 +329,7 @@ describe('zonas: mundo poblado', () => {
             }
         for (const e of w.enemies.list) {
             const z = w.zoneMap.get(e.zoneId!)!;
+            expect(w.grid.walkable(e.pos), `${z.id}: enemigo ${e.def.id} fuera de lo caminable`).toBe(true);
             expect(w.zoneMap.zoneAt(e.pos)).toBe(z);
             const bonus = Math.max(0, ...z.spawns.filter((s) => s.archetype === e.def.id).map((s) => s.levelBonus));
             expect(e.level).toBeGreaterThanOrEqual(z.levelMin);

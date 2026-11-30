@@ -1870,3 +1870,15 @@ Reglas de la tanda:
 - [x] RJ-09 Prueba: cada mascota de `data/rpg/pets.json` se invoca y sigue al jugador 10 s en campo abierto sin quedarse atascada. — commit «RJ-09: comprobar invocación y seguimiento de las mascotas» — `tests/rj09_petFollowing.test.ts` (4/4); Electron `rj09Mascotas` (20/20), JSON y capturas revisadas en `work/junie-rj09/electron/`.
 - [x] RJ-10 Prueba: cada montura acelera al jugador y se baja al entrar en combate (si así está en datos). — commit «RJ-10: probar la velocidad de cada montura» — evidencia: `tests/rpg/mounts.test.ts` (6/6; las 14 monturas actuales aceleran en `World`) y `work/junie-rj10/RESULTADO.md`; los datos no configuran desmontaje en combate, esa condición no aplica.
 - [x] RJ-11 Electron: guardar, cerrar y cargar en cada zona del mapa del mundo. El jugador aparece donde guardó. — commit «RJ-11: verificar el guardado y carga por zona» — `tests/j11_saveLoadZone.test.ts` (6/6); Electron `rj11GuardadoPorZona`: 47/47, 15 zonas, consola limpia; evidencia `work/junie-rj11/electron-20261130-retry/resultado.json` y capturas.
+
+## Reserva pasada a la cola el 2026-11-30 09:07 (de work/prompts-noche/RESERVA_JUNIE.md)
+- [x] RJ-12 Prueba: ninguna zona tiene enemigos fuera de lo caminable en su generación (`grid.walkable`). — commit «RJ-12: verificar enemigos sobre terreno caminable» — `tests/zones.test.ts` (17/17); `npm test` (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`); typecheck y `docs:check` limpios; evidencia `work/junie-rj12/RESULTADO.md`.
+- [ ] RJ-13 Prueba: ningún cofre ni jarra de la cripta, en los 100 pisos, queda fuera de lo alcanzable desde la llegada.
+- [ ] RJ-14 Lista de las claves de `data/i18n/en.ui.json` que ya no usa nadie. Solo lista.
+- [ ] RJ-16 Electron: rendimiento con 30 enemigos en pantalla en campo abierto. FPS medio y mínimo en `work/junie-rj16/`.
+- [ ] RJ-17 Prueba: la barra de hechizos se conserva igual tras subir de nivel y aprender un hechizo nuevo.
+- [ ] RJ-19 Prueba: con 0 de recurso, ningún hechizo con coste se lanza y el bot no se queda parado (cae al ataque básico).
+- [ ] RJ-20 Electron: el mapa grande del mundo abre y cierra 20 veces seguidas sin fugas (memoria antes y después).
+- [ ] RJ-21 Prueba: el botín de un enemigo a nivel 100 no da objetos de nivel > 100.
+- [ ] RJ-22 Prueba: los sets de 8 piezas activan sus bonos a las piezas exactas que dicen sus datos.
+- [ ] RJ-24 Lista los enemigos sin modelo propio (usan uno genérico). Solo lista.
