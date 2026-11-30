@@ -221,7 +221,7 @@ export function formatModValue(m: Pick<StatModifier, 'stat' | 'op' | 'value'>): 
 
 /** "+3 Fuerza", "+5 % Velocidad", "+2 % Probabilidad de crítico". */
 export function formatModifier(m: Pick<StatModifier, 'stat' | 'op' | 'value'>): string {
-    return `${formatModValue(m)} ${statLabel(m.stat)}`;
+    return `${formatModValue(m)} ${tr(statLabel(m.stat))}`;
 }
 
 /** Nombre legible de la fuente de un modificador ("item:it4" → nombre del objeto). */
@@ -285,7 +285,7 @@ const LOWER_IS_BETTER = new Set<StatId>();
 export function compareLine(d: StatDelta): TipLine {
     const diff = d.after - d.before;
     const better = LOWER_IS_BETTER.has(d.stat) ? diff < 0 : diff > 0;
-    const text = `${diff >= 0 ? '▲' : '▼'} ${statLabel(d.stat)}: ${formatStatValue(d.stat, d.before)} → ${formatStatValue(d.stat, d.after)}`;
+    const text = `${diff >= 0 ? '▲' : '▼'} ${tr(statLabel(d.stat))}: ${formatStatValue(d.stat, d.before)} → ${formatStatValue(d.stat, d.after)}`;
     return { kind: 'compare', text, tone: better ? 'up' : 'down' };
 }
 

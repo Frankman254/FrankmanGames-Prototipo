@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-27: tooltips de objetos en inglés (Junie)
+
+**Archivos:** `src/i18n.ts`, `data/i18n/en.json`, `src/ui/menus/format.ts`, `tests/rj27_itemTooltipI18n.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj27/electron-final/`.
+
+**Qué se hizo:** Se tradujeron las líneas dinámicas del tooltip de objetos —peso, requisito de nivel, texto de pergaminos, umbrales de set, venta, arma y comparación de estadísticas— y se completaron los nombres ingleses en minúscula para aire y rayo. También se corrigió el plural de una unidad de peso y moneda. La regresión de `HEAD` se reprodujo en seis frases; los cinco tooltips aleatorios inspeccionados en Electron no conservaron texto en español. No se cambiaron nombres de contenido ni cifras.
+
+**Validación:** `tests/rj27_itemTooltipI18n.test.ts` (2/2); `npm test`: 479 archivos, 5.251 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. Electron `ingles`: cinco tooltips y 17/17 comprobaciones, consola limpia.
+
+**Evidencia:** capturas revisadas en `work/junie-rj27/electron-final/`.
+
+---
+
 ## 2026-11-30 — RJ-26: probar la pesca en cada punto del mundo abierto (Junie)
 
 **Archivos:** `tests/rj26_openWorldFishing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj26/RESULTADO.md`.

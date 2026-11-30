@@ -1886,3 +1886,11 @@ Reglas de la tanda:
 ## Reserva pasada a la cola el 2026-11-30 11:09 (de work/prompts-noche/RESERVA_JUNIE.md)
 - [x] RJ-25 Prueba: el clima `snow` y `rain` no cambian la simulación (solo el render), o lista dónde sí. — commit «RJ-25: documentar los efectos simulados de nieve y lluvia» — pruebas dirigidas `tests/mundoClima.test.ts` y `tests/weatherVisualLogic.test.ts` (33/33); `npm test` (477 archivos, 5.248 aprobadas, 1 omitida y 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (252 rutas); evidencia `work/junie-rj25/RESULTADO.md`.
 - [x] RJ-26 Prueba: pescar en cada punto de pesca del mundo abierto da algo de su tabla en 60 s simulados. — commit «RJ-26: probar la pesca en cada punto del mundo abierto» — `tests/rj26_openWorldFishing.test.ts` (1/1; todos los puntos y botín validado contra su tabla en ≤60 s); `npm test` (478 archivos, 5.249 aprobadas, 1 omitida y 1 `todo`); `npx tsc --noEmit` y `npm run typecheck` limpios; Electron `pesca` 6/6, consola limpia y cuatro capturas revisadas en `work/junie-rj26/electron/`; `npm run docs:check` (252 rutas); evidencia `work/junie-rj26/RESULTADO.md`.
+- [x] RJ-27 Electron: tooltips de 5 objetos al azar en inglés, sin texto en español. — commit «RJ-27: tooltips de objetos en inglés» — `tests/rj27_itemTooltipI18n.test.ts` (2/2); Electron `ingles` 17/17, cinco tooltips sin texto español, consola limpia; capturas en `work/junie-rj27/electron-final/`.
+- [ ] RJ-28 Prueba: `World` con la misma semilla y las mismas órdenes da el mismo estado tras 600 ticks (determinismo general).
+- [ ] RJ-29 Prueba: ningún hechizo de jugador hace daño negativo ni cura negativa con resistencias al tope.
+- [ ] RJ-30 Prueba: el daño por nivel (`levelDiffMultiplier`) respeta sus topes a ±50 niveles.
+- [ ] RJ-31 Lista los `TODO` y `FIXME` de `src/` con su archivo y línea en `work/junie-rj31/`. Solo lista.
+- [ ] RJ-32 Prueba: ninguna tienda vende por menos de lo que recompra (sin bucle de oro).
+- [ ] RJ-33 Prueba: el inventario lleno rechaza el botín con su mensaje y no pierde el objeto (queda en el suelo o como diga el juego).
+- [ ] RJ-34 Electron: la cámara no atraviesa paredes en la cripta (pisos 1, 10, 50). Capturas.
