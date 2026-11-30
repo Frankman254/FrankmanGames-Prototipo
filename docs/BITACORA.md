@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-16: medir rendimiento de Electron con 30 enemigos (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia local en `work/junie-rj16/`.
+
+**Qué se hizo:** Medición en Electron real, sin cambios de runtime, datos ni pruebas. En el campo abierto de `sabanas` (40,25; 200,25) se mantuvieron 30 enemigos vivos, seis de cada uno de cinco arquetipos; se comprobó que los 30 modelos cargaron y los 30 quedaron proyectados dentro del encuadre. Tras 5 s de estabilización, `requestAnimationFrame` midió 10 s: **53,37 FPS medios**, **24,04 FPS mínimos** (intervalo máximo 41,6 ms). Renderizado a 3600×2160 (ventana 1800×1080), ANGLE Metal en Apple M5. La captura se revisó visualmente.
+
+**Validación:** `npm test`: 473 archivos, 5.242 pruebas aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (252 rutas) limpios; `git diff --check` limpio. Electron CDP confirmó 30/30 enemigos vivos, modelos cargados y posiciones dentro del encuadre.
+
+**Evidencia:** `work/junie-rj16/medicion.json`, `work/junie-rj16/campo-30-enemigos.jpg` y el paso reproducible `work/junie-rj16/medir.mjs`.
+
+---
+
 ## 2026-11-30 — RJ-14: listar clave de interfaz sin uso (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj14/CLAVES_SIN_USO.txt`.
