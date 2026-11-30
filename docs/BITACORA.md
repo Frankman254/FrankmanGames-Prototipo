@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-31: listar marcadores TODO y FIXME (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; inventario en `work/junie-rj31/LISTA.md`.
+
+**Qué se hizo:** Búsqueda literal de `TODO` y `FIXME` en `src/`; no se encontraron coincidencias (cero entradas). No se modificaron código ni pruebas. No aplica Electron: lista estática sin cambio visual.
+
+**Validación:** Línea base `npx tsc --noEmit` y `npx vitest run`: 482 archivos, 5.255 aprobadas, 1 omitida y 1 `todo`, sin fallos. Validación final: `npm test` con el mismo resultado; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (253 rutas) y `git diff --check` limpios.
+
+**Evidencia:** `work/junie-rj31/LISTA.md`.
+
+---
+
 ## 2026-11-30 — RJ-30: probar los topes del daño por diferencia de nivel (Junie)
 
 **Archivos:** `tests/rj30_levelDiffMultiplier.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj30/RESULTADO.md`.
