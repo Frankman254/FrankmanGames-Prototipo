@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-26: probar la pesca en cada punto del mundo abierto (Junie)
+
+**Archivos:** `tests/rj26_openWorldFishing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj26/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba de integración que recorre todos los puntos actuales de `data/rpg/fishing.json` (`meadow_pond` y `poza_iguanera`) con la geometría, los bancos y las tablas reales. Desde una orilla caminable, simula hasta 60 s a 60 Hz por punto, saca el pez al picar y comprueba que el objeto o las monedas recibidos corresponden a su tabla activa. No se modificaron runtime, datos, cifras ni reglas.
+
+**Validación:** Prueba dirigida 1/1; `npm test`: 478 archivos, 5.249 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier del test, `npm run docs:check` (252 rutas) y `git diff --check` limpios. Electron `pesca`: 6/6, consola limpia; revisé cuatro capturas, incluida la picada con `+ Pez linterna`.
+
+**Evidencia:** `work/junie-rj26/RESULTADO.md`, `work/junie-rj26/electron/resultado.json` y capturas revisadas.
+
+---
+
 ## 2026-11-30 — RJ-25: documentar los efectos simulados de nieve y lluvia (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; auditoría en `work/junie-rj25/RESULTADO.md`.

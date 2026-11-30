@@ -1048,6 +1048,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-21 | Junie | Hecha (commit «RJ-21: verificar límite de nivel del botín») | `tests/rj21_enemyLootLevel.test.ts` mata en `World` a `ancon_driver` escalado a nivel 100 y fuerza cada una de las 19 entradas de `ancon_elite`; ningún objeto soltado supera nivel 100. No cambié runtime, datos ni cifras. | Prueba dirigida 1/1; `npm test`: 476 archivos, 5.247 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, Prettier específico, `npm run docs:check` (252 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual. Evidencia: `work/junie-rj21/RESULTADO.md`. |
 
+## Cierre de RJ-26 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Validación |
+|---|---|---|---|---|
+| RJ-26 | Junie | Hecha (commit «RJ-26: probar la pesca en cada punto del mundo abierto») | `tests/rj26_openWorldFishing.test.ts` recorre cada punto de `data/rpg/fishing.json` (actualmente `meadow_pond` y `poza_iguanera`) con la geometría y los bancos reales. Desde una orilla caminable simula como máximo 3.600 ticks (60 s) por punto, recoge al picar y comprueba que el objeto o las monedas recibidos pertenecen a la tabla activa. No se cambiaron runtime, datos, cifras ni reglas. | Prueba dirigida 1/1; `npm test`: 478 archivos, 5.249 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios. Electron `pesca`: 6/6, consola limpia; cuatro capturas revisadas en `work/junie-rj26/electron/`, incluida la picada con `+ Pez linterna`. Evidencia: `work/junie-rj26/RESULTADO.md`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
