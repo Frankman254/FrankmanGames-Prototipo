@@ -2,10 +2,16 @@
 // en Iguanera y en Pedasol, y sobrevive a un ciclo de save/load simulado.
 import { describe, expect, it } from 'vitest';
 import { World } from '../src/sim/world';
+import { RpgSessionFactory } from '../src/rpg/session';
+import { MemoryStore, SaveStore } from '../src/ui/menus/saveStore';
 import { withOverworldGameData } from './fixtures/overworld';
+import zonesJson from '../data/zones.json';
 
 const data = withOverworldGameData();
 const DT = 1 / 60;
+type ZoneArea =
+    | { type: 'circle'; x: number; y: number; radius: number }
+    | { type: 'rect'; x0: number; y0: number; x1: number; y1: number };
 
 /** Crea un mundo con el jugador en (x,y) y avanza hasta que currentZone se estabiliza. */
 function worldAt(x: number, y: number, seed = 42) {
@@ -61,5 +67,41 @@ describe('J11: guardar y cargar conserva la zona', () => {
         });
         for (let i = 0; i < 120; i++) w.tick(DT);
         expect(seen).toContain('iguanera_muelle');
+    });
+
+    it('RJ-11: el guardado conserva las coordenadas de cada zona mapeada al reabrirlo', () => {
+        const storage = new MemoryStore();
+        const save = new RpgSessionFactory(data.rpg).newGame('ember_vanguard', 'QA Guardado', 1).save();
+        const mappedZones = (zonesJson.zones as unknown as { id: string; areas: ZoneArea[] }[]).filter(
+            (zone) => zone.areas.length > 0,
+        );
+        expect(mappedZones.length).toBeGreaterThan(0);
+
+        for (const zone of mappedZones) {
+            const area = zone.areas[0]!;
+            const point =
+                area.type === 'circle'
+                    ? { x: area.x, y: area.y }
+                    : { x: (area.x0 + area.x1) / 2, y: (area.y0 + area.y1) / 2 };
+            new SaveStore(storage).write(0, {
+                ...save,
+                place: {
+                    scene: 'overworld',
+                    dungeon: null,
+                    floor: null,
+                    x: point.x,
+                    y: point.y,
+                    stone: null,
+                    timeOfDay: null,
+                },
+            });
+
+            const loaded = new SaveStore(storage).read(0);
+            expect(loaded?.place, `zona ${zone.id}`).toMatchObject({
+                scene: 'overworld',
+                x: point.x,
+                y: point.y,
+            });
+        }
     });
 });

@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-11: guardar y cargar por zona del mundo (Junie)
+
+**Archivos:** `tests/j11_saveLoadZone.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia Electron en `work/junie-rj11/electron-20261130-retry/`.
+
+**Qué se hizo:** Añadí un round-trip de `SaveStore.write/read` que comprueba que las coordenadas se conservan para cada zona con áreas definidas en `data/zones.json`. El escenario Electron guardó una ubicación caminable en cada una de las 15 zonas, cerró y volvió a abrir Electron, cargó la ranura y confirmó la misma posición y zona. No cambié la lógica de producción ni los datos.
+
+**Validación:** Prueba dirigida 6/6; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test y `npm run docs:check` (252 rutas) limpios. Electron `rj11GuardadoPorZona`: 47/47, consola limpia y 15 capturas. La primera pasada tuvo un timeout de CDP tras Canajagua; la repetición en perfil aislado completó las 15 zonas. `scripts/qaElectron.mjs` tenía cambios concurrentes y no se incluyó en este commit.
+
+**Evidencia:** `work/junie-rj11/electron-20261130-retry/resultado.json` y las 15 capturas `rj11-*-cargada.jpg`.
+
+---
+
 ## 2026-11-29 — PJ-H02: PNJ sobre el cuerpo nuevo (Claude)
 
 **Archivos:**

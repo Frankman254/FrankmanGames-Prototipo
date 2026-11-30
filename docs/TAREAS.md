@@ -1002,6 +1002,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-10 | Junie | Hecha (commit «RJ-10: probar la velocidad de cada montura») | `tests/rpg/mounts.test.ts` equipa cada montura definida en `data/rpg/items.json` (14 actuales) en un `World` sin encuentros y comprueba que aumenta `world.player.speed`. No hay en datos ni en `MountLook` una opción de desmontar en combate; esa condición no aplica y no se introdujo una regla nueva. | `tests/rpg/mounts.test.ts`: 6/6; `npm test`: 473 archivos pasaron, 1 omitido; 5.241 aprobadas y 1 `todo`, sin fallos. `npx tsc --noEmit` y `npm run typecheck` limpios. No aplica Electron: prueba de simulación, sin cambio visual. Evidencia: `work/junie-rj10/RESULTADO.md`. |
 
+## Cierre de RJ-11 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Evidencia y validación |
+|---|---|---|---|---|
+| RJ-11 | Junie | Hecha (commit «RJ-11: verificar el guardado y carga por zona») | Amplié `tests/j11_saveLoadZone.test.ts` para escribir y volver a leer con `SaveStore` la posición de cada zona con geometría; no cambié lógica de producción ni datos. En Electron se guardó, cerró la aplicación y cargó de nuevo en las 15 zonas caminables del mapa; el jugador reapareció en las coordenadas exactas. | Prueba dirigida: 6/6; Electron `rj11GuardadoPorZona`: 47/47, 15 capturas y consola limpia. La primera pasada perdió CDP tras Canajagua; la repetición en perfil aislado completó las 15 zonas. `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test y `npm run docs:check` (252 rutas) limpios. Evidencia: `work/junie-rj11/electron-20261130-retry/resultado.json` y capturas. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
