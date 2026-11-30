@@ -1039,6 +1039,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-20 | Junie | Hecha (commit «RJ-20: verificar mapa grande sin fuga en Electron») | En Electron abrí y cerré el mapa grande del mundo 20 veces en Villa Raspadura; no cambié runtime, datos ni pruebas. Heap JS: 340,93 MiB antes del primer ciclo y 341,55 MiB tras el cierre 20 (+0,61 MiB); las medianas de los primeros y últimos cinco cierres difieren +0,12 MiB. Un panel, un canvas, 50 descendientes y cinco listeners directos se mantuvieron estables. | Electron: 20/20; `work/junie-rj20/memoria.json` informa `passed: true`, sin errores nuevos durante los ciclos; captura revisada en `work/junie-rj20/mapa-grande-abierto.jpg`. Un 404 de música opcional (`__local-music/local.json`) ocurrió antes de medir y no se repitió durante el recorrido. Validación documental y suite registradas en la bitácora. |
 
+## Cierre de RJ-21 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Validación |
+|---|---|---|---|---|
+| RJ-21 | Junie | Hecha (commit «RJ-21: verificar límite de nivel del botín») | `tests/rj21_enemyLootLevel.test.ts` mata en `World` a `ancon_driver` escalado a nivel 100 y fuerza cada una de las 19 entradas de `ancon_elite`; ningún objeto soltado supera nivel 100. No cambié runtime, datos ni cifras. | Prueba dirigida 1/1; `npm test`: 476 archivos, 5.247 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, Prettier específico, `npm run docs:check` (252 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual. Evidencia: `work/junie-rj21/RESULTADO.md`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.

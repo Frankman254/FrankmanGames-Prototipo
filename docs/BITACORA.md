@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-21: verificar límite de nivel del botín (Junie)
+
+**Archivos:** `tests/rj21_enemyLootLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj21/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba de integración que escala `ancon_driver` a nivel 100, fuerza por separado las 19 entradas de su tabla `ancon_elite` y mata al enemigo mediante `World`. Cada objeto que llega al suelo corresponde a la entrada forzada y tiene nivel ≤100. Los datos vigentes ya cumplen la condición; no se modificaron runtime, datos ni cifras.
+
+**Validación:** Prueba dirigida 1/1; `npm test`: 476 archivos, 5.247 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, Prettier específico, `npm run docs:check` (252 rutas) y `git diff --check` limpios. No aplica Electron: es una prueba de simulación sin cambios visuales.
+
+**Evidencia:** `work/junie-rj21/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-20: verificar el mapa grande del mundo en Electron (Junie)
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj20/`.
