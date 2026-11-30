@@ -1897,7 +1897,7 @@ Reglas de la tanda:
 
 ## Reserva pasada a la cola el 2026-11-30 13:57 (de work/prompts-noche/RESERVA_JUNIE.md)
 - [x] RJ-35 Prueba: cada escena de `src/scenes/` se crea y se destruye sin dejar `World` vivo (contador de instancias). — commit «RJ-35: liberar World al cambiar de escena» — `tests/rj35_sceneWorldLifetime.test.ts` (3/3; banco, cripta e interiores); reproducción previa detectó 2 mundos al entrar; `npm test` (485 archivos, 5.261 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` y `npm run docs:check` limpios; evidencia `work/junie-rj35/RESULTADO.md`. No aplica Electron: sin cambio visual.
-- [ ] RJ-36 Batería fiel con `--limit 300` en las franjas 6–9, para ver si las derrotas por tiempo son por tiempo o por muerte.
+- [x] RJ-36 Batería fiel con `--limit 300` en las franjas 6–9, para ver si las derrotas por tiempo son por tiempo o por muerte. — commit «RJ-36: distinguir muertes de límites en batería fiel» — 2.340 corridas: 1.463 victorias, 877 muertes y 0 límites alcanzados; evidencia en `work/junie-rj36/RESULTADO.md`, `FIEL.md` y `runs.json`.
 - [ ] RJ-37 Prueba: `npm run build` no empaqueta nada de `work/`, `reference_assets/` ni `arte/omp-*`.
 - [ ] RJ-39 Prueba: cada clase tiene al menos un hechizo libre de GCD en los datos. Si alguna no, solo lista (no es regla del creador).
 - [ ] RJ-40 `work/junie-propuestas/BOLSA_RESERVA_2.md` con 40 tareas de reserva nuevas comprobadas con `grep`, del mismo tipo. Son propuestas.

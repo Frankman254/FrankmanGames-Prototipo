@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-36: distinguir muertes de límites en batería fiel (Junie)
+
+**Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj36/`.
+
+**Qué se hizo:** Ejecuté la batería fiel con `--limit 300` en franjas 6–9, con las opciones predeterminadas de clase, perfil, jugador y habilidad, y diez semillas. De 2.340 corridas, 1.463 fueron victorias, 877 terminaron por muerte y ninguna llegó al límite sin resolverse; la muerte más tardía ocurrió a 160,8 s. No se modificaron código, pruebas, cifras ni datos productivos.
+
+**Validación:** Línea base `npx tsc --noEmit` limpia y `npx vitest run`: 485 archivos, 5.261 aprobadas, 1 omitida y 1 `todo`, sin fallos. Validación final: `npm test` con el mismo resultado, `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (255 rutas) y `git diff --check` limpios. Los conteos de resultados se contrastaron directamente con `runs.json`. No aplica Electron: medición de simulación sin cambio visual.
+
+**Evidencia:** `work/junie-rj36/RESULTADO.md`, `work/junie-rj36/FIEL.md` y `work/junie-rj36/runs.json`.
+
+---
+
 ## 2026-11-30 — RJ-35: liberar World al cambiar de escena (Junie)
 
 **Archivos:** `src/sim/world.ts`, `src/main.ts`, `tests/rj35_sceneWorldLifetime.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj35/RESULTADO.md`.
