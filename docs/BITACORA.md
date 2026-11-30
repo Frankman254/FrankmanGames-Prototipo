@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-29: probar daño y curación no negativos de hechizos (Junie)
+
+**Archivos:** `tests/rj29_spellNonnegativeEffects.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj29/RESULTADO.md`.
+
+**Qué se hizo:** Añadí una prueba que recorre todos los hechizos de jugador no marcados `devOnly`, todos sus rangos y clases válidas (cada clase propietaria y todas para hechizos universales). Comprueba daño directo, daño adicional contra estados, daño periódico y efectos anidados en zonas/trampas con resistencias elementales por encima del tope efectivo; también verifica curaciones directas y periódicas en los extremos aleatorios. Los datos vigentes pasan; no se modificaron runtime, datos ni cifras.
+
+**Validación:** Prueba dirigida: 1/1; `npm test`: 481 archivos pasaron, 1 omitido, 5.253 aprobadas y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test, `npm run docs:check` (253 rutas) y `git diff --check` limpios. No aplica Electron: prueba numérica sin cambio visual.
+
+**Evidencia:** `work/junie-rj29/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-28: comprobar determinismo de World a 600 ticks (Junie)
 
 **Archivos:** `tests/rj28_worldDeterminism.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj28/RESULTADO.md`.

@@ -1066,6 +1066,12 @@ Listas para cuando el creador lo diga; el texto completo está en el histórico.
 |---|---|---|---|---|
 | RJ-28 | Junie | Hecha (commit «RJ-28: comprobar determinismo de World a 600 ticks») | Añadí una prueba de integración que crea dos `World` con la misma semilla, reproduce las mismas órdenes y compara el estado tras 600 ticks, incluidos actores, enemigos, clima, recursos, eventos y la continuación del RNG. No se modificó el runtime ni los datos. | `tests/rj28_worldDeterminism.test.ts` (1/1); `npm test`: 480 archivos, 5.252 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: prueba de simulación sin cambios visuales. Evidencia: `work/junie-rj28/RESULTADO.md`. |
 
+## Cierre de RJ-29 (2026-11-30)
+
+| ID | Quién | Estado | Qué se hizo | Validación |
+|---|---|---|---|---|
+| RJ-29 | Junie | Hecha (commit «RJ-29: probar daño y curación no negativos de hechizos») | `tests/rj29_spellNonnegativeEffects.test.ts` recorre los hechizos jugables, todos sus rangos y las clases aplicables; comprueba daño directo, adicional por estado y periódico, curas directas y periódicas, también en efectos de zona/trampa, con resistencias efectivas al tope. No se modificaron runtime, datos ni cifras. | Prueba dirigida 1/1; `npm test`: 481 archivos pasaron, 1 omitido, 5.253 aprobadas y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit`, Prettier del test, `npm run docs:check` (253 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual. Evidencia: `work/junie-rj29/RESULTADO.md`. |
+
 ## Bloqueadas
 
 - Hasta cerrar la rebanada: D-11, D-15, D-16, D-19, D-21, D-22, D-24, D-31 y D-32.
