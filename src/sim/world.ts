@@ -277,6 +277,13 @@ export type Outcome = 'playing' | 'victory' | 'defeat';
 type ActiveStatusLike = Actor['statuses']['list'][number];
 
 export class World implements SessionWorld {
+    private static liveInstanceCountValue = 0;
+
+    static get liveInstanceCount(): number {
+        return World.liveInstanceCountValue;
+    }
+
+    private disposed = false;
     time = 0;
     tickCount = 0;
     outcome: Outcome = 'playing';
@@ -564,6 +571,13 @@ export class World implements SessionWorld {
         const { byPair } = loadReactions();
         this.reactionByPair = byPair;
         this.reactionTracker = new ElementalMarkTracker();
+        World.liveInstanceCountValue++;
+    }
+
+    dispose(): void {
+        if (this.disposed) return;
+        this.disposed = true;
+        World.liveInstanceCountValue--;
     }
 
     // ─── GRP-01: participantes del bando del jugador ─────────────────────────

@@ -1,3 +1,15 @@
+## 2026-11-30 — RJ-35: liberar World al cambiar de escena (Junie)
+
+**Archivos:** `src/sim/world.ts`, `src/main.ts`, `tests/rj35_sceneWorldLifetime.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj35/RESULTADO.md`.
+
+**Qué se hizo:** `World.liveInstanceCount` lleva la cuenta de los mundos activos y `World.dispose()` decrementa una sola vez. `installWorld()` libera el mundo anterior al reemplazarlo. La prueba entra y sale del banco, la cripta y un interior con `NullEngine`, y comprueba que queda un solo mundo instalado; cada caso cierra y devuelve el contador al valor inicial. La reproducción previa al arreglo detectó 2 instancias donde debía quedar 1.
+
+**Validación:** `tests/rj35_sceneWorldLifetime.test.ts` (3/3); `npm test`: 485 archivos, 5.261 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: el cambio es de ciclo de vida interno, sin variación visual.
+
+**Evidencia:** `work/junie-rj35/RESULTADO.md`.
+
+---
+
 ## 2026-11-30 — RJ-34: impedir que la cámara atraviese muros de la cripta (Junie)
 
 **Archivos:** `src/render/cameraRig.ts`, `tests/jug05_camera.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj34/electron/`.

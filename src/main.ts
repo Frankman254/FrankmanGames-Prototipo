@@ -1484,6 +1484,7 @@ function readDevFlag(): boolean {
 /** Pone `w` como mundo en curso: sesión, vistas, registro y reloj (también al cambiar de escena). */
 function installWorld(w: World): void {
     session?.attach(null);
+    if (world !== w) world.dispose();
     world = w;
     world.aimProvider = cursorAim;
     // Creador 2026-11-20: fuera de alcance, el personaje se acerca andando y lanza.
