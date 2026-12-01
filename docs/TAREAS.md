@@ -230,7 +230,7 @@ El 2026-12-01 el coordinador la puso en marcha tras la revisión de dirección: 
 | REB-04 | Claude B | Hecha (textos y cifras en PROPUESTA, pendientes del creador: pregunta 5) | P2.4–P2.6 · Misiones 1–5 (`a1_despertar`…`a1_estacas`, D-20), secundarias (un secreto, una de humor, una de pesca u oficio y un misterio; D-25) y despertar por clase (D-23 parcial). Diálogos en borrador con humor panameño, en español e inglés. Si falta un tipo de objetivo, se añade en `src/rpg/` con prueba. Las 10 misiones actuales se quedan como secundarias | Prueba de cada cadena; del nivel 1 al 10 sin herramientas de desarrollo; texto pendiente del visto del creador (pregunta 5) |
 | REB-05 | C | Autorizada | Medidor de la rebanada: bot de cada clase del 1 al 10 por las tres zonas, con tiempo, muertes y XP por fuente. Detalle en `work/prompts-noche/COLA_CODEX.md` | Determinista por semilla; informe en `work/codex-reb05/` |
 | REB-06 | Coord | Pendiente | P2.7 · El creador juega la rebanada con una clase y da su veredicto | Su veredicto: divertida o no, y qué cambiar |
-| REB-07 | J | Autorizada | El id `tri_tambor_azuerо` lleva una «о» cirílica: pasarla a latina, con alias para los guardados viejos | Prueba: ningún id de `data/` fuera de ASCII; un guardado viejo carga |
+| REB-07 | Coord | Hecha antes (DATA-01, `e1f82647`) | El id `tri_tambor_azuerо` ya se corrigió, con alias para los guardados viejos; la revisión del 2026-12-01 lo dio por pendiente por error | `tests/data01_asciiIds.test.ts` |
 
 **En pausa hasta REB-06** (pendiente de que el creador confirme la pregunta 1 de RESPONDER_AHORA):
 - Navidad (NAV-04);

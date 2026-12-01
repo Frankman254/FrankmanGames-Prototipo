@@ -182,5 +182,5 @@ No hace falta que lo mires ahora. Lo retomo cuando la rebanada esté jugable, o 
 Son incumplimientos de reglas que tú ya fijaste, así que no necesitan decisión:
 - **Archivos de trabajo en Git.** Hay 93 archivos de `work/` y los planes de Junie (`.junie/`) dentro de Git. Se sacan, aunque se quedan en el disco. La causa era una instrucción de la cola de Junie que mandaba usar `git add -f`; ya está corregida.
 - **Archivos gigantes.** `src/main.ts` y `src/sim/world.ts` se triplicaron. No se tocan por ahora, porque refactorizarlos es D-43 y no está autorizado. Lo anoto para después de la rebanada.
-- **Una letra rusa en un id.** El conjunto `tri_tambor_azuerо` lleva una «о» rusa en vez de la latina. Se corrige sin romper las partidas guardadas.
+- **Una letra rusa en un id.** Falsa alarma: ya estaba corregido desde DATA-01, con alias para las partidas guardadas.
 - **Una canción para la Fonda del camino.** La rebanada añade un pueblo nuevo en las Sabanas, y tú pediste el 2026-11-23 una canción distinta por pueblo. Claude la compone desde cero con el mismo método que las otras cinco y queda como `PROPUESTA` hasta que la escuches.
