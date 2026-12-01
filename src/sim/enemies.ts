@@ -55,6 +55,11 @@ export interface Enemy {
     summonerId: number | null;
     /** Aturdido por un estado: no piensa ni avanza el tiempo de su estado (Slice 03). */
     frozen: boolean;
+    /** Oculto: no se le puede apuntar y la simulación pausa su conducta. */
+    hidden: boolean;
+    hiddenSecondsRemaining: number;
+    /** Recogió botín del suelo y huye; el mundo conserva el objeto hasta su muerte. */
+    fleeing: boolean;
     /** Guardián de piso de mazmorra: su muerte activa la recompensa del piso. */
     guardian: boolean;
     // Combate táctico (los pone el mundo cada tick a partir de sus estados).
@@ -97,6 +102,8 @@ export interface EnemyContext {
     canPlaceTrap?(source: Enemy, attack: EnemyAttackDef, at: Vec2): boolean;
     /** Combate táctico: pone la trampa de un ataque `effect: 'trap'` en `at`. */
     placeTrap?(source: Enemy, attack: EnemyAttackDef, at: Vec2): void;
+    /** Retira del suelo un objeto que esté cerca del enemigo. */
+    stealLoot?(source: Enemy, radius: number): boolean;
     newId(): number;
     emit(e: GameEvent): void;
 }
@@ -172,6 +179,9 @@ export class EnemySystem {
             telegraph: null,
             summonerId,
             frozen: false,
+            hidden: false,
+            hiddenSecondsRemaining: 0,
+            fleeing: false,
             guardian,
             cooldownRate: 1,
             disoriented: false,
@@ -212,6 +222,8 @@ export class EnemySystem {
         e.health = Math.max(0, e.health - amount);
         if (e.health <= 0) {
             enter(e, 'dead');
+            e.hidden = false;
+            e.hiddenSecondsRemaining = 0;
             e.path.length = 0;
             emit({ type: 'enemyDeath', enemyId: e.id, archetype: e.def.id });
             return;
@@ -245,12 +257,30 @@ export class EnemySystem {
                 continue;
             }
             if (e.frozen) continue;
+            if (e.hidden) {
+                e.hiddenSecondsRemaining = Math.max(0, e.hiddenSecondsRemaining - dt);
+                const players = ctx.players ?? [ctx.player];
+                const approached = players.some(
+                    (p) => p.alive && !p.hidden && dist(e.pos, p.pos) <= (e.def.hide?.revealDistance ?? 0),
+                );
+                if (!approached && e.hiddenSecondsRemaining > 0) continue;
+                e.hidden = false;
+            }
             e.stateTime += dt;
             const cdt = dt * e.cooldownRate;
             e.attackCooldown = Math.max(0, e.attackCooldown - cdt);
             for (let k = 0; k < e.spellCooldowns.length; k++)
                 e.spellCooldowns[k] = Math.max(0, e.spellCooldowns[k]! - cdt);
             e.repathTimer -= dt;
+            if (e.def.stealLootRadius > 0 && !e.fleeing && ctx.stealLoot?.(e, e.def.stealLootRadius)) {
+                e.fleeing = true;
+                e.targetId = null;
+                enter(e, 'pursue');
+            }
+            if (e.fleeing) {
+                this.flee(e, dt, ctx);
+                continue;
+            }
             this.think(e, dt, ctx, useRepath);
         }
     }
@@ -359,6 +389,33 @@ export class EnemySystem {
                 if (e.stateTime >= a.staggerSeconds) enter(e, 'pursue');
                 return;
         }
+    }
+
+    private flee(e: Enemy, dt: number, ctx: EnemyContext): void {
+        const players = (ctx.players ?? [ctx.player]).filter((p) => p.alive);
+        let nearest: TargetRef | undefined;
+        let nearestDistance = Infinity;
+        for (const p of players) {
+            const d = dist(e.pos, p.pos);
+            if (d < nearestDistance) {
+                nearest = p;
+                nearestDistance = d;
+            }
+        }
+        if (!nearest) return;
+        let dx = e.pos.x - nearest.pos.x;
+        let dy = e.pos.y - nearest.pos.y;
+        let length = Math.hypot(dx, dy);
+        if (length < 1e-6) {
+            dx = Math.cos(e.facing + Math.PI);
+            dy = Math.sin(e.facing + Math.PI);
+            length = 1;
+        }
+        dx /= length;
+        dy /= length;
+        e.pos = slide(ctx.grid, e.pos, { x: e.pos.x + dx * e.speed * dt, y: e.pos.y + dy * e.speed * dt });
+        e.path.length = 0;
+        face(e, { x: e.pos.x + dx, y: e.pos.y + dy });
     }
 
     private pursue(e: Enemy, dt: number, ctx: EnemyContext, useRepath: () => boolean): void {
@@ -485,6 +542,10 @@ export class EnemySystem {
         e.telegraph = null;
         this.spendCooldown(e, at);
         if (!t) return;
+        if (e.def.hide && at.effect === 'damage') {
+            e.hidden = true;
+            e.hiddenSecondsRemaining = e.def.hide.seconds;
+        }
         if (at.effect === 'trap') {
             ctx.placeTrap?.(e, at, t.origin);
             return;

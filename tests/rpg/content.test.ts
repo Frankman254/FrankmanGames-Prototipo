@@ -17,6 +17,9 @@ describe('contenido RPG', () => {
         'comejen_soldado',
         'comejen_nido',
         'comejenal_mayor',
+        'duende_tirapiedras',
+        'duende_escondedor',
+        'duende_ladron',
     ];
     it('cumple el mínimo del alcance', () => {
         const c = content();

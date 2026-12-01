@@ -911,10 +911,13 @@ type EnemyTargeting = 'weakest';
 type EnemyInfoWithTargeting = EnemyInfoDef & { targeting?: EnemyTargeting };
 
 const INHERITED_ENEMY_INFO = [
-    { id: 'comejen_raso', source: 'night_sato', name: 'Comején Raso' },
-    { id: 'comejen_soldado', source: 'cripta_bruto', name: 'Comején Soldado' },
-    { id: 'comejen_nido', source: 'crypt_warden', name: 'Nido de Comején' },
-    { id: 'comejenal_mayor', source: 'crypt_warden', name: 'Comejenal Mayor' },
+    { id: 'comejen_raso', source: 'night_sato', name: 'Comején Raso', family: 'comejenes' },
+    { id: 'comejen_soldado', source: 'cripta_bruto', name: 'Comején Soldado', family: 'comejenes' },
+    { id: 'comejen_nido', source: 'crypt_warden', name: 'Nido de Comején', family: 'comejenes' },
+    { id: 'comejenal_mayor', source: 'crypt_warden', name: 'Comejenal Mayor', family: 'comejenes' },
+    { id: 'duende_tirapiedras', source: 'ranged', name: 'Duende Tirapiedras', family: 'duendes' },
+    { id: 'duende_escondedor', source: 'melee', name: 'Duende Escondedor', family: 'duendes' },
+    { id: 'duende_ladron', source: 'melee', name: 'Duende Ladrón', family: 'duendes' },
 ] as const;
 
 function inheritNewArchetypeInfo(enemies: Record<string, EnemyInfoWithTargeting>): void {
@@ -922,7 +925,7 @@ function inheritNewArchetypeInfo(enemies: Record<string, EnemyInfoWithTargeting>
         if (enemies[entry.id]) continue;
         const source = enemies[entry.source];
         if (!source) throw new Error(`ficha RPG de origen desconocida: ${entry.source}`);
-        enemies[entry.id] = { ...source, id: entry.id, name: entry.name, family: 'comejenes' };
+        enemies[entry.id] = { ...source, id: entry.id, name: entry.name, family: entry.family };
     }
 }
 

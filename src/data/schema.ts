@@ -347,6 +347,10 @@ export interface ArchetypeDef {
   attack: EnemyAttackDef;
   /** Hechizos propios, por prioridad: usa el primero listo y a su alcance. */
   spells: EnemyAttackDef[];
+  /** Se esconde tras atacar; la cercanía o el tiempo lo hacen reaparecer. */
+  hide: { seconds: number; revealDistance: number } | null;
+  /** Distancia máxima a la que recoge un objeto que ya está en el suelo. */
+  stealLootRadius: number;
 }
 
 export interface EnemiesDef {
@@ -473,6 +477,18 @@ export function parseEnemies(raw: unknown): EnemiesDef {
       },
       attack: scaled(parseEnemyAttack(c.child('attack'), a['attack'])),
       spells: a['spells'] === undefined ? [] : c.arr(a, 'spells').map((sp, i) => scaled(parseEnemyAttack(c.child(`spells.${i}`), sp, true))),
+      hide:
+        a['hide'] === undefined
+          ? null
+          : (() => {
+                const hc = c.child('hide');
+                const h = hc.obj(a['hide']);
+                return {
+                  seconds: hc.num(h, 'seconds', { min: 0.1, max: 60 }),
+                  revealDistance: hc.num(h, 'revealDistance', { min: 0.1, max: 50 }),
+                };
+            })(),
+      stealLootRadius: c.num(a, 'stealLootRadius', { min: 0, max: 30, def: 0 }),
     };
   }
   for (const a of Object.values(archetypes)) {

@@ -420,8 +420,8 @@ export class EnemyView {
             const dead = e.state === 'dead';
             const gone = dead && e.stateTime >= e.def.corpseSeconds;
             const m = v.model;
-            m.root.setEnabled(!gone);
-            v.proxy.isPickable = !dead;
+            m.root.setEnabled(!gone && !e.hidden);
+            v.proxy.isPickable = !dead && !e.hidden;
             const gy = this.groundY(x, z);
             m.root.position.set(x, gy, z);
             m.root.rotation.y = -e.facing;
@@ -447,6 +447,7 @@ export class EnemyView {
             const mode = this.barMode;
             const showBar =
                 !dead &&
+                !e.hidden &&
                 (mode === 'siempre' ||
                     (mode === 'heridos' && e.health < e.def.maxHealth) ||
                     (mode === 'objetivo' && e.id === this.targetId));
@@ -460,14 +461,14 @@ export class EnemyView {
                 v.barFill.scaling.x = Math.max(0.001, f);
             }
             // UI-04: mostrar números de vida para guardianes (siempre) y para el enemigo bajo el cursor.
-            const showHealthNumbers = !dead && (e.guardian || e.id === this.hoveredId);
+            const showHealthNumbers = !dead && !e.hidden && (e.guardian || e.id === this.hoveredId);
             if (showHealthNumbers) {
                 const barY = gy + v.height + 0.45;
                 this.syncHealthText(e, v, true, x, barY + 0.2, z);
             } else {
                 this.syncHealthText(e, v, false, x, 0, z);
             }
-            this.syncPlate(e, v, dead || !label ? null : label(e), x, gy + v.height + 0.8, z);
+            this.syncPlate(e, v, dead || e.hidden || !label ? null : label(e), x, gy + v.height + 0.8, z);
             this.syncTelegraph(e);
         }
         for (const [id, v] of this.visuals) {

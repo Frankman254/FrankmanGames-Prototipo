@@ -316,6 +316,7 @@ export class World implements SessionWorld {
     readonly enemyActors = new Map<number, EnemyActor>();
     private readonly bossStates = new Map<number, BossState>();
     readonly loot: GroundLoot[] = [];
+    private readonly stolenLoot = new Map<number, { item: ItemInstance | null; gold: number }>();
     /** Combate en curso para el botín de fin de combate (`data/rpg/spoils.json`). */
     readonly encounter: Encounter;
     /** Sucesos ya contados por `encounter` (índice en `events`). */
@@ -518,6 +519,7 @@ export class World implements SessionWorld {
             canPlaceTrap: (src, at, pos) =>
                 this.trapSpot(this.enemyActor(src).team, pos, at.trap?.minSpacing ?? null) !== null,
             placeTrap: (src, at, pos) => this.placeEnemyTrap(src, at, pos),
+            stealLoot: (src, radius) => this.stealGroundLoot(src, radius),
             newId: () => this.nextId++,
             emit: (e) => this.events.push(e),
         };
@@ -961,7 +963,7 @@ export class World implements SessionWorld {
         if (this.character.spectral.active) return;
         const p = this.player;
         const e = this.enemies.get(enemyId);
-        if (!p.alive || !e || e.state === 'dead') return;
+        if (!p.alive || !e || e.state === 'dead' || e.hidden) return;
         if (p.casting) return;
         p.attackTarget = enemyId;
         p.lastTarget = enemyId;
@@ -1131,7 +1133,7 @@ export class World implements SessionWorld {
 
     private enemyById(id: number | null): Enemy | undefined {
         const e = id === null ? undefined : this.enemies.get(id);
-        return e && e.state !== 'dead' ? e : undefined;
+        return e && e.state !== 'dead' && !e.hidden ? e : undefined;
     }
 
     /** HZ-BUG-01: hechizo de apoyo para uno mismo o un aliado (`allyTargetable`). */
@@ -1538,7 +1540,7 @@ export class World implements SessionWorld {
                     c.def,
                     from,
                     struck,
-                    this.enemies.list.filter((e) => e.state !== 'dead').map((e) => this.enemyActor(e)),
+                    this.enemies.list.filter((e) => e.state !== 'dead' && !e.hidden).map((e) => this.enemyActor(e)),
                 );
                 jumps.forEach((j, i) => {
                     struck.add(j.id);
@@ -2260,7 +2262,7 @@ export class World implements SessionWorld {
                 const on = (p: Vec2, r: number): boolean => dist(p, pos) <= radius + r;
                 if (team === 'player') {
                     for (const e of w.enemies.list)
-                        if (e.state !== 'dead' && on(e.pos, e.radius)) return w.enemyActor(e);
+                        if (e.state !== 'dead' && !e.hidden && on(e.pos, e.radius)) return w.enemyActor(e);
                     return null;
                 }
                 if (w.player.alive && !w.character.spectral.active && on(w.player.pos, w.player.radius))
@@ -2392,7 +2394,7 @@ export class World implements SessionWorld {
         // Paso 2: en modo cuerpo, el jugador no atraviesa enemigos.
         if (this.lockMode === 'body') {
             for (const e of this.enemies.list)
-                if (e.state !== 'dead') p.pos = this.pushOut(p.pos, p.radius, e.pos, e.radius);
+                if (e.state !== 'dead' && !e.hidden) p.pos = this.pushOut(p.pos, p.radius, e.pos, e.radius);
         }
         // Paso 3: si no avanzó, acumular tiempo de atascamiento y re-planificar.
         const moved = distSq(p.pos, before) > 1e-6;
@@ -2435,7 +2437,8 @@ export class World implements SessionWorld {
         if (!p.alive) return out;
         const reach = this.content.tactics.lock.adjacentReach;
         for (const e of this.enemies.list) {
-            if (e.state !== 'dead' && edgeDistance(e.pos, e.radius, p.pos, p.radius) <= reach) out.set(e, copy(e.pos));
+            if (e.state !== 'dead' && !e.hidden && edgeDistance(e.pos, e.radius, p.pos, p.radius) <= reach)
+                out.set(e, copy(e.pos));
         }
         return out;
     }
@@ -2446,7 +2449,7 @@ export class World implements SessionWorld {
         for (const pet of this.pets) {
             if (!pet.alive) continue;
             for (const e of this.enemies.list)
-                if (e.state !== 'dead') e.pos = this.pushOut(e.pos, e.radius, pet.pos, pet.radius);
+                if (e.state !== 'dead' && !e.hidden) e.pos = this.pushOut(e.pos, e.radius, pet.pos, pet.radius);
             if (p.alive) pet.pos = this.pushOut(pet.pos, pet.radius, p.pos, p.radius);
         }
     }
@@ -2654,6 +2657,26 @@ export class World implements SessionWorld {
         this.dropLoot(this.player.pos, inst);
     }
 
+    /** El duende toma el botín más cercano dentro de su radio y conserva su contenido. */
+    private stealGroundLoot(enemy: Enemy, radius: number): boolean {
+        let closest = -1;
+        let distance = radius;
+        for (let i = 0; i < this.loot.length; i++) {
+            const loot = this.loot[i]!;
+            if (!loot.item && loot.gold <= 0) continue;
+            const d = dist(enemy.pos, loot.pos);
+            if (d <= distance) {
+                closest = i;
+                distance = d;
+            }
+        }
+        if (closest < 0) return false;
+        const [loot] = this.loot.splice(closest, 1);
+        if (!loot || (!loot.item && loot.gold <= 0)) return false;
+        this.stolenLoot.set(enemy.id, { item: loot.item, gold: loot.gold });
+        return true;
+    }
+
     /** Apuntado actual (cursor); lo pone `main.ts` para que la barra lance desde la interfaz. */
     aimProvider: (() => Aim) | null = null;
 
@@ -2822,6 +2845,13 @@ export class World implements SessionWorld {
 
     /** XP y botín de cada enemigo muerto, una sola vez. Las invocaciones no dan recompensa. */
     private rewardDeaths(): void {
+        for (const e of this.enemies.list) {
+            if (e.state !== 'dead') continue;
+            const loot = this.stolenLoot.get(e.id);
+            if (!loot) continue;
+            this.stolenLoot.delete(e.id);
+            this.dropLoot(e.pos, loot.item, loot.gold);
+        }
         if (this.character.spectral.active) return;
         for (const e of this.enemies.list) {
             if (e.state !== 'dead') continue;
@@ -3088,7 +3118,8 @@ export class World implements SessionWorld {
                 const shape: PlacedShape = { def: { type: 'circle', radius: z.radius }, origin: z.pos, dir: 0 };
                 const inside: Actor[] = [];
                 for (const e of this.enemies.list)
-                    if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius)) inside.push(this.enemyActor(e));
+                    if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius))
+                        inside.push(this.enemyActor(e));
                 if (z.friendlyFire) inside.push(...this.alliesIn(shape));
                 for (const t of inside)
                     for (const eff of z.effects) if (eff.targeting === 'hit' && t.alive) eff.apply(ctx, t, z.power);
@@ -3665,7 +3696,7 @@ export class World implements SessionWorld {
             this.tickBossPhases(dt);
             // Placaje de los enemigos que se separan andando del jugador (y de cada compañero).
             for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.enemyTackles(contacts[k]!));
-            const alive = this.enemies.list.filter((e) => e.state !== 'dead');
+            const alive = this.enemies.list.filter((e) => e.state !== 'dead' && !e.hidden);
             if (!this.character.spectral.active)
                 separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), p, (e) => e.def.speed === 0);
             for (let k = 1; k < this.slots.length; k++) {

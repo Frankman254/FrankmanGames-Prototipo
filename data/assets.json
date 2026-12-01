@@ -5095,6 +5095,48 @@
     "enemy.gallote_rey": {
       "template": "gallote",
       "scale": 1.25
+    },
+    "enemy.duende_tirapiedras": {
+      "template": "arquero",
+      "model": "archer",
+      "scale": 0.53,
+      "palettes": {
+        "default": {
+          "skin": [0.34, 0.45, 0.22],
+          "cloth": [0.16, 0.23, 0.1],
+          "trim": [0.24, 0.39, 0.17],
+          "hair": [0.12, 0.2, 0.085],
+          "gear": [0.35, 0.28, 0.15]
+        }
+      }
+    },
+    "enemy.duende_escondedor": {
+      "template": "personaje",
+      "model": "humanoid",
+      "scale": 0.46,
+      "palettes": {
+        "default": {
+          "skin": [0.4, 0.3, 0.2],
+          "cloth": [0.15, 0.11, 0.065],
+          "trim": [0.3, 0.22, 0.13],
+          "hair": [0.15, 0.11, 0.065],
+          "gear": [0.4, 0.28, 0.16]
+        }
+      }
+    },
+    "enemy.duende_ladron": {
+      "template": "personaje",
+      "model": "humanoid",
+      "scale": 0.48,
+      "palettes": {
+        "default": {
+          "skin": [0.3, 0.42, 0.25],
+          "cloth": [0.08, 0.14, 0.1],
+          "trim": [0.16, 0.28, 0.2],
+          "hair": [0.08, 0.14, 0.1],
+          "gear": [0.5, 0.4, 0.2]
+        }
+      }
     }
   }
 }

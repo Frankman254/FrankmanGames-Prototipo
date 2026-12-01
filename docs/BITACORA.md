@@ -22,6 +22,20 @@
 
 ---
 
+## 2026-12-01 — REB-02d: Duendes, esconderse y robar del suelo (Junie)
+
+**Archivos:** `src/sim/enemies.ts`, `src/sim/world.ts`, `src/render/enemyView.ts`, `src/rpg/content.ts`; `data/assets.json`, `data/enemies.json`, `data/i18n/en.content.json`; `tests/reb02d_duendes.test.ts` y pruebas de catálogo/rango.
+
+**Qué se hizo:** se añadieron `duende_tirapiedras`, `duende_escondedor` y `duende_ladron`, con fichas RPG heredadas de arquetipos del mismo papel y referencias a modelos procedurales existentes. El Escondedor se oculta al resolver un ataque; no es blanco directo mientras está oculto, pero sí recibe ataques de área, reaparece por tiempo o cercanía y revela el cadáver si muere oculto. El Ladrón toma el objeto o las monedas más cercanas del suelo, huye del participante vivo más cercano y devuelve el mismo botín al morir. No se cambiaron cifras productivas ni spawns de zona.
+
+**Validación:** `tests/reb02d_duendes.test.ts` (9/9), pruebas de contenido/animación/rango/auditoría (44/44), `npm test` (492 archivos aprobados, 1 omitido; 5.436 aprobadas y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check`.
+
+**Electron:** aparecen los tres IDs en la escena; la captura es diagnóstica y no una aprobación visual. Hubo un único `404` de `__local-music/local.json`, recurso de música local opcional.
+
+**Evidencia:** `tests/reb02d_duendes.test.ts` y `work/junie-reb02d/electron-final-20261201/duendes-raspadura-enescena.jpg`.
+
+---
+
 ## 2026-12-01 — REB-03 (2): rótulo de la fonda y pesca en Pedasol (Claude A)
 
 **Archivos:** `src/main.ts` (solo `placeLabel`), `data/rpg/fishing.json`, `data/terrain.json` (la poza), `data/i18n/en.content.json` (una línea, excepción del coordinador), `docs/TAREAS.md` y `docs/BITACORA.md`.

@@ -38,7 +38,7 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
                 }));
         });
 
-        expect(enemyIds).toHaveLength(80);
+        expect(enemyIds).toHaveLength(83);
         expect(distanceIds.sort()).toEqual([
             'ancon_pavo',
             'baru_lookout',
@@ -48,6 +48,7 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
             'cerropunta_farmer',
             'chame_heron',
             'darien_blowgun',
+            'duende_tirapiedras',
             'espejo_cascabelero',
             'fortuna_archer',
             'goblin_veteran',

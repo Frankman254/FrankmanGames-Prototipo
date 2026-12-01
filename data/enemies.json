@@ -1834,6 +1834,29 @@
       "_origen": "alpha_wolf",
       "base": "alpha_wolf",
       "look": { "color": [0.1, 0.1, 0.09], "height": 1.05 }
+    },
+    "duende_tirapiedras": {
+      "_estado": "PROPUESTA",
+      "_rol": "Tirador de Pedasol y Sabanas. Hereda las cifras del arquetipo de origen.",
+      "_origen": "ranged",
+      "base": "ranged",
+      "look": { "color": [0.24, 0.39, 0.17], "height": 0.95 }
+    },
+    "duende_escondedor": {
+      "_estado": "PROPUESTA",
+      "_rol": "Morralla que se esconde unos segundos después de atacar; reaparece por tiempo o cercanía.",
+      "_origen": "melee",
+      "base": "melee",
+      "hide": { "seconds": 2.5, "revealDistance": 2.5 },
+      "look": { "color": [0.3, 0.22, 0.13], "height": 0.82 }
+    },
+    "duende_ladron": {
+      "_estado": "PROPUESTA",
+      "_rol": "Morralla que roba botín del suelo y huye; al morir lo devuelve.",
+      "_origen": "melee",
+      "base": "melee",
+      "stealLootRadius": 2.5,
+      "look": { "color": [0.16, 0.28, 0.2], "height": 0.86 }
     }
   }
 }
