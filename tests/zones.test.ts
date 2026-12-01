@@ -93,8 +93,9 @@ describe('zonas: datos', () => {
                 map.zoneAt({ x: s.x + terrainJson.encounterOffset.x, y: s.y + terrainJson.encounterOffset.y })?.id,
             ).toBe(first.id);
         }
-        // La cadena de Iguanera caza en la isla de inicio, no en la primera franja del continente.
-        for (const q of Object.values(data.rpg.quests ?? {}).filter((x) => x.chain !== 'Mañana en Iguanera')) {
+        // Los encargos del pueblo cazan en la primera franja. Iguanera caza en la isla y, desde REB-04,
+        // las cadenas de Pedasol y las Sabanas en sus zonas (tests/reb04_misiones.test.ts).
+        for (const q of Object.values(data.rpg.quests ?? {}).filter((x) => x.chain === 'Encargos del pueblo')) {
             for (const o of q.objectives)
                 if (o.type === 'kill' && o.spawn) expect(map.zoneAt(o.spawn)?.id, q.id).toBe(first.id);
         }

@@ -1,7 +1,683 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Misiones (Slice 06). giver = PNJ que la ofrece; turnIn = PNJ al que se entrega (por defecto el mismo). requires = misiones completadas antes (cadenas); minLevel = nivel mínimo. Objetivos: kill (archetypes de data/enemies.json, count; spawn opcional pone los que falten en el mundo al aceptar y al cargar), collect (itemId, count; consume false = sólo hay que tenerlos), fish (count; itemIds vacío = cualquier captura), talk (npcId), reach (x, y, radius en metros). Recompensas: xp, gold, items, learnSpell. Ni historia principal ni nombres definitivos: es una cadena corta para probar el sistema con el combate, la pesca, la tienda y el botín que ya existen.",
+  "_nota": "Misiones (Slice 06). giver = PNJ que la ofrece; turnIn = PNJ al que se entrega (por defecto el mismo). requires = misiones completadas antes (cadenas); minLevel = nivel mínimo. Objetivos: kill (archetypes de data/enemies.json, count; spawn opcional pone los que falten en el mundo al aceptar y al cargar), collect (itemId, count; consume false = sólo hay que tenerlos), fish (count; itemIds vacío = cualquier captura), talk (npcId), reach (x, y, radius en metros). Recompensas: xp, gold, items, learnSpell. Ni historia principal ni nombres definitivos: es una cadena corta para probar el sistema con el combate, la pesca, la tienda y el botín que ya existen. REB-04: objetivos leave (itemId, count, x, y, radius: dejar algo a cambio; se gasta al llegar) y route (points en orden, radius: seguir un rastro); classes = clases que pueden aceptarla (vacío o ausente = todas). Las a1_* son las principales 1–5 del Acto I, las c_* la primera misión de cada clase y las s_* secundarias independientes; las 10 de antes se quedan como secundarias.",
   "quests": {
+    "a1_despertar": {
+      "name": "Lo que trajo la marea",
+      "chain": "Acto I · La máscara que no se quitó",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "_cuenta": "Eligio te sacó del agua; le debes una.",
+      "_familia": "Satos (melee) mientras no haya Tijeretas de nivel 1 (tijereta_ladrona, REB-02).",
+      "summary": "Despertaste en la orilla de Iguanera. Don Eligio Vergara te sacó del agua y quiere ver si te tienes en pie: vuelve a la orilla donde te encontró, espanta a los satos que olfatean tus cosas y cuéntaselo.",
+      "giver": "warden_igu",
+      "minLevel": 1,
+      "objectives": [
+        {
+          "type": "reach",
+          "x": 650,
+          "y": 215,
+          "radius": 6,
+          "text": "Vuelve a la orilla donde te encontró (clic en el suelo para andar)"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "melee"
+          ],
+          "count": 2,
+          "text": "Satos que olfatean tus cosas",
+          "spawn": {
+            "x": 688,
+            "y": 204,
+            "radius": 4
+          }
+        },
+        {
+          "type": "talk",
+          "npcId": "warden_igu",
+          "text": "Cuéntaselo a Don Eligio"
+        }
+      ],
+      "offerText": "Tranquilo, que ya pasó lo peor: te saqué del agua esta madrugada, enredado en sargazo y con más sal que un bacalao. Te debo explicaciones y tú me debes una, así que estamos parejos a medias. Vuelve a la orilla, al sureste, y recoge lo tuyo antes de que los satos se lo coman. Clic en el suelo para andar; clic sobre un sato para pegarle.",
+      "progressText": "La orilla está ahí mismito, al sureste del campamento. Si un sato se te encima, no corras: pégale.",
+      "completeText": "Caminas, peleas y no te comieron los satos. Para alguien que esta mañana estaba ahogado, no está mal. Me debes una; ya te diré cuál.",
+      "rewards": {
+        "xp": 40,
+        "gold": 5,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "a1_piedra": {
+      "name": "La piedra que suena",
+      "chain": "Acto I · La máscara que no se quitó",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "_cuenta": "La Piedra de la playa lleva años sin que nadie la cuide; se le debe una limpieza.",
+      "_familia": "Diseño: cangrejos. Hasta que exista un arquetipo de cangrejo de nivel 1–3 se usan satos (melee).",
+      "summary": "En la playa de los cangrejos hay una Piedra Pintada vieja que nadie cuida. Unos satos se han echado a dormir encima. Échalos y toca la Piedra: Don Eligio dice que tú la vas a oír.",
+      "giver": "warden_igu",
+      "minLevel": 2,
+      "requires": [
+        "a1_despertar"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetypes": [
+            "melee",
+            "alpha_wolf"
+          ],
+          "count": 3,
+          "text": "Satos echados sobre la Piedra",
+          "spawn": {
+            "x": 736,
+            "y": 162,
+            "radius": 5
+          }
+        },
+        {
+          "type": "reach",
+          "x": 742,
+          "y": 166,
+          "radius": 3,
+          "text": "Toca la Piedra de la playa de los cangrejos (sureste)"
+        },
+        {
+          "type": "talk",
+          "npcId": "warden_igu",
+          "text": "Dile a Don Eligio qué oíste"
+        }
+      ],
+      "offerText": "En la playa de los cangrejos, al sureste, hay otra Piedra Pintada, más vieja que la del campamento. Hace años que nadie le quita el salitre, y ahora unos satos la usan de cama. Sácalos de ahí y pon la mano en la Piedra. Si oyes algo, no te asustes. Si no oyes nada, tampoco me lo cuentes, que me deprimo.",
+      "progressText": "La playa de los cangrejos, al sureste, siguiendo la orilla. La Piedra es la que tiene espirales.",
+      "completeText": "¿Un golpe sordo, como un tambor debajo del agua? Eso es el Pulso. Yo lo oía de pelaíto; ahora solo lo oigo cuando el mar está bravo. A esa Piedra se le debía una limpieza, y se la diste tú.",
+      "rewards": {
+        "xp": 180,
+        "gold": 12,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "a1_cruce": {
+      "name": "El pasaje de Nena",
+      "chain": "Acto I · La máscara que no se quitó",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "_cuenta": "A Nena nadie le paga a tiempo; tú le pagas el pasaje en pescado.",
+      "summary": "Nena Cedeño te cruza a Pedasol, pero no fía: a ella nadie le paga a tiempo. Pesca en la poza de marea y págale el pasaje con dos percas plateadas y una carpa de musgo.",
+      "giver": "boat_igu",
+      "minLevel": 3,
+      "requires": [
+        "a1_piedra",
+        "q_igu_marcas"
+      ],
+      "objectives": [
+        {
+          "type": "fish",
+          "count": 4,
+          "text": "Capturas en la poza de marea (este)"
+        },
+        {
+          "type": "collect",
+          "itemId": "fish_silver_perch",
+          "count": 2,
+          "text": "Percas plateadas para el pasaje"
+        },
+        {
+          "type": "collect",
+          "itemId": "fish_moss_carp",
+          "count": 1,
+          "text": "Una carpa de musgo para el pasaje"
+        }
+      ],
+      "offerText": "Así que ya te vas. Mira, yo te cruzo con gusto, pero la gasolina no se paga con gusto. Al cooperativista le pago en marzo, al del motor le debo desde diciembre y a mí nadie me paga ni en Navidad. Tráeme dos percas y una carpa y quedamos a mano. Sí, en pescado. La plata se va; el pescado por lo menos se come.",
+      "progressText": "Dos percas plateadas y una carpa de musgo. La poza está al este. Y no me traigas botas viejas, que esas ya las tengo.",
+      "completeText": "Contadas y frescas. Eres la primera persona este año que me paga antes de subirse. Ya sabes: clic junto al muelle y nos vamos. Pedasol te va a gustar; tiene plaza, tienda y duendes, en ese orden.",
+      "rewards": {
+        "xp": 450,
+        "gold": 20,
+        "items": []
+      }
+    },
+    "a1_duendes": {
+      "name": "Piedras de día",
+      "chain": "Acto I · La máscara que no se quitó",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "_cuenta": "Los duendes se llevaron cosas del pueblo; solo las devuelven si se les deja algo a cambio.",
+      "_familia": "Duendes Tirapiedras (ranged) y Veteranos (goblin_veteran) hasta que existan duende_tirapiedras y duende_ladron (REB-02).",
+      "summary": "En Pedasol los duendes tiran piedras a pleno día y se llevan lo que pillan, hasta la pesa de la tienda de Chabela. Ahuyenta a los que rondan su escondite y déjales algo a cambio en la piedra donde dejan lo robado: así devuelven.",
+      "giver": "tienda_ped",
+      "minLevel": 5,
+      "requires": [
+        "a1_cruce"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetypes": [
+            "ranged",
+            "goblin_veteran"
+          ],
+          "count": 4,
+          "text": "Duendes que rondan el escondite",
+          "spawn": {
+            "x": 408,
+            "y": -34,
+            "radius": 6
+          }
+        },
+        {
+          "type": "leave",
+          "itemId": "minor_health_potion",
+          "count": 2,
+          "x": 406,
+          "y": -38,
+          "radius": 3,
+          "text": "Deja dos pociones menores en la piedra de los duendes"
+        },
+        {
+          "type": "talk",
+          "npcId": "tienda_ped",
+          "text": "Vuelve con Chabela"
+        }
+      ],
+      "offerText": "¿Tú eres la persona que cruzó Nena? Ay, qué bueno, porque aquí estamos fritos. Los duendes antes salían de noche y molestaban a los perros; ahora tiran piedras a mediodía y se llevan lo que les da la gana. Me robaron la pesa de la tienda, al cura le robaron la campanita y a Tito la dentadura, que todavía no sabemos cómo. Aquí no basta con pelear: el duende devuelve solo si le dejas algo a cambio. Dicen que le gusta lo dulce, y las pociones menores saben a raspadura.",
+      "progressText": "El escondite está en la loma, al suroeste del pueblo. Ahuyenta a los que tiran piedras y deja las pociones en la piedra plana. No les dejes nada más, que se malacostumbran.",
+      "completeText": "¡Mi pesa! Y la campanita, y... sí, la dentadura de Tito, envuelta en una hoja de plátano. Qué duendes tan finos. Les dejaste lo suyo y ellos devolvieron lo nuestro: esa cuenta queda saldada. Toma, esto es de la tienda.",
+      "rewards": {
+        "xp": 2600,
+        "gold": 60,
+        "items": [
+          {
+            "itemId": "coconut_ring",
+            "quantity": 1
+          },
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "a1_estacas": {
+      "name": "Medidas ajenas",
+      "chain": "Acto I · La máscara que no se quitó",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "_cuenta": "La Compañía compra lo que no tiene dueño en papel; las Piedras Pintadas no tienen papel.",
+      "_familia": "Satos jefe (alpha_wolf) mientras no haya Gallotes (gallote_pelon, REB-02); sus picadas sobre el herido encajarían aquí.",
+      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Cuca quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los satos que se las roban y habla con el ingeniero al final de la línea.",
+      "giver": "fonda_sab",
+      "turnIn": "topo_sab",
+      "minLevel": 8,
+      "requires": [
+        "a1_duendes"
+      ],
+      "objectives": [
+        {
+          "type": "route",
+          "points": [
+            {
+              "x": 340,
+              "y": 120
+            },
+            {
+              "x": 338,
+              "y": 138
+            },
+            {
+              "x": 336,
+              "y": 156
+            },
+            {
+              "x": 335,
+              "y": 172
+            }
+          ],
+          "radius": 4,
+          "text": "Sigue la fila de estacas (al norte de la fonda)"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "alpha_wolf",
+            "melee"
+          ],
+          "count": 3,
+          "text": "Satos que arrancan las estacas",
+          "spawn": {
+            "x": 336,
+            "y": 166,
+            "radius": 6
+          }
+        },
+        {
+          "type": "reach",
+          "x": 336,
+          "y": 188,
+          "radius": 4,
+          "text": "Mira adónde apunta la última estaca"
+        },
+        {
+          "type": "talk",
+          "npcId": "topo_sab",
+          "text": "Habla con el ingeniero de la Compañía"
+        }
+      ],
+      "offerText": "Siéntate, que el sancocho no se come de pie. Desde la semana pasada pasan unos señores de camisa planchada con un trípode, clavan estacas y se van sin comer. Eso en mi fonda es sospechoso. Las estacas salen de aquí hacia el norte, una detrás de otra. Síguelas y dime qué están midiendo. Y ojo, que los satos les tienen el ojo puesto: se llevan las estacas para roerlas.",
+      "progressText": "Las estacas salen de la fonda hacia el norte. Una detrás de otra, como hormigas.",
+      "completeText": "¿Usted viene de parte de Doña Cuca? Dígale que el sancocho estaba buenísimo. Sí, medimos la Piedra: la Compañía va a comprar todo lo que no tenga dueño en papel, y esa Piedra no tiene escritura. No le voy a mentir, a mí también me da cosa. Pero con lo que pagan, en este campo va a haber luz y carretera. Si alguien en Villa Raspadura dice que la Piedra es suya, que lo demuestre antes de que llegue el notario.",
+      "rewards": {
+        "xp": 6800,
+        "gold": 120,
+        "items": [
+          {
+            "itemId": "rope_sandals",
+            "quantity": 1
+          },
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "c_brasa_ceniza": {
+      "name": "Ceniza en la orilla",
+      "chain": "Misión de clase",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "summary": "La marea dejó en Iguanera un machete quemado con la marca de tu cuadrilla de quema. Ve a la orilla donde lo encontró Don Eligio, quita de en medio a los satos que se llevaron la vaina y vuelve a contarle.",
+      "giver": "warden_igu",
+      "minLevel": 5,
+      "classes": [
+        "ember_vanguard"
+      ],
+      "requires": [
+        "a1_despertar"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "x": 660,
+          "y": 205,
+          "radius": 5,
+          "text": "La orilla donde apareció el machete"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "melee",
+            "alpha_wolf"
+          ],
+          "count": 4,
+          "text": "Satos que se llevaron la vaina",
+          "spawn": {
+            "x": 700,
+            "y": 270,
+            "radius": 5
+          }
+        },
+        {
+          "type": "talk",
+          "npcId": "warden_igu",
+          "text": "Cuéntaselo a Don Eligio"
+        }
+      ],
+      "offerText": "Esto lo trajo la marea anoche. Un machete quemado hasta el mango, con una marca de tres rayas. Tú tenías esa misma marca en la camisa cuando te saqué del agua. No sé qué es una cuadrilla de quema, pero sé que el mar no quema machetes. Mira la orilla donde lo encontré; la vaina se la llevaron los satos al norte.",
+      "progressText": "La orilla está pasando el campamento. Los satos con la vaina se fueron hacia el monte del norte.",
+      "completeText": "La vaina tiene un nombre cosido por dentro: Toño. ¿Lo conoces? Por la cara que pones, sí. Guárdala. Si tu cuadrilla está viva, alguien la anda buscando a ella también.",
+      "rewards": {
+        "xp": 1100,
+        "gold": 40,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "c_hilo_suelto": {
+      "name": "Hilo suelto",
+      "chain": "Misión de clase",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "summary": "En Iguanera llueve solo encima de ti. Don Eligio cree que traes un hilo suelto y te manda a anudarlo en tres piedras de la isla, una detrás de otra.",
+      "giver": "warden_igu",
+      "minLevel": 5,
+      "classes": [
+        "storm_weaver"
+      ],
+      "requires": [
+        "a1_despertar"
+      ],
+      "objectives": [
+        {
+          "type": "route",
+          "points": [
+            {
+              "x": 724,
+              "y": 319
+            },
+            {
+              "x": 878,
+              "y": 261
+            },
+            {
+              "x": 742,
+              "y": 166
+            }
+          ],
+          "radius": 4,
+          "text": "Anuda el hilo en tres piedras de la isla (norte, noreste y sur)"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "ranged",
+            "goblin_veteran"
+          ],
+          "count": 3,
+          "text": "Duendes que tiran del hilo",
+          "spawn": {
+            "x": 746,
+            "y": 170,
+            "radius": 5
+          }
+        },
+        {
+          "type": "talk",
+          "npcId": "warden_igu",
+          "text": "Vuelve con Don Eligio"
+        }
+      ],
+      "offerText": "¿Te has fijado en que llueve solo encima de ti? Yo sí, porque llevo una semana con la ropa tendida al lado de la tuya y la mía está seca. Esos hilos de luz que tienes entre los dedos no son normales. Mi abuela decía que lo que se queda suelto se anuda en piedra. Hay tres piedras viejas en la isla: norte, noreste y sur. Anúdalo en las tres, por orden.",
+      "progressText": "Primero la del norte, luego la del noreste y al final la del sur. Por orden, que si no se enreda.",
+      "completeText": "Ya no llueve encima de ti. Llueve encima de mí, que es peor, pero algo es algo. Esa forma de anudar no la enseñan aquí. Quien te la enseñó vive donde hace frío, ¿no?",
+      "rewards": {
+        "xp": 1100,
+        "gold": 40,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "c_plumas_arena": {
+      "name": "Plumas en la arena",
+      "chain": "Misión de clase",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "summary": "En Iguanera hay fragatas, pero no cantan. Don Eligio te enseña a llamarlas: pesca para atraerlas, ve a la roca donde se posan y vuelve para tallar tu primer reclamo.",
+      "giver": "warden_igu",
+      "minLevel": 5,
+      "classes": [
+        "mangrove_hunter"
+      ],
+      "requires": [
+        "a1_despertar"
+      ],
+      "objectives": [
+        {
+          "type": "fish",
+          "count": 3,
+          "text": "Pesca para atraer a las fragatas (poza de marea)"
+        },
+        {
+          "type": "reach",
+          "x": 874,
+          "y": 258,
+          "radius": 5,
+          "text": "La roca de las fragatas, junto al faro (noreste)"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "ranged",
+            "goblin_veteran"
+          ],
+          "count": 3,
+          "text": "Duendes que espantan a las fragatas",
+          "spawn": {
+            "x": 868,
+            "y": 254,
+            "radius": 5
+          }
+        },
+        {
+          "type": "talk",
+          "npcId": "warden_igu",
+          "text": "Vuelve con Don Eligio a tallar el reclamo"
+        }
+      ],
+      "offerText": "Las fragatas siguen aquí, pero ya no cantan. Hasta las gaviotas están calladas, y eso que las gaviotas no se callan ni en misa. Tú tienes oído de manglar; se te nota en cómo miras el cielo. Pesca algo para atraerlas, ve a su roca y fíjate en qué las espanta. Luego vienes y tallamos un reclamo.",
+      "progressText": "Tres capturas en la poza, y luego a la roca del faro. Lo que las espanta no es el mar.",
+      "completeText": "Toma la caña y talla así, con el filo hacia ti. Ahora sopla. ¿Oyes? Contestó una. Bajito, pero contestó. Donde tú naciste los pájaros también se callaron, ¿verdad? Pues ya sabes por dónde empezar a buscar.",
+      "rewards": {
+        "xp": 1100,
+        "gold": 40,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "s_igu_anguila": {
+      "name": "La apuesta de la anguila",
+      "chain": "Mañana en Iguanera",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "summary": "Don Eligio y Nena tienen una apuesta de hace veinte años: él dice que en la poza hay anguilas de tormenta y ella dice que son cuentos. Saca una y llévasela a Nena.",
+      "giver": "warden_igu",
+      "turnIn": "boat_igu",
+      "minLevel": 2,
+      "requires": [
+        "q_igu_pesca"
+      ],
+      "objectives": [
+        {
+          "type": "fish",
+          "itemIds": [
+            "fish_storm_eel"
+          ],
+          "count": 1,
+          "text": "Una anguila de tormenta de la poza"
+        },
+        {
+          "type": "collect",
+          "itemId": "fish_storm_eel",
+          "count": 1,
+          "consume": false,
+          "text": "Enséñasela a Nena (no hace falta dársela)"
+        },
+        {
+          "type": "talk",
+          "npcId": "boat_igu",
+          "text": "Llévasela a Nena"
+        }
+      ],
+      "offerText": "Nena y yo tenemos una apuesta desde el 2006. Yo digo que en la poza hay anguilas de tormenta, de esas que pican como un enchufe. Ella dice que me lo inventé para no pagarle un almuerzo. Sácame una y enséñasela. No hace falta que se la regales: con verla me basta. A ella no le basta, pero a mí sí.",
+      "progressText": "Las anguilas pican poco. Paciencia, y no te asustes si la caña da corriente.",
+      "completeText": "... Bueno. Está bien. Existen. Dile a ese viejo que le debo el almuerzo, pero que no le pago los veinte años de intereses que me va a cobrar. Y tú quédatela, que yo no toco eso.",
+      "rewards": {
+        "xp": 260,
+        "gold": 15,
+        "items": [
+          {
+            "itemId": "resource_tonic",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "s_ped_chisme": {
+      "name": "El chisme que dio la vuelta",
+      "chain": "Cosas de Pedasol",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "summary": "Chabela le manda un recado a Tito el pescador, y en Pedasol los recados vuelven cambiados. Llévaselo al muelle y vuelve a contarle qué llegó.",
+      "giver": "tienda_ped",
+      "minLevel": 3,
+      "requires": [
+        "a1_cruce"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "x": 446,
+          "y": 6,
+          "radius": 4,
+          "text": "Lleva el recado a Tito, en el muelle"
+        },
+        {
+          "type": "talk",
+          "npcId": "tienda_ped",
+          "text": "Vuelve con Chabela"
+        }
+      ],
+      "offerText": "Hazme un favor chiquito. Dile a Tito, el del muelle, que le guardo dos libras de arroz para el viernes. Solo eso. No le digas nada más, que ese hombre todo lo cambia.",
+      "progressText": "Dos libras de arroz para el viernes. No es tan difícil. ¿Verdad que no es tan difícil?",
+      "completeText": "¿Que me caso el viernes y que el arroz es para la boda? ¡Ajo! Dije dos libras de arroz, no dos de novio. Bueno, ya que el pueblo entero cree que hay boda, habrá que hacer arroz con pollo. Toma, y estás invitado.",
+      "rewards": {
+        "xp": 700,
+        "gold": 30,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "s_ped_escondite": {
+      "name": "El escondite de los duendes",
+      "chain": "Cosas de Pedasol",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "_familia": "Duende Tirapiedras Veterano (goblin_veteran) hasta que exista duende_escondedor (REB-02).",
+      "summary": "Entre lo que devolvieron los duendes venía un dibujo hecho con carbón: un camino que no sale en ningún mapa. Síguelo hasta su escondite de verdad y mira qué guardan.",
+      "giver": "tienda_ped",
+      "minLevel": 5,
+      "requires": [
+        "a1_duendes"
+      ],
+      "objectives": [
+        {
+          "type": "route",
+          "points": [
+            {
+              "x": 406,
+              "y": -38
+            },
+            {
+              "x": 398,
+              "y": -48
+            },
+            {
+              "x": 392,
+              "y": -58
+            }
+          ],
+          "radius": 4,
+          "text": "Sigue el dibujo de carbón"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "goblin_veteran"
+          ],
+          "count": 2,
+          "text": "Los duendes que cuidan el escondite",
+          "spawn": {
+            "x": 392,
+            "y": -58,
+            "radius": 4
+          }
+        },
+        {
+          "type": "talk",
+          "npcId": "tienda_ped",
+          "text": "Cuéntale a Chabela lo que había"
+        }
+      ],
+      "offerText": "Mira lo que venía envuelto con la dentadura de Tito: un dibujo en carbón. Esa es la piedra plana, eso es el cerco... y esto sigue loma arriba, donde no hay nada. Yo no voy, que tengo tienda. Tú sí tienes cara de ir.",
+      "progressText": "El dibujo sale de la piedra plana y sube la loma.",
+      "completeText": "¿Un hueco lleno de chancletas sueltas, tapas de olla y una foto de mi abuela de joven? Ay, Dios. Esos duendes llevan cien años robando de a una cosa. La foto me la quedo; las chancletas, para ti.",
+      "rewards": {
+        "xp": 1400,
+        "gold": 60,
+        "items": [
+          {
+            "itemId": "rope_belt",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "s_sab_luces": {
+      "name": "Las luces del potrero",
+      "chain": "Fonda del camino",
+      "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
+      "summary": "Doña Cuca ve luces en el potrero del este casi todas las noches. Nadie vive allí. Ve a ver qué hay y vuelve a contárselo, aunque no lo entiendas.",
+      "giver": "fonda_sab",
+      "minLevel": 6,
+      "requires": [
+        "a1_duendes"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "x": 372,
+          "y": 96,
+          "radius": 5,
+          "text": "El potrero del este"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "night_sato",
+            "alpha_wolf"
+          ],
+          "count": 2,
+          "text": "Lo que ronda el potrero",
+          "spawn": {
+            "x": 380,
+            "y": 92,
+            "radius": 5
+          }
+        },
+        {
+          "type": "reach",
+          "x": 380,
+          "y": 92,
+          "radius": 3,
+          "text": "El sitio donde se veían las luces"
+        },
+        {
+          "type": "talk",
+          "npcId": "fonda_sab",
+          "text": "Cuéntale a Doña Cuca lo que viste"
+        }
+      ],
+      "offerText": "Hay luces en el potrero del este casi todas las noches. No son de linterna, que esas se mueven; estas se quedan quietas y luego se apagan todas a la vez. Mi marido dice que son luciérnagas. Mi marido también dice que va a arreglar el techo. Ve a ver, y si no hay nada, me lo dices igual.",
+      "progressText": "El potrero del este, pasando el cerco caído. Si ves algo raro, no lo toques.",
+      "completeText": "¿Un círculo de pasto aplastado, todo peinado hacia el mismo lado, y en el medio un sombrero seco sin dueño? ... No, no me expliques más. Eso no lo arregla mi marido. Toma, y no le digas que te pagué por ir a mirar pasto.",
+      "rewards": {
+        "xp": 2400,
+        "gold": 90,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
     "q_perch_supper": {
       "name": "Percas para la cena",
       "chain": "Encargos del pueblo",
@@ -77,10 +753,10 @@
       "completeText": "Bien. Ahora escucha y mira mis manos: el viento no se empuja, se acompaña… Así. Ya es tuyo.",
       "rewards": { "xp": 180, "gold": 30, "items": [], "learnSpell": "gust" }
     },
-    "q_igu_ronda": {"name":"La ronda del guardaparque","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera): texto provisional, sin premisa decidida.","summary":"Don Eligio Vergara cuida la isla. Acompaña su ronda: sube al mirador del arrecife y luego saluda a Nena Cedeño, la lanchera.","giver":"warden_igu","objectives":[{"type":"reach","x":800,"y":300,"radius":8,"text":"Sube al mirador del arrecife (noreste)"},{"type":"talk","npcId":"boat_igu","text":"Saluda a Nena, en el muelle (oeste)"}],"offerText":"Buenos días. Antes de nada, una vuelta: haz clic en el suelo para andar y gira la cámara con el botón derecho. Sube al mirador del noreste y mira el arrecife. Luego pasa por el muelle: Nena quiere conocerte.","progressText":"El mirador queda al noreste, pasadas las rocas. Con la M ves el mapa.","completeText":"Nena dice que tienes buena pinta para el mar. Eso, viniendo de ella, es mucho.","turnIn":"boat_igu","rewards":{"xp":30,"gold":5}},
-    "q_igu_satos": {"name":"Satos en el muelle","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera): texto provisional, sin premisa decidida.","summary":"Unos satos cimarrones rondan el muelle y no dejan descargar a Nena. Aparta a tres.","giver":"boat_igu","requires":["q_igu_ronda"],"objectives":[{"type":"kill","archetypes":["melee"],"count":3,"text":"Satos apartados","spawn":{"x":690,"y":200,"radius":5}}],"offerText":"Los satos llegaron en una barca de pesca y ahora se creen dueños del muelle. Están al sur del claro. Haz clic sobre uno para atacarlo; tus hechizos están en la barra de abajo.","progressText":"Si un sato se pone delante, gira y golpea. No dejes que te rodeen.","completeText":"¡Por fin puedo descargar! Toma, para los golpes.","rewards":{"xp":40,"gold":8,"items":[{"itemId":"minor_health_potion","quantity":2}]}},
-    "q_igu_duendes": {"name":"Piedras desde el monte","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera): texto provisional, sin premisa decidida.","summary":"Dos duendes tiran piedras desde el bosque seco. Sus tiros se avisan con una marca en el suelo: sal de ella a tiempo.","giver":"warden_igu","requires":["q_igu_satos"],"objectives":[{"type":"kill","archetypes":["ranged"],"count":2,"text":"Duendes ahuyentados","spawn":{"x":700,"y":300,"radius":4}}],"offerText":"Del monte del norte vuelan piedras. Son duendes tirapiedras: antes de tirar marcan el sitio en el suelo. Cuando la veas, apártate; luego acércate y golpea. El vigor se gasta al correr y al lanzar: vigílalo.","progressText":"Fíjate en la marca del suelo antes de cada pedrada.","completeText":"Ni una piedra más. Has aprendido a leer el monte.","rewards":{"xp":50,"gold":10}},
-    "q_igu_pesca": {"name":"La cena de Nena","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera): texto provisional, sin premisa decidida.","summary":"Nena no ha tenido tiempo de pescar. En la poza de marea, al este, saca dos capturas.","giver":"boat_igu","requires":["q_igu_satos"],"objectives":[{"type":"fish","count":2,"text":"Capturas en la poza de marea"}],"offerText":"Con tanto sato no he pescado nada. En la poza de marea, al este, hay peces atrapados. Haz clic en el agua y espera: cuando el corcho se hunda, clic otra vez.","progressText":"Paciencia: si tiras antes de que se hunda, se va.","completeText":"Con esto ceno yo y cenas tú. Lo demás que saques es tuyo.","rewards":{"xp":30,"items":[{"itemId":"minor_health_potion","quantity":1}]}},
-    "q_igu_marcas": {"name":"Lo que deja la marea","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera): texto provisional, sin premisa decidida.","summary":"Con la marea baja han aparecido marcas en una roca del sur. Un sato grande ronda por allí. Ve a verlas y cuéntaselo a Don Eligio.","giver":"warden_igu","requires":["q_igu_duendes","q_igu_pesca"],"objectives":[{"type":"reach","x":760,"y":150,"radius":7,"text":"Mira la roca marcada (sur)"},{"type":"kill","archetypes":["alpha_wolf"],"count":1,"text":"El sato grande","spawn":{"x":765,"y":152,"radius":3}},{"type":"kill","archetypes":["melee"],"count":2,"text":"Los satos que lo siguen","spawn":{"x":765,"y":152,"radius":4}},{"type":"talk","npcId":"warden_igu","text":"Cuéntaselo a Don Eligio"}],"offerText":"Con la marea baja salen marcas en la roca del sur: espirales, como las de las Piedras Pintadas, pero sin luz. Ve a verlas. Ojo: por allí ronda un sato más grande que los otros, y no anda solo. Lleva pociones.","progressText":"La roca del sur. Y cuidado con el sato grande.","completeText":"¿Espirales que miran al continente? Mi abuela decía que tierra adentro hay más. Nena te cruzará a Pedasol cuando quieras: allí empieza el camino.","turnIn":"warden_igu","rewards":{"xp":90,"gold":15}}
+    "q_igu_ronda": {"name":"La ronda del guardaparque","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Don Eligio Vergara cuida la isla. Acompaña su ronda: sube al mirador del arrecife y luego saluda a Nena Cedeño, la lanchera.","giver":"warden_igu","requires":["a1_despertar"],"objectives":[{"type":"reach","x":800,"y":300,"radius":8,"text":"Sube al mirador del arrecife (noreste)"},{"type":"talk","npcId":"boat_igu","text":"Saluda a Nena, en el muelle (oeste)"}],"offerText":"Ahora que ya te tienes en pie, una vuelta para que conozcas la isla: gira la cámara con el botón derecho. Sube al mirador del noreste y mira el arrecife. Luego pasa por el muelle: Nena quiere conocerte.","progressText":"El mirador queda al noreste, pasadas las rocas. Con la M ves el mapa.","completeText":"Nena dice que tienes buena pinta para el mar. Eso, viniendo de ella, es mucho.","turnIn":"boat_igu","rewards":{"xp":30,"gold":5}},
+    "q_igu_satos": {"name":"Satos en el muelle","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Unos satos cimarrones rondan el muelle y no dejan descargar a Nena. Aparta a tres.","giver":"boat_igu","requires":["q_igu_ronda"],"objectives":[{"type":"kill","archetypes":["melee"],"count":3,"text":"Satos apartados","spawn":{"x":690,"y":200,"radius":5}}],"offerText":"Los satos llegaron en una barca de pesca y ahora se creen dueños del muelle. Están al sur del claro. Haz clic sobre uno para atacarlo; tus hechizos están en la barra de abajo.","progressText":"Si un sato se pone delante, gira y golpea. No dejes que te rodeen.","completeText":"¡Por fin puedo descargar! Toma, para los golpes.","rewards":{"xp":40,"gold":8,"items":[{"itemId":"minor_health_potion","quantity":2}]}},
+    "q_igu_duendes": {"name":"Piedras desde el monte","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Dos duendes tiran piedras desde el bosque seco. Sus tiros se avisan con una marca en el suelo: sal de ella a tiempo.","giver":"warden_igu","requires":["q_igu_satos"],"objectives":[{"type":"kill","archetypes":["ranged"],"count":2,"text":"Duendes ahuyentados","spawn":{"x":700,"y":300,"radius":4}}],"offerText":"Del monte del norte vuelan piedras. Son duendes tirapiedras: antes de tirar marcan el sitio en el suelo. Cuando la veas, apártate; luego acércate y golpea. El vigor se gasta al correr y al lanzar: vigílalo.","progressText":"Fíjate en la marca del suelo antes de cada pedrada.","completeText":"Ni una piedra más. Has aprendido a leer el monte.","rewards":{"xp":50,"gold":10}},
+    "q_igu_pesca": {"name":"La cena de Nena","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Nena no ha tenido tiempo de pescar. En la poza de marea, al este, saca dos capturas.","giver":"boat_igu","requires":["q_igu_satos"],"objectives":[{"type":"fish","count":2,"text":"Capturas en la poza de marea"}],"offerText":"Con tanto sato no he pescado nada. En la poza de marea, al este, hay peces atrapados. Haz clic en el agua y espera: cuando el corcho se hunda, clic otra vez.","progressText":"Paciencia: si tiras antes de que se hunda, se va.","completeText":"Con esto ceno yo y cenas tú. Lo demás que saques es tuyo.","rewards":{"xp":30,"items":[{"itemId":"minor_health_potion","quantity":1}]}},
+    "q_igu_marcas": {"name":"Lo que deja la marea","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Con la marea baja han aparecido marcas en una roca del sur. Un sato grande ronda por allí. Ve a verlas y cuéntaselo a Don Eligio.","giver":"warden_igu","requires":["q_igu_duendes","q_igu_pesca"],"objectives":[{"type":"reach","x":760,"y":150,"radius":7,"text":"Mira la roca marcada (sur)"},{"type":"kill","archetypes":["alpha_wolf"],"count":1,"text":"El sato grande","spawn":{"x":765,"y":152,"radius":3}},{"type":"kill","archetypes":["melee"],"count":2,"text":"Los satos que lo siguen","spawn":{"x":765,"y":152,"radius":4}},{"type":"talk","npcId":"warden_igu","text":"Cuéntaselo a Don Eligio"}],"offerText":"Con la marea baja salen marcas en la roca del sur: espirales, como las de las Piedras Pintadas, pero sin luz. Ve a verlas. Ojo: por allí ronda un sato más grande que los otros, y no anda solo. Lleva pociones.","progressText":"La roca del sur. Y cuidado con el sato grande.","completeText":"¿Espirales que miran al continente? Mi abuela decía que tierra adentro hay más. Cuando quieras cruzar a Pedasol, habla con Nena. Te aviso: no fía.","turnIn":"warden_igu","rewards":{"xp":90,"gold":15}}
   }
 }

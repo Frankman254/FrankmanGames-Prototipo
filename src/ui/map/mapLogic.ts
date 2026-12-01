@@ -502,7 +502,8 @@ export interface TrackedQuest {
     name: string;
     state: string;
     turnIn: { id: string; name: string };
-    objectives: { done: boolean; text: string }[];
+    /** `current` hace falta para seguir un rastro (REB-04); sin él se cuenta desde el primer punto. */
+    objectives: { done: boolean; text: string; current?: number }[];
 }
 
 export interface QuestTarget extends Vec {
@@ -539,7 +540,14 @@ export function questTarget(
         const label = q.objectives[i]?.text ?? o.text;
         switch (o.type) {
             case 'reach':
+            case 'leave':
                 return { x: o.x, y: o.y, label, radius: o.radius };
+            case 'route': {
+                // REB-04: la flecha apunta al siguiente punto del rastro.
+                const next = o.points[q.objectives[i]?.current ?? 0];
+                if (next) return { x: next.x, y: next.y, label, radius: o.radius };
+                break;
+            }
             case 'kill':
                 if (o.spawn)
                     return {

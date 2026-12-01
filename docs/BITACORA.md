@@ -1,3 +1,43 @@
+## 2026-12-01 — REB-04: misiones 1–5, secundarias y despertar por clase (Claude B)
+
+**Archivos:** `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/i18n/en.content.json`, `data/stones.json` (solo la lancha `iguanera_pedasol`, con permiso del coordinador), `src/rpg/contracts.ts`, `src/rpg/content.ts`, `src/rpg/quests.ts`, `src/ui/map/mapLogic.ts`, `tests/reb04_misiones.test.ts` (nueva), `tests/rpg/quests.test.ts`, `tests/rpg/questChain.test.ts`, `tests/zones.test.ts`.
+
+**Qué se hizo:**
+- **Principal.** Hay cinco misiones, `a1_despertar` → `a1_piedra` → `a1_cruce` → `a1_duendes` → `a1_estacas`, en Iguanera, Pedasol y las Sabanas. Cada una lleva una nota `_cuenta` que dice quién le debe qué a quién. La lancha a Pedasol ya no espera a `q_igu_marcas`, sino al pasaje (`a1_cruce`).
+- **Despertar por clase.** Eligio tiene un texto distinto para cada clase. Hay una misión de clase para cada una: `c_brasa_ceniza`, `c_hilo_suelto` y `c_plumas_arena`.
+- **Secundarias nuevas:**
+  - humor: `s_ped_chisme`;
+  - pesca: `s_igu_anguila`;
+  - secreto: `s_ped_escondite`;
+  - misterio: `s_sab_luces`.
+
+  Las 10 misiones de antes siguen como secundarias, con retoques de texto.
+- **PNJ nuevos:** Chabela Pinzón y Tito Barría (Pedasol); Cuca Saavedra y Aurelio Batista (fonda de las Sabanas).
+- **Objetivos nuevos.** `leave` deja objetos en un sitio y los gasta. `route` es una ruta de puntos en orden y se guarda. La condición de diálogo `class` y `QuestDef.classes` bloquean las misiones de otra clase.
+- **Reparto de XP (PROPUESTA):** la principal da 10 070 XP (39 % de las 25 715 que llevan al nivel 10), las secundarias 5 510 (21 %) y cada misión de clase 1 100.
+- **Estado.** Todos los textos y cifras son borrador. Las misiones nuevas llevan `_estado: PROPUESTA…`.
+
+**Pruebas acotadas.** `tests/zones.test.ts` («primera franja») y `tests/rpg/questChain.test.ts` miran ahora solo la cadena «Encargos del pueblo». Lo que dejaron de mirar lo cubre `tests/reb04_misiones.test.ts`:
+- «cada misión caza en su zona» exige que los monstruos de cada misión de Iguanera caigan en la zona `iguanera` y que los de Pedasol y las Sabanas caigan en `sabanas`. Pedasol es zona segura y su entorno es `sabanas`.
+- «las cadenas jugadas con la sesión» recorre la cadena de cada clase del nivel 1 al 10.
+
+**Validación:**
+- `npx tsc --noEmit` pasa limpio.
+- `tests/reb04_misiones.test.ts` (13 pruebas) y `tests/zones.test.ts` pasan.
+- `npm test` da 4 fallos ajenos: la zona `fonda_sabanas` de REB-03, todavía sin commitear (música, patrón, bioma y senda).
+
+**Evidencia:** `work/claude-reb04/capturas/` (recorrido en Electron con `work/claude-reb04/recorrido.mjs`).
+- Despertar de las tres clases.
+- Cadena completa con `ember_vanguard` hasta el nivel 10, sin F4/F5/F6.
+- Las muertes se mandan como señales, no se pelean en tiempo real. La caza que falta para el 10 se suma y es el 37 % de la XP.
+- 0 errores de consola (`informe.json`).
+
+**Pendiente de otros:**
+- El degradado de nivel de las Sabanas, centrado en Raspadura, pone los monstruos de Pedasol a nivel 7–9 y los de las estacas a 4–6, al revés que la historia. Es de REB-03.
+- Las familias de REB-02 aún no están en `enemies.json`; las misiones usan arquetipos actuales, con nota `_familia`.
+
+---
+
 ## 2026-12-01 — REB-02a: añadir `family` opcional a enemigos (Junie)
 
 **Archivos:** `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/rpg/content.test.ts`, `docs/TAREAS.md` y `docs/BITACORA.md`.

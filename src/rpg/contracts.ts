@@ -1097,7 +1097,17 @@ export type QuestObjectiveDef =
     /** Hablar con un PNJ. */
     | { type: 'talk'; npcId: string; text: string }
     /** Llegar a menos de `radius` m de un punto. */
-    | { type: 'reach'; x: number; y: number; radius: number; text: string };
+    | { type: 'reach'; x: number; y: number; radius: number; text: string }
+    /**
+     * REB-04 · Dejar algo a cambio: llegar a menos de `radius` m de un punto con
+     * `count` de `itemId` en la mochila. Al llegar se quedan allí (se gastan).
+     */
+    | { type: 'leave'; itemId: string; count: number; x: number; y: number; radius: number; text: string }
+    /**
+     * REB-04 · Seguir un rastro: pasar por los puntos en orden (cada uno a menos
+     * de `radius` m). El progreso es cuántos lleva.
+     */
+    | { type: 'route'; points: { x: number; y: number }[]; radius: number; text: string };
 
 export interface QuestRewardDef {
     xp: number;
@@ -1120,6 +1130,8 @@ export interface QuestDef {
     minLevel: number;
     /** Misiones que hay que haber completado antes (cadenas). */
     requires: string[];
+    /** REB-04 · Sólo para estas clases (vacío = todas). */
+    classes: string[];
     /** Lo que dice el PNJ al ofrecerla, mientras está en curso y al entregarla. */
     offerText: string;
     progressText: string;
@@ -1133,6 +1145,8 @@ export type DialogueCondition =
     | { type: 'quest'; questId: string; states: QuestState[] }
     | { type: 'level'; min: number; max: number }
     | { type: 'hasItem'; itemId: string; quantity: number }
+    /** REB-04 · La clase del personaje es una de éstas (despertar por clase). */
+    | { type: 'class'; classes: string[] }
     | { type: 'not'; condition: DialogueCondition };
 
 /** Lo que hace una opción además de saltar de nodo. */

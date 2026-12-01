@@ -50,7 +50,7 @@ export abstract class QuestObjective<D extends QuestObjectiveDef = QuestObjectiv
      * Cuánto avanza con esta señal (0 = no le afecta). `othersDone` dice si el
      * resto de objetivos de la misión ya está cumplido.
      */
-    progressFrom(_s: QuestSignal, _othersDone: boolean): number {
+    progressFrom(_s: QuestSignal, _othersDone: boolean, _c?: Character): number {
         return 0;
     }
 
@@ -120,6 +120,37 @@ export class ReachObjective extends QuestObjective<Def<'reach'>> {
     }
 }
 
+const within = (s: { x: number; y: number }, p: { x: number; y: number }, r: number): boolean =>
+    (s.x - p.x) ** 2 + (s.y - p.y) ** 2 <= r * r;
+
+/**
+ * REB-04 · Dejar algo a cambio: cuenta al llegar al sitio con lo que se deja en
+ * la mochila. El diario lo quita de la mochila en ese momento.
+ */
+export class LeaveObjective extends QuestObjective<Def<'leave'>> {
+    get required(): number {
+        return 1;
+    }
+    override progressFrom(s: QuestSignal, _othersDone: boolean, c?: Character): number {
+        if (s.type !== 'position' || !c) return 0;
+        if (c.inventory.count(this.def.itemId) < this.def.count) return 0;
+        return within(s, this.def, this.def.radius) ? 1 : 0;
+    }
+}
+
+/** REB-04 · Seguir un rastro: los puntos se cuentan en orden; saltarse uno no vale. */
+export class RouteObjective extends QuestObjective<Def<'route'>> {
+    get required(): number {
+        return this.def.points.length;
+    }
+    /** Se llama con el progreso guardado: avanza sólo si está en el siguiente punto. */
+    stepFrom(s: QuestSignal, done: number): number {
+        if (s.type !== 'position') return 0;
+        const next = this.def.points[done];
+        return next && within(s, next, this.def.radius) ? 1 : 0;
+    }
+}
+
 /** Registro: un tipo de objetivo nuevo = una subclase más y su entrada aquí. */
 const OBJECTIVE_TYPES: { [K in QuestObjectiveDef['type']]: (d: Def<K>) => QuestObjective } = {
     kill: (d) => new KillObjective(d),
@@ -127,6 +158,8 @@ const OBJECTIVE_TYPES: { [K in QuestObjectiveDef['type']]: (d: Def<K>) => QuestO
     fish: (d) => new FishObjective(d),
     talk: (d) => new TalkObjective(d),
     reach: (d) => new ReachObjective(d),
+    leave: (d) => new LeaveObjective(d),
+    route: (d) => new RouteObjective(d),
 };
 
 export function createObjective(def: QuestObjectiveDef): QuestObjective {
@@ -196,6 +229,7 @@ export class QuestLog {
         if (a) return a.ready(this.character) ? 'ready' : 'active';
         const d = this.def(questId);
         if (!d) return 'locked';
+        if (d.classes.length > 0 && !d.classes.includes(this.character.classDef.id)) return 'locked';
         if (this.character.level < d.minLevel) return 'locked';
         return d.requires.every((r) => this.completed.has(r)) ? 'available' : 'locked';
     }
@@ -206,8 +240,11 @@ export class QuestLog {
         const st = this.state(questId);
         if (st === 'active' || st === 'ready') return fail('Ya la tienes');
         if (st === 'completed') return fail('Ya la completaste');
-        if (st === 'locked')
+        if (st === 'locked') {
+            if (d.classes.length > 0 && !d.classes.includes(this.character.classDef.id))
+                return fail('No es un encargo para tu clase');
             return fail(this.character.level < d.minLevel ? `Necesitas nivel ${d.minLevel}` : 'Todavía no');
+        }
         const a = new ActiveQuest(d);
         this.active.set(questId, a);
         this.trackedId ??= questId;
@@ -265,9 +302,12 @@ export class QuestLog {
             a.objectives.forEach((o, i) => {
                 if (o.live || a.progress[i]! >= o.required) return;
                 const othersDone = a.objectives.every((_, j) => j === i || a.done(j, c));
-                const add = o.progressFrom(s, othersDone);
+                const add =
+                    o instanceof RouteObjective ? o.stepFrom(s, a.progress[i]!) : o.progressFrom(s, othersDone, c);
                 if (add > 0) {
                     a.progress[i] = Math.min(o.required, a.progress[i]! + add);
+                    // Lo que se deja a cambio se queda en el sitio.
+                    if (o.def.type === 'leave') this.removeItems(o.def.itemId, o.def.count);
                     any = true;
                 }
             });
@@ -416,6 +456,8 @@ export class QuestLog {
                 return this.character.level >= k.min && this.character.level <= k.max;
             case 'hasItem':
                 return this.character.inventory.count(k.itemId) >= k.quantity;
+            case 'class':
+                return k.classes.includes(this.character.classDef.id);
             case 'not':
                 return !this.holds(k.condition);
         }

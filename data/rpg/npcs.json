@@ -364,9 +364,69 @@
             "conditions": [
               {
                 "type": "quest",
-                "questId": "q_igu_marcas",
+                "questId": "a1_cruce",
                 "states": [
                   "completed"
+                ]
+              }
+            ]
+          },
+          {
+            "node": "wake_ember",
+            "conditions": [
+              {
+                "type": "class",
+                "classes": [
+                  "ember_vanguard"
+                ]
+              },
+              {
+                "type": "quest",
+                "questId": "a1_despertar",
+                "states": [
+                  "available",
+                  "active",
+                  "ready"
+                ]
+              }
+            ]
+          },
+          {
+            "node": "wake_weaver",
+            "conditions": [
+              {
+                "type": "class",
+                "classes": [
+                  "storm_weaver"
+                ]
+              },
+              {
+                "type": "quest",
+                "questId": "a1_despertar",
+                "states": [
+                  "available",
+                  "active",
+                  "ready"
+                ]
+              }
+            ]
+          },
+          {
+            "node": "wake_hunter",
+            "conditions": [
+              {
+                "type": "class",
+                "classes": [
+                  "mangrove_hunter"
+                ]
+              },
+              {
+                "type": "quest",
+                "questId": "a1_despertar",
+                "states": [
+                  "available",
+                  "active",
+                  "ready"
                 ]
               }
             ]
@@ -402,6 +462,33 @@
                 "next": null
               }
             ]
+          },
+          "wake_ember": {
+            "text": "¡Epa, despertaste! Te saqué del agua con la camisa todavía humeando. Olías a monte quemado, como cuando queman la caña en verano. No sé de dónde vienes, pero el mar no apaga lo que traes encima.",
+            "options": [
+              {
+                "text": "¿Dónde estoy?",
+                "next": "help"
+              }
+            ]
+          },
+          "wake_weaver": {
+            "text": "¡Epa, despertaste! Te saqué del agua y, fíjate, no estabas ni mojado: la lluvia te caía alrededor sin tocarte. Tienes unos hilos de luz entre los dedos que todavía no me explico.",
+            "options": [
+              {
+                "text": "¿Dónde estoy?",
+                "next": "help"
+              }
+            ]
+          },
+          "wake_hunter": {
+            "text": "¡Epa, despertaste! Te saqué del agua agarrado a una raíz de mangle como si fuera tuya. Las fragatas te siguieron toda la mañana; a mí no me siguen ni los perros.",
+            "options": [
+              {
+                "text": "¿Dónde estoy?",
+                "next": "help"
+              }
+            ]
           }
         }
       }
@@ -422,7 +509,7 @@
             "conditions": [
               {
                 "type": "quest",
-                "questId": "q_igu_marcas",
+                "questId": "a1_cruce",
                 "states": [
                   "completed"
                 ]
@@ -435,7 +522,7 @@
         ],
         "nodes": {
           "hello": {
-            "text": "La lancha sale cuando Don Eligio diga que estás listo. Mientras, hay trabajo.",
+            "text": "La lancha sale cuando Don Eligio diga que estás listo y cuando me pagues el pasaje. Mientras, hay trabajo.",
             "options": [
               {
                 "text": "¿Adónde va la lancha?",
@@ -457,6 +544,200 @@
             "options": [
               {
                 "text": "Vamos.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tienda_ped": {
+      "name": "Chabela Pinzón",
+      "title": "Tendera de la plaza",
+      "_estado": "PROPUESTA (REB-04): nombre, sitio y texto en borrador pendientes del creador.",
+      "position": {
+        "x": 433,
+        "y": 14
+      },
+      "look": "elder",
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "after",
+            "conditions": [
+              {
+                "type": "quest",
+                "questId": "a1_duendes",
+                "states": [
+                  "completed"
+                ]
+              }
+            ]
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Bienvenido a Pedasol. Aquí hay plaza, tienda y duendes, y de los tres solo la tienda cierra temprano.",
+            "options": [
+              {
+                "text": "¿Duendes?",
+                "next": "duendes"
+              }
+            ]
+          },
+          "duendes": {
+            "text": "Chiquitos, con sombrero, y tiran piedras con una puntería que ya quisiera el equipo de béisbol del pueblo.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          },
+          "after": {
+            "text": "Desde que les dejaste las pociones, los duendes saludan. De lejos, pero saludan. Por el camino del oeste se va a las Sabanas; para en la fonda de Doña Cuca, que allí se come bien.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "pesca_ped": {
+      "name": "Tito Barría",
+      "title": "Pescador del muelle",
+      "_estado": "PROPUESTA (REB-04): nombre, sitio y texto en borrador pendientes del creador.",
+      "position": {
+        "x": 446,
+        "y": 4
+      },
+      "look": "fisher",
+      "model": "npc.pescadora",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Aquí no pica nada desde que los duendes me robaron la dentadura. Bueno, pica, pero yo no lo puedo morder.",
+            "options": [
+              {
+                "text": "¿Algún consejo?",
+                "next": "tip"
+              }
+            ]
+          },
+          "tip": {
+            "text": "Si te dicen algo en este pueblo, apúntalo. Aquí un recado da la vuelta a la plaza y vuelve casado.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "fonda_sab": {
+      "name": "Cuca Saavedra",
+      "title": "Fondera del camino",
+      "_estado": "PROPUESTA (REB-04): nombre, sitio y texto en borrador pendientes del creador.",
+      "position": {
+        "x": 336,
+        "y": 99
+      },
+      "look": "elder",
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "after",
+            "conditions": [
+              {
+                "type": "quest",
+                "questId": "a1_estacas",
+                "states": [
+                  "completed"
+                ]
+              }
+            ]
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Pase, pase, que la fonda no muerde. Hay sancocho, hay arroz con guandú y hay chisme, que es gratis.",
+            "options": [
+              {
+                "text": "¿Qué chisme?",
+                "next": "chisme"
+              }
+            ]
+          },
+          "chisme": {
+            "text": "Que la Compañía del Atajo anda midiendo todo lo que no se mueve. Y lo que se mueve, lo espanta.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          },
+          "after": {
+            "text": "Así que la Piedra no tiene papel. Mi abuelo tampoco tenía papel y bien que vivió en esta tierra ochenta años. Sigue hasta Villa Raspadura, que allí alguien va a querer oír esto.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "topo_sab": {
+      "name": "Aurelio Batista",
+      "title": "Topógrafo de la Compañía",
+      "_estado": "PROPUESTA (REB-04): nombre, sitio y texto en borrador pendientes del creador.",
+      "position": {
+        "x": 330,
+        "y": 96
+      },
+      "look": "guard",
+      "model": "npc.guardia_h",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Buenas. Aurelio Batista, topógrafo. No toque las estacas, que me cuesta un día ponerlas y a los satos un minuto quitarlas.",
+            "options": [
+              {
+                "text": "¿Qué mide?",
+                "next": "mide"
+              }
+            ]
+          },
+          "mide": {
+            "text": "Lo que me mandan. Yo soy de Chitrí, ¿sabe? A mí esto tampoco me gusta, pero el sueldo llega a tiempo, y eso aquí no lo puede decir casi nadie.",
+            "options": [
+              {
+                "text": "Hasta luego.",
                 "next": null
               }
             ]

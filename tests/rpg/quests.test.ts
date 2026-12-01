@@ -31,6 +31,7 @@ function quest(id: string, objectives: QuestObjectiveDef[], extra: Partial<Quest
         turnIn: 'fisher',
         minLevel: 1,
         requires: [],
+        classes: [],
         offerText: 'oferta',
         progressText: 'en curso',
         completeText: 'gracias',
@@ -67,13 +68,16 @@ describe('misiones: datos', () => {
         expect(c.npcs['fisher']!.merchantId).toBeNull();
         // La cadena usa todos los tipos de objetivo.
         const types = new Set(Object.values(c.quests).flatMap((q) => q.objectives.map((o) => o.type)));
-        expect([...types].sort()).toEqual(['collect', 'fish', 'kill', 'reach', 'talk']);
+        // REB-04 añade leave (dejar algo a cambio) y route (seguir un rastro).
+        expect([...types].sort()).toEqual(['collect', 'fish', 'kill', 'leave', 'reach', 'route', 'talk']);
     });
 
     it('los PNJ nuevos están en el pueblo, cerca de (128, 128), salvo los de Iguanera, Berto y la cripta', () => {
         // Creador (2026-11-25): «berto debe estar en la propia puerta de la mazmorra» y «dentro de
         // la mazmorra deberia haber un Npc…» (CLA-CRIPTA2: los `crypt` viven en los pisos).
-        const fuera = (id: string): boolean => id.endsWith('_igu') || id === 'crypt_warden';
+        // REB-04: los de Pedasol (_ped) y las Sabanas (_sab) viven en sus zonas.
+        const fuera = (id: string): boolean =>
+            id.endsWith('_igu') || id.endsWith('_ped') || id.endsWith('_sab') || id === 'crypt_warden';
         for (const n of Object.values(content().npcs).filter((x) => !fuera(x.id) && !x.crypt)) {
             expect(Math.hypot(n.position.x - 128, n.position.y - 128), n.id).toBeLessThan(25);
         }

@@ -1240,7 +1240,7 @@ function optList<T>(r: Reader, o: Obj, key: string, read: (rr: Reader, v: unknow
 
 function parseCondition(r: Reader, raw: unknown): DialogueCondition {
     const o = r.obj(raw);
-    const type = r.str(o, 'type', ['quest', 'level', 'hasItem', 'not']);
+    const type = r.str(o, 'type', ['quest', 'level', 'hasItem', 'class', 'not']);
     switch (type) {
         case 'quest': {
             const st = o['states'] === undefined ? [r.str(o, 'state', QUEST_STATES)] : strList(r, o, 'states');
@@ -1256,6 +1256,11 @@ function parseCondition(r: Reader, raw: unknown): DialogueCondition {
         }
         case 'hasItem':
             return { type, itemId: r.str(o, 'itemId'), quantity: r.num(o, 'quantity', { int: true, min: 1, def: 1 }) };
+        case 'class': {
+            const classes = strList(r, o, 'classes');
+            if (classes.length === 0) r.fail('classes', 'hace falta al menos una clase');
+            return { type, classes };
+        }
         default:
             return { type: 'not', condition: parseCondition(r.child('condition'), o['condition']) };
     }
@@ -1366,7 +1371,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
 
 function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
     const o = r.obj(raw);
-    const type = r.str(o, 'type', ['kill', 'collect', 'fish', 'talk', 'reach']);
+    const type = r.str(o, 'type', ['kill', 'collect', 'fish', 'talk', 'reach', 'leave', 'route']);
     const text = r.str(o, 'text');
     switch (type) {
         case 'kill': {
@@ -1406,6 +1411,25 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
             };
         case 'talk':
             return { type, npcId: r.str(o, 'npcId'), text };
+        case 'leave':
+            return {
+                type,
+                itemId: r.str(o, 'itemId'),
+                count: r.num(o, 'count', { int: true, min: 1, max: 999 }),
+                x: r.num(o, 'x'),
+                y: r.num(o, 'y'),
+                radius: r.num(o, 'radius', { min: 0.5, max: 60 }),
+                text,
+            };
+        case 'route': {
+            const points = r.arr(o, 'points').map((v, i) => {
+                const pr = r.child(`points[${i}]`);
+                const po = pr.obj(v);
+                return { x: pr.num(po, 'x'), y: pr.num(po, 'y') };
+            });
+            if (points.length === 0) r.fail('points', 'hace falta al menos un punto');
+            return { type, points, radius: r.num(o, 'radius', { min: 0.5, max: 60 }), text };
+        }
         default:
             return {
                 type: 'reach',
@@ -1432,6 +1456,7 @@ function parseQuest(id: string, o: Obj, r: Reader): QuestDef {
         turnIn: optStr(r, o, 'turnIn', giver),
         minLevel: r.num(o, 'minLevel', { int: true, min: 1, def: 1 }),
         requires: o['requires'] === undefined ? [] : strList(r, o, 'requires'),
+        classes: o['classes'] === undefined ? [] : strList(r, o, 'classes'),
         offerText: r.str(o, 'offerText'),
         progressText: r.str(o, 'progressText'),
         completeText: r.str(o, 'completeText'),
@@ -1901,6 +1926,10 @@ function checkQuestReferences(
     const checkCondition = (file: string, path: string, k: DialogueCondition): void => {
         if (k.type === 'quest') needQuest(file, `${path}.questId`, k.questId);
         if (k.type === 'hasItem') needItem(file, `${path}.itemId`, k.itemId);
+        if (k.type === 'class')
+            k.classes.forEach((id, i) => {
+                if (!c.classes[id]) fail(file, `${path}.classes[${i}]`, `clase desconocida "${id}"`);
+            });
         if (k.type === 'not') checkCondition(file, `${path}.condition`, k.condition);
     };
     for (const n of Object.values(c.npcs)) {
@@ -1928,13 +1957,16 @@ function checkQuestReferences(
         if (!c.npcs[q.giver]) fail('quests.json', `${p}.giver`, `PNJ desconocido "${q.giver}"`);
         if (!c.npcs[q.turnIn]) fail('quests.json', `${p}.turnIn`, `PNJ desconocido "${q.turnIn}"`);
         q.requires.forEach((r, i) => needQuest('quests.json', `${p}.requires[${i}]`, r));
+        q.classes.forEach((id, i) => {
+            if (!c.classes[id]) fail('quests.json', `${p}.classes[${i}]`, `clase desconocida "${id}"`);
+        });
         q.objectives.forEach((o, i) => {
             const op = `${p}.objectives[${i}]`;
             if (o.type === 'kill')
                 for (const a of o.archetypes)
                     if (!archetypes.includes(a))
                         fail('quests.json', `${op}.archetypes`, `arquetipo desconocido "${a}"`);
-            if (o.type === 'collect') needItem('quests.json', `${op}.itemId`, o.itemId);
+            if (o.type === 'collect' || o.type === 'leave') needItem('quests.json', `${op}.itemId`, o.itemId);
             if (o.type === 'fish') o.itemIds.forEach((id) => needItem('quests.json', `${op}.itemIds`, id));
             if (o.type === 'talk' && !c.npcs[o.npcId])
                 fail('quests.json', `${op}.npcId`, `PNJ desconocido "${o.npcId}"`);
