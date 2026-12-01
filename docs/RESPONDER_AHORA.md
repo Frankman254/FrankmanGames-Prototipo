@@ -155,6 +155,7 @@ Con A, Claude ya tiene las franjas preparadas y apagadas. Se encienden en cuanto
 
 No hace falta que lo mires ahora. Lo retomo cuando la rebanada esté jugable, o antes si una tarea lo necesita.
 
+- **REB-02e (medición, sin cambios de cifras):** ¿Es esperable que el grupo con Nido dé 0/10 victorias y 10/10 muertes a todas las clases sin puntos en niveles 3, 6 y 10, y que también cause 10/10 muertes a la Vanguardia y Tejedora `preparadas` en nivel 6 y a la Tejedora `preparada` en nivel 10? Informe: `work/junie-reb02e/INFORME.md` (1080 combates; 10 semillas).
 - **Lista de «Probar en el juego»** de ACCIONES_CREADOR (cripta, canciones de pueblo, ajuar de la Diablica, jinetes, casa…): espera. Lo único que necesito que pruebes es la rebanada.
 - **Fábrica de assets:**
   - descargas CC0;

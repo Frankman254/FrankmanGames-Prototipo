@@ -1,3 +1,15 @@
+## 2026-12-01 — REB-02e: medición de las tres familias (Junie)
+
+**Qué se hizo:** medición con `PlayerBot` y `World` reales a 60 Hz: tres clases, niveles 3/6/10, cada familia en encuentro suelto y grupo, perfiles `sin_puntos`/`preparado`, diez semillas por combinación (1.080 combates). Los niveles se fijan en copias en memoria. No se cambiaron cifras productivas, datos ni reglas.
+
+**Hallazgo:** el grupo con Nido tuvo 0/10 victorias y 10/10 muertes para todas las clases sin puntos en los tres niveles; con `preparado`, Vanguardia y Tejedora cayeron 10/10 en nivel 6 y Tejedora 10/10 en nivel 10. Se anotó una pregunta para el creador en `RESPONDER_AHORA.md`. No hubo topes de 120 s. H04 (≤30 s) corresponde a nivel 1 sin equipo y no es un umbral de esta matriz.
+
+**Validación:** piloto de 12 combates y matriz de 1.080; `npm test` (492 archivos, 5.436 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` y `npm run docs:check` (260 rutas) limpios. No aplica Electron: medición de simulación, sin cambio visual.
+
+**Evidencia:** `work/junie-reb02e/INFORME.md`, `work/junie-reb02e/runs.json` y ejecutor reproducible `work/junie-reb02e/medir.ts`.
+
+---
+
 ## 2026-12-01 — REB-02b: comejenes y el nido (Junie, parcial; bloqueada)
 
 **Archivos:** `src/sim/{bossPhases,crowd,enemies,world}.ts`, `src/rpg/content.ts`, `data/{assets,enemies}.json`, `data/i18n/en.content.json`; `tests/reb02b_comejenes.test.ts` y pruebas de catálogo/rango.
