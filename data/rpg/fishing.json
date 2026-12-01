@@ -18,6 +18,6 @@
       "nightLootTable": "fishing_meadow_night"
     },
     "poza_iguanera": {"name":"Poza de marea de Iguanera","x":800,"y":240,"radius":7,"lootTable":"fishing_meadow","nightLootTable":"fishing_meadow_night"},
-    "costa_pedasol": {"_origen":"REB-03: cifras y tablas copiadas de poza_iguanera, mismo nivel (1–6). Sitio de pesca de Pedasol para la secundaria de pesca.","name":"Orilla del muelle de Pedasol","x":512,"y":40,"radius":7,"lootTable":"fishing_meadow","nightLootTable":"fishing_meadow_night"}
+    "costa_pedasol": {"_origen":"REB-03: cifras y tablas copiadas de poza_iguanera, mismo nivel (1–6). Sitio de pesca de Pedasol para la secundaria de pesca.","name":"Orilla del muelle de Pedasol","x":498,"y":40,"radius":7,"lootTable":"fishing_meadow","nightLootTable":"fishing_meadow_night"}
   }
 }
