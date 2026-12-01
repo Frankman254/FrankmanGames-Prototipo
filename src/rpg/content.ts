@@ -8,6 +8,7 @@ import { DEFAULT_POINT_COSTS, type PointCost } from './statCapital';
 import type { GatherNodeDef, ProfessionsDef, RecipeDef } from './professions';
 import {
     ELEMENTS,
+    ENEMY_FAMILIES,
     EQUIP_SLOTS,
     HINDER_FAMILIES,
     ITEM_CATEGORIES,
@@ -23,6 +24,7 @@ import {
     type ContentDb,
     type EffectDef,
     type Element,
+    type EnemyFamily,
     type EnemyInfoDef,
     type ItemDef,
     type ItemSetDef,
@@ -909,6 +911,7 @@ function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoDef {
     const lt = o['lootTable'];
     if (lt !== null && (typeof lt !== 'string' || lt.length === 0))
         r.fail('lootTable', 'se esperaba un id de tabla o null');
+    const family = o['family'] === undefined ? undefined : (r.str(o, 'family', ENEMY_FAMILIES) as EnemyFamily);
     return {
         id,
         name: r.str(o, 'name'),
@@ -917,6 +920,7 @@ function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoDef {
         lootTable: lt,
         element: o['element'] === undefined ? 'earth' : element(r, o),
         stats: statBlock(r, o, 'stats'),
+        ...(family !== undefined ? { family } : {}),
     };
 }
 

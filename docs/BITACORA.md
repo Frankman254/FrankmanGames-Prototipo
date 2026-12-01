@@ -1,3 +1,15 @@
+## 2026-12-01 — REB-02a: añadir `family` opcional a enemigos (Junie)
+
+**Archivos:** `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/rpg/content.test.ts`, `docs/TAREAS.md` y `docs/BITACORA.md`.
+
+**Qué se hizo:** `EnemyInfoDef` admite `family` opcional, limitado a `duendes`, `comejenes` o `gallotes`; `parseEnemyInfo` conserva el valor y omite la propiedad si falta. No se modificaron los JSON productivos: las 72 fichas actuales siguen idénticas cuando no incluyen familia.
+
+**Validación:** La prueba nueva falló antes del cambio para los tres valores y para el valor inválido; después `tests/rpg/content.test.ts` pasó 14/14 y las 72 fichas actuales quedaron iguales al retirar la familia de prueba. `npm run typecheck` y `npm run docs:check` (255 rutas) terminaron limpios. La última ejecución de `npm test`, con cambios concurrentes de REB-04, tuvo 5.401 aprobadas y 2 fallidas: `tests/reb04_misiones.test.ts` (el punto `c_hilo_suelto` no es transitable) y `tests/zones.test.ts` (`fonda_sab` queda fuera de zona segura); la suite previa a esos cambios pasó completa. No se modificaron esos archivos. No aplica Electron: cambio de parser sin efecto visual.
+
+**Evidencia:** `tests/rpg/content.test.ts` (regresión previa, tres valores, valor inválido y comparación de las 72 fichas).
+
+---
+
 ## 2026-12-01 — REB-01: revisión de dirección y arranque de la rebanada 1–10 (Claude, coordinador)
 
 **Archivos:** `docs/RESPONDER_AHORA.md` (nuevo, pedido por el creador), `docs/TAREAS.md` (sección Rebanada 1–10 y lotes), `docs/ACCIONES_CREADOR.md` (enlace), `.gitignore` (`.junie/plans/`), `scripts/mac/junie_continuo.sh` (sin reserva por defecto; la cola no se versiona). Se sacan del índice 93 archivos de `work/` y 3 de `.junie/plans/`; siguen en disco.

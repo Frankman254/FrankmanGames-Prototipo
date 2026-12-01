@@ -1037,11 +1037,15 @@ export interface GameSessionFactory {
 
 // ─── Añadidos de la rama A (slice03-sistemas) ──────────────────────────────
 
+export const ENEMY_FAMILIES = ['duendes', 'comejenes', 'gallotes'] as const;
+export type EnemyFamily = (typeof ENEMY_FAMILIES)[number];
+
 /** Datos RPG de un arquetipo enemigo de `data/enemies.json` (nombre, nivel, XP, botín). */
 export interface EnemyInfoDef {
     /** Id del arquetipo de la simulación. */
     id: string;
     name: string;
+    family?: EnemyFamily;
     level: number;
     xp: number;
     /** Id de `LootTableDef`, o null si no suelta nada. */

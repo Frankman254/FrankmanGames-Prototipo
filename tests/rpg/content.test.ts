@@ -28,6 +28,38 @@ describe('contenido RPG', () => {
         for (const e of Object.values(c.enemies)) expect(e.lootTable).not.toBeNull();
     });
 
+    it('mantiene las 72 fichas actuales cuando no tienen familia', () => {
+        const enemies = content().enemies;
+
+        expect(Object.keys(enemies)).toHaveLength(72);
+        expect(Object.values(enemies).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);
+    });
+
+    it.each(['duendes', 'comejenes', 'gallotes'] as const)('conserva family=%s al parsear', (family) => {
+        const baseline = content().enemies;
+        const raw = clone(rpgRawFiles()) as Record<string, any>;
+        raw['enemies'].enemies.ranged.family = family;
+
+        const parsed = parseRpgContent(raw as never, archetypes());
+        expect(Reflect.get(parsed.enemies.ranged!, 'family')).toBe(family);
+
+        const withoutFamily = Object.fromEntries(
+            Object.entries(parsed.enemies).map(([id, enemy]) => {
+                const copy = { ...enemy } as typeof enemy & { family?: string };
+                delete copy.family;
+                return [id, copy];
+            }),
+        );
+        expect(withoutFamily).toEqual(baseline);
+    });
+
+    it('rechaza familias que no pertenecen a la rebanada', () => {
+        const raw = clone(rpgRawFiles()) as Record<string, any>;
+        raw['enemies'].enemies.ranged.family = 'otra';
+
+        expect(() => parseRpgContent(raw as never, archetypes())).toThrow(/enemies\.ranged\.family/);
+    });
+
     it('combate v2: cada clase trae desplazamientos propios y hay defensas (clase o pergamino universal)', () => {
         const c = content();
         const MOVES = ['blink', 'swap', 'pull', 'recoil', 'knockback', 'dash', 'teleport'];
