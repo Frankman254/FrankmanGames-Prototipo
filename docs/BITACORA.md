@@ -1,3 +1,17 @@
+## 2026-12-01 — REB-03 (2): rótulo de la fonda y pesca en Pedasol (Claude A)
+
+**Archivos:** `src/main.ts` (solo `placeLabel`), `data/rpg/fishing.json`, `data/i18n/en.content.json` (una línea, excepción del coordinador), `docs/TAREAS.md` y `docs/BITACORA.md`.
+
+**Qué se hizo:**
+- **Rótulo.** En una zona segura, la barra superior ya no añade la Piedra Pintada más cercana. En la fonda decía «Fonda del camino · Pedasol · zona segura», y ahora dice «Fonda del camino · zona segura».
+- **Pesca.** Pedasol tiene su sitio, `costa_pedasol` («Orilla del muelle de Pedasol»), en (512, 40), radio 7, al sur del muelle. Sus cifras y tablas están copiadas de `poza_iguanera` (`_origen`).
+
+**Validación:** `npm test`, `npm run typecheck` y `npm run docs:check`. La pesca de cada sitio en 60 s simulados (`tests/rj26_openWorldFishing.test.ts`) incluye el nuevo.
+
+**Evidencia:** `work/claude-reb03/rotulo/` (antes y después en la fonda y en el corotú).
+
+---
+
 ## 2026-12-01 — REB-03: fichas de zona de Iguanera, Pedasol y Sabanas (Claude A)
 
 **Archivos:**

@@ -2629,7 +2629,8 @@ function placeLabel(p: { x: number; y: number }, zone: string | null): string | 
     const r = regionAt(overworld.atlas, p.x, p.y);
     const province = r ? (r.name ?? r.official) : null;
     let near: string | null = null;
-    let best = 250;
+    // REB-03: en una zona segura el sitio ya tiene nombre propio; la Piedra más cercana sería de otro pueblo.
+    let best = world.currentZone?.safe ? 0 : 250;
     for (const s of stonesDef.stones) {
         const q = stoneAt(s);
         const d = Math.hypot(q.x - p.x, q.y - p.y);
