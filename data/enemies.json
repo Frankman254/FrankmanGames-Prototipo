@@ -1736,6 +1736,30 @@
           "minLevel": 10
         }
       ]
+    },
+    "gallote_pelon": {
+      "_rol": "Morralla de Gallotes. Cifras copiadas del arquetipo de origen.",
+      "_origen": "melee",
+      "base": "melee",
+      "look": { "color": [0.2, 0.19, 0.17], "height": 0.9 }
+    },
+    "talingo_carterista": {
+      "_rol": "Morralla de aves. Cifras copiadas del arquetipo de origen.",
+      "_origen": "melee",
+      "base": "melee",
+      "look": { "color": [0.12, 0.16, 0.14], "height": 0.85 }
+    },
+    "tijereta_ladrona": {
+      "_rol": "Variante de costa. Cifras copiadas del arquetipo de origen.",
+      "_origen": "melee",
+      "base": "melee",
+      "look": { "color": [0.34, 0.28, 0.2], "height": 0.8 }
+    },
+    "gallote_rey": {
+      "_rol": "Jefe de zona de Gallotes. Cifras copiadas del arquetipo de origen.",
+      "_origen": "alpha_wolf",
+      "base": "alpha_wolf",
+      "look": { "color": [0.1, 0.1, 0.09], "height": 1.05 }
     }
   }
 }

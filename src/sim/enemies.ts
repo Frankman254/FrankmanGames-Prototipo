@@ -66,6 +66,8 @@ export interface Enemy {
     telegraphExtra: number;
     /** GRP-01: participante al que persigue cuando hay varios (ver `EnemySystem.targetOf`). */
     targetId?: number | null;
+    /** Regla opcional de selección de objetivo. */
+    targeting?: 'weakest';
 }
 
 /** Lo que los enemigos necesitan del mundo. */
@@ -262,6 +264,29 @@ export class EnemySystem {
         const list = ctx.players;
         if (!list) return ctx.player;
         const valid = (r: TargetRef): boolean => r.alive && !r.hidden;
+        if (e.targeting === 'weakest') {
+            let weakest: TargetRef | null = null;
+            let weakestRatio = Infinity;
+            let weakestDistance = Infinity;
+            for (const r of list) {
+                if (!valid(r)) continue;
+                const d = dist(e.pos, r.pos);
+                if (d > e.def.sightRange || !ctx.grid.lineOfSight(e.pos, r.pos)) continue;
+                const ratio =
+                    r.health !== undefined && r.maxHealth !== undefined && r.maxHealth > 0
+                        ? r.health / r.maxHealth
+                        : 1;
+                if (ratio < weakestRatio || (ratio === weakestRatio && d < weakestDistance)) {
+                    weakest = r;
+                    weakestRatio = ratio;
+                    weakestDistance = d;
+                }
+            }
+            if (weakest) {
+                e.targetId = weakest.id;
+                return weakest;
+            }
+        }
         if (e.targetId != null) {
             const cur = list.find((r) => r.id === e.targetId);
             if (cur && valid(cur)) return cur;

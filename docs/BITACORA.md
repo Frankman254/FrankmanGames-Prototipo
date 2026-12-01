@@ -1,3 +1,15 @@
+## 2026-12-01 — REB-02c: Gallotes, picada sobre el herido (Junie)
+
+**Archivos:** `src/sim/enemies.ts`, `src/sim/participants.ts`, `src/sim/world.ts`, `src/rpg/enemy.ts`, `src/rpg/content.ts`; `data/enemies.json`, `data/rpg/enemies.json`, `data/assets.json`, `data/i18n/en.content.json`; `tests/reb02c_gallotes.test.ts` y pruebas de catálogo; documentación de la rebanada.
+
+**Qué se hizo:** `targeting: "weakest"` selecciona en cada decisión al participante vivo y visible con menor porcentaje de vida, con desempate por cercanía; sin el dato se mantiene la selección existente. Se añadieron `gallote_pelon`, `talingo_carterista`, `tijereta_ladrona` y `gallote_rey`, con cifras heredadas de `melee`/`alpha_wolf`, sus modelos de ave y traducciones. Los spawns de zona quedan en REB-03, sin tocar los archivos de Claude A.
+
+**Validación:** `npm test` (490 archivos; 5.421 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `tests/reb02c_gallotes.test.ts` (6/6) y `npm run docs:check`.
+
+**Evidencia:** capturas Electron revisadas de las cuatro aves en `work/junie-reb02c/electron/`.
+
+---
+
 ## 2026-12-01 — REB-03 (2): rótulo de la fonda y pesca en Pedasol (Claude A)
 
 **Archivos:** `src/main.ts` (solo `placeLabel`), `data/rpg/fishing.json`, `data/terrain.json` (la poza), `data/i18n/en.content.json` (una línea, excepción del coordinador), `docs/TAREAS.md` y `docs/BITACORA.md`.

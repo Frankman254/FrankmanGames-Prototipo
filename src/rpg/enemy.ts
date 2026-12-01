@@ -15,8 +15,12 @@ export interface EnemyBody {
     health: number;
     /** Nivel del monstruo (el de la ficha si no hay zonas). */
     level?: number;
+    /** Selección de objetivo copiada de la ficha RPG, si la define. */
+    targeting?: 'weakest';
     def: { id: string; maxHealth: number; speed: number; attack?: { range?: number }; spells?: { range?: number }[] };
 }
+
+type EnemyInfoWithTargeting = EnemyInfoDef & { targeting?: 'weakest' };
 
 /** Lo que cambia por estar a otro nivel que el base (ver `src/sim/zones.ts`). */
 export interface EnemyLevelScale {
@@ -49,9 +53,10 @@ export class EnemyActor extends Actor {
         scale: EnemyLevelScale | null = null,
     ) {
         super();
-        const info = content.enemies[body.def.id];
+        const info = content.enemies[body.def.id] as EnemyInfoWithTargeting | undefined;
         if (!info) throw new Error(`enemigo sin ficha RPG: ${body.def.id}`);
         this.info = info;
+        body.targeting = info.targeting;
         this.id = body.id;
         this.level = body.level ?? info.level;
         this.xp = Math.round(info.xp * (scale?.xp ?? 1));

@@ -38,7 +38,7 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
                 }));
         });
 
-        expect(enemyIds).toHaveLength(72);
+        expect(enemyIds).toHaveLength(76);
         expect(distanceIds.sort()).toEqual([
             'ancon_pavo',
             'baru_lookout',

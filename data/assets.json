@@ -80,6 +80,52 @@
         ]
       }
     },
+    "gallote": {
+      "kind": "gltf",
+      "file": "assets/models/ave_gallote.glb",
+      "yawDeg": 90,
+      "runSpeed": 4,
+      "height": 0.85,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Planear",
+        "run": "Aleteo",
+        "attack": "Picada",
+        "hit": "Golpeado",
+        "death": "Morir"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
+    "tijereta": {
+      "kind": "gltf",
+      "file": "assets/models/ave_tijereta.glb",
+      "yawDeg": 90,
+      "runSpeed": 4,
+      "height": 0.8,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Planear",
+        "run": "Aleteo",
+        "attack": "Picada",
+        "hit": "Golpeado",
+        "death": "Morir"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
     "tortuga": {
       "kind": "gltf",
       "file": "assets/models/tortuga.glb",
@@ -4904,6 +4950,19 @@
           ]
         }
       }
+    },
+    "enemy.gallote_pelon": {
+      "template": "gallote"
+    },
+    "enemy.talingo_carterista": {
+      "template": "gallote"
+    },
+    "enemy.tijereta_ladrona": {
+      "template": "tijereta"
+    },
+    "enemy.gallote_rey": {
+      "template": "gallote",
+      "scale": 1.25
     }
   }
 }

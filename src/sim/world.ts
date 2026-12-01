@@ -496,6 +496,12 @@ export class World implements SessionWorld {
                 get alive() {
                     return ch.alive && !ch.spectral.active;
                 },
+                get health() {
+                    return ch.health;
+                },
+                get maxHealth() {
+                    return ch.maxHealth;
+                },
                 // F21: volando alto no te ven.
                 get hidden() {
                     return (world.slots[0]!.player.flight?.altitude ?? 0) >= FLIGHT.stealthAltitude;
@@ -660,6 +666,12 @@ export class World implements SessionWorld {
                 radius: sl.player.radius,
                 get alive() {
                     return sl.player.alive && ch.alive && !ch.spectral.active;
+                },
+                get health() {
+                    return sl.player.health;
+                },
+                get maxHealth() {
+                    return sl.player.maxHealth;
                 },
             };
         });

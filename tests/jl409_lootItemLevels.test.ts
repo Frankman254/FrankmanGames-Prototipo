@@ -43,7 +43,7 @@ describe('JL-409: nivel de los objetos de botín', () => {
 
         expect(Object.keys(enemies), 'no se encontraron enemigos RPG').not.toHaveLength(0);
         expect(missing).toEqual([]);
-        expect(sortedExceptions).toHaveLength(471);
-        expect(fingerprint).toBe('6b4efde8d160de897b3d9d0342599ae6650c8cbd2549443c1f1625f1a9fdaa2c');
+        expect(sortedExceptions).toHaveLength(474);
+        expect(fingerprint).toBe('7230624bd2506187de3ea377992e7bb15b0f130582b0bdc0b0b8a09bd048b46b');
     });
 });

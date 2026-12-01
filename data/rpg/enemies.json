@@ -1127,6 +1127,79 @@
         "resist.air": -12
       }
     },
+    "gallote_pelon": {
+      "_origen": "melee",
+      "name": "Gallote Pelón",
+      "family": "gallotes",
+      "targeting": "weakest",
+      "level": 1,
+      "xp": 14,
+      "lootTable": "prairie_wolf",
+      "element": "earth",
+      "stats": {
+        "critChance": 0.05,
+        "critBonus": 0.5,
+        "resist.earth": 15,
+        "resist.fire": 12,
+        "resist.lightning": 10,
+        "resist.air": -12
+      }
+    },
+    "talingo_carterista": {
+      "_origen": "melee",
+      "name": "Talingo Carterista",
+      "family": "gallotes",
+      "targeting": "weakest",
+      "level": 1,
+      "xp": 14,
+      "lootTable": "prairie_wolf",
+      "element": "earth",
+      "stats": {
+        "critChance": 0.05,
+        "critBonus": 0.5,
+        "resist.earth": 15,
+        "resist.fire": 12,
+        "resist.lightning": 10,
+        "resist.air": -12
+      }
+    },
+    "tijereta_ladrona": {
+      "_origen": "melee",
+      "name": "Tijereta Ladrona",
+      "family": "gallotes",
+      "targeting": "weakest",
+      "level": 1,
+      "xp": 14,
+      "lootTable": "prairie_wolf",
+      "element": "earth",
+      "stats": {
+        "critChance": 0.05,
+        "critBonus": 0.5,
+        "resist.earth": 15,
+        "resist.fire": 12,
+        "resist.lightning": 10,
+        "resist.air": -12
+      }
+    },
+    "gallote_rey": {
+      "_origen": "alpha_wolf",
+      "name": "Gallote Rey de Basurero",
+      "family": "gallotes",
+      "targeting": "weakest",
+      "level": 4,
+      "xp": 45,
+      "lootTable": "alpha_wolf",
+      "element": "earth",
+      "stats": {
+        "power": 15,
+        "critChance": 0.1,
+        "critBonus": 0.6,
+        "resist.earth": 15,
+        "resist.fire": 12,
+        "resist.lightning": 10,
+        "resist.air": -12
+      }
+    },
     "la_espeja": {
       "name": "La Diablica Espejo",
       "level": 40,

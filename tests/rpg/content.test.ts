@@ -8,6 +8,7 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const archetypes = () => Object.keys(loadGameData().enemies.archetypes);
 
 describe('contenido RPG', () => {
+    const newGallotes = ['gallote_pelon', 'talingo_carterista', 'tijereta_ladrona', 'gallote_rey'];
     it('cumple el mínimo del alcance', () => {
         const c = content();
         const classes = Object.values(c.classes);
@@ -30,9 +31,10 @@ describe('contenido RPG', () => {
 
     it('mantiene las 72 fichas actuales cuando no tienen familia', () => {
         const enemies = content().enemies;
+        const existing = Object.fromEntries(Object.entries(enemies).filter(([id]) => !newGallotes.includes(id)));
 
-        expect(Object.keys(enemies)).toHaveLength(72);
-        expect(Object.values(enemies).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);
+        expect(Object.keys(existing)).toHaveLength(72);
+        expect(Object.values(existing).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);
     });
 
     it.each(['duendes', 'comejenes', 'gallotes'] as const)('conserva family=%s al parsear', (family) => {
@@ -43,14 +45,11 @@ describe('contenido RPG', () => {
         const parsed = parseRpgContent(raw as never, archetypes());
         expect(Reflect.get(parsed.enemies.ranged!, 'family')).toBe(family);
 
-        const withoutFamily = Object.fromEntries(
-            Object.entries(parsed.enemies).map(([id, enemy]) => {
-                const copy = { ...enemy } as typeof enemy & { family?: string };
-                delete copy.family;
-                return [id, copy];
-            }),
-        );
-        expect(withoutFamily).toEqual(baseline);
+        const { ranged, ...otherEnemies } = parsed.enemies;
+        const rangedWithoutFamily = { ...ranged } as typeof ranged & { family?: string };
+        delete rangedWithoutFamily.family;
+        expect(rangedWithoutFamily).toEqual(baseline.ranged);
+        expect(otherEnemies).toEqual(Object.fromEntries(Object.entries(baseline).filter(([id]) => id !== 'ranged')));
     });
 
     it('rechaza familias que no pertenecen a la rebanada', () => {

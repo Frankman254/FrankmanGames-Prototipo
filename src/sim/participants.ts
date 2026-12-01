@@ -91,4 +91,6 @@ export interface TargetRef {
     readonly radius: number;
     readonly alive: boolean;
     readonly hidden?: boolean;
+    readonly health?: number;
+    readonly maxHealth?: number;
 }

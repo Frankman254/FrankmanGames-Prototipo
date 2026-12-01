@@ -907,11 +907,15 @@ function parseLoot(id: string, o: Obj, r: Reader): LootTableDef {
     };
 }
 
-function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoDef {
+type EnemyTargeting = 'weakest';
+type EnemyInfoWithTargeting = EnemyInfoDef & { targeting?: EnemyTargeting };
+
+function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoWithTargeting {
     const lt = o['lootTable'];
     if (lt !== null && (typeof lt !== 'string' || lt.length === 0))
         r.fail('lootTable', 'se esperaba un id de tabla o null');
     const family = o['family'] === undefined ? undefined : (r.str(o, 'family', ENEMY_FAMILIES) as EnemyFamily);
+    const targeting = o['targeting'] === undefined ? undefined : (r.str(o, 'targeting', ['weakest']) as EnemyTargeting);
     return {
         id,
         name: r.str(o, 'name'),
@@ -921,6 +925,7 @@ function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoDef {
         element: o['element'] === undefined ? 'earth' : element(r, o),
         stats: statBlock(r, o, 'stats'),
         ...(family !== undefined ? { family } : {}),
+        ...(targeting !== undefined ? { targeting } : {}),
     };
 }
 
