@@ -1,3 +1,46 @@
+## 2026-12-01 — REB-03: fichas de zona de Iguanera, Pedasol y Sabanas (Claude A)
+
+**Archivos:**
+- Datos: `data/terrain.json`, `data/vegetation.json`, `data/ambient.json`, `data/zones.json` y `data/art/patterns.json` (solo `fonda_sabanas`).
+- Audio: `src/audio/contextMusic.ts` y `assets/audio/music/pueblo/fonda_sabanas.ogg`.
+- Documentos: `PROCEDENCIA.md` (una fila), `docs/diseno/05_VERSION_ESTABLE.md`, `docs/ESTADO_ACTUAL.md`, `docs/TAREAS.md` y `docs/BITACORA.md`.
+
+**Qué se hizo:**
+- Las fichas con coordenadas están en 05, en «Fichas de zona». La construcción siguió el orden de las reglas: primero hito y caminos, luego los claros y al final el relleno.
+- **Iguanera:**
+  - camino del muelle a la poza y al faro;
+  - ramales a la playa de los cangrejos y a la cueva;
+  - dos claros.
+- **Pedasol:** camino a la loma de los duendes, con su claro y el escondite. El estandarte de la plaza se movió para no tapar la tienda.
+- **Sabanas:**
+  - la Fonda del camino, con casa, farol, senda, letrero y la zona segura `fonda_sabanas`;
+  - el corotú como hito;
+  - el comejenal con su cerca y el claro de los gallotes;
+  - la Piedra tapada.
+- **Provisionales**, marcados en los datos (los aprobó el coordinador):
+  - el faro es una baliza costera a escala 3;
+  - el corotú enorme es un corotú corriente a escala 4;
+  - la Piedra tapada es una roca redonda grande, a falta de la lona.
+- **Subzonas.** Las de las familias de REB-02 están preparadas en `_familiasREB03` y no están activas: faltan los arquetipos.
+- **Canción.** La zona segura nueva lleva su canción, «Fonda del camino»: 140 s, −17,7 LUFS, armónica, guitarra de punteo y violín, do eólico. La regla del creador del 2026-11-23 exige una por pueblo. Es **PROPUESTA pendiente de que el creador la escuche**; está catalogada en `work/musica-generada/`.
+
+**Huecos y avisos:**
+- **Gradiente de nivel de `sabanas`.** Está centrado en Raspadura y da Pedasol 7–9 y el comejenal ≈6. Es cifra del creador: va como pregunta 8.
+- **Pesca en Pedasol:** falta el sitio; va en un segundo commit.
+- **Rótulo de la barra en la fonda.** Muestra la Piedra de Pedasol; se arregla en un segundo commit.
+- **Pendientes de modelo o de mecánica:** cangrejo de nivel 1–3, faro, lona y marea de la cueva.
+- **Zanja en Pedasol.** En la ladera, el aplanado del camino deja una zanja hundida.
+
+**Validación:**
+- `npm test`, `npm run typecheck` y `npm run docs:check`: ver `work/claude-reb03/suite_final.txt`.
+- Recorrido de punta a punta en Electron: cinco rutas, todas «ok».
+
+**Evidencia:**
+- `work/claude-reb03/lamina_antes_alta.jpg`, `lamina_despues_alta.jpg`, `lamina_despues_baja.jpg` y `lamina_recorrido.jpg`.
+- Muestra y pieza completa: `work/claude-reb03/musica/`.
+
+---
+
 ## 2026-12-01 — REB-04: misiones 1–5, secundarias y despertar por clase (Claude B)
 
 **Archivos:** `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/i18n/en.content.json`, `data/stones.json` (solo la lancha `iguanera_pedasol`, con permiso del coordinador), `src/rpg/contracts.ts`, `src/rpg/content.ts`, `src/rpg/quests.ts`, `src/ui/map/mapLogic.ts`, `tests/reb04_misiones.test.ts` (nueva), `tests/rpg/quests.test.ts`, `tests/rpg/questChain.test.ts`, `tests/zones.test.ts`.

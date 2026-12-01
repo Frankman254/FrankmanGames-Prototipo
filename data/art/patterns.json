@@ -173,6 +173,10 @@
     "iguanera_muelle": {
       "family": "zigzag",
       "palette": "dorado"
+    },
+    "fonda_sabanas": {
+      "family": "anidados",
+      "palette": "dorado"
     }
   }
 }

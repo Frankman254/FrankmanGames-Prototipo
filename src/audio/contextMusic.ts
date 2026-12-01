@@ -21,7 +21,7 @@ export type RegionTrack =
     | 'islas'
     | 'ancon';
 /** Canción propia de cada pueblo (creador, 2026-11-23): work/claude-aud-regiones/pueblos.py. */
-export type TownTrack = 'chitri' | 'iguanera_muelle' | 'pedasol' | 'punta_venada' | 'cambutal';
+export type TownTrack = 'chitri' | 'iguanera_muelle' | 'pedasol' | 'punta_venada' | 'cambutal' | 'fonda_sabanas';
 export type MusicContext =
     | 'title'
     | 'town'
@@ -62,6 +62,7 @@ export const TOWN_TRACK: Readonly<Record<string, TownTrack>> = {
     pedasol: 'pedasol',
     punta_venada: 'punta_venada',
     cambutal: 'cambutal',
+    fonda_sabanas: 'fonda_sabanas',
 };
 
 /** Contextos del mundo abierto: la música local que el jugador asigne a la zona puede taparlos. */
@@ -93,6 +94,8 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     'town:pedasol': new URL('../../assets/audio/music/pueblo/pedasol.ogg?no-inline', import.meta.url).href,
     'town:punta_venada': new URL('../../assets/audio/music/pueblo/punta_venada.ogg?no-inline', import.meta.url).href,
     'town:cambutal': new URL('../../assets/audio/music/pueblo/cambutal.ogg?no-inline', import.meta.url).href,
+    'town:fonda_sabanas': new URL('../../assets/audio/music/pueblo/fonda_sabanas.ogg?no-inline', import.meta.url)
+        .href,
     town_fight: new URL('../../assets/audio/music/pueblo_pelea/choque_en_la_plaza.ogg?no-inline', import.meta.url)
         .href,
     crypt: new URL('../../assets/audio/music/cripta/mazmorra_hondo.ogg?no-inline', import.meta.url).href,

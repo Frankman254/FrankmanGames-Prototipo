@@ -258,6 +258,17 @@
     { "piece": "natural_helecho_ancho", "x": 708, "y": 212, "rotDeg": 90, "scale": 1 },
     { "piece": "simbolo_estatua_arpia", "x": 680, "y": 275, "rotDeg": 0, "scale": 1 },
     { "piece": "simbolo_aretes_oro", "x": 675, "y": 282, "rotDeg": 45, "scale": 1 },
-    { "piece": "simbolo_monedas_ficticias", "x": 670, "y": 280, "rotDeg": 90, "scale": 1 }
+    { "piece": "simbolo_monedas_ficticias", "x": 670, "y": 280, "rotDeg": 90, "scale": 1 },
+    { "_nota": "REB-03 provisional: faro viejo de Iguanera (hito); baliza a escala 3 hasta que OMP Blender haga el faro.", "piece": "escena_baliza_costera", "x": 875.9, "y": 260.5, "rotDeg": 0, "scale": 3 },
+    { "_nota": "REB-03: boca de la cueva de marea baja (secreto de Iguanera).", "piece": "costa_roca_con_hendidura", "x": 722.3, "y": 319.3, "rotDeg": 200, "scale": 1.6 },
+    { "_nota": "REB-03: escondite de los duendes (secreto de Pedasol).", "piece": "tronco_hueco", "x": 400, "y": -42, "rotDeg": 30, "scale": 1.3 },
+    { "piece": "roca_musgosa", "x": 397, "y": -38, "rotDeg": 0, "scale": 1.2 },
+    { "_nota": "REB-03: letrero de la fonda del camino.", "piece": "camino_letrero_doble", "x": 338, "y": 80, "rotDeg": 330, "scale": 1 },
+    { "_nota": "REB-03 provisional: Piedra Pintada tapada (secreto de Sabanas); falta la lona de la Compañía.", "piece": "roca_redonda_grande", "x": 334, "y": 188, "rotDeg": 15, "scale": 1.3 },
+    { "piece": "camino_cerca_esquina", "x": 370, "y": 98, "rotDeg": 0, "scale": 1 },
+    { "piece": "camino_cerca_4m", "x": 374, "y": 98, "rotDeg": 0, "scale": 1 },
+    { "piece": "camino_cerca_4m", "x": 378.5, "y": 98, "rotDeg": 0, "scale": 1 },
+    { "piece": "camino_cerca_rota", "x": 381.9, "y": 98.5, "rotDeg": 0, "scale": 1 },
+    { "piece": "camino_cerca_4m", "x": 387.4, "y": 98.5, "rotDeg": 0, "scale": 1 }
   ]
 }

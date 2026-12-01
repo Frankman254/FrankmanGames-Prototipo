@@ -77,7 +77,14 @@
     {"senda":true,"width":1.8,"points":[{"x":26,"y":501.9},{"x":16.4,"y":485.6}]},
     {"senda":true,"width":1.8,"points":[{"x":-27.9,"y":500},{"x":-14.7,"y":514.7}]},
     {"senda":true,"width":1.8,"points":[{"x":250.4,"y":228.2},{"x":150,"y":248}]},
-    {"_nota":"CLA-CASA2: calle de la urbanización de las casas del creador (data/urbanizacion.json); aplana y aparta la vegetación. El asfalto lo dibuja src/render/streetView.ts.","width":6,"points":[{"x":142,"y":203},{"x":194,"y":203}]}
+    {"senda":true,"width":1.8,"points":[{"x":344,"y":101.9},{"x":332.8,"y":99.7}]},
+    {"_nota":"CLA-CASA2: calle de la urbanización de las casas del creador (data/urbanizacion.json); aplana y aparta la vegetación. El asfalto lo dibuja src/render/streetView.ts.","width":6,"points":[{"x":142,"y":203},{"x":194,"y":203}]},
+    {"_nota":"REB-03 Iguanera: muelle → poza → faro viejo (hito).","width":2.4,"points":[{"x":634,"y":244},{"x":660,"y":243},{"x":700,"y":243},{"x":740,"y":243},{"x":782,"y":242},{"x":792,"y":228},{"x":822,"y":232},{"x":850,"y":248},{"x":870,"y":257}]},
+    {"_nota":"REB-03 Iguanera: ramal a la playa de los cangrejos.","width":1.8,"points":[{"x":700,"y":243},{"x":716,"y":205},{"x":738,"y":172}]},
+    {"_nota":"REB-03 Iguanera: ramal a la cueva de marea baja (secreto).","width":1.8,"points":[{"x":740,"y":243},{"x":736,"y":285},{"x":724,"y":314}]},
+    {"_nota":"REB-03 Pedasol: plaza → loma de los duendes.","width":1.8,"points":[{"x":437,"y":2},{"x":437,"y":-16},{"x":422,"y":-30},{"x":410,"y":-36}]},
+    {"_nota":"REB-03 Sabanas: fonda del camino → corotú (hito).","width":2.4,"points":[{"x":334,"y":96},{"x":326,"y":120},{"x":308,"y":144}]},
+    {"_nota":"REB-03 Sabanas: corotú → Piedra tapada (secreto).","width":1.8,"points":[{"x":306,"y":162},{"x":322,"y":178},{"x":332,"y":185}]}
   ],
   "_ponds": "Estanques para pescar (Slice 05). Deben coincidir con los `spots` de data/rpg/fishing.json (lo comprueba un test).",
   "ponds": [
@@ -91,7 +98,13 @@
     {"x":438,"y":10,"radius":20,"falloff":12,"dirt":0.3},
     {"x":300,"y":-78,"radius":18,"falloff":12,"dirt":0.3},
     {"x":44,"y":-226,"radius":20,"falloff":12,"dirt":0.3},
-    {"x":10,"y":490,"radius":24,"falloff":12,"dirt":0.3}
+    {"x":10,"y":490,"radius":24,"falloff":12,"dirt":0.3},
+    {"_nota":"REB-03 Iguanera: claro de la playa de los cangrejos.","x":742,"y":166,"radius":10,"falloff":6,"dirt":0.2},
+    {"_nota":"REB-03 Iguanera: explanada del faro viejo.","x":866,"y":256,"radius":8,"falloff":6,"dirt":0.3},
+    {"_nota":"REB-03 Pedasol: claro de la loma de los duendes.","x":408,"y":-36,"radius":10,"falloff":6,"dirt":0.25},
+    {"_nota":"REB-03 Sabanas: el corotú enorme y solo (hito).","x":300,"y":152,"radius":14,"falloff":8,"dirt":0.15},
+    {"_nota":"REB-03 Sabanas: comejenal junto a las cercas.","x":380,"y":90,"radius":10,"falloff":6,"dirt":0.3},
+    {"_nota":"REB-03 Sabanas: sabana abierta de los gallotes.","x":262,"y":170,"radius":12,"falloff":8,"dirt":0.15}
   ],
   "splatResolution": 1024,
   "dirtNoise": { "scale": 22, "octaves": 3, "persistence": 0.5, "threshold": 0.7 },

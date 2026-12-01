@@ -84,6 +84,49 @@ Reglas de construcción de zona:
 4. La densidad de vegetación baja en claros de pelea y caminos, para que se vea el combate.
 5. Antes de pintar, se escribe la ficha en la entrega; después, se prueba recorriéndola de punta a punta en Electron.
 
+### Fichas ejecutables de la rebanada 1–10 (REB-03, 2026-12-01)
+
+Las coordenadas son metros del mundo `(x, y)`, igual que en `data/*.json`. «Provisional» quiere decir que el objeto está puesto con un sustituto marcado `provisional` en los datos y espera su modelo propio. Evidencia: `work/claude-reb03/` (`lamina_antes_alta.jpg`, `lamina_despues_alta.jpg`, `lamina_despues_baja.jpg` y `lamina_recorrido.jpg`).
+
+**Iguanera (`iguanera`, `iguanera_muelle`)**
+- Hito: el faro viejo en la explanada (866, 256). **Provisional**: una baliza costera a escala 3 hasta que haya faro.
+- Camino principal: muelle (634, 244) → poza → faro (870, 257). Ramales:
+  - a la playa de los cangrejos (738, 172);
+  - a la cueva (724, 314).
+- Claros de pelea: la playa de los cangrejos (742, 166, r 10) y la explanada del faro (866, 256, r 8).
+- Familias (preparadas, inactivas, en `_familiasREB03` de `data/zones.json`):
+  - tijeretas ladronas alrededor del faro;
+  - cangrejos en su playa, pendientes de un arquetipo de cangrejo de nivel 1–3.
+- Recurso: pesca de orilla, con los sitios que ya había.
+- Centro: el muelle.
+- Secreto: la roca con hendidura de la cueva (722, 319). Falta la mecánica de marea baja.
+
+**Pedasol (`pedasol`)**
+- Hito: el muelle y la plaza. El estandarte de la plaza pasa a (426, 22) para no tapar la tienda.
+- Camino: plaza (437, 2) → loma de los duendes (410, −36).
+- Claro de pelea: la loma de los duendes (408, −36, r 10).
+- Familia (preparada, inactiva): duendes tirapiedras, escondedores y ladrones en la loma.
+- Secreto: el escondite de los duendes, un tronco hueco con una roca musgosa (400, −42).
+- Recurso: coco. **Hueco**: Pedasol no tiene sitio de pesca. Va en `data/rpg/fishing.json`, que no es de REB-03.
+- **Aviso visual**: en la ladera, el aplanado del camino deja una zanja hundida.
+
+**Sabanas (`sabanas`, `fonda_sabanas`)**
+- Hito: el corotú enorme y solo (300, 152). **Provisional**: un corotú corriente a escala 4.
+- Centro: la Fonda del camino, con la casa en (344, 108), su farol, su senda y el letrero en (338, 80). Zona segura `fonda_sabanas`, círculo (340, 102) de radio 16.
+- Caminos:
+  - fonda (334, 96) → corotú (308, 144);
+  - corotú → Piedra tapada (332, 185).
+- Claros de pelea:
+  - el corotú (300, 152, r 14);
+  - el comejenal (380, 90, r 10), junto a la cerca de (370–388, 98);
+  - los gallotes (262, 170, r 12).
+- Familias (preparadas, inactivas):
+  - comejenes rasos, soldados y nidos en el comejenal, con el comejenal mayor de jefe;
+  - gallotes pelones y talingos carteristas en los gallotes, con el gallote rey en el corotú.
+- Secreto: la Piedra Pintada tapada (334, 188). **Provisional**: una roca redonda grande, a falta de la lona de la Compañía.
+- **Hueco**: el bosque de guayacán para la leña (`data/rpg/professions.json`, fuera de REB-03).
+- **Hueco que decide el creador**: el gradiente de nivel de `sabanas` está centrado en Raspadura y da Pedasol 7–9 y el comejenal ≈6, al revés que la tabla. Cambiarlo es una cifra de progresión.
+
 ## Orden de construcción
 
 El detalle, con dependencias, pruebas y lo que necesita cada etapa para empezar, está en [06 Plan de implementación](06_PLAN_IMPLEMENTACION.md).
