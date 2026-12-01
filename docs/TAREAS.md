@@ -218,7 +218,7 @@ El 2026-12-01 el coordinador la puso en marcha tras la revisión de dirección: 
 
 **Reparto de archivos, un escritor por archivo:**
 - Junie: `src/sim/**`, `data/enemies.json`.
-- Claude A: `data/zones.json`, `data/terrain.json`, `data/vegetation.json`, `data/navpaint.json`, `data/stones.json` (asignados el 2026-12-01), `src/world/**`.
+- Claude A: `data/zones.json`, `data/terrain.json`, `data/vegetation.json`, `data/navpaint.json`, `data/stones.json`, `data/ambient.json` (asignados el 2026-12-01), `src/world/**`.
 - Claude B: `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/i18n/**`, `src/rpg/quests.ts`.
 - Codex: `scripts/rebanada/**`.
 
