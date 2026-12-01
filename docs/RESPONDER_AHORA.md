@@ -135,6 +135,22 @@ Marca la letra. Mi recomendación va primero.
 
 ---
 
+## 8. El nivel de los monstruos va al revés que la historia (nueva, 2026-12-01)
+
+Hoy el nivel de los monstruos de las Sabanas lo decide **la distancia a Villa Raspadura**: cuanto más lejos, más nivel. La historia va Iguanera → Pedasol → Sabanas. Pero Pedasol, que está lejos de Raspadura, sale a **nivel 7–9**. El comejenal, donde acaba la rebanada, sale a **6**, y la sabana de los gallotes a **3–4**. Quien juegue la rebanada en orden se encuentra lo difícil al principio y lo fácil al final.
+
+Es una cifra de progresión, así que no la toca nadie sin ti.
+
+- **A (recomendada).** Darle a cada lugar de la rebanada su franja propia: Pedasol y su loma **3–6**, sabana de los gallotes **5–7**, comejenal y su jefe **7–10**. El resto de las Sabanas sigue con el sistema de distancia.
+- **B.** Mover el centro del sistema de distancia para que el orden salga solo. Afecta a toda la región, no solo a la rebanada.
+- **C.** Dejarlo así y cambiar el orden de la historia.
+
+Con A, Claude ya tiene las franjas preparadas y apagadas. Se encienden en cuanto digas que sí.
+
+**Tu respuesta:**
+
+---
+
 ## Lo que puede esperar
 
 No hace falta que lo mires ahora. Lo retomo cuando la rebanada esté jugable, o antes si una tarea lo necesita.
@@ -167,3 +183,4 @@ Son incumplimientos de reglas que tú ya fijaste, así que no necesitan decisió
 - **Archivos de trabajo en Git.** Hay 93 archivos de `work/` y los planes de Junie (`.junie/`) dentro de Git. Se sacan, aunque se quedan en el disco. La causa era una instrucción de la cola de Junie que mandaba usar `git add -f`; ya está corregida.
 - **Archivos gigantes.** `src/main.ts` y `src/sim/world.ts` se triplicaron. No se tocan por ahora, porque refactorizarlos es D-43 y no está autorizado. Lo anoto para después de la rebanada.
 - **Una letra rusa en un id.** El conjunto `tri_tambor_azuerо` lleva una «о» rusa en vez de la latina. Se corrige sin romper las partidas guardadas.
+- **Una canción para la Fonda del camino.** La rebanada añade un pueblo nuevo en las Sabanas, y tú pediste el 2026-11-23 una canción distinta por pueblo. Claude la compone desde cero con el mismo método que las otras cinco y queda como `PROPUESTA` hasta que la escuches.
