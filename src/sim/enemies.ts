@@ -68,6 +68,8 @@ export interface Enemy {
     targetId?: number | null;
     /** Regla opcional de selección de objetivo. */
     targeting?: 'weakest';
+    /** Fase actual de un jefe con fases declaradas en la simulación. */
+    bossPhaseIndex?: number;
 }
 
 /** Lo que los enemigos necesitan del mundo. */

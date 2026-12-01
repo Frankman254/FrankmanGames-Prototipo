@@ -48,6 +48,7 @@ import { Pet, type PetWorld } from '../rpg/pets';
 import { rewardXp, rollLoot } from '../rpg/progression';
 import { Encounter } from '../rpg/spoils';
 import type { SessionWorld } from '../rpg/session';
+import { COMEJENAL_MAYOR_BOSS, createBossState, updateBoss, type BossState } from './bossPhases';
 import { compileSpell, type CompiledSpell } from '../rpg/spells';
 import { ChaserSystem } from './chasers';
 import { FishingManager, type FishingHost, type FishingState } from './fishing';
@@ -313,6 +314,7 @@ export class World implements SessionWorld {
     private targetRefs: TargetRef[] | null = null;
     /** Actor RPG de cada enemigo de la simulación, por id. */
     readonly enemyActors = new Map<number, EnemyActor>();
+    private readonly bossStates = new Map<number, BossState>();
     readonly loot: GroundLoot[] = [];
     /** Combate en curso para el botín de fin de combate (`data/rpg/spoils.json`). */
     readonly encounter: Encounter;
@@ -797,6 +799,10 @@ export class World implements SessionWorld {
     /** Pone un enemigo a mano (tests y depuración). `level` null = su nivel base. `guardian` = guardián de piso. */
     spawnEnemy(archetype: string, pos: Vec2, level: number | null = null, zoneId: string | null = null, guardian = false): Enemy {
         const e = this.enemies.spawn(this.nextId++, archetype, pos, null, level, zoneId, guardian);
+        if (archetype === COMEJENAL_MAYOR_BOSS.id) {
+            this.bossStates.set(e.id, createBossState(false));
+            e.bossPhaseIndex = 0;
+        }
         this.enemyActor(e);
         return e;
     }
@@ -2024,6 +2030,10 @@ export class World implements SessionWorld {
         return null;
     }
 
+    private isStationaryEnemy(a: Actor): boolean {
+        return a instanceof EnemyActor && a.body.def.speed === 0;
+    }
+
     /** Mueve en línea recta por pasos cortos, deslizando por paredes. */
     private push(body: { pos: Vec2 }, dir: number, distance: number): void {
         const n = Math.max(1, Math.ceil(distance / MOVE_STEP));
@@ -2042,7 +2052,7 @@ export class World implements SessionWorld {
     /** Empuja a `t` desde `from` por `distance` metros. Devuelve la distancia no recorrida (0 si llegó). */
     private knockback(t: Actor, from: Vec2, distance: number): number {
         const b = this.bodyOf(t);
-        if (!b || !t.alive || this.isImmune(t)) return 0;
+        if (!b || !t.alive || this.isStationaryEnemy(t) || this.isImmune(t)) return 0;
         const posBefore = copy(b.pos);
         const dir = this.awayFrom(b.pos, from);
         this.push(b, dir, distance);
@@ -2098,7 +2108,7 @@ export class World implements SessionWorld {
 
     /** Intercambio de posiciones con el objetivo (no con uno inmune). */
     private swap(caster: Actor, target: Actor): void {
-        if (caster === target || !target.alive || this.isImmune(target)) return;
+        if (caster === target || !target.alive || this.isStationaryEnemy(target) || this.isImmune(target)) return;
         const a = this.bodyOf(caster);
         const b = this.bodyOf(target);
         if (!a || !b) return;
@@ -2109,7 +2119,7 @@ export class World implements SessionWorld {
 
     /** Atrae al objetivo hacia el lanzador hasta `distance` m, parándose al tocarlo. */
     private pull(caster: Actor, target: Actor, distance: number): void {
-        if (caster === target || !target.alive || this.isImmune(target)) return;
+        if (caster === target || !target.alive || this.isStationaryEnemy(target) || this.isImmune(target)) return;
         const c = this.bodyOf(caster);
         const b = this.bodyOf(target);
         if (!c || !b) return;
@@ -3598,6 +3608,25 @@ export class World implements SessionWorld {
         this.fishingManager.tick(dt);
     }
 
+    private tickBossPhases(dt: number): void {
+        for (const [id, state] of this.bossStates) {
+            const enemy = this.enemies.get(id);
+            if (!enemy) {
+                this.bossStates.delete(id);
+                continue;
+            }
+            const result = updateBoss(
+                COMEJENAL_MAYOR_BOSS,
+                state,
+                dt,
+                enemy.health / enemy.def.maxHealth,
+                this.enemies.minionsOf(id),
+            );
+            this.bossStates.set(id, result.state);
+            enemy.bossPhaseIndex = result.state.phaseIndex;
+        }
+    }
+
     tick(dt: number): void {
         // Reloj canónico del juego: avanza sólo con la simulación (pausa = se detiene),
         // así la noche, la pesca y el poblar nocturno son reproducibles en tests.
@@ -3633,14 +3662,15 @@ export class World implements SessionWorld {
             this.tickEnemyActors(dt);
             const contacts = this.slots.map((_, k) => this.inSlot(k, () => this.enemyContacts()));
             this.enemies.tick(dt, this.enemyCtx);
+            this.tickBossPhases(dt);
             // Placaje de los enemigos que se separan andando del jugador (y de cada compañero).
             for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.enemyTackles(contacts[k]!));
             const alive = this.enemies.list.filter((e) => e.state !== 'dead');
             if (!this.character.spectral.active)
-                separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), p);
+                separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), p, (e) => e.def.speed === 0);
             for (let k = 1; k < this.slots.length; k++) {
                 const q = this.slots[k]!.player;
-                if (q.alive) separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), q);
+                if (q.alive) separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), q, (e) => e.def.speed === 0);
             }
         }
         this.tickPets(dt);

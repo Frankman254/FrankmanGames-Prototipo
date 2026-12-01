@@ -9,7 +9,7 @@ export interface BossDef {
     id: string;
     enrageSeconds: number;
     phases: BossPhaseDef[];
-    firstKillReward: string;
+    firstKillReward: string | null;
 }
 
 export interface BossState {
@@ -26,8 +26,21 @@ export type BossEvent =
     | { type: 'immunity'; active: boolean }
     | { type: 'first-kill-reward'; itemId: string };
 
+export const COMEJENAL_MAYOR_BOSS: BossDef = {
+    id: 'comejenal_mayor',
+    enrageSeconds: 210,
+    firstKillReward: null,
+    phases: [
+        { id: 'tres-bocas', enterAtHealth: 1, mechanics: ['summons'] },
+        { id: 'dos-bocas', enterAtHealth: 2 / 3, mechanics: ['summons'] },
+        { id: 'una-boca', enterAtHealth: 1 / 3, mechanics: ['summons'] },
+        { id: 'sin-bocas', enterAtHealth: 0, mechanics: [] },
+    ],
+};
+
 export function validateBossDef(def: BossDef): void {
-    if (def.phases.length !== 3) throw new Error('el jefe necesita exactamente tres fases');
+    if (def.phases.length !== 3 && def.phases.length !== 4)
+        throw new Error('el jefe necesita tres fases o cuatro con cierre');
     if (def.phases[0]?.enterAtHealth !== 1) throw new Error('la primera fase debe empezar con 100% de vida');
     for (let i = 1; i < def.phases.length; i++)
         if (def.phases[i]!.enterAtHealth >= def.phases[i - 1]!.enterAtHealth)
@@ -73,5 +86,7 @@ export function updateBoss(
 }
 
 export function completeBoss(def: BossDef, state: BossState): BossEvent[] {
-    return state.firstKill ? [{ type: 'first-kill-reward', itemId: def.firstKillReward }] : [];
+    return state.firstKill && def.firstKillReward
+        ? [{ type: 'first-kill-reward', itemId: def.firstKillReward }]
+        : [];
 }

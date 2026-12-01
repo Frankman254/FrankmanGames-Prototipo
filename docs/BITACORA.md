@@ -1,3 +1,15 @@
+## 2026-12-01 — REB-02b: comejenes y el nido (Junie, parcial; bloqueada)
+
+**Archivos:** `src/sim/{bossPhases,crowd,enemies,world}.ts`, `src/rpg/content.ts`, `data/{assets,enemies}.json`, `data/i18n/en.content.json`; `tests/reb02b_comejenes.test.ts` y pruebas de catálogo/rango.
+
+**Qué se hizo:** cuatro arquetipos estables con fichas RPG heredadas de sus fuentes; nido estático que invoca `comejen_raso` con tope, separación que respeta cuerpos inmóviles, muerte de esbirros sin XP y fases del comejenal mayor por cada umbral de boca. Los cuatro usan el GLB `cangrejo` existente con paletas diferenciadas; no se añadió ningún asset. Los spawns de zona corresponden a REB-03.
+
+**Validación:** `npm test` (491 archivos, 5.427 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` y `tests/reb02b_comejenes.test.ts` (6/6). Electron `jl330Enemigos`: 4/4, 0 errores de consola. `data/dev/presets.json` contiene `presets: []`, por lo que no se pudo hacer la captura pedida con una partida de prueba; la tarea queda bloqueada hasta disponer de un preset autorizado.
+
+**Evidencia:** captura diagnóstica y `resultado.json` en `work/junie-reb02b/electron/comejen_nido/`.
+
+---
+
 ## 2026-12-01 — REB-02c: Gallotes, picada sobre el herido (Junie)
 
 **Archivos:** `src/sim/enemies.ts`, `src/sim/participants.ts`, `src/sim/world.ts`, `src/rpg/enemy.ts`, `src/rpg/content.ts`; `data/enemies.json`, `data/rpg/enemies.json`, `data/assets.json`, `data/i18n/en.content.json`; `tests/reb02c_gallotes.test.ts` y pruebas de catálogo; documentación de la rebanada.

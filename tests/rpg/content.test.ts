@@ -8,7 +8,16 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const archetypes = () => Object.keys(loadGameData().enemies.archetypes);
 
 describe('contenido RPG', () => {
-    const newGallotes = ['gallote_pelon', 'talingo_carterista', 'tijereta_ladrona', 'gallote_rey'];
+    const newArchetypes = [
+        'gallote_pelon',
+        'talingo_carterista',
+        'tijereta_ladrona',
+        'gallote_rey',
+        'comejen_raso',
+        'comejen_soldado',
+        'comejen_nido',
+        'comejenal_mayor',
+    ];
     it('cumple el mínimo del alcance', () => {
         const c = content();
         const classes = Object.values(c.classes);
@@ -31,7 +40,7 @@ describe('contenido RPG', () => {
 
     it('mantiene las 72 fichas actuales cuando no tienen familia', () => {
         const enemies = content().enemies;
-        const existing = Object.fromEntries(Object.entries(enemies).filter(([id]) => !newGallotes.includes(id)));
+        const existing = Object.fromEntries(Object.entries(enemies).filter(([id]) => !newArchetypes.includes(id)));
 
         expect(Object.keys(existing)).toHaveLength(72);
         expect(Object.values(existing).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);

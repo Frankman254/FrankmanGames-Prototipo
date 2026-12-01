@@ -1,5 +1,4 @@
-// Separación básica entre actores: empuje simétrico entre pares solapados y
-// empuje de un actor «fijo» (el jugador) que no se mueve por ellos.
+// Separación básica entre actores: empuje entre pares solapados y cuerpos inmóviles.
 import { slide } from './movement';
 import type { NavGrid } from './navGrid';
 import type { SpatialHash } from './spatialHash';
@@ -10,12 +9,13 @@ export interface Body {
     radius: number;
 }
 
-export function separate(
+export function separate<T extends Body>(
     grid: NavGrid,
     hash: SpatialHash,
-    bodies: readonly Body[],
+    bodies: readonly T[],
     maxRadius: number,
     fixed?: Body,
+    isImmovable: (body: T) => boolean = () => false,
 ): void {
     hash.rebuild(bodies);
     for (let i = 0; i < bodies.length; i++) {
@@ -23,6 +23,9 @@ export function separate(
         hash.query(a.pos.x, a.pos.y, a.radius + maxRadius, (j) => {
             if (j <= i) return;
             const b = bodies[j]!;
+            const aImmovable = isImmovable(a);
+            const bImmovable = isImmovable(b);
+            if (aImmovable && bImmovable) return;
             let dx = b.pos.x - a.pos.x;
             let dy = b.pos.y - a.pos.y;
             const minD = a.radius + b.radius;
@@ -36,24 +39,32 @@ export function separate(
                 // Superpuestos exactos: separar en una dirección determinista.
                 nx = Math.cos(i * 2.399);
                 ny = Math.sin(i * 2.399);
-                push = minD / 2;
+                push = minD / (aImmovable || bImmovable ? 1 : 2);
             } else {
                 nx = dx / d;
                 ny = dy / d;
-                push = (minD - d) / 2;
+                push = (minD - d) / (aImmovable || bImmovable ? 1 : 2);
             }
-            a.pos = slide(grid, a.pos, { x: a.pos.x - nx * push, y: a.pos.y - ny * push });
-            b.pos = slide(grid, b.pos, { x: b.pos.x + nx * push, y: b.pos.y + ny * push });
+            if (!aImmovable) a.pos = slide(grid, a.pos, { x: a.pos.x - nx * push, y: a.pos.y - ny * push });
+            if (!bImmovable) b.pos = slide(grid, b.pos, { x: b.pos.x + nx * push, y: b.pos.y + ny * push });
         });
         if (fixed) {
             const dx = a.pos.x - fixed.pos.x;
             const dy = a.pos.y - fixed.pos.y;
             const minD = a.radius + fixed.radius;
             const d2 = dx * dx + dy * dy;
-            if (d2 < minD * minD && d2 > 1e-12) {
-                const d = Math.sqrt(d2);
-                const push = minD - d;
-                a.pos = slide(grid, a.pos, { x: a.pos.x + (dx / d) * push, y: a.pos.y + (dy / d) * push });
+            if (d2 < minD * minD) {
+                if (isImmovable(a)) {
+                    const d = Math.sqrt(d2);
+                    const nx = d > 1e-6 ? dx / d : Math.cos(i * 2.399);
+                    const ny = d > 1e-6 ? dy / d : Math.sin(i * 2.399);
+                    const push = minD - d;
+                    fixed.pos = slide(grid, fixed.pos, { x: fixed.pos.x - nx * push, y: fixed.pos.y - ny * push });
+                } else if (d2 > 1e-12) {
+                    const d = Math.sqrt(d2);
+                    const push = minD - d;
+                    a.pos = slide(grid, a.pos, { x: a.pos.x + (dx / d) * push, y: a.pos.y + (dy / d) * push });
+                }
             }
         }
     }

@@ -910,6 +910,22 @@ function parseLoot(id: string, o: Obj, r: Reader): LootTableDef {
 type EnemyTargeting = 'weakest';
 type EnemyInfoWithTargeting = EnemyInfoDef & { targeting?: EnemyTargeting };
 
+const INHERITED_ENEMY_INFO = [
+    { id: 'comejen_raso', source: 'night_sato', name: 'Comején Raso' },
+    { id: 'comejen_soldado', source: 'cripta_bruto', name: 'Comején Soldado' },
+    { id: 'comejen_nido', source: 'crypt_warden', name: 'Nido de Comején' },
+    { id: 'comejenal_mayor', source: 'crypt_warden', name: 'Comejenal Mayor' },
+] as const;
+
+function inheritNewArchetypeInfo(enemies: Record<string, EnemyInfoWithTargeting>): void {
+    for (const entry of INHERITED_ENEMY_INFO) {
+        if (enemies[entry.id]) continue;
+        const source = enemies[entry.source];
+        if (!source) throw new Error(`ficha RPG de origen desconocida: ${entry.source}`);
+        enemies[entry.id] = { ...source, id: entry.id, name: entry.name, family: 'comejenes' };
+    }
+}
+
 function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoWithTargeting {
     const lt = o['lootTable'];
     if (lt !== null && (typeof lt !== 'string' || lt.length === 0))
@@ -1643,6 +1659,7 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
     const pets = collect('pets.json', 'pets', raw.pets, parsePet);
     const lootTables = collect('loot.json', 'tables', raw.loot, parseLoot);
     const enemies = collect('enemies.json', 'enemies', raw.enemies, parseEnemyInfo);
+    inheritNewArchetypeInfo(enemies);
     const merchants =
         raw.merchants === undefined ? {} : collect('merchants.json', 'merchants', raw.merchants, parseMerchant);
     const fishing: FishingDef =

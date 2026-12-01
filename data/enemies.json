@@ -1410,6 +1410,80 @@
       "damageScale": 1.4,
       "look": { "color": [0.18, 0.17, 0.19] }
     },
+    "comejen_raso": {
+      "_origen": "night_sato",
+      "_rol": "Comejenes de las Sabanas: morralla. Cifras heredadas de night_sato (nivel 6).",
+      "base": "night_sato",
+      "look": { "color": [0.28, 0.18, 0.08] }
+    },
+    "comejen_soldado": {
+      "_origen": "cripta_bruto",
+      "_rol": "Comejenes de las Sabanas: bruto que protege el nido. Cifras heredadas de cripta_bruto (nivel 8).",
+      "base": "cripta_bruto",
+      "look": { "color": [0.36, 0.22, 0.08] }
+    },
+    "comejen_nido": {
+      "_origen": "crypt_warden",
+      "_rol": "Comejenes de las Sabanas: nido estático que invoca comejenes rasos hasta romperse. Cifras heredadas de crypt_warden (nivel 6).",
+      "base": "crypt_warden",
+      "speed": 0,
+      "attack": {
+        "name": "Llamado del nido",
+        "effect": "summon",
+        "range": 14,
+        "cooldown": 5,
+        "telegraphSeconds": 1.2,
+        "attackSeconds": 0.2,
+        "recoverSeconds": 1,
+        "shape": { "type": "circle", "radius": 1.2 },
+        "summon": { "archetype": "comejen_raso", "count": 2, "maxAlive": 4, "distance": 2, "spread": 1 }
+      },
+      "spells": [
+        {
+          "name": "Llamado del nido",
+          "effect": "summon",
+          "range": 14,
+          "cooldown": 5,
+          "telegraphSeconds": 1.2,
+          "attackSeconds": 0.2,
+          "recoverSeconds": 1,
+          "shape": { "type": "circle", "radius": 1.2 },
+          "summon": { "archetype": "comejen_raso", "count": 2, "maxAlive": 4, "distance": 2, "spread": 1 }
+        }
+      ],
+      "look": { "color": [0.2, 0.13, 0.06] }
+    },
+    "comejenal_mayor": {
+      "_origen": "crypt_warden",
+      "_rol": "Comejenes de las Sabanas: jefe, nido inmóvil con tres bocas; romper cada boca abre una fase. Cifras heredadas de crypt_warden (nivel 6).",
+      "base": "crypt_warden",
+      "speed": 0,
+      "attack": {
+        "name": "Llamado del comejenal",
+        "effect": "summon",
+        "range": 14,
+        "cooldown": 5,
+        "telegraphSeconds": 1.2,
+        "attackSeconds": 0.2,
+        "recoverSeconds": 1,
+        "shape": { "type": "circle", "radius": 1.2 },
+        "summon": { "archetype": "comejen_raso", "count": 2, "maxAlive": 4, "distance": 2, "spread": 1 }
+      },
+      "spells": [
+        {
+          "name": "Llamado del comejenal",
+          "effect": "summon",
+          "range": 14,
+          "cooldown": 5,
+          "telegraphSeconds": 1.2,
+          "attackSeconds": 0.2,
+          "recoverSeconds": 1,
+          "shape": { "type": "circle", "radius": 1.2 },
+          "summon": { "archetype": "comejen_raso", "count": 2, "maxAlive": 4, "distance": 2, "spread": 1 }
+        }
+      ],
+      "look": { "color": [0.15, 0.09, 0.04] }
+    },
     "espejo_bailarin": {
       "_rol": "Familia Diablicos Espejos: danzante veloz de cascabeles. Variante de melee a nivel 37: golpea en cono y su brinco aturde un instante.",
       "base": "melee",
