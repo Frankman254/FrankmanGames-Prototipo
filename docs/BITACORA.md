@@ -1,3 +1,22 @@
+## 2026-12-01 — REB-01: revisión de dirección y arranque de la rebanada 1–10 (Claude, coordinador)
+
+**Archivos:** `docs/RESPONDER_AHORA.md` (nuevo, pedido por el creador), `docs/TAREAS.md` (sección Rebanada 1–10 y lotes), `docs/ACCIONES_CREADOR.md` (enlace), `.gitignore` (`.junie/plans/`), `scripts/mac/junie_continuo.sh` (sin reserva por defecto; la cola no se versiona). Se sacan del índice 93 archivos de `work/` y 3 de `.junie/plans/`; siguen en disco.
+
+**Qué se hizo:** Revisión del mes (`d7d3d7c3..HEAD`, unos 1370 commits) en dos ejes: estándares y dirección.
+- **Dirección.** P1 (rangos) está hecho. P2 (rebanada 1–10, autorizada el 2026-11-18) estaba a cero, sin filas en el tablero. Entretanto entró mucho contenido suelto, contra la orden del creador del 2026-11-13.
+- **Estándares.**
+  - En `src/rpg/progression.ts` hay una tabla «estilo Dofus», fuera de `data/` y sin tarea.
+  - `work/` estaba versionado porque la cola de Junie mandaba usar `git add -f`.
+  - Hay reequilibrios sin autorización a la vista.
+  - `main.ts` y `world.ts` se triplicaron.
+- **Reparto.** Rebanada repartida como REB-02…07: Junie (familias), dos sesiones de Claude (zonas; misiones y diálogos) y Codex (medidor). Colas nuevas en `work/prompts-noche/`; las antiguas, archivadas en `anteriores/`.
+
+**Validación:** `npm run docs:check`. Ningún cambio de código de juego ni de datos.
+
+**Evidencia:** `work/claude-reb01/` (resumen de la revisión).
+
+---
+
 ## 2026-11-30 — PJ-H03: tocados con la cara visible (Claude)
 
 **Archivos:** `scripts/blender/equipo.py`, `assets/models/equipo.glb`, `data/assets.json` (`wear.head` de centinela, oraculo y cazador, y sus `_f`), `PROCEDENCIA.md`.

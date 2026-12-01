@@ -23,3 +23,6 @@ arte/auditoria-densidad/
 
 # Capturas de QA y revisión: evidencia local en work/capturas/, nunca en Git.
 docs/capturas/
+
+# Planes internos de agentes: no se versionan (AGENTS.md: sin informes ni prompts nuevos).
+.junie/plans/

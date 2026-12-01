@@ -17,7 +17,8 @@ Junie puede ejecutar sin preguntar cualquier tarea de estos lotes. Que una tarea
 - **JL-384…JL-423**: creador, 2026-11-26. Confirmado el 2026-11-27 («Sí, autorizo ambas»).
 - **JL-424…JL-453**: creador, 2026-11-27 («Sí, autorizo ambas»).
 - **JL-454…JL-492**: creador, 2026-11-27 («autorizo todo mi rey»).
-- **RJ-01…RJ-40**: reserva, por encargo del creador el 2026-11-26.
+- **RJ-01…RJ-40**: reserva, por encargo del creador el 2026-11-26. Terminada; desde el 2026-12-01 no hay reserva: con la cola vacía, Junie para.
+- **REB-02a…e, REB-07**: rebanada 1–10, autorizada por el creador el 2026-11-18 (Q14).
 
 ## Reglas del tablero
 
@@ -209,15 +210,37 @@ Primer hito: el corredor Iguanera → Pedasol → Sabanas, niveles 1–10.
 | CUL-01 | Coord | Hecho: respondido por el creador (Q24, Q25, 2026-11-20, noche) | La rana dorada pasa a jefa de una familia de ranas en Coclá (Coclé): ranas de tamaño humano y la dorada el doble de grande. La arpía real sigue como mascota y montura; aparte, una familia de águilas con un jefe enorme y variantes más pequeñas. El hueco de `bocas_frog` en Bocas se rellena en BES-02 | Respuestas en ACCIONES_CREADOR |
 | MAP-NOD-01 | Coord | Hecho, a falta del visto del creador | Mapa de nodos interactivo del mundo para el creador (Q26): provincias → zonas → pueblos y piedras → familias y criaturas, sacado de `data/`, con las incoherencias marcadas. Se regenera con `npx vite-node scripts/audit/mundoNodos.ts` (plantilla `scripts/audit/mundoNodos.plantilla.html`; salida en `work/claude-map-nod-01/`) | Publicado: https://claude.ai/artifact/GDq4q6jNedJHNhMmgdzw2S ; el creador lo revisa |
 
-## Rebanada 1–10
+## Rebanada 1–10 (prioridad única desde el 2026-12-01)
 
-Autorizada por el creador el 2026-11-18 (Q14). Las fichas de diseño van antes que el código:
-- D-30, fichas de zonas;
-- D-10, D-12, D-13 y D-14, familias y comportamientos;
-- D-18, comején;
-- D-20, misiones 1–5;
-- D-25, secundarias;
-- D-23, despertar por clase.
+Autorizada por el creador el 2026-11-18 (Q14). Orden y pruebas: P2 de [06_PLAN_IMPLEMENTACION](diseno/06_PLAN_IMPLEMENTACION.md#p2--rebanada-jugable-110). Diseño: [04_BESTIARIO](diseno/04_BESTIARIO.md#qué-entra-en-el-primer-hito) y [05_VERSION_ESTABLE](diseno/05_VERSION_ESTABLE.md#fichas-de-zona).
+
+El 2026-12-01 el coordinador la puso en marcha tras la revisión de dirección: estaba a cero, con unos 1000 commits de otras cosas encima. Lo que el creador debe decidir está en [RESPONDER_AHORA](RESPONDER_AHORA.md).
+
+**Reparto de archivos, un escritor por archivo:**
+- Junie: `src/sim/**`, `data/enemies.json`.
+- Claude A: `data/zones.json`, `data/terrain.json`, `src/world/**`.
+- Claude B: `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/i18n/**`, `src/rpg/quests.ts`.
+- Codex: `scripts/rebanada/**`.
+
+| ID | Quién | Estado | Qué hay que hacer | Aceptación |
+|---|---|---|---|---|
+| REB-01 | Coord | Hecho | Revisión de dirección; [RESPONDER_AHORA](RESPONDER_AHORA.md). Se sacan de Git 93 archivos de `work/` y `.junie/plans/`. El bucle de Junie ya no versiona la cola ni la rellena con reserva | Documento publicado; `git ls-files work` vacío |
+| REB-02a…e | J | Autorizada | P2.2 · Familias (D-10 parcial, D-12, D-13, D-14): campo `family`; Comejenes (nido); Gallotes (picada sobre el herido); Duendes (esconderse y robar). Medición con el bot a nivel 3, 6 y 10. Arquetipos **nuevos** con cifras copiadas de uno existente del mismo nivel y papel; los actuales no cambian. Detalle en `work/prompts-noche/COLA_JUNIE.md` | Una prueba por mecánica; suite y typecheck en verde; capturas en `work/junie-reb02*/`; informe de TTK |
+| REB-03 | Claude A | Autorizada | P2.1 · Fichas de zona (D-30) de Iguanera, Pedasol y Sabanas: hito, caminos que llevan a algo, claros de pelea, recurso, centro y un secreto por zona, según la tabla de 05. Primero la ficha con coordenadas, después la construcción en los datos. Al final, los spawns de las familias de REB-02 | Recorrido de punta a punta en Electron con capturas; pruebas de mapa en verde; ninguna cifra de balance cambiada |
+| REB-04 | Claude B | Autorizada | P2.4–P2.6 · Misiones 1–5 (`a1_despertar`…`a1_estacas`, D-20), secundarias (un secreto, una de humor, una de pesca u oficio y un misterio; D-25) y despertar por clase (D-23 parcial). Diálogos en borrador con humor panameño, en español e inglés. Si falta un tipo de objetivo, se añade en `src/rpg/` con prueba. Las 10 misiones actuales se quedan como secundarias | Prueba de cada cadena; del nivel 1 al 10 sin herramientas de desarrollo; texto pendiente del visto del creador (pregunta 5) |
+| REB-05 | C | Autorizada | Medidor de la rebanada: bot de cada clase del 1 al 10 por las tres zonas, con tiempo, muertes y XP por fuente. Detalle en `work/prompts-noche/COLA_CODEX.md` | Determinista por semilla; informe en `work/codex-reb05/` |
+| REB-06 | Coord | Pendiente | P2.7 · El creador juega la rebanada con una clase y da su veredicto | Su veredicto: divertida o no, y qué cambiar |
+| REB-07 | J | Autorizada | El id `tri_tambor_azuerо` lleva una «о» cirílica: pasarla a latina, con alias para los guardados viejos | Prueba: ningún id de `data/` fuera de ASCII; un guardado viejo carga |
+
+**En pausa hasta REB-06** (pendiente de que el creador confirme la pregunta 1 de RESPONDER_AHORA):
+- Navidad (NAV-04);
+- urbanismo (VIA-02…04);
+- ASSET-FACTORY;
+- MOD-09c;
+- música de zonas fuera de la rebanada;
+- la cola de imágenes de Codex, salvo las pantallas de carga de las tres zonas.
+
+No se borra nada.
 
 ## Mapa de Panamá
 
