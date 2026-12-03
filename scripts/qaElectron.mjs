@@ -16131,6 +16131,139 @@ const scenarios = {
         const errors = await js(`(window.__consola?.errores(20)||'')`);
         check('JL-308 diálogo: consola limpia', !errors || errors.length < 3, errors.slice(0, 200));
     },
+    /** J-R3: el diálogo pagina opciones y permite recorrerlas con ratón y teclado. */
+    async jr3DialogoOpciones() {
+        await newGame('QA Dialogo');
+        await resize(1920, 1080);
+
+        const npc = await js(`(() => {
+            const w=${W}, s=${S};
+            const n=w.npcs.find((x)=>x.npcId && s.content.npcs?.[x.npcId]?.dialogue?.nodes?.hello?.options?.length);
+            return n ? { npcId:n.npcId, x:n.pos.x, y:n.pos.y } : null;
+        })()`);
+        if (!npc) throw new Error('No hay un PNJ cercano con opciones de diálogo para la prueba');
+
+        const entry = await js(`(() => {
+            const s=${S}, npc=s.content.npcs[${JSON.stringify(npc.npcId)}];
+            const view=s.talk(npc.id);
+            const found=Object.entries(npc.dialogue.nodes).find(([, node])=>node.text===view?.text);
+            const result=found ? { nodeId:found[0], option:found[1].options[0] ?? null } : null;
+            s.endDialogue();
+            return result;
+        })()`);
+        if (!entry?.option) throw new Error(`El PNJ ${npc.npcId} no tiene una opción inicial`);
+        const automaticOptions = await js(`(() => {
+            const s=${S}, npc=s.content.npcs[${JSON.stringify(npc.npcId)}];
+            npc.dialogue.nodes[${JSON.stringify(entry.nodeId)}].options=[{
+                ...${JSON.stringify(entry.option)}, text:'Opción QA de control', conditions:[], actions:[], next:${JSON.stringify(entry.nodeId)}
+            }];
+            const visible=s.talk(npc.id)?.options.length ?? 0;
+            s.endDialogue();
+            return visible - 1;
+        })()`);
+        if (!Number.isInteger(automaticOptions) || automaticOptions < 0 || automaticOptions >= 3)
+            throw new Error(`No se puede construir el total pedido con ${automaticOptions} opciones automáticas`);
+        await js(`(() => {
+            const p=${W}.player;
+            p.pos.x=${npc.x}+1; p.pos.y=${npc.y}; p.path=[]; p.moveTarget=null;
+        })()`);
+
+        const openWithOptionCount = async (count) => {
+            const rawCount = count - automaticOptions;
+            const options = Array.from({ length: rawCount }, (_, index) => ({
+                ...entry.option,
+                text: `Opción QA ${index + 1}`,
+                conditions: [],
+                actions: [],
+                next: index === rawCount - 1 ? null : entry.nodeId,
+            }));
+            await js(`(() => {
+                const npc=${S}.content.npcs[${JSON.stringify(npc.npcId)}];
+                npc.dialogue.nodes[${JSON.stringify(entry.nodeId)}].options=${JSON.stringify(options)};
+                ${S}.character.emit({type:'talkNpc',npcId:${JSON.stringify(npc.npcId)}});
+            })()`);
+            await until(
+                `${S}.dialogue()?.npcId===${JSON.stringify(npc.npcId)} && ${S}.dialogue()?.options.length===${count}`,
+                5000,
+                `diálogo con ${count} opciones`,
+            );
+            await until(`!!document.querySelector('.dialogue')?.offsetParent`, 5000, 'ventana de diálogo');
+        };
+
+        for (const count of [3, 5, 8]) {
+            await openWithOptionCount(count);
+            const state = await js(`(() => {
+                const toggle=document.querySelector('.dialogue .dlg-toggle');
+                return {
+                    visible:document.querySelectorAll('.dialogue .dlg-opt').length,
+                    toggle:toggle?.textContent.trim() ?? null,
+                    expanded:toggle?.getAttribute('aria-expanded') ?? null,
+                };
+            })()`);
+            const expected = Math.min(count, 5);
+            check(
+                `J-R3 diálogo: ${count} opciones muestran ${expected}`,
+                state.visible === expected && (count <= 5 ? state.toggle === null : state.toggle === 'Ver más'),
+                JSON.stringify(state),
+            );
+            await shot(`jr3-dialogo-${count}-opciones`);
+
+            if (count < 8) {
+                await key('Escape', 'Escape');
+                await until(
+                    `!${S}.dialogue() && !document.querySelector('.dialogue')?.offsetParent`,
+                    5000,
+                    'cerrar diálogo',
+                );
+                continue;
+            }
+
+            await key('Digit8', '8');
+            const hiddenNumber = await js(
+                `!!${S}.dialogue() && document.querySelectorAll('.dialogue .dlg-opt').length===5`,
+            );
+            check('J-R3 diálogo: una opción oculta no se elige con número', hiddenNumber);
+
+            await click('.dlg-toggle', 'Ver más');
+            const expanded = await js(`(() => {
+                const toggle=document.querySelector('.dialogue .dlg-toggle');
+                return { visible:document.querySelectorAll('.dialogue .dlg-opt').length, text:toggle?.textContent.trim(), expanded:toggle?.getAttribute('aria-expanded') };
+            })()`);
+            check(
+                'J-R3 diálogo: el ratón despliega las ocho opciones',
+                expanded.visible === 8 && expanded.text === 'Ver menos' && expanded.expanded === 'true',
+                JSON.stringify(expanded),
+            );
+            await shot('jr3-dialogo-8-opciones-expandido');
+
+            await click('.dlg-toggle', 'Ver menos');
+            for (let i = 0; i < 5; i++) await key('ArrowDown', 'ArrowDown');
+            const arrowDown = await js(`(() => ({
+                visible:document.querySelectorAll('.dialogue .dlg-opt').length,
+                toggle:document.querySelector('.dialogue .dlg-toggle')?.textContent.trim(),
+                selected:document.activeElement?.dataset.optionIndex ?? null,
+            }))()`);
+            check(
+                'J-R3 diálogo: flecha abajo amplía y enfoca la siguiente opción',
+                arrowDown.visible === 8 && arrowDown.toggle === 'Ver menos' && arrowDown.selected === '5',
+                JSON.stringify(arrowDown),
+            );
+            await key('ArrowUp', 'ArrowUp');
+            const arrowUp = await js(`document.activeElement?.dataset.optionIndex ?? null`);
+            check('J-R3 diálogo: flecha arriba mueve el foco', arrowUp === '4', String(arrowUp));
+
+            await key('Digit8', '8');
+            await until(
+                `!${S}.dialogue() && !document.querySelector('.dialogue')?.offsetParent`,
+                5000,
+                'elegir opción ocho',
+            );
+            check('J-R3 diálogo: el número elige una opción visible desplegada', !(await js(`!!${S}.dialogue()`)));
+        }
+
+        const errors = await js(`(window.__consola?.errores(20)||'')`);
+        check('J-R3 diálogo: consola limpia', !errors, errors);
+    },
     /** JL-235: Casa del creador — entrar, recorrer interior, salir; repetir con la casa espejo. */
     async casaCreador() {
         await newGame('QA CasaCreador');

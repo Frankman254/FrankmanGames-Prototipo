@@ -1,3 +1,15 @@
+## 2026-12-03 — UI-DLG-01: opciones de diálogo paginadas (Junie)
+
+**Archivos:** `src/ui/menus/{dialogue,dialogueLogic}.ts`, `src/ui/styles/{menus,ventanas}.css`, `data/i18n/en.ui.json`, `tests/ui/dialogueLogic.test.ts`, escenario `jr3DialogoOpciones` de `scripts/qaElectron.mjs`, documentación de estado y tareas; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** los diálogos muestran hasta cinco opciones; el control «Ver más / Ver menos» despliega o pliega las restantes. Flechas recorren opciones y avanzan desde la quinta al desplegado; las teclas numéricas no seleccionan opciones ocultas. Las etiquetas están en español e inglés. No se modificaron reglas ni cifras de juego.
+
+**Validación:** `tests/ui/dialogueLogic.test.ts` (8/8); `npm test` (494 archivos, 5.460 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`; `npm run build`; Electron `jr3DialogoOpciones` (10/10, consola limpia); `npm run docs:check`.
+
+**Evidencia:** capturas revisadas de 3, 5, 8 opciones plegadas y 8 desplegadas en `work/junie-jr3-ui-dlg-01/electron/`.
+
+---
+
 ## 2026-12-03 — ASSET-FACTORY-02: generación 3D en el Mac con pixal3d.cpp (Claude)
 
 **Qué se hizo:**

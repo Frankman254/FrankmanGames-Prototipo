@@ -527,6 +527,8 @@
   "catálogo": "catalog",
   "hechizos, iconos y efectos": "spells, icons and effects",
   "objetos e iconos": "items and icons",
+  "Ver más": "Show more",
+  "Ver menos": "Show less",
   "Catálogo de objetos {index}": "Item catalog {index}",
   "Las {pieces} piezas puestas a nivel {level}, con sus bonos de conjunto; puntos libres para repartir.": "The {pieces} pieces are equipped at level {level}, with their set bonuses; attribute points are free to distribute.",
   "{count} hechizos actuales de clase y universales, incluidos los de QA; barra inicial con {bar} para revisar iconos y efectos.": "{count} current class and universal spells, including QA entries; the initial hotbar has {bar} for reviewing icons and effects.",

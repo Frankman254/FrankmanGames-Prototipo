@@ -1756,8 +1756,10 @@ input[type='search'] {
     font-size: var(--fs-11);
 }
 .dlg-opt {
-    padding: 2px 6px;
     font-size: var(--fs-base);
+}
+.dlg-opt .dlg-choice {
+    padding: 2px 6px;
 }
 .dlg-opt .n {
     font-size: var(--fs-sm);

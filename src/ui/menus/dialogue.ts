@@ -1,11 +1,11 @@
 // Ventana de diálogo con un PNJ (Slice 06): nombre y oficio, lo que dice, la
 // misión de la que se habla (objetivos y recompensa) y las opciones. Clic en
-// una opción o su número (1–9) para elegir; Esc cierra.
+// una opción, su número o las flechas para elegir; Esc cierra.
 import type { DialogueOptionKind, DialogueView } from '../../rpg/contracts';
 import { tr } from '../../i18n';
 import type { UiContext } from './context';
 import { clear, h, retranslate } from './dom';
-import { dialogueChoiceIndex, dialoguePortraitId, dialogueTransition } from './dialogueLogic';
+import { dialogueChoiceIndex, dialogueOptionsPage, dialoguePortraitId, dialogueTransition } from './dialogueLogic';
 import { objectiveText, rewardText } from './questFormat';
 import { portraitImg } from './artIcons';
 
@@ -28,6 +28,8 @@ export class DialogueWindow {
     private readonly questEl: HTMLElement;
     private readonly optionsEl: HTMLElement;
     private view: DialogueView | null = null;
+    private expanded = false;
+    private selectedOptionIndex = 0;
 
     constructor(private readonly ctx: UiContext) {
         this.portraitEl = h('span.dlg-portrait');
@@ -36,6 +38,13 @@ export class DialogueWindow {
         this.textEl = h('p.dlg-text');
         this.questEl = h('div.dlg-quest');
         this.optionsEl = h('ol.dlg-options');
+        this.optionsEl.id = 'dlg-options';
+        this.optionsEl.addEventListener('keydown', (event) => {
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            event.preventDefault();
+            event.stopPropagation();
+            this.moveOption(event.key === 'ArrowDown' ? 1 : -1);
+        });
         this.el = h(
             'div.dialogue',
             null,
@@ -56,10 +65,15 @@ export class DialogueWindow {
     }
 
     open(view: DialogueView): void {
+        if (!this.view || this.view.npcId !== view.npcId || this.view.text !== view.text) {
+            this.expanded = false;
+            this.selectedOptionIndex = 0;
+        }
         this.view = view;
         this.el.hidden = false;
         this.render();
         this.place();
+        this.focusSelectedOption();
     }
 
     /**
@@ -97,19 +111,27 @@ export class DialogueWindow {
         if (this.el.hidden) return;
         this.el.hidden = true;
         this.view = null;
+        this.expanded = false;
+        this.selectedOptionIndex = 0;
         this.ctx.session().endDialogue?.();
     }
 
     /** Elige la opción `index` (0 = la primera). */
     choose(index: number): void {
         const s = this.ctx.session();
-        const choiceIndex = dialogueChoiceIndex(this.view, index);
+        const page = this.view ? dialogueOptionsPage(this.view.options, this.expanded) : null;
+        const choiceIndex = dialogueChoiceIndex(this.view, index, page?.options.length ?? 0);
         if (choiceIndex === null) return;
         const transition = dialogueTransition(s.chooseDialogue?.(choiceIndex) ?? null);
-        if (transition.type === 'next') this.open(transition.view);
-        else {
+        if (transition.type === 'next') {
+            this.expanded = false;
+            this.selectedOptionIndex = 0;
+            this.open(transition.view);
+        } else {
             this.el.hidden = true;
             this.view = null;
+            this.expanded = false;
+            this.selectedOptionIndex = 0;
         }
     }
 
@@ -144,16 +166,72 @@ export class DialogueWindow {
                 h('div.dlg-reward', { text: tr(`${tr('Recompensa:')} ${rewardText(q.rewards, s.content)}`) }),
             );
         }
+        this.renderOptions();
+    }
+
+    private renderOptions(focusSelected = false): void {
+        const v = this.view;
+        if (!v) return;
         clear(this.optionsEl);
-        v.options.forEach((o, i) => {
+        const page = dialogueOptionsPage(v.options, this.expanded);
+        if (!page.options.length) this.selectedOptionIndex = 0;
+        else if (this.selectedOptionIndex >= page.options.length) this.selectedOptionIndex = page.options.length - 1;
+        page.options.forEach((o, i) => {
             const li = h(`li.dlg-opt.k-${o.kind}` as 'li');
-            li.append(h('span.n', { text: `${i + 1}.` }));
+            const choice = h('button.dlg-choice', {
+                type: 'button',
+                'data-option-index': i,
+                'aria-current': i === this.selectedOptionIndex ? 'true' : undefined,
+            });
+            choice.append(h('span.n', { text: `${i + 1}.` }));
             const mark = KIND_MARK[o.kind];
-            if (mark) li.append(h('span.mark', { text: mark }));
-            li.append(h('span.t', { text: tr(o.text) }));
-            li.addEventListener('click', () => this.choose(i));
+            if (mark) choice.append(h('span.mark', { text: mark }));
+            choice.append(h('span.t', { text: o.text }));
+            choice.addEventListener('click', () => this.choose(i));
+            li.appendChild(choice);
             this.optionsEl.appendChild(li);
         });
+        if (page.canToggle) {
+            const toggle = h('button.dlg-toggle', {
+                type: 'button',
+                text: page.expanded ? 'Ver menos' : 'Ver más',
+                'aria-expanded': page.expanded ? 'true' : 'false',
+                'aria-controls': this.optionsEl.id,
+            });
+            toggle.addEventListener('click', () => this.toggleOptions());
+            this.optionsEl.appendChild(h('li.dlg-more', null, toggle));
+        }
+        if (focusSelected) this.focusSelectedOption();
+    }
+
+    private toggleOptions(): void {
+        if (!this.view) return;
+        const page = dialogueOptionsPage(this.view.options, this.expanded);
+        if (!page.canToggle) return;
+        this.expanded = !page.expanded;
+        const visible = dialogueOptionsPage(this.view.options, this.expanded).options.length;
+        this.selectedOptionIndex = Math.min(this.selectedOptionIndex, visible - 1);
+        this.renderOptions(true);
+    }
+
+    private moveOption(direction: 1 | -1): void {
+        if (!this.view) return;
+        const page = dialogueOptionsPage(this.view.options, this.expanded);
+        const count = page.options.length;
+        if (!count) return;
+        if (direction > 0 && !page.expanded && page.canToggle && this.selectedOptionIndex === count - 1) {
+            this.expanded = true;
+            this.selectedOptionIndex = count;
+        } else {
+            this.selectedOptionIndex = (this.selectedOptionIndex + direction + count) % count;
+        }
+        this.renderOptions(true);
+    }
+
+    private focusSelectedOption(): void {
+        this.optionsEl
+            .querySelector<HTMLButtonElement>(`button[data-option-index="${this.selectedOptionIndex}"]`)
+            ?.focus();
     }
 
     /** Vuelve a traducir el diálogo abierto cuando cambia el idioma. */
