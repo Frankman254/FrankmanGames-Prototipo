@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data';
 import { loadDungeon } from '../src/data/dungeonSchema';
-import { parsePresets, loadPresets } from '../src/dev/presets';
+import { buildPresetSave, loadPresets, parsePresets, presetProblems, type PresetWorld } from '../src/dev/presets';
 import { parseLocalMusic, pickTrack, placeKeys } from '../src/audio/localMusic';
 import { Character } from '../src/rpg/character';
 import type { LegacySaveDataV1, LegacySaveDataV2, SaveData, SavePlace } from '../src/rpg/contracts';
@@ -24,7 +24,7 @@ import {
     normalizePlace,
 } from '../src/ui/menus/saveStore';
 import { generateFloor } from '../src/world/dungeon';
-import { withOverworldGameData } from './fixtures/overworld';
+import { overworld as fixtureOverworld, withOverworldGameData } from './fixtures/overworld';
 import { nearestStone, pointInZone, resolvePlace, type PlaceWorld } from '../src/world/placement';
 import { parseStones } from '../src/world/stones';
 import stonesJson from '../data/stones.json';
@@ -36,8 +36,21 @@ const content = data.rpg;
 const dungeon = loadDungeon(data);
 const stonesDef = parseStones(stonesJson);
 const factory = new RpgSessionFactory(content);
-// Rejilla real del mundo abierto (lo que usa `main` para decidir).
+const streamWorld = fixtureOverworld();
 const outdoor = new World(data, { seed: 1, encounter: false, zones: false });
+const presetWorld: PresetWorld = {
+    zones: new ZoneMap(data.zones),
+    width: data.zone.width,
+    depth: data.zone.depth,
+    dungeons: { crypt: { floors: dungeon.floors.length, title: (floor) => `${dungeon.name} · piso ${floor + 1}` } },
+    stones: stonesDef.stones.map((stone) => stone.id),
+    home: stonesDef.home,
+    walkable: (p) => {
+        streamWorld.stream.ensure(p.x, p.y, p.x + 0.001, p.y + 0.001);
+        return outdoor.grid.walkable(p);
+    },
+};
+// Rejilla real del mundo abierto (lo que usa `main` para decidir).
 const stonePos = (id: string): { x: number; y: number } => {
     const z = stonesDef.stones.find((s) => s.id === id)!;
     // Como `stoneAt` de main: sin página cargada cerca, la posición de los datos.
@@ -336,9 +349,26 @@ describe('migración de guardados antiguos', () => {
 describe('partidas de prueba (data/dev/presets.json)', () => {
     const file = loadPresets();
 
-    it('no conserva ninguna partida manual anterior', () => {
+    it('carga el preset autorizado para probar el nido en Sabanas', () => {
         expect(parsePresets(presetsJson)).toEqual(file);
-        expect(file).toEqual({ allStones: true, presets: [] });
+        expect(file.presets).toHaveLength(1);
+        const preset = file.presets[0]!;
+        expect(preset).toMatchObject({
+            id: 'jr2_sabanas_comejenal',
+            name: 'Nido de Comején',
+            description: 'Llamado del nido',
+            role: 'Comején Raso',
+            classId: 'ember_vanguard',
+            level: 6,
+            place: { kind: 'zone', zone: 'sabanas', x: 380, y: 92 },
+        });
+        expect(presetProblems(content, preset, presetWorld)).toEqual([]);
+        const save = buildPresetSave(content, preset, presetWorld);
+        expect(save).toMatchObject({
+            classId: preset.classId,
+            level: 6,
+            place: { scene: 'overworld', x: 380, y: 92, name: 'Sabanas de Los Santos' },
+        });
     });
 
     it('rechaza modificadores con estadísticas legacy aunque el resto del preset sea válido', () => {

@@ -1202,9 +1202,10 @@ function presetWorld(): PresetWorld {
     };
 }
 
-/** Menú «Partidas de prueba»: se regenera desde los catálogos actuales; no conserva presets manuales heredados. */
+/** Menú «Partidas de prueba»: combina entradas de QA manuales y catálogos actuales. */
 function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPresets'] {
     const file = loadPresets();
+    const manualPresetsById = new Map(file.presets.map((p) => [p.id, p]));
     const pw = presetWorld();
     const acquisition = buildAcquisitionIndex(data);
     const coverage = generateProfiles(data).filter(
@@ -1226,6 +1227,27 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
     );
     return {
         groups: [
+            ...(file.presets.length
+                ? [
+                      {
+                          name: tr('Desarrollo'),
+                          entries: file.presets.map((p) => ({
+                              id: p.id,
+                              name: p.name,
+                              description: p.description,
+                              group: p.group,
+                              role: p.role,
+                              classId: p.classId,
+                              level: p.level,
+                              place:
+                                  p.place.kind === 'zone'
+                                      ? (pw.zones.get(p.place.zone)?.name ?? p.place.zone)
+                                      : (pw.dungeons[p.place.dungeon]?.title(p.place.floor) ??
+                                        `${p.place.dungeon} · piso ${p.place.floor + 1}`),
+                          })),
+                      },
+                  ]
+                : []),
             ...(setPresets.length ? [setShowcaseGroup(setPresets)] : []),
             spellCatalogGroup(spellPresets),
             itemCatalogGroup(itemPresets),
@@ -1245,6 +1267,8 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
     function buildDevPreset(id: string, progression: Parameters<typeof withProgressionGains>[1]): SaveData | null {
         const qaRpg = withProgressionGains(data.rpg, progression);
         const qaData = { ...data, rpg: qaRpg };
+        const manualPreset = manualPresetsById.get(id);
+        if (manualPreset) return buildPresetSave(qaRpg, manualPreset, pw, file.allStones);
         const spellPreset = spellPresetsById.get(id);
         if (spellPreset) return buildPresetSave(qaRpg, spellPreset, pw, file.allStones);
         const itemPreset = itemPresetsById.get(id);

@@ -1,6 +1,27 @@
 {
   "_estado": "GENERADO",
-  "_nota": "Las partidas manuales anteriores fueron retiradas por orden del creador el 2026-11-15 porque contenían datos heredados que el parser toleraba. Objetos, hechizos, clases, lugares, builds y pisos se generan desde los catálogos productivos en src/dev/presetCoverage.ts. No se mantiene compatibilidad con presets viejos.",
+  "_nota": "Las partidas manuales heredadas fueron retiradas por orden del creador el 2026-11-15. Esta entrada de QA se añade por J-R2; objetos, hechizos, clases, lugares, builds y pisos se generan desde los catálogos productivos en src/dev/presetCoverage.ts. No se mantiene compatibilidad con presets viejos.",
   "allStones": true,
-  "presets": []
+  "presets": [
+    {
+      "id": "jr2_sabanas_comejenal",
+      "name": "Nido de Comején",
+      "description": "Llamado del nido",
+      "group": "especial",
+      "role": "Comején Raso",
+      "classId": "ember_vanguard",
+      "level": 6,
+      "stats": {},
+      "equipment": {},
+      "spells": [],
+      "hotbar": [],
+      "inventory": [],
+      "pet": null,
+      "gold": 0,
+      "place": { "zone": "sabanas", "x": 380, "y": 92 },
+      "timeOfDay": 0.55,
+      "rollQuality": 0.5,
+      "characterName": "Prueba"
+    }
+  ]
 }

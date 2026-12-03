@@ -26,6 +26,18 @@
 
 ---
 
+## 2026-12-03 — J-R2: preset de prueba del nido en Sabanas (Junie)
+
+**Archivos:** `data/dev/presets.json`, `src/main.ts`, `tests/guardadoPresets.test.ts`, `scripts/qaElectron.mjs`, documentación de estado y tareas; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** se añadió el preset manual de nivel 6 `jr2_sabanas_comejenal` en (380, 92), zona `sabanas`, y se conectó al buscador y constructor de guardados de PRE-01. No se activaron los spawns de REB-03 ni se cambiaron cifras productivas. El escenario Electron crea el nido de QA, espera dos comejenes invocados y rompe el nido con un ataque básico; para hacer verificable la captura de muerte, fija el nido en 1 PV antes del ataque. Esto no mide balance.
+
+**Validación:** `npm test` (494 archivos; 5.456 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npm run build` y Electron `jr2ComejenNido` (5/5, consola limpia). Capturas del buscador, nido invocando y roto revisadas; no equivalen a aprobación visual del creador.
+
+**Evidencia:** `work/junie-reb02b/electron/jr2-20261203-final3/jr2-preset-en-buscador.jpg`, `jr2-nido-invocando.jpg` y `jr2-nido-roto.jpg`.
+
+---
+
 ## 2026-12-03 — Tanda J-R de Junie y encargos ASSET-FACTORY-02 y VIBRIX-VFX-01 (Claude A)
 
 **Qué se hizo:** el creador autorizó la tanda J-R1…J-R6. Se cargó en `work/prompts-noche/COLA_JUNIE.md` y en el tablero, con la regla de no tocar archivos de arte. Se registraron como autorizados ASSET-FACTORY-02 (generación 3D en Apple Silicon) y VIBRIX-VFX-01 (efectos reactivos al audio tomados de Vibrix).

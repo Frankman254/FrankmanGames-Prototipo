@@ -6010,6 +6010,70 @@ const scenarios = {
         await js('clearInterval(window.__qaVida)');
     },
 
+    async jr2ComejenNido() {
+        await newGame('QA Sabanas');
+        await key('F10', 'F10');
+        await until(`!!document.querySelector('.pause-modal')?.offsetParent`, 5000, 'pausa para J-R2');
+        await button('Partidas de prueba');
+        await until(`!!document.querySelector('.presets-modal')?.offsetParent`, 5000, 'PRE-01 para J-R2');
+        await js(`(() => { const input=document.querySelector('.preset-search'); input.value='nido'; input.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+        const found = await js(
+            `([...document.querySelectorAll('.preset-row')].some((row)=>row.innerText.includes('Nido de Comején')&&row.innerText.includes('Sabanas de Los Santos')&&row.innerText.includes('nivel 6')))`,
+        );
+        check('J-R2: PRE-01 encuentra el preset del nido en Sabanas', found);
+        await shot('jr2-preset-en-buscador');
+        await button('Jugar');
+        await until(
+            `[...document.querySelectorAll('button')].some((b)=>b.offsetParent!==null&&b.textContent.trim()==='Cargar')`,
+            5000,
+            'confirmación de carga del preset',
+        );
+        await button('Cargar');
+        await until(
+            `${S}&&${W}.character.level===6&&${W}.zoneMap.zoneAt(${W}.player.pos)?.id==='sabanas'`,
+            20000,
+            'preset J-R2 cargado en Sabanas a nivel 6',
+        );
+        const loaded = await js(
+            `({level:${W}.character.level,zone:${W}.zoneMap.zoneAt(${W}.player.pos)?.id??null,pos:{...${W}.player.pos}})`,
+        );
+        check('J-R2: el preset carga nivel 6 junto al comejenal', loaded.level === 6 && loaded.zone === 'sabanas', JSON.stringify(loaded));
+
+        await js(
+            `(() => { const w=${W}, nestCell=w.grid.nearestWalkable({x:380,y:92}), playerCell=w.grid.nearestWalkable({x:385,y:92}); if(nestCell<0||playerCell<0) throw new Error('No hay celdas transitables junto al comejenal'); const nestPos=w.grid.center(nestCell), playerPos=w.grid.center(playerCell), p=w.player; p.pos.x=playerPos.x; p.pos.y=playerPos.y; p.prevPos.x=p.pos.x; p.prevPos.y=p.pos.y; p.path=[]; p.attackTarget=null; p.health=p.maxHealth; p.invulnerable=1e6; window.__jr2Nest=w.spawnEnemy('comejen_nido',nestPos,6,'sabanas'); window.__jr2Nest.targetId=p.id; window.__jr2Nest.state='pursue'; })()`,
+        );
+        await until(
+            `${W}.enemies.list.some((e)=>e.summonerId===window.__jr2Nest.id&&e.state!=='dead')`,
+            30000,
+            'el nido invoca un comején raso',
+        );
+        await js('void __game.view.rig.setFraming("default")');
+        await sleep(1200);
+        await js('void __game.view.rig.jumpTo(8)');
+        await sleep(1200);
+        const aliveMinions = await js(
+            `${W}.enemies.list.filter((e)=>e.summonerId===window.__jr2Nest.id&&e.state!=='dead').length`,
+        );
+        check('J-R2: el nido aparece invocando', aliveMinions > 0, `${aliveMinions} comején(es) vivo(s)`);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 100, y: 945 });
+        await sleep(250);
+        await shot('jr2-nido-invocando');
+
+        await js(
+            `(() => { const w=${W}, nest=window.__jr2Nest; nest.health=1; window.__jr2Attack=setInterval(()=>{ if(nest.state==='dead') clearInterval(window.__jr2Attack); else w.commandAttack(nest.id); },100); w.commandAttack(nest.id); })()`,
+        );
+        await until(`${W}.enemies.get(window.__jr2Nest.id)?.state==='dead'`, 20000, 'romper el nido');
+        await sleep(800);
+        const broken = await js(
+            `({nest:${W}.enemies.get(window.__jr2Nest.id)?.state??null,aliveMinions:${W}.enemies.list.filter((e)=>e.summonerId===window.__jr2Nest.id&&e.state!=='dead').length})`,
+        );
+        check('J-R2: el nido roto deja sus invocaciones muertas', broken.nest === 'dead' && broken.aliveMinions === 0, JSON.stringify(broken));
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 100, y: 945 });
+        await sleep(250);
+        await shot('jr2-nido-roto');
+        await js('clearInterval(window.__jr2Attack)');
+    },
+
     async mascotas() {
         await newGame('QA Mascotas');
         await js(
@@ -17652,6 +17716,8 @@ scenarios.jl460Mochilas.timeout = 550;
 scenarios.jl461Tocados.timeout = 550;
 // JL-436: 20 armas equipadas × dos ángulos, con todos los tipos representados.
 scenarios.jl436ArmasEnMano.timeout = 550;
+// J-R2: preset manual, invocación del nido y captura tras romperlo.
+scenarios.jr2ComejenNido.timeout = 180;
 // JL-330: recorre los 72 arquetipos, carga sus modelos y muestrea hit/death.
 scenarios.jl330Enemigos.timeout = 600;
 scenarios.benchCrowd.timeout = 180;
