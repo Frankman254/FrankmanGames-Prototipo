@@ -64,3 +64,20 @@ Addons de Blender 5.2 instalados: «MCP for Blender» 1.8 (`blender_mcp.py`, ant
 3. **Decisión del creador** sobre UniRig/SkinTokens y Hunyuan3D (ACCIONES_CREADOR) y sobre Higgsfield.
 4. **Surge XT**: lo instala el creador si se quiere.
 5. Retirar el addon antiguo `blender_mcp.py` si no lo usa nadie, para que no compita con ultra (decisión del creador).
+
+## 5. Directorio de sesiones de Claude (quién pule qué)
+
+Creador, 2026-12-03: cada encargo de pulido va a la sesión que ya tiene el contexto de su especialidad, no a una sesión nueva que tenga que releerlo todo. Las sesiones viven en la app de escritorio (pestaña Code) con el prefijo «FG ·».
+
+| Especialidad | Sesión | Qué le llega |
+|---|---|---|
+| Audio | «FG · Audio: música, efectos y pasos» (`local_7fb90bdc`) | Música, ambiente, efectos, pasos, mezcla. Cadena de §1 (sfizz + VSCO 2 CE + pedalboard) |
+| Modelado 3D | «FG · Modelado 3D: Blender y generación» (`local_773dba16`) | Modelos, rig, materiales, pixal3d.cpp, iconos |
+| VFX | «FG · VFX y audio reactivo» (`local_6c6199c5`) | Efectos visuales, partículas, análisis de audio solo visual |
+| Interfaz | «FG · Interfaz: ventanas y menús» (`local_78bb5f61`) | Ventanas, menús, HUD, diálogos |
+| Rebanada y sistemas | «FG · Rebanada, sistemas y herramientas» (`local_eecab126`) | Rebanada 1–10, medidor, sistemas RPG, inventario de herramientas |
+| Coordinación | «FG · Coordinador: dirección y tablero» (`local_9928dce0`) | `TAREAS.md`, revisión de entregas, publicar en master |
+
+- Quien recibe una orden de otra especialidad la reenvía a su sesión en vez de hacerla.
+- Junie y OMP siguen con sus colas de `work/prompts-noche/`.
+- Cada sesión hace commit solo de sus rutas (`git commit -- <rutas>`). No toca archivos de otra especialidad sin acordarlo.
