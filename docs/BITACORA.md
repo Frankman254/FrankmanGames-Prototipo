@@ -1,3 +1,15 @@
+## 2026-12-03 — J-R6: verificar integridad de las familias (Junie)
+
+**Archivos:** `tests/jr6_familyDataIntegrity.test.ts`, `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** prueba para los 11 arquetipos con `family`: cada `_origen` apunta a un arquetipo existente, cada nombre español tiene traducción inglesa en `data/i18n/en.content.json` y cada `enemy.<id>` resuelve a un modelo declarado en `data/assets.json`. Incluye controles negativos para datos ausentes y un origen inexistente. Los datos actuales pasan; no se cambiaron cifras, traducciones ni activos.
+
+**Validación:** `tests/jr6_familyDataIntegrity.test.ts` (3/3); `npm test` (497 archivos; 5.474 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`; `npx tsc --noEmit`; `npm run docs:check`.
+
+**Evidencia:** `tests/jr6_familyDataIntegrity.test.ts` y `work/junie-jr6/vitest-results.json`. No aplica Electron: sin cambio visual.
+
+---
+
 ## 2026-12-03 — AUD-PUL-01: muestras de pasos, efectos y música de título (Claude, espera escucha)
 
 **Qué se hizo** (sin commit de código ni de audio: entra tras el «go» del creador):
