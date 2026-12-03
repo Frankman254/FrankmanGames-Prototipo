@@ -161,6 +161,18 @@
 
 ---
 
+## 2026-12-03 — J-R1: limpiar sobras sin commit (Junie)
+
+**Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md` y `docs/BITACORA.md`; se actualizó localmente la cola ignorada.
+
+**Qué se hizo:** Retiré la entrada obsoleta de REB-02b, implementada desde entonces, y conservé `rj11GuardadoPorZona`: el commit RJ-11 (`632da9a5`) incluye la prueba de serialización, pero no este recorrido real de Electron con cierre y carga en todas las zonas.
+
+**Validación:** `rj11GuardadoPorZona` pasó 50/50 checks en 16 zonas, tras guardar y relanzar Electron en cada una; consola limpia. `npm test`: 492 archivos, 5.436 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (260 rutas) limpios.
+
+**Evidencia:** `work/junie-jr1/electron-20261203/resultado.json` y capturas del recorrido.
+
+---
+
 ## 2026-12-01 — REB-02a: añadir `family` opcional a enemigos (Junie)
 
 **Archivos:** `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/rpg/content.test.ts`, `docs/TAREAS.md` y `docs/BITACORA.md`.

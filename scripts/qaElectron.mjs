@@ -17382,6 +17382,121 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         );
         check('JL-338: consola sin errores nuevos', consoleErrors.length === 0, consoleErrors.slice(-3).join(' | ') || '0');
     },
+    /** RJ-11: guardar, cerrar Electron y cargar en cada zona caminable del mapa. */
+    async rj11GuardadoPorZona() {
+        const playerName = await newGame('QA Guardado Zona');
+        await resize(1920, 1080);
+        const zones = await js(`__game.world.zoneMap.def.zones.filter((zone)=>zone.areas.length>0).map(({id,name})=>({id,name}))`);
+        if (!zones.length) throw new Error('No hay zonas con geografía definida para recorrer');
+        const accumulatedErrors = [];
+
+        const findWalkablePoint = async (zoneId) => {
+            const point = await js(`(() => {
+                const id=${JSON.stringify(zoneId)}, world=__game.world, ow=__game.overworld;
+                const zone=world.zoneMap.get(id), bounds=ow.def.world;
+                const inside=(area,p)=>area.type==='circle'
+                    ? Math.hypot(p.x-area.x,p.y-area.y)<=area.radius
+                    : p.x>=area.x0&&p.x<=area.x1&&p.y>=area.y0&&p.y<=area.y1;
+                for (const area of zone.areas) {
+                    const cx=area.type==='circle'?area.x:(area.x0+area.x1)/2;
+                    const cy=area.type==='circle'?area.y:(area.y0+area.y1)/2;
+                    for (let ring=0;ring<=80;ring++) {
+                        for (let dy=-ring;dy<=ring;dy++) for (let dx=-ring;dx<=ring;dx++) {
+                            if (Math.max(Math.abs(dx),Math.abs(dy))!==ring) continue;
+                            const p={x:cx+dx*2,y:cy+dy*2};
+                            if (!inside(area,p) || p.x<bounds.x0 || p.x>=bounds.x1 || p.y<bounds.z0 || p.y>=bounds.z1) continue;
+                            if (world.zoneMap.zoneAt(p)?.id!==id) continue;
+                            ow.stream.ensure(p.x,p.y,p.x+0.001,p.y+0.001);
+                            if (world.grid.walkable(p)) return p;
+                        }
+                    }
+                }
+                return null;
+            })()`);
+            if (!point) throw new Error(`No se encontró un punto caminable en la zona ${zoneId}`);
+            return point;
+        };
+
+        for (const zone of zones) {
+            const point = await findWalkablePoint(zone.id);
+            await js(`(() => {
+                const p=${JSON.stringify(point)}, player=${W}.player;
+                player.pos={...p}; player.prevPos={...p}; player.path=[];
+            })()`);
+            await until(
+                `${W}.zoneMap.zoneAt(${W}.player.pos)?.id===${JSON.stringify(zone.id)} && Math.hypot(${W}.player.pos.x-(${point.x}),${W}.player.pos.y-(${point.y}))<0.001`,
+                10000,
+                `llegada a ${zone.name}`,
+            );
+            await sleep(900);
+            const before = await js(`(() => {
+                const p=${W}.player.pos;
+                return {zone:${W}.zoneMap.zoneAt(p)?.id,pos:{x:p.x,y:p.y},walkable:${W}.grid.walkable(p)};
+            })()`);
+            const inZoneBeforeSave = before.zone === zone.id && before.walkable &&
+                Math.hypot(before.pos.x - point.x, before.pos.y - point.y) < 0.001;
+            check(`RJ-11: ${zone.id} está en una coordenada caminable antes de guardar`, inZoneBeforeSave, JSON.stringify(before));
+            if (!inZoneBeforeSave) throw new Error(`La posición preparada no pertenece a ${zone.id}: ${JSON.stringify(before)}`);
+
+            await key('F10', 'F10');
+            await until(`!!document.querySelector('.pause-modal')?.offsetParent`, 5000, 'menú de pausa para guardar');
+            await button('Guardar partida');
+            await until(`!!document.querySelector('.slots-modal')?.offsetParent`, 5000, 'ranuras de guardado');
+            await button('Guardar aquí');
+            await until(`(() => {
+                const save=JSON.parse(localStorage.getItem('frankmangames.save.0')||'null');
+                return save?.name===${JSON.stringify(playerName)} && save.place?.scene==='overworld' &&
+                    Math.hypot(save.place.x-(${point.x}),save.place.y-(${point.y}))<0.001;
+            })()`, 5000, `guardado de ${zone.id}`);
+            await button('Volver');
+            await key('Escape', 'Escape');
+            await until(`!document.querySelector('.slots-modal') && !document.querySelector('.pause-modal')`, 5000, 'volver al juego');
+            const saved = await js(`JSON.parse(localStorage.getItem('frankmangames.save.0')||'null')?.place ?? null`);
+            const savedAtPoint = saved?.scene === 'overworld' && Number.isFinite(saved.x) && Number.isFinite(saved.y) &&
+                Math.hypot(saved.x - point.x, saved.y - point.y) < 0.001;
+            check(`RJ-11: ${zone.id} queda serializada en el guardado`, savedAtPoint, JSON.stringify(saved));
+            if (!savedAtPoint) throw new Error(`El guardado de ${zone.id} no conserva la posición: ${JSON.stringify(saved)}`);
+
+            accumulatedErrors.push(...consoleErrors.map((error) => `${zone.id}: ${error}`));
+            consoleErrors.length = 0;
+            await restartElectron();
+            await until(`!!document.querySelector('[data-testid="new-game"]')`, 30000, 'título tras cerrar Electron');
+            await button('Cargar partida');
+            await until(`!!document.querySelector('.slots-modal')?.offsetParent`, 5000, 'ranuras para cargar');
+            const loadButton = await js(`(() => {
+                const row=[...document.querySelectorAll('.slots-modal .slot-row')].find((item)=>item.querySelector('.slot-num')?.textContent.trim()==='1');
+                const load=[...(row?.querySelectorAll('button')??[])].find((item)=>item.textContent.trim()==='Cargar');
+                if (!load || load.disabled) return null;
+                const rect=load.getBoundingClientRect();
+                return {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+            })()`);
+            if (!loadButton) throw new Error(`No aparece la ranura 1 para cargar ${zone.id}`);
+            await mouse(loadButton.x, loadButton.y);
+            await until(`${S} && ${W}.character.name===${JSON.stringify(playerName)}`, 20000, `partida cargada en ${zone.id}`);
+            await until(`!document.querySelector('.carga:not([hidden])')`, 20000, `fin de carga en ${zone.id}`);
+            await sleep(600);
+            const after = await js(`(() => {
+                const p=${W}.player.pos, save=JSON.parse(localStorage.getItem('frankmangames.save.0')||'null');
+                return {
+                    saved:save?.place??null,
+                    startPlace:__game.session.startPlace,
+                    pos:{x:p.x,y:p.y},
+                    zone:${W}.zoneMap.zoneAt(p)?.id??null,
+                    walkable:${W}.grid.walkable(p),
+                };
+            })()`);
+            const loadedAtPoint = after.saved?.scene === 'overworld' && after.zone === zone.id && after.walkable &&
+                Math.hypot(after.pos.x - point.x, after.pos.y - point.y) < 0.001 &&
+                Math.hypot(after.startPlace?.x - point.x, after.startPlace?.y - point.y) < 0.001;
+            check(`RJ-11: tras cerrar y cargar, ${zone.id} reaparece donde guardó`, loadedAtPoint, JSON.stringify(after));
+            if (!loadedAtPoint) throw new Error(`La carga no devolvió al jugador a ${zone.id}: ${JSON.stringify(after)}`);
+            await shot(`rj11-${zone.id}-cargada`);
+            accumulatedErrors.push(...consoleErrors.map((error) => `${zone.id} al cargar: ${error}`));
+            consoleErrors.length = 0;
+        }
+
+        check(`RJ-11: consola limpia en ${zones.length} zonas`, accumulatedErrors.length === 0, accumulatedErrors.join(' | ') || '0 errores');
+    },
     /** JL-339: perder foco con una tecla de hechizo mantenida cancela el apuntado. */
     async jl339FocusLost() {
         await newGame('QA Foco', { classId: 'ember_vanguard' });
@@ -17550,6 +17665,8 @@ scenarios.ventanaSegundoPlano.timeout = 300;
 scenarios.criptaSalidas.timeout = 300;
 // JL-358: entrada, guardado y carga integrados en el piso 7.
 scenarios.criptaGuardado.timeout = 180;
+// RJ-11: guardar y relanzar Electron en cada zona caminable del mapa.
+scenarios.rj11GuardadoPorZona.timeout = 600;
 
 // --desde <nombre>: salta directamente al escenario indicado y sigue en orden.
 // QA_SCENARIO_TIMEOUT: segundos máximos por escenario (por defecto 120).
