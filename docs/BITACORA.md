@@ -1,3 +1,11 @@
+## 2026-12-03 — Inventario de herramientas de los agentes (Claude A)
+
+**Qué se hizo:** a petición del creador, inventario comprobado de modelos, MCP, skills, addons de Blender y repositorios de terceros (audio y modelado) de cada agente, en `docs/HERRAMIENTAS_AGENTES.md`, enlazado desde `AGENTS.md` y `docs/README.md`. Hallazgos: UniRig, SkinTokens y ACE-Step necesitan el PC con Windows, que no aparece en Tailscale; Skynet no responde; el addon Higgsfield 1.5.61 estaba instalado sin documentar; `junie-lite` solo admite esfuerzo `high`, y el ajuste local `none` no es válido.
+
+**Validación:** `npm run docs:check`; `junie list-models`; comprobación de `~/.junie`, `~/.omp`, addons de Blender 5.2, `work/recursos-audio/LICENCIAS.md` y `tailscale status`.
+
+---
+
 ## 2026-12-01 — REB-02e: medición de las tres familias (Junie)
 
 **Qué se hizo:** medición con `PlayerBot` y `World` reales a 60 Hz: tres clases, niveles 3/6/10, cada familia en encuentro suelto y grupo, perfiles `sin_puntos`/`preparado`, diez semillas por combinación (1.080 combates). Los niveles se fijan en copias en memoria. No se cambiaron cifras productivas, datos ni reglas.

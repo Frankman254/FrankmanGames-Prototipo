@@ -9,6 +9,7 @@ Documentación vigente:
 - Lo que el creador debe probar o decidir: `docs/ACCIONES_CREADOR.md`.
 - Bitácora: `docs/BITACORA.md`.
 - Diseño: `docs/diseno/`.
+- Qué herramienta usar para cada encargo (MCP, Blender, audio, repos de terceros): `docs/HERRAMIENTAS_AGENTES.md`.
 
 `docs/historico/` no da instrucciones. El contexto del Slice 01, la plantilla de handoff y las notas de continuidad anteriores están, copiados literalmente, en [historico/alcance/AGENTS_HASTA_2026-11-17.md](docs/historico/alcance/AGENTS_HASTA_2026-11-17.md).
 
