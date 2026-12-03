@@ -1,3 +1,22 @@
+## 2026-12-03 — ASSET-FACTORY-02: generación 3D en el Mac con pixal3d.cpp (Claude)
+
+**Qué se hizo:**
+- Auditoría de defectos de los modelos actuales y comparativa de candidatos y licencias. Hunyuan3D 2.1 se descarta por su cláusula territorial.
+- Instalación aislada en `work/claude-assetfactory02/` de pixal3d.cpp (MIT, Metal) con pesos Pixal3D y TRELLIS.2 q8. Las sha256 de Pixal3D se comprobaron.
+- Pipeline reproducible: matear, generar, refinar en Blender (esqueleto y clips del original, pesos por calor), validar y hacer láminas.
+- Tres pruebas:
+  - **Falcolomba** (lámina del creador): mejor que la Falcopama y pasa `validar --familia montura` (17 882 tri, 2 primitivas). La Falcopama no lo pasa. El vuelo se rompe porque las alas del esqueleto están abiertas y las de la malla plegadas.
+  - **Heroína**, prueba técnica sin referencia de cara: el modelo en bruto es mejor que la entrada, pero el refinado se rechaza. Decimate se queda en 54 384 tri, por encima de 30 000, y el rig en T no encaja. En Electron, 100 copias rinden a 44 fps frente a 23 del original, porque hay 308 draw calls frente a 2 408.
+  - **Jaguar** (el comején no tiene referencia): se rechaza porque copia las patas sueltas del modelo de entrada.
+- TRELLIS.2 falla en el Mac: da una tarjeta plana.
+- No se sustituye ningún asset y no hay filas nuevas en `PROCEDENCIA.md`.
+
+**Evidencia:** `work/claude-assetfactory02/pruebas.md`, `laminas/falcolomba_comparativa.png`, `laminas/heroina_comparativa.png`, `laminas/jaguar_comparativa.png`, `bench/heroina_bench.txt`, `refinado/*.validar.txt`.
+
+**Validación:** `npm test`, `npm run typecheck`, `npm run docs:check`.
+
+---
+
 ## 2026-12-03 — VIBRIX-VFX-01: análisis de audio solo visual y efectos reactivos (Claude)
 
 **Qué se hizo:**
