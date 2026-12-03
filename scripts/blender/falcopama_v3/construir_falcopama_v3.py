@@ -3,8 +3,11 @@
 # simétricamente»; la v2 (malla generada) tenía buena textura pero forma de garabato.
 #
 # Método: cada pieza se construye solo en el lado +X (o centrada en x = 0) y lleva un modificador
-# Mirror en X que se aplica. El cuerpo y la cabeza son metabolas → vóxel → reducción, cortados por
-# x = 0 y reflejados. Los bordes de color (antifaz, nuca, babero) son cortes por planos, no caras
+# Mirror en X que se aplica. El cuerpo es metabolas → vóxel → reducción, cortado por x = 0 y
+# reflejado. La cabeza (ASSET-FACTORY-02d, «la forma de un lado de la cara exactamente así y le
+# aplicas espejo») se calca al construir del perfil de la lámina del creador (desglose_x2.png):
+# silueta y regiones de color → dos láminas de alturas → vóxel → espejo; el ojo es pieza aparte
+# con tres tintas planas propias. La imagen solo se lee aquí: no se carga en el juego. Los bordes de color (antifaz, nuca, babero) son cortes por planos, no caras
 # sueltas, para que el contorno sea limpio. Las plumas son palas con raquis (cuatro vértices por
 # fila) en capas. Color: un material `montura_<region>` por región, sin textura, y un color por
 # vértice (COLOR_0) en gris que da oclusión y degradado de pluma sin teñir el tono, así el
@@ -294,10 +297,8 @@ def build_cuerpo():
     m.ell((0, 0.02, 0.62), 0.38, 0.42, 0.26)                            # vientre
     m.ell((0, 0.66, 0.96), 0.28, 0.26, 0.22, rot=(R(-15), 0, 0))        # rabadilla
     m.ell((0, -0.42, 1.10), 0.32, 0.26, 0.28)                           # cuello corto y ancho
-    m.ell(tuple(H), 0.47, 0.46, 0.42)                                   # cabeza grande (chibi)
-    m.ell((0, -0.52, 1.56), 0.32, 0.30, 0.15)                           # bóveda de la frente
+    # la cabeza es pieza aparte, calcada de la lámina (build_cabeza)
     for s in (-1, 1):
-        m.ell((0.20 * s, -0.78, 1.18), 0.22, 0.18, 0.16)                # mofletes
         m.ell((0.24 * s, -0.02, 0.46), 0.19, 0.21, 0.20)                # muslos
     ob = m.mesh('cuerpo', 0.012)
     for _ in range(2):
@@ -306,7 +307,7 @@ def build_cuerpo():
         with bpy.context.temp_override(object=ob, active_object=ob):
             bpy.ops.object.modifier_apply(modifier=sm.name)
     dec = ob.modifiers.new('reducir', 'DECIMATE')
-    dec.ratio = 5600 / sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    dec.ratio = 3900 / sum(len(p.vertices) - 2 for p in ob.data.polygons)
     dec.use_symmetry, dec.symmetry_axis = True, 'X'
     dec.use_collapse_triangulate = True
     with bpy.context.temp_override(object=ob, active_object=ob):
@@ -374,44 +375,6 @@ def color_cuerpo(ob):
     set_gray(ob, 0.80 + 0.20 * up)
 
 
-# ---------------------------------------------------------------- 2. cabeza: ojo, ceja, pico, plumas
-def surface_point(tree, origin, direction):
-    hit = tree.ray_cast(V(origin) + V(direction).normalized() * 2.0, -V(direction).normalized())
-    return hit[0], hit[1]
-
-
-def build_ojo(tree):
-    """Ojo grande de anime: esclerótica crema, iris oscuro, pupila y dos brillos (sin teñir)."""
-    d = V((0.60, -0.74, 0.12)).normalized()
-    p, nrm = surface_point(tree, H, d)
-    nrm = (nrm + d).normalized()
-    look = (nrm + V((0, -0.55, 0))).normalized()           # mira algo hacia delante
-    piezas = []
-    rot = look.to_track_quat('Z', 'Y').to_euler()
-    c = p - nrm * 0.040
-    piezas.append(ellipsoid('ojo_blanco', c, (0.135, 0.122, 0.070), 'fijo', rot=rot, seg=20, rings=12,
-                            gray=lambda co: np.full(len(co), 0.92)))
-    ob = piezas[-1]
-    set_gray_rgb(ob, (0.93, 0.86, 0.62))
-    ci = c + look * 0.048 + V((0, 0, 0.004))
-    iris = ellipsoid('ojo_iris', ci, (0.094, 0.098, 0.034), 'fijo', rot=rot, seg=20, rings=10)
-    set_gray_rgb(iris, (0.10, 0.06, 0.035))
-    br = ellipsoid('ojo_brillo', ci + look * 0.028 + V((0.0, 0.016, 0.040)), (0.026, 0.026, 0.012),
-                   'fijo', rot=rot, seg=8, rings=6)
-    set_gray_rgb(br, (1.0, 1.0, 1.0))
-    br2 = ellipsoid('ojo_brillo2', ci + look * 0.028 + V((0.0, -0.028, -0.034)), (0.013, 0.013, 0.007),
-                    'fijo', rot=rot, seg=6, rings=4)
-    set_gray_rgb(br2, (1.0, 1.0, 1.0))
-    piezas += [iris, br, br2]
-    # ceja / párpado superior fiero: pala oscura del antifaz sobre el ojo, de delante hacia atrás
-    a = c + V((-0.04, -0.12, 0.10))
-    b = c + V((0.08, 0.16, 0.08))
-    ceja = vane('ojo_ceja', a, b - a, nrm + V((0, 0, 0.6)), (b - a).length * 1.15, 0.07, rows=7,
-                region='mascara_facial', thick=0.55, root_w=0.7, belly=0.35, bend=-0.10)
-    piezas.append(ceja)
-    return piezas, c, nrm
-
-
 def set_gray_rgb(ob, rgb):
     me = ob.data
     if 'Col' not in me.color_attributes:
@@ -425,43 +388,375 @@ def lin_rgb(c):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
-def build_pico():
-    """Pico ganchudo dorado y mandíbula: centrados en x = 0 (simétricos por construcción)."""
-    pts = [H + V((0, -0.36, -0.02)), H + V((0, -0.47, -0.015)), H + V((0, -0.55, -0.035)),
-           H + V((0, -0.605, -0.080)), H + V((0, -0.615, -0.135)), H + V((0, -0.595, -0.175)),
-           H + V((0, -0.57, -0.190))]
-    rad = [0.12, 0.112, 0.090, 0.066, 0.042, 0.022, 0.006]
-    pico = tube('pico', pts, rad, 'pico_garras', seg=14, flat=0.85, up=V((0, 0, 1)),
-                gray=[0.80, 0.90, 1.0, 1.0, 0.95, 0.85, 0.8])
-    mpts = [H + V((0, -0.37, -0.10)), H + V((0, -0.46, -0.115)), H + V((0, -0.52, -0.130)),
-            H + V((0, -0.54, -0.138))]
-    mand = tube('mandibula', mpts, [0.075, 0.062, 0.040, 0.012], 'pico_garras', seg=12, flat=0.55,
-                gray=[0.65, 0.72, 0.75, 0.75])
-    return [pico, mand]
+# ---------------------------------------------------------------- 2. cabeza calcada de la lámina del creador
+# Pedido del creador (2026-12-03): «haz con las referencias la forma de un lado de la cara
+# exactamente así y le aplicas espejo». Se lee la cabeza de perfil del desglose de la lámina
+# (solo como medida, en tiempo de construcción; la imagen no entra en el .blend ni en el GLB):
+# su silueta da el contorno de media cabeza, la distancia al borde da el grosor (redondo en el
+# cráneo, fino en las púas) y sus manchas de color dan las regiones. El ojo y el párpado oscuro
+# toman su color de la lámina en el color por vértice (detalle_fijo, no se tiñe).
+REF_DESGLOSE = os.path.join(ROOT, 'work', 'claude-assetfactory02', 'ref', 'falcolomba', 'desglose_x2.png')
+CARA_CROP = (0, 30, 200, 265)        # x0, y0, x1, y1 en el desglose: la cabeza de perfil
+CARA_NUCLEO = (89.0, 134.0)          # píxel más hondo de la silueta (centro del cráneo)
+CARA_OJO = (90.0, 155.0, 27.0, 26.0)  # centro y radios del ojo con su párpado
+CARA_ESCALA = 0.0062                 # metros por píxel de la lámina
+CARA_GIRO = R(22)                    # baja la cresta y sube el pico respecto al dibujo
+CARA_CENTRO = V((0, -0.56, 1.38))    # dónde cae el centro del cráneo
+CARA_ANCHO = 0.40                    # semiancho del cráneo
+CARA_TRIS = 2900
 
 
-def build_plumas_cabeza():
-    """Copete crema barrido hacia atrás, púas del antifaz en la nuca y mofletes."""
-    out = []
-    # copete central (simétrico: lado = X), barrido hacia atrás y algo alzado en la punta
-    out.append(vane('cresta_c', H + V((0, -0.14, 0.33)), (0, 0.92, 0.32), (0, -0.32, 0.95), 0.56, 0.14,
-                    rows=10, bend=0.14, thick=0.20, root_w=0.3))
-    # copetes laterales (+X; el espejo los replica)
-    out.append(vane('cresta_l1', H + V((0.13, -0.08, 0.30)), (0.30, 0.90, 0.26), (0.30, -0.25, 0.92),
-                    0.46, 0.12, rows=9, bend=0.12, thick=0.20, root_w=0.3))
-    out.append(vane('cresta_l2', H + V((0.27, 0.02, 0.20)), (0.50, 0.84, 0.12), (0.70, -0.20, 0.68),
-                    0.38, 0.11, rows=8, bend=0.10, thick=0.20, root_w=0.3))
-    # púas del antifaz en la nuca (mismo color que la máscara)
-    out.append(vane('nuca_1', H + V((0.32, 0.18, 0.02)), (0.45, 0.88, 0.02), (0.88, -0.25, 0.30),
-                    0.32, 0.10, rows=7, region='mascara_facial', thick=0.35, bend=0.06))
-    out.append(vane('nuca_2', H + V((0.28, 0.24, -0.12)), (0.40, 0.85, -0.30), (0.88, -0.15, 0.0),
-                    0.28, 0.09, rows=7, region='mascara_facial', thick=0.35, bend=0.06))
-    out.append(vane('nuca_3', H + V((0.14, 0.34, 0.08)), (0.22, 0.94, 0.12), (0.5, -0.2, 0.85),
-                    0.28, 0.09, rows=7, region='plumaje_secundario', thick=0.35, bend=0.06))
-    # mofletes crema que salen bajo el ojo hacia atrás
-    out.append(vane('mejilla_1', H + V((0.38, -0.20, -0.18)), (0.50, 0.78, -0.36), (0.9, -0.3, -0.1),
-                    0.26, 0.09, rows=7, thick=0.35, bend=0.05))
+def _shift(a, dy, dx, fill=False):
+    out = np.full_like(a, fill)
+    h, w = a.shape[:2]
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = \
+        a[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
     return out
+
+
+def _dilate(a):
+    return a | _shift(a, 1, 0) | _shift(a, -1, 0) | _shift(a, 0, 1) | _shift(a, 0, -1)
+
+
+def _grow(seed, within):
+    cur = seed & within
+    while True:
+        nxt = _dilate(cur) & within
+        if nxt.sum() == cur.sum():
+            return cur
+        cur = nxt
+
+
+def _blur(a, sig):
+    r = int(3 * sig) + 1
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sig) ** 2)
+    k /= k.sum()
+    pad = np.pad(a, [(r, r), (r, r)] + [(0, 0)] * (a.ndim - 2), mode='edge')
+    tmp = sum(k[i] * pad[i:i + a.shape[0]] for i in range(2 * r + 1))
+    return sum(k[i] * tmp[:, i:i + a.shape[1]] for i in range(2 * r + 1))
+
+
+def _nearest_dist(pts, targets):
+    out = np.empty(len(pts))
+    for i in range(0, len(pts), 4000):
+        d = ((pts[i:i + 4000, None, :] - targets[None, :, :]) ** 2).sum(2)
+        out[i:i + 4000] = np.sqrt(d.min(1))
+    return out
+
+
+def _bilinear(a, u, v):
+    h, w = a.shape[:2]
+    u = np.clip(u, 0, w - 1.001)
+    v = np.clip(v, 0, h - 1.001)
+    u0, v0 = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - u0, v - v0
+    if a.ndim == 3:
+        fu, fv = fu[:, None], fv[:, None]
+    return (a[v0, u0] * (1 - fu) * (1 - fv) + a[v0, u0 + 1] * fu * (1 - fv) +
+            a[v0 + 1, u0] * (1 - fu) * fv + a[v0 + 1, u0 + 1] * fu * fv)
+
+
+def leer_cara():
+    """Silueta, distancia con signo, regiones y color de la cabeza de perfil de la lámina."""
+    img = bpy.data.images.load(REF_DESGLOSE)
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)                       # no se guarda ni se exporta
+    px = px.reshape(h, w, 4)[::-1, :, :3].astype(float)   # fila 0 = arriba, valores sRGB
+    x0, y0, x1, y1 = CARA_CROP
+    c = px[y0:y1, x0:x1]
+    bg = np.median(np.concatenate([c[0], c[-1], c[:, 0], c[:, -1]]), axis=0)
+    fg = np.linalg.norm(c - bg, axis=2) > 0.09
+    border = np.zeros_like(fg)
+    border[0] = border[-1] = True
+    border[:, 0] = border[:, -1] = True
+    fondo = _grow(border & ~fg, ~fg)
+    m = ~fondo
+    nu, nv = int(CARA_NUCLEO[0]), int(CARA_NUCLEO[1])
+    seed = np.zeros_like(m)
+    seed[nv, nu] = True
+    m = _grow(seed, m)                                # solo la pieza que contiene el cráneo
+    er = m & _shift(m, 1, 0) & _shift(m, -1, 0) & _shift(m, 0, 1) & _shift(m, 0, -1)
+    m = _dilate(er) & m                               # apertura: fuera motas sueltas
+    # distancia con signo al contorno (en píxeles), por fuerza bruta contra el borde
+    vv, uu = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+    P = np.stack([uu.ravel(), vv.ravel()], 1).astype(float)
+    edge_out = ~m & _dilate(m)
+    edge_in = m & _dilate(~m)
+    sd = np.zeros(m.size)
+    ins = m.ravel()
+    sd[ins] = _nearest_dist(P[ins], P[edge_out.ravel()]) - 0.5
+    sd[~ins] = -(_nearest_dist(P[~ins], P[edge_in.ravel()]) - 0.5)
+    sd = sd.reshape(m.shape)
+    # regiones: crema, turquesa, pico; el ojo (con su párpado) va aparte con su color
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    mx, mn = c.max(2), c.min(2)
+    sat = (mx - mn) / (mx + 1e-6)
+    hue = np.zeros_like(mx)
+    dlt = mx - mn + 1e-6
+    hr = (mx == r)
+    hg = (mx == g) & ~hr
+    hb = ~hr & ~hg
+    hue[hr] = ((g - b)[hr] / dlt[hr]) % 6
+    hue[hg] = (b - r)[hg] / dlt[hg] + 2
+    hue[hb] = (r - g)[hb] / dlt[hb] + 4
+    hue /= 6
+    lab = np.zeros(m.shape, int)
+    lab[(mx > 0.55) & (sat < 0.4)] = 1                                  # crema
+    teal = ((g - r) > 0.08) & ((b - r) > 0.05)
+    lab[teal] = 2                                                       # turquesa
+    lab[(hue > 0.04) & (hue < 0.17) & (sat > 0.45) & (mx > 0.45)] = 3   # pico
+    eu, ev, er_u, er_v = CARA_OJO
+    ojo = (((uu - eu) / er_u) ** 2 + ((vv - ev) / er_v) ** 2 < 1) & ~teal & m
+    ojo = _grow(ojo, ojo)
+    lab[ojo] = 4
+    lab[~m] = 0
+    for _ in range(80):                                                 # las líneas toman la región vecina
+        hole = lab == 0
+        if not hole.any():
+            break
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nb = _shift(lab, dy, dx, 0)
+            take = hole & (nb > 0) & (nb != 4)
+            lab[take] = nb[take]
+            hole &= ~take
+    # bordes de región suaves: argmax de cada región desenfocada (sin escalones de píxel)
+    soft = np.stack([_blur((lab == k).astype(float), 1.6) for k in (1, 2, 3, 4)], 2)
+    lab_s = soft.argmax(2) + 1
+    lab_s[ojo] = 4
+    lab_s[~ojo & (lab_s == 4)] = lab[~ojo & (lab_s == 4)]
+    lab_s[lab_s == 0] = 1
+    soft /= soft.sum(2, keepdims=True) + 1e-9
+    return dict(m=m, sd=sd, lab=lab_s, soft=soft, rgb=_blur(c, 0.6), ojo=ojo)
+
+
+def _a_modelo(u, v):
+    Y0 = (u - CARA_NUCLEO[0]) * CARA_ESCALA
+    Z0 = -(v - CARA_NUCLEO[1]) * CARA_ESCALA
+    cg, sg = math.cos(CARA_GIRO), math.sin(CARA_GIRO)
+    return CARA_CENTRO.y + Y0 * cg + Z0 * sg, CARA_CENTRO.z - Y0 * sg + Z0 * cg
+
+
+def _a_lamina(y, z):
+    Y, Z = y - CARA_CENTRO.y, z - CARA_CENTRO.z
+    cg, sg = math.cos(CARA_GIRO), math.sin(CARA_GIRO)
+    Y0, Z0 = cg * Y - sg * Z, sg * Y + cg * Z
+    return Y0 / CARA_ESCALA + CARA_NUCLEO[0], -Z0 / CARA_ESCALA + CARA_NUCLEO[1]
+
+
+CARA_REG = {1: 'plumaje_principal', 2: 'plumaje_secundario', 3: 'pico_garras', 4: 'fijo'}
+
+
+def build_cabeza():
+    L = leer_cara()
+    sd = L['sd']
+    rmax = sd.max()
+    # escala local: grande en el cráneo, pequeña en las púas (así las púas salen finas)
+    loc = np.clip(_blur(np.maximum(sd, 0), 9.0) * 2.2, 5.0, rmax)
+    pico = _blur((L['lab'] == 3).astype(float), 3.0)
+    # rejilla de medio píxel; una celda está dentro si su centro está dentro
+    st = 0.5
+    us = np.arange(0, sd.shape[1] - 1 + 1e-6, st)
+    vs = np.arange(0, sd.shape[0] - 1 + 1e-6, st)
+    UU, VV = np.meshgrid(us, vs)
+    cu, cv = UU[:-1, :-1] + st / 2, VV[:-1, :-1] + st / 2
+    inside = _bilinear(sd, cu.ravel(), cv.ravel()).reshape(cu.shape) > 0
+    sdl = np.maximum(_bilinear(sd, UU.ravel(), VV.ravel()), 0)
+    R_ = _bilinear(loc, UU.ravel(), VV.ravel())
+    t = np.minimum(sdl / R_, 1.0)
+    half = CARA_ANCHO * (R_ / rmax) ** 0.75 * np.sqrt(1 - (1 - t) ** 2)
+    half *= 1 - 0.5 * _bilinear(pico, UU.ravel(), VV.ravel())
+    half = np.maximum(half, 0.012)
+    # esquinas de borde (tocan una celda de fuera) en x = 0: las dos hojas se cierran ahí
+    nV, nU = UU.shape
+    used = np.zeros((nV, nU), bool)
+    full = np.zeros((nV, nU), bool)
+    full[:] = True
+    for dv in (0, 1):
+        for du in (0, 1):
+            sl = (slice(dv, dv + nV - 1), slice(du, du + nU - 1))
+            used[sl] |= inside
+            full[sl] &= inside
+    full &= used
+    # vértices fuera de la rejilla interior: las esquinas exteriores de la rejilla no tienen 4 celdas
+    edge_mask = np.zeros_like(full)
+    edge_mask[0, :] = edge_mask[-1, :] = edge_mask[:, 0] = edge_mask[:, -1] = True
+    full &= ~edge_mask
+    half = half.reshape(nV, nU)
+    half[~full] = 0.0
+    y, z = _a_modelo(UU, VV)
+    idx_p = -np.ones((nV, nU), int)
+    idx_n = -np.ones((nV, nU), int)
+    verts = []
+    for (j, i) in zip(*np.nonzero(used)):
+        idx_p[j, i] = len(verts)
+        verts.append((half[j, i], y[j, i], z[j, i]))
+    for (j, i) in zip(*np.nonzero(used)):
+        if full[j, i]:
+            idx_n[j, i] = len(verts)
+            verts.append((-half[j, i], y[j, i], z[j, i]))
+        else:
+            idx_n[j, i] = idx_p[j, i]
+    faces = []
+    for (j, i) in zip(*np.nonzero(inside)):
+        a, b_, c_, d = (j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)
+        q = [idx_p[k] for k in (a, b_, c_, d)]
+        faces.append(q)
+        faces.append([idx_n[k] for k in (d, c_, b_, a)])
+    me = bpy.data.meshes.new('cabeza')
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    ob = link(bpy.data.objects.new('cabeza', me))
+    me.remesh_voxel_size = 0.010
+    me.remesh_voxel_adaptivity = 0
+    with bpy.context.temp_override(object=ob, active_object=ob):
+        bpy.ops.object.voxel_remesh()
+    sm = ob.modifiers.new('suave', 'SMOOTH')
+    sm.factor, sm.iterations = 0.5, 6
+    with bpy.context.temp_override(object=ob, active_object=ob):
+        bpy.ops.object.modifier_apply(modifier=sm.name)
+    espejo(ob, True)
+    dec = ob.modifiers.new('reducir', 'DECIMATE')
+    dec.ratio = CARA_TRIS / sum(len(p.vertices) - 2 for p in ob.data.polygons)
+    dec.use_symmetry, dec.symmetry_axis = True, 'X'
+    dec.use_collapse_triangulate = True
+    with bpy.context.temp_override(object=ob, active_object=ob):
+        bpy.ops.object.modifier_apply(modifier=dec.name)
+    # bordes de color: la malla se corta por la curva de nivel de cada región (líneas limpias,
+    # no escalones de triángulo) y cada cara toma la región que cae en su centro
+    soft = L['soft']
+    soft[..., 1] += soft[..., 3]                     # bajo la pieza del ojo, antifaz turquesa
+    soft = soft[..., :3]
+
+    def campo(k):
+        return lambda co: _bilinear(soft[..., k], *_a_lamina(co[:, 1], co[:, 2]))
+
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for k in (2, 1, 0):
+        cortar_iso(bm, campo(k))
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bm.to_mesh(ob.data)
+    bm.free()
+    me = ob.data
+    cen = np.empty(len(me.polygons) * 3, np.float32)
+    me.polygons.foreach_get('center', cen)
+    cen = cen.reshape(-1, 3).astype(float)
+    u, v = _a_lamina(cen[:, 1], cen[:, 2])
+    reg = _bilinear(soft, u, v).argmax(1) + 1
+    names = [CARA_REG[int(k)] for k in reg]
+    order = sorted(set(names), key=MAT_ORDER.index)
+    me.materials.clear()
+    for n in order:
+        me.materials.append(material(n))
+    for p, n in zip(me.polygons, names):
+        p.material_index = order.index(n)
+        p.use_smooth = True
+    set_gray(ob, np.ones(len(me.vertices)))      # la oclusión se hornea después
+    return [ob, build_ojo_calcado(ob, L)]
+
+
+def cortar_iso(bm, f, level=0.5):
+    """Corta la malla por la curva f = level (f se evalúa en los vértices)."""
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    vs = bm.verts[:]
+    val = dict(zip(vs, f(np.array([v.co[:] for v in vs], float)) - level))
+    nuevos = set()
+    for e in list(bm.edges):
+        a, b = e.verts
+        fa, fb = val[a], val[b]
+        if fa * fb < 0 and abs(fa) > 1e-6 and abs(fb) > 1e-6:
+            t = fa / (fa - fb)
+            _, nv = bmesh.utils.edge_split(e, a, t)
+            val[nv] = 0.0
+            nuevos.add(nv)
+    for fc in list(bm.faces):
+        mk = [v for v in fc.verts if v in nuevos]
+        if len(mk) == 2:
+            bmesh.ops.connect_verts(bm, verts=mk)
+
+
+def build_ojo_calcado(cabeza, L):
+    """Ojo y párpado como pieza fina pegada al costado: tres tintas planas propias, cuyas
+    formas siguen el ojo de la lámina (curvas de nivel), no sus píxeles."""
+    eu, ev, ru, rv = CARA_OJO
+    st = 3.0
+    us = np.arange(eu - ru - 2, eu + ru + 2 + 1e-6, st)
+    vs = np.arange(ev - rv - 2, ev + rv + 2 + 1e-6, st)
+    nU, nV = len(us), len(vs)
+    UU, VV = np.meshgrid(us, vs)
+    y, z = _a_modelo(UU.ravel(), VV.ravel())
+    dg = bpy.context.evaluated_depsgraph_get()
+    tree = BVHTree.FromObject(cabeza, dg)
+    verts = []
+    ok = np.zeros(len(y), bool)
+    for i, (yy, zz) in enumerate(zip(y, z)):
+        hit = tree.ray_cast(V((1.0, yy, zz)), V((-1, 0, 0)), 2.0)
+        if hit[0] is not None and hit[0].x > 0.05:
+            verts.append(tuple(hit[0] + hit[1] * 0.005))
+            ok[i] = True
+        else:
+            verts.append((0.0, yy, zz))
+    faces = []
+    for j in range(nV - 1):
+        for i in range(nU - 1):
+            q = [j * nU + i, j * nU + i + 1, (j + 1) * nU + i + 1, (j + 1) * nU + i]
+            if ok[q].all():
+                faces.append(q)
+    me = bpy.data.meshes.new('cabeza_ojo')
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    ob = link(bpy.data.objects.new('cabeza_ojo', me))
+    rgb = L['rgb']
+    lum = rgb @ np.array([0.30, 0.59, 0.11])
+    sat = (rgb.max(2) - rgb.min(2)) / (rgb.max(2) + 1e-6)
+    dentro = _blur(L['ojo'].astype(float), 0.8)
+    oscuro = np.clip((0.40 - lum) / 0.16 + 0.5, 0, 1)
+    brillo = np.clip((lum - 0.84) / 0.10 + 0.5, 0, 1) * (sat < 0.2) * (_blur(oscuro, 2.0) > 0.45)
+
+    def en(a):
+        return lambda co: _bilinear(a, *_a_lamina(co[:, 1], co[:, 2]))
+
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.normal_update()
+    bm.faces.ensure_lookup_table()
+    if bm.faces and bm.faces[0].normal.x < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    for a in (dentro, oscuro, brillo):
+        cortar_iso(bm, en(a))
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    cen = np.array([f.calc_center_median()[:] for f in bm.faces], float)
+    u, v = _a_lamina(cen[:, 1], cen[:, 2])
+    fuera = _bilinear(dentro, u, v) < 0.5
+    bmesh.ops.delete(bm, geom=[f for f, x in zip(bm.faces[:], fuera) if x], context='FACES')
+    bm.faces.ensure_lookup_table()
+    cen = np.array([f.calc_center_median()[:] for f in bm.faces], float)
+    u, v = _a_lamina(cen[:, 1], cen[:, 2])
+    tinta = np.where(_bilinear(brillo, u, v) > 0.5, 2, np.where(_bilinear(oscuro, u, v) > 0.5, 0, 1))
+    for f, t in zip(bm.faces, tinta):
+        f.material_index = int(t)
+    cut = [e for e in bm.edges if len(e.link_faces) == 2 and
+           e.link_faces[0].material_index != e.link_faces[1].material_index]
+    bmesh.ops.split_edges(bm, edges=cut)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(me)
+    bm.free()
+    TINTAS = np.array([lin_rgb((0.07, 0.05, 0.06)), lin_rgb((0.95, 0.88, 0.66)), lin_rgb((1.0, 1.0, 1.0))])
+    col = np.ones((len(me.vertices), 3))
+    for p in me.polygons:
+        for vi in p.vertices:
+            col[vi] = TINTAS[p.material_index]
+    me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+    rgba = np.concatenate([col, np.ones((len(col), 1))], 1).astype(np.float32)
+    me.color_attributes['Col'].data.foreach_set('color', rgba.ravel())
+    me.materials.append(material('fijo'))
+    for p in me.polygons:
+        p.material_index = 0
+        p.use_smooth = True
+    espejo(ob, False)
+    return ob
 
 
 # ---------------------------------------------------------------- 3. alas plegadas (+X)
@@ -661,8 +956,8 @@ def build_silla(tree):
                     seg=14, up=V((0, 1, 0)), cap_tip=False, gray=[1.0, 1.0]))
     for x in (0.16,):
         ring = [V((x, py + 0.092 * math.cos(a), pz + 0.092 * math.sin(a))) for a in
-                np.linspace(0, 2 * math.pi, 13)]
-        out.append(tube('petate_correa', ring, [0.014] * 13, 'herrajes', seg=6, gray=[0.95] * 13))
+                np.linspace(0, 2 * math.pi, 9)]
+        out.append(tube('petate_correa', ring, [0.014] * 9, 'herrajes', seg=6, gray=[0.95] * 9))
     return out, top
 
 
@@ -674,9 +969,13 @@ dg = bpy.context.evaluated_depsgraph_get()
 TREE = BVHTree.FromObject(cuerpo, dg)
 
 PIEZAS = [cuerpo]
-ojo, EYE_C, EYE_N = build_ojo(TREE)
-lados = ojo + build_plumas_cabeza() + build_ala() + build_pata() + build_pecho()
-centro = build_pico() + build_cola()
+cabeza, ojo_calcado = build_cabeza()   # ya simétricas (media cabeza calcada + espejo)
+if os.environ.get('FALCO_SOLO_CABEZA'):
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, 'cara', 'solo_cabeza.blend'))
+    sys.exit(0)
+PIEZAS += [cabeza, ojo_calcado]
+lados = build_ala() + build_pata() + build_pecho()
+centro = build_cola()
 silla, SEAT_TOP = build_silla(TREE)
 for ob in lados + silla:
     # las piezas centradas (nombre con _c) ya están en x = 0; el resto es la mitad +X
@@ -684,7 +983,7 @@ for ob in lados + silla:
                                    'silla_borren', 'petate'))
     espejo(ob, centrada)
 for ob in centro:
-    espejo(ob, ob.name in ('pico', 'mandibula', 'cola_c', 'cola_cob_c'))
+    espejo(ob, ob.name in ('cola_c', 'cola_cob_c'))
 PIEZAS += lados + centro + silla
 
 # bone_h / bone_t de cada primaria (lado +X): las del lado −X son su espejo
@@ -742,8 +1041,14 @@ for ob in PIEZAS:
             if h[0] is not None:
                 hits += 1
         occ[i] = hits / cnt
-    g = get_gray(ob)
-    set_gray(ob, g * (1.0 - 0.45 * occ))
+    # multiplica los tres canales: el ojo conserva sus tintas
+    a = ob.data.color_attributes['Col']
+    c = np.empty(len(a.data) * 4, np.float32)
+    a.data.foreach_get('color', c)
+    c = c.reshape(-1, 4)
+    k = 1.0 - (0.25 if ob.name.startswith('cabeza_ojo') else 0.45) * occ
+    c[:, :3] *= k[:, None]
+    a.data.foreach_set('color', c.ravel())
 
 # ---------------------------------------------------------------- esqueleto (mismo que la Falcopama original)
 BONES = [
@@ -790,7 +1095,7 @@ def seg_dist(p, a, b):
     return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
 
 
-HEADY = ('ojo_', 'pico', 'mandibula', 'cresta_', 'nuca_', 'mejilla_')
+HEADY = ('cabeza',)
 
 
 def candidates(name, co):
@@ -863,6 +1168,7 @@ def weigh(ob):
 
 for ob in PIEZAS:
     weigh(ob)
+print('TRIS_PIEZAS', sorted(((sum(len(p.vertices) - 2 for p in o.data.polygons), o.name) for o in PIEZAS), reverse=True)[:30])
 # la piel del cuerpo se suaviza para que el cuello y los muslos doblen sin pliegues
 
 # una sola piel

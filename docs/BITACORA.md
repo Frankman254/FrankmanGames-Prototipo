@@ -1,3 +1,22 @@
+## 2026-12-03 — ASSET-FACTORY-02d: cara de la Falcopama v3 calcada de la referencia (Claude)
+
+**Qué se hizo:** el creador dijo que el rostro de la v3 no se parecía a la referencia («parece que está llorando») y pidió calcar un lado de la cara de la referencia y aplicarle espejo. También pidió pulir la v2 para comparar las dos.
+
+- v3: `construir_falcopama_v3.py` lee al construir el perfil de la lámina del creador. De ahí saca la silueta y las regiones (crema, antifaz turquesa, pico), las convierte en volumen con dos láminas de alturas y un remallado por vóxel, y aplica el espejo en X. El ojo es una pieza aparte con tintas planas. La imagen no se guarda ni se carga en el juego.
+- v2: simetrizarla daba pico doble o sin pico, porque la cabeza generada está girada. Se revirtió y queda sin cambios; el intento está en `work/`.
+
+**Validación:**
+- `validar_falcopama_v3.py` OK: 17 937 triángulos y silla a z=1,395;
+- `npm test`, `npm run typecheck` y `npm run docs:check`;
+- Electron: montada, caminando, volando y en variante roja.
+
+**Evidencia:** `work/claude-assetfactory02/falcopama_v3/`:
+- `comparativa_cara_v2_v3.png`;
+- `cara/`;
+- `electron_02d/`.
+
+**Pendiente:** el creador decide qué cara se acerca más.
+
 ## 2026-12-03 — ASSET-FACTORY-02c: Falcopama simétrica desde cero (Claude)
 
 **Qué se hizo:** el creador vio la 02b en juego («textura de calidad, forma de garabato») y pidió rehacerla desde cero y simétrica. `scripts/blender/falcopama_v3/construir_falcopama_v3.py` modela solo la mitad +X:
