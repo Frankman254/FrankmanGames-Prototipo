@@ -19,6 +19,7 @@ Junie puede ejecutar sin preguntar cualquier tarea de estos lotes. Que una tarea
 - **JL-454…JL-492**: creador, 2026-11-27 («autorizo todo mi rey»).
 - **RJ-01…RJ-40**: reserva, por encargo del creador el 2026-11-26. Terminada; desde el 2026-12-01 no hay reserva: con la cola vacía, Junie para.
 - **REB-02a…e, REB-07**: rebanada 1–10, autorizada por el creador el 2026-11-18 (Q14).
+- **J-R1…J-R6**: creador, 2026-12-03 («autorizo la tanda de Junie, cárgala en su cola»). Detalle en `work/prompts-noche/COLA_JUNIE.md`.
 
 ## Reglas del tablero
 
@@ -231,6 +232,9 @@ El 2026-12-01 el coordinador la puso en marcha tras la revisión de dirección: 
 | REB-05 | C | Autorizada | Medidor de la rebanada: bot de cada clase del 1 al 10 por las tres zonas, con tiempo, muertes y XP por fuente. Detalle en `work/prompts-noche/COLA_CODEX.md` | Determinista por semilla; informe en `work/codex-reb05/` |
 | REB-06 | Coord | Pendiente | P2.7 · El creador juega la rebanada con una clase y da su veredicto | Su veredicto: divertida o no, y qué cambiar |
 | REB-07 | Coord | Hecha antes (DATA-01, `e1f82647`) | El id `tri_tambor_azuerо` ya se corrigió, con alias para los guardados viejos; la revisión del 2026-12-01 lo dio por pendiente por error | `tests/data01_asciiIds.test.ts` |
+| J-R1…J-R6 | J | Autorizada (creador, 2026-12-03: «autorizo la tanda de Junie, cárgala en su cola») | J-R1: limpiar sus sobras sin commit (`rj11GuardadoPorZona`, entrada vieja de REB-02b). J-R2: partida de prueba en Sabanas para cerrar REB-02b. J-R3: UI-DLG-01. J-R4: escenario Electron `rebanadaRecorrido` sin herramientas de desarrollo. J-R5: GRP-04. J-R6: prueba de integridad de las familias. Detalle en `work/prompts-noche/COLA_JUNIE.md`. No toca `assets/`, `arte/`, `scripts/blender/`, `scripts/art/` ni `data/art/` | Evidencia en `work/junie-<id>/`; suite y typecheck en verde en cada una |
+| ASSET-FACTORY-02 | Claude | Autorizada (creador, 2026-12-03: encargo «ASSET-FACTORY-02 + VIBRIX-VFX-01») | Generación 3D nativa en Apple Silicon (Hunyuan3D 2.1 MLX, TRELLIS MLX/Silicon y otros candidatos): auditoría de los modelos actuales, comparativa técnica y de licencias, instalación aislada de las dos mejores, pipeline de referencia → GLB → Blender → juego, y tres pruebas (heroína con referencia facial aprobada, Falcolomba o águila arpía, comején). No sustituye assets hasta que el creador apruebe. Las descargas se piden antes (archivo, origen y tamaño). UniRig no es requisito | Comparativa y renders frontal, lateral, posterior y de tres cuartos en `work/claude-assetfactory02/`; filas de `PROCEDENCIA.md` antes de cualquier commit de asset; `docs/HERRAMIENTAS_AGENTES.md` actualizado solo con lo verificado |
+| VIBRIX-VFX-01 | Claude | Autorizada (creador, 2026-12-03: mismo encargo) | Auditar el código real de Vibrix (`../vibrix-web`), clasificar qué se reutiliza (FFT, bandas, pulsos, suavizado, partículas, glitch, shaders) y, si se justifica, un módulo de análisis de audio compartido y solo visual, más tres pruebas experimentales: portal reactivo, hechizo con onda reactiva y efecto ambiental de una región. El audio nunca afecta a la simulación. No rompe Vibrix ni toca mapas de producción | Matriz de reutilización con rutas reales en `work/claude-vibrixvfx01/`; mediciones con efectos activados y desactivados; pruebas de que la simulación no lee el audio |
 
 **En pausa hasta REB-06** (pendiente de que el creador confirme la pregunta 1 de RESPONDER_AHORA):
 - Navidad (NAV-04);

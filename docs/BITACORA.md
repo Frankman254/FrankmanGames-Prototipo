@@ -1,3 +1,11 @@
+## 2026-12-03 — Tanda J-R de Junie y encargos ASSET-FACTORY-02 y VIBRIX-VFX-01 (Claude A)
+
+**Qué se hizo:** el creador autorizó la tanda J-R1…J-R6. Se cargó en `work/prompts-noche/COLA_JUNIE.md` y en el tablero, con la regla de no tocar archivos de arte. Se registraron como autorizados ASSET-FACTORY-02 (generación 3D en Apple Silicon) y VIBRIX-VFX-01 (efectos reactivos al audio tomados de Vibrix).
+
+**Validación:** `npm run docs:check`.
+
+---
+
 ## 2026-12-03 — Inventario de herramientas de los agentes (Claude A)
 
 **Qué se hizo:** a petición del creador, inventario comprobado de modelos, MCP, skills, addons de Blender y repositorios de terceros (audio y modelado) de cada agente, en `docs/HERRAMIENTAS_AGENTES.md`, enlazado desde `AGENTS.md` y `docs/README.md`. Hallazgos: UniRig, SkinTokens y ACE-Step necesitan el PC con Windows, que no aparece en Tailscale; Skynet no responde; el addon Higgsfield 1.5.61 estaba instalado sin documentar; `junie-lite` solo admite esfuerzo `high`, y el ajuste local `none` no es válido.
