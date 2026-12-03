@@ -3,7 +3,7 @@
 // ninguna misión la da: `tests/devMount.test.ts` lo vigila. Su modelo es el águila arpía esculpida
 // de MOD-01 (`assets/models/aguila_arpia.glb`); sin él usa la montura de siempre. La arpía anterior
 // (`montura_arpia.glb`) queda desactivada sin borrar.
-// Además deja en la mochila las monturas de arte en revisión: Diostedé, Crestalba y las dos Falcopamas.
+// Además deja en la mochila las monturas de arte en revisión: Diostedé, Crestalba y las tres Falcopamas.
 import type { Character } from './character';
 import type { ItemDef } from './contracts';
 
@@ -16,6 +16,8 @@ export const DEV_CRESTALBA_ID = 'mount_dev_crestalba';
 export const DEV_FALCOPAMA_ID = 'mount_dev_falcopama';
 /** Falcopama nueva (ASSET-FACTORY-02): rehecha desde la lámina del creador; la anterior se conserva. */
 export const DEV_FALCOPAMA_V2_ID = 'mount_dev_falcopama_v2';
+/** Falcopama simétrica (ASSET-FACTORY-02c): hecha desde cero, media ave con espejo; las anteriores se conservan. */
+export const DEV_FALCOPAMA_V3_ID = 'mount_dev_falcopama_v3';
 /** Objetos que solo existen en desarrollo: no salen de botín, tiendas ni misiones. */
 export const DEV_ONLY_ITEM_IDS: readonly string[] = [
     DEV_MOUNT_ID,
@@ -23,6 +25,7 @@ export const DEV_ONLY_ITEM_IDS: readonly string[] = [
     DEV_CRESTALBA_ID,
     DEV_FALCOPAMA_ID,
     DEV_FALCOPAMA_V2_ID,
+    DEV_FALCOPAMA_V3_ID,
 ];
 
 /**
@@ -68,6 +71,13 @@ export function grantDevMount(c: Character): boolean {
         c.inventory.count(DEV_FALCOPAMA_V2_ID) === 0 &&
         c.equipment.slots.mount?.itemId !== DEV_FALCOPAMA_V2_ID &&
         c.give(DEV_FALCOPAMA_V2_ID, 1) === 0
+    )
+        changed = true;
+    if (
+        c.content.items[DEV_FALCOPAMA_V3_ID] &&
+        c.inventory.count(DEV_FALCOPAMA_V3_ID) === 0 &&
+        c.equipment.slots.mount?.itemId !== DEV_FALCOPAMA_V3_ID &&
+        c.give(DEV_FALCOPAMA_V3_ID, 1) === 0
     )
         changed = true;
     if (c.equipment.slots.mount?.itemId === DEV_MOUNT_ID) return changed;

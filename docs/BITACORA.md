@@ -1,3 +1,23 @@
+## 2026-12-03 — ASSET-FACTORY-02c: Falcopama simétrica desde cero (Claude)
+
+**Qué se hizo:** el creador vio la 02b en juego («textura de calidad, forma de garabato») y pidió rehacerla desde cero y simétrica. `scripts/blender/falcopama_v3/construir_falcopama_v3.py` modela solo la mitad +X:
+- cuerpo y cabeza con metabolas, remallado y reducción simétrica;
+- plumas como láminas con nervio, y piezas de silla, pico, patas, cola y cresta;
+- espejo en X aplicado a todo, así que sale simétrica exacta.
+
+Siete regiones `montura_<region>` (también `pecho_cresta`), cortadas por planos limpios, más `detalle_fijo` en ojos y garras. El sombreado va en color de vértice, con oclusión por rayos. Esqueleto y siete clips como los de la original; el vuelo abre las primarias en abanico.
+
+Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `falcopama_v2.glb` no cambian. `grantDevMount` deja las tres en la mochila.
+
+**Validación:**
+- `validar_falcopama_v3.py` OK: 17 500 triángulos, altura 2,07 m, apoyo 0, silla z=1,40, siete clips;
+- `npm test`, `npm run typecheck`, `npm run build` y `npm run docs:check`;
+- Electron: montada, caminando, volando y variante roja, a 117 fps.
+
+**Evidencia:** `work/claude-assetfactory02/falcopama_v3/`: `final.png`, `final_walk.png`, `vuelta3_fly_forward.png`, `l1`–`l5` de las cinco vueltas, `validar.txt` y `electron/`.
+
+**Pendiente:** la revisión del creador en juego. Vista de frente, las alas tendidas aún se leen algo levantadas.
+
 ## 2026-12-03 — ASSET-FACTORY-02b: Falcopama nueva en el juego (Claude)
 
 **Qué se hizo:** a petición del creador, la Falcopama generada con Pixal3D desde su lámina entra como montura aparte (`mount_dev_falcopama_v2`, modelo `falcopama_v2`); `falcopama.glb` y `mount_dev_falcopama` no cambian. `scripts/blender/falcopama_v2/construir_falcopama_v2.py` quita la pluma que el generador sacó del lomo, reduce a 16 798 triángulos, modela una cola de 3 plumas (la central larga) y una pluma larga final en cada ala, separa seis regiones `montura_<region>` más `ojos` y repinta la textura al color base de cada región, para que las diez variantes y el camuflaje tiñan el ave entera. Usa el esqueleto y los siete clips de la original, con alas, cuello y cola reencajados y pesos por zonas. `grantDevMount` la deja en la mochila.

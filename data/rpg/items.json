@@ -1633,6 +1633,56 @@
       },
       "dropWeight": 0
     },
+    "mount_dev_falcopama_v3": {
+      "_nota": "Falcopama simétrica de pruebas (ASSET-FACTORY-02c, creador 2026-12-03): hecha desde cero en Blender (scripts/blender/falcopama_v3/), media ave con espejo en X, cola de 3 plumas con la central larga y pluma larga final en cada ala. Mismo esqueleto, clips y cifras que mount_dev_falcopama; las dos anteriores se conservan. Solo la da `npm run dev` a la mochila.",
+      "weight": 1,
+      "name": "Falcopama simétrica (pruebas)",
+      "description": "Solo para desarrollo: la Falcopama hecha desde cero y simétrica, para revisarla en juego; vuela con Tab.",
+      "icon": "🪽",
+      "kind": "mount",
+      "category": "armor",
+      "slot": "mount",
+      "rarity": "rare",
+      "level": 1,
+      "value": 0,
+      "maxStack": 1,
+      "implicit": [
+        {
+          "stat": "moveSpeed",
+          "op": "flat",
+          "value": 1.8
+        },
+        {
+          "stat": "agility",
+          "op": "flat",
+          "value": 6
+        }
+      ],
+      "rolls": [],
+      "mount": {
+        "color": "#178b8e",
+        "accent": "#103d49",
+        "scale": 1,
+        "rideHeight": 1.37,
+        "seatDrop": 0.28,
+        "model": "falcopama_v3",
+        "variant": "turquesa_clasica",
+        "variants": [
+          "turquesa_clasica",
+          "rojo_carmesi",
+          "azul_celeste",
+          "verde_esmeralda",
+          "violeta_arcano",
+          "dorado_solar",
+          "rosa_sakura",
+          "negro_ebano",
+          "blanco_perla",
+          "oceano_profundo"
+        ],
+        "flying": true
+      },
+      "dropWeight": 0
+    },
     "wood_cedar": {
       "weight": 2,
       "name": "Leño de cedro",
