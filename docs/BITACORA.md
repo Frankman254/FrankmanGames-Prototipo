@@ -1,3 +1,34 @@
+## 2026-12-03 — AUD-PUL-01: muestras de pasos, efectos y música de título (Claude, espera escucha)
+
+**Qué se hizo** (sin commit de código ni de audio: entra tras el «go» del creador):
+- **Pasos.** Seis superficies (hierba, camino, arena, madera de muelle, piedra de mazmorra y agua somera) con seis variaciones cada una, sintetizadas desde cero por `scripts/audio/render_pasos.py`. `src/audio/surface.ts` elige la superficie bajo el jugador y una variación que nunca repite la anterior; además varían tono y volumen.
+- **Pasos: nivel.** Quedan unos 15 LU bajo la música.
+- **Pasos: cadencia.** Sigue a la animación, con un mínimo de 0,22 s entre pasos. En Electron, `centinela.glb` (`runSpeed` 1,3 a 6,18 m/s) disparaba un paso cada 0,1 s: la ráfaga «barata». Con el tope suena uno cada ~0,3 s. La calibración del modelo no se tocó.
+- **Efectos.** `scripts/generateSfx.mjs` normaliza por sonoridad (−13 LUFS) y no por pico, y añade una cola de sala propia. Los diez efectos más oídos se rehicieron por capas.
+- **Música de título.** Tres muestras de ~40 s con la cadena nueva (VSCO 2 CE, salas propias, −16 LUFS) y un tema original en sol, 6/8 con hemiola:
+  - A, saloma y mejorana;
+  - B, tamborito;
+  - C, orquestal.
+
+  No hay acordeón ni repicador libres: se aproximan con maderas y congas.
+
+**Validación:**
+- `npm test` (495 archivos, 5.467 aprobadas) y `npm run typecheck`.
+- `tests/audio/pasos.test.ts` (8 pruebas).
+- En Electron:
+  - cargan los 6 × 6 pasos;
+  - suenan hierba, camino, madera y arena con todas las variaciones;
+  - se midió la cadencia.
+
+**Evidencia:**
+- `work/claude-audpul01/INVENTARIO.md`.
+- `pasos_antes_despues_{solos,con_musica}.wav`.
+- `efectos_antes_despues_{principales,resto}.wav`.
+- `titulo/pruebas_v1/COMPARAR_titulo.wav` (actual y luego A, B y C) y sus stems; catalogado en `work/musica-generada/titulo/`.
+- Scripts QA `qa_*.js`.
+
+---
+
 ## 2026-12-03 — J-R4: recorrido inicial de la rebanada (Junie, bloqueada)
 
 **Archivos:** escenario `rebanadaRecorrido` en `scripts/qaElectron.mjs`; fila J-R4 de `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
