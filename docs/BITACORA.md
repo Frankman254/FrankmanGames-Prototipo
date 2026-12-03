@@ -1,3 +1,13 @@
+## 2026-12-03 — ASSET-FACTORY-02b: Falcopama nueva en el juego (Claude)
+
+**Qué se hizo:** a petición del creador, la Falcopama generada con Pixal3D desde su lámina entra como montura aparte (`mount_dev_falcopama_v2`, modelo `falcopama_v2`); `falcopama.glb` y `mount_dev_falcopama` no cambian. `scripts/blender/falcopama_v2/construir_falcopama_v2.py` quita la pluma que el generador sacó del lomo, reduce a 16 798 triángulos, modela una cola de 3 plumas (la central larga) y una pluma larga final en cada ala, separa seis regiones `montura_<region>` más `ojos` y repinta la textura al color base de cada región, para que las diez variantes y el camuflaje tiñan el ave entera. Usa el esqueleto y los siete clips de la original, con alas, cuello y cola reencajados y pesos por zonas. `grantDevMount` la deja en la mochila.
+
+**Validación:** `validar_falcopama_v2.py` OK (altura 2 m, apoyo, silla z=1,37, sin vértices sin peso); `fabrica.py validar --familia montura` FALLA como la original (7 primitivas y 6 materiales > 3: el tinte por región necesita un material por región); `npm test`, `npm run typecheck`, `npm run build`, `npm run docs:check`. Electron: montada, caminando, volando, variante roja y camuflaje.
+
+**Evidencia:** `work/claude-assetfactory02/falcopama_v2/` (láminas `final_walk.png` y `final_fly_forward.png`, `validar.txt`, capturas en `electron/`). Pendiente: la revisión del creador en juego; el vuelo mueve el ala plegada entera (sin abanico de primarias).
+
+---
+
 ## 2026-12-03 — J-R6: verificar integridad de las familias (Junie)
 
 **Archivos:** `tests/jr6_familyDataIntegrity.test.ts`, `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
