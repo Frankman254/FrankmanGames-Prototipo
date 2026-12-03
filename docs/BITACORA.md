@@ -1,3 +1,17 @@
+## 2026-12-03 — J-R4: recorrido inicial de la rebanada (Junie, bloqueada)
+
+**Archivos:** escenario `rebanadaRecorrido` en `scripts/qaElectron.mjs`; fila J-R4 de `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** escenario Electron con partida nueva de nivel 1, sin presets ni teletransportes de desarrollo. Recorre Iguanera por caminos y comprueba el faro viejo, el muelle y el diálogo de Nena. No modifica datos ni comportamiento productivo.
+
+**Bloqueo:** `a1_despertar` permanece en 0/2; el personaje de nivel 1 muere en (685.3, 205.3) tras 11 clics de ataque. Nena confirma que la lancha requiere estar listo según Don Eligio y pagar el pasaje. No se accede a Pedasol ni Sabanas y no se intenta saltar la misión.
+
+**Validación:** Electron 26/29 checks antes del recuento global; consola sin errores nuevos. `npm test` (495 archivos; 5.467 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npm run docs:check` (261 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios. Capturas revisadas; no se considera aprobada su calidad visual.
+
+**Evidencia:** `work/junie-jr4/RECORRIDO.md`, `work/junie-jr4/electron-06/jr4-iguana-hito-faro.jpg`, `jr4-iguana-muelle.jpg` y `jr4-bloqueo-a1-despertar.jpg`.
+
+---
+
 ## 2026-12-03 — UI-DLG-01: opciones de diálogo paginadas (Junie)
 
 **Archivos:** `src/ui/menus/{dialogue,dialogueLogic}.ts`, `src/ui/styles/{menus,ventanas}.css`, `data/i18n/en.ui.json`, `tests/ui/dialogueLogic.test.ts`, escenario `jr3DialogoOpciones` de `scripts/qaElectron.mjs`, documentación de estado y tareas; casilla local en `work/prompts-noche/COLA_JUNIE.md`.

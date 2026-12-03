@@ -16264,6 +16264,437 @@ const scenarios = {
         const errors = await js(`(window.__consola?.errores(20)||'')`);
         check('J-R3 diálogo: consola limpia', !errors, errors);
     },
+    /** J-R4: recorrer Iguanera, cruzar a Pedasol y seguir el camino hasta el hito de Sabanas. */
+    async rebanadaRecorrido() {
+        const recorrido = [];
+        const capturas = [];
+        const bloqueos = [];
+        const position = () =>
+            js(`(() => ({
+                x:+${W}.player.pos.x.toFixed(1), y:+${W}.player.pos.y.toFixed(1),
+                level:${S}.character.level, xp:${S}.character.xp,
+                zone:${W}.currentZone?.id ?? String(${W}.currentZone ?? 'desconocida'),
+                alive:${W}.player.alive,
+            }))()`);
+        const noteBlocker = (step, reason, at) => {
+            bloqueos.push({ paso: step, motivo: reason, posicion: at });
+            console.log(`     BLOQUEO ${step}: ${reason} · ${JSON.stringify(at)}`);
+        };
+        const clickVisibleGround = async (x, y, within = 2.5) => {
+            const point = await js(`(() => {
+                const v=__game.view, s=v.scene, cam=v.rig.camera, c=document.querySelector('canvas'), r=c.getBoundingClientRect(), e=s.getEngine();
+                const V=cam.position.constructor, M=cam.getViewMatrix().constructor, vp=cam.viewport.toGlobal(e.getRenderWidth(),e.getRenderHeight());
+                const w=new V(${x},v.heights.sample(${x},${y}),${y}), q=V.Project(w,M.Identity(),s.getTransformMatrix(),vp);
+                const k=r.width/e.getRenderWidth(), sx=q.x*k, sy=q.y*k, g=v.pickGround(sx,sy);
+                const top=document.elementFromPoint(sx+r.x,sy+r.y);
+                const distance=g?Math.hypot(g.x-${x},g.y-${y}):Infinity;
+                return {x:sx+r.x,y:sy+r.y,distance,top:top?.tagName??null,ok:q.z>=0&&q.z<=1&&sx>=0&&sy>=0&&sx<r.width&&sy<r.height&&!!g&&distance<=${within}&&top?.tagName==='CANVAS'};
+            })()`);
+            if (!point?.ok) return { ok: false, reason: `${point?.top ?? 'fuera de pantalla'}; distancia al suelo ${point?.distance ?? 'n/a'}` };
+            await mouse(point.x, point.y);
+            return { ok: true, x: point.x, y: point.y };
+        };
+        const walkToPoint = async (step, x, y, arrivalRadius = 3) => {
+            if (await js(`!!${S}.dialogue()`)) await key('Escape', 'Escape');
+            const target = { x, y };
+            let at = await position();
+            const walkable = await js(`${W}.grid.walkable({x:${x},y:${y}})`);
+            if (!walkable) {
+                const result = { step, ok: false, target, walkable, at };
+                recorrido.push(result);
+                check(`J-R4 camino: ${step}`, false, JSON.stringify(result));
+                noteBlocker(step, 'el punto de la ruta no es transitable', at);
+                return false;
+            }
+            let lastDistance = Math.hypot(at.x - x, at.y - y);
+            let stuck = 0;
+            let lastError = '';
+            const blockedClicks = new Set();
+            for (let i = 0; i < 120; i++) {
+                const distance = Math.hypot(at.x - x, at.y - y);
+                if (distance <= arrivalRadius) break;
+                const length = Math.min(6, distance - arrivalRadius * 0.5);
+                let clicked = false;
+                let legTarget = null;
+                const perpendicular = { x: -(y - at.y) / distance, y: (x - at.x) / distance };
+                for (const fraction of [1, 0.75, 0.5, 0.35]) {
+                    for (const side of [0, 1, -1]) {
+                        const candidate = {
+                            x: at.x + ((x - at.x) / distance) * length * fraction + perpendicular.x * side,
+                            y: at.y + ((y - at.y) / distance) * length * fraction + perpendicular.y * side,
+                        };
+                        const key = `${candidate.x.toFixed(1)},${candidate.y.toFixed(1)}`;
+                        if (blockedClicks.has(key) || !(await js(`${W}.grid.walkable({x:${candidate.x},y:${candidate.y}})`))) continue;
+                        const click = await clickVisibleGround(candidate.x, candidate.y, 2.5);
+                        if (!click.ok) {
+                            lastError = click.reason;
+                            continue;
+                        }
+                        clicked = true;
+                        legTarget = { ...candidate, key };
+                        break;
+                    }
+                    if (clicked) break;
+                }
+                if (!clicked) break;
+                const legStart = at;
+                let legDistance = Math.hypot(at.x - legTarget.x, at.y - legTarget.y);
+                let legStuck = 0;
+                let moved = false;
+                for (let wait = 0; wait < 20; wait++) {
+                    await sleep(500);
+                    at = await position();
+                    const remainingLeg = Math.hypot(at.x - legTarget.x, at.y - legTarget.y);
+                    if (remainingLeg <= 1.75 || Math.hypot(at.x - x, at.y - y) <= arrivalRadius) {
+                        moved = true;
+                        break;
+                    }
+                    if (legDistance - remainingLeg > 0.2 || Math.hypot(at.x - legStart.x, at.y - legStart.y) > 0.5) {
+                        moved = true;
+                        legStuck = 0;
+                    } else legStuck++;
+                    if (legStuck >= 6) break;
+                    legDistance = remainingLeg;
+                }
+                if (!moved) {
+                    blockedClicks.add(legTarget.key);
+                    stuck++;
+                    lastError = 'el clic visible no inició movimiento';
+                    if (stuck >= 3) break;
+                } else stuck = 0;
+                const remaining = Math.hypot(at.x - x, at.y - y);
+                if (remaining <= arrivalRadius) break;
+                if (lastDistance - remaining > 0.2) stuck = 0;
+                lastDistance = remaining;
+            }
+            const ok = Math.hypot(at.x - x, at.y - y) <= arrivalRadius;
+            const result = { step, ok, target, walkable, at, ...(lastError && !ok ? { lastError } : {}) };
+            recorrido.push(result);
+            check(`J-R4 camino: ${step}`, ok, JSON.stringify(result));
+            if (!ok) noteBlocker(step, lastError || 'los clics cortos no alcanzaron el punto por el camino', at);
+            return ok;
+        };
+        const walkRoute = async (name, points) => {
+            let ok = true;
+            for (const [x, y] of points) if (!(await walkToPoint(`${name} (${x}, ${y})`, x, y))) ok = false;
+            return ok;
+        };
+        const capture = async (label, x, y, radius = 14) => {
+            const at = await position();
+            const reached = Math.hypot(at.x - x, at.y - y) <= radius;
+            await shot(`jr4-${label}`);
+            capturas.push({
+                nombre: `jr4-${label}.jpg`,
+                ruta: path.join(OUT, `jr4-${label}.jpg`),
+                ...at,
+                distanciaM: +Math.hypot(at.x - x, at.y - y).toFixed(1),
+                alcanzado: reached,
+            });
+            check(`J-R4 captura: ${label}`, reached, JSON.stringify(capturas.at(-1)));
+            if (!reached) noteBlocker(`captura ${label}`, `fuera del radio ${radius} m`, at);
+            return reached;
+        };
+        const chooseDialogueOption = async (index) => {
+            let p = await js(`(() => {
+                const e=document.querySelector('.dlg-choice[data-option-index="${index}"]');
+                if(!e) return null; const r=e.getBoundingClientRect();
+                return {x:r.x+r.width/2,y:r.y+r.height/2};
+            })()`);
+            if (!p && (await locate('.dlg-toggle', 'Ver más'))) {
+                await click('.dlg-toggle', 'Ver más');
+                p = await js(`(() => {
+                    const e=document.querySelector('.dlg-choice[data-option-index="${index}"]');
+                    if(!e) return null; const r=e.getBoundingClientRect();
+                    return {x:r.x+r.width/2,y:r.y+r.height/2};
+                })()`);
+            }
+            if (!p) throw new Error(`Opción de diálogo no visible: ${index}`);
+            await mouse(p.x, p.y);
+            await sleep(300);
+        };
+        const clickProjectedEnemy = async (enemyId) => {
+            const p = await js(`(() => {
+                const e=${W}.enemies.list.find(x=>x.id===${enemyId});
+                if(!e) return null;
+                const v=__game.view, sc=v.scene, cam=v.rig.camera, eng=sc.getEngine(), c=eng.getRenderingCanvas(), r=c.getBoundingClientRect();
+                const V=cam.position.constructor, M=cam.getViewMatrix().constructor, vp=cam.viewport.toGlobal(eng.getRenderWidth(),eng.getRenderHeight());
+                const h=v.enemies.heightOf(${enemyId})??1.8;
+                const w=new V(e.pos.x,v.heights.sample(e.pos.x,e.pos.y)+h*0.55,e.pos.y);
+                const q=V.Project(w,M.Identity(),sc.getTransformMatrix(),vp);
+                const x=r.x+q.x*r.width/eng.getRenderWidth(), y=r.y+q.y*r.height/eng.getRenderHeight();
+                return {x,y,visible:q.z>=0&&q.z<=1&&q.x>=0&&q.x<eng.getRenderWidth()&&q.y>=0&&q.y<eng.getRenderHeight()};
+            })()`);
+            if (!p?.visible) return false;
+            await mouse(p.x, p.y);
+            return true;
+        };
+        const talkQuest = async (npcId, kind, questId) => {
+            if (await js(`!!${S}.dialogue()`)) await key('Escape', 'Escape');
+            if (await locate('button', 'Tomar todo')) await button('Tomar todo');
+            const npc = await js(
+                `(() => { const n=${W}.npcs.find(x=>x.npcId===${JSON.stringify(npcId)}); return n ? {x:n.pos.x,y:n.pos.y} : null; })()`,
+            );
+            if (!npc) throw new Error(`No está en la zona el PNJ ${npcId}`);
+            const at = await position();
+            if (Math.hypot(at.x - npc.x, at.y - npc.y) > 5) await walkToPoint(`acercarse a ${npcId}`, npc.x, npc.y);
+            if (!(await js(`${S}.dialogue()?.npcId===${JSON.stringify(npcId)}`))) await clickMesh(`npc-${npcId}`);
+            await until(`${S}.dialogue()?.npcId===${JSON.stringify(npcId)}`, 30000, `diálogo con ${npcId}`);
+            const option = await js(`(() => {
+                const d=${S}.dialogue(), name=${S}.content.quests[${JSON.stringify(questId)}]?.name ?? '';
+                const i=d?.options.findIndex(o=>o.kind===${JSON.stringify(kind)} && o.text.includes(name)) ?? -1;
+                return {index:i, name, text:i>=0?d.options[i].text:null};
+            })()`);
+            if (option.index < 0) throw new Error(`No aparece ${kind} de ${questId} en ${npcId}: ${JSON.stringify(option)}`);
+            await chooseDialogueOption(option.index);
+            if (kind === 'offer') {
+                await until(`${S}.dialogue()?.options.some(o=>o.kind==='accept')`, 5000, `confirmación de ${questId}`);
+                const accept = await js(`${S}.dialogue().options.findIndex(o=>o.kind==='accept')`);
+                await chooseDialogueOption(accept);
+                await until(
+                    `[${JSON.stringify('active')},${JSON.stringify('ready')}].includes(${S}.questLog.state(${JSON.stringify(questId)}))`,
+                    5000,
+                    `misión activa ${questId}`,
+                );
+            } else {
+                await until(`${S}.questLog.state(${JSON.stringify(questId)})==='completed'`, 10000, `entrega ${questId}`);
+            }
+            await sleep(500);
+            if (await locate('button', 'Tomar todo')) await button('Tomar todo');
+            if (await js(`!!${S}.dialogue()`)) await key('Escape', 'Escape');
+            await until(`!${S}.dialogue()`, 5000, `cerrar diálogo de ${npcId}`);
+            return await js(`${S}.questLog.state(${JSON.stringify(questId)})`);
+        };
+        const questState = (id) => js(`${S}.questLog.state(${JSON.stringify(id)})`);
+        const fightQuest = async (questId, archetypes, required) => {
+            const started = Date.now();
+            let clicks = 0;
+            while (Date.now() - started < 45000) {
+                const progress = await js(
+                    `(() => { const id=${JSON.stringify(questId)}, v=${S}.questLog.view(id), d=${S}.content.quests[id]; const indexes=d.objectives.map((o,i)=>o.type==='kill'?i:-1).filter(i=>i>=0); return indexes.length ? {current:indexes.reduce((n,i)=>n+v.objectives[i].current,0),required:indexes.reduce((n,i)=>n+v.objectives[i].required,0)} : null; })()`,
+                );
+                if (progress?.current >= required) break;
+                const enemies = await js(
+                    `(() => ${W}.enemies.list.filter(e=>e.state!=='dead'&&${JSON.stringify(archetypes)}.includes(e.def.id))
+                        .map(e=>({id:e.id,health:e.health,x:e.pos.x,y:e.pos.y,d:Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)}))
+                        .sort((a,b)=>a.d-b.d))()`,
+                );
+                if (!enemies.length) {
+                    await sleep(1000);
+                    continue;
+                }
+                if (!(await js(`${W}.player.alive`))) break;
+                const enemy = enemies[0];
+                if (enemy.d > 28) {
+                    await walkToPoint(`acercarse al combate ${questId}`, enemy.x, enemy.y);
+                }
+                try {
+                    await clickMesh(`enemyHit${enemy.id}`);
+                } catch {
+                    await walkToPoint(`acercarse al enemigo ${enemy.id}`, enemy.x, enemy.y, 1.25);
+                    const remainsAlive = await js(
+                        `${W}.enemies.list.some(e=>e.id===${enemy.id}&&e.state!=='dead')`,
+                    );
+                    if (!remainsAlive) continue;
+                    try {
+                        await clickMesh(`enemyHit${enemy.id}`);
+                    } catch {
+                        if (!(await clickProjectedEnemy(enemy.id))) continue;
+                    }
+                }
+                clicks++;
+                const health = await js(`${W}.player.health/${W}.player.maxHealth`);
+                if (health < 0.35 && (await locate('button', 'Tomar todo')) === null) await key('Digit1', '1');
+                await sleep(900);
+                if (await locate('button', 'Tomar todo')) await button('Tomar todo');
+            }
+            const final = await js(
+                `(() => { const id=${JSON.stringify(questId)}, v=${S}.questLog.view(id), d=${S}.content.quests[id]; const indexes=d.objectives.map((o,i)=>o.type==='kill'?i:-1).filter(i=>i>=0); return {progress:indexes.reduce((n,i)=>n+v.objectives[i].current,0),required:indexes.reduce((n,i)=>n+v.objectives[i].required,0), state:${S}.questLog.state(id), clicks:${clicks}}; })()`,
+            );
+            const ok = final.progress >= required && final.required === required;
+            check(`J-R4 combate real: ${questId}`, ok, JSON.stringify(final));
+            if (!ok) noteBlocker(`combate ${questId}`, 'no se completó el objetivo con clics de ataque', await position());
+            if (await locate('button', 'Tomar todo')) await button('Tomar todo');
+            return ok;
+        };
+        const fishUntil = async (questId, maxCatches) => {
+            let catches = 0;
+            while (catches < maxCatches && (await questState(questId)) !== 'ready') {
+                await until(`${W}.shoals.nearest('poza_iguanera', ${W}.player.pos) !== null`, 30000, 'banco de peces de Iguanera');
+                const shoal = await js(
+                    `(() => { const s=${W}.shoals.nearest('poza_iguanera', ${W}.player.pos); return s ? {x:s.x,y:s.y} : null; })()`,
+                );
+                if (!shoal) break;
+                await js(`${W}.commandFish({x:${shoal.x},y:${shoal.y}})`);
+                await until(`${W}.fishing?.state==='bite'`, 30000, `picada (${questId})`);
+                await js(`${W}.commandFish(null)`);
+                await sleep(700);
+                catches++;
+            }
+            const state = await questState(questId);
+            check(`J-R4 pesca real: ${questId}`, state === 'ready', JSON.stringify({ state, intentos: catches }));
+            if (state !== 'ready') noteBlocker(`pesca ${questId}`, 'no se completó la pesca dentro del límite de intentos', await position());
+            return state === 'ready';
+        };
+
+        await resize(1920, 1080);
+        const characterName = await newGame('QA Rebanada', { island: true });
+        const initial = await position();
+        const initialStoneData = await js(
+            `localStorage.getItem('frankmangames.piedras.'+${JSON.stringify(characterName)})`,
+        );
+        const stones = initialStoneData ? JSON.parse(initialStoneData) : null;
+        const fresh =
+            initial.level === 1 &&
+            initial.zone.includes('iguanera') &&
+            stones?.known?.length === 1 &&
+            stones.known[0] === 'iguanera' &&
+            stones.respawn === 'iguanera';
+        recorrido.push({ step: 'partida nueva de nivel 1', ok: fresh, at: initial, initialStoneData: stones });
+        check('J-R4: partida nueva nivel 1 en Iguanera con estado inicial natural', fresh, JSON.stringify({ initial, initialStoneData: stones }));
+        if (!fresh) noteBlocker('inicio', 'la partida no empezó fresca en Iguanera a nivel 1', initial);
+
+        let routeError = '';
+        try {
+            await walkRoute('camino principal de Iguanera', [
+            [634, 244],
+            [660, 243],
+            [700, 243],
+            [740, 243],
+            [782, 242],
+            [792, 228],
+            [822, 232],
+            [850, 248],
+            [870, 257],
+        ]);
+            await capture('iguana-hito-faro', 870, 257);
+            await walkRoute('vuelta al muelle de Iguanera', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [592, 236]]);
+            await capture('iguana-muelle', 592, 236);
+
+            await talkQuest('warden_igu', 'offer', 'a1_despertar');
+            await walkRoute('orilla de inicio', [[634, 244], [650, 215], [675, 207], [688, 204]]);
+            if (!(await fightQuest('a1_despertar', ['melee'], 2))) {
+                const at = await position();
+                const progress = await js(
+                    `(() => { const v=${S}.questLog.view('a1_despertar'),d=${S}.content.quests.a1_despertar,i=d.objectives.map((o,n)=>o.type==='kill'?n:-1).filter(n=>n>=0); return {current:i.reduce((n,k)=>n+v.objectives[k].current,0),required:i.reduce((n,k)=>n+v.objectives[k].required,0),state:${S}.questLog.state('a1_despertar')}; })()`,
+                );
+                await shot('jr4-bloqueo-a1-despertar');
+                capturas.push({
+                    nombre: 'jr4-bloqueo-a1-despertar.jpg',
+                    ruta: path.join(OUT, 'jr4-bloqueo-a1-despertar.jpg'),
+                    ...at,
+                    alcanzado: true,
+                    tipo: 'bloqueo de progreso',
+                });
+                const reason = `a1_despertar ${progress.current}/${progress.required} (${progress.state}); jugador ${at.alive ? 'vivo' : 'muerto'} en (${at.x}, ${at.y})`;
+                throw new Error(reason);
+            }
+            await talkQuest('warden_igu', 'turnIn', 'a1_despertar');
+
+            await talkQuest('warden_igu', 'offer', 'a1_piedra');
+            await walkRoute('ramal de la playa de la Piedra', [[700, 243], [716, 205], [738, 172], [742, 166]]);
+            await fightQuest('a1_piedra', ['melee', 'alpha_wolf'], 3);
+            await walkToPoint('Piedra de la playa', 742, 166);
+            await talkQuest('warden_igu', 'turnIn', 'a1_piedra');
+
+            await talkQuest('warden_igu', 'offer', 'q_igu_ronda');
+            await walkToPoint('mirador del arrecife', 800, 300);
+            await talkQuest('boat_igu', 'turnIn', 'q_igu_ronda');
+            await talkQuest('boat_igu', 'offer', 'q_igu_satos');
+            await walkRoute('camino al muelle', [[740, 243], [716, 205], [700, 204], [690, 204]]);
+            await fightQuest('q_igu_satos', ['melee'], 3);
+            await talkQuest('boat_igu', 'turnIn', 'q_igu_satos');
+
+            await talkQuest('warden_igu', 'offer', 'q_igu_duendes');
+            await walkRoute('camino al monte', [[634, 244], [660, 275], [690, 296], [700, 300]]);
+            await fightQuest('q_igu_duendes', ['ranged'], 2);
+            await talkQuest('warden_igu', 'turnIn', 'q_igu_duendes');
+            await talkQuest('boat_igu', 'offer', 'q_igu_pesca');
+            await walkRoute('camino a la poza', [[700, 243], [740, 243], [782, 242], [791, 240]]);
+            await fishUntil('q_igu_pesca', 12);
+            await talkQuest('boat_igu', 'turnIn', 'q_igu_pesca');
+
+            await talkQuest('warden_igu', 'offer', 'q_igu_marcas');
+            await walkRoute('camino a la roca del sur', [[740, 243], [716, 205], [738, 172], [760, 150]]);
+            await fightQuest('q_igu_marcas', ['alpha_wolf', 'melee'], 3);
+            await walkToPoint('roca marcada', 760, 150);
+            await talkQuest('warden_igu', 'turnIn', 'q_igu_marcas');
+
+            const crossingReady = await questState('a1_cruce');
+            check('J-R4: el pasaje se habilita tras completar los requisitos', crossingReady === 'available', crossingReady);
+            if (crossingReady === 'available') {
+                await talkQuest('boat_igu', 'offer', 'a1_cruce');
+                await walkRoute('vuelta a la poza para pagar el pasaje', [[740, 243], [782, 242], [791, 240]]);
+                await fishUntil('a1_cruce', 30);
+                await talkQuest('boat_igu', 'turnIn', 'a1_cruce');
+                await walkRoute('camino al muelle para cruzar', [[782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [592, 236]]);
+                await clickGroundNear(592, 236, 2.5);
+                await until(`Math.hypot(${W}.player.pos.x-478,${W}.player.pos.y-14)<3`, 60000, 'lancha Iguanera → Pedasol');
+                await capture('pedasol-muelle', 478, 14, 6);
+                await walkRoute('camino del muelle a la plaza de Pedasol', [[450, 16], [437, 2]]);
+                await capture('pedasol-plaza', 437, 2, 12);
+                await walkRoute('camino de Pedasol a Sabanas', [
+                    [450, 16],
+                    [400, 52],
+                    [330, 92],
+                    [344, 101.9],
+                    [332.8, 99.7],
+                    [320, 120],
+                    [308, 144],
+                    [300, 152],
+                ]);
+                await capture('sabanas-hito-corotu', 300, 152);
+            } else {
+                noteBlocker('pasaje a Pedasol', `a1_cruce en estado ${crossingReady}`, await position());
+            }
+        } catch (error) {
+            routeError = error instanceof Error ? error.message : String(error);
+            const at = await position().catch(() => null);
+            noteBlocker('continuación del recorrido', routeError, at);
+            check('J-R4: el recorrido no se bloquea antes de la siguiente zona', false, `${routeError} · ${JSON.stringify(at)}`);
+        }
+
+        const consoleLog = String(await js(`(window.__consola?.errores(20)||'')`));
+        const consoleLines = consoleLog.split(/\r?\n/).filter(Boolean);
+        const gameErrors = consoleLines.filter(
+            (line) => /\b(?:err(?:or)?|exception|fatal|uncaught|typeerror|referenceerror|syntaxerror)\b/i.test(line) && !/\bwarn\b/i.test(line),
+        );
+        const gameWarnings = consoleLines.filter((line) => /\bwarn\b/i.test(line));
+        const rendererErrors = [...consoleErrors];
+        const cleanConsole = gameErrors.length === 0 && rendererErrors.length === 0;
+        check(
+            'J-R4: consola del juego sin errores nuevos',
+            cleanConsole,
+            JSON.stringify({ gameErrors, rendererErrors, gameWarnings }),
+        );
+        const report = [
+            '# J-R4 · Recorrido de la rebanada en Electron',
+            '',
+            `Fecha: ${new Date().toISOString()}`,
+            '',
+            'Partida nueva de nivel 1 en Iguanera; sin presets de desarrollo, escrituras de posición/vida/XP, teletransportes ni activación de la consola del juego. Movimiento por clics sobre los caminos; combate, diálogos y pesca mediante las acciones habituales del juego.',
+            '',
+            '## Capturas',
+            '',
+            '| Captura | Zona | Posición | Alcanzada |',
+            '|---|---|---:|:---:|',
+            ...capturas.map((c) => `| [\`${c.nombre}\`](${c.ruta}) | ${c.zone} | (${c.x}, ${c.y}) | ${c.alcanzado ? 'sí' : 'no'} |`),
+            '',
+            '## Recorrido y bloqueos',
+            '',
+            '| Paso | Resultado | Posición / detalle |',
+            '|---|---|---|',
+            ...recorrido.map((r) => `| ${r.step} | ${r.ok ? 'alcanzado' : 'bloqueado'} | ${JSON.stringify(r.at ?? r)} |`),
+            ...bloqueos.map((b) => `| ${b.paso} | BLOQUEO: ${b.motivo} | ${JSON.stringify(b.posicion)} |`),
+            '',
+            '## Resultado',
+            '',
+            `Checks Electron: ${results.filter((r) => r.ok).length} correctos y ${results.filter((r) => !r.ok).length} fallidos hasta el cierre del escenario. Errores de consola: ${cleanConsole ? 'ninguno' : JSON.stringify({ gameErrors, rendererErrors })}. Avisos informativos: ${gameWarnings.length ? gameWarnings.join(' | ') : 'ninguno'}. ${routeError ? `Bloqueo: ${routeError}.` : ''}`,
+            '',
+            'Las capturas son evidencia de QA, no aprobación visual del creador. No se modificaron datos de juego ni se intentó corregir un bloqueo.',
+            '',
+        ].join('\n');
+        fs.writeFileSync(path.resolve('work/junie-jr4/RECORRIDO.md'), report);
+    },
     /** JL-235: Casa del creador — entrar, recorrer interior, salir; repetir con la casa espejo. */
     async casaCreador() {
         await newGame('QA CasaCreador');
