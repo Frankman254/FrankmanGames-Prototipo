@@ -1,3 +1,31 @@
+## 2026-12-03 — VIBRIX-VFX-01: análisis de audio solo visual y efectos reactivos (Claude)
+
+**Qué se hizo:**
+- Auditoría en solo lectura de Vibrix. `vibrix-web` es solo la web de venta; el motor real está en `LiveWallpaperAnimeGlitch` (commit 3af06354). Ninguno de los dos tiene licencia pública.
+- Matriz de cinco categorías con rutas reales. No se copia ningún archivo: se reescriben tres algoritmos (bandas y golpe, envolvente adaptativa, espectro circular con ondas).
+- Módulo nuevo `src/audio/analysis/`: una FFT por fuente a 30 Hz, música y ambiente separados de los efectos, tap post-fader.
+- Efectos en `src/render/fx/reactive/`: forma base más modulación, LOD por distancia, pool de ondas e instancias.
+- Laboratorio de desarrollo `vibrixlab.html`, fuera del build, con tres pruebas:
+  - portal con espectro circular;
+  - Remolino de brasas con onda que nunca pasa de su radio de 3,2 m;
+  - motas y farol de Villa Raspadura.
+- No cambia ni mapas, ni cifras, ni `main.ts`.
+
+**Hallazgo:**
+- La envolvente se quedaba en 0 con la música real, que suena baja, porque pico y suelo usaban valores absolutos. Ahora son relativos, y lo cubre una prueba nueva.
+- Coste del análisis: 0,7–1,6 ms por segundo (menos de 0,02 ms por fotograma).
+- Draw calls: los efectos suman unos 0,5 con 0, 10 o 30 criaturas.
+- FPS y tiempo de fotograma: ON y OFF dan lo mismo dentro del ruido.
+
+**Validación:**
+- `npm test`: `tests/audioReactive.test.ts` y `tests/audioReactiveIsolation.test.ts`. Esta última comprueba que la simulación no importa audio y que la misma pelea con o sin audio, con ruido o con mute da los mismos sucesos, daño y enfriamientos.
+- `npm run typecheck`, `npm run build` (el `dist/` solo lleva `index.html`) y `npm run docs:check`.
+- Electron con CDP.
+
+**Evidencia:** `work/claude-vibrixvfx01/MATRIZ.md`, `MEDICIONES.md`, `mediciones*.json` y las capturas `01`–`06`.
+
+---
+
 ## 2026-12-03 — Tanda J-R de Junie y encargos ASSET-FACTORY-02 y VIBRIX-VFX-01 (Claude A)
 
 **Qué se hizo:** el creador autorizó la tanda J-R1…J-R6. Se cargó en `work/prompts-noche/COLA_JUNIE.md` y en el tablero, con la regla de no tocar archivos de arte. Se registraron como autorizados ASSET-FACTORY-02 (generación 3D en Apple Silicon) y VIBRIX-VFX-01 (efectos reactivos al audio tomados de Vibrix).

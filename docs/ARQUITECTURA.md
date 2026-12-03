@@ -96,6 +96,7 @@ Motor Web Audio puro; sin dependencias externas. Los assets y sus límites de di
 | `src/audio/score.ts` | `variation()`: variación aleatoria de pitch y tempo para evitar la monotonía en SFX repetidos |
 | `src/audio/cues.ts` | Cues de interfaz y eventos del juego |
 | `src/audio/samples.ts` | Muestras WAV generadas por código (`playBuffer`); la receta queda de respaldo si el WAV no carga |
+| `src/audio/analysis/` | VIBRIX-VFX-01, **solo visual y experimental**: `signals.ts` (bandas, RMS, golpes de graves y envolvente adaptativa, sin asignar memoria) y `reactiveAudio.ts` (`ReactiveAudio`: una FFT por fuente, `ambiente` = música + ambiente y `efectos` = SFX, a 30 Hz; apagado desconecta los analizadores y devuelve ceros). `src/sim/` y `src/rpg/` no pueden importarlo (`tests/audioReactiveIsolation.test.ts`). Los efectos están en `src/render/fx/reactive/` y solo los monta el laboratorio `vibrixlab.html` |
 | `src/audio/players.ts` | Reproductores auxiliares |
 | `src/audio/musicCheck.ts` | Verificación de que los archivos de música existen y son válidos |
 
