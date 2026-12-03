@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parseDensityRadius } from './densityOptions';
 import { loadGameData } from '../../src/data';
 import { loadWorldData } from '../../src/data/worldData';
 import { combatSpaceOpen } from '../../src/sim/zones';
@@ -44,6 +45,7 @@ export const PROPUESTA = {
     pasoMuestra: 2, // sampleStep de data/zones.json
     radiosDisco: [4, 5, 6] as number[],
 };
+const radioGrupo = parseDensityRadius(process.argv.slice(2), PROPUESTA.claroRadio);
 
 // --- El mundo jugable completo -------------------------------------------------
 const wd = loadWorldData();
@@ -227,16 +229,19 @@ const disco = (x: number, z: number, r: number): boolean => {
 {
     let s = 12345;
     const rnd = (): number => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296;
+    const radiosVerificadas = [...new Set([...PROPUESTA.radiosDisco, radioGrupo])];
     let probadas = 0;
     for (let k = 0; k < 3000; k++) {
         const x = bounds.x0 + rnd() * (bounds.x1 - bounds.x0);
         const z = bounds.z0 + rnd() * (bounds.z1 - bounds.z0);
-        for (const r of PROPUESTA.radiosDisco)
+        for (const r of radiosVerificadas)
             if (disco(x, z, r) !== combatSpaceOpen({ x, y: z }, r, (p) => walkableAt(p.x, p.y)))
                 throw new Error(`réplica de combatSpaceOpen diverge en (${x.toFixed(2)},${z.toFixed(2)}) r=${r}`);
         probadas++;
     }
-    console.log(`[auditoría] réplica combatSpaceOpen verificada en ${probadas} posiciones (3 radios)`);
+    console.log(
+        `[auditoría] réplica combatSpaceOpen verificada en ${probadas} posiciones (${radiosVerificadas.length} radios)`,
+    );
 }
 
 // --- Acumuladores por página y por zona ----------------------------------------
@@ -619,9 +624,11 @@ interface Ancla {
     x: number;
     y: number;
     tipo: string;
+    zona: string | null;
     walkPct: number;
     obstaculos: number;
     disco6Cerca: number | null;
+    discoGrupoCerca: number | null;
 }
 const anclas: Ancla[] = [];
 {
@@ -643,26 +650,27 @@ const anclas: Ancla[] = [];
                 if (walkableAt(pt.x + dx, pt.y + dz)) walk++;
             }
         const obst = solidos.filter((o) => Math.hypot(o.x - pt.x, o.z - pt.y) <= 8).length;
-        // centro de disco-6 válido más cercano
-        let mejor: number | null = null;
-        for (let r = 0; r <= 12 && (mejor === null || r < mejor); r += 2)
-            for (let ang = 0; ang < (r === 0 ? 1 : 16); ang++) {
-                const a = (ang / 16) * Math.PI * 2;
-                const x = pt.x + Math.cos(a) * r;
-                const z = pt.y + Math.sin(a) * r;
-                if (disco(x, z, PROPUESTA.claroRadio)) {
-                    mejor = r;
-                    break;
+        const centroDiscoCercano = (radius: number): number | null => {
+            for (let r = 0; r <= 12; r += 2)
+                for (let ang = 0; ang < (r === 0 ? 1 : 16); ang++) {
+                    const a = (ang / 16) * Math.PI * 2;
+                    const x = pt.x + Math.cos(a) * r;
+                    const z = pt.y + Math.sin(a) * r;
+                    if (disco(x, z, radius)) return r;
                 }
-            }
+            return null;
+        };
+        const disco6Cerca = centroDiscoCercano(PROPUESTA.claroRadio);
         anclas.push({
             id: pt.id,
             x: pt.x,
             y: pt.y,
             tipo: pt.tipo,
+            zona: zoneMap.zoneAt({ x: pt.x, y: pt.y })?.id ?? null,
             walkPct: Math.round((1000 * walk) / tot) / 10,
             obstaculos: obst,
-            disco6Cerca: mejor,
+            disco6Cerca,
+            discoGrupoCerca: radioGrupo === PROPUESTA.claroRadio ? disco6Cerca : centroDiscoCercano(radioGrupo),
         });
     }
 }
@@ -857,9 +865,10 @@ for (const e of ENTRADAS) {
     hash.update(readFileSync(path.join(ROOT, e)));
 }
 const resultado = {
-    _nota: 'Auditoría de densidad. Umbrales PROPUESTA. NO integrada. Geometría: rejilla del juego (0.5 m) tras cargar las 117 páginas + agua de pesca + navpaint.',
+    _nota: `Auditoría de densidad. Umbrales PROPUESTA. NO integrada. Geometría: rejilla del juego (0.5 m) tras cargar las 117 páginas + agua de pesca + navpaint. Las anclas buscan un centro válido a ≤12 m con disco de 6 m y de ${radioGrupo} m.`,
     _fecha: '2026-11-09',
     _propuesta: PROPUESTA,
+    radioGrupo,
     _inputsSha256: hash.digest('hex'),
     totales: {
         mundo: bounds,
@@ -938,6 +947,12 @@ const resumen = worst
             `${f.nombre} ${f.riesgo} ${f.puntuacion}b cam=${f.caminablePct}% obst/ha=${f.obstaculosPorHa} d6=${f.disco6} nucleos=${f.nucleos} [${f.banderas.join(',')}]`,
     );
 console.log('[auditoría] páginas con bandera:', filas.filter((f) => f.banderas.length > 0).length, '/', filas.length);
+console.log(
+    `[auditoría] anclas sin centro de disco-${radioGrupo} a ≤12 m:`,
+    anclas.filter((a) => a.discoGrupoCerca === null).length,
+    '/',
+    anclas.length,
+);
 console.log('[auditoría] top riesgo:\n  ' + resumen.join('\n  '));
 console.log(
     '[auditoría] cuellos página con racha:',

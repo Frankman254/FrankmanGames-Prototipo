@@ -29,6 +29,20 @@
 
 ---
 
+## 2026-12-03 — J-R5: claros de pelea para grupo (Junie)
+
+**Archivos:** `scripts/audit/worldDensity.ts`, `scripts/audit/densityOptions.ts`, `tests/auditDensity.test.ts`, fila J-R5 de `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+
+**Qué se hizo:** `audit:density` acepta `--radius` (6 m por defecto) y registra, por ancla, la zona y el centro válido más cercano para disco de 6 m y disco grupal del radio elegido. No cambia datos ni cifras del juego.
+
+**Hallazgo:** de 29 anclas, las 18 asignadas a zonas encuentran ambos claros dentro de 12 m. Las diez que no encuentran disco grupal están fuera del rectángulo auditado y sin zona; se documentan como ubicaciones aún fuera del mapa medido, no como defectos jugables.
+
+**Validación:** `tests/auditDensity.test.ts` (3/3); `npx vitest run` (496 archivos; 5.471 aprobadas, 1 omitida y 1 `todo`); `npx tsc --noEmit`; `npm run typecheck`; `npm run docs:check`; `git diff --check`; `npm run audit:density -- --radius=12` (3.000 posiciones, cuatro radios).
+
+**Evidencia:** `work/junie-grp04/RESULTADO.md` y salida reproducible en `work/auditoria-densidad/resultados.json`.
+
+---
+
 ## 2026-12-03 — J-R4: recorrido inicial de la rebanada (Junie, bloqueada)
 
 **Archivos:** escenario `rebanadaRecorrido` en `scripts/qaElectron.mjs`; fila J-R4 de `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
