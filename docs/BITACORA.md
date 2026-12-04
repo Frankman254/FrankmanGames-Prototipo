@@ -94,6 +94,12 @@ Cambios técnicos:
 
 **Evidencia:** `work/claude-reb17/`: láminas `*_v2`/`*_v3`, `validar_*.txt` y `qa/RESULTADO.md` con capturas. Es provisional y no es aprobación visual.
 
+## 2026-12-04 — AUD-AMB-01: avisos v3 con grabaciones libres (Claude, espera escucha)
+
+**Qué se hizo:** el creador rechazó los v2 («suenan muy baratos»). Autorizó librerías libres, dio como referencia NieR:Automata, Genshin Impact y Dofus/Wakfu, y pidió 3 por familia, pulidos. Se bajaron 176 grabaciones CC0 de Freesound, con la licencia comprobada en cada página (`work/recursos-audio/libres/freesound/MANIFIESTO.json`), y se midieron con `analizar_fuentes.py`. `avisos_v3.py` diseña 9 avisos por capas: transitorio grabado (cristal, madera, metal, filo), cuerpo afinado en mi, sub suave y cola de sala o shimmer. Duran 0,8–2 s y suenan a −14 LUFS. Usa 20 grabaciones, listadas en `avisos_v3/fuentes_usadas.json`, que se registrarán en `PROCEDENCIA.md` si alguna entra al juego.
+
+**Validación:** sonoridad y picos en `avisos_v3/render.log`; envolventes y espectros en `avisos_v3/revision.png`, con ataque a tiempo, cola sin corte y crecimiento audible; comparación sobre la música de pelea en `COMPARAR_*.mp3` y `escuchar.html`; `npm run docs:check`.
+
 ## 2026-12-04 — AUD-AMB-01: avisos v2 y vida baja sin corte (Claude, espera escucha)
 
 **Qué se hizo:** el creador escuchó los avisos v1 y no lo convencen. También dijo que el aviso de vida baja le gusta, pero se corta. `work/claude-audamb01/avisos_v2.py` genera 36 candidatos a la misma sonoridad, por capas de VSCO 2 CE y síntesis, en tres familias:
