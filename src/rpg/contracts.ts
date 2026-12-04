@@ -576,6 +576,7 @@ export interface ContentDb {
             belowSensitivity: number;
             aboveSensitivity: number;
         };
+        groupXpCurve: { coefficient: number; exponent: number };
         statPointsPerLevel: number;
         /** Vida base adicional por nivel, aparte del crecimiento propio de la clase. */
         healthPerLevel: number;

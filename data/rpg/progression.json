@@ -18,6 +18,11 @@
     "belowSensitivity": 1.5,
     "aboveSensitivity": 1
   },
+  "groupXpCurve": {
+    "_estado": "PROPUESTA",
+    "coefficient": 0.45,
+    "exponent": 0.8
+  },
   "statPointsPerLevel": 10,
   "healthPerLevel": 20,
   "inventoryWeightPerLevel": 30,

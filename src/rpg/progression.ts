@@ -3,6 +3,7 @@ import type { Rng } from '../sim/rng';
 import type { ContentDb, LootTableDef } from './contracts';
 
 export type RewardProximity = ContentDb['progression']['rewardProximity'];
+type GroupXpCurve = ContentDb['progression']['groupXpCurve'];
 
 /**
  * Multiplicador por cercanía de nivel. La distancia es relativa al nivel de
@@ -18,29 +19,34 @@ export function rewardProximityMultiplier(r: RewardProximity, learnerLevel: numb
         : 1 + r.maxBonus * Math.tanh(gap * r.aboveSensitivity);
 }
 
-/**
- * Multiplicador de XP por tamaño del grupo de enemigos en combate
- * (estilo Dofus: 1=1×, 2=1.5×, 3=2.2×, 4=3×, 5=3.6×, 6=4.2×, 7=4.7×, 8+=5.2×).
- */
-export const GROUP_SIZE_MULTIPLIERS = [1.0, 1.0, 1.5, 2.2, 3.0, 3.6, 4.2, 4.7, 5.2] as const;
-
-export function groupSizeMultiplier(count: number): number {
+/** Multiplicador de XP por tamaño del grupo de enemigos en combate. */
+export function groupSizeMultiplier(count: number, curve: GroupXpCurve): number {
     if (count <= 1) return 1.0;
-    if (count >= GROUP_SIZE_MULTIPLIERS.length) return GROUP_SIZE_MULTIPLIERS[GROUP_SIZE_MULTIPLIERS.length - 1]!;
-    return GROUP_SIZE_MULTIPLIERS[count]!;
+    return 1 + curve.coefficient * Math.pow(count - 1, curve.exponent);
 }
 
 /** Aplica la cercanía de nivel, el multiplicador de grupo y redondea; una recompensa positiva conserva al menos 1 XP. */
+export function rewardXp(baseXp: number, learnerLevel: number, targetLevel: number, r: RewardProximity): number;
+export function rewardXp(
+    baseXp: number,
+    learnerLevel: number,
+    targetLevel: number,
+    r: RewardProximity,
+    groupSize: number,
+    groupXpCurve: GroupXpCurve,
+): number;
 export function rewardXp(
     baseXp: number,
     learnerLevel: number,
     targetLevel: number,
     r: RewardProximity,
     groupSize = 1,
+    groupXpCurve?: GroupXpCurve,
 ): number {
     if (baseXp <= 0) return 0;
     const prox = rewardProximityMultiplier(r, learnerLevel, targetLevel);
-    const sizeMult = groupSizeMultiplier(groupSize);
+    if (groupSize > 1 && !groupXpCurve) throw new Error('falta la curva de XP por grupo');
+    const sizeMult = groupSize <= 1 ? 1 : groupSizeMultiplier(groupSize, groupXpCurve!);
     return Math.max(1, Math.round(baseXp * prox * sizeMult));
 }
 

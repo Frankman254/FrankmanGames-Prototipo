@@ -2888,6 +2888,7 @@ export class World implements SessionWorld {
                     gInfo.levelTotal,
                     this.content.progression.rewardProximity,
                     gInfo.count,
+                    this.content.progression.groupXpCurve,
                 );
                 rewardedXp = gained;
                 this.character.gainXp(gained);

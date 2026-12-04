@@ -1,3 +1,11 @@
+## 2026-12-04 — RD-01: XP por grupo con curva propia (Junie)
+
+**Qué se hizo:** se reemplazó la tabla fija por `1 + coefficient · (n−1)^exponent`; los parámetros se cargan y validan desde `data/rpg/progression.json` y están marcados `PROPUESTA`. `World` pasa la curva configurada al cálculo de XP. La prueba verifica n=1…8 y el redondeo a dos decimales; la expectativa de la batería avanza los niveles con `Character.gainXp()`.
+
+**Validación:** pruebas enfocadas (28/28), `npm run typecheck` y `npm run docs:check` limpios. `npm test`: 497/501 archivos; tres fallos de cobertura de assets por seis GLB concurrentes de comejenes/duendes sin procedencia o validador (`assets.test.ts`, `jl168_procedencia.test.ts`, `jl245_glbValidators.test.ts`).
+
+**Evidencia:** `work/junie-rd01/rd01-vitest.json`. No aplica Electron: sin cambio visual.
+
 ## 2026-12-04 — REB-12: color libre y vista en vivo en la creación (Claude)
 
 **Qué se hizo:** cada color de la creación (piel, ojos, pelo, ropa principal y secundaria) suma un selector de color y un campo HEX a las muestras. `parseHexColor` en `src/rpg/appearance.ts` acepta `#abc`, `abc` y mayúsculas. La vista en vivo separa forma y color (`meshKey`, `appearanceShapeKey`): un cambio de color vuelve a teñir en sitio (`GltfCharacter.setColors`, materiales clonados por copia). Un cambio de forma prepara el modelo nuevo oculto y lo cambia al estar listo, sin cuadros vacíos.

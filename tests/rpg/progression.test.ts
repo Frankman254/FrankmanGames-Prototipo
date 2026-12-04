@@ -74,17 +74,14 @@ describe('XP y niveles', () => {
         expect(rewardXp(0, 1, 99, r)).toBe(0);
     });
 
-    it('el multiplicador de grupo escala la XP según la cantidad de enemigos (estilo Dofus)', () => {
+    it('el multiplicador de grupo aplica su curva propia para 1…8 enemigos', () => {
         const r = p().rewardProximity;
-        expect(groupSizeMultiplier(1)).toBe(1.0);
-        expect(groupSizeMultiplier(2)).toBe(1.5);
-        expect(groupSizeMultiplier(3)).toBe(2.2);
-        expect(groupSizeMultiplier(4)).toBe(3.0);
-        expect(groupSizeMultiplier(8)).toBe(5.2);
-        expect(rewardXp(100, 10, 10, r, 1)).toBe(100);
-        expect(rewardXp(100, 10, 10, r, 2)).toBe(150);
-        expect(rewardXp(100, 10, 10, r, 3)).toBe(220);
-        expect(rewardXp(100, 10, 10, r, 4)).toBe(300);
+        const curve = p().groupXpCurve;
+        const expected = [1, 1.45, 1.78, 2.08, 2.36, 2.63, 2.89, 3.13];
+        expected.forEach((value, i) => {
+            expect(Number(groupSizeMultiplier(i + 1, curve).toFixed(2))).toBe(value);
+            expect(rewardXp(100, 10, 10, r, i + 1, curve)).toBe(Math.round(value * 100));
+        });
     });
 
     it('producción usa 10 capital, 20 vida y 30 Briznas por nivel', () => {
