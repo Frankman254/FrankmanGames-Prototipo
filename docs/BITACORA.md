@@ -1,3 +1,9 @@
+## 2026-12-04 — Codex en el reparto de la rebanada (Claude)
+
+**Qué se hizo:** a petición del creador, Codex (GPT-6.2) entra en el directorio de HERRAMIENTAS_AGENTES §5 para imágenes de referencia y auditorías. Nuevas tareas CDX-REB-01…03: láminas de comején y duende, caras y peinados de los héroes y concepto de Iguanera. Van antes de REB-17, REB-13 y REB-14. Cargadas en `COLA_CODEX.md` por delante de CDX-IMG-05.
+
+**Validación:** `npm run docs:check`.
+
 ## 2026-12-04 — AUD-AMB-01: muestras de ambiente de la rebanada (Claude, espera escucha)
 
 **Qué se hizo:** `work/claude-audamb01/ambiente_rebanada.py` sintetiza desde cero:

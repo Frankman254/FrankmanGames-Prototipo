@@ -42,7 +42,7 @@ Leyenda de estado: **✅ listo** en el Mac · **⏸️ instalado pero sin servid
 | **OMP programador** | Skynet `Qwen3.8-Flash-Next`, contexto 180K, razonamiento `low` | ninguno | Agentes reviewer, scout, security-reviewer, sonic y task; skills de mattpocock | ⏸️ Skynet no responde desde el Mac (2026-12-03) |
 | **OMP Blender** | igual | blender-mcp-ultra 3.2.0 (perfil `blender`) | igual | ⏸️ igual |
 | **OMP Audio** | igual | `acestep` por HTTP (perfil `audio`) | igual | ⏸️ Skynet y el PC caídos |
-| **Codex** (app) | `gpt-5.6-sol` | node_repl, computer-use; blender por `.codex/config.toml` del repo (timeouts de 120 s) | Plugins: documentos, hojas de cálculo, presentaciones, PDF, visualize, navegador | ✅. No hay `codex` en el PATH |
+| **Codex** (app) | **GPT-6.2** (creador, 2026-12-04). `~/.codex/config.toml` aún dice `gpt-5.6-sol` y los registros muestran también `gpt-6.1-sol`: el modelo se elige en la app | node_repl, computer-use; blender por `.codex/config.toml` del repo (timeouts de 120 s) | Plugins: documentos, hojas de cálculo, presentaciones, PDF, visualize, navegador | ✅. No hay `codex` en el PATH |
 | **Repo** | — | — | `.agents/skills/`: codebase-design, domain-modeling, improve-codebase-architecture, setup-matt-pocock-skills, to-spec, to-tickets | ✅ |
 
 Addons de Blender 5.2 instalados: «MCP for Blender» 1.8 (`blender_mcp.py`, antiguo), **blender-mcp-ultra 3.2.0** (el que usan los MCP) y Higgsfield 1.5.61.
@@ -76,8 +76,10 @@ Creador, 2026-12-03: cada encargo de pulido va a la sesión que ya tiene el cont
 | VFX | «FG · VFX y audio reactivo» (`local_6c6199c5`) | Efectos visuales, partículas, análisis de audio solo visual |
 | Interfaz | «FG · Interfaz: ventanas y menús» (`local_78bb5f61`) | Ventanas, menús, HUD, diálogos |
 | Rebanada y sistemas | «FG · Rebanada, sistemas y herramientas» (`local_eecab126`) | Rebanada 1–10, medidor, sistemas RPG, inventario de herramientas |
+| Imágenes 2D y referencias | **Codex** (app, cola `work/prompts-noche/COLA_CODEX.md`) | Láminas de referencia para modelar (criaturas, caras, peinados), conceptos de lugares, pantallas de carga, retratos e iconos. También auditorías independientes de código |
 | Coordinación | «FG · Coordinador: dirección y tablero» (`local_9928dce0`) | `TAREAS.md`, revisión de entregas, publicar en master |
 
 - Quien recibe una orden de otra especialidad la reenvía a su sesión en vez de hacerla.
-- Junie y OMP siguen con sus colas de `work/prompts-noche/`.
+- **Antes de modelar** una criatura o una cara, Codex dibuja la lámina de referencia, el creador la aprueba y Modelado 3D trabaja sobre ella. pixal3d.cpp copia los defectos de la imagen, así que sin referencia aprobada no hay modelo.
+- Junie, Codex y OMP siguen con sus colas de `work/prompts-noche/`.
 - Cada sesión hace commit solo de sus rutas (`git commit -- <rutas>`). No toca archivos de otra especialidad sin acordarlo.
