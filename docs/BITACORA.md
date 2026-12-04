@@ -1,3 +1,11 @@
+## 2026-12-04 — REB-11: movimiento mantenido con prioridad de menús y apuntado (Junie)
+
+**Qué se hizo:** el bucle de `src/main.ts` cancela el gesto `moveHold` cuando un menú captura la entrada o hay un apuntado activo. No se repiten órdenes durante esos estados ni se reanuda el movimiento al salir; `Input` y sus cancelaciones de foco existentes quedan intactos.
+
+**Validación:** la reproducción previa falló en apuntado y pausa; después `reb11MovimientoMantenido` pasó 12/12 en Electron, con consola limpia. `npx tsc --noEmit`, `npx vitest run` (500 archivos, 5.510 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check` limpios.
+
+**Evidencia:** `work/junie-reb11/electron-repro-4/` (reproducción previa) y captura revisada `work/junie-reb11/electron-final/reb11-botones-izquierdo-derecho.jpg`.
+
 ## 2026-12-04 — RD-04: quitar armadura por nivel de zonas (Junie)
 
 **Qué se hizo:** se quitó `scaling.flatPerLevel.armor` de `data/zones.json` y la excepción que permitía al parser ignorarla. El resto de cifras de escalado queda intacto. La prueba comprueba que la clave no aparece en los datos y que, si se reintroduce, el parser la rechaza.

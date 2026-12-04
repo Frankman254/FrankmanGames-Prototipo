@@ -8196,6 +8196,136 @@ const scenarios = {
         check('Mantener el clic izquierdo: anda hacia el cursor', gone(c, d) > 3, `${gone(c, d)} m`);
     },
 
+    async reb11MovimientoMantenido() {
+        await newGame('QA Movimiento');
+        await resize(1920, 1080);
+        await until('__game.menus.screen === "game" && __game.view.rig != null', 15000, 'partida lista para movimiento mantenido');
+        await js(`(() => {
+          __game.view.rig.mode = 'manual';
+          window.__reb11 = { contextMenus: 0, unprevented: 0 };
+          const commandMove = __game.world.commandMove.bind(__game.world);
+          window.__reb11.moveCommands = 0;
+          __game.world.commandMove = target => {
+            window.__reb11.moveCommands++;
+            return commandMove(target);
+          };
+          window.addEventListener('contextmenu', e => {
+            window.__reb11.contextMenus++;
+            if (!e.defaultPrevented) window.__reb11.unprevented++;
+          });
+        })()`);
+        const screenOf = (wx, wy) =>
+            js(`(() => { const v=__game.view,s=v.scene,cam=v.rig.camera,c=document.querySelector('canvas'),r=c.getBoundingClientRect();
+      const V=cam.position.constructor,M=cam.getViewMatrix().constructor,w=new V(${wx},v.heights.sample(${wx},${wy}),${wy});
+      const e=s.getEngine(),vp=cam.viewport.toGlobal(e.getRenderWidth(),e.getRenderHeight()),p=V.Project(w,M.Identity(),s.getTransformMatrix(),vp);
+      return {x:p.x*r.width/e.getRenderWidth()+r.x,y:p.y*r.height/e.getRenderHeight()+r.y}; })()`);
+        const pos = () => js(`({ ...${W}.player.pos })`);
+        const distance = (a, b) => +Math.hypot(b.x - a.x, b.y - a.y).toFixed(2);
+        const holdFor = async (button, buttons, releaseOutside) => {
+            const start = await pos();
+            let point = await screenOf(start.x + 6, start.y + 2);
+            await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+            await cdp('Input.dispatchMouseEvent', {
+                type: 'mousePressed', x: point.x, y: point.y, button, buttons, clickCount: 1,
+            });
+            for (let i = 0; i < 7; i++) {
+                await sleep(500);
+                const current = await pos();
+                point = await screenOf(current.x + 6, current.y + 2);
+                await cdp('Input.dispatchMouseEvent', {
+                    type: 'mouseMoved', x: point.x, y: point.y, button, buttons,
+                });
+            }
+            const end = await pos();
+            const release = releaseOutside
+                ? { x: 1940, y: 1100 }
+                : point;
+            await cdp('Input.dispatchMouseEvent', {
+                type: 'mouseReleased', x: release.x, y: release.y, button, buttons: 0, clickCount: 1,
+            });
+            await sleep(300);
+            return { distance: distance(start, end), start, end };
+        };
+
+        const left = await holdFor('left', 1, false);
+        check('REB-11: mantener izquierdo 3,5 s mueve siguiendo el cursor', left.distance > 2, JSON.stringify(left));
+        await until(`${W}.player.path.length === 0`, 10000, 'llegada al último destino con botón izquierdo');
+        const bindingSwap = await js(`__game.keys.rebind('moveClick','MouseRight')`);
+        check('REB-11: reasignar movimiento a derecho intercambia cameraDrag', bindingSwap === 'cameraDrag');
+        const yawBefore = await js('__game.view.rig.viewYawDeg');
+        const right = await holdFor('right', 2, true);
+        const yawAfter = await js('__game.view.rig.viewYawDeg');
+        check('REB-11: mantener derecho 3,5 s mueve al soltar fuera', right.distance > 2, JSON.stringify(right));
+        check('REB-11: el derecho de movimiento no gira la cámara', Math.abs(yawAfter - yawBefore) < 0.1, `${yawBefore} → ${yawAfter}`);
+        const context = await js('({ ...window.__reb11 })');
+        check('REB-11: no aparece menú contextual al mantener derecho', context.contextMenus > 0 && context.unprevented === 0, JSON.stringify(context));
+        await shot('reb11-botones-izquierdo-derecho');
+
+        await js(`__game.keys.rebind('moveClick','MouseLeft'); __game.castInput.setMode('pressClick')`);
+        let point = await screenOf((await pos()).x + 6, (await pos()).y + 2);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
+        await sleep(150);
+        await js('__game.castInput.press(0, true)');
+        const aimCommands = await js('window.__reb11.moveCommands');
+        for (let i = 0; i < 12; i++) {
+            const current = await pos();
+            point = await screenOf(current.x + 6, current.y + 2);
+            await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y, button: 'left', buttons: 1 });
+            await sleep(100);
+        }
+        const aimCommandsAfter = await js('window.__reb11.moveCommands');
+        check('REB-11: apuntar tiene prioridad sobre el movimiento mantenido', aimCommandsAfter === aimCommands, `${aimCommands} → ${aimCommandsAfter} órdenes`);
+        await js('__game.castInput.cancel()');
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', buttons: 0, clickCount: 1 });
+
+        const pauseStart = await pos();
+        point = await screenOf(pauseStart.x + 6, pauseStart.y + 2);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
+        await sleep(150);
+        await key('F10', 'F10');
+        await until('!!document.querySelector(".pause-modal")', 3000, 'menú de pausa abierto');
+        const commandsInPause = await js('window.__reb11.moveCommands');
+        const heldInPause = await pos();
+        point = await screenOf(heldInPause.x + 6, heldInPause.y + 2);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y, button: 'left', buttons: 1 });
+        await sleep(700);
+        const commandsStillPaused = await js('window.__reb11.moveCommands');
+        const pausedPosition = await pos();
+        check('REB-11: el menú de pausa bloquea órdenes del clic mantenido',
+            commandsStillPaused === commandsInPause,
+            `${commandsInPause} → ${commandsStillPaused} órdenes`);
+        await js('document.querySelector(".pause-modal .panel-close")?.click()');
+        await until('!__game.menus.keyboardCaptured', 3000, 'pausa cerrada');
+        await sleep(700);
+        const commandsAfterResume = await js('window.__reb11.moveCommands');
+        const resumedPosition = await pos();
+        check('REB-11: cerrar el menú no reactiva el clic mantenido',
+            commandsAfterResume === commandsInPause,
+            JSON.stringify({ commandsInPause, commandsStillPaused, commandsAfterResume, heldInPause, pausedPosition, resumedPosition }));
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', buttons: 0, clickCount: 1 });
+
+        for (const [event, eventCode] of [['pointercancel', 'pointercancel'], ['blur', 'blur']]) {
+            const beforeCancel = await pos();
+            point = await screenOf(beforeCancel.x + 3, beforeCancel.y + 1);
+            await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+            await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
+            await sleep(150);
+            const commandCount = await js('window.__reb11.moveCommands');
+            if (event === 'pointercancel')
+                await js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,button:0,buttons:0}))`);
+            else await js(`window.dispatchEvent(new Event('blur'))`);
+            const cancelPoint = await screenOf(beforeCancel.x + 8, beforeCancel.y + 3);
+            await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cancelPoint.x, y: cancelPoint.y, button: 'left', buttons: 1 });
+            await sleep(400);
+            const afterCancel = await js('window.__reb11.moveCommands');
+            check(`REB-11: ${eventCode} cancela el movimiento mantenido`, afterCancel === commandCount, `${commandCount} → ${afterCancel} órdenes`);
+            await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cancelPoint.x, y: cancelPoint.y, button: 'left', buttons: 0, clickCount: 1 });
+        }
+        check('REB-11: consola sin errores nuevos', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
+    },
+
     async decoraciones() {
         // F05: cuatro decoraciones para que el creador elija; capturas de la mochila y el HUD con cada una.
         await newGame('QA Decor');

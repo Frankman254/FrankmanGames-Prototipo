@@ -2394,11 +2394,16 @@ view.engine.runRenderLoop(() => {
     // Mantener pulsado: el destino sigue al cursor cada `holdRepathSeconds`; si
     // la pulsación empezó sobre un enemigo, se repite el ataque básico.
     // Mantener el botón de andar sigue el cursor, sea izquierdo o derecho.
-    const moveHeld = moveHold?.active(input.leftDown, input.rightDown) ?? false;
-    if (!moveHeld) clickConsumed = false;
     // Con un menú delante no se sigue apuntando.
     if ((keyboardCaptured || pointerCaptured) && castInput.aiming !== null) castInput.cancel();
-    if (moveHeld && !pointerCaptured && !clickConsumed) {
+    const moveBlocked = keyboardCaptured || pointerCaptured || castInput.aiming !== null;
+    if (moveBlocked) {
+        moveHold = null;
+        holdTimer = 0;
+    }
+    const moveHeld = !moveBlocked && (moveHold?.active(input.leftDown, input.rightDown) ?? false);
+    if (!moveHeld) clickConsumed = false;
+    if (moveHeld && !clickConsumed) {
         holdTimer += frameSeconds;
         if (holdTimer >= data.zone.holdRepathSeconds) {
             holdTimer = 0;
