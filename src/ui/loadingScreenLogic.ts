@@ -18,8 +18,8 @@ export function nextLoadingTipIndex(index: number): number {
     return (index + 1) % LOADING_TIPS.length;
 }
 
-export function loadingBackgroundPath(zone: string | null | undefined): string | null {
-    if (!zone || !/^[a-z0-9_-]+$/.test(zone)) return null;
-    const file = zone === 'crypt' || zone === 'cripta' ? 'cripta' : zone;
-    return `/assets/art/carga/${file}.jpg`;
+export function selectLoadingBackground(images: readonly string[], randomValue: number): string | null {
+    if (images.length === 0) return null;
+    const bounded = Number.isFinite(randomValue) ? Math.max(0, Math.min(1 - Number.EPSILON, randomValue)) : 0;
+    return images[Math.floor(bounded * images.length)] ?? images[0] ?? null;
 }

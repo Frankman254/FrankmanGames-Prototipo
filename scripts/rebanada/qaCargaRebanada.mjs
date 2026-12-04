@@ -7,9 +7,13 @@ import { createServer } from 'vite';
 import WebSocket from 'ws';
 import { buildMain } from '../buildMain.mjs';
 
-const OUT = path.resolve('work/codex-cdximg05/electron');
+const OUT = path.resolve('work/codex-cdximg05/electron-random');
 const PORT = 9367;
-const REGIONS = ['iguanera', 'pedasol', 'sabanas'];
+const CASES = [
+    { zone: 'iguanera_muelle', random: 0, expected: 'iguanera' },
+    { zone: 'crypt', random: 0.34, expected: 'pedasol' },
+    { zone: 'fonda_sabanas', random: 0.67, expected: 'sabanas' },
+];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -17,14 +21,15 @@ await buildMain();
 const server = await createServer({ server: { strictPort: false, hmr: false, watch: null }, logLevel: 'error' });
 await server.listen();
 const baseUrl = server.resolvedUrls.local[0];
-const previewUrl = (zone) => new URL(`scripts/rebanada/carga-preview.html?zone=${zone}`, baseUrl).href;
+const previewUrl = ({ zone, random }) =>
+    new URL(`scripts/rebanada/carga-preview.html?zone=${zone}&random=${random}`, baseUrl).href;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fg-carga-rebanada-'));
 const app = spawn(
     String(electronPath),
     ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--disable-http-cache'],
     {
         stdio: 'ignore',
-        env: { ...process.env, VITE_DEV_SERVER_URL: previewUrl(REGIONS[0]) },
+        env: { ...process.env, VITE_DEV_SERVER_URL: previewUrl(CASES[0]) },
     },
 );
 
@@ -93,14 +98,16 @@ try {
     });
 
     const results = [];
-    for (const zone of REGIONS) {
-        await cdp('Page.navigate', { url: previewUrl(zone) });
+    for (const testCase of CASES) {
+        const { zone, expected } = testCase;
+        await cdp('Page.navigate', { url: previewUrl(testCase) });
         await waitFor(
-            `document.readyState === 'complete' && Boolean(document.querySelector('.carga:not([hidden]):not(.fuera)')) && document.querySelector('.carga')?.classList.contains('carga-con-imagen') && document.querySelector('.carga-fondo')?.style.getPropertyValue('--carga-imagen').includes(${JSON.stringify(zone)})`,
-            `carga visible de ${zone}`,
+            `document.readyState === 'complete' && Boolean(document.querySelector('.carga:not([hidden]):not(.fuera)')) && document.querySelector('.carga')?.classList.contains('carga-con-imagen') && document.querySelector('.carga-fondo')?.style.getPropertyValue('--carga-imagen').includes(${JSON.stringify(expected)})`,
+            `carga aleatoria ${expected} en ${zone}`,
         );
         const state = await evaluate(`({
             zone: ${JSON.stringify(zone)},
+            expected: ${JSON.stringify(expected)},
             title: document.querySelector('.carga-titulo')?.textContent ?? '',
             withImage: document.querySelector('.carga')?.classList.contains('carga-con-imagen') ?? false,
             image: document.querySelector('.carga-fondo')?.style.getPropertyValue('--carga-imagen') ?? ''

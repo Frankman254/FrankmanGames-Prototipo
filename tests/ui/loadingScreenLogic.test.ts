@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import {
     LOADING_TIPS,
-    loadingBackgroundPath,
     loadingProgressPercent,
     nextLoadingTipIndex,
+    selectLoadingBackground,
 } from '../../src/ui/loadingScreenLogic';
 
-describe('loadingBackgroundPath', () => {
-    it('resuelve zonas y usa el nombre cripta para la mazmorra', () => {
-        expect(loadingBackgroundPath('iguanera')).toBe('/assets/art/carga/iguanera.jpg');
-        expect(loadingBackgroundPath('crypt')).toBe('/assets/art/carga/cripta.jpg');
-        expect(loadingBackgroundPath('cripta')).toBe('/assets/art/carga/cripta.jpg');
+describe('selectLoadingBackground', () => {
+    const images = ['iguanera.jpg', 'pedasol.jpg', 'sabanas.jpg'];
+
+    it('reparte todo el intervalo aleatorio entre las imágenes disponibles', () => {
+        expect(selectLoadingBackground(images, 0)).toBe('iguanera.jpg');
+        expect(selectLoadingBackground(images, 0.34)).toBe('pedasol.jpg');
+        expect(selectLoadingBackground(images, 0.67)).toBe('sabanas.jpg');
+        expect(selectLoadingBackground(images, 0.9999)).toBe('sabanas.jpg');
     });
 
-    it('no construye rutas para zonas vacías ni identificadores inválidos', () => {
-        expect(loadingBackgroundPath(undefined)).toBeNull();
-        expect(loadingBackgroundPath('')).toBeNull();
-        expect(loadingBackgroundPath('../secret')).toBeNull();
+    it('tolera catálogos vacíos y valores fuera del intervalo', () => {
+        expect(selectLoadingBackground([], 0.5)).toBeNull();
+        expect(selectLoadingBackground(images, -1)).toBe('iguanera.jpg');
+        expect(selectLoadingBackground(images, 2)).toBe('sabanas.jpg');
+        expect(selectLoadingBackground(images, Number.NaN)).toBe('iguanera.jpg');
     });
 });
 

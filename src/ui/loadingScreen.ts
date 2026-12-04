@@ -5,13 +5,14 @@
 import './styles/carga.css';
 import { tr } from '../i18n';
 import { UI_LAYER_Z } from './menus/windows';
-import { LOADING_TIPS, loadingBackgroundPath, loadingProgressPercent, nextLoadingTipIndex } from './loadingScreenLogic';
+import { LOADING_TIPS, loadingProgressPercent, nextLoadingTipIndex, selectLoadingBackground } from './loadingScreenLogic';
 
 const LOADING_BACKGROUNDS: Record<string, string> = import.meta.glob('/assets/art/carga/*.jpg', {
     query: '?url',
     import: 'default',
     eager: true,
 });
+const LOADING_BACKGROUND_IMAGES = Object.values(LOADING_BACKGROUNDS).sort();
 
 export interface LoadingText {
     /** Línea pequeña de arriba («Bajando a», «Viajando a», «Cargando partida»). */
@@ -31,6 +32,8 @@ export interface LoadingDeps {
     ready?(): Promise<unknown>;
     /** Detiene la simulación mientras la pantalla tapa el juego. */
     pause(on: boolean): void;
+    /** Fuente aleatoria inyectable para las pruebas visuales. */
+    random?(): number;
 }
 
 const nextFrame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));
@@ -158,8 +161,7 @@ export class LoadingScreen {
         this.title.textContent = tr(text.title);
         this.sub.textContent = tr(text.sub ?? '');
         this.sub.hidden = !text.sub;
-        const path = loadingBackgroundPath(text.zone);
-        const image = path ? LOADING_BACKGROUNDS[path] : undefined;
+        const image = selectLoadingBackground(LOADING_BACKGROUND_IMAGES, this.deps.random?.() ?? Math.random());
         this.root.classList.toggle('carga-con-imagen', !!image);
         if (image) this.background.style.setProperty('--carga-imagen', `url(${JSON.stringify(image)})`);
         else this.background.style.removeProperty('--carga-imagen');

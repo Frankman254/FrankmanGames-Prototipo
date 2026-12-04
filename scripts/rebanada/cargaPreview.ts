@@ -4,6 +4,7 @@ import { LoadingScreen } from '../../src/ui/loadingScreen';
 
 const params = new URLSearchParams(location.search);
 const zone = params.get('zone') ?? 'iguanera';
+const randomValue = Number(params.get('random') ?? '0');
 const titles: Record<string, string> = {
     iguanera: 'Iguanera',
     pedasol: 'Pedasol',
@@ -18,6 +19,7 @@ const screen = new LoadingScreen({
     busy: () => 0,
     ready: () => hold,
     pause: () => undefined,
+    random: () => randomValue,
 });
 
 void screen.run(
