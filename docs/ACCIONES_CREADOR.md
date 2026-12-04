@@ -25,6 +25,8 @@ Preguntas de [RESPONDER_AHORA](RESPONDER_AHORA.md) hechas en el chat por el coor
 | 8. Nivel de monstruos en las Sabanas | Franjas propias: Pedasol y loma 3–6, gallotes 5–7, comejenal y jefe 7–10 | RD-02 |
 | Probar el juego | Cuando la rebanada esté lista | REB-06 |
 
+**Auditoría de la rebanada (ChatGPT, 2026-12-03)**, copiada en [referencias/AUDITORIA_REBANADA_2026-12-03](referencias/AUDITORIA_REBANADA_2026-12-03.md). El coordinador la comprobó contra el repo. El creador autorizó sus cuatro bloques: recorrido y controles, personaje, isla y lancha, y fauna, misiones y cierre. Eligió el final «Jefe con mecánica» y el reparto propuesto. De ahí salen REB-10…REB-18 y AUD-AMB-01.
+
 **Estructuras efímeras** (pregunta nueva, sus palabras): «lo del cono, no tiene sentido poner un cono, la idea seria poner algo como un rectangulo que haga a los enemigos rodearlo, esto es experimental ya que tampoco le hemos puesto caracteristicas a las invocaciones ya que eso sería como una invocacion estatica en dofus, ademas la estrategia seía que el cazador de manglar tenga hechizos que invoquen cosas estilo balizas y estas al lanzar un hechizo compatible se replique en las balizas, pero me parece mecanicas complicadas y ya son mas de dofus para implementarlas tan rapido pero si hay que tomarlo en cuenta». Marcó: Retroceso helado, Estero helado y Flecha de brea. Antes había dicho: «hay unos hechizos que intentan invocar un cono en fisico en el juego y no lo hace y se ve por milisegundos y se quita, la idea era al lanzar un hechizo asi dejar incrustado alguna estructura en el juego pero como cuanod invocamos un lobo celeste que desaparece al cabo de un tiempo, asi mismo deben ser estructuras efimeras solidas».
 
 Lo que entendió el coordinador:

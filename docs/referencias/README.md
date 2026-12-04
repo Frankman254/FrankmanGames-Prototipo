@@ -4,6 +4,7 @@ Corte: 2026-11-07. Preparado por Codex a petición expresa del creador para cont
 
 - [Visión y alcance](FRANKMANGAMES.md): decisiones y contexto histórico.
 - [Patrones de arquitectura](ARQUITECTURA_REFERENTES.md): lecciones generales de DOFUS y FATE.
+- [Auditoría de la rebanada 1–10](AUDITORIA_REBANADA_2026-12-03.md): análisis de dirección hecho con ChatGPT y aportado por el creador el 2026-12-04. Texto sin cambios. Sus cuatro bloques están autorizados como REB-10…REB-18 y AUD-AMB-01 en TAREAS.
 - [Continuidad Mac](../CONTINUIDAD_MAC.md): instalación, Blender y límites de verificación.
 
 ## Procedencia de las fuentes leídas

@@ -1,3 +1,9 @@
+## 2026-12-04 — Auditoría de la rebanada y tareas REB-10…REB-18 (Claude)
+
+**Qué se hizo:** el creador aportó una auditoría de dirección hecha con ChatGPT. Se copió sin cambios en `docs/referencias/` y se comprobaron sus hallazgos contra el repo: J-R4 muere en `a1_despertar`; los comejenes usan la plantilla del cangrejo; `a1_piedra`, `a1_duendes` y `a1_estacas` piden arquetipos viejos; `brows` y `eyes` están apagados; la lancha es un teletransporte. El creador autorizó los cuatro bloques, el final con jefe y el reparto. REB-11 y REB-16 van a la cola de Junie.
+
+**Validación:** `npm run docs:check`.
+
 ## 2026-12-04 — Respuestas a RESPONDER_AHORA y tanda RD (Claude)
 
 **Qué se hizo:** el creador respondió en el chat las ocho preguntas de RESPONDER_AHORA y dos nuevas (estructuras efímeras y audio). Sus palabras están en ACCIONES_CREADOR y las decisiones en 00_DECISIONES. Queda congelado todo lo que no sea la rebanada, salvo AUD-PUL-01. Se abren RD-01…RD-06; RD-01, RD-03 y RD-04 van a la cola de Junie.
