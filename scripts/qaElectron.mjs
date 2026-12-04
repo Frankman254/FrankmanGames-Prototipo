@@ -740,6 +740,45 @@ const uiFaults = () =>
   return out; })()`);
 
 const scenarios = {
+    async disenosInterfaz() {
+        const title = `!!document.querySelector('.title-screen')?.offsetParent`;
+        await until(title, 30000, 'portada');
+        await resize(1920, 1080);
+        for (const [menu, loading] of [
+            ['tallado', 'postal'],
+            ['limpio', 'panoramico'],
+            ['clasico', 'clasico'],
+        ]) {
+            await click('.title-menu .btn', 'Opciones');
+            await until(`!!document.querySelector('.opt-tab')`, 5000, 'opciones');
+            await click('.opt-tab', 'Interfaz');
+            const applied = await js(`(() => {
+                for (const [key, value] of ${JSON.stringify([['menuStyle', menu], ['loadingStyle', loading]])}) {
+                    const select = document.querySelector('select[data-opt="' + key + '"]');
+                    if (!select?.offsetParent) throw new Error('Selector oculto: ' + key);
+                    select.value = value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                return [document.documentElement.dataset.menuStyle, document.documentElement.dataset.loadingStyle];
+            })()`);
+            check(`aplicación inmediata: ${menu} y ${loading}`, applied[0] === menu && applied[1] === loading);
+            await shot(`opciones-${menu}`);
+            await cdp('Page.navigate', { url });
+            await until(title, 30000, 'portada tras recarga');
+            const recovered = await js(`[document.documentElement.dataset.menuStyle, document.documentElement.dataset.loadingStyle]`);
+            check(`persistencia: ${menu} y ${loading}`, recovered[0] === menu && recovered[1] === loading);
+            await shot(`menu-${menu}`);
+            await js(`void import('/src/ui/loadingScreen.ts').then(({ LoadingScreen }) => {
+                const screen = new LoadingScreen({ busy: () => 0, pause() {}, ready: () => new Promise(() => {}), random: () => 0 });
+                void screen.run({ kicker: 'Viajando a', title: 'Muelle de Iguanera' }, () => {});
+            })`);
+            await until(`!!document.querySelector('.carga-con-imagen:not([hidden])')`, 5000, 'carga ilustrada');
+            const alignment = await js(`getComputedStyle(document.querySelector('.carga')).alignItems`);
+            check(`composición de carga: ${loading}`, alignment === (loading === 'clasico' ? 'center' : 'end'), alignment);
+            await shot(`carga-${loading}`);
+            await until(`!!document.querySelector('.carga[hidden]')`, 8000, 'fin de la carga');
+        }
+    },
     async jl456Portada() {
         await cdp('Page.navigate', { url });
         await until(`!!document.querySelector('.title-screen')?.offsetParent`, 30000, 'portada');

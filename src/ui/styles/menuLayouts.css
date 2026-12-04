@@ -1,0 +1,66 @@
+/* Los diseños usan los colores del tema activo y conservan las escalas de la interfaz. */
+:root[data-menu-style='tallado'] {
+    & .panel {
+        border: 1px solid var(--gold-dim);
+        border-radius: 4px;
+        box-shadow: inset 0 0 0 3px var(--paper-2), 0 12px 32px #0009;
+    }
+    & .panel-head {
+        min-height: 42px;
+        justify-content: flex-start;
+        padding-inline-start: 12px;
+        border-radius: 2px 2px 0 0;
+    }
+    & .panel-head h2 {
+        clip-path: none;
+        padding-inline: 8px;
+        border-inline-start: 2px solid var(--gold);
+    }
+    & :is(.title-menu, .modal-menu) .btn {
+        border-inline-start: 3px solid var(--gold-dim);
+        border-radius: 2px;
+        background: linear-gradient(110deg, var(--paper-2), var(--paper-1));
+    }
+    & :is(.title-menu, .modal-menu) .btn:hover {
+        border-inline-start-color: var(--gold);
+    }
+}
+
+:root[data-menu-style='limpio'] {
+    & .panel {
+        border-color: var(--edge);
+        border-radius: 14px;
+        box-shadow: 0 12px 32px #0007;
+    }
+    & .panel-head {
+        min-height: 40px;
+        background: transparent;
+        border-bottom: 1px solid var(--edge);
+        border-radius: 14px 14px 0 0;
+        box-shadow: none;
+    }
+    & .panel-head::before,
+    & .panel-head::after {
+        display: none;
+    }
+    & .panel-head h2 {
+        background: transparent;
+        clip-path: none;
+        color: var(--ink);
+        font-family: var(--sans);
+        text-shadow: none;
+    }
+    & .title-rule {
+        height: 1px;
+        background: var(--gold-dim);
+        mask: none;
+    }
+    & :is(.title-menu, .modal-menu) .btn {
+        background: var(--paper-2);
+        border-radius: 10px;
+        box-shadow: none;
+    }
+    & :is(.title-menu, .modal-menu) .btn:hover {
+        border-color: var(--gold);
+    }
+}

@@ -9803,3 +9803,9 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Evidencia:** `work/codex-cdximg05/lamina-contacto.jpg`, `PROMPTS.md` y `electron/` (`iguanera.jpg`, `pedasol.jpg`, `sabanas.jpg`, `lamina.jpg`, `resultado.json`).
 
 **Corrección de integración (orden directa del creador, 2026-12-04):** Las imágenes estaban empaquetadas, pero solo aparecían cuando el identificador de zona coincidía exactamente con el nombre del JPG. Ahora todos los JPG de `assets/art/carga/` forman un catálogo global y cada pantalla de carga elige uno al azar, independientemente de la zona o subzona. La asignación específica por subzona queda aplazada. La prueba pura cubre los tres intervalos del selector y los límites; Electron verificó `iguanera_muelle` con Iguanera, `crypt` con Pedasol y `fonda_sabanas` con Sabanas. `npm test`, `npm run typecheck`, `npm run build`, `checkPublishable`, `npm run docs:check`, `node --check` y `git diff --check` quedaron limpios. Evidencia visual y resultado en `work/codex-cdximg05/electron-random/`.
+
+## 2026-12-04 — Diseños de menús y pantallas de carga (Codex)
+
+Opciones → Interfaz tiene dos selectores persistentes. Los marcos y botones cambian al momento. La próxima carga usa la composición elegida y mantiene el sorteo global de fondos. Las preferencias de versiones anteriores se abren en Clásico.
+
+El escenario `disenosInterfaz` comprueba ambos selectores, la persistencia tras reabrir el renderer y las tres composiciones con el componente de carga real. Capturas en `work/codex-cdxui01/`.

@@ -536,6 +536,9 @@ export type WindowSizeId = (typeof WINDOW_SIZES)[number];
 export const DEV_PROGRESSION_PROFILES = ['productivo', 'anterior-5-5-5', 'historico-5-20-30', 'personalizado'] as const;
 export type DevProgressionProfile = (typeof DEV_PROGRESSION_PROFILES)[number];
 
+export const MENU_STYLES = ['clasico', 'tallado', 'limpio'] as const;
+export const LOADING_STYLES = ['clasico', 'postal', 'panoramico'] as const;
+
 export interface GameOptions {
     /** Idioma de la interfaz. */
     language: Language;
@@ -575,6 +578,8 @@ export interface GameOptions {
     occlusionCut: boolean;
     // Interfaz
     theme: ThemeId;
+    menuStyle: (typeof MENU_STYLES)[number];
+    loadingStyle: (typeof LOADING_STYLES)[number];
     decor: DecorId;
     font: FontId;
     /** Escala de toda la interfaz (paneles, HUD y ventanas). */
@@ -730,6 +735,8 @@ export const DEFAULT_OPTIONS: GameOptions = {
     fpsCap: 0,
     ...GRAPHICS_PRESETS.alto,
     theme: 'pergamino',
+    menuStyle: 'clasico',
+    loadingStyle: 'clasico',
     decor: 'mola',
     font: 'clasica',
     language: 'es',
@@ -832,6 +839,8 @@ export function normalizeOptions(raw: unknown): GameOptions {
         visualStyle: pick('visualStyle', ['pintura', 'natural'] as const),
         occlusionCut: bool('occlusionCut'),
         theme: pick('theme', THEMES, theme),
+        menuStyle: pick('menuStyle', MENU_STYLES),
+        loadingStyle: pick('loadingStyle', LOADING_STYLES),
         decor: pick('decor', DECORS, o.decor),
         font: pick('font', FONTS),
         language: pick('language', LANGUAGES),

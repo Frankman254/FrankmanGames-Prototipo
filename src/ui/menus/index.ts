@@ -15,6 +15,7 @@ import '../styles/map.css';
 import '../styles/ventanas.css';
 import '../styles/decor.css';
 import '../styles/creacion.css';
+import '../styles/menuLayouts.css';
 import keybindingsJson from '../../../data/ui/keybindings.json';
 import { HudLayout } from '../map/hudLayout';
 import { HudProfileBook, autoUiScale, uiViewportBounds } from '../map/hudProfiles';
@@ -1087,6 +1088,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const uiScale = uiScaleOf(o);
         const bounds = uiViewportBounds(window.innerWidth, window.innerHeight, uiScale);
         html.dataset['theme'] = o.theme;
+        html.dataset['menuStyle'] = o.menuStyle;
+        html.dataset['loadingStyle'] = o.loadingStyle;
         html.dataset['decor'] = o.decor;
         html.dataset['font'] = o.font;
         html.style.setProperty('--ui-scale', String(uiScale));

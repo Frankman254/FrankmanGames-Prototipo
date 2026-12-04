@@ -15,6 +15,7 @@ import {
     graphicsPresetOf,
     loadOptions,
     normalizeOptions,
+    saveOptions,
 } from '../../src/ui/menus/saveStore';
 
 describe('opciones: temas', () => {
@@ -48,6 +49,17 @@ describe('opciones: temas', () => {
 });
 
 describe('opciones: campos nuevos', () => {
+    it('conserva diseños independientes y usa el clásico para opciones antiguas o inválidas', () => {
+        const mem = new MemoryStore();
+        expect(loadOptions(mem)).toMatchObject({ menuStyle: 'clasico', loadingStyle: 'clasico' });
+        saveOptions(mem, { ...DEFAULT_OPTIONS, menuStyle: 'tallado', loadingStyle: 'panoramico' });
+        expect(loadOptions(mem)).toMatchObject({ menuStyle: 'tallado', loadingStyle: 'panoramico' });
+        expect(normalizeOptions({ menuStyle: 'postal', loadingStyle: 'limpio' })).toMatchObject({
+            menuStyle: 'clasico',
+            loadingStyle: 'clasico',
+        });
+    });
+
     it('los perfiles de progresión QA están aislados y el personalizado se recorta', () => {
         const product = { statPointsPerLevel: 10, healthPerLevel: 20, inventoryWeightPerLevel: 30 };
         expect(DEV_PROGRESSION_PROFILES).toEqual([

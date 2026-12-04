@@ -19,6 +19,8 @@ import {
     SHADOW_LEVELS,
     SLOT_COUNT,
     LABEL_MAX,
+    LOADING_STYLES,
+    MENU_STYLES,
     THEMES,
     DECORS,
     applyGraphicsPreset,
@@ -198,6 +200,8 @@ type PickKey =
     | 'windowSize'
     | 'language'
     | 'theme'
+    | 'menuStyle'
+    | 'loadingStyle'
     | 'decor'
     | 'font'
     | 'fpsCap'
@@ -339,6 +343,12 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                     text: 'Las ventanas de la partida cambian de idioma al volver a cargarla; nombres de objetos y misiones siguen en español.',
                 }),
                 select('Tema', 'theme', THEMES, (v) => THEME_NAMES[v]),
+                select('Diseño de los menús', 'menuStyle', MENU_STYLES, (v) =>
+                    ({ clasico: 'Clásico', tallado: 'Madera tallada', limpio: 'Líneas limpias' })[v],
+                ),
+                select('Diseño de la pantalla de carga', 'loadingStyle', LOADING_STYLES, (v) =>
+                    ({ clasico: 'Clásico', postal: 'Postal', panoramico: 'Panorámico' })[v],
+                ),
                 select('Decoración', 'decor', DECORS, (v) => DECOR_NAMES[v]),
                 select('Letra', 'font', FONTS, (v) => FONT_NAMES[v]),
                 h('h4', { text: 'Tamaño' }),
