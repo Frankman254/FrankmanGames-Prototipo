@@ -19,6 +19,7 @@ import {
     HAIR_CUTS,
     MODEL_SUPPORT,
     SKIN_TONES,
+    parseHexColor,
     type Appearance,
     type BrowStyle,
     type HairCut,
@@ -198,6 +199,9 @@ const TABS: readonly { id: Tab; label: string }[] = [
 ];
 const SEX_LABEL: Record<CharacterSex, string> = { masculino: 'Masculino', femenino: 'Femenino' };
 
+/** Colores del aspecto que admiten color libre. */
+type ColorKey = 'skin' | 'hairColor' | 'cloth' | 'trim' | 'eyes';
+
 export function creationScreen(
     content: ContentDb,
     tooltip: Tooltip,
@@ -290,22 +294,78 @@ export function creationScreen(
             ),
             ...body,
         );
-    const swatches = (colors: readonly string[], value: string, pick: (c: string) => void): HTMLElement =>
-        h(
-            'div.cr-swatches',
+    /**
+     * Muestras más color libre (REB-12): selector del sistema y campo HEX. Mientras se arrastra
+     * el selector o se escribe, sólo se tiñe la vista 3D y se ponen al día estas casillas; el
+     * panel entero se rehace al soltar (iconos de peinado y cejas, muestra de la ropa).
+     */
+    const colorPicker = (key: ColorKey, colors: readonly string[], label: string): HTMLElement => {
+        const sw = colors.map((c) => {
+            const b = h('button.swatch', { type: 'button', title: `#${c}`, style: `--sw:#${c}` });
+            b.addEventListener('click', () => apply(c, true));
+            return b;
+        });
+        const picker = h('input.cr-color', {
+            type: 'color',
+            'aria-label': trf('{label}: color libre', { label: tr(label) }),
+        });
+        const field = h('input.cr-hex', {
+            type: 'text',
+            maxlength: 7,
+            spellcheck: 'false',
+            autocomplete: 'off',
+            placeholder: '#rrggbb',
+            'aria-label': trf('{label} en hexadecimal', { label: tr(label) }),
+        });
+        const sync = (): void => {
+            const v = look[key];
+            sw.forEach((b, i) => {
+                const on = colors[i] === v;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+            picker.value = `#${v}`;
+            picker.classList.toggle('on', !colors.includes(v));
+            if (document.activeElement !== field) field.value = `#${v}`;
+            field.classList.remove('bad');
+            const sample = pane.querySelector<HTMLElement>('.cr-cloth-sample');
+            sample?.style.setProperty('--a', `#${look.cloth}`);
+            sample?.style.setProperty('--b', `#${look.trim}`);
+        };
+        const apply = (c: string, commit: boolean): void => {
+            if (look[key] !== c) {
+                look = { ...look, [key]: c };
+                touched = true;
+                refresh();
+            }
+            if (commit) renderLook();
+            else sync();
+        };
+        picker.addEventListener('input', () => {
+            const c = parseHexColor(picker.value);
+            if (c) apply(c, false);
+        });
+        picker.addEventListener('change', () => renderLook());
+        field.addEventListener('input', () => {
+            const c = parseHexColor(field.value);
+            if (c) apply(c, false);
+            else field.classList.add('bad');
+        });
+        field.addEventListener('change', () => {
+            field.value = `#${look[key]}`;
+            renderLook();
+        });
+        field.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') field.blur();
+        });
+        sync();
+        return h(
+            'div.cr-colors',
             null,
-            ...colors.map((c) => {
-                const b = h('button.swatch', {
-                    type: 'button',
-                    title: `#${c}`,
-                    style: `--sw:#${c}`,
-                    'aria-pressed': String(value === c),
-                });
-                if (value === c) b.classList.add('on');
-                b.addEventListener('click', () => pick(c));
-                return b;
-            }),
+            h('div.cr-swatches', null, ...sw),
+            h('label.cr-free', { title: 'Color libre' }, picker, field),
         );
+    };
     const tiles = <T>(
         items: readonly T[],
         current: T,
@@ -391,11 +451,7 @@ export function creationScreen(
         clear(pane);
         if (tab === 'cuerpo') {
             pane.append(
-                section(
-                    'Tono de piel',
-                    false,
-                    swatches(SKIN_TONES, look.skin, (c) => set({ skin: c })),
-                ),
+                section('Tono de piel', false, colorPicker('skin', SKIN_TONES, 'Tono de piel')),
                 slider('Altura', 'height', ['Baja', 'Alta']),
                 slider('Complexión', 'build', ['Delgada', 'Robusta']),
             );
@@ -422,11 +478,7 @@ export function creationScreen(
                         (b) => browIcon(b, look.hairColor),
                     ),
                 ),
-                section(
-                    'Color de ojos',
-                    !MODEL_SUPPORT.eyes,
-                    swatches(EYE_COLORS, look.eyes, (c) => set({ eyes: c })),
-                ),
+                section('Color de ojos', !MODEL_SUPPORT.eyes, colorPicker('eyes', EYE_COLORS, 'Color de ojos')),
             );
         } else if (tab === 'pelo') {
             pane.append(
@@ -441,24 +493,12 @@ export function creationScreen(
                         (c) => hairIcon(c, look.skin, look.hairColor),
                     ),
                 ),
-                section(
-                    'Color de pelo',
-                    false,
-                    swatches(HAIR_COLORS, look.hairColor, (c) => set({ hairColor: c })),
-                ),
+                section('Color de pelo', false, colorPicker('hairColor', HAIR_COLORS, 'Color de pelo')),
             );
         } else {
             pane.append(
-                section(
-                    'Color principal',
-                    false,
-                    swatches(CLOTH_COLORS, look.cloth, (c) => set({ cloth: c })),
-                ),
-                section(
-                    'Color secundario',
-                    false,
-                    swatches(CLOTH_COLORS, look.trim, (c) => set({ trim: c })),
-                ),
+                section('Color principal', false, colorPicker('cloth', CLOTH_COLORS, 'Color principal')),
+                section('Color secundario', false, colorPicker('trim', CLOTH_COLORS, 'Color secundario')),
                 h(
                     'div.cr-cloth-sample',
                     { style: `--a:#${look.cloth};--b:#${look.trim}` },

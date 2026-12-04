@@ -501,5 +501,8 @@
  "Botón lateral del ratón (adelante)": "Mouse side button (forward)",
  "Los huecos sin tecla": "Slots without a key",
  "La fila 3": "Row 3",
- "Todas las filas": "All rows"
+ "Todas las filas": "All rows",
+ "{label}: color libre": "{label}: custom colour",
+ "{label} en hexadecimal": "{label} in hexadecimal",
+ "Color libre": "Custom colour"
 }

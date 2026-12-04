@@ -2,7 +2,7 @@
 // apariencia elegida y lo que lleva puesto. Lo usan la vista del mundo (`arenaView`) y la
 // vista previa del inventario (UI-06), así las dos enseñan el mismo personaje.
 import type { AnimationDataDef, AssetEntry, AssetManifest, Palette } from '../../data/worldSchema';
-import { appearanceKey, bodyScale, defaultAppearance, hexRgb, type Appearance } from '../../rpg/appearance';
+import { appearanceKey, appearanceShapeKey, bodyScale, defaultAppearance, hexRgb, type Appearance } from '../../rpg/appearance';
 import type { Character } from '../../rpg/character';
 import type { CharacterSex } from '../../rpg/contracts';
 import { lookFor, lookKey, withGear, type CharacterLook } from '../../world/look';
@@ -21,8 +21,13 @@ export interface PlayerLookSpec {
     palette: string;
     look: CharacterLook;
     colors: Palette;
-    /** Cambia si y sólo si hay que rehacer el modelo. */
+    /** Cambia si cambia algo de lo que se ve (forma o colores). */
     key: string;
+    /**
+     * Cambia sólo si hay que rehacer la malla (modelo, piezas, equipo, proporciones). Si `key`
+     * cambia y ésta no, basta con volver a teñir el modelo con `colors` (REB-12).
+     */
+    meshKey: string;
 }
 
 /** Lo que hace falta para vestir al jugador: clase, sexo, aspecto y lo puesto (vacío al crearlo). */
@@ -115,6 +120,7 @@ export function lookSpecFor(ch: PlayerLookInput, chars: PlayerChars): PlayerLook
         cloth: hexRgb(chosen.cloth),
         trim: hexRgb(chosen.trim),
     };
+    const meshKey = `${assetId}|${palette}|${lookKey(look)}|${appearanceShapeKey(chosen)}`;
     const key = `${assetId}|${palette}|${lookKey(look)}|${appearanceKey(chosen)}`;
-    return { assetId, entry, palette, look, colors, key };
+    return { assetId, entry, palette, look, colors, key, meshKey };
 }

@@ -661,3 +661,53 @@
         min-height: 140px;
     }
 }
+
+/* REB-12: color libre junto a las muestras. */
+.cr-colors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.cr-free {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.cr .cr-color {
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: var(--br-sm);
+    background: none;
+    cursor: pointer;
+}
+.cr .cr-color::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+.cr .cr-color::-webkit-color-swatch {
+    border: none;
+    border-radius: 3px;
+}
+.cr .cr-color.on {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold);
+}
+.cr .cr-hex {
+    width: 82px;
+    padding: 3px 6px;
+    border: 1px solid var(--edge);
+    border-radius: var(--br-sm);
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--ink);
+    font: 500 var(--fs-xs) var(--mono, monospace);
+    text-transform: lowercase;
+}
+.cr .cr-hex:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+.cr .cr-hex.bad {
+    border-color: var(--danger, #c0533a);
+}

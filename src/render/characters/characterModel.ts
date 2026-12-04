@@ -53,6 +53,11 @@ export interface CharacterModel {
     readonly gesturing?: boolean;
     /** Detiene el clip suelto en curso y vuelve al estado base. */
     stopGesture?(): void;
+    /**
+     * Vuelve a teñir piel, pelo y ropa sin rehacer la malla (REB-12). Cada copia tiene sus
+     * materiales clonados, así que no toca a otros personajes. Sin él, hay que rehacer el modelo.
+     */
+    setColors?(palette: Palette): void;
     /** Avanza la animación; `moveSpeed` (m/s) ajusta la cadencia al correr. */
     update(dt: number, moveSpeed: number): AnimEvent[];
     /** Posición en el mundo de una articulación (mano, cabeza…); sin ella, el centro del cuerpo. */

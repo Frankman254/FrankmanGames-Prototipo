@@ -61,10 +61,7 @@ export function bodyScale(a: Pick<Appearance, 'height' | 'build'>): [number, num
 /** Aspecto válido a partir de algo guardado; lo que falte o no valga sale de `fallback`. */
 export function normalizeAppearance(raw: unknown, fallback: Appearance): Appearance {
     const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-    const hex = (k: keyof Appearance): string => {
-        const v = typeof r[k] === 'string' ? (r[k] as string).replace(/^#/, '').toLowerCase() : '';
-        return HEX.test(v) ? v : (fallback[k] as string);
-    };
+    const hex = (k: keyof Appearance): string => parseHexColor(r[k]) ?? (fallback[k] as string);
     const face =
         typeof r['face'] === 'number' &&
         Number.isInteger(r['face']) &&
@@ -91,6 +88,22 @@ export function normalizeAppearance(raw: unknown, fallback: Appearance): Appeara
         height: unit('height'),
         build: unit('build'),
     };
+}
+
+/**
+ * Color libre escrito por el jugador (REB-12): «#a1b2c3», «A1B2C3» o la forma corta «#abc».
+ * Devuelve seis dígitos en minúscula sin «#», o null si no es un color.
+ */
+export function parseHexColor(raw: unknown): string | null {
+    if (typeof raw !== 'string') return null;
+    let v = raw.trim().replace(/^#/, '').toLowerCase();
+    if (/^[0-9a-f]{3}$/.test(v)) v = [...v].map((c) => c + c).join('');
+    return HEX.test(v) ? v : null;
+}
+
+/** Clave de la forma (todo menos los colores): si no cambia, basta con volver a teñir el modelo. */
+export function appearanceShapeKey(a: Appearance): string {
+    return [a.face, a.hair, a.brows, a.height, a.build].join('|');
 }
 
 export function appearanceKey(a: Appearance): string {

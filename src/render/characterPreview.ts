@@ -28,6 +28,8 @@ const FRONT_ALPHA = 0.35;
 /** Segundos sin tocarlo tras los que vuelve poco a poco al frente. */
 const RETURN_AFTER = 4;
 
+let activePreview: CharacterPreview | null = null;
+
 export class CharacterPreview {
     readonly canvas: HTMLCanvasElement;
     get element(): HTMLElement {
@@ -38,7 +40,15 @@ export class CharacterPreview {
     private readonly camera: ArcRotateCamera;
     private readonly cache: AssetCache;
     private model: CharacterModel | null = null;
+    /** Modelo nuevo que carga oculto; sustituye a `model` cuando está listo. */
+    private pending: CharacterModel | null = null;
+    /** El último modelo pedido: uno más viejo que termine de cargar ya no se enseña. */
+    private latest: CharacterModel | null = null;
     private key = '';
+    private meshKey = '';
+    private shownMeshKey = '';
+    /** Medidas para QA (REB-12): modelos rehechos, recoloreados y lo que tardó el último. */
+    readonly stats = { builds: 0, recolors: 0, lastBuildMs: 0, lastRecolorMs: 0 };
     private running = false;
     private last = 0;
     private acc = 0;
@@ -51,8 +61,14 @@ export class CharacterPreview {
     private modelHeight = 1.9;
     /** Cuadros dibujados desde que se abrió (para medir). */
     frames = 0;
-    /** La que está dibujando ahora (para las pruebas en Electron). */
-    static active: CharacterPreview | null = null;
+    /** La que está dibujando ahora (para las pruebas en Electron, también en `window.__charPreview`). */
+    static get active(): CharacterPreview | null {
+        return activePreview;
+    }
+    static set active(p: CharacterPreview | null) {
+        activePreview = p;
+        (globalThis as { __charPreview?: CharacterPreview | null }).__charPreview = p;
+    }
 
     constructor(
         private readonly chars: PlayerChars,
@@ -115,12 +131,35 @@ export class CharacterPreview {
         this.sinceDrag = 0;
     }
 
-    /** Rehace el modelo si cambió lo que lleva puesto (o la clase, el sexo, la apariencia). */
+    /**
+     * Pone al día el personaje (REB-12). Si sólo cambiaron los colores, lo vuelve a teñir sin
+     * rehacer la malla. Si hay que rehacerla, el modelo nuevo carga oculto y sustituye al viejo
+     * cuando está listo: no hay cuadros vacíos entre uno y otro.
+     */
     refresh(): void {
         const spec = this.spec();
         if (!spec || spec.key === this.key) return;
+        const t0 = performance.now();
         this.key = spec.key;
-        this.model?.dispose();
+        const target = this.pending ?? this.model;
+        if (target?.setColors && spec.meshKey === this.meshKey) {
+            target.setColors(spec.colors);
+            this.stats.recolors++;
+            this.stats.lastRecolorMs = performance.now() - t0;
+            return;
+        }
+        this.pending?.dispose();
+        this.pending = null;
+        // Vuelve a lo que ya se ve antes de que cargara el otro: basta con teñirlo.
+        if (this.model?.setColors && spec.meshKey === this.shownMeshKey) {
+            this.meshKey = spec.meshKey;
+            this.latest = this.model;
+            this.model.setColors(spec.colors);
+            this.stats.recolors++;
+            this.stats.lastRecolorMs = performance.now() - t0;
+            return;
+        }
+        this.meshKey = spec.meshKey;
         const m = createCharacter(
             this.scene,
             spec.assetId,
@@ -132,8 +171,8 @@ export class CharacterPreview {
             spec.look,
             spec.colors,
         );
-        this.model = m;
         m.play('idle');
+        this.latest = m;
         const frame = (): void => {
             if (this.model !== m) return;
             // Encuadre según la altura de referencia (sin la altura elegida): así un personaje
@@ -145,8 +184,27 @@ export class CharacterPreview {
             this.camera.target.set(0, y, 0);
             this.camera.radius = r;
         };
-        frame();
-        if (m.ready) void m.ready.then(frame);
+        const show = (): void => {
+            if (this.latest !== m || this.model === m) return;
+            const old = this.model;
+            this.pending = null;
+            this.model = m;
+            this.shownMeshKey = spec.meshKey;
+            m.root.setEnabled(true);
+            if (old !== m) old?.dispose();
+            frame();
+            this.stats.builds++;
+            this.stats.lastBuildMs = performance.now() - t0;
+        };
+        if (this.model && m.ready) {
+            // El viejo sigue a la vista mientras el nuevo carga.
+            m.root.setEnabled(false);
+            this.pending = m;
+            void m.ready.then(show, show);
+        } else {
+            show();
+            if (m.ready) void m.ready.then(frame);
+        }
     }
 
     /** Altura del objetivo y distancia de la cámara para el encuadre actual. */
@@ -222,6 +280,8 @@ export class CharacterPreview {
 
     dispose(): void {
         this.stop();
+        this.pending?.dispose();
+        this.pending = null;
         this.model?.dispose();
         this.model = null;
         this.canvas.remove();

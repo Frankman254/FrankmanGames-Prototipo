@@ -98,7 +98,8 @@ export class GltfCharacter implements CharacterModel {
     private readonly rest = new Map<string, Quaternion>();
     private poseObserver: Observer<Scene> | null = null;
     private readonly sceneRef: Scene;
-    private readonly tints: Array<{ mat: Tintable; base: Color3 }> = [];
+    /** Materiales teñibles con su color base y la ranura de la paleta que los tiñe. */
+    private readonly tints: Array<{ mat: Tintable; base: Color3; slot: string; glows: boolean }> = [];
     private shade = 1;
     /** Físicas secundarias: huesos `fis_*` con muelle y amortiguación. */
     private secondaryPhys: SecondaryPhysics | null = null;
@@ -114,7 +115,7 @@ export class GltfCharacter implements CharacterModel {
         private readonly entry: GltfEntry,
         cache: AssetCache,
         private readonly blendSeconds: number,
-        private readonly palette?: Palette,
+        private palette?: Palette,
         private readonly look?: CharacterLook,
     ) {
         // Proporciones elegidas al crear el personaje (sólo el aspecto; la simulación no cambia).
@@ -526,7 +527,8 @@ export class GltfCharacter implements CharacterModel {
             seen.add(mat);
             const slot = paletteSlot(mat.name);
             const glows = slot.startsWith('brillo_');
-            const rgb = this.palette?.[(glows ? slot.slice(7) : slot) as keyof Palette];
+            const key = glows ? slot.slice(7) : slot;
+            const rgb = this.palette?.[key as keyof Palette];
             if (rgb) {
                 mat.albedoColor = new Color3(rgb[0], rgb[1], rgb[2]).toLinearSpace();
                 if (glows && mat.emissiveColor) mat.emissiveColor = mat.albedoColor.clone();
@@ -537,7 +539,19 @@ export class GltfCharacter implements CharacterModel {
                 t.disableDepthWrite = true;
                 if (!slot.startsWith('brillo_')) mat.emissiveColor = GHOST_GLOW.clone();
             }
-            this.tints.push({ mat, base: mat.albedoColor.clone() });
+            this.tints.push({ mat, base: mat.albedoColor.clone(), slot: key, glows });
+        }
+        this.setShade(this.shade, true);
+    }
+
+    setColors(palette: Palette): void {
+        this.palette = palette;
+        // Aún cargando: `applyPalette` usará la nueva al terminar.
+        for (const t of this.tints) {
+            const rgb = palette[t.slot as keyof Palette];
+            if (!rgb) continue;
+            t.base = new Color3(rgb[0], rgb[1], rgb[2]).toLinearSpace();
+            if (t.glows && t.mat.emissiveColor) t.mat.emissiveColor = t.base.clone();
         }
         this.setShade(this.shade, true);
     }

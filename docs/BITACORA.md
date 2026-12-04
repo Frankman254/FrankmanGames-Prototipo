@@ -1,3 +1,9 @@
+## 2026-12-04 — REB-12: color libre y vista en vivo en la creación (Claude)
+
+**Qué se hizo:** cada color de la creación (piel, ojos, pelo, ropa principal y secundaria) suma un selector de color y un campo HEX a las muestras. `parseHexColor` en `src/rpg/appearance.ts` acepta `#abc`, `abc` y mayúsculas. La vista en vivo separa forma y color (`meshKey`, `appearanceShapeKey`): un cambio de color vuelve a teñir en sitio (`GltfCharacter.setColors`, materiales clonados por copia). Un cambio de forma prepara el modelo nuevo oculto y lo cambia al estar listo, sin cuadros vacíos.
+
+**Validación:** `tests/ui/reb12_colorLibre.test.ts`, que comprueba que crear, jugar y guardar/cargar dan el mismo aspecto en las 6 combinaciones. Además `npm test` (solo fallan tres pruebas de procedencia por los `comejen_*.glb` sin registrar de otro agente), `tsc` (solo errores en `tests/rpg/progression.test.ts`, en curso por otro agente), `vite build`, `buildMain` y `checkPublishable`. En Electron a 1366×768, por combinación: 4 cambios de color dan 0 recargas de malla y unos 0,1 ms cada uno; un cambio de peinado da 1 recarga de 9–34 ms con 0 cuadros sin personaje. Evidencia en `work/claude-reb12/` (`qa-salida.txt` y capturas `reb12-*.jpg`).
+
 ## 2026-12-04 — Codex en el reparto de la rebanada (Claude)
 
 **Qué se hizo:** a petición del creador, Codex (GPT-6.2) entra en el directorio de HERRAMIENTAS_AGENTES §5 para imágenes de referencia y auditorías. Nuevas tareas CDX-REB-01…03: láminas de comején y duende, caras y peinados de los héroes y concepto de Iguanera. Van antes de REB-17, REB-13 y REB-14. Cargadas en `COLA_CODEX.md` por delante de CDX-IMG-05.
