@@ -1,3 +1,14 @@
+## 2026-12-04 — AUD-AMB-01: avisos v2 y vida baja sin corte (Claude, espera escucha)
+
+**Qué se hizo:** el creador escuchó los avisos v1 y no lo convencen. También dijo que el aviso de vida baja le gusta, pero se corta. `work/claude-audamb01/avisos_v2.py` genera 36 candidatos a la misma sonoridad, por capas de VSCO 2 CE y síntesis, en tres familias:
+- «te vieron»: hoy no suena nada;
+- «golpe viene»;
+- «hechizo viene».
+
+Hoy las dos últimas comparten la receta `telegraph`. `peligro_arreglado.py` cambia el final seco del aviso de vida baja (−30 dB en 0,25 s) por un diminuendo de 1,5 s. Nada entra al juego hasta la elección del creador.
+
+**Validación:** sonoridad −14 ± 0,6 LUFS medida en los 36; envolvente del aviso de vida baja en `avisos_v2/`; `npm run docs:check`.
+
 ## 2026-12-04 — RD-01: XP por grupo con curva propia (Junie)
 
 **Qué se hizo:** se reemplazó la tabla fija por `1 + coefficient · (n−1)^exponent`; los parámetros se cargan y validan desde `data/rpg/progression.json` y están marcados `PROPUESTA`. `World` pasa la curva configurada al cálculo de XP. La prueba verifica n=1…8 y el redondeo a dos decimales; la expectativa de la batería avanza los niveles con `Character.gainXp()`.
