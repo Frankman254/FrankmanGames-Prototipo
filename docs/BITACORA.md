@@ -1,3 +1,18 @@
+## 2026-12-04 — REB-10: causa de la muerte del nivel 1 en `a1_despertar` (Claude)
+
+**Qué se hizo:** medir, sin cambiar nada del juego, partidas nuevas de las tres clases en la primera misión. Se usaron el combate del escenario J-R4 (solo clic de ataque), variantes con arma, hechizos, mascota y puntos, y el bot del medidor.
+
+**Resultado:**
+- Con solo clic de ataque mueren las tres clases (0/9). Con el primer hechizo ganan la Tejedora y el Cazador (6/6).
+- La Vanguardia de Brasa solo gana con el amuleto del zorro de ceniza invocado. Sin él se queda sin recurso.
+- La Espada corta (1–2) pega menos que el puño (2–4).
+- El tercer hechizo de inicio cae en la fila 3 de la barra, que está oculta.
+- No hay fallo de alcance, de línea de visión ni de cadencia.
+
+Las cuatro decisiones quedan en `ACCIONES_CREADOR.md`.
+
+**Evidencia:** `work/claude-reb10/CAUSA.md`, `diag.ts`, `bot2.ts`, `bot3.ts`.
+
 ## 2026-12-04 — RD-03: limitar XP total del grupo (Junie)
 
 **Qué se hizo:** `distribute()` mantiene el cálculo actual por participante y, cuando la suma excede el pool, escala proporcionalmente los premios y reparte la XP entera restante por mayor resto fraccional, con desempate determinista. No se modifican las cifras configuradas de XP, el oro ni los objetos. La prueba cubre de 1 a 5 participantes con niveles distintos y pool de 100 XP; antes del arreglo, los grupos de 2–5 daban 108, 129, 152 y 176 XP.
