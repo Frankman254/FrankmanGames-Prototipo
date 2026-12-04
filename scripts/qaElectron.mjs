@@ -16602,9 +16602,12 @@ const scenarios = {
                 const progress = await js(
                     `(() => { const id=${JSON.stringify(questId)}, v=${S}.questLog.view(id), d=${S}.content.quests[id]; const indexes=d.objectives.map((o,i)=>o.type==='kill'?i:-1).filter(i=>i>=0); return indexes.length ? {current:indexes.reduce((n,i)=>n+v.objectives[i].current,0),required:indexes.reduce((n,i)=>n+v.objectives[i].required,0)} : null; })()`,
                 );
-                if (progress?.current >= required) break;
+                // REB-14: cumplida la misión, el jugador no se va con enemigos encima: remata los que
+                // quedan a menos de 10 m antes de volver (antes moría por la espalda tras a1_piedra).
+                const done = progress?.current >= required;
+                if (done && !(await js(`${W}.enemies.list.some(e=>e.state!=='dead'&&Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)<10)`))) break;
                 const enemies = await js(
-                    `(() => ${W}.enemies.list.filter(e=>e.state!=='dead'&&${JSON.stringify(archetypes)}.includes(e.def.id))
+                    `(() => ${W}.enemies.list.filter(e=>e.state!=='dead'&&(${done}?Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)<10:${JSON.stringify(archetypes)}.includes(e.def.id)))
                         .map(e=>({id:e.id,health:e.health,x:e.pos.x,y:e.pos.y,d:Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)}))
                         .sort((a,b)=>a.d-b.d))()`,
                 );
@@ -16700,11 +16703,13 @@ const scenarios = {
             [870, 257],
         ]);
             await capture('iguana-hito-faro', 870, 257);
-            await walkRoute('vuelta al muelle de Iguanera', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [592, 236]]);
+            // REB-14: (592, 236) es la propia lancha (data/stones.json); el clic habla con ella. Se para al lado.
+            await walkRoute('vuelta al muelle de Iguanera', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [596, 241]]);
             await capture('iguana-muelle', 592, 236);
 
             await talkQuest('warden_igu', 'offer', 'a1_despertar');
-            await walkRoute('orilla de inicio', [[634, 244], [650, 215], [675, 207], [688, 204]]);
+            // REB-14: el último punto queda al borde del claro; en (688, 204) aparecen los satos y el clic los ataca en vez de andar.
+            await walkRoute('orilla de inicio', [[634, 244], [650, 215], [675, 207], [682, 206]]);
             if (!(await fightQuest('a1_despertar', ['melee'], 2))) {
                 const at = await position();
                 const progress = await js(
@@ -16733,12 +16738,14 @@ const scenarios = {
             await walkToPoint('mirador del arrecife', 800, 300);
             await talkQuest('boat_igu', 'turnIn', 'q_igu_ronda');
             await talkQuest('boat_igu', 'offer', 'q_igu_satos');
-            await walkRoute('camino al muelle', [[740, 243], [716, 205], [700, 204], [690, 204]]);
+            // REB-14: (700, 204) cae en la roca baja de data/ambient.json; el paso libre va por (700, 200).
+            await walkRoute('camino al muelle', [[740, 243], [716, 205], [700, 200], [690, 204]]);
             await fightQuest('q_igu_satos', ['melee'], 3);
             await talkQuest('boat_igu', 'turnIn', 'q_igu_satos');
 
             await talkQuest('warden_igu', 'offer', 'q_igu_duendes');
-            await walkRoute('camino al monte', [[634, 244], [660, 275], [690, 296], [700, 300]]);
+            // REB-14: (660, 275) cae en un matorral sólido; el paso libre va por (664, 271).
+            await walkRoute('camino al monte', [[634, 244], [664, 271], [690, 296], [700, 300]]);
             await fightQuest('q_igu_duendes', ['ranged'], 2);
             await talkQuest('warden_igu', 'turnIn', 'q_igu_duendes');
             await talkQuest('boat_igu', 'offer', 'q_igu_pesca');
@@ -16759,7 +16766,7 @@ const scenarios = {
                 await walkRoute('vuelta a la poza para pagar el pasaje', [[740, 243], [782, 242], [791, 240]]);
                 await fishUntil('a1_cruce', 30);
                 await talkQuest('boat_igu', 'turnIn', 'a1_cruce');
-                await walkRoute('camino al muelle para cruzar', [[782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [592, 236]]);
+                await walkRoute('camino al muelle para cruzar', [[782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [596, 241]]);
                 await clickGroundNear(592, 236, 2.5);
                 await until(`Math.hypot(${W}.player.pos.x-478,${W}.player.pos.y-14)<3`, 60000, 'lancha Iguanera → Pedasol');
                 await capture('pedasol-muelle', 478, 14, 6);

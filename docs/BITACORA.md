@@ -1,3 +1,8 @@
+## 2026-12-04 · REB-14 en curso; tareas de Codex de interfaz, carga y Blender
+
+- Nena (lanchera) pasa a (601, 232): tapaba el clic hacia la lancha. J-R4 ya no apunta a la lancha, a rocas ni a los satos, y remata a los enemigos cercanos tras cumplir. Electron 38/40 en `work/claude-reb14/electron-02.log`; falla el tramo al mirador del arrecife.
+- Creador: CDX-UI-01, CDX-CARGA-01 y CDX-BLENDER-01 (faro de Iguanera) en la cola de Codex.
+
 ## 2026-12-04 · Armas de inicio por encima del puño; tutorial elegible anotado (REB-19)
 
 - Creador: la varita debe pegar más que el puño. Varita de cobre y Arco de caña pasan a 3–5, como la Espada corta; el Orbe de tormenta (nivel 4) a 4–6. Puño 2–4. `PROPUESTA`.

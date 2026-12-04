@@ -67,7 +67,7 @@ describe('F24-INT: integración de simbolos_istmo.glb', () => {
         const critical = [
             { x: 610, y: 240, name: 'muelle_seguro', r: 62 },
             { x: 617, y: 233, name: 'Eligio' },
-            { x: 598, y: 238, name: 'Nena' },
+            { x: 601, y: 232, name: 'Nena' }, // REB-14: apartada de la línea llegada → lancha
             { x: 628, y: 244, name: 'Piedra' },
             { x: 592, y: 236, name: 'lancha' },
         ];
