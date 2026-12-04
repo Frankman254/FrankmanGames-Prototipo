@@ -4,7 +4,7 @@ import { loadGameData } from '../../src/data';
 import { loadWorldData } from '../../src/data/worldData';
 import { appearanceShapeKey, defaultAppearance, hexRgb, parseHexColor } from '../../src/rpg/appearance';
 import { RpgSessionFactory } from '../../src/rpg/session';
-import { CHARACTER_SEXES } from '../../src/rpg/contracts';
+import { CHARACTER_SEXES, EQUIP_SLOTS } from '../../src/rpg/contracts';
 import { creationLookSpec, playerLookSpec } from '../../src/render/characters/playerLook';
 
 const data = loadGameData();
@@ -66,10 +66,17 @@ describe('REB-12: color libre', () => {
                 const loaded = playerLookSpec(f.load(JSON.parse(JSON.stringify(s.save())), 7).character, chars)!;
                 for (const spec of [inGame, loaded]) {
                     expect(spec.colors, `${classId}/${sex}`).toEqual(created.colors);
-                    expect(spec.key).toBe(created.key);
-                    expect(spec.meshKey).toBe(created.meshKey);
                     expect(spec.assetId).toBe(created.assetId);
                 }
+                // REB-10 (creador, 2026-12-04): la partida nueva sale con el kit puesto y la
+                // creación enseña el cuerpo sin equipo, así que la clave se compara sin equipo.
+                const naked = new RpgSessionFactory(data.rpg).newGame(classId, 'Prueba', 7, sex, look).character;
+                for (const slot of EQUIP_SLOTS) if (naked.equipment.get(slot)) naked.unequip(slot);
+                const bare = playerLookSpec(naked, chars)!;
+                expect(bare.key).toBe(created.key);
+                expect(bare.meshKey).toBe(created.meshKey);
+                expect(loaded.key).toBe(inGame.key);
+                expect(loaded.meshKey).toBe(inGame.meshKey);
             }
         }
     });

@@ -13,8 +13,14 @@ export function requiredLevel(def: SpellDef): number {
     return def.unlockLevel ?? 1;
 }
 
+/**
+ * Filas de la barra que se ven en una partida nueva (`loadVisibleRows` de
+ * `src/ui/menus/hud.ts`). REB-10: el kit de inicio no puede caer en una fila oculta.
+ */
+export const HOTBAR_ROWS_AT_START = 2;
+
 /** Orden en que se llena la barra: alterna filas visibles (Q, A, W, S…). Con 3 filas alterna las tres. */
-export function hotbarFillOrder(size: number, visibleRows = 3, row = 10): number[] {
+export function hotbarFillOrder(size: number, visibleRows = HOTBAR_ROWS_AT_START, row = 10): number[] {
     const out: number[] = [];
     const rows = Math.min(visibleRows, Math.ceil(size / row));
     // Interleaved: posición 0 de cada fila, luego 1 de cada fila, etc.

@@ -74,6 +74,6 @@ describe('RJ-27: tooltips de objetos en inglés', () => {
             }),
         );
 
-        expect(text.find((line) => line.startsWith('Damage '))).toBe('Damage 1–2 of earth · 1,4 hits/s · range 1,3 m');
+        expect(text.find((line) => line.startsWith('Damage '))).toBe('Damage 3–5 of earth · 1,4 hits/s · range 1,3 m');
     });
 });

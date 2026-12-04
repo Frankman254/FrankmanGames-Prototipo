@@ -12,8 +12,9 @@ describe('libro de hechizos', () => {
             expect(sb.known).toHaveLength(content().classes[id]!.startingSpells.length);
             expect(sb.hotbar).toHaveLength(content().progression.hotbarSize);
             const order = hotbarFillOrder(sb.hotbar.length);
-            // BAR-01: con 3 filas, el orden intercala [0, 10, 20, 1, 11, 21, ...].
-            expect(order.slice(0, 4)).toEqual([0, 10, 20, 1]);
+            // REB-10: el kit de inicio se reparte solo entre las dos filas que se ven al empezar.
+            expect(order.slice(0, 4)).toEqual([0, 10, 1, 11]);
+            expect(start.every((_, i) => order[i]! < 20)).toBe(true);
             expect(start.map((_, i) => sb.hotbar[order[i]!])).toEqual(start);
             expect(sb.hotbar.filter((x) => x !== null)).toHaveLength(start.length);
         }

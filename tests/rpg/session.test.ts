@@ -117,8 +117,10 @@ describe('guardar y cargar', () => {
         const f = new RpgSessionFactory(content());
         const s = f.newGame('storm_weaver', 'Nube', 3);
         expect(s.player()).toMatchObject({ name: 'Nube', classId: 'storm_weaver', level: 1, xp: 0, gold: 0 });
-        expect(s.equipment().weapon).toBeNull();
-        expect(s.character.inventory.count('copper_wand')).toBe(1);
+        // REB-10 (creador, 2026-12-04): el kit de inicio sale puesto y la mascota, invocada.
+        expect(s.equipment().weapon?.itemId).toBe('copper_wand');
+        expect(s.character.inventory.count('copper_wand')).toBe(0);
+        expect(s.character.activePetId()).toBe('ash_fox'); // la luchadora, antes que el búho
         expect(s.player().health).toBe(s.player().maxHealth);
         expect(s.player().maxResource).toBeGreaterThanOrEqual(content().classes['storm_weaver']!.resource.max);
         expect(() => f.newGame('nope', 'x', 1)).toThrow();

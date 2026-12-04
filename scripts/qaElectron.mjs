@@ -16632,6 +16632,9 @@ const scenarios = {
                     }
                 }
                 clicks++;
+                // REB-10 (creador, 2026-12-04): quien solo hace clic no tiene por qué ganar; el
+                // jugador usa también los hechizos de inicio, que están en las filas visibles (Q, A, W).
+                for (const [code, k] of [['KeyQ', 'q'], ['KeyA', 'a'], ['KeyW', 'w']]) await key(code, k);
                 const health = await js(`${W}.player.health/${W}.player.maxHealth`);
                 if (health < 0.35 && (await locate('button', 'Tomar todo')) === null) await key('Digit1', '1');
                 await sleep(900);
@@ -16642,7 +16645,7 @@ const scenarios = {
             );
             const ok = final.progress >= required && final.required === required;
             check(`J-R4 combate real: ${questId}`, ok, JSON.stringify(final));
-            if (!ok) noteBlocker(`combate ${questId}`, 'no se completó el objetivo con clics de ataque', await position());
+            if (!ok) noteBlocker(`combate ${questId}`, 'no se completó el objetivo con clics de ataque y hechizos', await position());
             if (await locate('button', 'Tomar todo')) await button('Tomar todo');
             return ok;
         };

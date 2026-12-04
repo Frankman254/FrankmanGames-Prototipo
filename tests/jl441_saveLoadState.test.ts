@@ -9,6 +9,8 @@ describe('JL-441: conservar equipo, mascota, montura y barra al guardar y cargar
         const factory = new RpgSessionFactory(data.rpg);
         const session = factory.newGame('ember_vanguard', 'JL-441', 441);
         const character = session.character;
+        // REB-10: la partida nueva sale con la mascota invocada; esta prueba la invoca ella.
+        character.setActivePet(null);
 
         for (const [itemId, slot] of [
             ['padded_vest', 'chest'],

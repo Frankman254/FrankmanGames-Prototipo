@@ -1,3 +1,23 @@
+## 2026-12-04 — REB-10: el nivel 1 ya gana la primera misión (Claude)
+
+**Qué se hizo, con las respuestas del creador:**
+- Una partida nueva sale con el kit de inicio puesto y la mascota luchadora invocada (`Character.wearStartingKit`, llamado desde `RpgSessionFactory.newGame`). `Character.create` sigue dando un personaje sin equipo.
+- La Espada corta pasa de 1–2 a 3–5 (`data/rpg/items.json`, `PROPUESTA`).
+- La barra reparte el kit de hechizos solo entre las dos filas que se ven al empezar (`HOTBAR_ROWS_AT_START`).
+- El combate de J-R4 usa además Q, A y W, como un jugador; quien solo hace clic no tiene por qué ganar.
+- Seis pruebas que daban por hecho el inicio sin equipo o la espada de 1–2 se ajustaron a la decisión. Prueba nueva: `tests/rpg/reb10_kitInicio.test.ts`.
+
+**Resultado:**
+- Simulación: con los hechizos visibles, las tres clases ganan `a1_despertar` (9/9, semillas 1–3).
+- Electron: J-R4 gana `a1_despertar`, `a1_piedra`, `q_igu_satos` y `q_igu_duendes` sin morir (59/64 comprobaciones). Los cinco fallos no son de combate:
+  - cuatro puntos del recorrido no se pisan o el clic no arranca;
+  - el escenario agota sus 600 s.
+  Eso queda para REB-14.
+
+**Validación:** `npm test` y `npm run typecheck` en verde; Electron sin errores de consola.
+
+**Evidencia:** `work/claude-reb10/CAUSA.md`, `work/claude-reb10/electron-01.log` y `work/claude-reb10/electron-01/`.
+
 ## 2026-12-04 — REB-11: movimiento mantenido con prioridad de menús y apuntado (Junie)
 
 **Qué se hizo:** el bucle de `src/main.ts` cancela el gesto `moveHold` cuando un menú captura la entrada o hay un apuntado activo. No se repiten órdenes durante esos estados ni se reanuda el movimiento al salir; `Input` y sus cancelaciones de foco existentes quedan intactos.

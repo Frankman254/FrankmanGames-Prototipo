@@ -15,6 +15,8 @@ function setup() {
     const data = loadGameData();
     const factory = new RpgSessionFactory(data.rpg);
     const session = factory.newGame('ember_vanguard', 'Mue03', 13);
+    // REB-10: la partida nueva sale con la mascota invocada; estas pruebas parten sin ella.
+    session.character.setActivePet(null);
     const expanded = { ...data, zone: { ...data.zone, width: 256, depth: 256, playerStart: { x: 130, y: 120 } } };
     const world = new World(expanded, { character: session.character, encounter: false });
     session.attach(world);

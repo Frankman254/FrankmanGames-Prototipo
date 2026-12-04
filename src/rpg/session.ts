@@ -853,6 +853,8 @@ export class RpgSessionFactory implements GameSessionFactory {
     ): GameSession {
         const rng = new Rng(seed);
         const c = Character.create(this.content, classId, name, rng);
+        c.wearStartingKit();
+        c.restore();
         c.sex = sex;
         c.appearance = appearance ? { ...appearance } : null;
         return new GameSession(this.content, c, rng);

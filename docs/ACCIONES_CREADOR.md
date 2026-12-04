@@ -6,7 +6,7 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
-## Pregunta pendiente (REB-10: por qué muere el nivel 1 en `a1_despertar`)
+## Respondida (REB-10: por qué muere el nivel 1 en `a1_despertar`)
 
 Causa aislada el 2026-12-04, con la medición en `work/claude-reb10/CAUSA.md`. No se tocó ninguna cifra.
 
@@ -23,6 +23,10 @@ Decide el creador:
 4. ¿Qué daño tiene la Espada corta?
 
 La barra que se llena solo en las filas visibles es código sin cifras, dentro de REB-10.
+
+**Respuestas del creador (2026-12-04, en el chat):** 1. «No, que use hechizos». 2. «Sí, ya invocada». 3. «Sí, equipada». 4. «3–5».
+
+Hecho en REB-10. La creación de personaje sigue enseñando el cuerpo sin equipo; si quieres verlo con el kit puesto, dilo.
 
 ## Respuestas del 2026-12-04
 
