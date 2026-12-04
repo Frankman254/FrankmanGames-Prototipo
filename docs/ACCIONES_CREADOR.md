@@ -28,6 +28,34 @@ La barra que se llena solo en las filas visibles es código sin cifras, dentro d
 
 Hecho en REB-10. La creación de personaje sigue enseñando el cuerpo sin equipo; si quieres verlo con el kit puesto, dilo.
 
+## Respondida (armas de inicio y tutorial elegible)
+
+**Palabras del creador (2026-12-04, en el chat):**
+
+> «si modificamos la espada, no crees que seria logico que al tener una varita equipada deberia pegar mas que el puneñazo? y mas alcance?»
+
+> «lo de el set inicial deberia ser un set completo que se optiene completando un tutorial completo del juego que incluya oficios, misiones, guia de combate, etc conforme el jugador avance con el tutorial entonces se va ganando las piezas del set, debe ser un set sencillo que no de tanta ventaja. debemos establecer un orden en estas acciones del juego, para que al cerrar el juego y volverlo a abrir el jugador pueda retomar el tutorial, las misiones o lo que sea sin que se buguee el juego. si el jugador elige saltar el tutorial se queda sin nada en el inventario y le toca ir al mundo a darse a piñas con los bichos y las demas misiones. pero en iguanera se empezaría asi por tutorial elegible»
+
+Hecho: Varita de cobre y Arco de caña pasan de 1–2 a 3–5, como la Espada corta. El Orbe de tormenta, de nivel 4, pasa de 1–3 a 4–6. El puño pega 2–4. El alcance de las armas de distancia (7–9 m) ya era mayor que el del puño (1,1 m).
+
+**Borrador del tutorial (REB-19), para que lo corrijas:**
+
+0. Al llegar a Iguanera: «¿Hacer el tutorial?». Si lo salta, inventario vacío y la elección queda guardada.
+1. Moverse, cámara y hablar con el guardaparque → sombrero.
+2. Guía de combate: golpe básico y hechizos de la barra contra los satos (`a1_despertar`) → arma de su clase.
+3. Mascota: invocarla y verla luchar → amuleto de mascota.
+4. Oficio de recolección: pescar para Nena (`q_igu_pesca`) → botas.
+5. Oficio de fabricación: preparar algo en un taller → cinturón.
+6. Diario de misiones y recompensas (`q_igu_ronda`) → capa.
+7. Lancha al continente (`a1_cruce`) → anillo. Fin del tutorial, con un bono de set pequeño.
+
+Cada paso se guarda al cumplirse y su pieza se entrega una sola vez. Si la mochila está llena, la pieza espera y no se pierde. Al abrir la partida se sigue en el primer paso sin cumplir.
+
+Decide el creador:
+1. ¿Te vale este orden y estas siete piezas?
+2. ¿Qué pasa con el resto del kit de hoy (pociones, pergaminos, mascotas de más)? Propuesta: lo da el tutorial en su paso, y quien lo salta no recibe nada.
+3. ¿Se puede activar el tutorial más tarde si lo saltó?
+
 ## Respuestas del 2026-12-04
 
 Preguntas de [RESPONDER_AHORA](RESPONDER_AHORA.md) hechas en el chat por el coordinador; el creador eligió entre opciones y escribió el resto.

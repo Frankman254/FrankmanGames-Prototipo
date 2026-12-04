@@ -110,6 +110,13 @@ Actualización del creador (2026-12-04, rumbo de la rebanada; en el chat con el 
 - **Cifras del 15–20 nov** (equipo, HZ-04, área por rango): se quedan como `PROPUESTA` hasta el balance de lanzamiento. La rebanada juega con los hechizos que hay; los diálogos son borrador hasta que el creador los corrija jugando.
 - **Estructuras efímeras** (experimental): un hechizo puede dejar un obstáculo rectangular, sólido y temporal que los enemigos rodean. Primero Retroceso helado; luego Estero helado y Flecha de brea. Las balizas del Cazador del manglar quedan como idea sin tarea.
 
+Actualización del creador (2026-12-04, armas y tutorial de inicio; en el chat de la sesión «Rebanada y sistemas», detalle en [ACCIONES_CREADOR](../ACCIONES_CREADOR.md#respondida-armas-de-inicio-y-tutorial-elegible)):
+- **Armas de inicio por encima del puño.** Si la Espada corta pega más que el puño, la varita también, y las de distancia llegan más lejos. Quedan Espada corta, Varita de cobre y Arco de caña en 3–5 y el Orbe de tormenta, de nivel 4, en 4–6, contra un puño de 2–4. El alcance de varita, orbe y arco (7, 8 y 9 m) ya supera el del puño (1,1 m). Las cifras siguen siendo `PROPUESTA`.
+- **Tutorial elegible en Iguanera.** Al empezar, el jugador elige si hace el tutorial. El tutorial completo enseña oficios, misiones y combate, y con cada paso gana una pieza de un set de inicio sencillo, de poca ventaja.
+- **Orden que se retoma.** Los pasos del tutorial, las misiones y lo demás siguen un orden fijo y se guardan, para que al cerrar y volver a abrir el juego se retome donde se quedó, sin bugs.
+- **Saltar el tutorial** deja el inventario vacío: el jugador sale al mundo a pelear con los bichos y hacer las demás misiones.
+- **Estado.** Hasta que exista el tutorial (REB-19), la partida nueva sigue con el kit puesto de REB-10. Qué piezas tiene el set, qué pasos y en qué orden son `PROPUESTA` hasta que el creador los vea.
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

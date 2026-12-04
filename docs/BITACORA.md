@@ -1,3 +1,9 @@
+## 2026-12-04 · Armas de inicio por encima del puño; tutorial elegible anotado (REB-19)
+
+- Creador: la varita debe pegar más que el puño. Varita de cobre y Arco de caña pasan a 3–5, como la Espada corta; el Orbe de tormenta (nivel 4) a 4–6. Puño 2–4. `PROPUESTA`.
+- Decisión del creador anotada en `docs/diseno/00_DECISIONES.md` y `ACCIONES_CREADOR.md`: set de inicio que se gana con un tutorial elegible en Iguanera; saltarlo deja el inventario vacío. Tarea REB-19, con borrador del orden a la espera del creador.
+- `npm test` (501 archivos, 5517 pruebas) y `npm run docs:check` en verde.
+
 ## 2026-12-04 — REB-10: el nivel 1 ya gana la primera misión (Claude)
 
 **Qué se hizo, con las respuestas del creador:**
