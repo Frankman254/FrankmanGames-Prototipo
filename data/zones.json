@@ -19,7 +19,6 @@
     "extraLootRollEvery": 6,
     "flatPerLevel": {
       "power": 0.3,
-      "armor": 0.15,
       "critChance": 0.0005,
       "critBonus": 0.002,
       "resist.*": 0.25

@@ -1,3 +1,11 @@
+## 2026-12-04 — RD-04: quitar armadura por nivel de zonas (Junie)
+
+**Qué se hizo:** se quitó `scaling.flatPerLevel.armor` de `data/zones.json` y la excepción que permitía al parser ignorarla. El resto de cifras de escalado queda intacto. La prueba comprueba que la clave no aparece en los datos y que, si se reintroduce, el parser la rechaza.
+
+**Validación:** la prueba nueva falló antes del cambio al encontrar `armor: 0.15`; después `tests/zones.test.ts` pasó (17/17), `npm test` pasó (500 archivos, 5.510 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` terminó limpio y `npm run docs:check` pasó.
+
+**Evidencia:** `work/junie-rd04/RESULTADO.md`. No aplica Electron: cambio de datos y validación, sin cambio visual.
+
 ## 2026-12-04 — REB-10: causa de la muerte del nivel 1 en `a1_despertar` (Claude)
 
 **Qué se hizo:** medir, sin cambiar nada del juego, partidas nuevas de las tres clases en la primera misión. Se usaron el combate del escenario J-R4 (solo clic de ataque), variantes con arma, hechizos, mascota y puntos, y el bot del medidor.
