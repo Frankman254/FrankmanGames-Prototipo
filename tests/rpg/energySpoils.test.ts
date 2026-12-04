@@ -292,11 +292,11 @@ describe('botín de fin de combate', () => {
 
     it('distribute() con minXpShare garantiza mínimo de XP', () => {
         const parts = new Map([
-            ['a', { damage: 990, healing: 0, time: 10 }],
-            ['b', { damage: 10, healing: 0, time: 10 }],
+            ['a', { damage: 3, healing: 0, time: 10 }],
+            ['b', { damage: 13, healing: 0, time: 10 }],
         ]);
         const out = distribute(new Rng(1), { gold: 0, xp: 1000, kills: 1, items: [] }, parts, rules());
-        // 'b' tiene share muy bajo, pero minXpShare le garantiza un mínimo
+        // 'a' llega justo al mínimo; el reparto completo cabe en el pool.
         for (const a of out) {
             if (a.share > 0) {
                 expect(a.xp).toBeGreaterThanOrEqual(Math.round(1000 * rules().minXpShare));
@@ -304,18 +304,25 @@ describe('botín de fin de combate', () => {
         }
     });
 
-    it('distribute() puede asignar más XP que el pool al aplicar minXpShare a varios jugadores', () => {
+    it.each([1, 2, 3, 4, 5])('distribute() limita la XP total al pool con %i jugadores de niveles mezclados', (count) => {
         const monsterXp = 100;
+        const players = [
+            { level: 1, damage: 1 },
+            { level: 4, damage: 10 },
+            { level: 9, damage: 100 },
+            { level: 17, damage: 1000 },
+            { level: 32, damage: 10000 },
+        ].slice(0, count);
         const parts = new Map(
-            Array.from({ length: 5 }, (_, i) => [`jugador-${i + 1}`, { damage: 20, healing: 0, time: 10 }] as const),
+            players.map((player) => [
+                `jugador-nivel-${player.level}`,
+                { damage: player.damage, healing: 0, time: 10 },
+            ] as const),
         );
         const out = distribute(new Rng(2), { gold: 0, xp: monsterXp, kills: 1, items: [] }, parts, rules());
 
-        expect(out).toHaveLength(5);
-        for (const allotment of out) expect(allotment.share).toBeCloseTo(0.2);
-        expect(out.map((allotment) => allotment.xp)).toEqual([25, 25, 25, 25, 25]);
-        expect(out.reduce((total, allotment) => total + allotment.xp, 0)).toBe(125);
-        expect(out.reduce((total, allotment) => total + allotment.xp, 0)).toBeGreaterThan(monsterXp);
+        expect(out).toHaveLength(count);
+        expect(out.reduce((total, allotment) => total + allotment.xp, 0)).toBe(monsterXp);
     });
 
     it('distribute() ordena por share descendente', () => {

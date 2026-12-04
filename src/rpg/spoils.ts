@@ -73,7 +73,7 @@ export function shares(parts: ReadonlyMap<string, Contribution>, weights: Spoils
 
 /**
  * Reparte un botín: cada objeto se sortea con probabilidad ∝ parte; las monedas
- * ∝ parte (el resto del redondeo, al de más parte); la XP a cada uno × max(minXpShare, parte).
+ * ∝ parte (el resto del redondeo, al de más parte); la XP aplica minXpShare sin superar el pool.
  */
 export function distribute(
     rng: Rng,
@@ -96,6 +96,18 @@ export function distribute(
         a.gold = Math.floor(pool.gold * a.share);
         given += a.gold;
         a.xp = a.share > 0 ? Math.round(pool.xp * Math.max(rules.minXpShare, a.share)) : 0;
+    }
+    const totalXp = list.reduce((total, a) => total + a.xp, 0);
+    if (totalXp > pool.xp && totalXp > 0) {
+        const scaled = list.map((allotment, index) => {
+            const exact = (allotment.xp * pool.xp) / totalXp;
+            const xp = Math.floor(exact);
+            return { allotment, index, xp, remainder: exact - xp };
+        });
+        for (const { allotment, xp } of scaled) allotment.xp = xp;
+        const remaining = Math.max(0, Math.floor(pool.xp) - scaled.reduce((total, entry) => total + entry.xp, 0));
+        const remainderOrder = [...scaled].sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+        for (const { allotment } of remainderOrder.slice(0, remaining)) allotment.xp++;
     }
     list[0]!.gold += pool.gold - given;
     for (const it of pool.items) (weightedPick(rng, list, (a) => a.share) ?? list[0]!).items.push(it);

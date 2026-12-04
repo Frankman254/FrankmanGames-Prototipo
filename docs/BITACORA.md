@@ -1,3 +1,11 @@
+## 2026-12-04 — RD-03: limitar XP total del grupo (Junie)
+
+**Qué se hizo:** `distribute()` mantiene el cálculo actual por participante y, cuando la suma excede el pool, escala proporcionalmente los premios y reparte la XP entera restante por mayor resto fraccional, con desempate determinista. No se modifican las cifras configuradas de XP, el oro ni los objetos. La prueba cubre de 1 a 5 participantes con niveles distintos y pool de 100 XP; antes del arreglo, los grupos de 2–5 daban 108, 129, 152 y 176 XP.
+
+**Validación:** `tests/rpg/energySpoils.test.ts` (55/55); `npm test` (500 archivos, 5.510 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck` y `npx tsc --noEmit` limpios.
+
+**Evidencia:** `work/junie-rd03/energySpoils-vitest.json`. No aplica Electron: cambio de lógica pura, sin cambio visual.
+
 ## 2026-12-04 — REB-17: modelos propios de comejenes y duendes (Claude, provisional)
 
 **Qué se hizo:** siete modelos originales hechos con metabolas en Blender 5.2, cada uno con Reposo, Caminar, Atacar, Golpeado y Morir.
