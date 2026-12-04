@@ -37,6 +37,9 @@ const GROUP_COVERED = new Set([
   'ave_gallote.glb', 'ave_tijereta.glb', 'quetzal.glb', 'buho.glb', 'pavo_griton.glb',
   // validar_enemigos.py
   'arquero.glb', 'bestia.glb', 'duende_tirapiedras.glb', 'diablillo.glb', 'copito.glb', 'brasita.glb',
+  // validar_comejenes.py (REB-17; los duendes con `-- duendes`)
+  'comejen_raso.glb', 'comejen_soldado.glb', 'comejen_nido.glb', 'comejenal_mayor.glb',
+  'duende_tirapiedras_reb17.glb', 'duende_escondedor.glb', 'duende_ladron.glb',
   // validar_brujas_sirena.py
   'bruja_bajareque.glb', 'bruja_manglar.glb', 'bruja_perlas.glb', 'sirena_desafinada.glb',
   // validar_chamanes.py

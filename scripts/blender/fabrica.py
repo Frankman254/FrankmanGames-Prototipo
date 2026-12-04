@@ -53,6 +53,12 @@ def importar(path):
         bpy.ops.wm.obj_import(filepath=path)
     else:
         raise SystemExit(f'formato no admitido: {ext}')
+    # El importador de glTF de Blender 5 crea una esfera como forma de hueso: no es del modelo
+    # y, si se queda, infla la caja de encuadre de las láminas.
+    formas = {pb.custom_shape for o in bpy.context.scene.objects if o.type == 'ARMATURE'
+              for pb in o.pose.bones if pb.custom_shape}
+    for f in formas:
+        bpy.data.objects.remove(f)
     return [o for o in bpy.context.scene.objects if o.type == 'MESH']
 
 

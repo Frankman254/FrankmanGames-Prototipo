@@ -1,3 +1,29 @@
+## 2026-12-04 — REB-17: modelos propios de comejenes y duendes (Claude, provisional)
+
+**Qué se hizo:** siete modelos originales hechos con metabolas en Blender 5.2, cada uno con Reposo, Caminar, Atacar, Golpeado y Morir.
+
+- Comejenes:
+  - obrero raso y soldado de cabeza grande, ambos bajos y de patas cortas;
+  - nido de terrones con galerías;
+  - Comejenal mayor: montículo de 2,6 m con garganta encendida.
+- Duendes, todos con sombrero de paja de ala vuelta, nariz larga, orejas grandes y pies al revés:
+  - tirapiedras con honda;
+  - escondedor con hojas;
+  - ladrón con saco y pañuelo.
+
+Se pintan por las ranuras de paleta de `data/assets.json`, que ahora apunta a ellos en vez del cangrejo y del arquero encogido; no cambian cifras.
+
+Cambios técnicos:
+- `fabrica.importar()` borra la forma de hueso que crea el importador glTF, que inflaba las medidas.
+- El tirapiedras se exporta como `duende_tirapiedras_reb17.glb` para no pisar el de FA-20.
+
+**Validación:**
+- `validar_comejenes.py` (y `-- duendes`) OK en los siete.
+- `npm test` (500 archivos aprobados y 1 omitido), `npm run typecheck` y `npm run docs:check`.
+- Electron: los siete cargan su GLB con los cinco clips y entran en golpe y muerte.
+
+**Evidencia:** `work/claude-reb17/`: láminas `*_v2`/`*_v3`, `validar_*.txt` y `qa/RESULTADO.md` con capturas. Es provisional y no es aprobación visual.
+
 ## 2026-12-04 — AUD-AMB-01: avisos v2 y vida baja sin corte (Claude, espera escucha)
 
 **Qué se hizo:** el creador escuchó los avisos v1 y no lo convencen. También dijo que el aviso de vida baja le gusta, pero se corta. `work/claude-audamb01/avisos_v2.py` genera 36 candidatos a la misma sonoridad, por capas de VSCO 2 CE y síntesis, en tres familias:
