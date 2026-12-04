@@ -1,3 +1,15 @@
+## 2026-12-04 — AUD-AMB-01: muestras de ambiente de la rebanada (Claude, espera escucha)
+
+**Qué se hizo:** `work/claude-audamb01/ambiente_rebanada.py` sintetiza desde cero:
+- lechos de 30 s en bucle para Iguanera, Pedasol y Sabanas;
+- seis roces de vegetación;
+- la lancha (viaje entero y bucles de motor y agua);
+- tres avisos de ataque, comparados con el actual sobre la música de pelea.
+
+Las comparativas suenan con la música de zona existente y los buses de `mix.json`; no se compuso ninguna pista. Catálogo en `work/musica-generada/`. Nada entra al juego hasta la escucha del creador.
+
+**Validación:** espectrogramas y uniones de bucle en `work/claude-audamb01/muestras_v1/espectros*.png`; `npm run docs:check`.
+
 ## 2026-12-04 — Auditoría de la rebanada y tareas REB-10…REB-18 (Claude)
 
 **Qué se hizo:** el creador aportó una auditoría de dirección hecha con ChatGPT. Se copió sin cambios en `docs/referencias/` y se comprobaron sus hallazgos contra el repo: J-R4 muere en `a1_despertar`; los comejenes usan la plantilla del cangrejo; `a1_piedra`, `a1_duendes` y `a1_estacas` piden arquetipos viejos; `brows` y `eyes` están apagados; la lancha es un teletransporte. El creador autorizó los cuatro bloques, el final con jefe y el reparto. REB-11 y REB-16 van a la cola de Junie.
