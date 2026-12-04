@@ -43,6 +43,12 @@ Hoy las dos últimas comparten la receta `telegraph`. `peligro_arreglado.py` cam
 
 **Validación:** sonoridad −14 ± 0,6 LUFS medida en los 36; envolvente del aviso de vida baja en `avisos_v2/`; `npm run docs:check`.
 
+## 2026-12-04 — CDX-REB-01…03: referencias de criaturas, héroes e Iguanera (Codex)
+
+**Qué se hizo:** dos variantes y cuatro vistas por criatura para REB-17, seis caras y peinados estilizados para REB-13, y un plano con tres vistas de los hitos para REB-14. Las referencias de criaturas y héroes quedan pendientes de la selección del creador.
+
+**Evidencia:** `work/codex-cdxreb01/lamina-a-b.png`, `work/codex-cdxreb02/lamina-caras.png`, `work/codex-cdxreb03/plano-iguanera.png` y `work/codex-cdxreb03/vistas-iguanera.png`. Se revisaron las vistas en PNG y el recorrido 1–2–3–4–5–6, incluido el atajo 2–5 y el retorno 6–1.
+
 ## 2026-12-04 — RD-01: XP por grupo con curva propia (Junie)
 
 **Qué se hizo:** se reemplazó la tabla fija por `1 + coefficient · (n−1)^exponent`; los parámetros se cargan y validan desde `data/rpg/progression.json` y están marcados `PROPUESTA`. `World` pasa la curva configurada al cálculo de XP. La prueba verifica n=1…8 y el redondeo a dos decimales; la expectativa de la batería avanza los niveles con `Character.gainXp()`.
