@@ -1,3 +1,9 @@
+## 2026-12-04 — Respuestas a RESPONDER_AHORA y tanda RD (Claude)
+
+**Qué se hizo:** el creador respondió en el chat las ocho preguntas de RESPONDER_AHORA y dos nuevas (estructuras efímeras y audio). Sus palabras están en ACCIONES_CREADOR y las decisiones en 00_DECISIONES. Queda congelado todo lo que no sea la rebanada, salvo AUD-PUL-01. Se abren RD-01…RD-06; RD-01, RD-03 y RD-04 van a la cola de Junie.
+
+**Validación:** `npm run docs:check`.
+
 ## 2026-12-03 — ASSET-FACTORY-02d: cara de la Falcopama v3 calcada de la referencia (Claude)
 
 **Qué se hizo:** el creador dijo que el rostro de la v3 no se parecía a la referencia («parece que está llorando») y pidió calcar un lado de la cara de la referencia y aplicarle espejo. También pidió pulir la v2 para comparar las dos.

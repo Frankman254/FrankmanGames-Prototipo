@@ -100,6 +100,16 @@ Actualización del creador (2026-11-28, encargo ASSET-FACTORY-01; en el chat con
 - **Agentes disponibles.** Sus palabras: «aqui de momento solo tenemos junie claude y codex asi que hazlo en base a lo que tenemos por ahora, omp esta abajo».
 - Los presupuestos de `data/art/fabrica.json` son `PROPUESTA`.
 
+Actualización del creador (2026-12-04, rumbo de la rebanada; en el chat con el coordinador, detalle en [ACCIONES_CREADOR](../ACCIONES_CREADOR.md#respuestas-del-2026-12-04)):
+- **Congelado** todo lo que no sea la rebanada 1–10 hasta que el creador la juegue (REB-06). Excepción: el pulido de audio AUD-PUL-01.
+- **XP por grupo**: fuera la tabla de DOFUS; curva propia 1 + 0,45·(n−1)^0,8, en `data/` como `PROPUESTA`. En grupo de jugadores, el total repartido nunca supera la XP del monstruo.
+- **Áreas y paredes**: las áreas **sí** atraviesan paredes. Los hechizos de un solo blanco las siguen respetando.
+- **Armadura de zona**: se quita la clave que el juego ignoraba.
+- **Nubes** (Velo de bajareque, Nube de carbón): ocultan de verdad a quien está dentro.
+- **Niveles en las Sabanas**: franjas propias para la rebanada (Pedasol y loma 3–6, gallotes 5–7, comejenal y jefe 7–10); el resto de la región sigue por distancia.
+- **Cifras del 15–20 nov** (equipo, HZ-04, área por rango): se quedan como `PROPUESTA` hasta el balance de lanzamiento. La rebanada juega con los hechizos que hay; los diálogos son borrador hasta que el creador los corrija jugando.
+- **Estructuras efímeras** (experimental): un hechizo puede dejar un obstáculo rectangular, sólido y temporal que los enemigos rodean. Primero Retroceso helado; luego Estero helado y Flecha de brea. Las balizas del Cazador del manglar quedan como idea sin tarea.
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

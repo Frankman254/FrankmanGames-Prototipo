@@ -2,9 +2,35 @@
 
 Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [historico/ACCIONES_CREADOR_HASTA_2026-11-18](historico/ACCIONES_CREADOR_HASTA_2026-11-18.md).
 
-**Desde el 2026-12-01 empieza por [RESPONDER_AHORA](RESPONDER_AHORA.md)**: son 7 preguntas, lo único que hace falta para seguir. Lo de abajo puede esperar.
+**RESPONDER_AHORA quedó respondido el 2026-12-04** (abajo). Lo demás puede esperar a la rebanada.
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
+
+## Respuestas del 2026-12-04
+
+Preguntas de [RESPONDER_AHORA](RESPONDER_AHORA.md) hechas en el chat por el coordinador; el creador eligió entre opciones y escribió el resto.
+
+| Pregunta | Respuesta | Qué sale de ella |
+|---|---|---|
+| 1. Congelar lo que no sea la rebanada | Congelar todo (recomendada). Audio: «Sigue» | Pausa todo lo ajeno a la rebanada 1–10 salvo AUD-PUL-01 |
+| 2. Tabla de XP por grupo copiada de DOFUS | Curva propia: 1 + 0,45·(n−1)^0,8 | RD-01 |
+| 3. Cifras de equipo y hechizos del 15–20 nov | Dejar como `PROPUESTA` y revisarlas en el balance de lanzamiento | Sin tarea |
+| 4. Hechizos de la rebanada | Los que hay | Sin tarea |
+| 5. Diálogos | Borrador de Claude y el creador corrige jugando | REB-04 sigue en `PROPUESTA` hasta REB-06 |
+| 6a. Áreas y paredes (JL-256) | Sus palabras: «Las areas sia traviezan paredes, porque por algo son hechizos en area» | Se queda como está; JL-256 cerrada sin cambio |
+| 6b. XP en grupo (JL-390) | Tope: el total nunca supera la XP del monstruo | RD-03 |
+| 6c. Armadura de zona (JL-389) | Quitar la clave | RD-04 |
+| 6d. Nubes vacías (JL-18) | «Velo de bajareque» y «Nube de carbón»: que oculten de verdad (los enemigos de fuera ven y aciertan menos a quien está dentro) | RD-05, después de la rebanada |
+| 7. Control | Así (recomendada) | Coordinador reparte; nada fuera del tablero; sin colas de relleno |
+| 8. Nivel de monstruos en las Sabanas | Franjas propias: Pedasol y loma 3–6, gallotes 5–7, comejenal y jefe 7–10 | RD-02 |
+| Probar el juego | Cuando la rebanada esté lista | REB-06 |
+
+**Estructuras efímeras** (pregunta nueva, sus palabras): «lo del cono, no tiene sentido poner un cono, la idea seria poner algo como un rectangulo que haga a los enemigos rodearlo, esto es experimental ya que tampoco le hemos puesto caracteristicas a las invocaciones ya que eso sería como una invocacion estatica en dofus, ademas la estrategia seía que el cazador de manglar tenga hechizos que invoquen cosas estilo balizas y estas al lanzar un hechizo compatible se replique en las balizas, pero me parece mecanicas complicadas y ya son mas de dofus para implementarlas tan rapido pero si hay que tomarlo en cuenta». Marcó: Retroceso helado, Estero helado y Flecha de brea. Antes había dicho: «hay unos hechizos que intentan invocar un cono en fisico en el juego y no lo hace y se ve por milisegundos y se quita, la idea era al lanzar un hechizo asi dejar incrustado alguna estructura en el juego pero como cuanod invocamos un lobo celeste que desaparece al cabo de un tiempo, asi mismo deben ser estructuras efimeras solidas».
+
+Lo que entendió el coordinador:
+- Experimental. Un obstáculo **rectangular, sólido y temporal** que los enemigos rodean, como una invocación que no se mueve.
+- Primero en Retroceso helado (nivel 9, dentro de la rebanada): RD-06. Estero helado y Flecha de brea, después.
+- Las **balizas del Cazador del manglar** (un hechizo compatible se replica desde cada baliza) quedan como idea para más adelante. No hay tarea: es complicada y hay que diseñarla con nombres y reglas propias.
 
 ## Respuesta del 2026-11-27: lotes de Junie
 

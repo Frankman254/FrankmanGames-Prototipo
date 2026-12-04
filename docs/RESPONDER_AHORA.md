@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-01. Lo pidió el creador para retomar el control: [ACCIONES_CREADOR](ACCIONES_CREADOR.md) es demasiado largo.
 
-Aquí solo hay **7 preguntas**. Son las que deciden hacia dónde va el juego y las que frenan la rebanada 1–10. Todo lo demás de ACCIONES_CREADOR puede esperar (lista al final).
+**Respondidas todas el 2026-12-04** en el chat; las palabras del creador están en [ACCIONES_CREADOR](ACCIONES_CREADOR.md#respuestas-del-2026-12-04). Aquí solo había **7 preguntas**. Son las que deciden hacia dónde va el juego y las que frenan la rebanada 1–10. Todo lo demás de ACCIONES_CREADOR puede esperar (lista al final).
 
 **Cómo responder.** Escribe debajo de cada pregunta, en «Tu respuesta». Vale una letra («A»), una frase o «lo que recomiendas». Si una pregunta no la entiendes, ponlo y te la explico con un dibujo.
 
@@ -42,7 +42,7 @@ No se borra nada: se queda en el tablero, en pausa.
 - **B.** Congelar todo salvo lo que me digas (por ejemplo: «sigue la música»).
 - **C.** Seguir como antes.
 
-**Tu respuesta:**
+**Tu respuesta:** A — congelar todo (2026-12-04). Excepción: el pulido de audio AUD-PUL-01 sigue.
 
 ---
 
@@ -61,7 +61,7 @@ No se borra nada: se queda en el tablero, en pausa.
 - La A sale de una fórmula nuestra: 1 + 0,45 × (monstruos − 1)^0,8. Sigue premiando pelear contra grupos, pero menos, para que nadie suba de nivel abusando de grupos grandes.
 - **C.** Otra curva que me digas.
 
-**Tu respuesta:**
+**Tu respuesta:** A — curva propia (2026-12-04).
 
 ---
 
@@ -78,7 +78,7 @@ El 24 de noviembre dijiste que el equipo «ni está calibrado» y que se revisa 
 - **B.** Volver a las cifras de antes del 15 de noviembre. Ojo: se perderían los hechizos nuevos y los conjuntos.
 - **C.** Revisar solo el nivel 1–10 ahora y lo demás al lanzar.
 
-**Tu respuesta:**
+**Tu respuesta:** A — se queda como `PROPUESTA` y se revisa en el balance de lanzamiento (2026-12-04).
 
 ---
 
@@ -89,7 +89,7 @@ El 24 de noviembre dijiste que el equipo «ni está calibrado» y que se revisa 
 - **A (recomendada).** La rebanada usa los que hay, sin tocarlos. Al jugarla me dices cuáles sobran, cuáles faltan o cuáles aburren.
 - **B.** Antes de construir, quieres ver la lista de hechizos 1–10 de cada clase (te la preparo en una tabla corta).
 
-**Tu respuesta:**
+**Tu respuesta:** A — los que hay (2026-12-04).
 
 ---
 
@@ -101,7 +101,7 @@ El 24 de noviembre dijiste que el equipo «ni está calibrado» y que se revisa 
 - **B.** Me dictas tú la idea de cada misión (una o dos frases cada una) y la escribimos a partir de eso.
 - **C.** Los escribes tú completos.
 
-**Tu respuesta:**
+**Tu respuesta:** A — borradores de Claude, el creador corrige al jugar (2026-12-04).
 
 ---
 
@@ -116,7 +116,7 @@ Marca la letra. Mi recomendación va primero.
 | **Armadura de zona** (JL-389) | `data/zones.json` tiene una clave de armadura por nivel que el juego ignora | **A: quitar la clave** · B: que funcione (te propongo cifras) |
 | **Nubes vacías** (JL-18) | «Velo de niebla» y «Nube de carbón» dejan una zona que no hace nada | **A: que la zona pegue con su elemento** · B: quitar la zona |
 
-**Tus respuestas:**
+**Tus respuestas** (2026-12-04): áreas y paredes **B** (las áreas siguen atravesando paredes); XP en grupo **A**; armadura de zona **A**; nubes: que oculten de verdad (ver ACCIONES_CREADOR, 2026-12-04).
 
 ---
 
@@ -131,7 +131,7 @@ Marca la letra. Mi recomendación va primero.
 - **A (recomendada).** Así.
 - **B.** Así, con cambios (dime cuáles).
 
-**Tu respuesta:**
+**Tu respuesta:** A — así (2026-12-04).
 
 ---
 
@@ -147,7 +147,7 @@ Es una cifra de progresión, así que no la toca nadie sin ti.
 
 Con A, Claude ya tiene las franjas preparadas y apagadas. Se encienden en cuanto digas que sí.
 
-**Tu respuesta:**
+**Tu respuesta:** A — franjas propias (2026-12-04).
 
 ---
 

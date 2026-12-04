@@ -9,6 +9,10 @@ Otros documentos:
 - lo que el creador debe probar o decidir: [ACCIONES_CREADOR](ACCIONES_CREADOR.md);
 - el diseño: [diseno](diseno/README.md).
 
+## Congelado (creador, 2026-12-04)
+
+Hasta que el creador juegue la rebanada (REB-06) solo se trabaja en la rebanada 1–10, en los fallos que salgan al jugarla y en AUD-PUL-01. Todo lo demás queda en pausa, sin borrarse: Navidad, urbanismo, fábrica de assets, música fuera de la rebanada, retratos ajenos y tareas de reserva.
+
 ## Lotes autorizados para Junie (vigentes)
 
 Junie puede ejecutar sin preguntar cualquier tarea de estos lotes. Que una tarea no tenga fila propia no la deja sin autorizar (AGENTS.md):
@@ -19,6 +23,7 @@ Junie puede ejecutar sin preguntar cualquier tarea de estos lotes. Que una tarea
 - **JL-454…JL-492**: creador, 2026-11-27 («autorizo todo mi rey»).
 - **RJ-01…RJ-40**: reserva, por encargo del creador el 2026-11-26. Terminada; desde el 2026-12-01 no hay reserva: con la cola vacía, Junie para.
 - **REB-02a…e, REB-07**: rebanada 1–10, autorizada por el creador el 2026-11-18 (Q14).
+- **RD-01…RD-06**: creador, 2026-12-04 (respuestas a RESPONDER_AHORA en el chat). RD-05 espera a que termine la rebanada.
 - **J-R1…J-R6**: creador, 2026-12-03 («autorizo la tanda de Junie, cárgala en su cola»). Detalle en `work/prompts-noche/COLA_JUNIE.md`.
 
 ## Reglas del tablero
@@ -239,6 +244,12 @@ El 2026-12-01 el coordinador la puso en marcha tras la revisión de dirección: 
 | ASSET-FACTORY-02d | Claude | Hecha (Claude, 2026-12-03; pedida por el creador en el chat ese día). Pendiente del creador: decidir qué cara se acerca más a la referencia (`comparativa_cara_v2_v3.png`) | Cabeza de la Falcopama v3 calcada del perfil de la referencia y reflejada en espejo; intentar pulir la v2 para compararlas. La v2 no se pudo hacer simétrica sin romperle la cara (cabeza generada de lado) y queda sin cambios | `validar_falcopama_v3.py` OK (17 937 triángulos); comparativa, láminas y capturas de Electron en `work/claude-assetfactory02/falcopama_v3/` (`cara/`, `electron_02d/`); intento de la v2 en `work/claude-assetfactory02/falcopama_v2/` |
 | VIBRIX-VFX-01 | Claude | Hecha (Claude, 2026-12-03; commit «VIBRIX-VFX-01: análisis de audio solo visual y laboratorio de efectos reactivos»). Pendiente de que el creador mire las capturas y decida si algún efecto entra en un mapa | Auditar el código real de Vibrix (`../vibrix-web`), clasificar qué se reutiliza (FFT, bandas, pulsos, suavizado, partículas, glitch, shaders) y, si se justifica, un módulo de análisis de audio compartido y solo visual, más tres pruebas experimentales: portal reactivo, hechizo con onda reactiva y efecto ambiental de una región. El audio nunca afecta a la simulación. No rompe Vibrix ni toca mapas de producción | Matriz de reutilización con rutas reales en `work/claude-vibrixvfx01/`; mediciones con efectos activados y desactivados; pruebas de que la simulación no lee el audio |
 | AUD-PUL-01 | Claude (sesión «FG · Audio») | Autorizada (creador, 2026-12-03: «necesito que pula el sonido del personaje cuando camina, los pasos suenan muy baratos y tambien los demas efectos en general, ademas hay musica vieja como la de la pantalla de carga que no se ha cambiado») | Pulir los pasos del personaje (por superficie, con variación y a buen volumen), los demás efectos y renovar la música vieja con la cadena nueva, empezando por la de la pantalla de título/carga. Muestras de 30 s antes del render completo; todo en `PROCEDENCIA.md` antes del commit | Muestras y comparativa antes/después en `work/claude-audpul01/`; el creador escucha y aprueba. **2026-12-03: muestras listas, esperan la escucha del creador.** Pasos, efectos y título en `work/claude-audpul01/` (ver BITACORA). Código y WAV sin commit hasta su «go» |
+| RD-01 | J | Autorizada (creador, 2026-12-04: «Curva propia») | Sustituir la tabla de XP por grupo copiada de DOFUS (`src/rpg/progression.ts`) por 1 + 0,45·(n−1)^0,8, con la cifra en `data/` como `PROPUESTA` y sin el comentario de DOFUS | Prueba con 1…8 monstruos; `npm test` y typecheck |
+| RD-02 | Claude | Autorizada (creador, 2026-12-04: «Franjas propias») | Encender las franjas de nivel ya preparadas (REB-03): Pedasol y loma 3–6, gallotes 5–7, comejenal y jefe 7–10; el resto de las Sabanas sigue por distancia | Prueba de nivel por subzona; medidor REB-05 |
+| RD-03 | J | Autorizada (creador, 2026-12-04: tope de XP en grupo) | `distribute()` no reparte más XP total que la del monstruo (hallazgo JL-390) | Prueba con 1…5 jugadores |
+| RD-04 | J | Autorizada (creador, 2026-12-04: «Quitar la armadura de zona») | Quitar de `data/zones.json` la clave de armadura por nivel que el juego ignora (JL-389) | Prueba de integridad de datos |
+| RD-05 | J | Autorizada, después de la rebanada (creador, 2026-12-04: «Ocultar de verdad») | Velo de bajareque y Nube de carbón: quien está dentro de la nube es más difícil de ver y de acertar desde fuera (JL-18). Cifras `PROPUESTA` | Pruebas en `src/sim/` |
+| RD-06 | Claude | Autorizada, experimental (creador, 2026-12-04) | Estructura efímera sólida: Retroceso helado deja un obstáculo rectangular temporal que bloquea el paso y que los enemigos rodean, en vez del cono que hoy dura milisegundos. Estero helado y Flecha de brea, después. Balizas del Cazador: solo idea | Prueba de bloqueo y caducidad; captura en Electron |
 
 **En pausa hasta REB-06** (pendiente de que el creador confirme la pregunta 1 de RESPONDER_AHORA):
 - Navidad (NAV-04);
