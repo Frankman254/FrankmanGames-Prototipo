@@ -9785,3 +9785,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Validación:** Electron 12/12, con 21, 22 y 19 puntos de daño en las tres zonas, eventos de baja y lanzamiento comprobados, nueve capturas revisadas y consola limpia. `tests/rj06_zoneBosses.test.ts`: 1/1; `npm test` y `npx vitest run`: 471 archivos, 5.234 aprobadas, 1 omitida y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios.
 
 **Evidencia:** `work/junie-rj06/electron/` (capturas `rj06-<zona>-<fase>.jpg`).
+
+## 2026-12-04 — CDX-IMG-05: cargas de Iguanera, Pedasol y Sabanas (Codex)
+
+**Archivos:** `assets/art/carga/{iguanera,pedasol,sabanas}.jpg`, `scripts/rebanada/{carga-preview.html,cargaPreview.ts,qaCargaRebanada.mjs}`, `PROCEDENCIA.md` y docs.
+
+**Qué se hizo:** Tres ilustraciones originales clean-room de 1920×1080 para la rebanada 1–10, sin texto y con el centro libre para la tarjeta: costa y faro viejo en Iguanera; muelle, plaza y loma en Pedasol; corotú, fonda y camino rural en Sabanas. Los originales y prompts quedan en `work/codex-cdximg05/`; el resto de regiones y la cripta permanecen en pausa según la cola vigente.
+
+**Validación:** El escenario aislado `scripts/rebanada/qaCargaRebanada.mjs` abrió la interfaz real en Electron a 1920×1080 y confirmó las tres rutas JPG y la clase `carga-con-imagen`; se revisaron las tres capturas. Peso total: 2,6 MB. `npm test`: 501 archivos y 5.517 pruebas aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `checkPublishable`, `npm run docs:check`, `node --check` y `git diff --check` limpios.
+
+**Evidencia:** `work/codex-cdximg05/lamina-contacto.jpg`, `PROMPTS.md` y `electron/` (`iguanera.jpg`, `pedasol.jpg`, `sabanas.jpg`, `lamina.jpg`, `resultado.json`).
