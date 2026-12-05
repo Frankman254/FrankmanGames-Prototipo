@@ -94,6 +94,15 @@ Cambios técnicos:
 
 **Evidencia:** `work/claude-reb17/`: láminas `*_v2`/`*_v3`, `validar_*.txt` y `qa/RESULTADO.md` con capturas. Es provisional y no es aprobación visual.
 
+## 2026-12-05 — AUD-AMB-01: avisos v5, tambores pulidos y golpe/hechizo graves (Claude, espera escucha)
+
+**Qué se hizo:** de los v4, al creador le gustó «te vieron» T03 (Tambores de guerra), pero pide pulirlo; los otros seis le suenan «demasiado agudos». `work/claude-audamb01/avisos_v5.py` hace:
+- tres pulidos de T03: bombo con más pecho y menos barro, saturación suave y contrabajo en el DUM; una versión con metales; otra con redoble de timbal antes;
+- golpe grave: espada bajada 9 semitonos con poste metálico, golpe de escudo, «ta-TAK» de cuerdas;
+- hechizo medio: marimba, campana tubular filtrada, cuenco con marimba.
+
+**Validación:** `avisos_v5/render.log` (−14 LUFS); `avisos_v5/revision.png`; centroides de 130–525 Hz, salvo G01 (1,2 kHz) y H02 (1 kHz); `COMPARAR_*.mp3` y `escuchar.html` sobre la música de pelea; `npm run docs:check`.
+
 ## 2026-12-05 — AUD-AMB-01: avisos v4 pensados para su propósito (Claude, espera escucha)
 
 **Qué se hizo:** el creador pidió rehacer los v3, que encontró flojos, con sonido a sintetizador y recargados. Cada aviso debe anticipar lo que va a pasar: entrar en combate suena a peligro, el golpe a «espaditas» y el hechizo a un tono agudo, simple y pulido. `work/claude-audamb01/avisos_v4.py` hace 9 avisos solo con instrumentos grabados (VSCO 2 CE y 8 grabaciones CC0 de Freesound), de dos a cuatro capas cada uno, sin síntesis ni shimmer:
