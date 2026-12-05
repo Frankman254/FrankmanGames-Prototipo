@@ -94,6 +94,15 @@ Cambios técnicos:
 
 **Evidencia:** `work/claude-reb17/`: láminas `*_v2`/`*_v3`, `validar_*.txt` y `qa/RESULTADO.md` con capturas. Es provisional y no es aprobación visual.
 
+## 2026-12-05 — AUD-AMB-01: avisos v4 pensados para su propósito (Claude, espera escucha)
+
+**Qué se hizo:** el creador pidió rehacer los v3, que encontró flojos, con sonido a sintetizador y recargados. Cada aviso debe anticipar lo que va a pasar: entrar en combate suena a peligro, el golpe a «espaditas» y el hechizo a un tono agudo, simple y pulido. `work/claude-audamb01/avisos_v4.py` hace 9 avisos solo con instrumentos grabados (VSCO 2 CE y 8 grabaciones CC0 de Freesound), de dos a cuatro capas cada uno, sin síntesis ni shimmer:
+- «te vieron»: «ta–DAM» orquestal, campana de alarma o tambores (1,1–1,3 s);
+- «golpe viene»: choques de metal o filo (0,55–0,7 s);
+- «hechizo viene»: glockenspiel, arpa y cristal (0,85 s).
+
+**Validación:** `avisos_v4/render.log` (−14 LUFS); `avisos_v4/revision.png` mostró clics de «note-off» de VSCO y un redoble de caja mal mapeado, ya corregidos; `COMPARAR_*.mp3` y `escuchar.html` sobre la música de pelea; `npm run docs:check`.
+
 ## 2026-12-04 — AUD-AMB-01: avisos v3 con grabaciones libres (Claude, espera escucha)
 
 **Qué se hizo:** el creador rechazó los v2 («suenan muy baratos»). Autorizó librerías libres, dio como referencia NieR:Automata, Genshin Impact y Dofus/Wakfu, y pidió 3 por familia, pulidos. Se bajaron 176 grabaciones CC0 de Freesound, con la licencia comprobada en cada página (`work/recursos-audio/libres/freesound/MANIFIESTO.json`), y se midieron con `analizar_fuentes.py`. `avisos_v3.py` diseña 9 avisos por capas: transitorio grabado (cristal, madera, metal, filo), cuerpo afinado en mi, sub suave y cola de sala o shimmer. Duran 0,8–2 s y suenan a −14 LUFS. Usa 20 grabaciones, listadas en `avisos_v3/fuentes_usadas.json`, que se registrarán en `PROCEDENCIA.md` si alguna entra al juego.
