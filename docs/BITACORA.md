@@ -1,3 +1,10 @@
+## 2026-12-05 · REB-14: senderos de Iguanera; J-R4 espera al creador por la densidad
+
+- `data/terrain.json` gana cuatro senderos (llegada → lancha, poza → mirador, cueva → mirador por la costa sur, playa → roca marcada) y cuatro claros (satos, duendes, roca marcada, mirador). Sin casillas bloqueadas en los senderos nuevos. Planos: `work/claude-reb14/plano-antes.png` y `plano-despues.png`.
+- J-R4 (`scripts/qaElectron.mjs`) va al mirador y vuelve por senderos, bebe con poca vida también en combate, descansa antes de salir, recoloca la cámara si no ve suelo y visita el faro al final. Llega vivo al mirador (`work/claude-reb14/electron-08.log`).
+- Sigue muriendo junto al faro (cinco o seis enemigos de nivel 3) y en `a1_piedra` a nivel 2 la mitad de las veces. Es densidad y nivel: pregunta en `ACCIONES_CREADOR.md`, sin tocar cifras.
+- `npm test` (501 archivos, 5518 pruebas) y typecheck en verde.
+
 ## 2026-12-04 · REB-14 en curso; tareas de Codex de interfaz, carga y Blender
 
 - Nena (lanchera) pasa a (601, 232): tapaba el clic hacia la lancha. J-R4 ya no apunta a la lancha, a rocas ni a los satos, y remata a los enemigos cercanos tras cumplir. Electron 38/40 en `work/claude-reb14/electron-02.log`; falla el tramo al mirador del arrecife.

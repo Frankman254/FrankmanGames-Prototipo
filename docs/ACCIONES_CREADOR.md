@@ -6,6 +6,22 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
+## Pregunta pendiente (REB-14: densidad de Iguanera junto al faro y la Piedra)
+
+Medido el 2026-12-05 en nueve corridas de J-R4 en Electron (`work/claude-reb14/electron-0N.log`). No se tocó ninguna cifra.
+
+- El tramo del mirador del arrecife ya se cruza vivo: J-R4 va y vuelve por los senderos nuevos, bebe con poca vida y descansa antes de salir (corrida 08).
+- Junto al faro (870, 257) atacan a la vez cinco o seis enemigos de nivel 3: un Curandero de Huesos que invoca, un Duende Tirapiedras, Satos Cimarrones con Embestida. Mataron al personaje a nivel 1 (corridas 03 y 06) y a nivel 3 (corrida 08). J-R4 ya visita el faro al final.
+- `a1_piedra` (tres enemigos en la playa de la Piedra, con el lobo alfa) a nivel 2: gana en las corridas 02 y 08 y muere en la 07 y la 09.
+- La zona tiene niveles 1–3 y densidad 6 por igual en toda la isla.
+
+Decide el creador:
+1. ¿Bajan a nivel 1–2 los enemigos junto a los senderos, el faro y la playa de la Piedra?
+2. ¿Baja la densidad de Iguanera, o solo alrededor del faro?
+3. ¿Se deja como está y el jugador tiene que subir antes de ir al faro?
+
+Mientras no respondas, J-R4 no puede pasar entero de forma fiable.
+
 ## Respondida (REB-10: por qué muere el nivel 1 en `a1_despertar`)
 
 Causa aislada el 2026-12-04, con la medición en `work/claude-reb10/CAUSA.md`. No se tocó ninguna cifra.

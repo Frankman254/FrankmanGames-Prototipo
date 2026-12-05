@@ -16444,7 +16444,32 @@ const scenarios = {
                 level:${S}.character.level, xp:${S}.character.xp,
                 zone:${W}.currentZone?.id ?? String(${W}.currentZone ?? 'desconocida'),
                 alive:${W}.player.alive,
+                hp:Math.round(${W}.player.health), hpMax:${W}.player.maxHealth,
+                hora:+${W}.timeOfDay.toFixed(2),
+                pociones:${S}.character.inventory.count('minor_health_potion'),
             }))()`);
+        // REB-14: un jugador prudente que cruza la isla no se para a pelear con todo lo que le
+        // sale (a nivel 1, un grupo de nivel 3 junto al faro lo mataba al pararse): sigue andando,
+        // bebe poción con poca vida y, antes de salir hacia otro punto, descansa si nadie le
+        // persigue. Antes moría de vuelta del mirador del arrecife (800, 300) sin beber ni
+        // descansar. Combatir sigue siendo cosa de fightQuest.
+        const engagedNear = `${W}.enemies.list.some(e=>!['dead','idle'].includes(e.state)&&Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)<16)`;
+        let lastPotion = 0;
+        const drinkIfLow = async () => {
+            if (Date.now() - lastPotion < 3000) return;
+            const low = await js(
+                `${W}.player.alive && ${W}.player.health/${W}.player.maxHealth < 0.35 && ${S}.character.inventory.count('minor_health_potion') > 0`,
+            );
+            if (!low) return;
+            await key('Digit1', '1');
+            lastPotion = Date.now();
+        };
+        const restBeforeLeaving = async () => {
+            for (let i = 0; i < 30; i++) {
+                if (!(await js(`${W}.player.alive && ${W}.player.health/${W}.player.maxHealth < 0.7 && !(${engagedNear})`))) break;
+                await sleep(1000);
+            }
+        };
         const noteBlocker = (step, reason, at) => {
             bloqueos.push({ paso: step, motivo: reason, posicion: at });
             console.log(`     BLOQUEO ${step}: ${reason} · ${JSON.stringify(at)}`);
@@ -16479,7 +16504,12 @@ const scenarios = {
             let stuck = 0;
             let lastError = '';
             const blockedClicks = new Set();
+            let cameraReset = false;
+            await restBeforeLeaving();
             for (let i = 0; i < 120; i++) {
+                await drinkIfLow();
+                at = await position();
+                if (!at.alive) break;
                 const distance = Math.hypot(at.x - x, at.y - y);
                 if (distance <= arrivalRadius) break;
                 const length = Math.min(6, distance - arrivalRadius * 0.5);
@@ -16505,6 +16535,17 @@ const scenarios = {
                     }
                     if (clicked) break;
                 }
+                // REB-14: en las corridas 04 y 05 la cámara quedó baja y pegada a la espalda y no
+                // había suelo a la vista donde hacer clic hacia (680, 243). Un jugador la recoloca
+                // con su atajo (cámara por defecto, Numpad4) y sigue; se hace una vez por tramo.
+                if (!clicked && !cameraReset) {
+                    cameraReset = true;
+                    const rig = await js(`(()=>{const r=__game.view.rig; return {modo:r.mode, pitch:Math.round(r.pitchDeg), distancia:+r.viewDistance.toFixed(1)};})()`);
+                    console.log(`     cámara recolocada en ${step}: ${JSON.stringify(rig)} · ${lastError}`);
+                    await key('Numpad4', 'n4');
+                    await sleep(1200);
+                    continue;
+                }
                 if (!clicked) break;
                 const legStart = at;
                 let legDistance = Math.hypot(at.x - legTarget.x, at.y - legTarget.y);
@@ -16512,7 +16553,9 @@ const scenarios = {
                 let moved = false;
                 for (let wait = 0; wait < 20; wait++) {
                     await sleep(500);
+                    await drinkIfLow();
                     at = await position();
+                    if (!at.alive) break;
                     const remainingLeg = Math.hypot(at.x - legTarget.x, at.y - legTarget.y);
                     if (remainingLeg <= 1.75 || Math.hypot(at.x - x, at.y - y) <= arrivalRadius) {
                         moved = true;
@@ -16655,6 +16698,7 @@ const scenarios = {
                     continue;
                 }
                 if (!(await js(`${W}.player.alive`))) break;
+                await drinkIfLow();
                 const enemy = enemies[0];
                 if (enemy.d > 28) {
                     await walkToPoint(`acercarse al combate ${questId}`, enemy.x, enemy.y);
@@ -16677,9 +16721,13 @@ const scenarios = {
                 // REB-10 (creador, 2026-12-04): quien solo hace clic no tiene por qué ganar; el
                 // jugador usa también los hechizos de inicio, que están en las filas visibles (Q, A, W).
                 for (const [code, k] of [['KeyQ', 'q'], ['KeyA', 'a'], ['KeyW', 'w']]) await key(code, k);
-                const health = await js(`${W}.player.health/${W}.player.maxHealth`);
-                if (health < 0.35 && (await locate('button', 'Tomar todo')) === null) await key('Digit1', '1');
+                // REB-14: la comprobación de vida iba una vez por vuelta y solo sin botín abierto; en la
+                // corrida 07 murió en a1_piedra (nivel 2) con las tres pociones intactas. Ahora recoge
+                // el botín si estorba y bebe antes y después de la pausa, como quien vigila su vida.
+                if (await locate('button', 'Tomar todo')) await button('Tomar todo');
+                await drinkIfLow();
                 await sleep(900);
+                await drinkIfLow();
                 if (await locate('button', 'Tomar todo')) await button('Tomar todo');
             }
             const final = await js(
@@ -16730,20 +16778,10 @@ const scenarios = {
 
         let routeError = '';
         try {
-            await walkRoute('camino principal de Iguanera', [
-            [634, 244],
-            [660, 243],
-            [700, 243],
-            [740, 243],
-            [782, 242],
-            [792, 228],
-            [822, 232],
-            [850, 248],
-            [870, 257],
-        ]);
-            await capture('iguana-hito-faro', 870, 257);
-            // REB-14: (592, 236) es la propia lancha (data/stones.json); el clic habla con ella. Se para al lado.
-            await walkRoute('vuelta al muelle de Iguanera', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [596, 241]]);
+            // REB-14: la partida empieza en el muelle; el faro (870, 257) ya no se visita a nivel 1
+            // antes de la primera misión (en 2 de 4 corridas un grupo de nivel 3 junto al faro mataba
+            // ahí al personaje). Se visita al final, tras las cinco misiones.
+            await walkRoute('muelle de Iguanera', [[610, 238], [596, 241]]);
             await capture('iguana-muelle', 592, 236);
 
             await talkQuest('warden_igu', 'offer', 'a1_despertar');
@@ -16774,7 +16812,11 @@ const scenarios = {
             await talkQuest('warden_igu', 'turnIn', 'a1_piedra');
 
             await talkQuest('warden_igu', 'offer', 'q_igu_ronda');
-            await walkToPoint('mirador del arrecife', 800, 300);
+            // REB-14: al mirador y de vuelta por los senderos (data/terrain.json), no campo a través
+            // por el monte, donde el nivel 3 moría hacia (772, 290).
+            await walkRoute('sendero del mirador del arrecife', [[634, 244], [660, 243], [700, 243], [740, 243], [782, 242], [788, 262], [796, 282], [800, 300]]);
+            await capture('iguana-mirador', 800, 300);
+            await walkRoute('vuelta del mirador al muelle', [[796, 282], [788, 262], [782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [610, 238]]);
             await talkQuest('boat_igu', 'turnIn', 'q_igu_ronda');
             await talkQuest('boat_igu', 'offer', 'q_igu_satos');
             // REB-14: (700, 204) cae en la roca baja de data/ambient.json; el paso libre va por (700, 200).
@@ -16797,6 +16839,14 @@ const scenarios = {
             await fightQuest('q_igu_marcas', ['alpha_wolf', 'melee'], 3);
             await walkToPoint('roca marcada', 760, 150);
             await talkQuest('warden_igu', 'turnIn', 'q_igu_marcas');
+
+            // REB-14: el faro (870, 257) se visita al final, con las misiones hechas. Junto a él
+            // aparecen a la vez cinco o seis enemigos de nivel 3 (curandero que invoca, tirapiedras,
+            // sato con Embestida): mató al personaje a nivel 1 (corridas 03 y 06) y a nivel 3 (08).
+            // Densidad y nivel son del creador (ACCIONES_CREADOR, REB-14); aquí no se tocan.
+            await walkRoute('camino al faro viejo', [[634, 244], [660, 243], [700, 243], [740, 243], [782, 242], [792, 228], [822, 232], [850, 248], [870, 257]]);
+            await capture('iguana-hito-faro', 870, 257);
+            await walkRoute('vuelta del faro', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243]]);
 
             const crossingReady = await questState('a1_cruce');
             check('J-R4: el pasaje se habilita tras completar los requisitos', crossingReady === 'available', crossingReady);
