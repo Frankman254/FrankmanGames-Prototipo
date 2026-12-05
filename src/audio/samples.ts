@@ -6,7 +6,7 @@
 // sintetizada del mismo id (data/audio/sfx.json).
 import type { SfxDef } from './data';
 
-const FILES = import.meta.glob('./sfx/generated_original/*.wav', {
+const FILES = import.meta.glob(['./sfx/generated_original/*.wav', './sfx/avisos/*.wav'], {
     eager: true,
     query: '?url',
     import: 'default',

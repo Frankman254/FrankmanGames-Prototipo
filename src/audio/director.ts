@@ -11,6 +11,7 @@ import type { World } from '../sim/world';
 import { pathEdgeDistance } from '../sim/paths';
 import type { Overworld } from '../world/overworld';
 import {
+    combatStarted,
     cuesForEvent,
     cuesForSession,
     spatialize,
@@ -60,6 +61,8 @@ export interface AudioMount {
 }
 
 const ENGAGED = new Set(['pursue', 'telegraph', 'attack', 'recover']);
+/** Estados en que un enemigo ya te vio (para el aviso «te vieron»). */
+const ALERTED = new Set(['acquire', ...ENGAGED]);
 
 /** La música local sólo sustituye la música del mundo abierto (región o pelea en el camino), nunca portada, pueblo ni cripta. */
 export function localMusicOverrides(context: MusicContext | null, active: boolean): boolean {
@@ -81,6 +84,9 @@ export class AudioDirector {
     private unsubscribe: (() => void) | null = null;
     private shopOpen = false;
     private threatHold = 0;
+    /** Enemigos cerca que te habían visto en el fotograma anterior, y cuándo sonó el último «te vieron». */
+    private alertedBefore = 0;
+    private lastAlert = -Infinity;
     private last = performance.now();
     // HZ-06: throttle para curas suaves — no más de una vez cada 1.5 s.
     private lastHealSoft = 0;
@@ -235,6 +241,10 @@ export class AudioDirector {
                 const b = world.fishing?.bobber;
                 return b ? { x: b.x, z: b.y } : null;
             },
+            isSpell: (id) => {
+                const en = world.enemies.get(id);
+                return !!en?.current && en.def.spells.includes(en.current);
+            },
         };
     }
 
@@ -336,8 +346,23 @@ export class AudioDirector {
         const p = world.player.pos;
         const md = this.data.music;
         let engaged = 0;
-        for (const e of world.enemies.list)
-            if (ENGAGED.has(e.state) && Math.hypot(e.pos.x - p.x, e.pos.y - p.y) <= md.threatRange) engaged++;
+        let alerted = 0;
+        let nearest: { x: number; y: number } | null = null;
+        let nearestD = Infinity;
+        for (const e of world.enemies.list) {
+            const d = Math.hypot(e.pos.x - p.x, e.pos.y - p.y);
+            if (d > md.threatRange || !ALERTED.has(e.state)) continue;
+            alerted++;
+            if (ENGAGED.has(e.state)) engaged++;
+            if (d < nearestD) [nearest, nearestD] = [e.pos, d];
+        }
+        // «Te vieron»: un enemigo cercano entra en alerta estando fuera de combate.
+        const nowS = now / 1000;
+        if (nearest && combatStarted(this.alertedBefore, alerted, this.threatHold, nowS, this.lastAlert)) {
+            this.lastAlert = nowS;
+            this.play({ sound: 'alerted', x: nearest.x, z: nearest.y, minGain: 0.6 }, world);
+        }
+        this.alertedBefore = alerted;
         this.threatHold = engaged > 0 ? md.threatHoldSeconds : Math.max(0, this.threatHold - dt);
         const threat = engaged > 0 ? Math.min(1, engaged / 2) : this.threatHold > 0 ? 0.6 : 0;
         const health = world.player.maxHealth > 0 ? world.player.health / world.player.maxHealth : 1;

@@ -36,7 +36,20 @@ export interface CueContext {
     lootInfo(lootId: number): LootInfo | null;
     /** Corcho de la pesca en curso. */
     bobber(): { x: number; z: number } | null;
+    /** ¿El enemigo prepara un hechizo (y no un golpe)? Sin dato, se trata como golpe. */
+    isSpell?(enemyId: number): boolean;
     playerId: number;
+}
+
+/** Segundos mínimos entre dos avisos «te vieron». */
+export const ALERT_COOLDOWN = 6;
+
+/**
+ * «Te vieron»: suena cuando un enemigo cercano pasa a estar alerta y no estabas ya en combate (la música de tensión
+ * aún no se mantiene) ni sonó hace poco. `before`/`now` cuentan los enemigos alerta en rango.
+ */
+export function combatStarted(before: number, alerted: number, threatHold: number, t: number, lastAlert: number): boolean {
+    return alerted > before && before === 0 && threatHold <= 0 && t - lastAlert >= ALERT_COOLDOWN;
 }
 
 const RARE: readonly Rarity[] = ['rare', 'epic', 'legendary'];
@@ -87,7 +100,11 @@ export function cuesForEvent(e: GameEvent, ctx: CueContext): Cue[] {
         case 'dazeFail':
             return [at('evade', ctx.positionOf(e.targetId), { pitch: 0.7, gain: 0.6 })];
         case 'telegraph':
-            return [at('telegraph', ctx.positionOf(e.enemyId), { minGain: 0.55 })];
+            return [
+                at(ctx.isSpell?.(e.enemyId) ? 'telegraph_spell' : 'telegraph', ctx.positionOf(e.enemyId), {
+                    minGain: 0.55,
+                }),
+            ];
         case 'summon':
             return [at('summon', ctx.positionOf(e.enemyId))];
         case 'petSpawn':

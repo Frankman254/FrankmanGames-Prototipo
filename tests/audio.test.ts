@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { cuesForEvent, cuesForSession, spatialize, weaponKindOf, type CueContext } from '../src/audio/cues';
+import {
+    ALERT_COOLDOWN,
+    combatStarted,
+    cuesForEvent,
+    cuesForSession,
+    spatialize,
+    weaponKindOf,
+    type CueContext,
+} from '../src/audio/cues';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -133,6 +141,39 @@ const ctxOf = (over: Partial<CueContext> = {}): CueContext => ({
 });
 
 describe('audio: mapeo de sucesos', () => {
+    it('el aviso separa golpe y hechizo según lo que prepara el enemigo', () => {
+        const ev = { type: 'telegraph', enemyId: 2 } as const;
+        expect(cuesForEvent(ev, ctxOf())[0]!.sound).toBe('telegraph');
+        expect(cuesForEvent(ev, ctxOf({ isSpell: () => false }))[0]!.sound).toBe('telegraph');
+        const spell = cuesForEvent(ev, ctxOf({ isSpell: (id) => id === 2 }))[0]!;
+        expect(spell.sound).toBe('telegraph_spell');
+        expect(spell.minGain).toBeGreaterThan(0.5);
+        expect(data.sfx.sounds.telegraph_spell).toBeDefined();
+        expect(data.sfx.samples.telegraph_spell?.file).toBe('aviso_hechizo.wav');
+        expect(data.sfx.samples.telegraph?.file).toBe('aviso_golpe.wav');
+        expect(data.sfx.samples.alerted?.file).toBe('aviso_te_vieron.wav');
+    });
+
+    it('«te vieron» suena solo al pasar de nadie alerta a alguien, fuera de combate y sin repetirse', () => {
+        expect(combatStarted(0, 1, 0, 100, -Infinity)).toBe(true);
+        expect(combatStarted(1, 2, 0, 100, -Infinity)).toBe(false); // ya había uno alerta
+        expect(combatStarted(0, 1, 3, 100, -Infinity)).toBe(false); // la tensión aún dura: sigues en combate
+        expect(combatStarted(0, 1, 0, 100, 100 - ALERT_COOLDOWN / 2)).toBe(false); // sonó hace poco
+        expect(combatStarted(0, 1, 0, 100, 100 - ALERT_COOLDOWN)).toBe(true);
+        expect(combatStarted(0, 0, 0, 100, -Infinity)).toBe(false);
+    });
+
+    it('los avisos son WAV PCM 16 bits mono a 44,1 kHz, cortos y presentes en el build', () => {
+        const bundled = bundledSamples();
+        for (const f of ['aviso_te_vieron.wav', 'aviso_golpe.wav', 'aviso_hechizo.wav']) {
+            const b = readFileSync(join('src/audio/sfx/avisos', f));
+            expect(b.toString('ascii', 0, 4), f).toBe('RIFF');
+            expect([b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)], f).toEqual([1, 1, 44100, 16]);
+            expect(b.length, f).toBeLessThan(200_000);
+            expect(bundled[f], f).toBeTruthy();
+        }
+    });
+
     it('cada suceso relevante tiene sonido y todos los sonidos mapeados existen', () => {
         const c = ctxOf();
         const evs = [
@@ -369,8 +410,9 @@ describe('audio: muestras WAV generadas por código', () => {
         expect(s.evade?.file).not.toBe('block_metal_01.wav');
         expect(s.cast_physical?.file).not.toMatch(/^hit_/);
         const bundled = bundledSamples();
+        const avisos = readdirSync('src/audio/sfx/avisos').filter((f) => f.endsWith('.wav'));
         for (const [id, def] of Object.entries(s)) {
-            expect(wavs, id).toContain(def.file);
+            expect([...wavs, ...avisos], id).toContain(def.file);
             expect(data.sfx.sounds[id], `${id}: receta de respaldo`).toBeDefined();
             expect(bundled[def.file], def.file).toBeTruthy();
         }

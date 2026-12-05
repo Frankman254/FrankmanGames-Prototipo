@@ -49,6 +49,8 @@ const FIXED_IDS = [
     'summon',
     'heal',
     'telegraph',
+    'telegraph_spell',
+    'alerted',
     'enemy_death',
     'player_death',
     // Botín.
@@ -117,9 +119,10 @@ describe('audio: cobertura de sonidos', () => {
         }
     });
 
-    it('cada muestra de samples apunta a un archivo WAV que existe en generated_original/', () => {
-        const dir = 'src/audio/sfx/generated_original';
-        const files = readdirSync(dir).filter((f) => f.endsWith('.wav'));
+    it('cada muestra de samples apunta a un archivo WAV que existe en generated_original/ o avisos/', () => {
+        const files = ['src/audio/sfx/generated_original', 'src/audio/sfx/avisos'].flatMap((dir) =>
+            readdirSync(dir).filter((f) => f.endsWith('.wav')),
+        );
         const missing: string[] = [];
         for (const [id, sample] of Object.entries(data.sfx.samples)) {
             if (!files.includes(sample.file)) {

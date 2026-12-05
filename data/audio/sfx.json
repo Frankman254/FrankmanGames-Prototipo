@@ -31,7 +31,10 @@
     "cast_air":        { "file": "cast_air_01.wav", "gain": 0.7 },
     "cast_water":      { "file": "cast_water_01.wav", "gain": 0.7 },
     "cast_lightning":  { "file": "cast_lightning_01.wav", "gain": 0.7 },
-    "heal":            { "file": "spell_heal_01.wav", "gain": 0.7 }
+    "heal":            { "file": "spell_heal_01.wav", "gain": 0.7 },
+    "alerted":         { "file": "aviso_te_vieron.wav", "gain": 0.9 },
+    "telegraph":       { "file": "aviso_golpe.wav", "gain": 0.8 },
+    "telegraph_spell": { "file": "aviso_hechizo.wav", "gain": 1.0 }
   },
   "sounds": {
     "swing_blade":   { "bus": "sfx", "vary": { "pitch": 0.1, "gain": 0.15 }, "layers": [
@@ -136,6 +139,13 @@
     "telegraph":       { "bus": "sfx", "vary": { "pitch": 0.02, "gain": 0.05 }, "layers": [
       { "wave": "triangle", "freq": 587, "attack": 0.005, "decay": 0.12, "gain": 0.22 },
       { "wave": "triangle", "freq": 880, "attack": 0.005, "decay": 0.18, "gain": 0.24, "delay": 0.11 } ] },
+    "telegraph_spell": { "bus": "sfx", "vary": { "pitch": 0.02, "gain": 0.05 }, "layers": [
+      { "wave": "triangle", "freq": 330, "attack": 0.005, "decay": 0.6, "gain": 0.26 },
+      { "wave": "sine", "freq": 165, "attack": 0.005, "decay": 0.5, "gain": 0.2 } ] },
+    "alerted":         { "bus": "sfx", "vary": { "pitch": 0.02, "gain": 0.05 }, "layers": [
+      { "wave": "sine", "freq": 82, "freqEnd": 55, "attack": 0.004, "decay": 0.25, "gain": 0.4 },
+      { "wave": "sine", "freq": 82, "freqEnd": 50, "attack": 0.004, "decay": 0.5, "gain": 0.5, "delay": 0.24 },
+      { "wave": "noise", "filter": { "type": "lowpass", "freq": 400, "q": 1 }, "attack": 0.004, "decay": 0.2, "gain": 0.25, "delay": 0.24 } ] },
     "enemy_death":     { "bus": "sfx", "vary": { "pitch": 0.1, "gain": 0.1 }, "layers": [
       { "wave": "sawtooth", "freq": 260, "freqEnd": 60, "attack": 0.01, "decay": 0.45, "gain": 0.12, "filter": { "type": "lowpass", "freq": 900, "freqEnd": 200, "q": 1 } },
       { "wave": "noise", "filter": { "type": "lowpass", "freq": 600, "q": 1 }, "attack": 0.01, "decay": 0.3, "gain": 0.3 } ] },

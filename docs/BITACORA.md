@@ -101,6 +101,16 @@ Cambios técnicos:
 
 **Evidencia:** `work/claude-reb17/`: láminas `*_v2`/`*_v3`, `validar_*.txt` y `qa/RESULTADO.md` con capturas. Es provisional y no es aprobación visual.
 
+## 2026-12-05 — AUD-AMB-01: los avisos elegidos entran al juego (Claude)
+
+**Qué se hizo:** el creador eligió de los v5 T03 (redoble y tambores), G01 (espada pesada) y H03 (cuenco y marimba). `work/claude-audamb01/exportar_avisos.py` los pasa a WAV mono de 44,1 kHz en `src/audio/sfx/avisos/`. Con eso:
+- «te vieron» (`alerted`) suena cuando un enemigo cercano te detecta estando fuera de combate; no se repite mientras sigue la tensión ni antes de 6 s (`combatStarted`);
+- el aviso de ataque suena a golpe con el ataque básico (`telegraph`) y a hechizo cuando el enemigo prepara una habilidad con nombre de `def.spells` (`telegraph_spell`).
+
+Solo cambia `src/audio/`; la simulación no se toca. Fila en `PROCEDENCIA.md` con las tres grabaciones CC0 de Freesound y VSCO 2 CE.
+
+**Validación:** `npm test`, `npm run typecheck` y `npm run build` en verde. En Electron, `work/claude-audamb01/qa_avisos.mjs` da 4/4 (`work/claude-audamb01/qa/avisos.json`). «Te vieron» suena en el mismo fotograma en que el enemigo deja de estar quieto. Tarda unos 7 s tras acercarse, pero eso lo marca la percepción del enemigo, no el audio.
+
 ## 2026-12-05 — AUD-AMB-01: avisos v5, tambores pulidos y golpe/hechizo graves (Claude, espera escucha)
 
 **Qué se hizo:** de los v4, al creador le gustó «te vieron» T03 (Tambores de guerra), pero pide pulirlo; los otros seis le suenan «demasiado agudos». `work/claude-audamb01/avisos_v5.py` hace:
