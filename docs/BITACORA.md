@@ -1,3 +1,11 @@
+## 2026-12-06 · REB-13: cejas, iris y peinados nuevos de los héroes (propuesta)
+
+- `scripts/blender/cabeza_reb13.py`, llamado por `heroe_hombre.py --anime`, borra las cejas pintadas de la cara y añade cejas de verdad (`Ceja_natural/pobladas/finas/arqueadas`, tinte `hair`), un iris `Ojos` (tinte `eyes`, nuevo en la paleta) y peinados `Pelo_short/long/bun` que se ajustan al cráneo con holgura, sin huecos. El hombre y la mujer tienen cejas y peinados distintos. Los seis GLB están regenerados con las mismas 18 animaciones; los anteriores quedan en `work/claude-reb13/antes/`.
+- `modelSupport.brows/eyes` pasa a `true`. En Electron, la pantalla de creación ya no dice «Pendiente del modelo», y cambiar las cejas o el color de ojos se ve en la vista previa, en él y en ella: `work/claude-reb13/qa/caras_creacion.png` y `caras_creacion_f.png`.
+- Las láminas de frente, 3/4, perfil, espalda y animación (andar, correr, atacar, rodar) de las tres clases están en `work/claude-reb13/lamina_*.png`.
+- Queda un leve rastro claro de la ceja pintada en la cara de ella.
+- Es una propuesta alternativa a CDX-REB-02, que el creador aún no ha elegido.
+
 ## 2026-12-05 · REB-14: senderos de Iguanera; J-R4 espera al creador por la densidad
 
 - `data/terrain.json` gana cuatro senderos (llegada → lancha, poza → mirador, cueva → mirador por la costa sur, playa → roca marcada) y cuatro claros (satos, duendes, roca marcada, mirador). Sin casillas bloqueadas en los senderos nuevos. Planos: `work/claude-reb14/plano-antes.png` y `plano-despues.png`.

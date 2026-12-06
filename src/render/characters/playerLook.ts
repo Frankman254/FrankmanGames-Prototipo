@@ -119,6 +119,7 @@ export function lookSpecFor(ch: PlayerLookInput, chars: PlayerChars): PlayerLook
         hair: hexRgb(chosen.hairColor),
         cloth: hexRgb(chosen.cloth),
         trim: hexRgb(chosen.trim),
+        eyes: hexRgb(chosen.eyes),
     };
     const meshKey = `${assetId}|${palette}|${lookKey(look)}|${appearanceShapeKey(chosen)}`;
     const key = `${assetId}|${palette}|${lookKey(look)}|${appearanceKey(chosen)}`;

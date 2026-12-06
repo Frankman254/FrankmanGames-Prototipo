@@ -28,6 +28,9 @@ _spec.loader.exec_module(H)
 _spec = importlib.util.spec_from_file_location('cabeza_anime', os.path.join(AQUI, 'cabeza_anime.py'))
 CA = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(CA)
+_spec = importlib.util.spec_from_file_location('cabeza_reb13', os.path.join(AQUI, 'cabeza_reb13.py'))
+CR = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(CR)
 
 FANTASY = os.path.join(H.DESC, 'Modular_Character_Outfits_Fantasy',
                        'Modular Character Outfits - Fantasy[Standard]', 'Exports', 'glTF (Godot-Unreal)')
@@ -296,6 +299,8 @@ def construir(clase, exportar=True):
     H.encadenar_pelo_largo(arm, piezas['pelos']['long'], 3)
     if ANIME:
         CA.poner_cabeza_anime(arm, f'{clase}{SUF}', Z_CUELLO * k, hombre=SEXO == 'h')
+        # REB-13: cejas e iris como piezas propias y peinados nuevos sin huecos (provisional)
+        CR.aplicar(arm, f'{clase}{SUF}', SEXO == 'h')
     # clips (como heroes_cc0.construir)
     tracks = []
     for dest, src in H.MAPA_CLIPS.items():

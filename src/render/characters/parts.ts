@@ -8,7 +8,8 @@ import { Matrix, Mesh, MeshBuilder, Vector3, type Scene } from '@babylonjs/core'
 import type { Palette } from '../../data/worldSchema';
 import type { Rgb } from '../../world/dayNight';
 
-export type Slot = keyof Palette;
+/** Ranuras de color de las piezas procedurales: las obligatorias de la paleta (`eyes` solo tiñe los héroes GLB). */
+export type Slot = Exclude<keyof Palette, 'eyes'>;
 /** [radio, altura] de un perfil de torno (gira alrededor de Y). */
 export type Profile = ReadonlyArray<readonly [number, number]>;
 export type V3 = [number, number, number];

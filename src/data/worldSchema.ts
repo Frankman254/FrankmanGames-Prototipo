@@ -338,6 +338,8 @@ export interface Palette {
   trim: Rgb;
   hair: Rgb;
   gear: Rgb;
+  /** Iris de los héroes anime (`…:eyes`, REB-13); sólo lo trae el aspecto elegido. */
+  eyes?: Rgb;
 }
 
 export type AssetEntry =
