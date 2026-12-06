@@ -235,6 +235,156 @@ def recortar_a_cabeza(piel, z_corte):
     piel.data.update()
 
 
+def _uv_piel(obj, loops):
+    """De `loops`, la UV cuyo texel (textura de color del material) más se parece a la mediana."""
+    m = obj.data.materials[0] if obj.data.materials else None
+    im = next((n.image for n in (m.node_tree.nodes if m and m.node_tree else [])
+               if n.type == 'TEX_IMAGE' and n.image and n.image.colorspace_settings.name != 'Non-Color'),
+              None)
+    if im is None or not loops:
+        return None
+    px = _px(im)
+    h, w = px.shape[:2]
+    uv = obj.data.uv_layers.active.data
+    uvs = [uv[i].uv.copy() for i in loops]
+    col = np.array([px[min(h - 1, int((u.y % 1) * h)), min(w - 1, int((u.x % 1) * w)), :3] for u in uvs])
+    med = np.median(col, 0)
+    return uvs[int(np.argmin(((col - med) ** 2).sum(1)))]
+
+
+def cenir_cuello(cara, alto=0.055, holgura=1.1):
+    """REB-20: la base del cuello anime (hombros de la Diablica) se abría como un volante bajo el
+    cuello del traje y asomaba en blanco (su UV cae en la blusa del atlas). Los vértices de esa
+    franja se recogen en un tubo del ancho del cuello y toman los pesos y la UV (piel) del
+    vértice del cuello que tienen encima."""
+    import math
+    bpy.context.view_layer.update()
+    mw = cara.matrix_world
+    inv = mw.inverted()
+    ps = [mw @ v.co for v in cara.data.vertices]
+    z0 = min(p.z for p in ps)
+    ref = [i for i, p in enumerate(ps) if z0 + alto <= p.z < z0 + alto + 0.025]
+    if not ref:
+        return 0
+    cx = sum(ps[i].x for i in ref) / len(ref)
+    cy = sum(ps[i].y for i in ref) / len(ref)
+    rr = sum(math.hypot(ps[i].x - cx, ps[i].y - cy) for i in ref) / len(ref)
+    tope = rr * holgura
+    ang = {i: math.atan2(ps[i].y - cy, ps[i].x - cx) for i in ref}
+    grupos = {g.index: g for g in cara.vertex_groups}
+    uv = cara.data.uv_layers.active.data
+    uv_piel = _uv_piel(cara, [lp.index for lp in cara.data.loops if lp.vertex_index in ang])
+    abajo = {}
+    n = 0
+    for v, p in zip(cara.data.vertices, ps):
+        if p.z >= z0 + alto:
+            continue
+        dx, dy = p.x - cx, p.y - cy
+        r = math.hypot(dx, dy)
+        if r > tope:
+            p = Vector((cx + dx * tope / r, cy + dy * tope / r, p.z))
+            v.co = inv @ p
+            n += 1
+        # pesos del cuello: los del vértice de referencia en el mismo ángulo
+        a = math.atan2(dy, dx)
+        j = min(ref, key=lambda i: abs((ang[i] - a + math.pi) % (2 * math.pi) - math.pi))
+        abajo[v.index] = j
+        pesos = [(g.group, g.weight) for g in cara.data.vertices[j].groups]
+        for g in list(v.groups):
+            grupos[g.group].remove([v.index])
+        for gi, w in pesos:
+            grupos[gi].add([v.index], w, 'REPLACE')
+    # una sola UV de piel para toda la franja: copiar la de cada vértice cruzaba costuras del
+    # atlas y dejaba rayas oscuras
+    if uv_piel is not None:
+        for lp in cara.data.loops:
+            if lp.vertex_index in abajo:
+                uv[lp.index].uv = uv_piel
+    cara.data.update()
+    return n
+
+
+# Ropa que recibe oclusión por vértice (multiplica la textura gris: el tinte sigue libre).
+PIEZAS_AO = ('Ropa', 'Ropa2', 'Mangas', 'Botas', 'Brazal', 'Cinto_1', 'Cinto_2', 'Hombrera', 'Capucha')
+
+
+def oclusion_ropa(objs, fuerza=0.55, alcance=0.07, rayos=24):
+    """REB-20: oclusión ambiental por vértice en la ropa (pliegues, bajo el cinto, entre piezas).
+    Va en el atributo activo `AO`, que se exporta como COLOR_0 (el motor lo multiplica por la
+    textura y el tinte). Ocluyen la ropa (sin la capucha, que puede no estar) y la cabeza."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    bpy.context.view_layer.update()
+    base = lambda o: o.name.split('.')[0]
+    ropa = [o for o in objs if base(o) in PIEZAS_AO]
+    ocl = [o for o in objs if (base(o) in PIEZAS_AO and base(o) != 'Capucha') or base(o).startswith('Cara_')]
+    bm_all = bmesh.new()
+    for o in ocl:
+        me = bpy.data.meshes.new('tmp')
+        tmp = bmesh.new()
+        tmp.from_mesh(o.data)
+        tmp.transform(o.matrix_world)
+        tmp.to_mesh(me)
+        tmp.free()
+        bm_all.from_mesh(me)
+        bpy.data.meshes.remove(me)
+    tree = BVHTree.FromBMesh(bm_all)
+    bm_all.free()
+    rng = np.random.default_rng(11)
+    dirs = rng.normal(size=(rayos, 3))
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+    dirs = [Vector(d) for d in dirs]
+    for o in ropa:
+        me = o.data
+        mw = o.matrix_world
+        nm = mw.inverted().transposed().to_3x3()
+        occ = np.zeros(len(me.vertices))
+        for v in me.vertices:
+            p = mw @ v.co
+            nv = (nm @ v.normal).normalized()
+            hits = 0
+            for d in dirs:
+                dd = d if d.dot(nv) >= 0 else -d
+                if tree.ray_cast(p + nv * 0.003, dd, alcance)[0] is not None:
+                    hits += 1
+            occ[v.index] = hits / rayos
+        # un pase de suavizado por aristas: quita el grano de pocos rayos
+        e = np.empty(len(me.edges) * 2, np.int64)
+        me.edges.foreach_get('vertices', e)
+        e = e.reshape(-1, 2)
+        suma = occ.copy()
+        cuenta = np.ones(len(occ))
+        np.add.at(suma, e[:, 0], occ[e[:, 1]])
+        np.add.at(suma, e[:, 1], occ[e[:, 0]])
+        np.add.at(cuenta, e[:, 0], 1)
+        np.add.at(cuenta, e[:, 1], 1)
+        occ = suma / cuenta
+        luz = 1.0 - fuerza * np.clip(occ, 0, 1) ** 1.2
+        li = np.empty(len(me.loops), np.int64)
+        me.loops.foreach_get('vertex_index', li)
+        rgba = np.ones((len(li), 4), np.float32)
+        rgba[:, :3] = luz[li][:, None]
+        ca = me.color_attributes.new('AO', 'BYTE_COLOR', 'CORNER')
+        ca.data.foreach_set('color', rgba.ravel())
+        me.color_attributes.active_color = ca
+        me.color_attributes.render_color_index = me.color_attributes.find('AO')
+        me.update()
+
+
+def color_activo_blanco(objs):
+    """Se exporta sólo el color activo (COLOR_0). Antes el exportador ponía un COLOR_0 blanco
+    de relleno y dejaba los atributos en COLOR_1+, que el motor no usa: las mallas sin `AO`
+    exportan un blanco, así que cabeza, pelo y cejas se ven igual que antes."""
+    for o in objs:
+        me = getattr(o, 'data', None)
+        if o.type != 'MESH' or not me.color_attributes or 'AO' in me.color_attributes:
+            continue
+        ca = me.color_attributes.new('Blanco', 'BYTE_COLOR', 'CORNER')
+        ca.data.foreach_set('color', np.ones(len(me.loops) * 4, np.float32))
+        me.color_attributes.active_color = ca
+        me.color_attributes.render_color_index = me.color_attributes.find('Blanco')
+
+
 def importar_traje(kind, k):
     prev = set(bpy.context.scene.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(FANTASY, 'Outfits', f'{GENERO}_{kind}.gltf'))
@@ -301,6 +451,12 @@ def construir(clase, exportar=True):
         CA.poner_cabeza_anime(arm, f'{clase}{SUF}', Z_CUELLO * k, hombre=SEXO == 'h')
         # REB-13: cejas e iris como piezas propias y peinados nuevos sin huecos (provisional)
         CR.aplicar(arm, f'{clase}{SUF}', SEXO == 'h')
+        # REB-20: la base del cuello no asoma sobre el traje
+        for o in [x for x in bpy.context.scene.objects if x.type == 'MESH' and x.parent == arm
+                  and x.name.startswith('Cara_')]:
+            print(f'REB20 cuello {o.name}: {cenir_cuello(o)} vertices recogidos')
+    # REB-20: oclusión por vértice en la ropa (tras recortes y decimado)
+    oclusion_ropa([x for x in bpy.context.scene.objects if x.type == 'MESH' and x.parent == arm])
     # clips (como heroes_cc0.construir)
     tracks = []
     for dest, src in H.MAPA_CLIPS.items():
@@ -336,6 +492,7 @@ def construir(clase, exportar=True):
         bpy.data.objects.remove(o, do_unlink=True)
     vis = [arm] + [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.parent == arm]
     total = H.tri_total(vis)
+    color_activo_blanco(vis)
     if exportar:
         os.makedirs(SALIDA, exist_ok=True)
         bpy.ops.object.select_all(action='DESELECT')
@@ -346,7 +503,7 @@ def construir(clase, exportar=True):
                                   export_format='GLB', use_selection=True,
                                   export_animations=True, export_animation_mode='NLA_TRACKS',
                                   export_apply=False, export_materials='EXPORT',
-                                  export_image_format='AUTO')
+                                  export_image_format='AUTO', export_vertex_color='ACTIVE')
     return arm, vis, total
 
 

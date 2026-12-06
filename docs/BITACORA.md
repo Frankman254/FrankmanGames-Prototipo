@@ -1,3 +1,9 @@
+## 2026-12-06 · REB-20 (tanda 3): héroes
+
+- Los seis héroes (`heroes_h/` y `heroes_m/`), regenerados con `scripts/blender/heroe_hombre.py --anime [--sexo m]`. La base de la cabeza anime se abría sobre los hombros y mostraba un aro blanco encima del cuello del traje. Ahora se ciñe al cuello, con los pesos del anillo vecino y un único UV de piel (`cenir_cuello`, entre 256 y 267 vértices por héroe).
+- La ropa (cuerpo, mangas, botas, cinto, hombrera) lleva oclusión por rayos en COLOR_0, que se exporta como atributo activo (`export_vertex_color='ACTIVE'`). Cabeza, pelo y cejas llevan COLOR_0 blanco, sin cambio visual. Las cejas, el iris y los peinados de REB-13 y las ranuras de color de REB-12 no cambian. Triángulos iguales que en REB-13.
+- `validar_heroe_hombre.py` comprueba además el cuello ceñido, el rango de oclusión de la ropa y el blanco de cabeza y pelo: VALIDAR OK en los seis. Antes y después en Electron (creación de personaje, tres clases × dos sexos) en `work/claude-reb20/qa/shots/`; comparativas y diagnósticos en `work/claude-reb20/heroes/` (`comparativa_heroes.jpg`, `comparativa_cuellos.jpg`). Suite de 5.534 pruebas y typecheck en verde.
+
 ## 2026-12-06 · CDX-MUNDO-01: referencias para la vegetación y el suelo de la rebanada
 
 - Cinco láminas de bosque seco, árboles y palmas, costa, sotobosque y sabana. Cada una muestra cuatro referencias con su frente, perfil y paleta. La sexta reúne roca de costa, peña seca, piedras de camino, sendero seco, borde de sabana y orilla húmeda.
