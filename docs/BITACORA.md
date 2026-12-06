@@ -1,3 +1,9 @@
+## 2026-12-06 · CDX-MUNDO-01: referencias para la vegetación y el suelo de la rebanada
+
+- Cinco láminas de bosque seco, árboles y palmas, costa, sotobosque y sabana. Cada una muestra cuatro referencias con su frente, perfil y paleta. La sexta reúne roca de costa, peña seca, piedras de camino, sendero seco, borde de sabana y orilla húmeda.
+- Ilustraciones low-poly de referencia creadas con ImageGen. Las vistas de cada planta comparten escala entre sí. Las filas usan encuadres propios. Para los nombres y rasgos se consultó el [atlas de árboles de Panamá del Smithsonian](https://ctfs.si.edu/PanamaAtlas/maintreeatlas.php).
+- Verificadas las 20 parejas vegetales, los seis estudios de suelo, sus rótulos y los tamaños de los PNG. Evidencia en `work/codex-cdxmundo01/`, con vista conjunta en `conjunto.jpg`. Suite de 5.534 pruebas y typecheck en verde.
+
 ## 2026-12-06 · REB-14: el faro y las misiones de Iguanera, con las decisiones del creador
 
 - Creador: «Bajar densidad del faro» → subzona `iguanera_faro` (40 m, densidad 2 en vez de 6) en `data/zones.json`, con su bioma, patrón y música de Iguanera. «Satos a nivel 1–2» y luego «Ambas cosas» → `spawn.levelMax` por objetivo en `data/rpg/quests.json` (`a1_despertar` 1, `a1_piedra` 2); el tope nunca pasa del nivel del jugador (`QuestLog`), y `World.spawnQuestEnemies` solo recorta el nivel de la zona. Cifras `PROPUESTA`. Anotado en `ACCIONES_CREADOR.md` y `00_DECISIONES.md`, con la corrección de que `a1_piedra` no tiene lobo alfa.
