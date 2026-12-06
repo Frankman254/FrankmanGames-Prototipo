@@ -328,7 +328,6 @@ def diablillo():
     rig.export('diablillo.glb')
 
 
-bestia()
-arquero()
-chaman()
+# bestia, arquero y chaman los rehace scripts/blender/enemigos_rebanada.py (REB-20, tanda 2);
+# sus funciones quedan aquí como historia y no se ejecutan para no pisar los GLB nuevos.
 diablillo()

@@ -1,3 +1,18 @@
+## 2026-12-06 · REB-20 (tanda 2): sato, arquero y curandero rehechos con color por vértice
+
+- Los monstruos de la rebanada que seguían con modelos viejos de 860–1.500 triángulos y color plano eran tres plantillas. `bestia` la usan melee, alpha_wolf y night_sato (los satos). `arquero` la usan ranged y trapper. `chaman` la usa summoner (Curandero de Huesos). Los comejenes y duendes de REB-17 ya estaban esculpidos con color por vértice y no se tocaron.
+- `scripts/blender/enemigos_rebanada.py` los rehace con `fg_bicho.py`. Mantiene plantillas, huesos de socket, clips y ranuras de paleta de `data/assets.json`, así que no cambia nada en `src/`.
+  - Sato: una sola piel esculpida (tronco, cuello, cabeza y patas en cadena de metabolas), oreja doblada, crin, costillas y manchas por vértice. Tiene 19 huesos y los clips Reposo, Correr, Atacar, Aullar, Esquivar, Golpeado y Morir.
+  - Arquero del monte: cabeza grande de nariz larga y orejas planas, capucha con punta caída, túnica de harapos, carcaj y arco en `handL`.
+  - Curandero: cara arrugada, barba, capucha con corona de huesecillos, túnica de campana hasta el suelo, collar, totuma y bastón con orbe que luce (`brillo_trim`) en `handR`.
+- Ciclos de lámina (`work/claude-reb20/monstruos/`):
+  - Sato v1 → v5: las patas de tubo se pellizcaban y la cabeza se separaba al aullar. Se unió todo en una piel, se engrosaron las patas y el aullido pasó a ser de pie.
+  - Curandero v1 → v3: la túnica de bolas pasó a campana continua, la capucha envuelve la cabeza y el bastón queda vertical en la mano.
+- Triángulos: 5.926, 5.962 y 5.972 (tope 6.000 de la familia criatura). El validador nuevo `validar_enemigos_rebanada.py` comprueba presupuesto, clips, sockets, color por vértice y apoyo en el suelo. `validar_enemigos.py` queda solo para el diablillo, y `enemigos.py` ya no escribe estos tres GLB.
+- Electron: los doce monstruos de la rebanada en fila en el muelle de Iguanera, antes y después, en `work/claude-reb20/qa/shots/{antes,despues}-monstruos-{juego,cerca}.jpg`.
+- `npm test` (505 archivos aprobados y 1 omitido; 5.534 pruebas aprobadas y 1 `todo`), `npm run typecheck` y `npm run build` en verde.
+- Pendiente: los héroes, en la tanda 3.
+
 ## 2026-12-06 · REB-20 (tanda 1): 53 piezas de flora y piedra con color por vértice
 
 - `scripts/blender/flora_rebanada.py` genera dos catálogos nuevos desde cero, cada uno con un solo material, color por vértice (COLOR_0), degradado de base a punta, oclusión junto al suelo y manchas de ruido:

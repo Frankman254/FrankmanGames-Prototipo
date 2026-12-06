@@ -35,7 +35,7 @@ const GROUP_COVERED = new Set([
   'zancudo.glb',
   // validar_fauna_aves.py
   'ave_gallote.glb', 'ave_tijereta.glb', 'quetzal.glb', 'buho.glb', 'pavo_griton.glb',
-  // validar_enemigos.py
+  // validar_enemigos.py (diablillo) y validar_enemigos_rebanada.py (REB-20: arquero, bestia, chaman)
   'arquero.glb', 'bestia.glb', 'duende_tirapiedras.glb', 'diablillo.glb', 'copito.glb', 'brasita.glb',
   // validar_comejenes.py (REB-17; los duendes con `-- duendes`)
   'comejen_raso.glb', 'comejen_soldado.glb', 'comejen_nido.glb', 'comejenal_mayor.glb',

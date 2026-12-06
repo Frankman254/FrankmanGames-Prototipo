@@ -1,4 +1,5 @@
-# Valida los cuatro modelos base de enemigos y su contrato con el juego.
+# Valida el diablillo y su contrato con el juego. Bestia, arquero y chamán (REB-20)
+# los valida validar_enemigos_rebanada.py, con el presupuesto de la familia criatura.
 # blender --background --python scripts/blender/validar_enemigos.py
 import os
 
@@ -8,9 +9,6 @@ import bpy
 ROOT = os.path.normpath(os.path.join(os.path.dirname(bpy.path.abspath(__file__)), '..', '..'))
 COMMON_BIPED = {'Reposo', 'Caminar', 'Correr', 'Rodar', 'Golpeado', 'Morir'}
 SPECS = {
-    'bestia': ('FG_Bestia', {'Reposo', 'Correr', 'Atacar', 'Aullar', 'Esquivar', 'Golpeado', 'Morir'}),
-    'arquero': ('FG_Arquero', COMMON_BIPED | {'Disparar'}),
-    'chaman': ('FG_Chaman', COMMON_BIPED | {'Conjurar'}),
     'diablillo': ('FG_Diablillo', COMMON_BIPED | {'Atacar', 'Lanzar'}),
 }
 
