@@ -16470,6 +16470,27 @@ const scenarios = {
                 await sleep(1000);
             }
         };
+        // REB-14 (corrida 12): a nivel 2, camino de la Piedra, murió andando con cinco pociones
+        // mientras le pegaban por la espalda. Un jugador no sigue andando con un enemigo encima:
+        // si alguno a menos de 4 m le está atacando, se para, le pega con clic y hechizos y luego sigue.
+        const defendIfAttacked = async (radius = 4) => {
+            for (let round = 0; round < 25; round++) {
+                const foe = await js(
+                    `(() => { const p=${W}.player; if (!p.alive) return null; const f=${W}.enemies.list.filter(e=>['telegraph','attack','recover'].includes(e.state)&&Math.hypot(e.pos.x-p.pos.x,e.pos.y-p.pos.y)<${radius}).sort((a,b)=>Math.hypot(a.pos.x-p.pos.x,a.pos.y-p.pos.y)-Math.hypot(b.pos.x-p.pos.x,b.pos.y-p.pos.y))[0]; return f ? f.id : null; })()`,
+                );
+                if (foe === null) return;
+                await drinkIfLow();
+                try {
+                    await clickMesh(`enemyHit${foe}`);
+                } catch {
+                    if (!(await clickProjectedEnemy(foe))) return;
+                }
+                for (const [code, k] of [['KeyQ', 'q'], ['KeyA', 'a'], ['KeyW', 'w']]) await key(code, k);
+                await drinkIfLow();
+                await sleep(900);
+                if (await locate('button', 'Tomar todo')) await button('Tomar todo');
+            }
+        };
         const noteBlocker = (step, reason, at) => {
             bloqueos.push({ paso: step, motivo: reason, posicion: at });
             console.log(`     BLOQUEO ${step}: ${reason} · ${JSON.stringify(at)}`);
@@ -16508,6 +16529,7 @@ const scenarios = {
             await restBeforeLeaving();
             for (let i = 0; i < 120; i++) {
                 await drinkIfLow();
+                await defendIfAttacked();
                 at = await position();
                 if (!at.alive) break;
                 const distance = Math.hypot(at.x - x, at.y - y);
@@ -16747,6 +16769,10 @@ const scenarios = {
                     `(() => { const s=${W}.shoals.nearest('poza_iguanera', ${W}.player.pos); return s ? {x:s.x,y:s.y} : null; })()`,
                 );
                 if (!shoal) break;
+                // REB-14: pescando también contesta a quien le ataca, aunque sea de lejos (en la simulación
+                // un cazador de nivel 4 moría pescando el pasaje entre dos tirapiedras sin beber).
+                await defendIfAttacked(16);
+                await drinkIfLow();
                 await js(`${W}.commandFish({x:${shoal.x},y:${shoal.y}})`);
                 await until(`${W}.fishing?.state==='bite'`, 30000, `picada (${questId})`);
                 await js(`${W}.commandFish(null)`);
@@ -16828,6 +16854,8 @@ const scenarios = {
             // REB-14: (660, 275) cae en un matorral sólido; el paso libre va por (664, 271).
             await walkRoute('camino al monte', [[634, 244], [664, 271], [690, 296], [700, 300]]);
             await fightQuest('q_igu_duendes', ['ranged'], 2);
+            // REB-14: desde el monte Don Eligio queda a ~90 m y fuera de pantalla; se vuelve por el sendero, como un jugador.
+            await walkRoute('vuelta del monte', [[690, 296], [664, 271], [634, 244]]);
             await talkQuest('warden_igu', 'turnIn', 'q_igu_duendes');
             await talkQuest('boat_igu', 'offer', 'q_igu_pesca');
             await walkRoute('camino a la poza', [[700, 243], [740, 243], [782, 242], [791, 240]]);
@@ -16838,12 +16866,14 @@ const scenarios = {
             await walkRoute('camino a la roca del sur', [[740, 243], [716, 205], [738, 172], [760, 150]]);
             await fightQuest('q_igu_marcas', ['alpha_wolf', 'melee'], 3);
             await walkToPoint('roca marcada', 760, 150);
+            // REB-14: de vuelta a Don Eligio por el sendero de la playa, no en línea recta.
+            await walkRoute('vuelta de la roca del sur', [[738, 172], [716, 205], [700, 243], [660, 243], [634, 244]]);
             await talkQuest('warden_igu', 'turnIn', 'q_igu_marcas');
 
             // REB-14: el faro (870, 257) se visita al final, con las misiones hechas. Junto a él
             // aparecen a la vez cinco o seis enemigos de nivel 3 (curandero que invoca, tirapiedras,
             // sato con Embestida): mató al personaje a nivel 1 (corridas 03 y 06) y a nivel 3 (08).
-            // Densidad y nivel son del creador (ACCIONES_CREADOR, REB-14); aquí no se tocan.
+            // El creador eligió «Bajar densidad del faro» (2026-12-05): subzona iguanera_faro en data/zones.json.
             await walkRoute('camino al faro viejo', [[634, 244], [660, 243], [700, 243], [740, 243], [782, 242], [792, 228], [822, 232], [850, 248], [870, 257]]);
             await capture('iguana-hito-faro', 870, 257);
             await walkRoute('vuelta del faro', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243]]);

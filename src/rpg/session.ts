@@ -63,7 +63,7 @@ export interface SessionWorld {
     /** Enfriamiento y coste de cada hueco de la barra. */
     hotbarState(): HotbarSlotState[];
     /** Slice 06: pone enemigos de una misión alrededor de un punto. */
-    spawnQuestEnemies?(archetype: string, count: number, at: Vec2, radius: number): void;
+    spawnQuestEnemies?(archetype: string, count: number, at: Vec2, radius: number, levelMax?: number): void;
 }
 
 /** Cada cuánto (s) se mira la posición del jugador para los objetivos de «llegar a». */
@@ -167,7 +167,8 @@ export class GameSession implements GameSessionApi {
     ) {
         this.energy = new Energy(content.energy);
         this.questLog = new QuestLog(content, character, {
-            spawn: (archetype, count, at, radius) => this.world?.spawnQuestEnemies?.(archetype, count, at, radius),
+            // Pasa los mismos argumentos que recibe: el tope de nivel solo va si la misión lo pone.
+            spawn: (...args) => this.world?.spawnQuestEnemies?.(...args),
             drop: (inst) => this.world?.dropToGround(inst),
         });
         // Se suscribe antes que la interfaz: cuando ésta abre el diálogo de un

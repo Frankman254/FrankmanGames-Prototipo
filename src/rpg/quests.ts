@@ -171,7 +171,7 @@ export function createObjective(def: QuestObjectiveDef): QuestObjective {
 /** Lo que el diario pide al mundo cuando hay uno (opcional). */
 export interface QuestHooks {
     /** Pone `count` enemigos de ese arquetipo alrededor de un punto (objetivos de matar con `spawn`). */
-    spawn?(archetype: string, count: number, at: { x: number; y: number }, radius: number): void;
+    spawn?(archetype: string, count: number, at: { x: number; y: number }, radius: number, levelMax?: number): void;
     /** Deja en el suelo lo que no cupo en la mochila. */
     drop?(inst: ItemInstance): void;
 }
@@ -477,8 +477,11 @@ export class QuestLog {
         a.objectives.forEach((o, i) => {
             if (o.def.type !== 'kill' || !o.def.spawn) return;
             const missing = o.required - a.progress[i]!;
-            if (missing > 0)
-                spawn(o.def.archetypes[0]!, missing, { x: o.def.spawn.x, y: o.def.spawn.y }, o.def.spawn.radius);
+            if (missing <= 0) return;
+            const { x, y, radius, levelMax } = o.def.spawn;
+            if (levelMax === undefined) spawn(o.def.archetypes[0]!, missing, { x, y }, radius);
+            // REB-14 (creador, 2026-12-06: «Ambas cosas»): con tope de misión, tampoco pasan del nivel del jugador.
+            else spawn(o.def.archetypes[0]!, missing, { x, y }, radius, Math.min(levelMax, this.character.level));
         });
     }
 

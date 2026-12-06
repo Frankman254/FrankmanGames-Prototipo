@@ -44,15 +44,19 @@ describe('biblioteca de patrones', () => {
     });
 
     it('cada zona del mapa tiene su lenguaje geométrico, y no se repite', () => {
-        const pairs = new Set<string>();
+        // REB-14 (creador, 2026-12-05: «Bajar densidad del faro»): una subzona con el mismo nombre
+        // (iguanera_faro) es el mismo sitio para el jugador y lleva el patrón de su zona; los nombres distintos no se repiten.
+        const byName = new Map<string, string>();
         for (const z of zones.zones) {
             const p = zonePattern(z.id);
             expect(p, z.id).not.toBeNull();
             expect(PATTERN_FAMILIES).toContain(p!.family);
             expect(PATTERN_PALETTES).toContain(p!.palette);
-            pairs.add(`${p!.family}:${p!.palette}`);
+            const pair = `${p!.family}:${p!.palette}`;
+            expect(byName.get(z.name) ?? pair, z.id).toBe(pair);
+            byName.set(z.name, pair);
         }
-        expect(pairs.size).toBe(zones.zones.length);
+        expect(new Set(byName.values()).size).toBe(byName.size);
         expect(Object.keys(definitions.zones).sort()).toEqual(zones.zones.map((z) => z.id).sort());
     });
 

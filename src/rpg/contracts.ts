@@ -1089,7 +1089,8 @@ export type QuestObjectiveDef =
           archetypes: string[];
           count: number;
           text: string;
-          spawn?: { x: number; y: number; radius: number };
+          /** `levelMax`: tope de nivel de los que aparecen (REB-14, `a1_despertar` y `a1_piedra`), que además nunca pasa del nivel del jugador; sin él, el de la zona. */
+          spawn?: { x: number; y: number; radius: number; levelMax?: number };
       }
     /** Tener `count` en la mochila. `consume` = se entregan al terminar (si no, sólo se enseñan). */
     | { type: 'collect'; itemId: string; count: number; consume: boolean; text: string }

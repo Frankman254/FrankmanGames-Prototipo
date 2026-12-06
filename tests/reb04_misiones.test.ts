@@ -268,7 +268,8 @@ describe('REB-04: reparto de XP y datos', () => {
                 if (o.type !== 'kill' || !o.spawn) continue;
                 const zone = zones.zoneAt(o.spawn)?.id;
                 if (q.chain === 'Encargos del pueblo') continue; // tests/zones.test.ts
-                if (isla(q)) expect(zone, q.id).toBe('iguanera');
+                // REB-14 (creador, 2026-12-05): el faro es la subzona iguanera_faro, misma isla y franja con menos densidad.
+                if (isla(q)) expect(['iguanera', 'iguanera_faro'], q.id).toContain(zone);
                 else if (tierraFirme(q)) expect(zone, q.id).toBe('sabanas');
                 else throw new Error(`${q.id}: monstruos de misión sin zona comprobada`);
             }

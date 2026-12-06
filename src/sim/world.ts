@@ -866,7 +866,8 @@ export class World implements SessionWorld {
     }
 
     /** Slice 06: enemigos que pide una misión, repartidos en un círculo alrededor de `at`. */
-    spawnQuestEnemies(archetype: string, count: number, at: Vec2, radius: number): void {
+    /** `levelMax` (REB-14): tope de nivel de los de la misión; el nivel de la zona manda por debajo. */
+    spawnQuestEnemies(archetype: string, count: number, at: Vec2, radius: number, levelMax?: number): void {
         if (!this.data.enemies.archetypes[archetype] || this.interior) return;
         const z = this.data.zone;
         for (let i = 0; i < count; i++) {
@@ -881,7 +882,8 @@ export class World implements SessionWorld {
             const spot = cell === -2 ? p : this.grid.center(cell);
             // En el mundo por zonas, los de la misión salen con el nivel de la zona en la que caen.
             const zone = this.population ? this.zoneMap.zoneAt(spot) : null;
-            const level = zone && !zone.safe ? rollLevel(this.rng, zone, 0, spot, this.levelRangeOf(archetype)) : null;
+            const rolled = zone && !zone.safe ? rollLevel(this.rng, zone, 0, spot, this.levelRangeOf(archetype)) : null;
+            const level = rolled !== null && levelMax !== undefined ? Math.min(rolled, levelMax) : rolled;
             this.spawnEnemy(archetype, spot, level);
         }
     }

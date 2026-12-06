@@ -1415,6 +1415,7 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
                     y: sr.num(so, 'y'),
                     radius: sr.num(so, 'radius', { min: 0, max: 40, def: 4 }),
                 };
+                if (so['levelMax'] !== undefined) def.spawn.levelMax = sr.num(so, 'levelMax', { int: true, min: 1, max: 200 });
             }
             return def;
         }

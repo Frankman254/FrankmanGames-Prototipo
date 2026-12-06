@@ -1,3 +1,11 @@
+## 2026-12-06 · REB-14: el faro y las misiones de Iguanera, con las decisiones del creador
+
+- Creador: «Bajar densidad del faro» → subzona `iguanera_faro` (40 m, densidad 2 en vez de 6) en `data/zones.json`, con su bioma, patrón y música de Iguanera. «Satos a nivel 1–2» y luego «Ambas cosas» → `spawn.levelMax` por objetivo en `data/rpg/quests.json` (`a1_despertar` 1, `a1_piedra` 2); el tope nunca pasa del nivel del jugador (`QuestLog`), y `World.spawnQuestEnemies` solo recorta el nivel de la zona. Cifras `PROPUESTA`. Anotado en `ACCIONES_CREADOR.md` y `00_DECISIONES.md`, con la corrección de que `a1_piedra` no tiene lobo alfa.
+- Pruebas nuevas: `tests/reb14_faroIguanera.test.ts`, `tests/reb14_piedraNivel.test.ts`, `tests/reb14_nivelMision.test.ts`. `reb04_misiones` y `patterns` aceptan la subzona del faro como parte de Iguanera (mismo nombre, mismo patrón).
+- Simulación rápida de J-R4 (`work/claude-reb14/jr4sim.ts`, mundo de `scripts/rebanada/medidor.ts`, bot «medio»): las tres clases × 8 semillas recorren la ruta entera de Iguanera, faro y pasaje incluidos. 23/24 completos y ninguna muerte; el que falta se queda sin intentos de pesca para el pasaje. Resultado en `work/claude-reb14/jr4sim.{log,json}`.
+- J-R4 en Electron (`scripts/qaElectron.mjs`) se defiende si le atacan al andar o al pescar, y vuelve por los senderos desde el monte y la roca del sur. Corrida `work/claude-reb14/electron-14.log`: las cinco misiones de la isla, las dos pescas, el faro y el cruce a Pedasol vivos (106/107). Se agota el tope de 1500 s camino de Sabanas.
+- `npm test`: 5533 en verde; falla solo `jl259_glbValidator` por `assets/models/flora_rebanada.glb`, de REB-20 y sin commit. Typecheck y `docs:check` en verde.
+
 ## 2026-12-06 · REB-20 (tanda 2): sato, arquero y curandero rehechos con color por vértice
 
 - Los monstruos de la rebanada que seguían con modelos viejos de 860–1.500 triángulos y color plano eran tres plantillas. `bestia` la usan melee, alpha_wolf y night_sato (los satos). `arquero` la usan ranged y trapper. `chaman` la usa summoner (Curandero de Huesos). Los comejenes y duendes de REB-17 ya estaban esculpidos con color por vértice y no se tocaron.

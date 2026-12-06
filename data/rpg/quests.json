@@ -27,9 +27,11 @@
           "count": 2,
           "text": "Satos que olfatean tus cosas",
           "spawn": {
+            "_nota": "REB-14 (creador, 2026-12-06: «Ambas cosas»): los satos de la misión no pasan de nivel 1 ni del nivel del jugador. PROPUESTA.",
             "x": 688,
             "y": 204,
-            "radius": 4
+            "radius": 4,
+            "levelMax": 1
           }
         },
         {
@@ -74,9 +76,11 @@
           "count": 3,
           "text": "Satos echados sobre la Piedra",
           "spawn": {
+            "_nota": "REB-14 (creador, 2026-12-05: «Satos a nivel 1–2»; 2026-12-06: «Ambas cosas»): los tres satos de la misión no pasan de nivel 2 ni del nivel del jugador. PROPUESTA.",
             "x": 736,
             "y": 162,
-            "radius": 5
+            "radius": 5,
+            "levelMax": 2
           }
         },
         {

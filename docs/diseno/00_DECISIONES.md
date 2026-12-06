@@ -117,6 +117,11 @@ Actualización del creador (2026-12-04, armas y tutorial de inicio; en el chat d
 - **Saltar el tutorial** deja el inventario vacío: el jugador sale al mundo a pelear con los bichos y hacer las demás misiones.
 - **Estado.** Hasta que exista el tutorial (REB-19), la partida nueva sigue con el kit puesto de REB-10. Qué piezas tiene el set, qué pasos y en qué orden son `PROPUESTA` hasta que el creador los vea.
 
+Actualización del creador (2026-12-05, densidad de Iguanera; en el chat del coordinador, detalle en [ACCIONES_CREADOR](../ACCIONES_CREADOR.md#respondida-reb-14-densidad-de-iguanera-junto-al-faro-y-la-piedra)):
+- **Faro: «Bajar densidad del faro».** Nacen menos monstruos solo alrededor del faro viejo (870, 257); el resto de Iguanera sigue en niveles 1–3 y densidad 6. Hecho con la subzona `iguanera_faro` (40 m, densidad 2, `PROPUESTA`).
+- **`a1_piedra`: «Satos a nivel 1–2».** Los tres Satos Cimarrones de la misión no pasan de nivel 2; el resto de Iguanera sigue en 1–3. Sustituye a la primera respuesta, «Bajar el lobo alfa a nivel 2», que contestaba a una pregunta equivocada: la misión no tiene lobo alfa. Se aplica con un tope de nivel por objetivo (`spawn.levelMax` en `data/rpg/quests.json`, `PROPUESTA`).
+- **Enemigos de misión de Iguanera: «Ambas cosas»** (2026-12-06). Tope fijo por misión (`a1_despertar` nivel 1, `a1_piedra` nivel 2) y, además, nunca más nivel que el jugador. Va en `spawn.levelMax` de `data/rpg/quests.json` (`PROPUESTA`).
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

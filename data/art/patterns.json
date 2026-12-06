@@ -170,6 +170,10 @@
       "family": "laberinto",
       "palette": "selva"
     },
+    "iguanera_faro": {
+      "family": "laberinto",
+      "palette": "selva"
+    },
     "iguanera_muelle": {
       "family": "zigzag",
       "palette": "dorado"

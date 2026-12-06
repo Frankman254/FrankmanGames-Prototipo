@@ -44,6 +44,8 @@ export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
     macanas: 'herrera',
     sarigua: 'herrera',
     iguanera: 'iguanera',
+    // REB-14: el faro de Iguanera es una subzona de menos densidad; suena como el resto de la isla.
+    iguanera_faro: 'iguanera',
     baru: 'tierras_altas',
     boquete: 'tierras_altas',
     cerro_punta: 'tierras_altas',

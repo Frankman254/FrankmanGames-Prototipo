@@ -6,13 +6,13 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
-## Pregunta pendiente (REB-14: densidad de Iguanera junto al faro y la Piedra)
+## Respondida (REB-14: densidad de Iguanera junto al faro y la Piedra)
 
 Medido el 2026-12-05 en nueve corridas de J-R4 en Electron (`work/claude-reb14/electron-0N.log`). No se tocó ninguna cifra.
 
 - El tramo del mirador del arrecife ya se cruza vivo: J-R4 va y vuelve por los senderos nuevos, bebe con poca vida y descansa antes de salir (corrida 08).
 - Junto al faro (870, 257) atacan a la vez cinco o seis enemigos de nivel 3: un Curandero de Huesos que invoca, un Duende Tirapiedras, Satos Cimarrones con Embestida. Mataron al personaje a nivel 1 (corridas 03 y 06) y a nivel 3 (corrida 08). J-R4 ya visita el faro al final.
-- `a1_piedra` (tres enemigos en la playa de la Piedra, con el lobo alfa) a nivel 2: gana en las corridas 02 y 08 y muere en la 07 y la 09.
+- `a1_piedra` (tres enemigos en la playa de la Piedra) a nivel 2: gana en las corridas 02 y 08 y muere en la 07 y la 09. La pregunta original decía «con el lobo alfa» y era un error: ver la corrección abajo.
 - La zona tiene niveles 1–3 y densidad 6 por igual en toda la isla.
 
 Decide el creador:
@@ -20,7 +20,15 @@ Decide el creador:
 2. ¿Baja la densidad de Iguanera, o solo alrededor del faro?
 3. ¿Se deja como está y el jugador tiene que subir antes de ir al faro?
 
-Mientras no respondas, J-R4 no puede pasar entero de forma fiable.
+**Respuestas del creador (2026-12-05, en el chat del coordinador):** 1. «Bajar densidad del faro». 2. «Satos a nivel 1–2» (elegida tras leer la corrección; sustituye a la primera respuesta, «Bajar el lobo alfa a nivel 2»).
+
+Entendido:
+- 1: menos monstruos solo alrededor del faro; el resto de la isla queda igual. Hecho en REB-14: subzona `iguanera_faro` de 40 m con densidad 2 en vez de 6 (`PROPUESTA`). En la simulación, a menos de 40 m del faro nacen de media 1 monstruo en vez de 2,7.
+- 2: corrección: la pregunta describía mal la misión. En Iguanera, `a1_piedra` no tiene lobo alfa: hace aparecer tres Satos Cimarrones de nivel 1–3, y el que mata es uno de nivel 3 contra un jugador de nivel 2. Con eso a la vista, el creador eligió «Satos a nivel 1–2». Hecho: el objetivo de caza de `a1_piedra` en `data/rpg/quests.json` lleva `levelMax: 2` (tope de nivel por objetivo, `PROPUESTA`); los tres satos salen con el nivel de la zona y nunca por encima de 2. El resto de Iguanera sigue en 1–3. Prueba: `tests/reb14_piedraNivel.test.ts`.
+
+**Nivel de los enemigos de misión en Iguanera (2026-12-06, en el chat del coordinador):** el creador eligió «Ambas cosas»: un tope fijo por misión (`a1_despertar` nivel 1, `a1_piedra` nivel 2) y, además, esos enemigos nunca tienen más nivel que el jugador.
+
+Hecho en REB-14: `spawn.levelMax` en `data/rpg/quests.json` (1 en `a1_despertar`, 2 en `a1_piedra`, `PROPUESTA`). Al aparecer, el tope que se usa es el menor entre el de la misión y el nivel del jugador (`QuestLog`); el mundo solo recorta el nivel que da la zona. Pruebas: `tests/reb14_nivelMision.test.ts` y `tests/reb14_piedraNivel.test.ts`.
 
 ## Respondida (REB-10: por qué muere el nivel 1 en `a1_despertar`)
 
