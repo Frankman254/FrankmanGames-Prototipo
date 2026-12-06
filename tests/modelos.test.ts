@@ -48,6 +48,9 @@ describe('assets/models', () => {
             'casa_creador_espejo_interior.glb',
             // NAV-02: piezas fijas del mapa de Navidad; el parpadeo de luces lo hace el juego.
             'navidad.glb',
+            // REB-20: catálogos de flora y piedra de la rebanada, con color por vértice.
+            'flora_rebanada.glb',
+            'piedra_rebanada.glb',
         ];
         const missing = readdirSync(DIR).filter(
             (f) => f.endsWith('.glb') && !FIXED.includes(f) && clips(f).length === 0,

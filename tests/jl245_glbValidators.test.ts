@@ -40,6 +40,8 @@ const GROUP_COVERED = new Set([
   // validar_comejenes.py (REB-17; los duendes con `-- duendes`)
   'comejen_raso.glb', 'comejen_soldado.glb', 'comejen_nido.glb', 'comejenal_mayor.glb',
   'duende_tirapiedras_reb17.glb', 'duende_escondedor.glb', 'duende_ladron.glb',
+  // validar_flora_rebanada.py (REB-20; valida también la piedra)
+  'piedra_rebanada.glb',
   // validar_brujas_sirena.py
   'bruja_bajareque.glb', 'bruja_manglar.glb', 'bruja_perlas.glb', 'sirena_desafinada.glb',
   // validar_chamanes.py

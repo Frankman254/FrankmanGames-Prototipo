@@ -1,3 +1,18 @@
+## 2026-12-06 · REB-20 (tanda 1): 53 piezas de flora y piedra con color por vértice
+
+- `scripts/blender/flora_rebanada.py` genera dos catálogos nuevos desde cero, cada uno con un solo material, color por vértice (COLOR_0), degradado de base a punta, oclusión junto al suelo y manchas de ruido:
+  - `flora_rebanada.glb`: 33 piezas. Pasto en mata, alto y seco; flores amarillas, moradas, blancas y rojas; helechos y palmas con frondas de folíolos; heliconias erguidas y colgantes; matorral de bosque seco; cactus de columna y de pencas; uvero de hojas redondas.
+  - `piedra_rebanada.glb`: 20 piezas. Rocas lisas, peñas, roca con musgo y basalto de costa, todas con caras de fractura y cavidades. También bordes de camino, piedritas sueltas, raíces, troncos secos y un tocón.
+- Ciclos de la lámina (`work/claude-reb20/lamina_v1…v3_*.png`):
+  - v1 → v2: matorrales de bolas finas, uvero de hoja grande y redonda, frondas de folíolos y cactus oliva.
+  - v2 → v3: rocas con fracturas y oscurecido en las cavidades.
+- `validar_flora_rebanada.py` comprueba nombres, apoyo en el suelo, huella centrada, topes de triángulos, un material y color sin tramos planos.
+- El motor ahora lee COLOR_0 en `src/render/catalogGeometry.ts` (VEC3 o VEC4; float o entero normalizado) y lo multiplica por el color del material. `ambientView` carga los dos catálogos.
+- Las 53 huellas entran en `data/ambient.json` (`pieces`); las cuatro grandes son sólidas. No se tocaron las capas: Junie las reparte en JL-DET-02.
+- Prueba nueva: `tests/reb20_floraColor.test.ts`.
+- En Electron, la fila de piezas junto al jugador en el muelle de Iguanera se ve en `work/claude-reb20/qa/shots/piezas-{juego,cerca}.jpg`. Las capturas «antes» por zona están en `qa/shots/antes-*`. Las de «después» por zona esperan a que JL-DET-02 coloque las piezas.
+- Pendiente: pulir los monstruos de la rebanada (también los de REB-17) y los héroes, en la tanda 2.
+
 ## 2026-12-06 · CDX-BLENDER-01: candidato para el faro viejo de Iguanera
 
 - Lámina original y modelo low-poly de 9,5 m con planta de 4,26 × 4,52 m y origen al ras del suelo. El editable separa siete piezas. El GLB reúne dos materiales con color por vértice.

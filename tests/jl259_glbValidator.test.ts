@@ -220,7 +220,7 @@ function classifyFamily(name: string): string {
   // Props de mazmorra / decoración
   if (/^(cofre|pozo|estandarte|farola|prop_)/.test(base)) return 'props';
   // Catálogos / kits modulares
-  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo)/.test(base)) return 'catalogos';
+  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|piedra_rebanada)/.test(base)) return 'catalogos';
   // Mazmorra
   if (/^mazmorra/.test(base)) return 'mazmorra';
   // NPC

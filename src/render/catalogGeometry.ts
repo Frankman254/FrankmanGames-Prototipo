@@ -1,7 +1,8 @@
 // Lectura de un catálogo GLB de piezas estáticas con varios materiales planos por pieza
 // (detalle de suelo, costa, caminos rurales). Cada nodo sale como una sola geometría con
 // el color de cada material horneado por vértice: así cientos de piezas distintas caben
-// en una malla y un material. Puro: no usa el motor, se prueba con Vitest.
+// en una malla y un material. Si la primitiva trae COLOR_0 (catálogos de REB-20), ese color
+// por vértice se multiplica por el del material antes de hornearlo. Puro: no usa el motor, se prueba con Vitest.
 
 export interface CatalogGeometry {
     positions: Float32Array;
@@ -21,9 +22,10 @@ interface Accessor {
     count: number;
     type: string;
     byteOffset?: number;
+    normalized?: boolean;
 }
 
-const COMPONENTS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3 };
+const COMPONENTS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 const GLB_MAGIC = 0x46546c67;
 
 /** glTF guarda el color lineal; el material estándar del juego lo pinta tal cual. */
@@ -55,6 +57,30 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
         if (a.componentType === 5123) return Uint32Array.from(new Uint16Array(data.slice(start, start + n * 2)));
         throw new Error(`[catálogo] tipo de dato no admitido: ${a.componentType}`);
     };
+    /** COLOR_0 en lineal, RGB por vértice: VEC3 o VEC4, en float o entero normalizado. */
+    const readColor = (index: number): Float32Array => {
+        const a = json.accessors[index]!;
+        const bv = json.bufferViews[a.bufferView]!;
+        if (bv.byteStride) throw new Error('[catálogo] no se admiten búferes intercalados');
+        const start = binStart + (bv.byteOffset ?? 0) + (a.byteOffset ?? 0);
+        const width = COMPONENTS[a.type];
+        if (width !== 3 && width !== 4) throw new Error(`[catálogo] COLOR_0 debe ser VEC3 o VEC4, no ${a.type}`);
+        const n = a.count * width;
+        let raw: ArrayLike<number>;
+        let scale = 1;
+        if (a.componentType === 5126) raw = new Float32Array(data.slice(start, start + n * 4));
+        else if (a.componentType === 5123 && a.normalized) {
+            raw = new Uint16Array(data.slice(start, start + n * 2));
+            scale = 1 / 65535;
+        } else if (a.componentType === 5121 && a.normalized) {
+            raw = new Uint8Array(data.slice(start, start + n));
+            scale = 1 / 255;
+        } else throw new Error(`[catálogo] COLOR_0 con tipo no admitido: ${a.componentType}`);
+        const rgb = new Float32Array(a.count * 3);
+        for (let k = 0; k < a.count; k++)
+            for (let c = 0; c < 3; c++) rgb[k * 3 + c] = raw[k * width + c]! * scale;
+        return rgb;
+    };
     const out = new Map<string, CatalogGeometry>();
     for (const node of json.nodes) {
         if (node.mesh === undefined) continue;
@@ -64,11 +90,14 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
             const positions = read(p.attributes['POSITION']!) as Float32Array;
             const normals = read(p.attributes['NORMAL']!) as Float32Array;
             const base = json.materials?.[p.material ?? -1]?.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1, 1];
+            const vertexColor = p.attributes['COLOR_0'] === undefined ? null : readColor(p.attributes['COLOR_0']);
             return {
                 positions,
                 normals,
                 indices: read(p.indices) as Uint32Array,
+                base: [base[0]!, base[1]!, base[2]!] as const,
                 color: [toDisplay(base[0]!), toDisplay(base[1]!), toDisplay(base[2]!)] as const,
+                vertexColor,
             };
         });
         const vertices = parts.reduce((n, p) => n + p.positions.length / 3, 0);
@@ -87,7 +116,16 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
                 const at = [p.positions[k]!, p.positions[k + 1]!, -p.positions[k + 2]!] as const;
                 positions.set(at, o);
                 normals.set([p.normals[k]!, p.normals[k + 1]!, -p.normals[k + 2]!], o);
-                colors.set(p.color, o);
+                if (p.vertexColor) {
+                    colors.set(
+                        [
+                            toDisplay(p.vertexColor[k]! * p.base[0]),
+                            toDisplay(p.vertexColor[k + 1]! * p.base[1]),
+                            toDisplay(p.vertexColor[k + 2]! * p.base[2]),
+                        ],
+                        o,
+                    );
+                } else colors.set(p.color, o);
                 for (let a = 0; a < 3; a++) {
                     min[a] = Math.min(min[a]!, at[a]!);
                     max[a] = Math.max(max[a]!, at[a]!);
