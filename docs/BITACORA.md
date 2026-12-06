@@ -1,3 +1,10 @@
+## 2026-12-06 · CDX-BLENDER-01: candidato para el faro viejo de Iguanera
+
+- Lámina original y modelo low-poly de 9,5 m con planta de 4,26 × 4,52 m y origen al ras del suelo. El editable separa siete piezas. El GLB reúne dos materiales con color por vértice.
+- La fábrica validó 3.204 triángulos y dos primitivas para la familia escenario. El MCP reimportó la malla y capturó la silueta. Electron cargó el GLB con Babylon en un visor local y comprobó altura, apoyo y colores.
+- Typecheck y documentación correctos. La ejecución de `npm test` pasó 5.527 pruebas y registró cuatro fallos de procedencia, validador y animación en los GLB de flora y piedra de otra tarea en curso.
+- Evidencia en `work/codex-cdxblender01/`: `referencia.svg`, `lamina_modelo.jpg`, `mcp_silueta.png`, `electron.png` y los archivos reproducibles. La colocación en Iguanera queda pendiente de revisión del creador.
+
 ## 2026-12-06 · REB-13: cejas, iris y peinados nuevos de los héroes (propuesta)
 
 - `scripts/blender/cabeza_reb13.py`, llamado por `heroe_hombre.py --anime`, borra las cejas pintadas de la cara y añade cejas de verdad (`Ceja_natural/pobladas/finas/arqueadas`, tinte `hair`), un iris `Ojos` (tinte `eyes`, nuevo en la paleta) y peinados `Pelo_short/long/bun` que se ajustan al cráneo con holgura, sin huecos. El hombre y la mujer tienen cejas y peinados distintos. Los seis GLB están regenerados con las mismas 18 animaciones; los anteriores quedan en `work/claude-reb13/antes/`.
