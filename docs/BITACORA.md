@@ -1,3 +1,9 @@
+## 2026-12-07 · CDX-ICO-04: iconos de mapa y menú superior (Codex)
+
+- Diez marcadores de mapa y seis iconos de menú, con contorno oscuro, esmalte turquesa, oro y cobre. Maestros SVG originales y exportación PNG RGBA de 256 × 256 en `work/codex-cdxico04/{map,ui}/`. `comparativa.png` muestra los anteriores y los nuevos a 24 y 48 px en Electron.
+- Las seis acciones del menú conservan sus identificadores. En mapa, la misión disponible usa `mision_disponible` («!») y la misión por entregar usa `mision_entrega` («?»). `jugador` apunta arriba en el maestro y admite rotación. La sesión de Interfaz integra el lote y registra en `PROCEDENCIA.md` los archivos que promueva.
+- Export comprobado en Electron con 48 muestras de encuadre y opacidad entre 24, 48 y 256 px. Evidencia en `work/codex-cdxico04/verificacion.json`.
+
 ## 2026-12-07 · UI-EDIT-01: posiciones de la interfaz ancladas (Claude «FG · Interfaz»)
 
 - **Causa.** La posición vivía en dos almacenes (`WindowLayout` y el perfil) y cinco caminos la movían sin el jugador. Además, la fracción del hueco libre guardaba «abajo del todo» como fy 0,9946 y dejaba ~5 px debajo.
