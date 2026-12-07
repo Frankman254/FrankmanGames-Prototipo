@@ -1,3 +1,8 @@
+## 2026-12-07 · REB-16: misiones principales con las familias nuevas (bloqueada)
+
+- `RD-02` está completada y `REB-10` figura hecha, pero REB-16 requiere cambiar los objetivos en `data/rpg/quests.json`, archivo que la cola de Junie reserva a Claude B. No se modificaron misiones, pruebas ni archivos de Claude B.
+- Línea base: `npx tsc --noEmit` y `npx vitest run` en verde (506 archivos; 5.541 pruebas aprobadas, 1 omitida y 1 pendiente). Para reanudar, Claude debe integrar el cambio de misiones o reasignar ese archivo.
+
 ## 2026-12-07 · RD-02: franjas de nivel por subzona (Junie)
 
 - `data/zones.json` activa `pedasol_loma` 3–6, `sabanas_gallotes` 5–7 y `sabanas_comejenal` 7–10; los rangos de sus familias y jefes se acotan de forma explícita. Densidad, grupo y reaparición se conservan; el resto de Sabanas sigue por distancia. No se cambiaron cifras existentes.
