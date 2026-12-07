@@ -1,4 +1,5 @@
-// Iconos de arte (Codex, docs/GUIA_INTEGRACION_ARTE_AUDIO.md): PNG 256×256 por id en
+// Ilustraciones de contenido. Los controles temáticos usan systemIcons.ts.
+// PNG 256×256 por id en
 // `assets/icons/<familia>/<id>.png`. Si un id no tiene PNG, quien llama dibuja el de siempre
 // (SVG por código o emoji). No se recolorean: rareza, cantidad o duración son capas de interfaz.
 import { tr } from '../../i18n';

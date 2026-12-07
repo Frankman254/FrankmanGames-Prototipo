@@ -740,6 +740,74 @@ const uiFaults = () =>
   return out; })()`);
 
 const scenarios = {
+    async iconosSistema() {
+        const option = '.sys-btn:has([data-system-icon="options"])';
+        const more = '.sys-btn:has([data-system-icon="more_menu"])';
+        const inventory = '.hud-btn-inventory';
+        const opened = (sel) => `document.querySelector(${JSON.stringify(sel)})?.getAttribute('aria-expanded') === 'true'`;
+        const activate = (sel) => js(`document.querySelector(${JSON.stringify(sel)}).click()`);
+        const sample = (sel) => js(`(() => {
+            const icon = document.querySelector(${JSON.stringify(sel)} + ' .system-icon');
+            const rect = icon.getBoundingClientRect();
+            return { color: getComputedStyle(icon).color, shade: getComputedStyle(icon.querySelector('.system-icon-shade')).fill,
+                width: rect.width, accent: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() };
+        })()`);
+        await until(`Boolean(document.querySelector('.title-menu')?.offsetParent)`, 30000, 'portada');
+        check('Portada con glifos de control', await js(`Boolean(document.querySelector('.title-menu [data-system-icon="options"]'))`));
+        await newGame('QA Iconos');
+        await resize(1280, 720);
+        await until(`Boolean(document.querySelector(${JSON.stringify(option)})?.offsetParent)`, 10000, 'menú superior');
+        const art = () => js(`(async () => {
+            const { artIconUrl } = await import('/src/ui/menus/artIcons.ts');
+            const spell = document.querySelector('.hot-slot img.art-icon-spells');
+            return { stone: artIconUrl('map', 'piedra_pintada'), spell: spell?.src, filter: spell && getComputedStyle(spell).filter };
+        })()`);
+        const baseArt = await art();
+        const idle = await sample(option);
+        check('Opciones en dos tonos y con caja acotada', idle.color !== idle.shade && idle.width < 34 && idle.width > 12, JSON.stringify(idle));
+        await activate(more);
+        await until(opened(more), 3000, 'menú Más abierto');
+        check('El desplegable usa SVG en sus tres acciones', await js(`document.querySelectorAll('.sys-more .system-icon').length === 3`));
+        await shot('iconos-menu-mola');
+        await activate(option);
+        await until(opened(option), 3000, 'opciones abiertas');
+        const selected = await sample(option);
+        check('El color cambia al seleccionar Opciones', idle.color !== selected.color, JSON.stringify(selected));
+        await click('.opt-tab', 'Interfaz');
+        const applyTheme = (theme) => js(`(() => {
+            const select = document.querySelector('select[data-opt="theme"]');
+            select.value = ${JSON.stringify(theme)};
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        })()`);
+        await applyTheme('agua');
+        const blue = await sample(option);
+        check('El icono activo toma el nuevo acento', blue.accent === '#66bfff' && blue.color === 'rgb(102, 191, 255)', JSON.stringify(blue));
+        await shot('iconos-tema-agua');
+        await applyTheme('claro');
+        const light = await sample(option);
+        check('El sistema también responde al tema claro', light.color !== blue.color && light.accent !== blue.accent);
+        await shot('iconos-tema-claro');
+        await key('Escape', 'Escape');
+        await until(`!(${opened(option)})`, 3000, 'opciones cerradas');
+        await activate(inventory);
+        await until(opened(inventory), 5000, 'mochila marcada como abierta');
+        await shot('iconos-hud-claro');
+        await key('Escape', 'Escape');
+        await until(`!(${opened(inventory)})`, 5000, 'mochila marcada como cerrada');
+        check('El HUD refleja apertura y cierre del panel', true);
+        const lock = '.hud-bar-tool:has([data-system-icon="lock"])';
+        const lockState = () => js(`(() => {
+            const button = document.querySelector(${JSON.stringify(lock)});
+            return [...button.querySelectorAll('.system-icon')].find(icon => icon.getBoundingClientRect().width > 0)?.dataset.systemIcon;
+        })()`);
+        const initialLock = await lockState();
+        await activate(lock);
+        check('El candado cambia de silueta al alternarlo', await lockState() === (initialLock === 'lock' ? 'unlock' : 'lock'));
+        await activate(lock);
+        const endArt = await art();
+        check('Piedra y hechizo mantienen el mismo arte y filtro', !!baseArt.stone && !!baseArt.spell &&
+            JSON.stringify(baseArt) === JSON.stringify(endArt), JSON.stringify(endArt));
+    },
     async disenosInterfaz() {
         const title = `!!document.querySelector('.title-screen')?.offsetParent`;
         await until(title, 30000, 'portada');

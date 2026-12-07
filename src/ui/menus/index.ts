@@ -5,7 +5,7 @@ import type { Appearance } from '../../rpg/appearance';
 import { notice } from '../devConsole';
 import zonesJson from '../../../data/zones.json';
 import type { ChatCategory, ChatPart } from '../chatLog';
-import { artIcon } from './artIcons';
+import { systemIcon, type SystemIconId } from './systemIcons';
 import type { CharacterSex } from '../../rpg/contracts';
 import { patternCssUrl, zonePattern } from '../../art/patterns';
 import '../styles/menus.css';
@@ -16,6 +16,7 @@ import '../styles/ventanas.css';
 import '../styles/decor.css';
 import '../styles/creacion.css';
 import '../styles/menuLayouts.css';
+import '../styles/systemIcons.css';
 import keybindingsJson from '../../../data/ui/keybindings.json';
 import { HudLayout } from '../map/hudLayout';
 import { HudProfileBook, autoUiScale, uiViewportBounds } from '../map/hudProfiles';
@@ -311,13 +312,11 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     // U03: menú fijo arriba a la derecha (no se mueve) con lo imprescindible del sistema.
     // UI-PUL-01 (creador, 2026-12-07): «un menu de pocos iconos desplegable a mas iconos. unos 3
     // maximo»: Opciones y Menú a la vista, y «Más» despliega el resto con su nombre. Los iconos
-    // salen de `assets/icons/ui/<id>.png` (sitio listo para CDX-ICO-04); sin PNG, el glifo.
+    // son glifos de sistema que toman el color del tema.
     const sysLabels = new Map<HTMLElement, string>();
-    const sysIcon = (art: string, glyph: string): string =>
-        artIcon('ui', art) ?? `<span class="sys-glyph">${glyph}</span>`;
-    const sysButton = (art: string, glyph: string, label: string, fn: () => void): HTMLButtonElement => {
-        const b = h('button.sys-btn', { type: 'button', title: label, 'aria-label': label });
-        b.innerHTML = sysIcon(art, glyph);
+    const sysButton = (icon: SystemIconId, label: string, fn: () => void): HTMLButtonElement => {
+        const b = h('button.sys-btn', { type: 'button', title: label, 'aria-label': label, 'aria-expanded': 'false' });
+        b.innerHTML = systemIcon(icon);
         sysLabels.set(b, label);
         b.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -326,10 +325,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         });
         return b;
     };
-    const sysItem = (art: string, glyph: string, label: string, fn: () => void): HTMLButtonElement => {
+    const sysItem = (icon: SystemIconId, label: string, fn: () => void): HTMLButtonElement => {
         const b = h('button.sys-item', { type: 'button', role: 'menuitem', title: label });
         const text = h('span.sys-item-label', { text: label });
-        b.innerHTML = sysIcon(art, glyph);
+        b.innerHTML = systemIcon(icon);
         b.appendChild(text);
         sysLabels.set(text, label);
         b.addEventListener('click', (e) => {
@@ -342,9 +341,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     const sysMoreList = h(
         'div.sys-more',
         { role: 'menu', hidden: true },
-        sysItem('save_game', 'G', 'Guardar partida', () => openSlots('save')),
-        sysItem('edit_hud', 'E', 'Editar interfaz', () => hudLayout.toggle()),
-        sysItem('quit_to_title', 'S', 'Salir al título', () =>
+        sysItem('save_game', 'Guardar partida', () => openSlots('save')),
+        sysItem('edit_hud', 'Editar interfaz', () => hudLayout.toggle()),
+        sysItem('quit_to_title', 'Salir al título', () =>
             ctx.confirm({
                 title: 'Salir al título',
                 text: 'La partida se guardará automáticamente antes de salir.',
@@ -360,7 +359,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         'aria-haspopup': 'menu',
         'aria-expanded': 'false',
     });
-    sysMoreBtn.innerHTML = sysIcon('more_menu', '▾');
+    sysMoreBtn.innerHTML = systemIcon('more_menu');
     sysLabels.set(sysMoreBtn, 'Más');
     function closeSysMore(): void {
         sysMoreList.hidden = true;
@@ -393,12 +392,14 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         h(
             'div.sys-row',
             null,
-            sysButton('options', '⚙', 'Opciones', () => openOptions()),
-            sysButton('pause', '☰', 'Menú', () => openPause()),
+            sysButton('options', 'Opciones', () => openOptions()),
+            sysButton('pause', 'Menú', () => openPause()),
             sysMoreBtn,
         ),
         sysMoreList,
     );
+    const systemOptions = sysMenu.querySelector('[data-system-icon="options"]')!.parentElement!;
+    const systemPause = sysMenu.querySelector('[data-system-icon="pause"]')!.parentElement!;
     // Ninguna ventana se coloca debajo de la fila de botones (el desplegable sí va por encima de todo).
     const reserveSysMenu = (): void => {
         const r = sysMenu.querySelector('.sys-row')?.getBoundingClientRect();
@@ -633,6 +634,22 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     // ─── Modales ──────────────────────────────────────────────────────────────
 
+    function syncSystemModal(top: HTMLElement | undefined): void {
+        systemOptions.setAttribute('aria-expanded', String(!!top?.querySelector('.options-modal')));
+        systemPause.setAttribute('aria-expanded', String(!!top?.querySelector('.pause-modal')));
+        hud?.setMenuExpanded('pause', !!top?.querySelector('.pause-modal'));
+    }
+
+    const hudPanelIcons = new MutationObserver(syncHudPanelIcons);
+
+    function syncHudPanelIcons(): void {
+        hud?.setMenuExpanded('inventory', !!(inventory?.isOpen || tradeInventory?.isOpen));
+        hud?.setMenuExpanded('character', !!character?.isOpen);
+        hud?.setMenuExpanded('spellbook', !!spellbook?.isOpen);
+        hud?.setMenuExpanded('compendium', !!compendium?.isOpen);
+        hud?.setMenuExpanded('professions', !!professions?.isOpen);
+    }
+
     function pushModal(el: HTMLElement, mode: ModalMode = 'blocking', dismissible = true): void {
         const active = document.activeElement;
         const returnFocus = active instanceof HTMLElement && active !== document.body ? active : null;
@@ -640,6 +657,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         modals.push({ el, mode, dismissible, returnFocus });
         el.classList.toggle('world-overlay', mode === 'overlay');
         modalLayer.appendChild(el);
+        syncSystemModal(el);
         // Las ventanas modales también se arrastran por la cabecera.
         const box = el.querySelector<HTMLElement>('.panel.modal');
         const head = box?.querySelector<HTMLElement>('.panel-head');
@@ -689,6 +707,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         gone?.remove();
         const top = modals[modals.length - 1]?.el;
         if (top) top.hidden = false;
+        syncSystemModal(top);
         tooltip.hide();
         const restoreFocus = closed?.returnFocus;
         if (restoreFocus?.isConnected && !restoreFocus.closest('[hidden]')) restoreFocus.focus();
@@ -796,6 +815,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     /** `test`: partida de prueba (UI-PUL-03): disposición por defecto para esta pantalla y sin guardarla. */
     function setSession(s: GameSessionApi, test = false): void {
+        hudPanelIcons.disconnect();
         for (const panel of panels()) panel.close();
         windows.useScratch(test);
         hudLayout.profiles.useScratch(test);
@@ -871,6 +891,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             dialogue.el,
             spoils.el,
         );
+        for (const panel of [inventory, tradeInventory, character, spellbook, compendium, professions]) {
+            if (panel) hudPanelIcons.observe(panel.el, { attributes: true, attributeFilter: ['hidden'] });
+        }
+        syncHudPanelIcons();
         mapState.setCharacter(s.player().name);
         showScreen('game');
         attachHud();
@@ -879,6 +903,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     }
 
     function quitToTitle(): void {
+        hudPanelIcons.disconnect();
         flushAutosave();
         for (const panel of panels()) panel.close();
         closeModals();
@@ -1263,6 +1288,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         hud = new GameHud(ctx, (a) => handleAction(a));
         hud.markAccessRow(accessState.activeRow());
         old.replaceWith(hud.el);
+        syncHudPanelIcons();
+        syncSystemModal(modals.at(-1)?.el);
         const bar = hud.el.querySelector<HTMLElement>('.hud-actionbar');
         if (bar) hudLayout.attach(bar, 'hud-bar');
         hudLayout.bindBar(hud.el);

@@ -1,0 +1,63 @@
+/* Solo los glifos de control participan en el tema y en los estados del botón. */
+.menus-root .system-icon {
+    display: block;
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+    color: var(--ink-dim);
+    pointer-events: none;
+}
+.system-icon-shade {
+    fill: color-mix(in srgb, currentColor 42%, var(--paper-2));
+    stroke: none;
+}
+.menus-root
+    :where(
+        button:enabled:is(
+                :hover,
+                :focus-visible,
+                .on,
+                [aria-pressed='true'],
+                [aria-expanded='true'],
+                [aria-selected='true']
+            )
+    )
+    .system-icon {
+    color: var(--gold);
+}
+.menus-root :where(.sys-btn, .sys-item, .hud-menu-btn, .title-btn-icon) > .system-icon {
+    width: 22px;
+    height: 22px;
+}
+.chat-filter > .system-icon {
+    width: 14px;
+    height: 14px;
+}
+.chat-emotes-open > .system-icon {
+    width: 20px;
+    height: 20px;
+}
+.hud-itembar-fold > .system-icon {
+    width: 0.85em;
+    height: 0.85em;
+    margin: auto;
+}
+.hud-bar-tool[aria-pressed='false'] > [data-system-icon='unlock'],
+.hud-bar-tool[aria-pressed='true'] > [data-system-icon='lock'] {
+    display: none;
+}
+.modal-menu .system-menu-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+}
+.sys-row,
+.sys-more {
+    background: color-mix(in srgb, var(--btn-1) 90%, var(--band));
+}
+.sys-btn {
+    background: var(--btn-1);
+}
+.sys-item {
+    color: var(--ink);
+}

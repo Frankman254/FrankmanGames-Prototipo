@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ICO-04: iconos del sistema que siguen el tema (Codex)
+
+- Inicio, menú y acciones de sistema, accesos del HUD, candado, separación y controles de chat comparten glifos SVG originales. El reposo usa tinta atenuada. El foco y los estados abiertos o pulsados usan el acento del tema con un segundo tono derivado. Los botones mantienen su etiqueta y exponen sus estados mediante ARIA.
+- Hechizos, objetos, retratos, gestos y mapa conservan sus catálogos y colores. Electron `iconosSistema`: 10/10 comprobaciones con Mola, Agua y Claro, apertura y cierre de la mochila, candado y arte de contenido estable. Capturas en `work/codex-iconos-sistema/final/`. Pasaron 5.630 pruebas, typecheck, build y documentación.
+
 ## 2026-12-07 · CDX-ICO-04: prueba de esmalte y orfebrería panameña (Codex)
 
 - El creador prefirió la línea 04 y pidió sustituir sus patrones por motivos propios del juego ambientado en Panamá. El engranaje de esmalte rojo lleva filigrana curva y flores de perla inspiradas en los [tembleques de la pollera](https://fna.micultura.gob.pa/pollera/). La piedra azul lleva una ruta roja entre dos olas, una interpretación gráfica original del istmo.

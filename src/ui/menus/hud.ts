@@ -5,6 +5,7 @@
 // Se refresca cada fotograma con lo que dan las vistas de la sesión.
 import { tr, trf } from '../../i18n';
 import { artIcon, portraitImg } from './artIcons';
+import { systemIcon, type SystemIconId } from './systemIcons';
 import type { HotbarSlotState, ItemInstance, QuickUseKind } from '../../rpg/contracts';
 import { itemTip, type UiContext } from './context';
 import { h, clear } from './dom';
@@ -217,7 +218,7 @@ export class GameHud {
         const itembar = h('div.hud-itembar', null, fold, itemSlots);
         const setFolded = (on: boolean): void => {
             itembar.classList.toggle('folded', on);
-            fold.textContent = on ? '▸' : '▾';
+            fold.innerHTML = systemIcon(on ? 'expand_right' : 'more_menu');
             const label = tr(on ? 'Desplegar barra de objetos' : 'Plegar barra de objetos');
             fold.setAttribute('aria-label', label);
             fold.title = label;
@@ -243,31 +244,37 @@ export class GameHud {
 
         // Accesos a los paneles.
         const menu = h('nav.hud-menu', { 'aria-label': tr('Accesos de la partida') });
-        const btn = (action: Action, label: string, icon: string): HTMLElement => {
+        const btn = (action: Action & SystemIconId, label: string): HTMLElement => {
             const accessibleLabel = `${tr(label)} (${keys.label(action)})`;
             const b = h('button.hud-menu-btn', {
                 type: 'button',
                 title: accessibleLabel,
                 'aria-label': accessibleLabel,
+                'aria-expanded': 'false',
             });
             b.classList.add(`hud-btn-${action}`);
-            // Arte de Codex (assets/icons/ui/<acción>.png) si lo hay; si no, el dibujo por código.
-            b.innerHTML = artIcon('ui', action) ?? namedIcon(icon, '#d9b26a');
+            b.innerHTML = systemIcon(action);
             b.appendChild(h('span.k', { text: keys.label(action) }));
             b.addEventListener('click', () => onButton(action));
             menu.appendChild(b);
             return b;
         };
-        btn('inventory', 'Mochila', 'chest');
-        const c = btn('character', 'Personaje', 'head');
+        btn('inventory', 'Mochila');
+        const c = btn('character', 'Personaje');
         this.pointsDot = h('span.dot');
         c.appendChild(this.pointsDot);
-        btn('spellbook', 'Libro de hechizos', 'scroll');
-        btn('compendium', 'Compendio', 'head');
-        btn('professions', 'Oficios', 'chest');
-        btn('pause', 'Menú', 'coin');
+        btn('spellbook', 'Libro de hechizos');
+        btn('compendium', 'Compendio');
+        btn('professions', 'Oficios');
+        btn('pause', 'Menú');
         bar.append(this.reason, h('div.hud-bar-main', null, frame, centre, menu));
         this.el.appendChild(bar);
+    }
+
+    setMenuExpanded(id: SystemIconId, expanded: boolean): void {
+        const button = this.el.querySelector(`.hud-menu-btn > [data-system-icon="${id}"]`)?.parentElement;
+        const value = String(expanded);
+        if (button && button.getAttribute('aria-expanded') !== value) button.setAttribute('aria-expanded', value);
     }
 
     private hotSlot(index: number, key: string): HotSlot {

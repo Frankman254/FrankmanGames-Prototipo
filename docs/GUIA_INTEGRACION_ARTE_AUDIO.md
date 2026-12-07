@@ -18,6 +18,18 @@ entrega: están ignoradas por Git y está prohibido cargarlas o empaquetarlas.
 
 ## Sistema estructural de iconos
 
+Los controles de la interfaz usan `systemIcon(id)` en
+`src/ui/menus/systemIcons.ts`. El SVG original tiene una silueta de 24 unidades
+y dos tonos definidos por `src/ui/styles/systemIcons.css`. El botón declara
+su nombre y sus estados accesibles. El reposo usa la tinta del tema y el estado
+seleccionado usa su acento. Esto cubre portada, menús de sistema, accesos,
+controles del HUD y filtros del chat.
+
+El arte de contenido se entrega por familias a `artIcon(familia, id)` o,
+para el lienzo del mapa, a `artIconUrl('map', id)`. Hechizos, equipo, mapa y
+otros pictogramas de contenido conservan su paleta. Las secciones históricas
+de iconos `ui` documentan los PNG de las entregas anteriores.
+
 El marco pertenece a la interfaz, no al PNG. Esto evita generar decenas de
 anillos distintos y mantiene alineados objetos, hechizos, estados y accesos.
 

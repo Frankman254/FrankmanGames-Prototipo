@@ -13,7 +13,7 @@
 // - Colocar solo lee: el candado, «Listo», cambiar de perfil, recargar, cambiar la resolución o que
 //   un elemento crezca o encoja vuelven a calcular el sitio desde el ancla, sin guardar nada.
 import type { UiContext } from '../menus/context';
-import { artIconUrl } from '../menus/artIcons';
+import { systemIcon } from '../menus/systemIcons';
 import { button, h, setTranslatedAttribute } from '../menus/dom';
 import { avoidCorner, clampDrag } from '../menus/windowDrag';
 import { getReservedCorner, placeElement, unplaceElement, type WindowLayout } from '../menus/windows';
@@ -360,12 +360,7 @@ export class HudLayout {
         const main = q('.hud-bar-main');
         const tool = (kind: 'split' | 'unlock', onClick: () => void): HTMLButtonElement => {
             const b = h('button.hud-menu-btn.hud-bar-tool', { type: 'button' });
-            const id = kind === 'split' ? 'split_bar' : 'unlock_bar';
-            const normal = artIconUrl('ui', id) ?? '';
-            const icon = h('img.hud-tool-icon', { src: normal, alt: '', draggable: 'false', 'aria-hidden': 'true' });
-            icon.dataset.normal = normal;
-            icon.dataset.pressed = artIconUrl('ui', `${id}_pressed`) ?? normal;
-            b.appendChild(icon);
+            b.innerHTML = kind === 'split' ? systemIcon('split_bar') : systemIcon('lock') + systemIcon('unlock');
             b.addEventListener('click', onClick);
             q('.hud-menu').appendChild(b);
             return b;
@@ -449,8 +444,6 @@ export class HudLayout {
         const setToolState = (button: HTMLButtonElement, active: boolean): void => {
             button.classList.toggle('on', active);
             button.setAttribute('aria-pressed', String(active));
-            const icon = button.querySelector<HTMLImageElement>('.hud-tool-icon');
-            if (icon) icon.src = active ? icon.dataset.pressed! : icon.dataset.normal!;
         };
         setToolState(b.split, split);
         setToolState(b.pin, !pinned);

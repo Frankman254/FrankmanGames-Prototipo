@@ -1,6 +1,6 @@
 // Pantalla de título: sobre la escena 3D (el lienzo sigue pintando detrás).
 import { button, h } from '../dom';
-import { artIcon } from '../artIcons';
+import { systemIcon, type SystemIconId } from '../systemIcons';
 import type { SlotSummary } from '../saveStore';
 import { titleBackgroundUrl } from './titleLogic';
 
@@ -34,10 +34,9 @@ export function titleScreen(
     a: TitleActions,
     hasUnreadable = false,
 ): HTMLElement {
-    const menuButton = (label: string, icon: string, action: () => void, cls = ''): HTMLButtonElement => {
+    const menuButton = (label: string, icon: SystemIconId, action: () => void, cls = ''): HTMLButtonElement => {
         const b = button(label, action, cls);
-        const art = artIcon('ui', icon);
-        if (art) b.replaceChildren(h('span.title-btn-icon', { html: art }), h('span', { text: label }));
+        b.replaceChildren(h('span.title-btn-icon', { html: systemIcon(icon) }), h('span', { text: label }));
         return b;
     };
     const cont = menuButton('Continuar', 'continue', a.continueLatest, 'primary');

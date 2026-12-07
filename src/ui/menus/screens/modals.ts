@@ -3,6 +3,7 @@ import { CAMERA_MODES, type CameraMode } from '../../../camera/types';
 import { DEV_INFO_MODES, type DevInfoMode } from '../../perfOverlay';
 import { LANGUAGE_NAMES, LANGUAGES, tr, trf } from '../../../i18n';
 import { button, h } from '../dom';
+import { systemIcon, type SystemIconId } from '../systemIcons';
 import { presetDescription, presetName, presetRole } from '../presetText';
 import { devSpellAccessOptions } from './devSpellAccessOptions';
 import { devVisualOptions } from './devVisualOptions';
@@ -71,6 +72,11 @@ export interface PauseActions {
 }
 
 export function pauseModal(a: PauseActions, info: string): HTMLElement {
+    const action = (label: string, icon: SystemIconId, fn: () => void): HTMLButtonElement => {
+        const el = button(label, fn, 'system-menu-action');
+        el.replaceChildren(h('span', { html: systemIcon(icon) }), h('span', { text: label }));
+        return el;
+    };
     // El juego no se detiene con el menú abierto (creador, 2026-11-08): no es un juego pausable.
     return modal(
         'Menú',
@@ -80,11 +86,11 @@ export function pauseModal(a: PauseActions, info: string): HTMLElement {
         h(
             'nav.modal-menu',
             null,
-            button('Guardar partida', a.save),
-            button('Cargar partida', a.load),
-            button('Opciones', a.options),
-            a.presets ? button('Partidas de prueba', a.presets) : null,
-            button('Salir al título', a.quitToTitle),
+            action('Guardar partida', 'save_game', a.save),
+            action('Cargar partida', 'load_game', a.load),
+            action('Opciones', 'options', a.options),
+            a.presets ? action('Partidas de prueba', 'test_game', a.presets) : null,
+            action('Salir al título', 'quit_to_title', a.quitToTitle),
         ),
     );
 }

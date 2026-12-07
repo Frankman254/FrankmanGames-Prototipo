@@ -13,7 +13,7 @@ import {
 } from '../chatLog';
 import { tr } from '../../i18n';
 import { button, clear, h } from './dom';
-import { artIcon } from './artIcons';
+import { systemIcon, type SystemIconId } from './systemIcons';
 import { chatLineMatchesView, type ChatFilters } from './chatLogic';
 import { popOutside } from './windowDrag';
 
@@ -139,9 +139,9 @@ export class ChatBox {
         );
         this.emoteWindow.addEventListener('pointerdown', (e) => e.stopPropagation());
         const openEmotes = button('Gestos', () => this.toggleEmotes(openEmotes), 'small chat-emotes-open', 'Gestos');
-        const emotesArt = artIcon('ui', 'emotes');
-        if (emotesArt) openEmotes.innerHTML = emotesArt;
-        else openEmotes.textContent = 'E';
+        openEmotes.innerHTML = systemIcon('emotes');
+        openEmotes.setAttribute('aria-label', tr('Gestos'));
+        openEmotes.setAttribute('aria-expanded', 'false');
         // Grip para el modo «Editar interfaz» (F02). Se crea aquí para que siempre exista,
         // incluso si hudLayout.attach() se llama antes o después de este constructor.
         const grip = h('div.hud-grip', { title: 'Mover: Chat' }, h('span', { text: 'Chat' }));
@@ -199,6 +199,7 @@ export class ChatBox {
     private toggleEmotes(anchor: HTMLElement): void {
         const w = this.emoteWindow;
         w.hidden = !w.hidden;
+        anchor.setAttribute('aria-expanded', String(!w.hidden));
         if (w.hidden) return;
         // CHAT-01: se ancla a la ventana del chat entera, no al botón, para no tapar los mensajes.
         const chat = this.el.offsetParent !== null ? this.el.getBoundingClientRect() : anchor.getBoundingClientRect();
@@ -345,7 +346,7 @@ export class ChatBox {
     /** UI-12: botones de filtro de categoría. */
     private renderFilters(): void {
         clear(this.filtersBar);
-        const items: Array<{ key: keyof ChatFilters; icon: string; label: string }> = [
+        const items: Array<{ key: keyof ChatFilters; icon: SystemIconId; label: string }> = [
             { key: 'combat', icon: 'chat_combat', label: 'Combate' },
             { key: 'loot', icon: 'chat_loot', label: 'Botín' },
             { key: 'system', icon: 'chat_system', label: 'Sistema' },
@@ -362,8 +363,9 @@ export class ChatBox {
                 'small chip chat-filter',
                 item.label,
             );
-            b.innerHTML = artIcon('ui', item.icon) ?? '';
+            b.innerHTML = systemIcon(item.icon);
             b.appendChild(h('span', { text: item.label }));
+            b.setAttribute('aria-pressed', String(this.filters[item.key]));
             b.classList.toggle('on', this.filters[item.key]);
             b.classList.toggle('off', !this.filters[item.key]);
             this.filtersBar.appendChild(b);
