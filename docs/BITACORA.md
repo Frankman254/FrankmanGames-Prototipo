@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ICO-04: prueba de esmalte y orfebrería panameña (Codex)
+
+- El creador prefirió la línea 04 y pidió sustituir sus patrones por motivos propios del juego ambientado en Panamá. El engranaje de esmalte rojo lleva filigrana curva y flores de perla inspiradas en los [tembleques de la pollera](https://fna.micultura.gob.pa/pollera/). La piedra azul lleva una ruta roja entre dos olas, una interpretación gráfica original del istmo.
+- Par editado con ImageGen. PNG transparentes y revisión en Electron a 24 y 48 px en `work/codex-cdxico04/04-panama/`. Pendiente de evaluación del creador antes de extender la línea visual.
+
 ## 2026-12-07 · CDX-ICO-04: diez líneas visuales en revisión (Codex)
 
 - A petición del creador, diez pares de Configuración y Piedra Pintada. ImageGen generó los originales transparentes con acabados de latón, tinta y cel, cantería, esmalte heráldico, marfil y turquesa plano, cerámica vidriada, madera y cobre, grabado cartográfico, nácar y plata, y mineral luminoso.
