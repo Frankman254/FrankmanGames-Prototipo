@@ -749,8 +749,9 @@ const scenarios = {
         const sample = (sel) => js(`(() => {
             const icon = document.querySelector(${JSON.stringify(sel)} + ' .system-icon');
             const rect = icon.getBoundingClientRect();
-            return { color: getComputedStyle(icon).color, shade: getComputedStyle(icon.querySelector('.system-icon-shade')).fill,
-                width: rect.width, accent: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() };
+            const face = getComputedStyle(icon.querySelector('.system-icon-face'));
+            return { color: getComputedStyle(icon).color, fill: face.fill, shade: face.stroke, width: rect.width,
+                accent: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() };
         })()`);
         await until(`Boolean(document.querySelector('.title-menu')?.offsetParent)`, 30000, 'portada');
         check('Portada con glifos de control', await js(`Boolean(document.querySelector('.title-menu [data-system-icon="options"]'))`));
@@ -764,7 +765,8 @@ const scenarios = {
         })()`);
         const baseArt = await art();
         const idle = await sample(option);
-        check('Opciones en dos tonos y con caja acotada', idle.color !== idle.shade && idle.width < 34 && idle.width > 12, JSON.stringify(idle));
+        check('Opciones relleno con el acento de Mola y detalle oscuro', idle.fill === 'rgb(245, 184, 61)' &&
+            idle.fill !== idle.shade && idle.width < 34 && idle.width > 12, JSON.stringify(idle));
         await activate(more);
         await until(opened(more), 3000, 'menú Más abierto');
         check('El desplegable usa SVG en sus tres acciones', await js(`document.querySelectorAll('.sys-more .system-icon').length === 3`));
@@ -772,7 +774,7 @@ const scenarios = {
         await activate(option);
         await until(opened(option), 3000, 'opciones abiertas');
         const selected = await sample(option);
-        check('El color cambia al seleccionar Opciones', idle.color !== selected.color, JSON.stringify(selected));
+        check('El relleno se aclara al seleccionar Opciones', selected.fill === 'rgb(255, 215, 119)', JSON.stringify(selected));
         await click('.opt-tab', 'Interfaz');
         const applyTheme = (theme) => js(`(() => {
             const select = document.querySelector('select[data-opt="theme"]');
@@ -781,7 +783,8 @@ const scenarios = {
         })()`);
         await applyTheme('agua');
         const blue = await sample(option);
-        check('El icono activo toma el nuevo acento', blue.accent === '#66bfff' && blue.color === 'rgb(102, 191, 255)', JSON.stringify(blue));
+        check('El icono activo toma el acento claro de Agua', blue.accent === '#66bfff' &&
+            blue.fill === 'rgb(169, 220, 255)', JSON.stringify(blue));
         await shot('iconos-tema-agua');
         await applyTheme('claro');
         const light = await sample(option);
@@ -804,6 +807,33 @@ const scenarios = {
         await activate(lock);
         check('El candado cambia de silueta al alternarlo', await lockState() === (initialLock === 'lock' ? 'unlock' : 'lock'));
         await activate(lock);
+        await activate(option);
+        await until(opened(option), 3000, 'opciones reabiertas');
+        await click('.opt-tab', 'Interfaz');
+        await applyTheme('naturaleza');
+        await key('Escape', 'Escape');
+        await resize(1920, 1080);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1100, y: 400 });
+        const book = '.hud-btn-spellbook';
+        const idleBook = await sample(book);
+        await activate(book);
+        await until(opened(book), 5000, 'libro de hechizos abierto');
+        const activeBook = await sample(book);
+        check('El HUD toma Naturaleza incluso con una paleta local para los hechizos',
+            idleBook.fill === 'rgb(168, 210, 122)' && activeBook.fill === 'rgb(205, 236, 164)',
+            JSON.stringify({ idle: idleBook.fill, active: activeBook.fill }));
+        const ladder = await js(`(() => {
+            const levels = [...document.querySelectorAll('.panel-spellbook .spell-ladder-step')];
+            return {
+                future: levels.filter(el => el.classList.contains('future')).length,
+                current: levels.filter(el => el.classList.contains('current')).length,
+                titles: levels.every(el => el.title.includes('nivel')),
+                clean: levels.every(el => getComputedStyle(el).borderTopStyle === 'none'),
+            };
+        })()`);
+        check('Rangos futuros sin recuadros y con su nivel accesible', ladder.future > 0 && ladder.current > 0 &&
+            ladder.titles && ladder.clean, JSON.stringify(ladder));
+        await shot('libro-hechizos-naturaleza');
         const endArt = await art();
         check('Piedra y hechizo mantienen el mismo arte y filtro', !!baseArt.stone && !!baseArt.spell &&
             JSON.stringify(baseArt) === JSON.stringify(endArt), JSON.stringify(endArt));

@@ -1,48 +1,53 @@
-// Glifos originales de la interfaz. El arte del juego se resuelve en artIcons.ts.
+// Siluetas originales con relleno temático y marcas interiores a un segundo tono.
+const face = (d: string): string => `<path class="system-icon-face" fill-rule="evenodd" d="${d}"/>`;
+const engraving = (d: string): string => `<path class="system-icon-engraving" d="${d}"/>`;
+const inlay = (d: string): string => `<path class="system-icon-inlay" d="${d}"/>`;
+
 const glyphs = {
     options:
-        '<circle cx="12" cy="12" r="7" class="system-icon-shade"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2.1 2.1m9.8 9.8L19 19M19 5l-2.1 2.1m-9.8 9.8L5 19"/><circle cx="12" cy="12" r="2.6"/>',
-    pause: '<path class="system-icon-shade" d="M4 7h16v10H4z"/><path d="M4 6h16M4 12h16M4 18h16"/>',
-    more_menu: '<path class="system-icon-shade" d="m5 8 7 4 7-4-7 9z"/><path d="m5 9 7 7 7-7"/>',
-    expand_right: '<path class="system-icon-shade" d="m8 5 9 7-9 7 4-7z"/><path d="m9 5 7 7-7 7"/>',
-    save_game:
-        '<path class="system-icon-shade" d="M5 3h11l3 3v15H5z"/><path d="M5 3h11l3 3v15H5zM8 3v6h7V3m-7 18v-7h8v7"/>',
-    edit_hud:
-        '<rect class="system-icon-shade" x="3" y="4" width="18" height="16" rx="2"/><path d="M20 9H4m7 1v9"/><path fill="currentColor" d="m13 12 8 3-4 1-1 4z"/>',
+        face(
+            'M10 2h4l.8 3 2 .9 2.8-1.3 2.1 3.7-2.3 2.1v3.2l2.3 2.1-2.1 3.7-2.8-1.3-2 .9-.8 3h-4l-.8-3-2-.9-2.8 1.3-2.1-3.7 2.3-2.1v-3.2L2.3 8.3l2.1-3.7 2.8 1.3 2-.9zM12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z',
+        ) + engraving('M8 9a5 5 0 0 1 6-2m2 8a5 5 0 0 1-6 2'),
+    pause:
+        face('M4 4h16l2 2-2 2H4L2 6zm0 6h16l2 2-2 2H4l-2-2zm0 6h16l2 2-2 2H4l-2-2z') +
+        engraving('M6 6h3m-3 6h3m-3 6h3'),
+    more_menu: face('M5 7l7 6 7-6 2 3-9 8-9-8z') + engraving('M7 10l5 4 5-4'),
+    expand_right: face('M6 5l3-2 9 9-9 9-3-2 7-7z') + engraving('M9 7l5 5-5 5'),
+    save_game: face('M5 3h11l4 4v13l-1 1H5l-1-1V4z') + inlay('M8 3h8v6H8z') + engraving('M8 20v-7h8v7m-6-4h4'),
+    edit_hud: face('M4 4h16l1 1v7l-9-2 2 10H4l-1-1V5zm9 8 9 3-5 2-2 5z') + engraving('M6 8h12M6 12h3m-3 4h3'),
     quit_to_title:
-        '<path class="system-icon-shade" d="M4 21V9l7-6 7 6v12z"/><path d="M10 21H4V9l7-6 7 6m-5 7h9m-4-4 4 4-4 4"/>',
-    quit: '<path class="system-icon-shade" d="M3 4h11v16H3z"/><path d="M12 4H3v16h9m-3-8h12m-4-4 4 4-4 4"/>',
-    new_game: '<circle class="system-icon-shade" cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/>',
-    continue: '<path class="system-icon-shade" d="M6 4v16l14-8z"/><path d="M6 4v16l14-8z"/>',
-    load_game:
-        '<path class="system-icon-shade" d="M3 7h7l2 2h9v11H3z"/><path d="M3 7h7l2 2h9v11H3zM12 5v10m-3-3 3 3 3-3"/>',
-    test_game:
-        '<path class="system-icon-shade" d="M9 4v6l-5 7a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-7V4z"/><path d="M8 4h8m-7 0v6l-5 7a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-7V4M6 15h12"/>',
+        face('M3 21V9l7-6 8 6v2h-6a2 2 0 0 0-2 2v8zm10-6h5v-3l5 5-5 5v-3h-5z') + engraving('M6 20v-7a3 3 0 0 1 3-3'),
+    quit: face('M3 3h11v6H8v6h6v6H3zm7 7h7V6l6 6-6 6v-4h-7z') + engraving('M6 6v12'),
+    new_game: face('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z') + engraving('M12 7v10m-5-5h10'),
+    continue: face('M5 3l15 8q2 1 0 2L5 21z') + engraving('M7 7v10'),
+    load_game: face('M3 8l1-1h6l2 2h8l1 1v10H3z') + engraving('M12 10v7m-3-3 3 3 3-3'),
+    test_game: face('M8 3h8v2h-1v5l5 7a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l5-7V5H8z') + engraving('M7 15h10m-9 2h1m3-4h1'),
     inventory:
-        '<rect class="system-icon-shade" x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2M5 13h14m-9 3h4"/><rect x="5" y="7" width="14" height="14" rx="3"/>',
+        face(
+            'M7 6h2V5a3 3 0 0 1 6 0v1h2a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a3 3 0 0 1 3-3zm3.5 0h3V5a1.5 1.5 0 0 0-3 0z',
+        ) + engraving('M6 11q6 4 12 0m-9 6h6'),
     character:
-        '<path class="system-icon-shade" d="M4 21v-3a8 8 0 0 1 16 0v3z"/><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3z"/>',
+        face('M12 2a5 5 0 1 0 0 10 5 5 0 1 0 0-10zm0 11a8.5 8.5 0 0 0-8.5 8.5h17A8.5 8.5 0 0 0 12 13z') +
+        engraving('M8 16l4 3 4-3'),
     spellbook:
-        '<path class="system-icon-shade" d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3z"/><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zm9 2v15m4-10h2m-1-1v2M6 9h3m-3 4h3"/>',
-    compendium:
-        '<path class="system-icon-shade" d="M5 3h12l2 2v16H5z"/><path d="M5 3h12l2 2v16H5zm4 0v18m3-13h4m-4 4h4m-4 4h4"/>',
+        face('M3 4h5q3 0 4 2 1-2 4-2h5v15h-5q-3 0-4 2-1-2-4-2H3z') +
+        engraving('M12 7v12M6 8h3m-3 4h3m-3 4h3m6-5h4m-2-2v4'),
+    compendium: face('M6 3h11l3 3v14l-1 1H5V4z') + engraving('M8 5v14m3-11h5m-5 4h5m-5 4h3'),
     professions:
-        '<path class="system-icon-shade" d="m5 6 5-3 6 4-4 4z"/><path d="m5 6 5-3 6 4-4 4zm5 3 10 11m-5-8 4-5 2 2-3 4M9 15l-5 6-2-2 5-5"/>',
-    emotes: '<circle class="system-icon-shade" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M9 10h.01m6 0h.01M8 14q4 5 8 0"/>',
-    chat_combat:
-        '<path class="system-icon-shade" d="M5 4h14v9l-7 7-7-7z"/><path d="M5 4h14v9l-7 7-7-7zm7 3-2 5h4l-2 4"/>',
-    chat_loot:
-        '<path class="system-icon-shade" d="M4 8 12 4l8 4v9l-8 4-8-4z"/><path d="M4 8 12 4l8 4v9l-8 4-8-4zm0 0 8 4 8-4m-8 4v9"/>',
-    chat_system:
-        '<rect class="system-icon-shade" x="3" y="4" width="18" height="13" rx="2"/><path d="M3 4h18v13H3zm5 17h8m-4-4v4M6 8l3 3-3 3m6 0h5"/>',
-    split_bar: '<path class="system-icon-shade" d="M3 7h7v10H3zm11 0h7v10h-7z"/><path d="M3 7h7v10H3zm11 0h7v10h-7z"/>',
-    lock: '<rect class="system-icon-shade" x="5" y="10" width="14" height="12" rx="2"/><rect x="5" y="10" width="14" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 4v3"/>',
-    unlock: '<rect class="system-icon-shade" x="5" y="10" width="14" height="12" rx="2"/><rect x="5" y="10" width="14" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0m-4 8v3"/>',
+        face('M4 7l6-4 6 4-2 3-3-1 10 10-2 2L8 10 6 11zm12 3 4-5 2 2-4 5zM3 19l6-6 2 2-6 6z') +
+        engraving('M7 7l3-2m5 9 4 4'),
+    emotes: face('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z') + engraving('M8.5 9h.01m7 0h.01M7 13q5 7 10 0'),
+    chat_combat: face('M4 4h16v7q0 6-8 10-8-4-8-10z') + engraving('M13 7l-4 5h5l-3 5'),
+    chat_loot: face('M3 8 12 3l9 5v9l-9 5-9-5z') + engraving('M5 8l7 4 7-4m-7 4v7m-4-13 8 4'),
+    chat_system: face('M3 4h18v14H3zm6 15h6v2H9z') + engraving('M6 8l3 3-3 3m6 0h5'),
+    split_bar: face('M3 6h7v12H3zm11 0h7v12h-7z') + engraving('M5 9h3m8 0h3'),
+    lock: face('M5 10h2V6a5 5 0 0 1 10 0v4h2l1 1v9l-1 1H5l-1-1v-9zm4 0h6V6a3 3 0 0 0-6 0z') + engraving('M12 14v3'),
+    unlock: face('M5 10h2V6a5 5 0 0 1 10 0h-2a3 3 0 0 0-6 0v4h10l1 1v9l-1 1H5l-1-1v-9z') + engraving('M12 14v3'),
 } as const;
 
 export type SystemIconId = keyof typeof glyphs;
 
 /** Marcado decorativo. El nombre accesible y el estado pertenecen al botón. */
 export function systemIcon(id: SystemIconId): string {
-    return `<svg class="system-icon" data-system-icon="${id}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyphs[id]}</svg>`;
+    return `<svg class="system-icon" data-system-icon="${id}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">${glyphs[id]}</svg>`;
 }

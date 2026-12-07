@@ -21,8 +21,9 @@ entrega: están ignoradas por Git y está prohibido cargarlas o empaquetarlas.
 Los controles de la interfaz usan `systemIcon(id)` en
 `src/ui/menus/systemIcons.ts`. El SVG original tiene una silueta de 24 unidades
 y dos tonos definidos por `src/ui/styles/systemIcons.css`. El botón declara
-su nombre y sus estados accesibles. El reposo usa la tinta del tema y el estado
-seleccionado usa su acento. Esto cubre portada, menús de sistema, accesos,
+su nombre y sus estados accesibles. La silueta se rellena con el acento del
+tema y los detalles se graban en un tono oscuro. Al activarse el control, el
+relleno se aclara. Esto cubre portada, menús de sistema, accesos,
 controles del HUD y filtros del chat.
 
 El arte de contenido se entrega por familias a `artIcon(familia, id)` o,

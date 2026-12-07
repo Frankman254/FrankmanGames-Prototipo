@@ -1,14 +1,30 @@
 /* Solo los glifos de control participan en el tema y en los estados del botón. */
+:root {
+    /* Resolver aquí los colores evita que la paleta propia del HUD sustituya el acento del tema. */
+    --system-icon-accent: var(--gold);
+    --system-icon-highlight: var(--gold-hi);
+}
 .menus-root .system-icon {
+    --system-icon-ink: color-mix(in srgb, currentColor 23%, #191720);
     display: block;
     flex: none;
     width: 1.35em;
     height: 1.35em;
-    color: var(--ink-dim);
+    color: var(--system-icon-accent);
     pointer-events: none;
 }
-.system-icon-shade {
-    fill: color-mix(in srgb, currentColor 42%, var(--paper-2));
+.system-icon-face {
+    fill: currentColor;
+    stroke: var(--system-icon-ink);
+    stroke-width: 0.6;
+}
+.system-icon-engraving {
+    fill: none;
+    stroke: var(--system-icon-ink);
+    stroke-width: 1.3;
+}
+.system-icon-inlay {
+    fill: var(--system-icon-ink);
     stroke: none;
 }
 .menus-root
@@ -23,7 +39,10 @@
             )
     )
     .system-icon {
-    color: var(--gold);
+    color: var(--system-icon-highlight);
+}
+:root:is([data-theme='claro'], [data-theme='viento']) {
+    --system-icon-highlight: color-mix(in srgb, var(--gold) 87%, white);
 }
 .menus-root :where(.sys-btn, .sys-item, .hud-menu-btn, .title-btn-icon) > .system-icon {
     width: 22px;

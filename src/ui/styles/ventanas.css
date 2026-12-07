@@ -1070,16 +1070,16 @@ input[type='search'] {
 }
 /* HZ-UI-01: carta compacta. Icono grande con la tecla (abajo a la derecha) y
    las pepitas de rango (arriba) montadas sobre él; la escalera de rangos va en
-   una sola línea con sólo los niveles («1·17·41·81»), el detalle en el tooltip. */
+   texto con sólo los niveles («1·17·41·81»), el detalle en el tooltip. */
 .spell-card {
     gap: 8px;
     padding: 2px 6px 2px 2px;
     min-height: 58px;
     box-sizing: border-box;
-    border: 1px solid #000;
+    border: 1px solid color-mix(in srgb, var(--edge) 58%, transparent);
     border-radius: var(--br-md);
-    background: linear-gradient(180deg, var(--btn-0), var(--btn-1));
-    box-shadow: inset 0 1px 0 rgba(var(--sheen-rgb), 0.12);
+    background: color-mix(in srgb, var(--paper-1) 70%, var(--btn-0));
+    box-shadow: none;
 }
 .spell-card:hover {
     border-color: var(--gold);
@@ -1113,15 +1113,15 @@ input[type='search'] {
     width: 4px;
     height: 4px;
 }
-/* Escalera de rangos compacta: sólo niveles, en una línea. */
+/* Los niveles son texto continuo. Sólo el rango actual lleva énfasis. */
 .spell-ladder {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    row-gap: 2px;
     margin-top: 3px;
     font-size: var(--fs-10);
     line-height: 1.2;
     color: var(--ink-dim);
-    overflow: hidden;
     white-space: nowrap;
 }
 .spell-ladder-step + .spell-ladder-step::before {
@@ -1132,9 +1132,6 @@ input[type='search'] {
 .spell-ladder-step.current {
     color: var(--gold);
     font-weight: 700;
-}
-.spell-ladder-step.future {
-    opacity: 0.45;
 }
 .on-bar {
     position: absolute;
@@ -2909,12 +2906,6 @@ img.art-icon-ui-professions {
 }
 .spell-card.locked .spell-meta {
     color: color-mix(in srgb, var(--bad) 65%, var(--ink));
-}
-/* Peldaños futuros de un hechizo: en tinta tenue y con borde de trazos, sin bajar la opacidad. */
-.spell-ladder-step.future {
-    opacity: 1;
-    color: var(--ink-dim);
-    border-style: dashed;
 }
 /* Hechizo desconocido: se apaga el icono, no el texto. */
 .spell-card.unknown {

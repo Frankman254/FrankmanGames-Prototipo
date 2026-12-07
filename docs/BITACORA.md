@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ICO-04: iconos rellenos y rangos del Libro de hechizos (Codex)
+
+- Los glifos de control usan el acento del tema para rellenar la silueta, con un tono oscuro para los detalles. El foco y la selección aclaran el relleno. Se redibujaron las formas y los detalles interiores para que se distingan en botones pequeños.
+- El borde discontinuo de cada nivel futuro creaba una retícula en el Libro de hechizos. Los niveles vuelven a texto con separadores y énfasis en el rango actual. Las tarjetas llevan fondo uniforme y un borde más suave. Electron verificó los colores del menú y del HUD, además de los rangos sin borde, en 12/12 comprobaciones. Capturas en `work/codex-iconos-libro/verificado/`.
+
 ## 2026-12-07 · CDX-ICO-04: iconos del sistema que siguen el tema (Codex)
 
 - Inicio, menú y acciones de sistema, accesos del HUD, candado, separación y controles de chat comparten glifos SVG originales. El reposo usa tinta atenuada. El foco y los estados abiertos o pulsados usan el acento del tema con un segundo tono derivado. Los botones mantienen su etiqueta y exponen sus estados mediante ARIA.
