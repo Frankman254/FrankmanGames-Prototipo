@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ARBOL-01: corotú piloto (Codex)
+
+- A partir de la lámina de bosque seco, tres variantes de corotú con cambio de porte y ramificación, copas facetadas y dos piezas con color por vértice. Los seis GLB conservan los nombres de nodos del catálogo. El validador comprobó 4.936 triángulos por variante y 1.534 en cada LOD. Blender reabrió los GLB y renderizó frente, perfil, tres cuartos y detalle.
+- El cambio de catálogo se probó de forma aislada en el muelle de Iguanera, con conversión del color por vértice para el material del juego y capturas en Pintura y Natural. El editable, scripts y evidencias están en `work/codex-cdxarbol01/`. La revisión visual del piloto precede al reemplazo de producción y a las otras nueve especies.
+
 ## 2026-12-07 · CDX-ICO-04: iconos rellenos y rangos del Libro de hechizos (Codex)
 
 - Los glifos de control usan el acento del tema para rellenar la silueta, con un tono oscuro para los detalles. El foco y la selección aclaran el relleno. Se redibujaron las formas y los detalles interiores para que se distingan en botones pequeños.
