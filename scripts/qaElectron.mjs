@@ -1237,6 +1237,52 @@ const scenarios = {
         );
         await shot('siluetas-iguanera');
     },
+    async jlDet01Terreno() {
+        await newGame('QA Terreno');
+        await fullscreen();
+        await js(
+            `window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`,
+        );
+        await js(
+            `(()=>{ const w=${W}, r=__game.view.rig; w.timeOfDay=0.35; w.timeScale=0; r.mode='follow'; r.pitchDeg=42; r.distance=26; r.setFraming('default'); })()`,
+        );
+        const samples = {};
+        for (const [name, x, z] of [
+            ['iguanera', 742, 166],
+            ['pedasol', 486, 14],
+            ['sabanas', 380, 92],
+        ]) {
+            await js(
+                `(()=>{ const p=${W}.player; p.pos.x=${x}; p.pos.y=${z}; p.prevPos.x=${x}; p.prevPos.y=${z}; p.path=[]; })()`,
+            );
+            await sleep(5000);
+            const fps = [];
+            for (let i = 0; i < 25; i++) {
+                fps.push(Number(await js('__game.view.engine.getFps()')));
+                await sleep(200);
+            }
+            const result = await js(
+                `(()=>{ const p=${W}.player, v=__game.view, t=v.terrain, x=p.pos.x, z=p.pos.y; return {zone:${W}.zoneMap.zoneAt(p.pos)?.id??null,x,z,height:v.heights.sample(x,z),slope:v.heights.slope(x,z),coast:t.shape.coast(x,z),seaLevel:t.shape.seaLevel,vertices:t.vertexCount,pages:t.pageCount}; })()`,
+            );
+            const avg = fps.reduce((sum, value) => sum + value, 0) / fps.length;
+            const min = Math.min(...fps);
+            samples[name] = {
+                ...result,
+                fps: fps.map(Math.round),
+                average: Number(avg.toFixed(1)),
+                min: Number(min.toFixed(1)),
+            };
+            console.log(`     ${name}: ${JSON.stringify(samples[name])}`);
+            check(
+                `JL-DET-01 ${name}: todas las muestras de FPS ≥ 60`,
+                min >= 60,
+                JSON.stringify(samples[name]),
+            );
+            await shot(`jl-det-01-${name}`);
+        }
+        fs.writeFileSync(path.join(OUT, 'jl-det-01-fps.json'), JSON.stringify(samples, null, 2));
+        await js('clearInterval(window.__qaVida); __game.world.timeScale=1');
+    },
     async ventanas() {
         await resize(1920, 1080);
         await js(`localStorage.removeItem('frankmangames.windows')`);

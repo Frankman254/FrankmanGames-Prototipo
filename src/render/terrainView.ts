@@ -4,12 +4,15 @@
 // rendijas entre trozos de distinto detalle. Texturas de suelo de Blender.
 import { Color3, Constants, Mesh, RawTexture, Texture, TransformNode, VertexData, type Scene } from '@babylonjs/core';
 import { TerrainMaterial } from '@babylonjs/materials/terrain/terrainMaterial';
+import { pathEdgeDistance } from '../sim/paths';
 import type { TerrainDetailDef } from '../world/detail';
+import { atlasToShape } from '../world/pageContext';
 import { pageKey, type PageData } from '../world/pages';
+import type { WorldShape } from '../world/shape';
 import type { WorldStream } from '../world/stream';
 import type { HeightField, TerrainDef } from '../world/terrain';
 import { staticTexture } from './staticModels';
-import { terrainChunkUpdate } from './terrainViewLogic';
+import { terrainChunkUpdate, terrainSurfaceTint } from './terrainViewLogic';
 
 const SKIRT = 1.5;
 /** Mallas que se pueden rehacer por fotograma, para que cambiar de detalle no dé tirones. */
@@ -50,6 +53,8 @@ export class TerrainView {
     private readonly pages = new Map<string, Page>();
     private readonly tiles: { grass: Texture; dirt: Texture; path: Texture };
     private readonly tintCache = new Map<number, readonly [number, number, number]>();
+    private readonly terrainDef: TerrainDef;
+    private readonly shape: WorldShape;
     private primed = false;
 
     constructor(
@@ -60,6 +65,8 @@ export class TerrainView {
         private readonly tint: GroundTint,
         stream: WorldStream,
     ) {
+        this.terrainDef = def;
+        this.shape = atlasToShape(stream.ctx);
         this.root = new TransformNode('terrain', scene);
         const size = stream.size;
         this.tiles = {
@@ -191,14 +198,25 @@ export class TerrainView {
         const indices: number[] = [];
         const e = hf.step;
         const vertex = (x: number, z: number, drop: number): void => {
-            positions.push(x, hf.sample(x, z) - drop, z);
+            const height = hf.sample(x, z);
+            positions.push(x, height - drop, z);
             const nx = hf.sample(x - e, z) - hf.sample(x + e, z);
             const nz = hf.sample(x, z - e) - hf.sample(x, z + e);
             const l = Math.hypot(nx, 2 * e, nz);
             normals.push(nx / l, (2 * e) / l, nz / l);
             uvs.push((x - page.x0) / page.size, (z - page.z0) / page.size);
-            const t = this.tintAt(x, z);
-            colors.push(t[0], t[1], t[2], 1);
+            const tint = terrainSurfaceTint({
+                x,
+                z,
+                seed: this.terrainDef.seed,
+                biomeTint: this.tintAt(x, z),
+                slope: Math.hypot(nx, nz) / (2 * e),
+                pathEdgeDistance: pathEdgeDistance(this.terrainDef.paths, x, z),
+                coastDistance: this.shape.coast(x, z),
+                height,
+                seaLevel: this.shape.seaLevel,
+            });
+            colors.push(tint[0], tint[1], tint[2], 1);
         };
         for (let r = 0; r <= n; r++) for (let q = 0; q <= n; q++) vertex(c.x0 + q * step, c.z0 + r * step, 0);
         const at = (q: number, r: number): number => r * line + q;

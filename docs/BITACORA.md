@@ -1,3 +1,9 @@
+## 2026-12-07 · JL-DET-01: suelo con más detalle (Junie)
+
+- `terrainView.ts` conserva geometría y splat; `terrainViewLogic.ts` añade variación determinista por bioma/pendiente a varias escalas, tierra y piedritas en caminos y arena húmeda alineada con la costa ondulada del atlas. No se añadieron assets ni se cambiaron cifras; CDX-TEX-01 sigue pendiente de elección del creador.
+- `tests/jldet01_terrainSurface.test.ts` (6/6), `npm test` (507 archivos, 5.547 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check` en verde.
+- Electron `jlDet01Terreno`: 4/4 checks, consola limpia, 25 muestras por ubicación en Iguanera/Pedasol/Sabanas y 75/75 sobre 60 FPS (mínimo 81,8). Capturas antes/después y `jl-det-01-fps.json` revisados en `work/junie-jldet01/`.
+
 ## 2026-12-07 · REB-16: misiones principales con las familias nuevas (bloqueada)
 
 - `RD-02` está completada y `REB-10` figura hecha, pero REB-16 requiere cambiar los objetivos en `data/rpg/quests.json`, archivo que la cola de Junie reserva a Claude B. No se modificaron misiones, pruebas ni archivos de Claude B.
