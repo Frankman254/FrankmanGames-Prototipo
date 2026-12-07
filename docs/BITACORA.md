@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ICO-04: diez líneas visuales en revisión (Codex)
+
+- A petición del creador, diez pares de Configuración y Piedra Pintada. ImageGen generó los originales transparentes con acabados de latón, tinta y cel, cantería, esmalte heráldico, marfil y turquesa plano, cerámica vidriada, madera y cobre, grabado cartográfico, nácar y plata, y mineral luminoso.
+- Electron comprobó la comparación de los veinte iconos a 24 y 48 px sobre fondos representativos del mapa y el menú. Evidencia en `work/codex-cdxico04/revision-estilos/comparativa-10.png`. Typecheck y 5.630 pruebas correctas. La extensión al resto del lote queda pendiente de elección del creador.
+
 ## 2026-12-07 · CDX-ICO-04: iconos de mapa y menú superior (Codex)
 
 - Diez marcadores de mapa y seis iconos de menú, con contorno oscuro, esmalte turquesa, oro y cobre. Maestros SVG originales y exportación PNG RGBA de 256 × 256 en `work/codex-cdxico04/{map,ui}/`. `comparativa.png` muestra los anteriores y los nuevos a 24 y 48 px en Electron.
