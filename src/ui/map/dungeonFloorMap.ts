@@ -9,7 +9,7 @@ import type { UiContext } from '../menus/context';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
 import { drawLabel, drawMarker } from './mapDraw';
-import { FogOfWar, projectToMinimap } from './mapLogic';
+import { FogOfWar, playerArrowAngle, projectToMinimap } from './mapLogic';
 import type { DungeonFeature, MapState } from './mapState';
 
 /** Colores del mapa del piso. */
@@ -248,7 +248,7 @@ export class DungeonFloorMap extends Panel {
         }
 
         // Jugador en el centro.
-        drawMarker(ctx, 'player', cw / 2, ch / 2, s * 1.2, C.player, f.cameraYaw);
+        drawMarker(ctx, 'player', cw / 2, ch / 2, s * 1.2, C.player, playerArrowAngle(f, 0));
 
         // Info del piso.
         const floorNum = f.dungeonFloor != null ? f.dungeonFloor + 1 : '?';

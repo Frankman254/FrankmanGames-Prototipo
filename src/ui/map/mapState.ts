@@ -1,4 +1,4 @@
-import type { MapBackdrop } from './mapImage';
+import type { MapBackdrop, MapVectors } from './mapImage';
 // Lo que comparten el minimapa y el mapa grande: el mundo (estático, una vez),
 // el último fotograma que manda `main.ts`, y lo de cada personaje (niebla y
 // banderas), guardado en este equipo como los zaaps de `main.ts`.
@@ -29,6 +29,8 @@ export interface MapWorld {
     backdrop?: () => MapBackdrop;
     width: number;
     depth: number;
+    /** MAPA-01: senderos, estanques, casas y árboles en vectores, sobre la imagen base. */
+    vectors?: () => MapVectors;
     /** Imagen base (se genera la primera vez que se pide). */
     image: () => MapImage;
     zones: readonly MapZone[];
@@ -74,6 +76,11 @@ export interface MapFrame {
     player: Vec;
     /** Giro de la cámara en radianes (avance = (sin, cos)). */
     cameraYaw: number;
+    /**
+     * MAPA-01: hacia dónde mira el personaje, en radianes con el mismo convenio que
+     * `cameraYaw` (0 = norte, π/2 = este). Sin él, la flecha sigue a la cámara.
+     */
+    heading?: number;
     /** JL-103: modo de cámara actual para la etiqueta del minimapa. */
     cameraMode?: string;
     /** Dentro de una mazmorra: nombre del lugar (el mapa del exterior no vale). */

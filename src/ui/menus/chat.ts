@@ -15,6 +15,7 @@ import { tr } from '../../i18n';
 import { button, clear, h } from './dom';
 import { artIcon } from './artIcons';
 import { chatLineMatchesView, type ChatFilters } from './chatLogic';
+import { popOutside } from './windowDrag';
 
 const CHAT_SIZE_KEY = 'frankmangames.chatSize';
 const CHAT_FILTERS_KEY = 'frankmangames.chatFilters';
@@ -129,9 +130,13 @@ export class ChatBox {
             this.emoteWindow.appendChild(big);
         }
         this.emoteWindow.hidden = true;
-        // U02: la ventana de emotes se abre fuera del chat (no la corta su tamaño) y junto al botón,
-        // arriba si cabe y si no abajo, siempre dentro de la pantalla.
+        // CHAT-01 (creador, 2026-12-07): los gestos no van dentro del chat. La ventana de gestos
+        // se abre fuera, encima de la ventana del chat (debajo o a un lado si no cabe), sin tapar
+        // los mensajes; lleva también la fila que escribe el comando en el campo.
         this.emoteWindow.classList.add('emote-pop');
+        this.emoteWindow.appendChild(
+            h('div.emote-pop-write', null, h('span.emote-pop-label', { text: 'Escribir en el chat' }), this.emotes),
+        );
         this.emoteWindow.addEventListener('pointerdown', (e) => e.stopPropagation());
         const openEmotes = button('Gestos', () => this.toggleEmotes(openEmotes), 'small chat-emotes-open', 'Gestos');
         const emotesArt = artIcon('ui', 'emotes');
@@ -142,7 +147,7 @@ export class ChatBox {
         const grip = h('div.hud-grip', { title: 'Mover: Chat' }, h('span', { text: 'Chat' }));
         const send = button('Enviar', () => this.submit(), 'small', 'Enviar');
         const row = h('div.chat-row', null, openEmotes, this.input, send);
-        this.el.append(this.tabs, this.filtersBar, this.lines, this.emotes, row, grip);
+        this.el.append(this.tabs, this.filtersBar, this.lines, row, grip);
         document.body.appendChild(this.emoteWindow);
         this.bubble.hidden = true;
         bubbleParent.appendChild(this.bubble);
@@ -195,15 +200,12 @@ export class ChatBox {
         const w = this.emoteWindow;
         w.hidden = !w.hidden;
         if (w.hidden) return;
-        const a = anchor.getBoundingClientRect();
+        // CHAT-01: se ancla a la ventana del chat entera, no al botón, para no tapar los mensajes.
+        const chat = this.el.offsetParent !== null ? this.el.getBoundingClientRect() : anchor.getBoundingClientRect();
         const box = w.getBoundingClientRect();
-        const m = 6;
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const top = a.top - box.height - m >= m ? a.top - box.height - m : Math.min(a.bottom + m, vh - box.height - m);
-        const left = Math.min(a.left, vw - box.width - m);
-        w.style.left = `${Math.max(m, left)}px`;
-        w.style.top = `${Math.max(m, top)}px`;
+        const p = popOutside(chat, box.width, box.height, window.innerWidth, window.innerHeight);
+        w.style.left = `${p.x}px`;
+        w.style.top = `${p.y}px`;
     }
 
     system(text: string): void {

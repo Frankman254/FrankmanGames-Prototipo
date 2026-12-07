@@ -146,6 +146,14 @@ function normalizeSpectral(raw: unknown): SaveData['spectral'] {
     return { active, deaths };
 }
 
+/** UI-PUL-03: nombre de ranura con el que `src/dev/presets.ts` marca las partidas de prueba. */
+export const TEST_SAVE_PREFIX = 'Prueba · ';
+
+/** UI-PUL-03: ¿es una partida de prueba? (no guarda la disposición de ventanas). */
+export function isTestSave(d: { label?: string } | null | undefined): boolean {
+    return typeof d?.label === 'string' && d.label.startsWith(TEST_SAVE_PREFIX);
+}
+
 /** Recorta y limpia el nombre de una ranura (vacío = sin nombre propio). */
 export function cleanLabel(raw: unknown): string | undefined {
     if (typeof raw !== 'string') return undefined;

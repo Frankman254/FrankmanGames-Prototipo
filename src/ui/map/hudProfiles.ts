@@ -266,7 +266,33 @@ export class HudProfileBook {
         this.save();
     }
 
+    /** UI-PUL-03: perfil de una partida de prueba (no se guarda). */
+    private scratch = false;
+
+    /**
+     * UI-PUL-03: `true` = partida de prueba: un perfil «Principal» vacío (todo en su sitio
+     * por defecto para la pantalla actual) que no se escribe; `false` = vuelven los perfiles guardados.
+     */
+    useScratch(on: boolean): void {
+        if (on === this.scratch) return;
+        this.scratch = on;
+        let raw: unknown = null;
+        if (!on) {
+            try {
+                raw = JSON.parse(this.store.getItem(STORE_KEY) ?? 'null');
+            } catch {
+                raw = null;
+            }
+        }
+        this.state = normalizeProfiles(raw);
+    }
+
+    get isScratch(): boolean {
+        return this.scratch;
+    }
+
     private save(): void {
+        if (this.scratch) return;
         try {
             this.store.setItem(STORE_KEY, JSON.stringify(this.state));
         } catch {

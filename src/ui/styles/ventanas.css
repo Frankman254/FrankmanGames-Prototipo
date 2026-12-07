@@ -2210,6 +2210,7 @@ input[type='search'].opt-search {
     --ink: #f3ede2;
     --ink-dim: #d8cfbf;
     --ink-faint: #d8cfbf;
+    --muted: #d8cfbf;
     --gold: #f5b83d;
     --gold-hi: #ffd777;
     --gold-dim: #a37a2c;
@@ -2217,6 +2218,8 @@ input[type='search'].opt-search {
     --accent-hi-rgb: 255, 215, 119;
     --bg-rgb: 18, 14, 12;
     --paper-0: #2d2320;
+    --paper-1: #241b18;
+    --paper-2: #1c1412;
     --paper-0-rgb: 45, 35, 32;
     --paper-2-rgb: 28, 20, 18;
     --card: #2d2320;
@@ -2546,12 +2549,27 @@ img.art-icon-ui-professions {
     outline-offset: 2px;
 }
 
-/* U03: menú del sistema fijo arriba a la derecha; U09: «Editar interfaz» se abre justo debajo. */
+/* U03: menú del sistema fijo arriba a la derecha; U09: «Editar interfaz» se abre justo debajo.
+   UI-PUL-01: tres botones a la vista y el resto en un desplegable. Va por encima de cualquier
+   ventana (el contador de `WindowLayout.front` nunca llega a este z) y ninguna ventana se coloca
+   debajo de la fila (`setReservedCorner`). */
 .sys-menu {
     position: absolute;
     top: 6px;
     right: 8px;
-    z-index: 40;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    pointer-events: auto;
+}
+.sys-row,
+.sys-more {
     display: flex;
     gap: 3px;
     padding: 3px;
@@ -2583,6 +2601,53 @@ img.art-icon-ui-professions {
 .sys-btn .sys-glyph {
     font: var(--fs-17)/1 var(--sans);
     color: #f3ede2;
+}
+.sys-btn .art-icon,
+.sys-item .art-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.sys-btn.on {
+    background: rgba(var(--accent-rgb), 0.35);
+    border-color: color-mix(in srgb, var(--band) 80%, #fff 20%);
+}
+.sys-more {
+    flex-direction: column;
+    min-width: 190px;
+    border-radius: var(--br-xl);
+}
+.sys-more[hidden] {
+    display: none;
+}
+.sys-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 3px 10px 3px 4px;
+    border: 1px solid transparent;
+    border-radius: var(--br-lg, 6px);
+    background: transparent;
+    color: #f3ede2;
+    font: var(--fs-14, 14px)/1.1 var(--sans);
+    text-align: left;
+    cursor: pointer;
+}
+.sys-item > .art-icon,
+.sys-item > .sys-glyph {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sys-item:hover,
+.sys-item:focus-visible {
+    background: rgba(var(--accent-rgb), 0.25);
+    border-color: color-mix(in srgb, var(--band) 60%, transparent);
+    outline: none;
 }
 .minimap {
     top: 52px;
@@ -2812,4 +2877,79 @@ img.art-icon-ui-professions {
         width: min(400px, var(--ui-max-width, 400px));
     }
     /* Las cartas del libro siguen cabiendo en 2 columnas (196 × 2 + 3 = 395 ≤ 400). */
+}
+
+/* ─── UI-PUL-02: contraste ≥ 4,5:1 en todos los temas y diseños de menú ─────
+   Creador (2026-12-07): «veo que hay letras en negro cuando la interfaz es oscura y no se ve el
+   contraste correctamente con el fondo». Medido en Electron con los 10 temas × 3 diseños
+   (work/claude-uipul02/) y vigilado por tests/ui/uipul02_contraste.test.ts. */
+.panel-close,
+.panel-close:hover {
+    color: var(--band-ink);
+}
+.btn.primary {
+    color: var(--btn-primary-ink, #2a1d08);
+}
+.btn.primary:hover:not(:disabled) {
+    color: var(--btn-primary-ink, #000);
+}
+:root:is([data-theme='claro'], [data-theme='viento']) .btn.primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, var(--gold), var(--gold-hi));
+}
+:root:is([data-theme='claro'], [data-theme='viento']) .opt-side {
+    background: rgba(0, 0, 0, 0.05);
+}
+/* La moneda: el oro claro fijo no se leía sobre el pergamino de los temas claros. */
+.gold b {
+    color: var(--gold-hi);
+}
+/* La tecla del hechizo va siempre sobre su chapa negra: tinta clara fija. */
+.on-bar {
+    color: #ffd777;
+}
+.spell-card.locked .spell-meta {
+    color: color-mix(in srgb, var(--bad) 65%, var(--ink));
+}
+/* Peldaños futuros de un hechizo: en tinta tenue y con borde de trazos, sin bajar la opacidad. */
+.spell-ladder-step.future {
+    opacity: 1;
+    color: var(--ink-dim);
+    border-style: dashed;
+}
+/* Hechizo desconocido: se apaga el icono, no el texto. */
+.spell-card.unknown {
+    opacity: 1;
+}
+.spell-card.unknown .spell-icon {
+    opacity: 0.45;
+}
+/* Filtros del chat: en reposo se atenúan sin perder la lectura; apagado = gris y tachado. */
+.chat-filters {
+    opacity: 0.85;
+}
+.btn.chat-filter.off {
+    opacity: 1;
+    filter: grayscale(1);
+}
+.btn.chat-filter.off span {
+    color: var(--ink-dim);
+    text-decoration: line-through;
+}
+
+/* CHAT-01: la fila que escribe el gesto en el campo va en la ventana de gestos, fuera del chat. */
+.emote-pop-write {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--gold-dim);
+}
+.emote-pop-label {
+    font-size: var(--fs-sm);
+    color: var(--ink-dim);
+}
+.emote-pop .chat-emotes {
+    display: flex;
 }

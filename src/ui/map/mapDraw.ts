@@ -2,7 +2,7 @@
 // capa de niebla y los iconos de cada marcador (formas propias, sin texturas).
 import type { FogOfWar } from './mapLogic';
 import { artIconUrl } from '../menus/artIcons';
-import type { MapBackdrop, MapImage } from './mapImage';
+import type { MapBackdrop, MapImage, MapRing, MapVectors } from './mapImage';
 
 export function imageCanvas(img: MapImage): HTMLCanvasElement {
     const c = document.createElement('canvas');
@@ -14,10 +14,132 @@ export function imageCanvas(img: MapImage): HTMLCanvasElement {
     return c;
 }
 
-/** Fondo del mundo, en un contexto ya transformado a píxeles de la imagen base. */
+/** Trazados del fondo, hechos una vez por fondo (en metros del mundo). */
+const backdropPaths = new WeakMap<MapBackdrop, { land: Path2D; open: Path2D; roads: Path2D }>();
+const vectorPaths = new WeakMap<MapVectors, { trees: Path2D; houses: Path2D; ponds: Path2D }>();
+
+function ringsPath(rings: readonly MapRing[], into = new Path2D()): Path2D {
+    for (const r of rings) {
+        if (r.length < 6) continue;
+        into.moveTo(r[0]!, r[1]!);
+        for (let i = 2; i < r.length; i += 2) into.lineTo(r[i]!, r[i + 1]!);
+        into.closePath();
+    }
+    return into;
+}
+
+/** Píxeles del lienzo por unidad del contexto actual. */
+function deviceScale(ctx: CanvasRenderingContext2D): number {
+    const m = ctx.getTransform();
+    return Math.hypot(m.a, m.b) || 1;
+}
+
+/** Pasa de píxeles de la imagen base (`ppm`, fila 0 = norte de `depth`) a metros del mundo, norte arriba. */
+function toWorldMeters(ctx: CanvasRenderingContext2D, ppm: number, depth: number): void {
+    ctx.transform(ppm, 0, 0, -ppm, 0, depth * ppm);
+}
+
+/**
+ * MAPA-01: fondo del mundo en vectores, en un contexto ya transformado a píxeles de la
+ * imagen base. Costa y caminos salen nítidos a cualquier acercamiento.
+ */
 export function drawBackdrop(ctx: CanvasRenderingContext2D, b: MapBackdrop, ppm: number, depth: number): void {
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(b.canvas, b.x0 * ppm, (depth - b.z1) * ppm, (b.x1 - b.x0) * ppm, (b.z1 - b.z0) * ppm);
+    let p = backdropPaths.get(b);
+    if (!p) {
+        const open = ringsPath(b.open);
+        for (const c of b.clearings) {
+            open.moveTo(c.x + c.radius, c.z);
+            open.arc(c.x, c.z, c.radius, 0, Math.PI * 2);
+        }
+        const roads = new Path2D();
+        for (const path of b.paths) {
+            path.points.forEach((q, i) => (i === 0 ? roads.moveTo(q.x, q.y) : roads.lineTo(q.x, q.y)));
+        }
+        p = { land: ringsPath(b.land), open, roads };
+        backdropPaths.set(b, p);
+    }
+    ctx.save();
+    toWorldMeters(ctx, ppm, depth);
+    const px = 1 / deviceScale(ctx);
+    ctx.fillStyle = b.colors.water;
+    ctx.fillRect(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0);
+    ctx.fillStyle = b.colors.closed;
+    ctx.fill(p.land, 'nonzero');
+    ctx.fillStyle = b.colors.land;
+    ctx.fill(p.open, 'nonzero');
+    // Orilla: una línea fina y oscura, siempre de un píxel y medio de pantalla.
+    ctx.strokeStyle = 'rgba(20,40,60,.55)';
+    ctx.lineWidth = 1.5 * px;
+    ctx.lineJoin = 'round';
+    ctx.stroke(p.land);
+    ctx.strokeStyle = b.colors.path;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = Math.max(2, 1.5 * px);
+    ctx.stroke(p.roads);
+    ctx.restore();
+}
+
+/**
+ * MAPA-01: senderos, estanques, casas y copas de árbol de la parcela, trazados a la
+ * resolución de la pantalla sobre la imagen base (mismo contexto que `drawBackdrop`).
+ */
+export function drawMapVectors(
+    ctx: CanvasRenderingContext2D,
+    v: MapVectors,
+    colors: { water: string; waterEdge: string; house: string; houseEdge: string; tree: string },
+    ppm: number,
+    depth: number,
+): void {
+    let p = vectorPaths.get(v);
+    if (!p) {
+        const trees = new Path2D();
+        for (const t of v.trees) {
+            trees.moveTo(t.x + t.r, t.y);
+            trees.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+        }
+        const houses = new Path2D();
+        for (const h of v.houses) houses.rect(h.x - h.w / 2, h.y - h.d / 2, h.w, h.d);
+        const ponds = new Path2D();
+        for (const q of v.ponds) {
+            ponds.moveTo(q.x + q.radius, q.y);
+            ponds.arc(q.x, q.y, q.radius, 0, Math.PI * 2);
+        }
+        p = { trees, houses, ponds };
+        vectorPaths.set(v, p);
+    }
+    ctx.save();
+    toWorldMeters(ctx, ppm, depth);
+    const px = 1 / deviceScale(ctx);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // Senderos: un borde suave y el centro, con el ancho real del camino.
+    ctx.strokeStyle = v.pathColor;
+    for (const path of v.paths) {
+        ctx.beginPath();
+        path.points.forEach((q, i) => (i === 0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y)));
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = Math.max(path.width * 1.1, 2 * px);
+        ctx.stroke();
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = Math.max(path.width * 0.7, 1.2 * px);
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.water;
+    ctx.fill(p.ponds);
+    ctx.strokeStyle = colors.waterEdge;
+    ctx.lineWidth = Math.max(0.5, 1.5 * px);
+    ctx.stroke(p.ponds);
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = colors.tree;
+    ctx.fill(p.trees);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.house;
+    ctx.fill(p.houses);
+    ctx.strokeStyle = colors.houseEdge;
+    ctx.lineWidth = Math.max(0.35, 1.2 * px);
+    ctx.stroke(p.houses);
+    ctx.restore();
 }
 
 /** Niebla en un lienzo de una casilla por píxel (fila 0 = norte); se escala con suavizado. */

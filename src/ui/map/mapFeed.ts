@@ -8,8 +8,8 @@ import type { Overworld } from '../../world/overworld';
 import { HeightField } from '../../world/terrain';
 import { MAP_DEF } from './mapData';
 import { mapEnemyMarkers } from './mapFeedLogic';
-import { questTarget } from './mapLogic';
-import { buildMapBackdrop, buildMapImage, type MapImage, type MapBackdrop } from './mapImage';
+import { headingFromFacing, questTarget } from './mapLogic';
+import { buildMapBackdrop, buildMapImage, buildMapVectors, type MapBackdrop, type MapImage, type MapVectors } from './mapImage';
 import type { DungeonFeature, MapFrame, MapLandmark, MapStone, MapWorld } from './mapState';
 
 export function buildMapWorld(
@@ -27,6 +27,7 @@ export function buildMapWorld(
             for (const t of list) trees.push({ x: t.x, y: t.z, r: 1.6 * t.scale });
     }
     let backdrop: MapBackdrop | null = null;
+    let vectors: MapVectors | null = null;
     const bounds = ow.def.world;
     return {
         width: ow.def.width,
@@ -47,12 +48,14 @@ export function buildMapWorld(
             (image ??= buildMapImage({
                 terrain: ow.def,
                 heights,
-                props: ow.vegetation.props,
-                trees,
+                // MAPA-01: casas y árboles van en vectores (`vectors`), nítidos a cualquier zoom.
+                props: [],
+                trees: [],
                 villages: zones.zones.filter((z) => z.safe).flatMap((z) => z.areas),
                 pixelsPerMeter: MAP_DEF.pixelsPerMeter,
                 colors: MAP_DEF.colors,
             })),
+        vectors: () => (vectors ??= buildMapVectors(ow.def, ow.vegetation.props, trees)),
         zones: zones.zones.map((z) => ({ id: z.id, name: z.name, band: bandLabel(z), safe: z.safe, areas: z.areas })),
         coords,
         waters: ow.def.ponds.map((p) => ({ x: p.x, y: p.y })),
@@ -90,6 +93,7 @@ export function buildMapFrame(i: MapFrameInput): MapFrame {
     return {
         player: { x: w.player.pos.x, y: w.player.pos.y },
         cameraYaw: (i.cameraYawDeg * Math.PI) / 180,
+        heading: headingFromFacing(w.player.facing),
         cameraMode: i.cameraMode,
         inside: i.inside,
         // F26: solo rejillas de interior pequeñas; el mundo abierto y la barriada (JL-217)

@@ -72,6 +72,7 @@ import {
     SLOT_COUNT,
     SaveStore,
     devProgressionGains,
+    isTestSave,
     loadOptions,
     saveReadNotice,
     saveOptions,
@@ -93,7 +94,7 @@ import {
     type PresetEntry,
 } from './screens/modals';
 import { titleScreen } from './screens/title';
-import { UI_LAYER_Z, WindowLayout } from './windows';
+import { setReservedCorner, UI_LAYER_Z, WindowLayout } from './windows';
 import { BossBar, CombatBar, WorldInfo, type BossView, type Combatant, type WorldInfoView } from './worldHud';
 import { ShopPanel } from './shop';
 import { SpoilsPanel } from './spoils';
@@ -308,25 +309,42 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     );
 
     // U03: menú fijo arriba a la derecha (no se mueve) con lo imprescindible del sistema.
-    const sysLabels = new Map<HTMLButtonElement, string>();
-    const sysButton = (art: string | null, glyph: string, label: string, fn: () => void): HTMLButtonElement => {
+    // UI-PUL-01 (creador, 2026-12-07): «un menu de pocos iconos desplegable a mas iconos. unos 3
+    // maximo»: Opciones y Menú a la vista, y «Más» despliega el resto con su nombre. Los iconos
+    // salen de `assets/icons/ui/<id>.png` (sitio listo para CDX-ICO-04); sin PNG, el glifo.
+    const sysLabels = new Map<HTMLElement, string>();
+    const sysIcon = (art: string, glyph: string): string =>
+        artIcon('ui', art) ?? `<span class="sys-glyph">${glyph}</span>`;
+    const sysButton = (art: string, glyph: string, label: string, fn: () => void): HTMLButtonElement => {
         const b = h('button.sys-btn', { type: 'button', title: label, 'aria-label': label });
-        b.innerHTML = (art ? artIcon('ui', art) : null) ?? `<span class="sys-glyph">${glyph}</span>`;
+        b.innerHTML = sysIcon(art, glyph);
         sysLabels.set(b, label);
         b.addEventListener('click', (e) => {
             e.stopPropagation();
+            closeSysMore();
             fn();
         });
         return b;
     };
-    const sysMenu = h(
-        'nav.sys-menu',
-        { 'aria-label': 'Menú del sistema' },
-        sysButton('options', '⚙', 'Opciones', () => openOptions()),
-        sysButton('save_game', 'G', 'Guardar partida', () => openSlots('save')),
-        sysButton('edit_hud', 'E', 'Editar interfaz', () => hudLayout.toggle()),
-        sysButton('pause', '☰', 'Menú', () => openPause()),
-        sysButton('quit_to_title', 'S', 'Salir al título', () =>
+    const sysItem = (art: string, glyph: string, label: string, fn: () => void): HTMLButtonElement => {
+        const b = h('button.sys-item', { type: 'button', role: 'menuitem', title: label });
+        const text = h('span.sys-item-label', { text: label });
+        b.innerHTML = sysIcon(art, glyph);
+        b.appendChild(text);
+        sysLabels.set(text, label);
+        b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeSysMore();
+            fn();
+        });
+        return b;
+    };
+    const sysMoreList = h(
+        'div.sys-more',
+        { role: 'menu', hidden: true },
+        sysItem('save_game', 'G', 'Guardar partida', () => openSlots('save')),
+        sysItem('edit_hud', 'E', 'Editar interfaz', () => hudLayout.toggle()),
+        sysItem('quit_to_title', 'S', 'Salir al título', () =>
             ctx.confirm({
                 title: 'Salir al título',
                 text: 'La partida se guardará automáticamente antes de salir.',
@@ -335,9 +353,67 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             }),
         ),
     );
+    const sysMoreBtn = h('button.sys-btn.sys-more-btn', {
+        type: 'button',
+        title: 'Más',
+        'aria-label': 'Más',
+        'aria-haspopup': 'menu',
+        'aria-expanded': 'false',
+    });
+    sysMoreBtn.innerHTML = sysIcon('more_menu', '▾');
+    sysLabels.set(sysMoreBtn, 'Más');
+    function closeSysMore(): void {
+        sysMoreList.hidden = true;
+        sysMoreBtn.setAttribute('aria-expanded', 'false');
+        sysMoreBtn.classList.remove('on');
+    }
+    sysMoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = sysMoreList.hidden;
+        sysMoreList.hidden = !open;
+        sysMoreBtn.setAttribute('aria-expanded', String(open));
+        sysMoreBtn.classList.toggle('on', open);
+    });
+    document.addEventListener('pointerdown', (e) => {
+        if (!sysMenu.contains(e.target as Node)) closeSysMore();
+    });
+    document.addEventListener(
+        'keydown',
+        (e) => {
+            if (e.key === 'Escape' && !sysMoreList.hidden) {
+                e.stopPropagation();
+                closeSysMore();
+            }
+        },
+        true,
+    );
+    const sysMenu = h(
+        'nav.sys-menu',
+        { 'aria-label': 'Menú del sistema' },
+        h(
+            'div.sys-row',
+            null,
+            sysButton('options', '⚙', 'Opciones', () => openOptions()),
+            sysButton('pause', '☰', 'Menú', () => openPause()),
+            sysMoreBtn,
+        ),
+        sysMoreList,
+    );
+    // Ninguna ventana se coloca debajo de la fila de botones (el desplegable sí va por encima de todo).
+    const reserveSysMenu = (): void => {
+        const r = sysMenu.querySelector('.sys-row')?.getBoundingClientRect();
+        if (r && r.width > 0) setReservedCorner({ w: window.innerWidth - r.left + 4, h: r.bottom + 4 });
+    };
+    new ResizeObserver(reserveSysMenu).observe(sysMenu);
+    window.addEventListener('resize', reserveSysMenu);
     function refreshSysMenuLabels(): void {
         sysMenu.setAttribute('aria-label', tr('Menú del sistema'));
-        for (const [button, label] of sysLabels) button.setAttribute('aria-label', tr(label));
+        for (const [el, label] of sysLabels) {
+            if (el instanceof HTMLButtonElement) {
+                el.setAttribute('aria-label', tr(label));
+                el.title = tr(label);
+            } else el.textContent = tr(label);
+        }
     }
     sysMenu.addEventListener('pointerdown', (e) => e.stopPropagation());
     gameLayer.appendChild(sysMenu);
@@ -691,7 +767,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             return;
         }
         closeModals();
-        setSession(factory.load(result.data, seed()));
+        setSession(factory.load(result.data, seed()), isTestSave(result.data));
         currentSlot = slot;
         if (result.kind === 'migrated') saves.acknowledgeMigration(slot);
         toast(notice, readNotice.tone);
@@ -718,8 +794,11 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (session && screen === 'game' && currentSlot !== null) saveTo(currentSlot, true);
     }
 
-    function setSession(s: GameSessionApi): void {
+    /** `test`: partida de prueba (UI-PUL-03): disposición por defecto para esta pantalla y sin guardarla. */
+    function setSession(s: GameSessionApi, test = false): void {
         for (const panel of panels()) panel.close();
+        windows.useScratch(test);
+        hudLayout.profiles.useScratch(test);
         unsubscribe?.();
         session = s;
         wasSpectral = s.player().spectral?.active === true;
@@ -1271,9 +1350,13 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                         }
                         data.sex = options.devPresetSex;
                         closeModals();
-                        setSession(factory.load(data, seed()));
+                        setSession(factory.load(data, seed()), true);
                         currentSlot = saves.firstEmpty();
-                        if (currentSlot !== null) saveTo(currentSlot, true);
+                        if (currentSlot !== null) {
+                            saveTo(currentSlot, true);
+                            // UI-PUL-03: la ranura conserva «Prueba · …» para reconocerla al cargarla y al limpiar.
+                            if (data.label) saves.rename(currentSlot, data.label);
+                        }
                         toast(
                             currentSlot !== null
                                 ? `${data.label ?? data.name}: autoguardada en la ranura ${currentSlot + 1}`

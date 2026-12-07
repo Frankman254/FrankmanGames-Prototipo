@@ -12,6 +12,7 @@ import {
     FogLayer,
     avoidLabelCollisions,
     drawBackdrop,
+    drawMapVectors,
     drawLabel,
     drawMarker,
     drawQuestArea,
@@ -25,6 +26,7 @@ import {
     clampView,
     frameMapView,
     panView,
+    playerArrowAngle,
     viewToWorld,
     worldMapClickPosition,
     worldToView,
@@ -445,7 +447,7 @@ export class WorldMap extends Panel {
                     discovered: st.regions,
                     hover: this.hoverRegion,
                     player: f && !f.inside ? f.player : null,
-                    yaw: f?.cameraYaw ?? 0,
+                    yaw: f ? playerArrowAngle(f, 0) : 0,
                     sea: C.water,
                     playerColor: C.player,
                 },
@@ -466,9 +468,12 @@ export class WorldMap extends Panel {
         ctx.save();
         ctx.translate(cw / 2 - v.cx * v.zoom, ch / 2 - (w.depth - v.cy) * v.zoom);
         ctx.scale(v.zoom / ppm, v.zoom / ppm);
-        ctx.imageSmoothingEnabled = v.zoom / ppm < 2;
+        // MAPA-01: la imagen base solo lleva suelo y relieve (se suaviza); lo nítido va en vectores.
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         if (w.backdrop) drawBackdrop(ctx, w.backdrop(), ppm, w.depth);
         ctx.drawImage(this.base, 0, 0);
+        if (w.vectors) drawMapVectors(ctx, w.vectors(), C, ppm, w.depth);
         if (st.fog) {
             this.fogLayer.update(st.fog, st.version);
             this.fogLayer.draw(ctx, st.fog, ppm, w.depth);
@@ -583,7 +588,7 @@ export class WorldMap extends Panel {
 
         if (f && !f.inside) {
             const q = P(f.player);
-            drawMarker(ctx, 'player', q.x, q.y, s * 1.2, C.player, f.cameraYaw);
+            drawMarker(ctx, 'player', q.x, q.y, s * 1.2, C.player, playerArrowAngle(f, 0));
         }
     }
 }

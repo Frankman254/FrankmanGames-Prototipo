@@ -581,3 +581,20 @@ export function questTarget(
 export function bearing(from: Vec, to: Vec): number {
     return Math.atan2(to.x - from.x, to.y - from.y);
 }
+
+/**
+ * MAPA-01: rumbo del personaje para los mapas (rad, 0 = norte, horario, como `bearing` y la
+ * cámara) a partir de su `facing` de la simulación (ángulo desde +x hacia +y).
+ */
+export function headingFromFacing(facing: number): number {
+    const h = Math.PI / 2 - facing;
+    return Math.atan2(Math.sin(h), Math.cos(h));
+}
+
+/**
+ * MAPA-01: giro de la flecha del jugador en un mapa cuyo «arriba» es `mapYaw` (0 con el norte
+ * arriba; el giro de la cámara si el minimapa gira con ella). Sin rumbo, sigue a la cámara.
+ */
+export function playerArrowAngle(f: { heading?: number; cameraYaw: number }, mapYaw: number): number {
+    return (f.heading ?? f.cameraYaw) - mapYaw;
+}

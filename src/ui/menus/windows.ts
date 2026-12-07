@@ -3,8 +3,14 @@
 // abrirla; «Bloquear ventanas» las deja fijas. La ventana que se toca pasa al
 // frente.
 import type { KeyValueStore } from './saveStore';
-import { clampDrag } from './windowDrag';
-export { clampDrag } from './windowDrag';
+import { avoidCorner, clampDrag, type ReservedCorner } from './windowDrag';
+export { avoidCorner, clampDrag } from './windowDrag';
+
+/** UI-PUL-01: hueco del menú del sistema (arriba a la derecha) que ninguna ventana pisa. */
+let reservedCorner: ReservedCorner = { w: 0, h: 0 };
+export function setReservedCorner(box: ReservedCorner): void {
+    reservedCorner = { w: Math.max(0, box.w), h: Math.max(0, box.h) };
+}
 
 export interface WindowPos {
     /** Esquina superior izquierda, en píxeles de pantalla. */
@@ -226,17 +232,26 @@ export class WindowLayout {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         for (const el of this.attached.keys()) {
-            if (
-                !el.classList.contains('win-placed') ||
-                el.classList.contains('win-dragging') ||
-                el.offsetParent === null
-            )
+            if (el.classList.contains('win-dragging') || el.offsetParent === null) continue;
+            // Las que siguen en su sitio de la hoja de estilos solo se tocan si pisan el menú (UI-PUL-01).
+            if (!el.classList.contains('win-placed') && !WindowLayout.underMenu(el.getBoundingClientRect(), vw))
                 continue;
             const r = el.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0) continue;
-            const q = clampWindow({ x: r.left, y: r.top }, r.width, r.height, vw, vh);
+            const q = avoidCorner(
+                clampWindow({ x: r.left, y: r.top }, r.width, r.height, vw, vh),
+                r.width,
+                r.height,
+                vw,
+                vh,
+                reservedCorner,
+            );
             if (Math.abs(q.x - r.left) > 1 || Math.abs(q.y - r.top) > 1) this.place(el, q);
         }
+    }
+
+    private static underMenu(r: DOMRect, vw: number): boolean {
+        return r.width > 0 && reservedCorner.w > 0 && r.right > vw - reservedCorner.w && r.top < reservedCorner.h;
     }
 
     /** Vuelve a colocar las ventanas visibles (p. ej. tras cambiar la escala de la interfaz). */
@@ -315,9 +330,18 @@ export class WindowLayout {
         const r = el.getBoundingClientRect();
         const scale = el.offsetWidth > 0 && r.width > 0 ? r.width / el.offsetWidth : 1;
         const corner = dragStart ? p : fromFraction(p, r.width, r.height, window.innerWidth, window.innerHeight);
-        const q = dragStart
-            ? clampDrag(corner, r.width, r.height, window.innerWidth, window.innerHeight, dragStart)
-            : clampWindow(corner, r.width, r.height, window.innerWidth, window.innerHeight);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const q = avoidCorner(
+            dragStart
+                ? clampDrag(corner, r.width, r.height, vw, vh, dragStart)
+                : clampWindow(corner, r.width, r.height, vw, vh),
+            r.width,
+            r.height,
+            vw,
+            vh,
+            reservedCorner,
+        );
         const parent = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect() ?? { left: 0, top: 0 };
         el.classList.add('win-placed');
         el.style.setProperty('position', 'absolute', 'important');
@@ -335,7 +359,35 @@ export class WindowLayout {
         solvePlacement(render, q, { x: (q.x - parent.left) / scale, y: (q.y - parent.top) / scale }, scale);
     }
 
+    /** UI-PUL-03: en una partida de prueba lo que se mueve dura la sesión y no se escribe. */
+    private scratch = false;
+
+    /**
+     * UI-PUL-03: `true` = partida de prueba: cada ventana vuelve a su sitio por defecto
+     * (calculado con la pantalla actual) y nada de lo que se mueva se guarda.
+     * `false` = vuelve la disposición guardada del jugador.
+     */
+    useScratch(on: boolean): void {
+        if (on === this.scratch) return;
+        this.scratch = on;
+        let raw: unknown = null;
+        if (!on) {
+            try {
+                raw = JSON.parse(this.store.getItem(STORE_KEY) ?? 'null');
+            } catch {
+                raw = null;
+            }
+        }
+        this.pos = parseLayout(raw);
+        for (const [el, key] of this.attached) {
+            const p = this.pos[key];
+            if (!p) WindowLayout.unplace(el);
+            else if (el.offsetParent !== null) this.place(el, p);
+        }
+    }
+
     private save(): void {
+        if (this.scratch) return;
         this.store.setItem(STORE_KEY, JSON.stringify(this.pos));
     }
 }

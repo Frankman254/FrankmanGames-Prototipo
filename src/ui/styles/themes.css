@@ -102,6 +102,7 @@
     --bad: #b3352a;
     --band: #0f3d6b;
     --band-ink: #e8f0f8;
+    --btn-primary-ink: #ffffff;
     --accent-rgb: 21, 93, 153;
     --accent-hi-rgb: 16, 86, 142;
     --edge-rgb: 154, 182, 205;
@@ -187,6 +188,7 @@
     --bad: #b0392b;
     --band: #5a3e14;
     --band-ink: #f0e6d0;
+    --btn-primary-ink: #ffffff;
     --accent-rgb: 119, 76, 11;
     --accent-hi-rgb: 110, 68, 10;
     --edge-rgb: 168, 138, 92;
@@ -312,7 +314,8 @@
 /* ─── Temas cálidos (creador, 2026-11-07: «no veo interfaz naranja, amarilla o dorada») ── */
 /* Fuego: la banda pasa a ser naranja vivo (antes salía marrón oscuro de la mezcla). */
 :root[data-theme='fuego'] {
-    --band: #d4521a;
+    /* UI-PUL-02: #d4521a dejaba el título blanco en 4,2:1; #b8441a llega a 5,4:1. */
+    --band: #b8441a;
     --paper-0: #3a1a10;
     --paper-1: #2a120b;
     --paper-0-rgb: 58, 26, 16;
@@ -344,7 +347,8 @@
     --btn-hover-0: #5e4716;
     --btn-hover-1: #3d2e0e;
     --band: #b98a12;
-    --band-ink: #fffbe8;
+    /* UI-PUL-02: el blanco sobre esta banda dorada daba 3,1:1; la tinta oscura da 5,8:1. */
+    --band-ink: #1f1503;
 }
 
 /* Atardecer: naranja que se vuelve oro; la banda lleva el degradado. */
@@ -372,9 +376,10 @@
     --btn-1: #321a0e;
     --btn-hover-0: #60321b;
     --btn-hover-1: #402212;
-    --band: #d9661c;
+    /* UI-PUL-02: banda y degradado más hondos para que el blanco pase de 4,5:1 en todo el título. */
+    --band: #b05a10;
     --band-ink: #ffffff;
 }
 :root[data-theme='atardecer'] .panel-head {
-    background: linear-gradient(90deg, #c8461a, #e07a1c 45%, #d7a21e);
+    background: linear-gradient(90deg, #b5401a, #b05a10 45%, #9a6a0c);
 }

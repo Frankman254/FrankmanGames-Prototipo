@@ -9,12 +9,13 @@ import { language, tr } from '../../i18n';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
 import { h, setTranslatedAttribute } from '../menus/dom';
-import { FogLayer, drawBackdrop, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
+import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
 import { drawBarriadaMinimap, barriadaWorldBounds } from './barriadaMap';
 import {
     clampMinimapSize,
     clampToBox,
     minimapPixelsPerMeter,
+    playerArrowAngle,
     projectToMinimap,
     resizeMinimap,
     zoomMinimap,
@@ -299,7 +300,7 @@ export class Minimap {
                 if (n.marker) drawQuestMark(ctx, n.marker, q.x, q.y, s, C.quest);
             }
         }
-        drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, this.prefs.rotate ? 0 : f.cameraYaw);
+        drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
     }
 
     /** F26: lo descubierto del interior, con el jugador en el centro y lo que haya cerca. */
@@ -348,7 +349,7 @@ export class Minimap {
             if (!b.outside) drawMarker(ctx, 'quest', b.x, b.y, s * 1.2, DOWN_STAIRS_COLOR);
             else drawEdgeArrow(ctx, b, DOWN_STAIRS_COLOR, scale);
         }
-        drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, this.prefs.rotate ? 0 : f.cameraYaw);
+        drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
     }
 
     /** Colores del tema para el marco (el borde del minimapa ya lleva el del tema, resuelto). */
@@ -406,8 +407,10 @@ export class Minimap {
         ctx.scale(k / ppm, k / ppm);
         ctx.translate(-f.player.x * ppm, -(w.depth - f.player.y) * ppm);
         ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         if (w.backdrop) drawBackdrop(ctx, w.backdrop(), ppm, w.depth);
         ctx.drawImage(this.base, 0, 0);
+        if (w.vectors) drawMapVectors(ctx, w.vectors(), C, ppm, w.depth);
         if (st.fog) {
             this.fogLayer.update(st.fog, st.version);
             this.fogLayer.draw(ctx, st.fog, ppm, w.depth);
@@ -452,8 +455,8 @@ export class Minimap {
             if (inBox(q) && seen(lm))
                 drawMarker(ctx, lm.kind as import('./mapDraw').MarkerKind, q.x, q.y, s * 1.1, C.stone);
         }
-        // Jugador: en el centro; con norte fijo la flecha mira hacia donde mira la cámara.
-        drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, this.prefs.rotate ? 0 : f.cameraYaw);
+        // Jugador: en el centro; la flecha mira hacia donde mira el personaje (MAPA-01).
+        drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
 
         // P11: escala, marco del tema y brújula en insignias, en la dirección de cada punto cardinal.
         const decor = this.decorColors();

@@ -2,13 +2,11 @@
 // hierba/tierra/camino (el mismo splatmap que el suelo, a menos resolución),
 // sombreado del relieve, agua de los estanques, bosque, la aldea y sus casas.
 // Puro: devuelve los píxeles RGBA; el lienzo lo pone `minimap.ts`.
-import { regionAt, type AtlasDef } from '../../world/atlas';
+import { project, type AtlasDef } from '../../world/atlas';
 import type { WorldBounds } from '../../world/shape';
 import type { PathDef } from '../../sim/paths';
 import { computeSplat, type HeightField, type TerrainDef } from '../../world/terrain';
 
-/** Metros por píxel del fondo del mapa. */
-const BACKDROP_METERS = 4;
 import type { MapColorKey } from './mapLogic';
 
 export interface MapImageInput {
@@ -157,17 +155,63 @@ function disc(
     }
 }
 
+/** Un anillo cerrado en metros del mundo: x0, z0, x1, z1… */
+export type MapRing = Float64Array;
+
+/**
+ * MAPA-01: lo nítido del mapa, en metros del mundo, para trazarlo a la resolución de la
+ * pantalla encima de la imagen base (que solo lleva la mezcla del suelo y el relieve).
+ */
+export interface MapVectors {
+    paths: readonly { width: number; points: readonly { x: number; y: number }[] }[];
+    ponds: readonly { x: number; y: number; radius: number }[];
+    houses: readonly { x: number; y: number; w: number; d: number }[];
+    trees: readonly { x: number; y: number; r: number }[];
+    /** Color de los senderos (el de la capa de camino del suelo). */
+    pathColor: string;
+}
+
+export function buildMapVectors(
+    terrain: Pick<TerrainDef, 'paths' | 'ponds' | 'layers'>,
+    props: MapImageInput['props'],
+    trees: MapImageInput['trees'],
+): MapVectors {
+    const c = terrain.layers.path.color;
+    const h = (v: number): string =>
+        Math.round(Math.min(1, Math.max(0, v)) * 255)
+            .toString(16)
+            .padStart(2, '0');
+    return {
+        paths: terrain.paths.filter((p) => p.points.length > 1),
+        ponds: terrain.ponds.map((p) => ({ x: p.x, y: p.y, radius: p.radius })),
+        houses: props.filter((p) => p.kind === 'house').map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d })),
+        trees: trees.map((t) => ({ x: t.x, y: t.y, r: Math.max(0.4, t.r) })),
+        pathColor: `#${h(c[0])}${h(c[1])}${h(c[2])}`,
+    };
+}
+
+/**
+ * Fondo de todo el mundo, en vectores (MAPA-01): mar, tierra cerrada (costa y regiones) y,
+ * encima, las regiones que se pisan y sus claros, con los caminos. Se traza a la resolución
+ * de la pantalla, así que la costa no se pixela al acercarse.
+ */
 export interface MapBackdrop {
-    canvas: HTMLCanvasElement;
     x0: number;
     z0: number;
     x1: number;
     z1: number;
+    /** Tierra: costa de los países y polígonos de las regiones. */
+    land: readonly MapRing[];
+    /** Regiones que ya se pisan. */
+    open: readonly MapRing[];
+    clearings: readonly { x: number; z: number; radius: number }[];
+    paths: readonly PathDef[];
+    colors: { water: string; land: string; closed: string; path: string };
 }
 
 /**
  * Fondo de todo el mundo, sencillo: mar, tierra que se pisa y tierra cerrada, con sus caminos.
- * Lo fino es la imagen de la parcela, que se dibuja encima.
+ * Lo fino es la imagen de la parcela, que se dibuja encima. Puro (sin lienzo).
  */
 export function buildMapBackdrop(
     atlas: AtlasDef,
@@ -175,40 +219,49 @@ export function buildMapBackdrop(
     paths: readonly PathDef[],
     colors: { water: string; land: string; closed: string; path: string },
 ): MapBackdrop {
-    const { x0, z0, x1, z1 } = bounds;
-    const W = Math.ceil((x1 - x0) / BACKDROP_METERS);
-    const H = Math.ceil((z1 - z0) / BACKDROP_METERS);
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d')!;
-    const img = ctx.createImageData(W, H);
-    const rgb = { water: hexRgb(colors.water), land: hexRgb(colors.land), closed: hexRgb(colors.closed) };
-    const open = new Set(bounds.playable);
-    for (let py = 0; py < H; py++) {
-        const z = z1 - (py + 0.5) * BACKDROP_METERS;
-        for (let px = 0; px < W; px++) {
-            const r = regionAt(atlas, x0 + (px + 0.5) * BACKDROP_METERS, z);
-            const c = !r ? rgb.water : open.has(r.id) ? rgb.land : rgb.closed;
-            const o = (py * W + px) * 4;
-            img.data[o] = c[0];
-            img.data[o + 1] = c[1];
-            img.data[o + 2] = c[2];
-            img.data[o + 3] = 255;
-        }
-    }
-    ctx.putImageData(img, 0, 0);
-    ctx.strokeStyle = colors.path;
-    ctx.lineWidth = 1;
-    for (const p of paths) {
-        ctx.beginPath();
-        p.points.forEach((q, i) => {
-            const x = (q.x - x0) / BACKDROP_METERS;
-            const y = (z1 - q.y) / BACKDROP_METERS;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+    const ring = (r: ReadonlyArray<readonly [number, number]>): MapRing => {
+        const out = new Float64Array(r.length * 2);
+        r.forEach(([lon, lat], i) => {
+            const p = project(atlas, lon, lat);
+            out[i * 2] = p.x;
+            out[i * 2 + 1] = p.z;
         });
-        ctx.stroke();
+        return out;
+    };
+    const open = new Set(bounds.playable);
+    const land = [
+        ...Object.values(atlas.coast ?? {}).flatMap((rings) => rings.map(ring)),
+        ...atlas.regions.flatMap((r) => r.polygons.map(ring)),
+    ];
+    return {
+        x0: bounds.x0,
+        z0: bounds.z0,
+        x1: bounds.x1,
+        z1: bounds.z1,
+        land,
+        open: atlas.regions.filter((r) => open.has(r.id)).flatMap((r) => r.polygons.map(ring)),
+        clearings: (bounds.clearings ?? []).map((c) => ({ x: c.x, z: c.z, radius: c.radius })),
+        paths,
+        colors,
+    };
+}
+
+/** Qué hay en un punto del fondo vectorial: 0 mar, 1 tierra que se pisa, 2 tierra cerrada. */
+export function backdropKindAt(b: MapBackdrop, x: number, z: number): 0 | 1 | 2 {
+    if (b.clearings.some((c) => (x - c.x) ** 2 + (z - c.z) ** 2 <= c.radius * c.radius)) return 1;
+    if (b.open.some((r) => inMapRing(r, x, z))) return 1;
+    return b.land.some((r) => inMapRing(r, x, z)) ? 2 : 0;
+}
+
+function inMapRing(r: MapRing, x: number, z: number): boolean {
+    let inside = false;
+    const n = r.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+        const xi = r[i * 2]!;
+        const zi = r[i * 2 + 1]!;
+        const xj = r[j * 2]!;
+        const zj = r[j * 2 + 1]!;
+        if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
     }
-    return { canvas, x0, z0, x1, z1 };
+    return inside;
 }
