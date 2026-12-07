@@ -1,3 +1,9 @@
+## 2026-12-07 · CDX-BLENDER-01: el faro de Codex, puesto en Iguanera
+
+- Creador: «Sí, ponlo». El faro viejo de Codex sustituye a la baliza a escala 3 que REB-03 dejó de relleno. `scripts/blender/faro_iguanera.py` (el script de Codex, con las salidas del repo) escribe `assets/models/faro_iguanera.glb` con el nodo `faro_iguanera` y `arte/blender/faro_iguanera.blend`; `validar_faro_iguanera.py` comprueba nodo, 3.204 triángulos, dos materiales, apoyo, alto y huella: VALIDAR OK.
+- `data/ambient.json`: pieza sólida `faro_iguanera` (4,26 × 4,52 × 9,5 m) en (877,5 ; 256), girada 90° para que la puerta dé al sendero. Se apartó 2,4 m de donde estaba la baliza porque su huella tapaba los puntos de misión `c_hilo_suelto` y `c_plumas_arena`. `src/render/ambientView.ts` carga el catálogo nuevo.
+- Electron: capturas desde el sendero y en vista de juego en `work/claude-faro/faro-final.jpg`. `npm test`: falla solo `reb04_misiones` (`a1_duendes` en `pedasol_loma`) por los cambios de RD-02 que Junie tiene en curso en `data/zones.json`, ajenos a esto. Typecheck y build en verde.
+
 ## 2026-12-06 · REB-20 (tanda 3): héroes
 
 - Los seis héroes (`heroes_h/` y `heroes_m/`), regenerados con `scripts/blender/heroe_hombre.py --anime [--sexo m]`. La base de la cabeza anime se abría sobre los hombros y mostraba un aro blanco encima del cuello del traje. Ahora se ciñe al cuello, con los pesos del anillo vecino y un único UV de piel (`cenir_cuello`, entre 256 y 267 vértices por héroe).

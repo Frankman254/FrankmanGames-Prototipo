@@ -41,6 +41,8 @@ describe('assets/models', () => {
             'caminos_rurales.glb',
             'costa_modular.glb',
             'escenografia_regional.glb',
+            // CDX-BLENDER-01: faro viejo de Iguanera, pieza fija.
+            'faro_iguanera.glb',
             'moneda_exposicion_1915.glb',
             'prop_hilo_retorno.glb',
             // CLA-CASA2: interiores caminables de la casa del creador (sala fija, sin clips).
