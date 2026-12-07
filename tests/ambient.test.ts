@@ -72,6 +72,7 @@ describe('datos ambientales', () => {
                 maxPlacedGap: 1,
                 maxPlacedSlope: 1,
                 solidPathClearance: 0,
+                uprightHeight: 1.5,
             },
             pieces: { leaf: { model: 'test', w: 1, d: 1, h: 0.1, solid: false } },
             layers: [

@@ -24,7 +24,17 @@ export interface StructureRules {
 }
 
 export type StructureKind =
-    'house' | 'landmark' | 'lamp' | 'log' | 'boulder' | 'bank' | 'crypt' | 'stone' | 'station' | 'resurrector';
+    | 'house'
+    | 'landmark'
+    | 'lamp'
+    | 'log'
+    | 'boulder'
+    | 'bank'
+    | 'crypt'
+    | 'stone'
+    | 'station'
+    | 'resurrector'
+    | 'ambient';
 
 /** Cómo decide su altura: plataforma aplanada, el suelo en su centro o la superficie del mar. */
 export type SeatRule = 'pad' | 'point' | 'afloat';
@@ -60,6 +70,8 @@ export interface StructureSources {
     resurrectors: readonly ({ id: string } & Vec2)[];
     bank: Vec2 & { w: number; d: number };
     crypt: Vec2;
+    /** ISLA-01: piezas altas y sólidas de data/ambient.json (el faro, letreros, portones…). */
+    ambient?: readonly ({ id: string; model: string; w: number; d: number } & Vec2)[];
 }
 
 /** Punto medio del lado de la puerta de una casa (`rotDeg`: 0 = −Z, 90 = −X, 180 = +Z, 270 = +X). */
@@ -104,6 +116,19 @@ export function listStructures(src: StructureSources, rules: StructureRules): St
     square('station', src.stations, f.station);
     square('resurrector', src.resurrectors, f.resurrector);
     square('crypt', [{ id: 'entrada', ...src.crypt }], f.crypt);
+    // ISLA-01: siempre con plataforma, aunque sean estrechas: van derechas y nunca en pendiente.
+    for (const a of src.ambient ?? [])
+        out.push({
+            id: `${a.id}@${a.x},${a.y}`,
+            kind: 'ambient',
+            model: a.model,
+            x: a.x,
+            y: a.y,
+            w: a.w,
+            d: a.d,
+            anchor: { x: a.x, y: a.y },
+            seat: 'pad',
+        });
     const b = src.bank;
     out.push({ id: 'bank', kind: 'bank', x: b.x, y: b.y, w: b.w, d: b.d, anchor: { x: b.x, y: b.y }, seat: 'pad' });
     return out;

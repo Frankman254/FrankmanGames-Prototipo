@@ -34,6 +34,7 @@ export function parseAmbient(raw: unknown): AmbientDef {
     maxPlacedGap: budgetR.num(b, 'maxPlacedGap', { min: 0 }),
     maxPlacedSlope: budgetR.num(b, 'maxPlacedSlope', { min: 0 }),
     solidPathClearance: budgetR.num(b, 'solidPathClearance', { min: 0 }),
+    uprightHeight: budgetR.num(b, 'uprightHeight', { min: 0.5 }),
   };
 
   const piecesR = r.child('pieces');

@@ -6,6 +6,7 @@ import deathJson from '../data/death.json';
 import professionsJson from '../data/rpg/professions.json';
 import stonesJson from '../data/stones.json';
 import { worldStructures } from '../src/data/worldData';
+import { ambientStructures } from '../src/world/ambient';
 import { buildOverworld } from '../src/world/overworld';
 import { atlasToShape } from '../src/world/pageContext';
 import { worldData } from './fixtures/overworld';
@@ -43,11 +44,14 @@ describe('asiento de las estructuras en el terreno', () => {
             'resurrector',
             'crypt',
             'bank',
+            'ambient',
         ])
             expect(kinds, k).toContain(k);
-        // Cada prop, cada Piedra, cada taller y cada Alzador, más la cripta y el banco.
+        // Cada prop, cada Piedra, cada taller y cada Alzador, más la cripta y el banco, y (ISLA-01)
+        // las piezas altas y sólidas de data/ambient.json.
         expect(structures.length).toBe(
-            wd.vegetation.props.length +
+            ambientStructures(wd.ambient).length +
+                wd.vegetation.props.length +
                 stonesJson.stones.length +
                 Object.keys(professionsJson.stations).length +
                 deathJson.resurrectors.length +

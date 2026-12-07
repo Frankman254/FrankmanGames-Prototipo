@@ -185,6 +185,13 @@ export interface VegetationDef {
     seed: number;
     chunkMeters: number;
     clearRadiusAroundStart: number;
+    /**
+     * ISLA-01: holgura de los árboles (m). `structures`: fuera de la plataforma de cada
+     * estructura (`terrain.pads`, que ya lleva su margen) al menos esto; `paths`: lo mínimo al
+     * borde de un camino, aunque el tipo pida menos. Ninguna planta que no sea hierba o flor
+     * crece sobre una plataforma.
+     */
+    treeClearance: { structures: number; paths: number };
     forestNoise: FbmDef;
     wind: { speed: number; strength: number };
     kinds: Record<string, ScatterKindDef>;
@@ -314,6 +321,15 @@ export function scatterRegion(
             (e) => e.kind === id && Math.abs(e.x - x) < EXCLUSION_TOLERANCE && Math.abs(e.y - z) < EXCLUSION_TOLERANCE,
         );
     const start = terrain.playerStart;
+    // ISLA-01: plataformas de las estructuras cerca de este cuadrado (con la holgura de los árboles).
+    const reach = veg.treeClearance.structures;
+    const pads = (terrain.pads ?? []).filter(
+        (p) =>
+            p.x + p.hw + reach >= x0 && p.x - p.hw - reach <= x0 + size &&
+            p.y + p.hd + reach >= z0 && p.y - p.hd - reach <= z0 + size,
+    );
+    const onPad = (x: number, z: number, m: number): boolean =>
+        pads.some((p) => Math.abs(x - p.x) < p.hw + m && Math.abs(z - p.y) < p.hd + m);
 
     // Primero los que bloquean, para que la vegetación pequeña se coloque alrededor.
     const ordered = Object.entries(veg.kinds).sort((a, b) => b[1].blockRadius - a[1].blockRadius);
@@ -345,7 +361,10 @@ export function scatterRegion(
                     (x < margin || z < margin || x > terrain.width - margin || z > terrain.depth - margin)
                 )
                     continue;
-                if (pathEdgeDistance(terrain.paths, x, z) < k.pathClearance) continue;
+                const tree = k.shape === 'tree';
+                const pathMin = tree ? Math.max(k.pathClearance, veg.treeClearance.paths) : k.pathClearance;
+                if (pathEdgeDistance(terrain.paths, x, z) < pathMin) continue;
+                if (k.shape !== 'grass' && k.shape !== 'flower' && onPad(x, z, tree ? reach : 0)) continue;
                 if (!k.inFlatAreas && terrain.flatAreas.some((a) => Math.hypot(x - a.x, z - a.y) < a.radius + 2))
                     continue;
                 if (start && Math.hypot(x - start.x, z - start.y) < veg.clearRadiusAroundStart) continue;

@@ -200,10 +200,31 @@ export class HeightField {
         const p = this.paging;
         if (p) {
             const n = p.pageCells;
-            const pc = Math.min(p.pagesX - 1, Math.floor(gx / n));
-            const pr = Math.min(p.pagesZ - 1, Math.floor(gz / n));
-            const b = p.blocks[pr * p.pagesX + pc];
-            if (!b) return p.fallback;
+            let pc = Math.min(p.pagesX - 1, Math.floor(gx / n));
+            let pr = Math.min(p.pagesZ - 1, Math.floor(gz / n));
+            let b = p.blocks[pr * p.pagesX + pc];
+            // ISLA-02: cada página guarda también su borde (n + 1 muestras). Un punto justo en la
+            // raya entre dos páginas se lee de la vecina ya cargada; si no, los trozos del anillo
+            // exterior subían su borde a `fallback` y dibujaban un muro sobre el mar.
+            if (!b) {
+                const onX = pc > 0 && gx === pc * n;
+                const onZ = pr > 0 && gz === pr * n;
+                for (const [dc, dr] of [
+                    [onX ? 1 : 0, 0],
+                    [0, onZ ? 1 : 0],
+                    [onX ? 1 : 0, onZ ? 1 : 0],
+                ] as const) {
+                    if (dc === 0 && dr === 0) continue;
+                    const alt = p.blocks[(pr - dr) * p.pagesX + (pc - dc)];
+                    if (alt) {
+                        pc -= dc;
+                        pr -= dr;
+                        b = alt;
+                        break;
+                    }
+                }
+                if (!b) return p.fallback;
+            }
             const lx = gx - pc * n;
             const lz = gz - pr * n;
             const x0 = Math.min(n - 1, Math.floor(lx));

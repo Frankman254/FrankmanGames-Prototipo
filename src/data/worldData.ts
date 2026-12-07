@@ -16,7 +16,7 @@ import stonesJson from '../../data/stones.json';
 import { BANK_LOCATION } from '../world/bankSite';
 import { listStructures, structurePads, type Structure } from '../world/structures';
 import type { NavPaint } from '../sim/navGrid';
-import type { AmbientDef } from '../world/ambient';
+import { ambientStructures, type AmbientDef } from '../world/ambient';
 import type { AtlasDef, AtlasRelief } from '../world/atlas';
 import type { LightingDef } from '../world/dayNight';
 import type { DetailDef } from '../world/detail';
@@ -37,8 +37,10 @@ export interface WorldData {
   ambient: AmbientDef;
 }
 
+const AMBIENT = parseAmbient(ambientJson);
+
 /** Todo lo construido en el mundo abierto, con su huella y su regla de asiento. */
-export function worldStructures(terrain: OverworldDef, vegetation: VegetationDef): Structure[] {
+export function worldStructures(terrain: OverworldDef, vegetation: VegetationDef, ambient: AmbientDef = AMBIENT): Structure[] {
   return listStructures({
     props: vegetation.props,
     stones: stonesJson.stones,
@@ -46,6 +48,7 @@ export function worldStructures(terrain: OverworldDef, vegetation: VegetationDef
     resurrectors: deathJson.resurrectors,
     bank: BANK_LOCATION.building,
     crypt: dungeonJson.entrance,
+    ambient: ambientStructures(ambient),
   }, terrain.structures);
 }
 
@@ -63,6 +66,6 @@ export function loadWorldData(): WorldData {
     navPaint: parseNavPaint(navPaintJson),
     detail: parseDetail(detailJson),
     atlas: { ...(panamaJson as unknown as AtlasDef), relief: reliefJson as unknown as AtlasRelief },
-    ambient: parseAmbient(ambientJson),
+    ambient: AMBIENT,
   };
 }

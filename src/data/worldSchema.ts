@@ -252,6 +252,11 @@ export function parseVegetation(raw: unknown): VegetationDef {
     seed: r.num(o, 'seed', { int: true, min: 0 }),
     chunkMeters: r.num(o, 'chunkMeters', { min: 4, max: 512 }),
     clearRadiusAroundStart: r.num(o, 'clearRadiusAroundStart', { min: 0 }),
+    treeClearance: (() => {
+      const tr = r.child('treeClearance');
+      const t = tr.obj(o['treeClearance']);
+      return { structures: tr.num(t, 'structures', { min: 0 }), paths: tr.num(t, 'paths', { min: 0 }) };
+    })(),
     forestNoise: readFbm(r.child('forestNoise'), o['forestNoise']),
     wind: { speed: windR.num(windO, 'speed', { min: 0 }), strength: windR.num(windO, 'strength', { min: 0, max: 5 }) },
     kinds,

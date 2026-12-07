@@ -74,6 +74,11 @@ export interface AmbientBudget {
     maxPlacedSlope: number;
     /** Distancia mínima de una pieza sólida al borde de un camino (m). */
     solidPathClearance: number;
+    /**
+     * ISLA-01: alto (m, ya escalado) desde el que una pieza sólida es una estructura: lleva
+     * plataforma plana bajo su huella (`ambientStructures`) y se dibuja derecha, sin recostarse.
+     */
+    uprightHeight: number;
 }
 
 export interface AmbientDef {
@@ -181,6 +186,32 @@ export interface PlacedGround {
     min: number;
 }
 
+/** ISLA-01: la pieza es sólida y alta: va derecha sobre su plataforma, nunca recostada. */
+export function isUpright(def: AmbientDef, s: AmbientPlacedDef): boolean {
+    const piece = def.pieces[s.piece];
+    return !!piece && piece.solid && piece.h * s.scale >= def.budget.uprightHeight;
+}
+
+/** Huella alineada con los ejes (m) de una pieza girada. */
+export function placedBounds(def: AmbientDef, s: AmbientPlacedDef): { w: number; d: number } {
+    const piece = def.pieces[s.piece]!;
+    const a = (s.rotDeg * Math.PI) / 180;
+    const c = Math.abs(Math.cos(a));
+    const n = Math.abs(Math.sin(a));
+    const w = piece.w * s.scale;
+    const d = piece.d * s.scale;
+    return { w: w * c + d * n, d: w * n + d * c };
+}
+
+/** ISLA-01: las piezas altas y sólidas, como estructuras con su huella (para las plataformas). */
+export function ambientStructures(
+    def: AmbientDef,
+): Array<{ id: string; model: string; x: number; y: number; w: number; d: number }> {
+    return def.placed
+        .filter((s) => isUpright(def, s))
+        .map((s) => ({ id: s.piece, model: def.pieces[s.piece]!.model, x: s.x, y: s.y, ...placedBounds(def, s) }));
+}
+
 /**
  * Apoyo de una pieza puesta a mano: el plano del suelo bajo su huella girada. La pieza
  * sigue ese plano (una cerca acompaña la cuesta), así que ni flota ni se entierra más
@@ -193,6 +224,21 @@ export function placedGround(
 ): PlacedGround {
     const piece = def.pieces[s.piece]!;
     const rotY = (s.rotDeg * Math.PI) / 180;
+    if (isUpright(def, s)) {
+        // ISLA-01: derecha, con la base en el suelo más bajo de la huella (sobre su plataforma
+        // es plano). Antes se recostaba en la cuesta y una torre de 9,5 m salía torcida.
+        let min = Infinity;
+        let max = -Infinity;
+        for (const fx of [-0.5, 0, 0.5]) {
+            for (const fz of [-0.5, 0, 0.5]) {
+                const o = rotateLocal(fx * piece.w * s.scale, fz * piece.d * s.scale, rotY);
+                const h = height(s.x + o.x, s.y + o.z);
+                min = Math.min(min, h);
+                max = Math.max(max, h);
+            }
+        }
+        return { y: min, slopeX: 0, slopeZ: 0, gap: max - min, min };
+    }
     const r = Math.max(0.5, (Math.hypot(piece.w, piece.d) * s.scale) / 2);
     const slopeX = (height(s.x + r, s.y) - height(s.x - r, s.y)) / (2 * r);
     const slopeZ = (height(s.x, s.y + r) - height(s.x, s.y - r)) / (2 * r);

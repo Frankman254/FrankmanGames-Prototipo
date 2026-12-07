@@ -9,6 +9,19 @@
 - **MAPA-02** sigue a la espera de CDX-ICO-04: `work/codex-cdxico04/` aún no existe.
 - Verificación: ver el commit (`npm test`, `npm run typecheck` salvo `tests/rpg/progression.test.ts` de otro agente, `vite build` y `npm run docs:check`).
 
+## 2026-12-07 · ISLA-01 e ISLA-02: asiento de Iguanera y horizonte sin muros (Claude)
+
+- **Plano.** `work/claude-isla01/PLAN_IGUANERA.md` recoge zonas, caminos, claros y el sitio de cada estructura de la isla.
+- **Asiento.** Las piezas de `data/ambient.json` sólidas y de 1,5 m o más (`uprightHeight`, PROPUESTA) entran en `listStructures` como `ambient`. Así tienen plataforma y se dibujan derechas, sin cizalla. El faro ya no sale torcido.
+- **Vegetación.** `treeClearance` (PROPUESTA) deja los árboles a 3 m o más de plataformas y caminos, y ninguna mata ni roca sobre una plataforma. Los pesos de árbol de los biomas `iguanera*` quedan a la mitad. Árboles en la isla: 604 antes, 315 ahora; junto a camino o plataforma: 7 y 11 antes, 0 ahora (`arboles-*.json`).
+- **Horizonte.** Los «rectángulos» eran trozos de terreno cuyo borde leía la página vecina sin cargar como altura 0. `HeightField.sample` lee ahora la vecina cargada.
+- **Validación.**
+  - `tests/isla01_asiento.test.ts` 6/6. `npm run typecheck` y `npm run build` en verde.
+  - `npm test`: 510 archivos pasaron y 1 falló, `jl98_i18nCoverage`, por el cambio concurrente de `src/ui/menus/index.ts` (UI-PUL-01), que no es de esta tarea.
+  - Simulación J-R4 (`work/claude-isla01/sim.log`): 14/15. La derrota (ember_vanguard, semilla 1) gana con la vegetación de HEAD, pero con las semillas 6–10 las dos configuraciones dan 3/5 con muertes en semillas distintas (`sim-ev-*.log`). Es azar del combate, no efecto del cambio.
+  - Capturas antes y después del faro, el muelle, la fonda y el horizonte a tres horas en `work/claude-isla01/capturas/` (`cmp-*.jpg` las pone lado a lado).
+- **Queda abierto.** Siete estructuras de tierra firme (trapiche, iglesia y casas del creador) tienen un desnivel de 0,05 a 0,24 m bajo su huella. Están dentro de la tolerancia de 0,3 m.
+
 ## 2026-12-07 · JL-DET-02: flores, pastos y piedras de borde (Junie)
 
 - `data/ambient.json` reparte pasto de sabana, pasto alto/matas junto a caminos, flores y piedras de borde REB-20 con pesos por bioma. Las diez capas son atravesables y quedan fuera de caminos y `flatAreas`, incluidos los claros de combate de REB-14; no se añadieron assets ni se tocaron cifras de balance.
