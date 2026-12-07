@@ -1,3 +1,9 @@
+## 2026-12-07 · JL-DET-02: flores, pastos y piedras de borde (Junie)
+
+- `data/ambient.json` reparte pasto de sabana, pasto alto/matas junto a caminos, flores y piedras de borde REB-20 con pesos por bioma. Las diez capas son atravesables y quedan fuera de caminos y `flatAreas`, incluidos los claros de combate de REB-14; no se añadieron assets ni se tocaron cifras de balance.
+- `tests/jldet02_ambientLayers.test.ts` (2/2; tres trozos bajo el tope de 900 y capas fuera de caminos/claros), `tests/ambient.test.ts` (6/6) y `npm run typecheck` en verde. `npm test`: 510 archivos pasaron y 1 quedó omitido; falló solo `jl98_i18nCoverage.test.ts` por el nuevo texto «Más» sin inglés en el cambio concurrente UI-PUL-01 de `src/ui/menus/index.ts` (5.565 pruebas pasaron, 1 falló y 1 `todo`).
+- Electron `jlDet01Terreno`: 4/4, consola limpia, 75/75 muestras ≥60 FPS (mínimo 70,9); capturas de Iguanera, Pedasol y Sabanas revisadas en `work/junie-jldet02/electron/`.
+
 ## 2026-12-07 · JL-DET-01: suelo con más detalle (Junie)
 
 - `terrainView.ts` conserva geometría y splat; `terrainViewLogic.ts` añade variación determinista por bioma/pendiente a varias escalas, tierra y piedritas en caminos y arena húmeda alineada con la costa ondulada del atlas. No se añadieron assets ni se cambiaron cifras; CDX-TEX-01 sigue pendiente de elección del creador.

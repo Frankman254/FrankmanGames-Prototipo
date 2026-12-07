@@ -25,7 +25,7 @@ function flatSite(): AmbientSite {
 describe('datos ambientales', () => {
     it('valida el catálogo, las capas y el presupuesto de colocaciones', () => {
         expect(Object.keys(parsed.pieces)).toHaveLength(144); // + faro_iguanera (CDX-BLENDER-01)
-        expect(parsed.layers).toHaveLength(7);
+        expect(parsed.layers).toHaveLength(10);
         expect(new Set(parsed.layers.map((layer) => layer.id)).size).toBe(parsed.layers.length);
         expect(parsed.placed.length).toBeLessThanOrEqual(parsed.budget.maxPlaced);
         for (const layer of parsed.layers) {
