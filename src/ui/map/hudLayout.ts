@@ -1,25 +1,48 @@
-// Modo «Editar interfaz»: cada elemento del HUD (barra de abajo, coordenadas,
-// barra de combate, seguimiento de misión, minimapa y registro de combate)
-// lleva un asa que sólo aparece en este modo y lo arrastra por WindowLayout.
-// Las posiciones se apuntan en el perfil activo; una barra arriba deja crear,
+// Modo «Editar interfaz»: cada elemento del HUD (barra de abajo y sus secciones, coordenadas, barra
+// de combate, seguimiento de misión, minimapa, chat, mascota y registro de combate) lleva un asa que
+// solo aparece en este modo (o con la barra suelta) y se arrastra; una barra arriba deja crear,
 // renombrar, borrar y cambiar de perfil.
+//
+// UI-EDIT-01 (creador, 2026-12-07: «necesitamos un editor de verdad de la interfaz y que no mueva las
+// posiciones de las cosas de donde uno las deja»). Reglas de este archivo:
+// - Una sola fuente de verdad: la posición de cada elemento vive en el perfil activo
+//   (`HudProfileBook`), como ancla + desplazamiento (`hudAnchor.ts`). `WindowLayout` ya no guarda
+//   ni mueve nada del HUD (sus paneles siguen como estaban).
+// - Solo escriben posiciones las acciones del jugador: soltar un arrastre, soltar un cambio de
+//   tamaño, separar o unir la barra y «Restablecer».
+// - Colocar solo lee: el candado, «Listo», cambiar de perfil, recargar, cambiar la resolución o que
+//   un elemento crezca o encoja vuelven a calcular el sitio desde el ancla, sin guardar nada.
 import type { UiContext } from '../menus/context';
 import { artIconUrl } from '../menus/artIcons';
+import { button, h, setTranslatedAttribute } from '../menus/dom';
+import { avoidCorner, clampDrag } from '../menus/windowDrag';
+import { getReservedCorner, placeElement, unplaceElement, type WindowLayout } from '../menus/windows';
+import { anchorFromRect, clampCorner, cornerOf, defaultAnchors, type HudPos } from './hudAnchor';
+import { clampHudScale, HUD_ELEMENTS, PROFILE_NAME_MAX, type HudProfileBook, type HudScale } from './hudProfiles';
+import type { Minimap } from './minimap';
 
 /** Lo que usa del contexto de la interfaz (avisos y confirmaciones). */
 export type HudLayoutHost = Pick<UiContext, 'toast' | 'confirm'>;
-import { button, h, setTranslatedAttribute } from '../menus/dom';
-import { toFraction, type WindowLayout } from '../menus/windows';
-import { clampHudScale, getDefaultPositions, HUD_ELEMENTS, HUD_KEYS, PROFILE_NAME_MAX, type HudProfileBook, type HudScale } from './hudProfiles';
-import type { Minimap } from './minimap';
+
+/** Claves de la barra de abajo y sus secciones (se mueven también con la barra suelta). */
+const isBarKey = (key: string): boolean => key === 'hud-bar' || key.startsWith('hud-sec-');
+
+/** Elementos que, sin posición guardada, van donde los pone la hoja de estilos (JL-73). */
+const CSS_DEFAULT = new Set(['chat', 'minimap', 'combat-log']);
 
 export class HudLayout {
     readonly toolbar: HTMLElement;
     private readonly select: HTMLSelectElement;
     private readonly nameInput: HTMLInputElement;
+    /** Elemento de cada clave, y clave de cada elemento. */
     private readonly els = new Map<string, HTMLElement>();
+    private readonly keyOf = new WeakMap<HTMLElement, string>();
     private minimap: Minimap | null = null;
-    private wasLocked = false;
+    /** «Bloquear ventanas» de las opciones. */
+    private userLocked = false;
+    /** Elemento que se está arrastrando o cambiando de tamaño ahora (no se recoloca solo). */
+    private busy: HTMLElement | null = null;
+    private z = 10;
     private bar: {
         root: HTMLElement;
         main: HTMLElement;
@@ -35,9 +58,6 @@ export class HudLayout {
         private readonly windows: WindowLayout,
         readonly profiles: HudProfileBook,
     ) {
-        windows.onMoved = (key, pos) => {
-            if (HUD_KEYS.includes(key)) profiles.setPosition(key, pos);
-        };
         this.select = h('select.hl-select');
         this.select.addEventListener('change', () => {
             this.profiles.switchTo(this.select.value);
@@ -86,14 +106,14 @@ export class HudLayout {
         this.toolbar.hidden = true;
         this.toolbar.addEventListener('pointerdown', (e) => e.stopPropagation());
         this.sync();
+        // Al cambiar el tamaño de la ventana del juego, cada elemento sigue a su ancla (solo lectura).
+        if (typeof window !== 'undefined') window.addEventListener('resize', () => requestAnimationFrame(() => this.placeAll()));
     }
 
     /**
-     * Registra un elemento del HUD: le pone el asa del modo edición y lo coloca
-     * según el perfil activo. Se puede volver a llamar si el elemento se rehace.
+     * Registra un elemento del HUD: le pone el asa del modo edición y lo coloca según el perfil
+     * activo. Se puede volver a llamar si el elemento se rehace.
      */
-    private readonly observed = new WeakSet<HTMLElement>();
-
     attach(el: HTMLElement, key: string): void {
         const label = HUD_ELEMENTS.find((e) => e.key === key)?.label ?? key;
         el.classList.add('hud-editable');
@@ -103,106 +123,160 @@ export class HudLayout {
             grip = h('div.hud-grip', { title: `Mover: ${label}` }, h('span', { text: label }));
             el.appendChild(grip);
         }
-        // Tamaño: asas por eje; el minimapa ya trae la suya (ancho y alto).
-        // El chat cambia de ancho y alto con su esquina (creador, 2026-11-06): sin asa de escala, y
-        // al cambiarlo se guarda dónde queda, en proporción a la pantalla.
-        if (key === 'chat' && typeof ResizeObserver !== 'undefined' && !this.observed.has(el)) {
-            this.observed.add(el);
-            let timer = 0;
-            new ResizeObserver(() => {
-                if (!el.style.width && !el.style.height) return;
-                window.clearTimeout(timer);
-                timer = window.setTimeout(() => {
-                    this.windows.capture(key);
-                    const p = this.windows.position(key);
-                    if (p) this.windows.setPositions([key], { [key]: p });
-                }, 250);
-            }).observe(el);
-        }
-        if (key !== 'minimap' && key !== 'chat') this.keepBottom(el, key);
+        // Tamaño: asas por eje (JL-59); el minimapa trae las suyas y el chat cambia de tamaño por su esquina.
         if (key !== 'minimap' && key !== 'chat') {
-            // JL-59: asas por eje — derecha (ancho), inferior (alto), esquina (ambos).
-            const existing = el.querySelector(':scope > .hud-scale');
-            if (!existing) {
-                // Asa esquina: ambos ejes (doble clic restaura ambos).
-                const corner = h(
-                    'div.hud-scale',
-                    { title: `Tamaño: ${label} (arrastra esquina; Mayús mantiene proporción; doble clic, el de siempre)` },
-                    h('span', { text: '⇲' }),
-                );
-                el.appendChild(corner);
-                this.bindScale(corner, el, key, 'both');
-            }
-            // Asa derecha: solo ancho.
-            if (!el.querySelector(':scope > .hud-scale-w')) {
-                const wHandle = h(
-                    'div.hud-scale-w',
-                    { title: `Ancho: ${label} (arrastra; doble clic, el de siempre)` },
-                    h('span', { text: '↔' }),
-                );
-                el.appendChild(wHandle);
-                this.bindScale(wHandle, el, key, 'x');
-            }
-            // Asa inferior: solo alto.
-            if (!el.querySelector(':scope > .hud-scale-h')) {
-                const hHandle = h(
-                    'div.hud-scale-h',
-                    { title: `Alto: ${label} (arrastra; doble clic, el de siempre)` },
-                    h('span', { text: '↕' }),
-                );
-                el.appendChild(hHandle);
-                this.bindScale(hHandle, el, key, 'y');
-            }
+            const handle = (cls: string, title: string, glyph: string, axis: 'x' | 'y' | 'both'): void => {
+                if (el.querySelector(`:scope > .${cls}`)) return;
+                const node = h(`div.${cls}`, { title }, h('span', { text: glyph }));
+                el.appendChild(node);
+                this.bindScale(node, el, key, axis);
+            };
+            handle('hud-scale', `Tamaño: ${label} (arrastra esquina; Mayús mantiene proporción; doble clic, el de siempre)`, '⇲', 'both');
+            handle('hud-scale-w', `Ancho: ${label} (arrastra; doble clic, el de siempre)`, '↔', 'x');
+            handle('hud-scale-h', `Alto: ${label} (arrastra; doble clic, el de siempre)`, '↕', 'y');
         }
         this.applyScale(el, key);
         const old = this.els.get(key);
         if (old && old !== el) this.windows.detach(old);
         this.els.set(key, el);
-        this.windows.attach(el, grip, key);
-        // JL-60: usa la posición del perfil si existe, sino la de la tabla de proporción.
-        // JL-73: el chat y el minimapa usan su posición CSS por defecto; setPosition solo si el perfil
-        // tiene una posición guardada (el jugador los movió). De lo contrario, setPosition aplica
-        // left/top antes de que el elemento tenga su tamaño real y lo coloca mal.
-        const p = this.profiles.active.positions[key];
-        if (p) {
-            requestAnimationFrame(() => this.windows.setPositions([key], { [key]: p }));
-        } else if (key !== 'chat' && key !== 'minimap') {
-            const def = getDefaultPositions(window.innerWidth, window.innerHeight)[key];
-            if (def) requestAnimationFrame(() => this.windows.setPositions([key], { [key]: def }));
-        }
+        this.keyOf.set(el, key);
+        this.bindDrag(el, grip);
+        this.watch(el);
+        this.place(key);
+    }
+
+    /** Otra asa por la que se arrastra un elemento ya registrado (la cabecera del minimapa). */
+    attachHandle(el: HTMLElement, handle: HTMLElement): void {
+        this.bindDrag(el, handle);
+    }
+
+    // ─── Colocar (solo lee) ───────────────────────────────────────────────
+
+    /** Sitio de un elemento: el del perfil, o el de por defecto; nunca escribe nada. */
+    private positionOf(key: string): HudPos | null {
+        return (
+            this.profiles.active.positions[key] ??
+            (CSS_DEFAULT.has(key) ? null : (defaultAnchors(window.innerWidth, window.innerHeight)[key] ?? null))
+        );
     }
 
     /**
-     * Un elemento colocado en la mitad de abajo que cambia solo de alto (p. ej. al plegar la barra
-     * de objetos) conserva su borde inferior: si no, se quedaría colgando con hueco debajo.
+     * Pone un elemento en su sitio, recortado a la pantalla y fuera del hueco del menú del sistema.
+     * Solo lee el perfil: nada de lo que hace se guarda. Oculto (sin tamaño) no se toca; se colocará
+     * al aparecer.
      */
-    private keepBottom(el: HTMLElement, key: string): void {
-        if (typeof ResizeObserver === 'undefined' || this.bottomWatched.has(el)) return;
-        this.bottomWatched.add(el);
-        let last: DOMRect | null = null;
-        new ResizeObserver(() => {
+    private place(key: string): void {
+        const el = this.els.get(key);
+        if (!el || el === this.busy || !el.isConnected) return;
+        const pos = this.positionOf(key);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        if (!pos) {
+            // En su sitio de la hoja de estilos, salvo que quede bajo el menú del sistema (UI-PUL-01).
+            unplaceElement(el);
             const r = el.getBoundingClientRect();
-            const prev = last;
-            last = r;
-            if (!prev || this.scaling || r.width === 0 || r.height === 0) return;
-            if (Math.abs(r.width - prev.width) > 1 || Math.abs(r.height - prev.height) < 1) return;
-            if (!el.classList.contains('win-placed') || prev.bottom < window.innerHeight / 2) return;
-            const pos = toFraction(
-                { x: r.left, y: prev.bottom - r.height },
-                r.width,
-                r.height,
-                window.innerWidth,
-                window.innerHeight,
-            );
-            this.windows.setPositions([key], { [key]: pos });
-            this.profiles.setPosition(key, pos);
-            last = el.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return;
+            const q = avoidCorner({ x: r.left, y: r.top }, r.width, r.height, vw, vh, getReservedCorner());
+            if (Math.abs(q.x - r.left) > 0.5 || Math.abs(q.y - r.top) > 0.5) placeElement(el, q);
+            return;
+        }
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const corner = clampCorner(cornerOf(pos, r.width, r.height, vw, vh), r.width, r.height, vw, vh);
+        placeElement(el, avoidCorner(corner, r.width, r.height, vw, vh, getReservedCorner()));
+    }
+
+    /** Vuelve a poner un elemento en su sitio (p. ej. al aparecer). Solo lee. */
+    refresh(key: string): void {
+        this.place(key);
+    }
+
+    /** Coloca todos los elementos según el perfil activo (solo lee). */
+    placeAll(): void {
+        for (const key of this.els.keys()) this.place(key);
+    }
+
+    /**
+     * Si un elemento cambia de tamaño (barra de objetos plegada, candado, zoom, contenido nuevo,
+     * aparece o se esconde), se vuelve a colocar desde su ancla: lo pegado abajo sigue abajo.
+     * El chat cambia de tamaño por su esquina: eso sí es del jugador, y se guarda dónde quedó.
+     */
+    private readonly watched = new WeakSet<HTMLElement>();
+    private watch(el: HTMLElement): void {
+        if (typeof ResizeObserver === 'undefined' || this.watched.has(el)) return;
+        this.watched.add(el);
+        let inline = `${el.style.width}|${el.style.height}`;
+        let timer = 0;
+        new ResizeObserver(() => {
+            const key = this.keyOf.get(el);
+            if (!key || this.els.get(key) !== el) return;
+            const now = `${el.style.width}|${el.style.height}`;
+            if (key === 'chat' && now !== inline) {
+                inline = now;
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => this.save(key), 300);
+                return;
+            }
+            if (el.classList.contains('mm-resizing')) return;
+            this.place(key);
         }).observe(el);
     }
 
-    private readonly bottomWatched = new WeakSet<HTMLElement>();
-    /** Mientras se arrastra una esquina de tamaño, el alto cambia a propósito. */
-    private scaling = false;
+    // ─── Acciones del jugador (las únicas que escriben) ─────────────────────
+
+    /** Guarda dónde se ve ahora un elemento, como ancla + desplazamiento. */
+    private save(key: string): void {
+        const el = this.els.get(key);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        this.profiles.setPosition(key, anchorFromRect(r, window.innerWidth, window.innerHeight));
+    }
+
+    /** Moverse se permite editando, con la barra suelta o sin «Bloquear ventanas». */
+    private canDrag(): boolean {
+        return this.editing || this.profiles.active.barPinned === false || !this.userLocked;
+    }
+
+    /** Arrastrar por `handle`: mientras se arrastra solo se pinta; al soltar se guarda. */
+    private readonly dragHandles = new WeakSet<HTMLElement>();
+    private bindDrag(el: HTMLElement, handle: HTMLElement): void {
+        if (this.dragHandles.has(handle)) return;
+        this.dragHandles.add(handle);
+        handle.classList.add('win-handle');
+        el.addEventListener('pointerdown', () => (el.style.zIndex = String(++this.z)), true);
+        handle.addEventListener('pointerdown', (e) => {
+            const key = this.keyOf.get(el);
+            if (!key || e.button !== 0 || !this.canDrag()) return;
+            if ((e.target as HTMLElement).closest('button, input, select')) return;
+            e.preventDefault();
+            const r = el.getBoundingClientRect();
+            const start = { x: r.left, y: r.top };
+            const grab = { x: e.clientX - r.left, y: e.clientY - r.top };
+            handle.setPointerCapture(e.pointerId);
+            el.classList.add('win-dragging');
+            this.busy = el;
+            const move = (ev: PointerEvent): void => {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const now = el.getBoundingClientRect();
+                const c = clampDrag({ x: ev.clientX - grab.x, y: ev.clientY - grab.y }, now.width, now.height, vw, vh, start);
+                placeElement(el, avoidCorner(c, now.width, now.height, vw, vh, getReservedCorner()));
+            };
+            const up = (ev: PointerEvent): void => {
+                handle.releasePointerCapture(ev.pointerId);
+                handle.removeEventListener('pointermove', move);
+                handle.removeEventListener('pointerup', up);
+                handle.removeEventListener('pointercancel', up);
+                el.classList.remove('win-dragging');
+                this.busy = null;
+                this.save(key);
+            };
+            handle.addEventListener('pointermove', move);
+            handle.addEventListener('pointerup', up);
+            handle.addEventListener('pointercancel', up);
+        });
+    }
 
     /** Arrastrar el asa cambia el tamaño por eje; doble clic, el de siempre. */
     private bindScale(handle: HTMLElement, el: HTMLElement, key: string, axis: 'x' | 'y' | 'both'): void {
@@ -212,9 +286,10 @@ export class HudLayout {
             else if (axis === 'y') this.profiles.setScale(key, null, 1);
             else this.profiles.setScale(key, null);
             this.applyScale(el, key);
+            this.place(key);
         });
         handle.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 || !this.canMove(key)) return;
+            if (e.button !== 0 || !this.canScale(key)) return;
             e.preventDefault();
             e.stopPropagation();
             const current = this.profiles.active.scales?.[key] ?? { x: 1, y: 1 };
@@ -226,59 +301,35 @@ export class HudLayout {
             const y0 = e.clientY;
             const shiftKey = e.shiftKey; // Mayús = mantener proporción (solo en asa esquina).
             handle.setPointerCapture(e.pointerId);
-            this.scaling = true;
+            this.busy = el;
             const move = (ev: PointerEvent): void => {
-                let dx = 0;
-                let dy = 0;
-                if (axis === 'x' || axis === 'both') {
-                    dx = (ev.clientX - x0) / unitW;
-                }
-                if (axis === 'y' || axis === 'both') {
-                    dy = (ev.clientY - y0) / unitH;
-                }
-                // Con Mayús en asa esquina, mantener la proporción: usa el mayor desplazamiento.
+                const dx = axis === 'y' ? 0 : (ev.clientX - x0) / unitW;
+                const dy = axis === 'x' ? 0 : (ev.clientY - y0) / unitH;
                 let scaleX = current.x;
                 let scaleY = current.y;
                 if (shiftKey && axis === 'both') {
                     const maxDelta = Math.max(dx, dy);
-                    scaleX = current.x + maxDelta;
-                    scaleY = current.y + maxDelta;
+                    scaleX += maxDelta;
+                    scaleY += maxDelta;
                 } else {
-                    if (axis === 'x') scaleX = current.x + dx;
-                    else if (axis === 'y') scaleY = current.y + dy;
-                    else {
-                        scaleX = current.x + dx;
-                        scaleY = current.y + dy;
-                    }
+                    scaleX += dx;
+                    scaleY += dy;
                 }
                 // Sin salirse de la pantalla.
-                const roomX = (window.innerWidth - 4 - r.left) / unitW;
-                const roomY = (window.innerHeight - 4 - r.top) / unitH;
-                scaleX = Math.min(scaleX, roomX);
-                scaleY = Math.min(scaleY, roomY);
+                scaleX = Math.min(scaleX, (window.innerWidth - 4 - r.left) / unitW);
+                scaleY = Math.min(scaleY, (window.innerHeight - 4 - r.top) / unitH);
                 this.profiles.setScale(key, clampHudScale(scaleX), clampHudScale(scaleY));
                 this.applyScale(el, key);
-                // La transform scale también escala la posición: se devuelve la esquina de arriba a la izquierda a su sitio.
-                const now = el.getBoundingClientRect();
-                this.windows.setPositions([key], {
-                    [key]: toFraction(
-                        { x: r.left, y: r.top },
-                        now.width,
-                        now.height,
-                        window.innerWidth,
-                        window.innerHeight,
-                    ),
-                });
+                // Mientras crece, la esquina de arriba a la izquierda se queda donde estaba.
+                placeElement(el, { x: r.left, y: r.top });
             };
             const up = (ev: PointerEvent): void => {
                 handle.releasePointerCapture(ev.pointerId);
                 handle.removeEventListener('pointermove', move);
                 handle.removeEventListener('pointerup', up);
-                requestAnimationFrame(() => (this.scaling = false));
-                // Tras crecer, que siga cabiendo en la pantalla y en su proporción (la de donde se ve ahora).
-                this.windows.capture(key);
-                const p = this.windows.position(key);
-                if (p) this.windows.setPositions([key], { [key]: p });
+                this.busy = null;
+                this.save(key);
+                this.place(key);
             };
             handle.addEventListener('pointermove', move);
             handle.addEventListener('pointerup', up);
@@ -287,10 +338,8 @@ export class HudLayout {
 
     /**
      * Pone el tamaño guardado del elemento por eje con la propiedad CSS `scale`.
-     * CLA-BAR1 (2026-11-22): antes iba en `transform`, pero WindowLayout.place pone
-     * `transform: none !important` al colocar; la escala aparecía y desaparecía, y la
-     * posición se guardaba midiendo un alto y se recolocaba con otro: la barra bajada
-     * del todo volvía más arriba con hueco debajo. `scale` no la toca `place`, y
+     * CLA-BAR1 (2026-11-22): antes iba en `transform`, pero colocar pone `transform: none
+     * !important`; la escala aparecía y desaparecía. `scale` no la toca la colocación, y
      * getBoundingClientRect la incluye siempre, así que medir y colocar coinciden.
      */
     private applyScale(el: HTMLElement, key: string): void {
@@ -336,20 +385,14 @@ export class HudLayout {
                 section('.hud-frame', 'hud-sec-character'),
                 section('.hud-itembar', 'hud-sec-items'),
                 // Las filas 2 y 3 salen de «Hechizos» y se mueven solas (la 1 se queda con los botones de fila).
-                // Van antes: si «Hechizos» se soltara primero, al encogerse conservaría su borde de abajo
-                // (`keepBottom`) y la fila 1 bajaría encima de las otras.
                 section('.hud-slot-row[data-row="1"]', 'hud-sec-spells-2'),
                 section('.hud-slot-row[data-row="2"]', 'hud-sec-spells-3'),
                 section('.hud-slots', 'hud-sec-spells'),
                 section('.hud-xp', 'hud-sec-xp'),
                 section('.hud-menu', 'hud-sec-menu'),
             ],
-            split: tool('split', () =>
-                this.setBar(
-                    !this.profiles.active.barSplit,
-                    this.profiles.active.barSplit === true ? this.profiles.active.barPinned !== false : false,
-                ),
-            ),
+            split: tool('split', () => this.setBar(!this.profiles.active.barSplit, this.profiles.active.barPinned !== false)),
+            // El candado solo fija o suelta: no mueve ni guarda posiciones.
             pin: tool('unlock', () =>
                 this.setBar(this.profiles.active.barSplit === true, this.profiles.active.barPinned === false),
             ),
@@ -357,20 +400,20 @@ export class HudLayout {
         this.applyBar();
     }
 
+    /** Separar o unir (y fijar o soltar) la barra, por el jugador. */
     private setBar(split: boolean, pinned: boolean): void {
         const b = this.bar;
         if (!b) return;
-        // Al separar, cada sección nace donde estaba; así nada salta de sitio.
+        // Al separar, cada sección nace donde se ve ahora: así nada salta de sitio.
         if (split && !this.profiles.active.barSplit) {
             for (const s of b.sections) {
-                // «Hechizos» suelta se queda solo con la fila 1: su sitio se mide con ella, porque la
-                // posición guardada depende del alto (si no, al encoger bajaría encima de las otras filas).
+                // «Hechizos» suelta se queda solo con la fila 1: su sitio se mide con ella.
                 const row1 = s.key === 'hud-sec-spells' ? s.el.querySelector('.hud-slot-row[data-row="0"]') : null;
                 const r = (row1 ?? s.el).getBoundingClientRect();
-                this.profiles.setPosition(
-                    s.key,
-                    toFraction({ x: r.left, y: r.top }, r.width, r.height, window.innerWidth, window.innerHeight),
-                );
+                // Lo que no se ve (p. ej. una fila de hechizos apagada) no tiene sitio que guardar.
+                if (r.width > 0 && r.height > 0)
+                    this.profiles.setPosition(s.key, anchorFromRect(r, window.innerWidth, window.innerHeight));
+                else this.profiles.setPosition(s.key, null);
             }
         }
         if (!split) for (const s of b.sections) this.profiles.setPosition(s.key, null);
@@ -378,7 +421,7 @@ export class HudLayout {
         this.applyBar();
     }
 
-    /** Pone la barra como dice el perfil activo. */
+    /** Pone la barra como dice el perfil activo (solo lee). */
     private applyBar(): void {
         const b = this.bar;
         if (!b) return;
@@ -391,32 +434,14 @@ export class HudLayout {
                 if (s.el.parentElement !== b.root) b.root.appendChild(s.el);
                 this.attach(s.el, s.key);
             } else if (s.home.nextSibling !== s.el) {
-                s.el.querySelector(':scope > .hud-grip')?.remove();
-                s.el.querySelector(':scope > .hud-scale')?.remove();
+                for (const sel of ['.hud-grip', '.hud-scale', '.hud-scale-w', '.hud-scale-h'])
+                    s.el.querySelector(`:scope > ${sel}`)?.remove();
                 s.el.classList.remove('hud-editable');
-                this.windows.detach(s.el);
                 this.els.delete(s.key);
                 s.home.after(s.el);
-                for (const prop of [
-                    'left',
-                    'top',
-                    'right',
-                    'bottom',
-                    'margin',
-                    'position',
-                    'transform',
-                    'transform-origin',
-                    'scale',
-                    'translate',
-                    'zoom',
-                    'inset',
-                ])
-                    s.el.style.removeProperty(prop);
+                unplaceElement(s.el);
+                for (const prop of ['transform-origin', 'scale', 'zoom', 'inset']) s.el.style.removeProperty(prop);
             }
-        }
-        if (split) {
-            const keys = b.sections.map((s) => s.key);
-            requestAnimationFrame(() => this.windows.setPositions(keys, this.profiles.active.positions));
         }
         document.body.classList.toggle('hud-bar-unpinned', !pinned);
         setTranslatedAttribute(b.split, 'title', split ? 'Unir la barra' : 'Separar la barra en secciones');
@@ -430,43 +455,43 @@ export class HudLayout {
         setToolState(b.split, split);
         setToolState(b.pin, !pinned);
         this.syncLock();
+        // El cambio de clase puede cambiar tamaños (asas a la vista): se recoloca desde el ancla.
+        requestAnimationFrame(() => this.placeAll());
     }
 
-    /** Editando se mueve y escala todo; con la barra suelta, también la barra y sus secciones. */
-    private canMove(key: string): boolean {
-        return (
-            this.editing ||
-            (this.profiles.active.barPinned === false && (key === 'hud-bar' || key.startsWith('hud-sec-')))
-        );
+    /** El tamaño se cambia editando o, con la barra suelta, el de la barra y sus secciones. */
+    private canScale(key: string): boolean {
+        return this.editing || (this.profiles.active.barPinned === false && isBarKey(key));
     }
 
-    /** Moverse se permite editando o con la barra suelta; si no, manda la opción «Bloquear ventanas». */
+    /** Las ventanas (paneles) se mueven editando o con la barra suelta; si no, manda «Bloquear ventanas». */
     private syncLock(): void {
-        this.windows.locked = this.editing || this.profiles.active.barPinned === false ? false : this.wasLocked;
+        this.windows.locked = this.editing || this.profiles.active.barPinned === false ? false : this.userLocked;
     }
 
     setMinimap(m: Minimap): void {
         this.minimap = m;
-        m.onResize = (size) => this.profiles.setMinimapSize(size);
+        // Cambiar el tamaño del minimapa es del jugador: se guarda el tamaño y dónde quedó.
+        m.onResize = (size) => {
+            this.profiles.setMinimapSize(size);
+            this.save('minimap');
+        };
         m.setSize(this.profiles.active.minimapSize);
     }
 
-    /** Coloca todos los elementos según el perfil activo. */
+    /** Pone todo como dice el perfil activo: tamaños, barra y posiciones (solo lee). */
     apply(): void {
         this.minimap?.setSize(this.profiles.active.minimapSize);
         for (const [key, el] of this.els) this.applyScale(el, key);
-        // JL-60: fusiona las posiciones del perfil (movidas por el usuario) con
-        // las posiciones por defecto de la proporción actual. El perfil gana.
-        const defaults = getDefaultPositions(window.innerWidth, window.innerHeight);
-        const merged = { ...defaults, ...this.profiles.active.positions };
-        this.windows.setPositions(HUD_KEYS, merged);
         this.applyBar();
+        this.placeAll();
     }
 
     toggle(): void {
         this.setEditing(!this.editing);
     }
 
+    /** Entrar o salir de «Editar interfaz» («Listo»): no mueve nada. */
     setEditing(on: boolean): void {
         if (on === this.editing) return;
         this.editing = on;
@@ -480,7 +505,7 @@ export class HudLayout {
 
     /** Las opciones bloquearon o desbloquearon las ventanas: se respeta al salir del modo. */
     lockChanged(locked: boolean): void {
-        this.wasLocked = locked;
+        this.userLocked = locked;
         this.syncLock();
     }
 

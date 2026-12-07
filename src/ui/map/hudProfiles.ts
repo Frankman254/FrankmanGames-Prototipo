@@ -3,7 +3,8 @@
 // combate) y el tamaño del minimapa (ancho y alto). Se crean, renombran, borran y cambian;
 // todo se guarda en este equipo. Lógica pura: el DOM lo pone `hudLayout.ts`.
 import type { KeyValueStore } from '../menus/saveStore';
-import { parseLayout, type WindowPos } from '../menus/windows';
+import { type WindowPos } from '../menus/windows';
+import { parseHudPos, type HudPos } from './hudAnchor';
 import type { AutoScaleDef, MinimapSize } from './mapLogic';
 
 /** Elementos del HUD que se pueden mover (clave de `WindowLayout`). */
@@ -54,8 +55,11 @@ export const HUD_KEYS: readonly string[] = HUD_ELEMENTS.map((e) => e.key);
 export interface HudProfile {
     id: string;
     name: string;
-    /** Posición de cada elemento movido; el que falta va a su sitio de la hoja de estilos. */
-    positions: Record<string, WindowPos>;
+    /**
+     * Posición de cada elemento movido (UI-EDIT-01: ancla + desplazamiento; las antiguas se leen
+     * igual). El que falta va a su sitio por defecto. Es la única fuente de verdad del HUD.
+     */
+    positions: Record<string, HudPos>;
     /** Ancho y alto del minimapa en píxeles CSS (null = el cuadrado de los datos). */
     minimapSize: MinimapSize | null;
     /** Tamaño de cada elemento por eje ({x, y} = el de siempre); el minimapa usa `minimapSize`. */
@@ -125,8 +129,12 @@ export function normalizeProfiles(raw: unknown): HudProfileState {
         for (const p of o.profiles as unknown[]) {
             const q = p as Partial<Record<keyof HudProfile, unknown>> | null;
             if (!q || typeof q.id !== 'string' || list.some((x) => x.id === q.id)) continue;
-            const positions = parseLayout(q.positions);
-            for (const k of Object.keys(positions)) if (!HUD_KEYS.includes(k)) delete positions[k];
+            const positions: Record<string, HudPos> = {};
+            if (q.positions && typeof q.positions === 'object')
+                for (const [k, v] of Object.entries(q.positions as Record<string, unknown>)) {
+                    const pos = HUD_KEYS.includes(k) ? parseHudPos(v) : null;
+                    if (pos) positions[k] = pos;
+                }
             const size = parseMinimapSize(q.minimapSize);
             list.push({
                 id: q.id,
@@ -216,8 +224,8 @@ export class HudProfileBook {
         return true;
     }
 
-    /** Un elemento se movió: se apunta en el perfil activo. */
-    setPosition(key: string, pos: WindowPos | null): void {
+    /** El jugador soltó un elemento: se apunta en el perfil activo (lo único que escribe posiciones). */
+    setPosition(key: string, pos: HudPos | null): void {
         if (!HUD_KEYS.includes(key)) return;
         if (pos) this.active.positions[key] = { ...pos };
         else delete this.active.positions[key];

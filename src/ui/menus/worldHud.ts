@@ -153,15 +153,17 @@ const MAX_GROUPS = 8;
 
 export class CombatBar {
     readonly el: HTMLElement;
+    /** Asa por la que se arrastra fuera de «Editar interfaz». */
+    readonly grip: HTMLElement;
     private readonly list: HTMLElement;
     private key = '';
 
-    constructor(ctx: UiContext) {
-        const grip = h('div.cb-grip', { title: 'Arrastrar' });
+    constructor(_ctx: UiContext) {
+        this.grip = h('div.cb-grip', { title: 'Arrastrar' });
         this.list = h('div.cb-list');
-        this.el = h('div.combat-bar.hud-bar-zone', null, grip, this.list);
+        this.el = h('div.combat-bar.hud-bar-zone', null, this.grip, this.list);
         this.el.hidden = true;
-        ctx.windows.attach(this.el, grip, 'combat-bar');
+        // UI-EDIT-01: se arrastra por `grip` desde HudLayout (la posición vive en el perfil del HUD).
     }
 
     update(list: readonly Combatant[]): void {

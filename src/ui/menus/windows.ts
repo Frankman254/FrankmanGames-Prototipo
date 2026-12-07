@@ -11,6 +11,10 @@ let reservedCorner: ReservedCorner = { w: 0, h: 0 };
 export function setReservedCorner(box: ReservedCorner): void {
     reservedCorner = { w: Math.max(0, box.w), h: Math.max(0, box.h) };
 }
+/** El hueco del menú del sistema en uso (lo lee el HUD al colocarse). */
+export function getReservedCorner(): ReservedCorner {
+    return reservedCorner;
+}
 
 export interface WindowPos {
     /** Esquina superior izquierda, en píxeles de pantalla. */
@@ -295,20 +299,8 @@ export class WindowLayout {
     }
 
     private static unplace(el: HTMLElement): void {
-        for (const prop of WindowLayout.PLACED_PROPS) el.style.removeProperty(prop);
-        el.classList.remove('win-placed');
+        unplaceElement(el);
     }
-
-    private static readonly PLACED_PROPS = [
-        'left',
-        'top',
-        'right',
-        'bottom',
-        'margin',
-        'position',
-        'transform',
-        'translate',
-    ];
 
     detach(el: HTMLElement): void {
         this.attached.delete(el);
@@ -319,16 +311,11 @@ export class WindowLayout {
     }
 
     /**
-     * Pone la esquina de `el` en `p` (píxeles de pantalla). Quita el centrado con
-     * `transform` (la barra de abajo, las coordenadas y la barra de combate van
-     * con `translateX(-50%)`) y convierte a CSS dividiendo por el zoom medido;
-     * luego mide dónde quedó y corrige, así ningún desfase (transform, zoom de la
-     * escala de la interfaz o de las media queries, padres) separa la ventana
-     * del puntero. Con `dragStart` (arrastrando) el recorte es `clampDrag`.
+     * Pone la esquina de `el` en `p` (píxeles de pantalla), recortada a la pantalla y fuera del
+     * hueco del menú. Con `dragStart` (arrastrando) el recorte es `clampDrag`.
      */
     private place(el: HTMLElement, p: WindowPos, dragStart?: WindowPos): void {
         const r = el.getBoundingClientRect();
-        const scale = el.offsetWidth > 0 && r.width > 0 ? r.width / el.offsetWidth : 1;
         const corner = dragStart ? p : fromFraction(p, r.width, r.height, window.innerWidth, window.innerHeight);
         const vw = window.innerWidth;
         const vh = window.innerHeight;
@@ -342,21 +329,7 @@ export class WindowLayout {
             vh,
             reservedCorner,
         );
-        const parent = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect() ?? { left: 0, top: 0 };
-        el.classList.add('win-placed');
-        el.style.setProperty('position', 'absolute', 'important');
-        el.style.setProperty('margin', '0', 'important');
-        el.style.setProperty('right', 'auto', 'important');
-        el.style.setProperty('bottom', 'auto', 'important');
-        el.style.setProperty('transform', 'none', 'important');
-        el.style.setProperty('translate', 'none', 'important');
-        const render = (css: WindowPos): WindowPos => {
-            el.style.setProperty('left', `${css.x}px`, 'important');
-            el.style.setProperty('top', `${css.y}px`, 'important');
-            const now = el.getBoundingClientRect();
-            return { x: now.left, y: now.top };
-        };
-        solvePlacement(render, q, { x: (q.x - parent.left) / scale, y: (q.y - parent.top) / scale }, scale);
+        placeElement(el, q);
     }
 
     /** UI-PUL-03: en una partida de prueba lo que se mueve dura la sesión y no se escribe. */
@@ -390,4 +363,39 @@ export class WindowLayout {
         if (this.scratch) return;
         this.store.setItem(STORE_KEY, JSON.stringify(this.pos));
     }
+}
+
+const PLACED_PROPS = ['left', 'top', 'right', 'bottom', 'margin', 'position', 'transform', 'translate'];
+
+/** Devuelve el elemento a su sitio de la hoja de estilos. */
+export function unplaceElement(el: HTMLElement): void {
+    for (const prop of PLACED_PROPS) el.style.removeProperty(prop);
+    el.classList.remove('win-placed');
+}
+
+/**
+ * Pone la esquina de `el` exactamente en `q` (píxeles de pantalla), sin recortar. Quita el centrado
+ * con `transform` (la barra de abajo, las coordenadas y la barra de combate van con
+ * `translateX(-50%)`) y convierte a CSS dividiendo por el zoom medido; luego mide dónde quedó y
+ * corrige, así ningún desfase (transform, zoom de la escala de la interfaz o de las media queries,
+ * padres) separa el elemento del sitio pedido.
+ */
+export function placeElement(el: HTMLElement, q: WindowPos): void {
+    const r = el.getBoundingClientRect();
+    const scale = el.offsetWidth > 0 && r.width > 0 ? r.width / el.offsetWidth : 1;
+    const parent = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect() ?? { left: 0, top: 0 };
+    el.classList.add('win-placed');
+    el.style.setProperty('position', 'absolute', 'important');
+    el.style.setProperty('margin', '0', 'important');
+    el.style.setProperty('right', 'auto', 'important');
+    el.style.setProperty('bottom', 'auto', 'important');
+    el.style.setProperty('transform', 'none', 'important');
+    el.style.setProperty('translate', 'none', 'important');
+    const render = (css: WindowPos): WindowPos => {
+        el.style.setProperty('left', `${css.x}px`, 'important');
+        el.style.setProperty('top', `${css.y}px`, 'important');
+        const now = el.getBoundingClientRect();
+        return { x: now.left, y: now.top };
+    };
+    solvePlacement(render, q, { x: (q.x - parent.left) / scale, y: (q.y - parent.top) / scale }, scale);
 }

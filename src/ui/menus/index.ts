@@ -842,7 +842,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         bossBar = new BossBar();
         spoils = new SpoilsPanel(ctx);
         const bar = combatBar;
-        bar.ctxRestore = () => windows.restore(bar.el);
+        bar.ctxRestore = () => hudLayout.refresh('combat-bar');
         minimap = new Minimap(mapState, storage, () => togglePanel('map', true), keys.label('map'));
         worldMap = new WorldMap(ctx, mapState, storage, () => togglePanel('map', false));
         dungeonMap = new DungeonFloorMap(ctx, mapState, storage, () => dungeonMap?.close());
@@ -1213,7 +1213,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (bar) hudLayout.attach(bar, 'hud-bar');
         if (hud) hudLayout.bindBar(hud.el);
         if (worldInfo) hudLayout.attach(worldInfo.el, 'world-info');
-        if (combatBar) hudLayout.attach(combatBar.el, 'combat-bar');
+        if (combatBar) {
+            hudLayout.attach(combatBar.el, 'combat-bar');
+            hudLayout.attachHandle(combatBar.el, combatBar.grip);
+        }
         if (tracker) hudLayout.attach(tracker.el, 'quest-tracker');
         if (chat) hudLayout.attach(chat.el, 'chat');
         const pet = hud?.el.querySelector<HTMLElement>('.hud-pet');
@@ -1221,7 +1224,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (minimap) {
             hudLayout.attach(minimap.el, 'minimap');
             // El minimapa también se arrastra por su cabecera fuera del modo edición.
-            windows.attach(minimap.el, minimap.dragHandle, 'minimap');
+            hudLayout.attachHandle(minimap.el, minimap.dragHandle);
             hudLayout.setMinimap(minimap);
         }
         // El registro de combate es del HUD de `main.ts` (#hud), fuera de los menús, y
@@ -1645,7 +1648,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             if (tracker) {
                 tracker.update();
                 // Al aparecer, a su sitio del perfil.
-                if (!tracker.el.hidden && !trackerShown) windows.restore(tracker.el);
+                if (!tracker.el.hidden && !trackerShown) hudLayout.refresh('quest-tracker');
                 trackerShown = !tracker.el.hidden;
                 // La mochila ocupa la columna derecha: el seguimiento se aparta.
                 tracker.el.classList.toggle(

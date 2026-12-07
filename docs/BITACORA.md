@@ -1,3 +1,11 @@
+## 2026-12-07 · UI-EDIT-01: posiciones de la interfaz ancladas (Claude «FG · Interfaz»)
+
+- **Causa.** La posición vivía en dos almacenes (`WindowLayout` y el perfil) y cinco caminos la movían sin el jugador. Además, la fracción del hueco libre guardaba «abajo del todo» como fy 0,9946 y dejaba ~5 px debajo.
+- **Modelo nuevo.** `src/ui/map/hudAnchor.ts`: posición = ancla (izquierda/centro/derecha × arriba/medio/abajo) + desplazamiento en fracción de pantalla; a menos de 1 px del borde guarda 0 exacto. `hudLayout.ts` reescrito: una sola fuente de verdad por perfil, escrita solo al soltar, escalar, redimensionar el chat o el minimapa, separar o unir la barra y Restablecer. Colocar solo lee y encaja en pantalla sin guardar. El HUD sale de `WindowLayout` (`placeElement`/`unplaceElement`).
+- **Pruebas.** `tests/ui/uiedit01_anclas.test.ts` (20): reproduce el fallo (barra al fondo → candado → recarga → 1280×720, 2560×1440, 3440×1440), ida y vuelta del ancla, el borde anclado no se mueve si el elemento cambia de tamaño, lectura de posiciones antiguas y que ningún método de colocar escribe.
+- **QA Electron** (`work/claude-uiedit01/despues.log`, `medio.log`, `split_despues.log`; capturas `uiedit01-antes-*` y `uiedit01-despues-*`): la barra al fondo queda a 0 px tras candado, recarga y tres resoluciones, y el perfil no se reescribe. A media pantalla y a la derecha guarda su distancia proporcional y vuelve exacta a 1920×1080. La barra separada, igual. Consola sin errores.
+- Verificación: `npm test` 5.629 aprobadas y 1 fallo por tiempo de `jl42_compPreview` bajo carga (10/10 por separado, ajeno a la interfaz); `npm run typecheck` salvo `tests/rpg/progression.test.ts` de otro agente; `vite build` y `npm run docs:check`.
+
 ## 2026-12-07 · MAPA-01, UI-PUL-01…03 y CHAT-01: pulido de interfaz (Claude «FG · Interfaz»)
 
 - **MAPA-01.** Mapa y minimapa se dibujan a la resolución de la pantalla: costa, senderos y relieve en trazo vectorial suave sobre el ráster, sin píxel gordo ni borroso. La flecha del jugador sigue hacia donde mira el personaje (`headingFromFacing`, `playerArrowAngle`). Fuera de la parcela el relieve es plano (no hay datos); los mapas de interiores conservan la celda a propósito. `tests/ui/mapa01_mapaNitido.test.ts` (6). Capturas en `work/claude-mapa01/`.
