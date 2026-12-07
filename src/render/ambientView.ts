@@ -61,6 +61,10 @@ function spread(it: AmbientInstance): number {
     return h - Math.floor(h);
 }
 
+export function ambientRingReceivesShadows(ring: AmbientRing): boolean {
+    return ring === 'prop';
+}
+
 /** Copias de un trozo y un anillo, en el orden en que se dibujan: primero las puestas a mano. */
 export function ambientChunkInstances(
     def: AmbientDef,
@@ -224,7 +228,7 @@ export class AmbientView {
         data.applyToMesh(mesh);
         mesh.material = this.material;
         mesh.isPickable = false;
-        mesh.receiveShadows = true;
+        mesh.receiveShadows = ambientRingReceivesShadows(ring);
         mesh.freezeWorldMatrix();
         if (ring === 'prop') this.shadows.addCasters([mesh]);
         c.built[ring] = { mesh, indexEnd: merged.indexEnd, fixed, shown: -1 };

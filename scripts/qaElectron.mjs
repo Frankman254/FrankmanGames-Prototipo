@@ -1283,6 +1283,83 @@ const scenarios = {
         fs.writeFileSync(path.join(OUT, 'jl-det-01-fps.json'), JSON.stringify(samples, null, 2));
         await js('clearInterval(window.__qaVida); __game.world.timeScale=1');
     },
+    async jlDet03Rendimiento() {
+        await newGame('QA Terreno');
+        await fullscreen();
+        await js(
+            `window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`,
+        );
+        await js(
+            `(()=>{ const w=${W}, r=__game.view.rig; w.timeOfDay=0.35; w.timeScale=0; r.mode='follow'; r.pitchDeg=42; r.distance=26; r.setFraming('default'); })()`,
+        );
+        const samples = {};
+        const measure = async (receivesShadows) => {
+            const meshCount = await js(
+                `(()=>{const meshes=__game.view.scene.meshes.filter(m=>m.name.startsWith('ambiente:detail#'));for(const mesh of meshes)mesh.receiveShadows=${receivesShadows};return meshes.length;})()`,
+            );
+            await sleep(1500);
+            const fps = [];
+            for (let i = 0; i < 25; i++) {
+                fps.push(Number(await js('__game.view.engine.getFps()')));
+                await sleep(200);
+            }
+            const average = fps.reduce((sum, value) => sum + value, 0) / fps.length;
+            return {
+                detailMeshes: meshCount,
+                fps: fps.map(Math.round),
+                average: Number(average.toFixed(1)),
+                min: Number(Math.min(...fps).toFixed(1)),
+            };
+        };
+        for (const [name, x, z] of [
+            ['iguanera', 742, 166],
+            ['pedasol', 486, 14],
+            ['sabanas', 380, 92],
+        ]) {
+            await js(
+                `(()=>{ const p=${W}.player; p.pos.x=${x}; p.pos.y=${z}; p.prevPos.x=${x}; p.prevPos.y=${z}; p.path=[]; })()`,
+            );
+            await sleep(5000);
+            const before = await measure(true);
+            const after = await measure(false);
+            const site = await js(
+                `(()=>{const p=${W}.player;return {zone:${W}.zoneMap.zoneAt(p.pos)?.id??null,x:p.pos.x,z:p.pos.y};})()`,
+            );
+            const result = {
+                ...site,
+                before,
+                after,
+                deltaAverage: Number((after.average - before.average).toFixed(1)),
+            };
+            samples[name] = result;
+            console.log(`     ${name}: ${JSON.stringify(result)}`);
+            check(
+                `JL-DET-03 ${name}: detalle optimizado ≥ 60 FPS`,
+                after.min >= 60,
+                JSON.stringify(result),
+            );
+            check(
+                `JL-DET-03 ${name}: mallas de detalle medidas`,
+                before.detailMeshes > 0 && before.detailMeshes === after.detailMeshes,
+                `${before.detailMeshes} mallas`,
+            );
+            await shot(`jl-det-03-${name}`);
+        }
+        fs.writeFileSync(path.join(OUT, 'jl-det-03-fps.json'), JSON.stringify(samples, null, 2));
+        const rows = [
+            '| Sitio | Antes media | Antes mín. | Después media | Después mín. | Δ media |',
+            '|---|---:|---:|---:|---:|---:|',
+        ];
+        for (const [name, result] of Object.entries(samples))
+            rows.push(
+                `| ${name} | ${result.before.average} | ${result.before.min} | ${result.after.average} | ${result.after.min} | ${result.deltaAverage} |`,
+            );
+        fs.writeFileSync(
+            path.join(OUT, 'TABLA_FPS.md'),
+            `# JL-DET-03 — FPS del detalle ambiental\n\nFecha: ${new Date().toISOString()}\n\nAntes: las mallas del anillo \`detail\` reciben sombras. Después: el anillo \`detail\` no recibe sombras; \`prop\` las conserva. Cada celda resume 25 muestras con las mismas ubicaciones en una sesión de Electron.\n\n${rows.join('\n')}\n`,
+        );
+        await js('clearInterval(window.__qaVida); __game.world.timeScale=1');
+    },
     async ventanas() {
         await resize(1920, 1080);
         await js(`localStorage.removeItem('frankmangames.windows')`);

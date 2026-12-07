@@ -6,6 +6,12 @@
 - **QA Electron** (`work/claude-uiedit01/despues.log`, `medio.log`, `split_despues.log`; capturas `uiedit01-antes-*` y `uiedit01-despues-*`): la barra al fondo queda a 0 px tras candado, recarga y tres resoluciones, y el perfil no se reescribe. A media pantalla y a la derecha guarda su distancia proporcional y vuelve exacta a 1920×1080. La barra separada, igual. Consola sin errores.
 - Verificación: `npm test` 5.629 aprobadas y 1 fallo por tiempo de `jl42_compPreview` bajo carga (10/10 por separado, ajeno a la interfaz); `npm run typecheck` salvo `tests/rpg/progression.test.ts` de otro agente; `vite build` y `npm run docs:check`.
 
+## 2026-12-07 · JL-DET-03: rendimiento del detalle ambiental (Junie)
+
+- `AmbientView` conserva la fusión por chunk/anillo, construcción limitada por fotograma y LOD por distancia; ahora solo el anillo `prop` recibe sombras dinámicas.
+- Electron `jlDet03Rendimiento`: A/B con 25 muestras por modo en Iguanera, Pedasol y Sabanas; 7/7 checks, consola limpia, mínimos optimizados 93,6 / 88,8 / 75,3 FPS. El cambio no mostró una ganancia uniforme, pero el peor mínimo medido supera 60 FPS.
+- Tabla antes/después, fuentes, muestras y capturas revisadas: `work/junie-jldet03/TABLA_FPS.md` y `work/junie-jldet03/medicion/`. `tests/jldet03_ambientShadows.test.ts` (1/1), `npm test` (516 archivos, 5.630 aprobadas, 1 omitida y 1 `todo`), typecheck y `docs:check`.
+
 ## 2026-12-07 · MAPA-01, UI-PUL-01…03 y CHAT-01: pulido de interfaz (Claude «FG · Interfaz»)
 
 - **MAPA-01.** Mapa y minimapa se dibujan a la resolución de la pantalla: costa, senderos y relieve en trazo vectorial suave sobre el ráster, sin píxel gordo ni borroso. La flecha del jugador sigue hacia donde mira el personaje (`headingFromFacing`, `playerArrowAngle`). Fuera de la parcela el relieve es plano (no hay datos); los mapas de interiores conservan la celda a propósito. `tests/ui/mapa01_mapaNitido.test.ts` (6). Capturas en `work/claude-mapa01/`.
