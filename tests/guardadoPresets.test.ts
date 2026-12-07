@@ -360,7 +360,7 @@ describe('partidas de prueba (data/dev/presets.json)', () => {
             role: 'Comején Raso',
             classId: 'ember_vanguard',
             level: 6,
-            place: { kind: 'zone', zone: 'sabanas', x: 380, y: 92 },
+            place: { kind: 'zone', zone: 'sabanas_comejenal', x: 380, y: 92 },
         });
         expect(presetProblems(content, preset, presetWorld)).toEqual([]);
         const save = buildPresetSave(content, preset, presetWorld);

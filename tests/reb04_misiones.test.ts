@@ -256,7 +256,7 @@ describe('REB-04: reparto de XP y datos', () => {
             expect(raw[id]!._estado, id).toMatch(/^PROPUESTA/);
     });
 
-    it('cada misión caza en su zona: la isla en Iguanera; Pedasol y las Sabanas en las sabanas', () => {
+    it('cada misión caza en su zona: la isla en Iguanera, el claro de Pedasol y las Sabanas', () => {
         // Cubre lo que tests/zones.test.ts dejó de mirar al acotarse a «Encargos del pueblo» (REB-04):
         // entre los dos, todo objetivo kill con spawn tiene su zona comprobada.
         const zones = new ZoneMap(data.zones);
@@ -270,6 +270,9 @@ describe('REB-04: reparto de XP y datos', () => {
                 if (q.chain === 'Encargos del pueblo') continue; // tests/zones.test.ts
                 // REB-14 (creador, 2026-12-05): el faro es la subzona iguanera_faro, misma isla y franja con menos densidad.
                 if (isla(q)) expect(['iguanera', 'iguanera_faro'], q.id).toContain(zone);
+                else if (q.id === 'a1_duendes' || q.id === 's_ped_escondite')
+                    expect(zone, q.id).toBe('pedasol_loma');
+                else if (q.id === 's_sab_luces') expect(zone, q.id).toBe('sabanas_comejenal');
                 else if (tierraFirme(q)) expect(zone, q.id).toBe('sabanas');
                 else throw new Error(`${q.id}: monstruos de misión sin zona comprobada`);
             }

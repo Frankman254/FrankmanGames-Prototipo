@@ -10,7 +10,27 @@
   "_nightSwap": "Al anochecer se retira esta parte (0–1) de los grupos quietos y lejos del jugador de cada zona y vuelven enseguida con la tabla de noche (con los nocturnos). Al amanecer se retiran los grupos nocturnos que no pelean.",
   "nightSwap": 0.35,
   "_archetypeLevels": "F20 (PROPUESTA): cada monstruo sale solo en su rango de niveles, de su nivel base (ficha RPG) menos below a más above, aunque la franja de la zona sea más ancha; ranges fija a mano el de un arquetipo. El modelo crece sizePerLevel por nivel sobre el base, entre sizeMin y sizeMax (la hitbox no cambia).",
-  "archetypeLevels": { "below": 1, "above": 2, "sizePerLevel": 0.025, "sizeMin": 0.9, "sizeMax": 1.15, "ranges": { "_night_sato": "Visita de noche también la isla de inicio (1–3): su rango abarca las dos franjas.", "night_sato": { "min": 1, "max": 8 } } },
+  "archetypeLevels": {
+    "below": 1,
+    "above": 2,
+    "sizePerLevel": 0.025,
+    "sizeMin": 0.9,
+    "sizeMax": 1.15,
+    "ranges": {
+      "_night_sato": "Visita de noche también la isla de inicio (1–3): su rango abarca las dos franjas.",
+      "night_sato": { "min": 1, "max": 8 },
+      "duende_tirapiedras": { "min": 3, "max": 6 },
+      "duende_escondedor": { "min": 3, "max": 6 },
+      "duende_ladron": { "min": 3, "max": 6 },
+      "gallote_pelon": { "min": 5, "max": 7 },
+      "talingo_carterista": { "min": 5, "max": 7 },
+      "gallote_rey": { "min": 5, "max": 7 },
+      "comejen_raso": { "min": 7, "max": 10 },
+      "comejen_soldado": { "min": 7, "max": 10 },
+      "comejen_nido": { "min": 7, "max": 10 },
+      "comejenal_mayor": { "min": 7, "max": 10 }
+    }
+  },
   "scaling": {
     "maxHealth": { "linear": 0.08, "compound": 0 },
     "damage": { "linear": 0.06, "compound": 0 },
@@ -33,12 +53,9 @@
     { "minDiff": 10, "color": "#ff3b30" }
   ],
   "_familiasREB03": {
-    "_nota": "REB-03 (PROPUESTA, preparado y SIN ACTIVAR): dónde se agrupa cada familia nueva de REB-02 cuando existan sus arquetipos en data/enemies.json. Cada entrada se convierte en una subzona con este id y estas áreas, puesta en `zones` ANTES de su zona madre y con su misma franja, densidad y grupo (no cambia el número de monstruos ni la densidad). Las áreas coinciden con los claros de data/terrain.json. Los cangrejos de Iguanera no tienen arquetipo previsto: chame_crab no sirve (archetypeLevels lo limita a su nivel base); queda para el creador.",
+    "_nota": "REB-03 (PROPUESTA): las subzonas de Iguanera siguen preparadas y sin activar. Las franjas de Pedasol/loma y las familias de Sabanas ya están activas en `zones`, antes de su zona madre, con la misma densidad y grupo. Los cangrejos de Iguanera no tienen arquetipo previsto: chame_crab no sirve (archetypeLevels lo limita a su nivel base); queda para el creador.",
     "iguanera_tijeretas": { "madre": "iguanera", "areas": [{ "type": "circle", "x": 860, "y": 256, "radius": 28 }], "spawns": ["tijereta_ladrona"] },
-    "iguanera_cangrejos": { "madre": "iguanera", "areas": [{ "type": "circle", "x": 742, "y": 166, "radius": 26 }], "spawns": [], "_pendiente": "sin arquetipo de cangrejo 1–3" },
-    "pedasol_loma": { "madre": "sabanas", "areas": [{ "type": "circle", "x": 406, "y": -38, "radius": 26 }], "spawns": ["duende_tirapiedras", "duende_escondedor", "duende_ladron"] },
-    "sabanas_comejenal": { "madre": "sabanas", "areas": [{ "type": "circle", "x": 380, "y": 92, "radius": 24 }], "spawns": ["comejen_raso", "comejen_soldado", "comejen_nido"], "_jefe": "comejenal_mayor en el centro del claro (380,90)" },
-    "sabanas_gallotes": { "madre": "sabanas", "areas": [{ "type": "circle", "x": 262, "y": 170, "radius": 30 }, { "type": "circle", "x": 300, "y": 152, "radius": 22 }], "spawns": ["gallote_pelon", "talingo_carterista"], "_jefe": "gallote_rey posado en el corotú (300,152)" }
+    "iguanera_cangrejos": { "madre": "iguanera", "areas": [{ "type": "circle", "x": 742, "y": 166, "radius": 26 }], "spawns": [], "_pendiente": "sin arquetipo de cangrejo 1–3" }
   },
   "zones": [
     {"id":"raspadura","name":"Villa Raspadura","_rol":"El pueblo: mercaderes y PNJ. Sin monstruos. Se llama como el dulce de panela que venden en la entrada.","safe":true,"climate":"hot","areas":[{"type":"circle","x":127,"y":131,"radius":18}]},
@@ -66,6 +83,9 @@
     {"id":"ocua","name":"Lomas de Ocúa","_rol":"Herrera (M11), franja pedida por el creador. Monstruos de Cumbre del Barú, escalados, mientras se decide su contenido.","levelMin":40,"levelMax":55,"climate":"hot","density":3,"respawnSeconds":60,"group":{"min":1,"max":4,"radius":4},"areas":[{"type":"rect","x0":-600,"y0":300,"x1":-330,"y1":710}],"spawns":[{"archetype":"baru_jaguar","weight":5},{"archetype":"baru_lookout","weight":3},{"archetype":"baru_sorcerer","weight":1.5},{"archetype":"baru_elder","weight":0.6,"levelBonus":2},{"archetype":"baru_yeti","weight":2.5,"time":"night"}],"extends":"baru"},
     {"id":"macanas","name":"Ciénaga de las Macanas","_rol":"Herrera (M11), franja pedida por el creador. Monstruos de Darién Profundo, escalados, mientras se decide su contenido.","levelMin":55,"levelMax":65,"climate":"hot","density":3,"respawnSeconds":45,"group":{"min":1,"max":4,"radius":4},"areas":[{"type":"rect","x0":-330,"y0":470,"x1":-110,"y1":710}],"spawns":[{"archetype":"darien_neque","weight":5},{"archetype":"darien_blowgun","weight":3},{"archetype":"darien_witch","weight":1.5},{"archetype":"darien_harpy","weight":0.6,"levelBonus":2},{"archetype":"darien_tapir","weight":2.5,"time":"night"}],"extends":"darien"},
     {"id":"sarigua","name":"Desierto de Sarigua","_rol":"Herrera (M11), franja pedida por el creador. Monstruos de Archipiélago de Bocas, escalados, mientras se decide su contenido.","levelMin":65,"levelMax":80,"climate":"hot","density":3,"respawnSeconds":120,"group":{"min":1,"max":6,"radius":4.5},"areas":[{"type":"rect","x0":-110,"y0":560,"x1":110,"y1":710}],"spawns":[{"archetype":"bocas_frog","weight":5},{"archetype":"bocas_pirate","weight":3},{"archetype":"bocas_siren","weight":1.5},{"archetype":"bocas_captain","weight":0.6,"levelBonus":2},{"archetype":"bocas_drowned","weight":2.5,"time":"night"}],"extends":"bocas"},
+    { "id": "pedasol_loma", "name": "Sabanas de Los Santos", "_rol": "REB-03; claro de duendes de Pedasol. Franja propia de la rebanada.", "levelMin": 3, "levelMax": 6, "climate": "hot", "density": 3, "respawnSeconds": 30, "group": {"min":1,"max":3,"radius":3.5}, "areas": [{ "type": "circle", "x": 406, "y": -38, "radius": 26 }], "spawns": [{"archetype":"duende_tirapiedras","weight":3},{"archetype":"duende_escondedor","weight":5},{"archetype":"duende_ladron","weight":5}] },
+    { "id": "sabanas_comejenal", "name": "Sabanas de Los Santos", "_rol": "REB-03; claro de comejenes y del Comejenal mayor.", "levelMin": 7, "levelMax": 10, "climate": "hot", "density": 3, "respawnSeconds": 30, "group": {"min":1,"max":3,"radius":3.5}, "areas": [{ "type": "circle", "x": 380, "y": 92, "radius": 24 }], "spawns": [{"archetype":"comejen_raso","weight":2.5},{"archetype":"comejen_soldado","weight":0.6},{"archetype":"comejen_nido","weight":0.6}], "_jefe": "comejenal_mayor en el centro del claro (380,90), nivel 7–10" },
+    { "id": "sabanas_gallotes", "name": "Sabanas de Los Santos", "_rol": "REB-03; claros de gallotes y talingos.", "levelMin": 5, "levelMax": 7, "climate": "hot", "density": 3, "respawnSeconds": 30, "group": {"min":1,"max":3,"radius":3.5}, "areas": [{ "type": "circle", "x": 262, "y": 170, "radius": 30 }, { "type": "circle", "x": 300, "y": 152, "radius": 22 }], "spawns": [{"archetype":"gallote_pelon","weight":5},{"archetype":"talingo_carterista","weight":5}], "_jefe": "gallote_rey posado en el corotú (300,152), nivel 5–7" },
     { "id": "sabanas", "extends": "azuero", "name": "Sabanas de Los Santos", "_rol": "Franja 1–10: el resto de Los Santos fuera de la parcela original. Mismos monstruos que Azuero, menos densos, mientras se decide su contenido (M10).", "levelMin": 1, "levelMax": 10, "climate": "hot", "density": 3, "respawnSeconds": 30, "group": {"min":1,"max":3,"radius":3.5}, "areas": [{ "type": "rect", "x0": -639.97, "y0": -379.6, "x1": 640.03, "y1": 516.4 }], "spawns": [{"archetype":"melee","weight":5},{"archetype":"ranged","weight":3},{"archetype":"summoner","weight":1.5},{"archetype":"trapper","weight":1.2},{"archetype":"alpha_wolf","weight":0.6,"levelBonus":1},{"archetype":"goblin_veteran","weight":0.6,"levelBonus":1},{"archetype":"night_sato","weight":2.5,"time":"night"}], "gradient": {"x":127,"y":131,"inner":30,"outer":430,"spread":1} }
   ]
 }

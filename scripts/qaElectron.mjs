@@ -6069,17 +6069,29 @@ const scenarios = {
         );
         await button('Cargar');
         await until(
-            `${S}&&${W}.character.level===6&&${W}.zoneMap.zoneAt(${W}.player.pos)?.id==='sabanas'`,
+            `${S}&&${W}.character.level===6&&${W}.zoneMap.zoneAt(${W}.player.pos)?.id==='sabanas_comejenal'`,
             20000,
-            'preset J-R2 cargado en Sabanas a nivel 6',
+            'preset J-R2 cargado en el claro del Comejenal a nivel 6',
         );
         const loaded = await js(
             `({level:${W}.character.level,zone:${W}.zoneMap.zoneAt(${W}.player.pos)?.id??null,pos:{...${W}.player.pos}})`,
         );
-        check('J-R2: el preset carga nivel 6 junto al comejenal', loaded.level === 6 && loaded.zone === 'sabanas', JSON.stringify(loaded));
+        check(
+            'J-R2: el preset carga nivel 6 en la subzona del Comejenal',
+            loaded.level === 6 && loaded.zone === 'sabanas_comejenal',
+            JSON.stringify(loaded),
+        );
 
         await js(
-            `(() => { const w=${W}, nestCell=w.grid.nearestWalkable({x:380,y:92}), playerCell=w.grid.nearestWalkable({x:385,y:92}); if(nestCell<0||playerCell<0) throw new Error('No hay celdas transitables junto al comejenal'); const nestPos=w.grid.center(nestCell), playerPos=w.grid.center(playerCell), p=w.player; p.pos.x=playerPos.x; p.pos.y=playerPos.y; p.prevPos.x=p.pos.x; p.prevPos.y=p.pos.y; p.path=[]; p.attackTarget=null; p.health=p.maxHealth; p.invulnerable=1e6; window.__jr2Nest=w.spawnEnemy('comejen_nido',nestPos,6,'sabanas'); window.__jr2Nest.targetId=p.id; window.__jr2Nest.state='pursue'; })()`,
+            `(() => { const w=${W}, nestCell=w.grid.nearestWalkable({x:380,y:92}), playerCell=w.grid.nearestWalkable({x:385,y:92}); if(nestCell<0||playerCell<0) throw new Error('No hay celdas transitables junto al comejenal'); const nestPos=w.grid.center(nestCell), playerPos=w.grid.center(playerCell), p=w.player, zone=w.zoneMap.zoneAt(nestPos); if(zone?.id!=='sabanas_comejenal'||nestPos.x<356||nestPos.x>404||nestPos.y<68||nestPos.y>116) throw new Error('El nido no está en la subzona del Comejenal'); p.pos.x=playerPos.x; p.pos.y=playerPos.y; p.prevPos.x=p.pos.x; p.prevPos.y=p.pos.y; p.path=[]; p.attackTarget=null; p.health=p.maxHealth; p.invulnerable=1e6; window.__jr2Nest=w.spawnEnemy('comejen_nido',nestPos,8,'sabanas_comejenal'); window.__jr2Nest.targetId=p.id; window.__jr2Nest.state='pursue'; })()`,
+        );
+        const nestBand = await js(
+            `({zone:${W}.zoneMap.zoneAt(window.__jr2Nest.pos)?.id??null,level:window.__jr2Nest.level})`,
+        );
+        check(
+            'RD-02: el nido aparece a nivel 8 en la subzona correcta',
+            nestBand.zone === 'sabanas_comejenal' && nestBand.level === 8,
+            JSON.stringify(nestBand),
         );
         await until(
             `${W}.enemies.list.some((e)=>e.summonerId===window.__jr2Nest.id&&e.state!=='dead')`,

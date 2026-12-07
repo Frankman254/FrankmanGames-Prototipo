@@ -44,8 +44,7 @@ describe('biblioteca de patrones', () => {
     });
 
     it('cada zona del mapa tiene su lenguaje geométrico, y no se repite', () => {
-        // REB-14 (creador, 2026-12-05: «Bajar densidad del faro»): una subzona con el mismo nombre
-        // (iguanera_faro) es el mismo sitio para el jugador y lleva el patrón de su zona; los nombres distintos no se repiten.
+        // Las subzonas con el mismo nombre visible heredan el patrón; los nombres distintos no lo comparten.
         const byName = new Map<string, string>();
         for (const z of zones.zones) {
             const p = zonePattern(z.id);
@@ -57,7 +56,8 @@ describe('biblioteca de patrones', () => {
             byName.set(z.name, pair);
         }
         expect(new Set(byName.values()).size).toBe(byName.size);
-        expect(Object.keys(definitions.zones).sort()).toEqual(zones.zones.map((z) => z.id).sort());
+        const zoneIds = new Set(zones.zones.map((z) => z.id));
+        expect(Object.keys(definitions.zones).every((id) => zoneIds.has(id))).toBe(true);
     });
 
     it('la zona embrujada no usa un patrón muy cercano a una tradición concreta', () => {

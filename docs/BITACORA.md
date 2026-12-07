@@ -1,3 +1,10 @@
+## 2026-12-07 · RD-02: franjas de nivel por subzona (Junie)
+
+- `data/zones.json` activa `pedasol_loma` 3–6, `sabanas_gallotes` 5–7 y `sabanas_comejenal` 7–10; los rangos de sus familias y jefes se acotan de forma explícita. Densidad, grupo y reaparición se conservan; el resto de Sabanas sigue por distancia. No se cambiaron cifras existentes.
+- `data/vegetation.json` replica el bioma de Sabanas en las tres áreas; `src/art/patterns.ts` hereda el patrón de la zona con el mismo nombre visible sin tocar `data/art/**`. Los presets y las expectativas de las misiones reflejan las subzonas.
+- Verificación: `tests/rd02_zoneBands.test.ts` (4/4), `npm test` (506 archivos; 5.541 aprobadas, 1 omitida y 1 `todo`), `npm run build` con typecheck y Electron `jr2ComejenNido` (6/6, consola limpia). Capturas revisadas: `work/junie-rd02/electron/jr2-nido-invocando.jpg` y `jr2-nido-roto.jpg`.
+- Medidor REB-05, semilla 1 y tope 7.200 s: ember_vanguard nivel 5, storm_weaver nivel 3 y mangrove_hunter nivel 5, sin muertes; ninguna llega al 10 en esos 120 minutos. No se alteró balance. Informe y datos: `work/junie-rd02/medidor/`.
+
 ## 2026-12-07 · CDX-BLENDER-01: el faro de Codex, puesto en Iguanera
 
 - Creador: «Sí, ponlo». El faro viejo de Codex sustituye a la baliza a escala 3 que REB-03 dejó de relleno. `scripts/blender/faro_iguanera.py` (el script de Codex, con las salidas del repo) escribe `assets/models/faro_iguanera.glb` con el nodo `faro_iguanera` y `arte/blender/faro_iguanera.blend`; `validar_faro_iguanera.py` comprueba nodo, 3.204 triángulos, dos materiales, apoyo, alto y huella: VALIDAR OK.

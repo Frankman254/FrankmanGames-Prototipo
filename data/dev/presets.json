@@ -18,7 +18,7 @@
       "inventory": [],
       "pet": null,
       "gold": 0,
-      "place": { "zone": "sabanas", "x": 380, "y": 92 },
+      "place": { "zone": "sabanas_comejenal", "x": 380, "y": 92 },
       "timeOfDay": 0.55,
       "rollQuality": 0.5,
       "characterName": "Prueba"

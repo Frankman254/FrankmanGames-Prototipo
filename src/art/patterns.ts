@@ -2,6 +2,7 @@
 // aquí, sin copiar ninguna pieza: una casilla repetible de índices de color. Sirve al
 // juego (texturas y cenefas), a `scripts/art/exportPatterns.ts` y, por sus PNG, a Blender.
 import definitions from '../../data/art/patterns.json';
+import zoneData from '../../data/zones.json';
 
 export type PatternFamily = 'laberinto' | 'zigzag' | 'rombos' | 'anidados' | 'escalones' | 'estrella';
 export type PatternPalette = keyof typeof definitions.palettes;
@@ -186,6 +187,14 @@ export function patternCssUrl(family: PatternFamily, palette: PatternPalette): s
 
 /** Lenguaje geométrico de una zona; null si no tiene. */
 export function zonePattern(zoneId: string): { family: PatternFamily; palette: PatternPalette } | null {
-    const z = (definitions.zones as Record<string, { family: string; palette: string } | undefined>)[zoneId];
+    const patterns = definitions.zones as Record<string, { family: string; palette: string } | undefined>;
+    const zone = zoneData.zones.find((z) => z.id === zoneId);
+    const z =
+        patterns[zoneId] ??
+        (zone &&
+            zoneData.zones
+                .filter((candidate) => candidate.name === zone.name)
+                .map((candidate) => patterns[candidate.id])
+                .find((pattern) => pattern !== undefined));
     return z ? { family: z.family as PatternFamily, palette: z.palette as PatternPalette } : null;
 }

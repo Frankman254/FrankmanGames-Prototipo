@@ -26,12 +26,14 @@ const withBaru = <T extends { id: string; areas: readonly unknown[] }>(zones: re
 ];
 const NIGHT = 0.9;
 const DAY = 0.5;
+const LOCAL_SUBZONES = new Set(['pedasol_loma', 'sabanas_comejenal', 'sabanas_gallotes']);
 
 type Raw = { zones: Array<Record<string, unknown>> };
 const rawZones = (): Raw => structuredClone(zonesJson) as unknown as Raw;
 
 describe('mundo: franjas y familias', () => {
-    const banded = data.zones.zones.filter((z) => !z.safe && !z.extends);
+    // RD-02 prueba aparte las franjas locales; estas son las diez bandas regionales.
+    const banded = data.zones.zones.filter((z) => !z.safe && !z.extends && !LOCAL_SUBZONES.has(z.id));
 
     it('diez franjas de 10 en 10 hasta el nivel 100, cada una con su clima', () => {
         expect(banded.map((z) => [z.levelMin, z.levelMax])).toEqual([
