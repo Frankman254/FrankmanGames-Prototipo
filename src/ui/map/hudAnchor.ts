@@ -6,6 +6,7 @@
 // cambia la resolución, sigue pegado abajo. La posición solo se escribe cuando el jugador suelta un
 // arrastre o un cambio de tamaño; colocar solo la lee (y recorta a la pantalla sin guardar nada).
 import { fromFraction, type WindowPos } from '../menus/windows';
+import { avoidCorner, type ReservedCorner } from '../menus/windowDrag';
 
 /** Ancla horizontal: borde izquierdo, centro o borde derecho de la pantalla. */
 export type AnchorX = 'l' | 'c' | 'r';
@@ -113,6 +114,22 @@ export function cornerOf(p: HudPos, w: number, h: number, vw: number, vh: number
 /** Recorta la esquina para que el elemento quepa entero (si es más grande, pegado arriba a la izquierda). */
 export function clampCorner(c: { x: number; y: number }, w: number, h: number, vw: number, vh: number): { x: number; y: number } {
     return { x: Math.max(0, Math.min(vw - w, c.x)), y: Math.max(0, Math.min(vh - h, c.y)) };
+}
+
+/**
+ * UI-PUL-04 (creador, 2026-12-07: «el chat nunca debe salirse de la pantalla»): sitio final de un
+ * elemento, entero dentro de la pantalla y fuera del hueco reservado del menú del sistema. Sirve
+ * tanto para lo guardado como para lo que la hoja de estilos deja en su sitio.
+ */
+export function placeOnScreen(
+    c: { x: number; y: number },
+    w: number,
+    h: number,
+    vw: number,
+    vh: number,
+    reserved: ReservedCorner,
+): { x: number; y: number } {
+    return clampCorner(avoidCorner(clampCorner(c, w, h, vw, vh), w, h, vw, vh, reserved), w, h, vw, vh);
 }
 
 // ─── Posiciones por defecto ─────────────────────────────────────────────────

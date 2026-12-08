@@ -11,6 +11,7 @@ import { interiorPixels, type InteriorColors, type InteriorGrid } from './interi
 import { h, setTranslatedAttribute } from '../menus/dom';
 import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
 import { drawBarriadaMinimap, barriadaWorldBounds } from './barriadaMap';
+import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
 import {
     clampMinimapSize,
     clampToBox,
@@ -29,7 +30,7 @@ import {
     drawViewCone,
     type MinimapDecorColors,
 } from './minimapDecor';
-import type { MapFrame, MapState } from './mapState';
+import type { MapFrame, MapState, MapWorld } from './mapState';
 
 const PREFS_KEY = 'frankmangames.minimap';
 
@@ -54,6 +55,8 @@ export class Minimap {
     /** JL-103: etiqueta del modo de cámara junto al minimapa. */
     private readonly cameraModeLabel: HTMLElement;
     private base: HTMLCanvasElement | null = null;
+    /** UI-PUL-04: relieve sombreado alrededor del jugador (se rehace al alejarse). */
+    private relief: { tile: ReliefTile; canvas: HTMLCanvasElement; world: MapWorld } | null = null;
     private readonly fogLayer: FogLayer;
     private prefs: MinimapPrefs;
     private size: MinimapSize;
@@ -267,6 +270,24 @@ export class Minimap {
     }
 
     /** JL-217: minimapa de la barriada Praderas del Norte (calles y casas). */
+    /** UI-PUL-04: sombreado del relieve, en píxeles de la imagen base (fila 0 = norte). */
+    private drawRelief(ctx: CanvasRenderingContext2D, w: MapWorld, p: { x: number; y: number }, ppm: number): void {
+        if (!w.height) return;
+        if (!this.relief || this.relief.world !== w || reliefNeedsUpdate(this.relief.tile, p.x, p.y)) {
+            const tile = reliefTile(w.height, p.x, p.y, RELIEF_CELLS, RELIEF_CELL);
+            const canvas = this.relief?.canvas ?? document.createElement('canvas');
+            canvas.width = tile.cells;
+            canvas.height = tile.cells;
+            const img = new ImageData(tile.cells, tile.cells);
+            img.data.set(tile.rgba);
+            canvas.getContext('2d')?.putImageData(img, 0, 0);
+            this.relief = { tile, canvas, world: w };
+        }
+        const t = this.relief.tile;
+        const side = t.cells * t.cell;
+        ctx.drawImage(this.relief.canvas, t.x0 * ppm, (w.depth - t.z0 - side) * ppm, side * ppm, side * ppm);
+    }
+
     private drawBarriada(
         ctx: CanvasRenderingContext2D,
         f: MapFrame,
@@ -408,8 +429,9 @@ export class Minimap {
         ctx.translate(-f.player.x * ppm, -(w.depth - f.player.y) * ppm);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        if (w.backdrop) drawBackdrop(ctx, w.backdrop(), ppm, w.depth);
+        if (w.backdrop) drawBackdrop(ctx, w.backdrop(), ppm, w.depth, true);
         ctx.drawImage(this.base, 0, 0);
+        this.drawRelief(ctx, w, f.player, ppm);
         if (w.vectors) drawMapVectors(ctx, w.vectors(), C, ppm, w.depth);
         if (st.fog) {
             this.fogLayer.update(st.fog, st.version);
@@ -424,7 +446,8 @@ export class Minimap {
         drawViewCone(ctx, px, py, this.prefs.rotate ? 0 : f.cameraYaw, 5 * dpr);
         const inBox = (q: { x: number; y: number }): boolean =>
             q.x >= -8 && q.y >= -8 && q.x <= px + 8 && q.y <= py + 8;
-        const s = 5 * dpr;
+        // UI-PUL-04: iconos algo mayores para que se lean a 220 px.
+        const s = 6.5 * dpr;
         const seen = (p: { x: number; y: number }): boolean => !st.fog || st.fog.isRevealed(p.x, p.y);
         for (const z of f.stones) {
             const q = P(z);
@@ -490,6 +513,10 @@ export class Minimap {
         } else this.canvas.title = '';
     }
 }
+
+/** UI-PUL-04: recorte de relieve de 384 m alrededor del jugador. */
+const RELIEF_CELLS = 192;
+const RELIEF_CELL = 2;
 
 /** Flecha en el borde del minimapa que apunta a algo que queda fuera. */
 function drawEdgeArrow(

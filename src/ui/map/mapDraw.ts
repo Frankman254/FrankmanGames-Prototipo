@@ -43,7 +43,14 @@ function toWorldMeters(ctx: CanvasRenderingContext2D, ppm: number, depth: number
  * MAPA-01: fondo del mundo en vectores, en un contexto ya transformado a píxeles de la
  * imagen base. Costa y caminos salen nítidos a cualquier acercamiento.
  */
-export function drawBackdrop(ctx: CanvasRenderingContext2D, b: MapBackdrop, ppm: number, depth: number): void {
+export function drawBackdrop(
+    ctx: CanvasRenderingContext2D,
+    b: MapBackdrop,
+    ppm: number,
+    depth: number,
+    /** UI-PUL-04: trazo del minimapa (costa con espuma y senderos con borde, más gruesos). */
+    bold = false,
+): void {
     let p = backdropPaths.get(b);
     if (!p) {
         const open = ringsPath(b.open);
@@ -67,15 +74,32 @@ export function drawBackdrop(ctx: CanvasRenderingContext2D, b: MapBackdrop, ppm:
     ctx.fill(p.land, 'nonzero');
     ctx.fillStyle = b.colors.land;
     ctx.fill(p.open, 'nonzero');
-    // Orilla: una línea fina y oscura, siempre de un píxel y medio de pantalla.
-    ctx.strokeStyle = 'rgba(20,40,60,.55)';
-    ctx.lineWidth = 1.5 * px;
     ctx.lineJoin = 'round';
-    ctx.stroke(p.land);
-    ctx.strokeStyle = b.colors.path;
     ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(2, 1.5 * px);
-    ctx.stroke(p.roads);
+    if (bold) {
+        // Espuma clara por fuera y orilla oscura encima: la costa se distingue a cualquier zoom.
+        ctx.strokeStyle = 'rgba(225,240,245,.55)';
+        ctx.lineWidth = 5 * px;
+        ctx.stroke(p.land);
+        ctx.strokeStyle = 'rgba(15,30,45,.85)';
+        ctx.lineWidth = 2 * px;
+        ctx.stroke(p.land);
+        // Sendero con borde oscuro debajo.
+        ctx.strokeStyle = 'rgba(40,30,15,.7)';
+        ctx.lineWidth = Math.max(3.2, 4.5 * px);
+        ctx.stroke(p.roads);
+        ctx.strokeStyle = b.colors.path;
+        ctx.lineWidth = Math.max(2, 2.5 * px);
+        ctx.stroke(p.roads);
+    } else {
+        // Orilla: una línea fina y oscura, siempre de un píxel y medio de pantalla.
+        ctx.strokeStyle = 'rgba(20,40,60,.55)';
+        ctx.lineWidth = 1.5 * px;
+        ctx.stroke(p.land);
+        ctx.strokeStyle = b.colors.path;
+        ctx.lineWidth = Math.max(2, 1.5 * px);
+        ctx.stroke(p.roads);
+    }
     ctx.restore();
 }
 
@@ -453,29 +477,40 @@ export function labelsFullyInsideViewport<
     });
 }
 
-/** Desplaza las etiquetas para que no se solapen (margen mínimo `gap`). */
-export function avoidLabelCollisions(labels: { x: number; y: number; w: number; h: number }[], gap = 2): void {
-    for (let i = 0; i < labels.length; i++) {
-        for (let j = i + 1; j < labels.length; j++) {
-            const a = labels[i]!;
-            const b = labels[j]!;
-            const dx = a.x + a.w / 2 - (b.x + b.w / 2);
-            const dy = a.y + a.h / 2 - (b.y + b.h / 2);
-            const overlapX = a.w / 2 + b.w / 2 - Math.abs(dx) - gap;
-            const overlapY = a.h / 2 + b.h / 2 - Math.abs(dy) - gap;
-            if (overlapX > 0 && overlapY > 0) {
-                if (overlapX < overlapY) {
-                    const shift = overlapX / 2 + 0.5;
-                    const sign = dx >= 0 ? 1 : -1;
-                    a.x += sign * shift;
-                    b.x -= sign * shift;
-                } else {
-                    const shift = overlapY / 2 + 0.5;
-                    const sign = dy >= 0 ? 1 : -1;
-                    a.y += sign * shift;
-                    b.y -= sign * shift;
-                }
+/** Caja de una etiqueta según su alineación (`x` es el punto de anclaje; `y`, el centro). */
+function labelBox(l: { x: number; y: number; w: number; h: number; align?: CanvasTextAlign }) {
+    const left = l.align === 'left' ? l.x : l.align === 'right' ? l.x - l.w : l.x - l.w / 2;
+    return { left, top: l.y - l.h / 2, right: left + l.w, bottom: l.y + l.h / 2 };
+}
+
+/**
+ * UI-PUL-04: coloca las etiquetas en orden de prioridad (el de la lista) sin que ninguna pise a
+ * otra. Cada una prueba su sitio y, si choca, saltos verticales cada vez más lejos (abajo, arriba);
+ * si no cabe en ninguno, no se dibuja. Devuelve las que se colocan, con su `y` final.
+ */
+export function layoutLabels<T extends { x: number; y: number; w: number; h: number; align?: CanvasTextAlign }>(
+    labels: readonly T[],
+    gap = 2,
+    tries = 4,
+): T[] {
+    const placed: T[] = [];
+    const hits = (l: T): boolean => {
+        const a = labelBox(l);
+        return placed.some((p) => {
+            const b = labelBox(p);
+            return a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
+        });
+    };
+    for (const l of labels) {
+        const step = l.h + gap;
+        for (let k = 0; k <= tries * 2; k++) {
+            const dy = k === 0 ? 0 : Math.ceil(k / 2) * step * (k % 2 === 1 ? 1 : -1);
+            const c = { ...l, y: l.y + dy };
+            if (!hits(c)) {
+                placed.push(c);
+                break;
             }
         }
     }
+    return placed;
 }

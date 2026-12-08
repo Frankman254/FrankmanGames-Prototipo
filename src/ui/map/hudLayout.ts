@@ -17,7 +17,7 @@ import { systemIcon } from '../menus/systemIcons';
 import { button, h, setTranslatedAttribute } from '../menus/dom';
 import { avoidCorner, clampDrag } from '../menus/windowDrag';
 import { getReservedCorner, placeElement, unplaceElement, type WindowLayout } from '../menus/windows';
-import { anchorFromRect, clampCorner, cornerOf, defaultAnchors, type HudPos } from './hudAnchor';
+import { anchorFromRect, cornerOf, defaultAnchors, placeOnScreen, type HudPos } from './hudAnchor';
 import { clampHudScale, HUD_ELEMENTS, PROFILE_NAME_MAX, type HudProfileBook, type HudScale } from './hudProfiles';
 import type { Minimap } from './minimap';
 
@@ -176,14 +176,14 @@ export class HudLayout {
             unplaceElement(el);
             const r = el.getBoundingClientRect();
             if (r.width <= 0 || r.height <= 0) return;
-            const q = avoidCorner({ x: r.left, y: r.top }, r.width, r.height, vw, vh, getReservedCorner());
+            // UI-PUL-04: también entero dentro de la pantalla (el chat crecido se salía por abajo).
+            const q = placeOnScreen({ x: r.left, y: r.top }, r.width, r.height, vw, vh, getReservedCorner());
             if (Math.abs(q.x - r.left) > 0.5 || Math.abs(q.y - r.top) > 0.5) placeElement(el, q);
             return;
         }
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) return;
-        const corner = clampCorner(cornerOf(pos, r.width, r.height, vw, vh), r.width, r.height, vw, vh);
-        placeElement(el, avoidCorner(corner, r.width, r.height, vw, vh, getReservedCorner()));
+        placeElement(el, placeOnScreen(cornerOf(pos, r.width, r.height, vw, vh), r.width, r.height, vw, vh, getReservedCorner()));
     }
 
     /** Vuelve a poner un elemento en su sitio (p. ej. al aparecer). Solo lee. */
@@ -213,6 +213,10 @@ export class HudLayout {
             const now = `${el.style.width}|${el.style.height}`;
             if (key === 'chat' && now !== inline) {
                 inline = now;
+                // UI-PUL-04: al crecer, que no se salga de la pantalla (sin moverlo si cabe).
+                const r = el.getBoundingClientRect();
+                const q = placeOnScreen({ x: r.left, y: r.top }, r.width, r.height, window.innerWidth, window.innerHeight, getReservedCorner());
+                if (Math.abs(q.x - r.left) > 0.5 || Math.abs(q.y - r.top) > 0.5) placeElement(el, q);
                 window.clearTimeout(timer);
                 timer = window.setTimeout(() => this.save(key), 300);
                 return;

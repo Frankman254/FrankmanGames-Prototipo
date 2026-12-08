@@ -16,7 +16,7 @@ export class PerfOverlay {
     readonly sim = new FrameStats(600);
     readonly render = new FrameStats(600);
     private lastPaint = 0;
-    private mode: DevInfoMode = 'simple';
+    private mode: DevInfoMode = 'off';
     private readonly errors: string[] = [];
     private errorCount = 0;
     /** Líneas de carga y mundo (solo en el modo completo). */
@@ -24,7 +24,10 @@ export class PerfOverlay {
     /** Funciones activas: gráficos, motor, estado del personaje (solo en el modo completo). */
     features: () => string = () => '';
 
-    constructor(private readonly el: HTMLElement) {}
+    constructor(private readonly el: HTMLElement) {
+        // UI-PUL-04: oculta hasta que las opciones digan otra cosa (solo para desarrollo).
+        this.setMode('off');
+    }
 
     setMode(mode: DevInfoMode): void {
         this.mode = mode;

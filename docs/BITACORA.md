@@ -1,3 +1,12 @@
+## 2026-12-07 · UI-PUL-04: pulido del HUD tras el recorrido (Claude «FG · Interfaz»)
+
+- **Chat.** `placeOnScreen` (`src/ui/map/hudAnchor.ts`) recorta a la pantalla también lo que deja la hoja de estilos, y el chat se encaja al crecer antes de guardar. A 1280×720, 1920×1080 y 2560×1440 la fila de escribir acaba en y = 711, 1069 y 1425.
+- **FPS.** `devInfo` vale «Oculta» por defecto. La revisión 3 de opciones pasa una vez el «Resumen» antiguo a «Oculta» y respeta «Completa». No se ve en partida normal en ninguna resolución.
+- **Barra.** `unusedHotbarRows` esconde las filas vacías después de la última con hechizo. Con `hotbarRows = 3` a nivel 1 la tercera queda oculta.
+- **Mapa.** `layoutLabels` sustituye a `avoidLabelCollisions`: apila por prioridad y descarta lo que no cabe. «Muelle de Iguanera», «zona segura» y «Piedra Pintada de Iguanera» quedan en líneas separadas.
+- **Minimapa.** Nuevo `src/ui/map/minimapRelief.ts`: sombreado de 384 m alrededor del jugador, sacado de las alturas. Costa con espuma y orilla oscura, senderos con borde, cono y viñeta más suaves, iconos de 6,5 px.
+- Evidencia en `work/claude-uipul04/`: `hud_*`, `mini_*` y `mapa_*` a las tres resoluciones, más `uipul04-mini.png` (antes). Pruebas `tests/ui/uipul04_pulidoHud.test.ts` (18). `npm test` en `npmtest.log`: 5.649 aprobadas. También pasan `jl98_i18nCoverage`, typecheck (salvo `tests/rpg/progression.test.ts` de otro agente), `vite build` y `checkPublishable`.
+
 ## 2026-12-07 · CDX-FLORA-01: cactus, flores y pastos de las láminas (Codex)
 
 - El cactus de REB-20 existía en el catálogo y carecía de una capa que lo colocara. Ahora se dispersa con las plantas de costa y bosque seco. Se usan también los uveros, los helechos y las heliconias del catálogo existente.

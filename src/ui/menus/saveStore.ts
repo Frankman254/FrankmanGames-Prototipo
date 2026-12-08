@@ -739,7 +739,8 @@ export const DEFAULT_OPTIONS: GameOptions = {
     showCameraModeLabel: false,
     fullscreen: false,
     windowSize: '1920x1080',
-    devInfo: 'simple',
+    // UI-PUL-04 (creador, 2026-12-07): el contador de FPS solo con la opción de desarrollo.
+    devInfo: 'off',
     fpsCap: 0,
     ...GRAPHICS_PRESETS.alto,
     theme: 'pergamino',
@@ -909,13 +910,22 @@ export function devProgressionGains(o: GameOptions, product: ProgressionGains): 
  * lo hubiera elegido, así que «con indicador» sin esta marca es el viejo valor
  * por defecto y pasa una sola vez al nuevo. Elegirlo otra vez ya se respeta.
  */
-const OPTIONS_REV = 2;
+const OPTIONS_REV = 3;
 
+/**
+ * Revisión 3 (UI-PUL-04): la información de desarrollo venía encendida («Resumen») por defecto y se
+ * guardaba así aunque nadie la eligiera; sin la marca 3, «Resumen» es aquel valor por defecto y pasa
+ * una sola vez a «Oculta». «Completa» sí era una elección y se respeta.
+ */
 export function loadOptions(store: KeyValueStore): GameOptions {
     try {
         const raw = JSON.parse(store.getItem(OPTIONS_KEY) ?? 'null') as Record<string, unknown> | null;
-        const old = raw && raw['optionsRev'] !== OPTIONS_REV && raw['castMode'] === 'indicator';
-        return normalizeOptions(old ? { ...raw, castMode: DEFAULT_OPTIONS.castMode } : raw);
+        if (!raw) return normalizeOptions(raw);
+        const rev = typeof raw['optionsRev'] === 'number' ? raw['optionsRev'] : 0;
+        const fix: Record<string, unknown> = {};
+        if (rev < 2 && raw['castMode'] === 'indicator') fix['castMode'] = DEFAULT_OPTIONS.castMode;
+        if (rev < 3 && raw['devInfo'] !== 'full' && raw['devInfo'] !== 'off') fix['devInfo'] = 'off';
+        return normalizeOptions({ ...raw, ...fix });
     } catch {
         return { ...DEFAULT_OPTIONS };
     }

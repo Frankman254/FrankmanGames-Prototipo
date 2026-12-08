@@ -14,7 +14,7 @@ export function drawVignette(ctx: CanvasRenderingContext2D, px: number, py: numb
     const r = Math.hypot(px, py) / 2;
     const g = ctx.createRadialGradient(px / 2, py / 2, r * 0.45, px / 2, py / 2, r);
     g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.5)');
+    g.addColorStop(1, 'rgba(0,0,0,0.38)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, px, py);
 }
@@ -29,7 +29,7 @@ export function drawViewCone(ctx: CanvasRenderingContext2D, px: number, py: numb
     ctx.translate(cx, cy);
     ctx.rotate(angle);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
-    g.addColorStop(0, 'rgba(255,248,220,0.32)');
+    g.addColorStop(0, 'rgba(255,248,220,0.16)');
     g.addColorStop(1, 'rgba(255,248,220,0)');
     ctx.fillStyle = g;
     ctx.beginPath();

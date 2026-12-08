@@ -10,7 +10,6 @@ import { Panel } from '../menus/panel';
 import type { KeyValueStore } from '../menus/saveStore';
 import {
     FogLayer,
-    avoidLabelCollisions,
     drawBackdrop,
     drawMapVectors,
     drawLabel,
@@ -19,6 +18,7 @@ import {
     drawQuestMark,
     imageCanvas,
     labelsFullyInsideViewport,
+    layoutLabels,
     measureLabel,
 } from './mapDraw';
 import {
@@ -581,8 +581,8 @@ export class WorldMap extends Panel {
         }
 
         // Evitar solapamientos y dibujar todas las etiquetas.
-        avoidLabelCollisions(labels);
-        for (const lb of labelsFullyInsideViewport(labels, cw, ch)) {
+        // UI-PUL-04: en orden de prioridad y sin pisarse; la que no cabe no se dibuja.
+        for (const lb of labelsFullyInsideViewport(layoutLabels(labelsFullyInsideViewport(labels, cw, ch)), cw, ch)) {
             drawLabel(ctx, lb.text, lb.x, lb.y, lb.px, lb.color, lb.align);
         }
 

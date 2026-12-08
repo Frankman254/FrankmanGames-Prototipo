@@ -56,6 +56,7 @@ export function buildMapWorld(
                 colors: MAP_DEF.colors,
             })),
         vectors: () => (vectors ??= buildMapVectors(ow.def, ow.vegetation.props, trees)),
+        height: (x, z) => heights.sample(x, z),
         zones: zones.zones.map((z) => ({ id: z.id, name: z.name, band: bandLabel(z), safe: z.safe, areas: z.areas })),
         coords,
         waters: ow.def.ponds.map((p) => ({ x: p.x, y: p.y })),

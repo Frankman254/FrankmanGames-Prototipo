@@ -14,6 +14,7 @@ import { CAST_MODE_NAMES, CAST_MODES, type CastMode } from '../../sim/castModes'
 import { pulseText, spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
+import { unusedHotbarRows } from './hotbarRows';
 
 interface HotSlot {
     root: HTMLElement;
@@ -611,10 +612,12 @@ export class GameHud {
         const state: HotbarSlotState[] =
             s.hotbarState?.() ??
             book.hotbar.map((spellId) => ({ spellId, cooldownRemaining: 0, cooldownTotal: 0, affordable: true }));
+        let spellsChanged = false;
         this.slots.forEach((slot, i) => {
             const st = state[i];
             const id = st?.spellId ?? null;
             if (slot.spellId !== id) {
+                spellsChanged = true;
                 slot.spellId = id;
                 const sp = id ? s.content.spells[id] : undefined;
                 slot.icon.innerHTML = sp ? spellIcon(sp) : '';
@@ -649,6 +652,15 @@ export class GameHud {
             // UI-15: aviso de «fuera de alcance».
             slot.root.classList.toggle('outOfRange', !!id && st?.inRange === false);
         });
+        if (spellsChanged) {
+            // UI-PUL-04: las filas vacías que aún no se usan no se enseñan (sí al arrastrar un hechizo).
+            const unused = unusedHotbarRows(
+                this.slots.map((sl) => sl.spellId),
+                HOTBAR_ROW,
+            );
+            const lines = this.rowsContainer.children;
+            for (let r = 0; r < lines.length; r++) lines[r]!.classList.toggle('unused', unused[r] === true);
+        }
 
         for (const pot of this.potions) {
             const it = this.bestPotion(pot.kind);

@@ -38,6 +38,8 @@ export interface MapWorld {
     coords: (x: number, y: number) => [number, number];
     /** Agua para pescar (para las misiones de pesca). */
     waters: readonly Vec[];
+    /** UI-PUL-04: altura del terreno (x, z) para sombrear el relieve del minimapa. */
+    height?: (x: number, z: number) => number;
 }
 
 export interface MapNpc extends Vec {

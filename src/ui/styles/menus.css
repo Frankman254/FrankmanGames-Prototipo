@@ -1205,6 +1205,10 @@ body.windows-locked .win-handle {
 .hud-slot-row.hidden {
     display: none;
 }
+/* UI-PUL-04: fila vacía que el personaje aún no usa; vuelve al arrastrar algo o al editar la interfaz. */
+body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown) {
+    display: none;
+}
 /* BAR-01: botones de fila (1, 2, 3) en una columna estrecha a la derecha de los hechizos
    (en una línea a su lado la barra no cabía junto al chat a 1366×768; encima tapaban el objeto 0). */
 .hud-slots {
