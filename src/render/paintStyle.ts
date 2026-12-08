@@ -23,15 +23,39 @@ export interface PaintStyleDef {
     bands: number;
     /** Cuánto se agrupa la luz en bandas (0 = nada, 1 = bandas duras). */
     cel: number;
+    /** Media anchura (en fracción de banda, 0–0.5) del paso suave entre dos bandas.
+     *  0 = escalón duro; con escalón duro el suelo, que varía de luz muy despacio,
+     *  se parte en manchas de borde neto que parecen pintura derramada (PUL-SUELO-01). */
+    bandSoftness: number;
     /** Saturación (1 = la de siempre). */
     saturation: number;
     /** Fuerza del contorno (0–1). */
     outline: number;
-    /** Fracción del plano lejano a partir de la que el contorno se desvanece. */
+    /** Metros desde la cámara a partir de los que el contorno se desvanece (del todo al triple).
+     *  Antes era una fracción del plano lejano: con el plano de la isla a 4200 m el contorno
+     *  llegaba a ~500 m y recortaba en tinta árboles y casas ya hundidos en la niebla (ISLA-03). */
     outlineFade: number;
 }
 
-export const PAINT_STYLE: PaintStyleDef = { bands: 4, cel: 0.6, saturation: 1.22, outline: 0.85, outlineFade: 0.12 };
+export const PAINT_STYLE: PaintStyleDef = { bands: 4, cel: 0.6, bandSoftness: 0.35, saturation: 1.22, outline: 0.85, outlineFade: 60 };
+
+/** Copia en TS del desvanecido del contorno: `depth` es la profundidad lineal del depth map
+ *  (0–1) y `range` el minZ + maxZ de la cámara, que la vuelve metros. */
+export function outlineNearFactor(depth: number, range: number, fadeMeters: number): number {
+    const m = depth * range;
+    const t = Math.min(1, Math.max(0, (m - fadeMeters) / (fadeMeters * 2)));
+    return 1 - t * t * (3 - 2 * t);
+}
+
+/** Copia en TS de la escalera de luz del shader (misma fórmula), para probarla. */
+export function paintBandLevel(lum: number, bands: number, softness: number): number {
+    const x = lum * bands;
+    const j = Math.floor(x + 0.5);
+    const g = x - j;
+    const w = Math.max(softness, 1e-3);
+    const t = Math.min(1, Math.max(0, (g + w) / (2 * w)));
+    return (j - 0.5 + t * t * (3 - 2 * t)) / bands;
+}
 
 const NAME = 'paintStyle';
 
@@ -47,9 +71,11 @@ uniform sampler2D depthSampler;
 uniform vec2 texel;
 uniform float bands;
 uniform float cel;
+uniform float bandSoftness;
 uniform float saturation;
 uniform float outline;
 uniform float outlineFade;
+uniform float depthRange;
 ${OCCLUSION_FRAGMENT_UNIFORMS}
 ${OCCLUSION_CUT_GLSL}
 ${PAINT_GRADE_GLSL}
@@ -65,7 +91,13 @@ void main(void) {
   c = mix(vec3(l), c, saturation) * vec3(1.03, 1.0, 0.97);
   // Bandas de luz: se agrupa la luminosidad y se conserva el tono.
   float lum = max(dot(c, vec3(0.299, 0.587, 0.114)), 1e-4);
-  float stepped = (floor(lum * bands) + 0.5) / bands;
+  // Escalera suavizada: cada salto entre bandas se reparte en ±bandSoftness de banda
+  // (bandSoftness = 0 da el escalón duro de antes).
+  float x = lum * bands;
+  float j = floor(x + 0.5);
+  float g = x - j;
+  float w = max(bandSoftness, 1e-3);
+  float stepped = (j - 0.5 + smoothstep(-w, w, g)) / bands;
   // El negro permanece negro: las bandas no iluminan artificialmente la noche.
   stepped = min(stepped, lum * 1.4);
   float soft = mix(lum, stepped, cel);
@@ -95,7 +127,7 @@ void main(void) {
   float occ = 0.0;
   ${OCCLUSION_CHECKS}
   edge *= 1.0 - occ;
-  float near = 1.0 - smoothstep(outlineFade, outlineFade * 3.0, d);
+  float near = 1.0 - smoothstep(outlineFade, outlineFade * 3.0, d * depthRange);
   c = mix(c, c * 0.22 + vec3(0.03, 0.02, 0.03), edge * near * outline);
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), src.a);
 }
@@ -124,9 +156,11 @@ export class PaintStyle {
                 'texel',
                 'bands',
                 'cel',
+                'bandSoftness',
                 'saturation',
                 'outline',
                 'outlineFade',
+                'depthRange',
                 'gradeMode',
                 'grade',
                 ...OCCLUSION_UNIFORM_NAMES,
@@ -140,9 +174,12 @@ export class PaintStyle {
             effect.setFloat2('texel', 1 / Math.max(1, this.pass.width), 1 / Math.max(1, this.pass.height));
             effect.setFloat('bands', def.bands);
             effect.setFloat('cel', def.cel);
+            effect.setFloat('bandSoftness', def.bandSoftness);
             effect.setFloat('saturation', def.saturation);
             effect.setFloat('outline', def.outline);
             effect.setFloat('outlineFade', def.outlineFade);
+            // El depth map guarda (z + minZ) / (minZ + maxZ): con esto el desvanecido va en metros.
+            effect.setFloat('depthRange', this.camera.minZ + this.camera.maxZ);
             const g = gradeUniforms(devVisual());
             effect.setFloat('gradeMode', g.mode);
             effect.setFloat4('grade', ...g.grade);

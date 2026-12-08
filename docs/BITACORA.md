@@ -1,3 +1,14 @@
+## 2026-12-07 · PUL-SUELO-01, ISLA-03 e ISLA-04: suelo, horizonte e interior de Iguanera (Claude «REB-14»)
+
+- **Suelo.** Los manchones amarillos y naranjas venían del paso de pintura (`src/render/paintStyle.ts`). Partía la luz en 4 bandas con escalón duro, y el suelo, que cambia de luz despacio, quedaba en parches de borde neto. Ahora pasa de una banda a otra en rampa suave (`bandSoftness` 0.35). No era JL-DET-01 y no se tocaron las texturas de CDX-TEX-01. El amarillo fuerte del mediodía con «Solazo» sigue: viene de la luz, no del paso de pintura. Capturas en `work/claude-pul/suelo/` (antes, después y variante 0.5).
+- **Horizonte.**
+  - Las columnas blancas del este eran cuipos de 21 m. Ahora tienen escala 0.45–0.6 y el tronco algo más oscuro.
+  - El recorte con borde del oeste eran casas, árboles y entradas de cripta del continente a ~500 m. Ya tenían el color de la niebla, pero seguían con contorno: el desvanecido era una fracción del plano lejano, que en la isla está a 4200 m. Ahora va en metros (60–180 m, lo mismo que antes con el plano a 500).
+  - farWorld sigue el relieve real bajo las páginas cargadas (`farVertexHeight`).
+  - Mosaico de muelle y faro, este y oeste, mañana, mediodía y tarde, con tiempo despejado forzado: `work/claude-pul/hor/mosaico-despues.jpg`. Las tomas «antes» están en la misma carpeta.
+- **Interior.** Pesos PROPUESTA en `data/vegetation.json` (`_isla04`). Árboles del interior: de 233 a 173. Indio desnudo: de 69 a 16. Corotú: de 29 a 43. Conteos en `work/claude-pul/arboles-{antes,despues}-isla04.json`; capturas en `hor/mosaico-interior.jpg`.
+- **Validación.** Pruebas nuevas en `tests/pul_suelo_bandas.test.ts` (7) y `tests/farWorldFloor.test.ts`. `npm test` da 5.659 aprobadas; typecheck, build y docs:check en verde.
+
 ## 2026-12-07 · UI-PUL-04: pulido del HUD tras el recorrido (Claude «FG · Interfaz»)
 
 - **Chat.** `placeOnScreen` (`src/ui/map/hudAnchor.ts`) recorta a la pantalla también lo que deja la hoja de estilos, y el chat se encaja al crecer antes de guardar. A 1280×720, 1920×1080 y 2560×1440 la fila de escribir acaba en y = 711, 1069 y 1425.

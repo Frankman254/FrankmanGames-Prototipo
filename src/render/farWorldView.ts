@@ -54,6 +54,18 @@ export function nearFloor(near: NearGround, x0: number, z0: number): (c: number,
     };
 }
 
+/**
+ * Altura final de un vértice de la malla lejana. Donde hay páginas manda su suelo: fuera de la
+ * parcela (Iguanera) el relieve del atlas lleva `landHeight` y el de cerca no, y la malla lejana
+ * tapaba la isla como una bruma; por eso nunca sube por encima de `low - NEAR_CLEARANCE`.
+ * En tierra, además, lo sigue (ISLA-03): antes quedaba aplanada a «mar + 1 m» y, donde las
+ * páginas aún no se dibujan, la costa de enfrente se veía como un recorte plano con espuma.
+ */
+export function farVertexHeight(h: number, sea: boolean, low: number | null): number {
+    if (low == null) return h;
+    return sea ? Math.min(h, low - NEAR_CLEARANCE) : low - NEAR_CLEARANCE;
+}
+
 Effect.ShadersStore['farWorldVertexShader'] = `
 precision highp float;
 attribute vec3 position;
@@ -133,10 +145,7 @@ export class FarWorldView {
                 // mar y no ahogada bajo él.
                 h = near - (BELOW_NEAR + (1 - BELOW_NEAR) * k);
                 if (!sea) h = Math.max(h, atlas.seaLevel + 1);
-                // Donde hay páginas manda su suelo: fuera de la parcela (Iguanera) el relieve del atlas
-                // lleva `landHeight` y el de cerca no, y la malla lejana tapaba la isla como una bruma.
-                const low = floor?.(c, r);
-                if (low != null) h = Math.min(h, low - NEAR_CLEARANCE);
+                h = farVertexHeight(h, sea, floor?.(c, r) ?? null);
                 positions.push(x, h, z);
                 colors.push(base[0]! * shade, base[1]! * shade, base[2]! * shade, 1);
                 if (r + 1 < rows && c + 1 < cols) {
