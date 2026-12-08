@@ -1,3 +1,13 @@
+## 2026-12-07 · CDX-ARBOL-01: diez árboles de las láminas modelados (Codex)
+
+- Guácimo con hojas aserradas y frutos oscuros, indio desnudo con corteza de cobre, ceiba con raíces tabulares, árbol Panamá con hojas lobuladas y frutos rojos, palma real pinnada, palma de abanico, uvero compacto y almendro de playa escalonado. Tres portes y tres LOD por especie, validados dentro de 5.000 triángulos por ejemplar.
+- Árbol Panamá e indio desnudo usan sus ubicaciones existentes y los tres portes aparecen por posición, igual que en corotú y guayacán. La galería temporal de Electron reúne los ocho modelos de la última tanda. Evidencia en `work/codex-cdxarbol01/electron-lote-final/`; comparativa general en `work/codex-cdxarbol01/arboles-laminas.jpg`.
+
+## 2026-12-07 · CDX-ARBOL-01: árboles pequeños, medianos y grandes (Codex)
+
+- A petición del creador, ambos catálogos traen tres mallas de distinto porte. Corotú con 5, 7 y 9 ramas principales. Guayacán con 5, 8 y 10. Cambian la altura, el ancho, la inclinación del tronco y la distribución de la copa y las flores.
+- Las instancias eligen porte de forma determinista por posición. Los hitos con escala manual conservan el modelo mediano. Capturas de Electron en `work/codex-cdxarbol01/electron-portes/` y comparación de Blender en `work/codex-cdxarbol01/portes-arboles.jpg`.
+
 ## 2026-12-07 · CDX-ARBOL-01: guayacán en flor (Codex)
 
 - Tras la aprobación del corotú, primera especie del resto del lote. El guayacán tiene ramas abiertas, racimos de corolas con garganta ámbar y corteza gris parduzca con mapas propios de albedo y relieve. Tres portes de 4.830 triángulos, cada uno con LOD de 1.437.

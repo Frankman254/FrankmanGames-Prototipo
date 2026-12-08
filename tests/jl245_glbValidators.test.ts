@@ -72,6 +72,8 @@ const GROUP_COVERED = new Set([
   'cazador_anime.glb', 'cazador_f_anime.glb',
   // validar_vegetacion_lod.py también cubre vegetacion.glb
   'vegetacion.glb',
+  // validar_arboles_panama.py comprueba arboles_bosque.glb y sus modelos de revisión.
+  'arboles_bosque.glb',
   // validar_casa_creador.py cubre las variantes de la casa
   'casa_creador_espejo.glb', 'casa_creador_espejo_interior.glb', 'casa_creador_interior.glb',
   // validar_tramos_cripta.py, validar_rompibles.py, validar_entrada_cripta.py, validar_antorchas.py

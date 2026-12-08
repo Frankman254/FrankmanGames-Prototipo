@@ -30,6 +30,7 @@ describe('assets/models', () => {
             'vegetacion_lod.glb',
             'corotu.glb',
             'guayacan.glb',
+            'arboles_bosque.glb',
             'interiores.glb',
             'objetos.glb',
             'equipo.glb',
@@ -243,6 +244,29 @@ describe('colocación de las casas', () => {
 });
 
 describe('piezas estáticas', () => {
+    it('cada árbol detallado mantiene el presupuesto por ejemplar en sus tres portes', async () => {
+        const { parseStaticGlb } = await import('../src/render/staticModels');
+        const trees = [
+            ['corotu.glb', ['corotu']],
+            ['guayacan.glb', ['guayacan']],
+            ['arboles_bosque.glb', ['indio', 'panama']],
+        ] as const;
+        for (const [file, species] of trees) {
+            const raw = readFileSync(join(DIR, file));
+            const mesh = parseStaticGlb(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer);
+            expect(mesh.size).toBe(species.length * 6);
+            for (const kind of species) {
+                for (const size of ['detalle', 'pequeno', 'grande']) {
+                    const trunk = mesh.get(`v_${kind}_tronco_${size}`)!;
+                    const crown = mesh.get(`v_${kind}_copa_${size}`)!;
+                    expect(trunk.uvs).not.toBeNull();
+                    expect(crown.colors).not.toBeNull();
+                    expect((trunk.indices.length + crown.indices.length) / 3).toBeLessThanOrEqual(5000);
+                }
+            }
+        }
+    });
+
     it('la mazmorra trae todas sus piezas, con triángulos válidos', async () => {
         const { parseStaticGlb } = await import('../src/render/staticModels');
         const raw = readFileSync(join(DIR, 'mazmorra.glb'));

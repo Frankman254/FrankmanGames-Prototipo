@@ -92,32 +92,45 @@ interface ShapeParts {
     parts: Array<{ mesh: Mesh; castShadow: boolean }>;
 }
 
-const DETAILED_TREES = new Set(['corotu', 'guayacan']);
+const BLADE_CROWNS = new Set(['arbol_panama', 'indio_desnudo']);
+const DETAILED_TREES = new Set(['corotu', 'guayacan', ...BLADE_CROWNS]);
+const TREE_SIZES = ['_detalle', '_pequeno', '_grande'] as const;
 
-function buildShape(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts {
+function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts[] {
     const solid = kind.shape === 'tree' || kind.shape === 'rock';
-    return {
-        parts: kind.pieces.map((p) => {
-            const detailed = DETAILED_TREES.has(id);
-            const piece = detailed ? `${p.piece}_detalle` : p.piece;
-            const mesh = staticMesh(scene, piece, `${id}:${p.piece}`);
-            const m = material(scene, `${id}:${p.piece}:mat`, detailed ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
-            if (detailed && p.piece.endsWith('_tronco')) {
-                m.diffuseTexture = staticTexture(scene, `${id}_corteza`);
-                const normal = staticTexture(scene, `${id}_corteza_normal`);
-                normal.gammaSpace = false;
-                normal.level = 0.78;
-                m.bumpTexture = normal;
-                m.invertNormalMapY = true;
-            }
-            // Hojas y briznas son láminas: se ven y se iluminan por las dos caras. Las copas,
-            // cerradas, no: así la cámara ve a través de una que le quede encima.
-            m.backFaceCulling = !p.thin;
-            m.twoSidedLighting = !!p.thin;
-            mesh.material = solid ? occluding(m) : m;
+    const detailed = DETAILED_TREES.has(id);
+    const parts = kind.pieces.map((p) => {
+        const m = material(scene, `${id}:${p.piece}:mat`, detailed ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
+        if (detailed && p.piece.endsWith('_tronco')) {
+            m.diffuseTexture = staticTexture(scene, `${id}_corteza`);
+            const normal = staticTexture(scene, `${id}_corteza_normal`);
+            normal.gammaSpace = false;
+            normal.level = 0.78;
+            m.bumpTexture = normal;
+            m.invertNormalMapY = true;
+        }
+        const twoSided = !!p.thin || (BLADE_CROWNS.has(id) && p.piece.endsWith('_copa'));
+        m.backFaceCulling = !twoSided;
+        m.twoSidedLighting = twoSided;
+        return { p, material: solid ? occluding(m) : m };
+    });
+    return (detailed ? TREE_SIZES : ['']).map((size) => ({
+        parts: parts.map(({ p, material }) => {
+            const mesh = staticMesh(scene, p.piece + size, `${id}:${p.piece}${size === '_detalle' ? '' : size}`);
+            mesh.material = material;
+            mesh.isPickable = false;
+            mesh.setEnabled(false);
             return { mesh, castShadow: p.shadow };
         }),
-    };
+    }));
+}
+
+/** El porte es estable por posición. Los hitos conservan la malla mediana escalada a mano. */
+function treeSizeIndex(item: ScatterInstance): number {
+    if (item.scale >= 2) return 0;
+    const sample = spread(item);
+    if (sample < 0.27) return 1;
+    return sample < 0.44 ? 2 : 0;
 }
 
 /** Reparte las instancias en trozos de `chunk` metros. */
@@ -271,14 +284,9 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
     let meshCount = 0;
     let instanceCount = 0;
     let shadows: ShadowHost | null = null;
-    const shapes = new Map<string, ReturnType<typeof buildShape>>();
+    const shapes = new Map<string, ShapeParts[]>();
     for (const [id, kind] of Object.entries(veg.kinds)) {
-        const shape = buildShape(scene, id, kind);
-        for (const part of shape.parts) {
-            part.mesh.isPickable = false;
-            part.mesh.setEnabled(false);
-        }
-        shapes.set(id, shape);
+        shapes.set(id, buildShapes(scene, id, kind));
     }
     /** Mallas de cada página, para soltarlas al alejarse. */
     const pageChunks = new Map<string, Chunk[]>();
@@ -295,37 +303,41 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
             const decorative = kind.blockRadius === 0;
             const items = unpack(data);
             instanceCount += items.length;
-            for (const { mesh, castShadow } of shapes.get(id)!.parts) {
-                const groups = groupByChunk(items, veg.chunkMeters);
-                for (const group of groups) {
-                    queue.push(() => {
-                        // La página pudo soltarse antes de que le tocara.
-                        if (pageChunks.get(key) !== own) return;
-                        const c = instanceChunk(mesh, group);
-                        const b = c.getBoundingInfo().boundingBox;
-                        const chunk: Chunk = {
-                            mesh: c,
-                            total: group.length,
-                            ring,
-                            decorative,
-                            castShadow,
-                            x0: b.minimumWorld.x,
-                            z0: b.minimumWorld.z,
-                            x1: b.maximumWorld.x,
-                            z1: b.maximumWorld.z,
-                            shown: -1,
-                        };
-                        own.push(chunk);
-                        chunksOut.push(chunk);
-                        meshes.push(c);
-                        meshCount++;
-                        if (castShadow) {
-                            casters.push(c);
-                            shadows?.addCasters([c]);
-                        }
-                        applyChunk(chunk);
-                    });
-                }
+            const variants = shapes.get(id)!;
+            const bySize: ScatterInstance[][] = variants.length === 1 ? [items] : variants.map(() => []);
+            if (variants.length > 1) for (const item of items) bySize[treeSizeIndex(item)]!.push(item);
+            for (const [index, variant] of variants.entries()) {
+                const groups = groupByChunk(bySize[index]!, veg.chunkMeters);
+                for (const { mesh, castShadow } of variant.parts)
+                    for (const group of groups) {
+                        queue.push(() => {
+                            // La página pudo soltarse antes de que le tocara.
+                            if (pageChunks.get(key) !== own) return;
+                            const c = instanceChunk(mesh, group);
+                            const b = c.getBoundingInfo().boundingBox;
+                            const chunk: Chunk = {
+                                mesh: c,
+                                total: group.length,
+                                ring,
+                                decorative,
+                                castShadow,
+                                x0: b.minimumWorld.x,
+                                z0: b.minimumWorld.z,
+                                x1: b.maximumWorld.x,
+                                z1: b.maximumWorld.z,
+                                shown: -1,
+                            };
+                            own.push(chunk);
+                            chunksOut.push(chunk);
+                            meshes.push(c);
+                            meshCount++;
+                            if (castShadow) {
+                                casters.push(c);
+                                shadows?.addCasters([c]);
+                            }
+                            applyChunk(chunk);
+                        });
+                    }
             }
         }
     };

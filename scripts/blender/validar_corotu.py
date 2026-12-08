@@ -12,7 +12,10 @@ COMPONENTS = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
 
-def inspect_glb(path, suffix="", species="corotu", width_range=(7, 11)):
+PORTES = ("_detalle", "_pequeno", "_grande")
+
+
+def inspect_glb(path, suffix="", species="corotu", width_range=(6, 13.5), height_range=(4, 8.8)):
     blob = path.read_bytes()
     magic, version, size, json_size, json_type = struct.unpack_from("<5I", blob)
     assert (magic, version, size, json_type) == (0x46546C67, 2, len(blob), 0x4E4F534A), path
@@ -33,12 +36,13 @@ def inspect_glb(path, suffix="", species="corotu", width_range=(7, 11)):
         return list(struct.iter_unpack(fmt, blob[bin_at + 8 + offset:bin_at + 8 + offset + length]))
 
     assert not any(spec.get(key) for key in ("images", "skins", "animations", "extensionsRequired")), path
-    names = {f"v_{species}_{part}{suffix}" for part in ("copa", "tronco")}
-    assert len(spec["nodes"]) == 2 and {node["name"] for node in spec["nodes"]} == names, path
+    suffixes = PORTES if suffix else ("",)
+    names = {f"v_{species}_{part}{ending}" for part in ("copa", "tronco") for ending in suffixes}
+    assert len(spec["nodes"]) == len(names) and {node["name"] for node in spec["nodes"]} == names, path
     assert len(spec["materials"]) == 2, path
     triangles = 0
     extents = []
-    for node in spec["nodes"]:
+    for node in (node for node in spec["nodes"] if node["name"].endswith(suffix)):
         assert not ({"translation", "rotation", "scale", "matrix"} & node.keys()), path
         primitive, = spec["meshes"][node["mesh"]]["primitives"]
         assert primitive.get("mode", 4) == 4, path
@@ -60,21 +64,29 @@ def inspect_glb(path, suffix="", species="corotu", width_range=(7, 11)):
         extents.extend(positions)
 
     limits = [(min(axis), max(axis)) for axis in zip(*extents)]
-    assert -.31 <= limits[1][0] < 0 and 4.9 < limits[1][1] < 6.2, path
+    assert -.31 <= limits[1][0] < 0 and height_range[0] < limits[1][1] < height_range[1], path
     assert all(width_range[0] < limits[axis][1] - limits[axis][0] < width_range[1] for axis in (0, 2)), path
     return triangles, limits
+
+
+def validate_playable(species, width_range):
+    path = ROOT / "assets" / "models" / f"{species}.glb"
+    stats = [inspect_glb(path, suffix, species, width_range) for suffix in PORTES]
+    medium, small, large = [bounds[1][1] for _, bounds in stats]
+    assert small < medium * .80 and large > medium * 1.27
+    for suffix, (triangles, _) in zip(PORTES, stats):
+        assert triangles <= 5000
+        print(f"{species}{suffix}: {triangles} triángulos; nodos, UV y color válidos")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variantes", action="store_true", help="Valida también los seis GLB de revisión en work/.")
     args = parser.parse_args()
-    live, _ = inspect_glb(ROOT / "assets" / "models" / "corotu.glb", "_detalle")
-    assert live <= 5000
+    validate_playable("corotu", (6, 13.5))
     for name in ("corotu_corteza.png", "corotu_corteza_normal.png"):
         png = (ROOT / "assets" / "textures" / name).read_bytes()
         assert png.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack_from(">2I", png, 16) == (768, 768), name
-    print(f"Corotú del juego: {live} triángulos; copa y tronco, UV y mapas válidos")
     for key in ("abc" if args.variantes else ""):
         main, limits = inspect_glb(OUT / f"corotu-{key}.glb")
         lod, lod_limits = inspect_glb(OUT / f"corotu-{key}-lod.glb")

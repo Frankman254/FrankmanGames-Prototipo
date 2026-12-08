@@ -9,12 +9,12 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from corotu import OUT, ROOT, TAU, Piece, bark_maps, bark_tube, color_material, export, point, tone
+from corotu import OUT, TAU, Piece, bark_maps, bark_tube, color_material, export_tree_variants, point, tone
 
 
 BARK = ((.23, .19, .14), (.41, .34, .26), (.53, .47, .38), (.63, .58, .46))
 FLOWER = ((.48, .23, .025), (.79, .46, .035), (.98, .70, .07), (1, .89, .36))
-VARIANTS = {"a": (130, 1., 1., .19), "b": (152, .88, 1.06, -.62), "c": (314, 1.15, .93, .34)}
+VARIANTS = {"a": (130, 1., 1., .19, 8), "b": (152, .70, .72, -.41, 5), "c": (314, 1.52, 1.42, .62, 10)}
 
 
 def blossom(piece, at, axis, size, phase, warm, lod):
@@ -43,12 +43,12 @@ def blossom(piece, at, axis, size, phase, warm, lod):
         piece.faces.append((rim[i], rim[(i + 1) % sides], throat))
 
 
-def bouquet(piece, tip, bearing, rng, lod):
+def bouquet(piece, tip, bearing, rng, lod, count=4):
     phase = rng.uniform(0, TAU)
     width = rng.uniform(.27, .44)
     warm = rng.uniform(-.13, .22)
-    for i in range(4):
-        a = phase + i * TAU / 4
+    for i in range(count):
+        a = phase + i * TAU / count
         offset = point(a, width * rng.uniform(.58, 1.2), rng.uniform(-.06, .24))
         size = rng.uniform(.23, .35)
         axis = point(a + bearing * .18, rng.uniform(.25, .69), rng.uniform(.48, .94))
@@ -64,7 +64,9 @@ def bouquet(piece, tip, bearing, rng, lod):
 
 
 def tree(config, lod, collection, materials):
-    seed, width, height, lean = config
+    seed, width, height, lean, branches = config
+    girth = 1 + (width - 1) * .57
+    flowers_per_bouquet = 3 if branches > 8 else 4
     rng = random.Random(seed)
     flowers_rng = random.Random(seed + 1)
     bark, flowers = Piece(), Piece()
@@ -73,7 +75,7 @@ def tree(config, lod, collection, materials):
         return Vector((lean * (h / 4.3) ** 1.3, -.14 * math.sin(h), 0))
 
     def trunk_tube(path, radii, sides, phase, flat=1.0):
-        bark_tube(bark, path, radii, sides, phase, flat, BARK)
+        bark_tube(bark, path, [r * girth for r in radii], sides, phase, flat, BARK)
 
     main = [
         Vector((0, 0, -.17)), Vector((-.04, .02, .27)), Vector((.05, 0, .95)),
@@ -89,13 +91,14 @@ def tree(config, lod, collection, materials):
         root = [main[1], point(a, .40, .12), point(a + .17, bend, -.105)]
         trunk_tube(root, [.23, .16, .02], 4 if lod else 7, a, .66)
 
-    for i in range(8):
-        a = phase + i * TAU / 8 + rng.uniform(-.27, .27)
+    for i in range(branches):
+        a = phase + i * TAU / branches + rng.uniform(-.27, .27)
         reach = rng.uniform(1.86, 2.87) * width
-        if i >= 5:
+        upper = i >= branches - 3
+        if upper:
             reach *= .64
-        z = rng.uniform(3.79, 4.54) + (.57 if i >= 5 else 0)
-        start = main[3 + i // 2]
+        z = rng.uniform(3.79, 4.54) + (.57 if upper else 0)
+        start = main[3 + i * 4 // branches]
         elbow = point(a - .17, reach * .42, (z - 1.03) * height) + drift(z) * .6
         wrist = point(a + .07, reach * .68, (z - .54) * height) + drift(z)
         tip = point(a - .04, reach, z * height) + drift(z)
@@ -107,12 +110,12 @@ def tree(config, lod, collection, materials):
         fork_mid = elbow.lerp(fork, .56) + point(a, -.09, -.20)
         trunk_tube([elbow, fork_mid, fork], [base_radius * .66, base_radius * .37, .014], 4 if lod else 6, fork_a)
         twig = wrist.lerp(tip, .54) + point(a + 1.01, .36, .31)
-        if not lod:
+        if not lod and branches <= 8:
             trunk_tube([wrist, twig], [base_radius * .38, .009], 4, fork_a)
-        bouquet(flowers, tip, a, flowers_rng, lod)
-        bouquet(flowers, fork, fork_a, flowers_rng, lod)
+        bouquet(flowers, tip, a, flowers_rng, lod, flowers_per_bouquet)
+        bouquet(flowers, fork, fork_a, flowers_rng, lod, flowers_per_bouquet)
 
-    bouquet(flowers, main[-1], phase, flowers_rng, lod)
+    bouquet(flowers, main[-1], phase, flowers_rng, lod, flowers_per_bouquet)
     return [
         bark.object("v_guayacan_tronco", materials[0], collection, True),
         flowers.object("v_guayacan_copa", materials[1], collection, False),
@@ -123,29 +126,11 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.context.preferences.filepaths.save_version = 0
-    scene = bpy.context.scene
     materials = [
         color_material("Corteza · guayacán", bark_maps("guayacan", 238431, 24, (.83, .84, .79))),
         color_material("Corola · guayacán"),
     ]
-    for key, config in VARIANTS.items():
-        for lod in (False, True):
-            stem = f"guayacan-{key}" + ("-lod" if lod else "")
-            collection = bpy.data.collections.new(stem)
-            scene.collection.children.link(collection)
-            objects = tree(config, lod, collection, materials)
-            if stem == "guayacan-a":
-                for obj in objects:
-                    obj.name += "_detalle"
-                export(objects, ROOT / "assets" / "models" / "guayacan.glb")
-                for obj in objects:
-                    obj.name = obj.name.removesuffix("_detalle")
-            export(objects, OUT / f"{stem}.glb")
-            for obj in objects:
-                obj.name += f" · {stem}"
-            collection.hide_viewport = stem != "guayacan-a"
-            collection.hide_render = stem != "guayacan-a"
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "arte" / "blender" / "guayacan.blend"), compress=True)
+    export_tree_variants("guayacan", VARIANTS, tree, materials)
 
 
 if __name__ == "__main__":

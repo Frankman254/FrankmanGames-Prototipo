@@ -14,9 +14,9 @@ OUT = ROOT / "work" / "codex-cdxarbol01"
 TEXTURES = ROOT / "assets" / "textures"
 TAU = math.tau
 VARIANTS = {
-    "a": (72, 1.00, 1.00, 0.12, 0.04),
-    "b": (91, 0.94, 1.04, 0.75, -0.37),
-    "c": (204, 1.08, 0.92, -0.37, 0.32),
+    "a": (72, 1.00, 1.00, 0.12, 0.04, 7),
+    "b": (91, 0.69, 0.71, 0.40, -0.21, 5),
+    "c": (204, 1.40, 1.36, -0.57, 0.37, 9),
 }
 BARK = ((0.19, 0.14, 0.10), (0.33, 0.26, 0.19), (0.49, 0.42, 0.32), (0.58, 0.53, 0.40))
 LEAF = ((0.14, 0.21, 0.12), (0.23, 0.34, 0.16), (0.36, 0.46, 0.20), (0.50, 0.56, 0.25))
@@ -107,12 +107,12 @@ def bark_tube(piece, path, radii, sides, phase, flattened=1.0, palette=BARK):
     piece.faces.append(tuple(rings[-1]))
 
 
-def foliage(piece, center, width, depth, height, angle, phase, shade, lod):
+def foliage(piece, center, width, depth, height, angle, phase, shade, lod, contour=15):
     # Extended horizontal shoulders, scalloped perimeter and a raised interior.
     rings = ((.56, -.45), (1, -.06), (.63, .61)) if lod else (
     (.48, -.54), (.86, -.40), (1, -.08), (.90, .28), (.66, .58), (.28, .78),
     )
-    sides = 9 if lod else 15
+    sides = (6 if contour < 15 else 9) if lod else contour
     previous = None
     for row, (r, z) in enumerate(rings):
         ring = []
@@ -143,9 +143,9 @@ def foliage(piece, center, width, depth, height, angle, phase, shade, lod):
         piece.faces.append((previous[i], previous[(i + 1) % sides], top))
 
 
-def leaflet_sprays(piece, rng, center, width, depth, angle, phase, shade):
-    for i in range(3):
-        a = i * TAU / 3 + phase
+def leaflet_sprays(piece, rng, center, width, depth, angle, phase, shade, count=3):
+    for i in range(count):
+        a = i * TAU / count + phase
         tip = center + point(angle, math.cos(a) * width * .88, -.05)
         tip += point(angle + math.pi / 2, math.sin(a) * depth * .88, 0)
         bearing = angle + a
@@ -165,7 +165,7 @@ def leaflet_sprays(piece, rng, center, width, depth, angle, phase, shade):
 
 
 def tree(config, lod, collection, materials):
-    seed, width, height, lean_x, lean_y = config
+    seed, width, height, lean_x, lean_y, branches = config
     rng = random.Random(seed)
     detail_rng = random.Random(seed + 1)
     bark, greens = Piece(), Piece()
@@ -180,7 +180,8 @@ def tree(config, lod, collection, materials):
     if not lod:
         main.insert(4, main[3].lerp(main[4], .48) + Vector((-.05, -.02, 0)))
         radii.insert(4, .39)
-    bark_tube(bark, main, radii, 7 if lod else 14, .7)
+    girth = 1 + (width - 1) * .62
+    bark_tube(bark, main, [r * girth for r in radii], 7 if lod else 14, .7)
     turn = rng.uniform(0, TAU)
     for i in range(6 if lod else 7):
         a = turn + TAU * i / (6 if lod else 7)
@@ -188,8 +189,9 @@ def tree(config, lod, collection, materials):
                 point(a + .31, 1.58 + .24 * math.cos(i * 3), -.11)]
         bark_tube(bark, root, [.29, .245, .135, .023], 4 if lod else 8, a, .62)
 
-    for i in range(7):
-        angle = turn + i * TAU / 7 + rng.uniform(-.24, .24)
+    contour = 10 if branches > 7 else 15
+    for i in range(branches):
+        angle = turn + i * TAU / branches + rng.uniform(-.24, .24)
         reach = rng.uniform(2.57, 3.41) * width
         z = (3.62 + rng.uniform(-.20, .34)) * height
         drift = Vector((lean_x * .75, lean_y * .75, 0))
@@ -197,7 +199,7 @@ def tree(config, lod, collection, materials):
         elbow = point(angle - .15, reach * .39, z - .78) + drift * .49
         outer = point(angle + .08, reach * .73, z - .39) + drift * .8
         tip = point(angle + .12, reach, z + .11) + drift
-        radius = .285 - (i % 3) * .034
+        radius = (.285 - (i % 3) * .034) * girth
         bark_tube(bark, [start, start.lerp(elbow, .47), elbow, outer, tip],
                   [radius, radius * .88, radius * .69, radius * .42, .039], 5 if lod else 9, angle)
         fork_angle = angle + (-.52 if i % 2 else .53)
@@ -209,20 +211,22 @@ def tree(config, lod, collection, materials):
             (tip, rng.uniform(1.24, 1.55), rng.uniform(1.06, 1.35), rng.uniform(.49, .76), angle),
             (fork_tip, rng.uniform(1.10, 1.37), rng.uniform(.97, 1.24), rng.uniform(.55, .78), fork_angle),
         ):
-            foliage(greens, location, size, depth, rise, bearing, angle, shade, lod)
+            lobe = width ** .45
+            foliage(greens, location, size * lobe, depth * lobe, rise * lobe, bearing, angle, shade, lod, contour)
             if not lod:
-                leaflet_sprays(greens, detail_rng, location, size, depth, bearing, angle, shade)
+                leaflet_sprays(greens, detail_rng, location, size * lobe, depth * lobe, bearing, angle, shade,
+                               2 if branches > 7 else 3)
 
-    foliage(greens, center(4.67), 1.46 * width, 1.18 * width, .90 * height, turn, 1.9, 1.87, lod)
+    foliage(greens, center(4.67), 1.46 * width, 1.18 * width, .90 * height, turn, 1.9, 1.87, lod, contour)
     return [
         bark.object("v_corotu_tronco", materials[0], collection, True),
         greens.object("v_corotu_copa", materials[1], collection, False),
     ]
 
 
-def bark_maps(name="corotu", seed=88242, grain_count=19, tint=(.91, .86, .77)):
+def bark_maps(name="corotu", seed=88242, grain_count=19, tint=(.91, .86, .77),
+              size=768, bands=False, peeling=False, output=TEXTURES):
     """Mapa repetible con veta longitudinal y normal de las placas de corteza."""
-    size = 768
     rng = np.random.default_rng(seed)
     v, u = np.mgrid[:size, :size].astype(np.float32) / size
 
@@ -248,8 +252,16 @@ def bark_maps(name="corotu", seed=88242, grain_count=19, tint=(.91, .86, .77)):
     patina = np.clip((noise(12, 14) * .64 + noise(38, 34) * .36 - .57) * 4.6, 0, 1)
     height = .39 * plate + .12 * fibre + .058 * grain - .33 * fissures - .19 * cracks
     shade = np.clip(.78 + .33 * plate + .14 * fibre + .07 * grain - .57 * fissures - .26 * cracks, .33, 1.22)
+    if bands:
+        band = np.exp(-np.abs(np.sin(TAU * (4 * v + .06 * noise(10, 8)))) * 6)
+        height = .62 * height - .26 * band
+        shade -= .28 * band
     albedo = shade[:, :, None] * np.array(tint)
     albedo = albedo * (1 - .30 * patina[:, :, None]) + .30 * patina[:, :, None] * [.88, .92, .74]
+    if peeling:
+        peel = np.clip((noise(9, 12, warp, v) + .19 * noise(44, 20) - .64) * 10, 0, 1)
+        height += peel * .21
+        albedo = albedo * (1 - peel[:, :, None]) + peel[:, :, None] * [.86, .67, .47]
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 2.2
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 2.2
     normal = np.stack((-dx, -dy, np.ones_like(dx)), axis=2)
@@ -259,7 +271,7 @@ def bark_maps(name="corotu", seed=88242, grain_count=19, tint=(.91, .86, .77)):
         image = bpy.data.images.new(name, width=size, height=size, alpha=False, is_data=data)
         pixels = np.concatenate((np.clip(rgb, 0, 1), np.ones((size, size, 1))), axis=2)
         image.pixels.foreach_set(pixels.astype(np.float32).ravel())
-        image.filepath_raw = str(TEXTURES / f"{name}.png")
+        image.filepath_raw = str(output / f"{name}.png")
         image.file_format = 'PNG'
         image.save()
         image.pack()
@@ -303,30 +315,36 @@ def export(objects, path):
                               export_texcoords=True, export_image_format='NONE', export_vertex_color='ACTIVE')
 
 
+def export_tree_variants(species, variants, make_tree, materials):
+    scene = bpy.context.scene
+    playable = []
+    collections = []
+    suffixes = {"a": "_detalle", "b": "_pequeno", "c": "_grande"}
+    for key, config in variants.items():
+        for lod in (False, True):
+            stem = f"{species}-{key}" + ("-lod" if lod else "")
+            collection = bpy.data.collections.new(stem)
+            scene.collection.children.link(collection)
+            objects = make_tree(config, lod, collection, materials)
+            export(objects, OUT / f"{stem}.glb")
+            for obj in objects:
+                obj.name += f" · {stem}" if lod else suffixes[key]
+            if not lod:
+                playable.extend(objects)
+            collections.append((collection, stem == f"{species}-a"))
+    export(playable, ROOT / "assets" / "models" / f"{species}.glb")
+    for collection, visible in collections:
+        collection.hide_viewport = not visible
+        collection.hide_render = not visible
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "arte" / "blender" / f"{species}.blend"), compress=True)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    scene = bpy.context.scene
     materials = [color_material("Corteza · corotú", bark_maps()), color_material("Follaje · corotú")]
     bpy.context.preferences.filepaths.save_version = 0
-    for key, config in VARIANTS.items():
-        for lod in (False, True):
-            stem = f"corotu-{key}" + ("-lod" if lod else "")
-            collection = bpy.data.collections.new(stem)
-            scene.collection.children.link(collection)
-            objects = tree(config, lod, collection, materials)
-            if stem == "corotu-a":
-                for obj in objects:
-                    obj.name += "_detalle"
-                export(objects, ROOT / "assets" / "models" / "corotu.glb")
-                for obj in objects:
-                    obj.name = obj.name.removesuffix("_detalle")
-            export(objects, OUT / f"{stem}.glb")
-            for obj in objects:
-                obj.name += f" · {stem}"
-            collection.hide_viewport = stem != "corotu-a"
-            collection.hide_render = stem != "corotu-a"
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "arte" / "blender" / "corotu.blend"), compress=True)
+    export_tree_variants("corotu", VARIANTS, tree, materials)
 
 
 if __name__ == "__main__":

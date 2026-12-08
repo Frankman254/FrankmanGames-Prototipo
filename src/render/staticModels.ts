@@ -10,7 +10,7 @@ const TEXTURES: Record<string, string> = import.meta.glob('/assets/textures/*.pn
     eager: true,
 });
 const STATIC_FILES: Record<string, string> = import.meta.glob(
-    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan}.glb',
+    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque}.glb',
     { query: '?url', import: 'default', eager: true },
 );
 
@@ -122,7 +122,11 @@ export async function loadStaticModels(): Promise<void> {
         Object.entries(STATIC_FILES).map(async ([file, url]) => {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`[modelos] no se pudo leer ${url}: ${res.status}`);
-            const linearVertexColors = file === '/assets/models/corotu.glb' || file === '/assets/models/guayacan.glb';
+            const linearVertexColors = [
+                '/assets/models/corotu.glb',
+                '/assets/models/guayacan.glb',
+                '/assets/models/arboles_bosque.glb',
+            ].includes(file);
             registerStaticGlb(await res.arrayBuffer(), linearVertexColors);
         }),
     );
