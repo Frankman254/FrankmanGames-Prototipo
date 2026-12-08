@@ -24,8 +24,8 @@ function flatSite(): AmbientSite {
 
 describe('datos ambientales', () => {
     it('valida el catálogo, las capas y el presupuesto de colocaciones', () => {
-        expect(Object.keys(parsed.pieces)).toHaveLength(144); // + faro_iguanera (CDX-BLENDER-01)
-        expect(parsed.layers).toHaveLength(10);
+        expect(Object.keys(parsed.pieces)).toHaveLength(150);
+        expect(parsed.layers).toHaveLength(13);
         expect(new Set(parsed.layers.map((layer) => layer.id)).size).toBe(parsed.layers.length);
         expect(parsed.placed.length).toBeLessThanOrEqual(parsed.budget.maxPlaced);
         for (const layer of parsed.layers) {
@@ -33,6 +33,21 @@ describe('datos ambientales', () => {
                 expect(parsed.pieces[id], id).toBeDefined();
                 expect(parsed.pieces[id]!.solid, id).toBe(false);
             }
+        }
+        const dispersed = new Set(parsed.layers.flatMap((layer) => layer.pieces));
+        for (const id of [
+            'cactus_columna_a',
+            'cactus_columna_b',
+            'cactus_columna_c',
+            'cactus_bajo_a',
+            'campanilla_playa',
+            'caracucha',
+            'lantana',
+            'dormidera',
+            'boton_oro',
+            'paja_colorada',
+        ]) {
+            expect(dispersed.has(id), id).toBe(true);
         }
     });
 

@@ -100,7 +100,8 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
     const solid = kind.shape === 'tree' || kind.shape === 'rock';
     const detailed = DETAILED_TREES.has(id);
     const parts = kind.pieces.map((p) => {
-        const m = material(scene, `${id}:${p.piece}:mat`, detailed ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
+        const grass = p.piece === 'v_hierba';
+        const m = material(scene, `${id}:${p.piece}:mat`, detailed || grass ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
         if (detailed && p.piece.endsWith('_tronco')) {
             m.diffuseTexture = staticTexture(scene, `${id}_corteza`);
             const normal = staticTexture(scene, `${id}_corteza_normal`);
@@ -112,11 +113,11 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
         const twoSided = !!p.thin || (BLADE_CROWNS.has(id) && p.piece.endsWith('_copa'));
         m.backFaceCulling = !twoSided;
         m.twoSidedLighting = twoSided;
-        return { p, material: solid ? occluding(m) : m };
+        return { p, piece: grass ? 'briznas_sabana' : p.piece, material: solid ? occluding(m) : m };
     });
     return (detailed ? TREE_SIZES : ['']).map((size) => ({
-        parts: parts.map(({ p, material }) => {
-            const mesh = staticMesh(scene, p.piece + size, `${id}:${p.piece}${size === '_detalle' ? '' : size}`);
+        parts: parts.map(({ p, piece, material }) => {
+            const mesh = staticMesh(scene, piece + size, `${id}:${p.piece}${size === '_detalle' ? '' : size}`);
             mesh.material = material;
             mesh.isPickable = false;
             mesh.setEnabled(false);

@@ -771,4 +771,5 @@ def main():
     print('huellas', len(huellas))
 
 
-main()
+if __name__ == '__main__':
+    main()

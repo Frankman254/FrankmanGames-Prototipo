@@ -10,7 +10,7 @@ const TEXTURES: Record<string, string> = import.meta.glob('/assets/textures/*.pn
     eager: true,
 });
 const STATIC_FILES: Record<string, string> = import.meta.glob(
-    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque}.glb',
+    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque,flora_laminas}.glb',
     { query: '?url', import: 'default', eager: true },
 );
 
@@ -126,6 +126,7 @@ export async function loadStaticModels(): Promise<void> {
                 '/assets/models/corotu.glb',
                 '/assets/models/guayacan.glb',
                 '/assets/models/arboles_bosque.glb',
+                '/assets/models/flora_laminas.glb',
             ].includes(file);
             registerStaticGlb(await res.arrayBuffer(), linearVertexColors);
         }),

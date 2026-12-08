@@ -220,7 +220,7 @@ function classifyFamily(name: string): string {
   // Props de mazmorra / decoración
   if (/^(cofre|pozo|estandarte|farola|prop_)/.test(base)) return 'props';
   // Catálogos / kits modulares
-  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|piedra_rebanada)/.test(base) ||
+  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada)/.test(base) ||
       /^(corotu|guayacan|arboles_bosque)$/.test(base)) return 'catalogos';
   // Mazmorra
   if (/^mazmorra/.test(base)) return 'mazmorra';

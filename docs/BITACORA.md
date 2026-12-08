@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-FLORA-01: cactus, flores y pastos de las láminas (Codex)
+
+- El cactus de REB-20 existía en el catálogo y carecía de una capa que lo colocara. Ahora se dispersa con las plantas de costa y bosque seco. Se usan también los uveros, los helechos y las heliconias del catálogo existente.
+- Se modelaron seis piezas de las láminas y se integraron al mundo. El pasto se dibuja con briznas curvas y matas replicadas. Las muestras de textura de pasto de CDX-TEX-01 quedaron descartadas para ese uso. Capturas en `work/codex-cdxflora01/electron-final/`.
+
 ## 2026-12-07 · CDX-TEX-01: texturas repetibles para la rebanada (Codex)
 
 - 24 texturas de color originales con acabado pictórico generado con ImageGen. Cada material tiene tres variantes en PNG RGB de 1024 × 1024. La exportación ajustó la repetición en ambos ejes y conservó el ritmo de las juntas de la madera de muelle.
