@@ -71,7 +71,7 @@ class Piece:
         return obj
 
 
-def bark_tube(piece, path, radii, sides, phase, flattened=1.0):
+def bark_tube(piece, path, radii, sides, phase, flattened=1.0, palette=BARK):
     rings = []
     length = 0.0
     previous_v = phase
@@ -94,7 +94,7 @@ def bark_tube(piece, path, radii, sides, phase, flattened=1.0):
             width = radius * (1 + 0.20 * flute + 0.07 * ridge)
             v = position + width * (math.cos(angle) * side + flattened * math.sin(angle) * rise)
             mottling = math.sin(3 * angle + phase + j * 2.1) * 0.25
-            ring.append(piece.add(v, tone(BARK, 1.15 + flute * .39 + ridge * .39 + mottling)))
+            ring.append(piece.add(v, tone(palette, 1.15 + flute * .39 + ridge * .39 + mottling)))
         if rings:
             first_face = len(piece.faces)
             piece.join(rings[-1], ring)
@@ -220,10 +220,10 @@ def tree(config, lod, collection, materials):
     ]
 
 
-def bark_maps():
+def bark_maps(name="corotu", seed=88242, grain_count=19, tint=(.91, .86, .77)):
     """Mapa repetible con veta longitudinal y normal de las placas de corteza."""
     size = 768
-    rng = np.random.default_rng(88242)
+    rng = np.random.default_rng(seed)
     v, u = np.mgrid[:size, :size].astype(np.float32) / size
 
     def noise(columns, rows, x=u, y=v):
@@ -242,13 +242,13 @@ def bark_maps():
     plate = noise(21, 6, warp, v)
     fibre = noise(136, 19, warp, v)
     grain = noise(265, 159)
-    ridges = np.abs(np.sin(TAU * (19 * warp + .23 * noise(15, 8))))
+    ridges = np.abs(np.sin(TAU * (grain_count * warp + .23 * noise(15, 8))))
     fissures = np.exp(-ridges * 9) * (.52 + .48 * noise(22, 12))
     cracks = np.maximum(0, .31 - noise(34, 16, warp, v)) * 2.8
     patina = np.clip((noise(12, 14) * .64 + noise(38, 34) * .36 - .57) * 4.6, 0, 1)
     height = .39 * plate + .12 * fibre + .058 * grain - .33 * fissures - .19 * cracks
     shade = np.clip(.78 + .33 * plate + .14 * fibre + .07 * grain - .57 * fissures - .26 * cracks, .33, 1.22)
-    albedo = shade[:, :, None] * np.array([.91, .86, .77])
+    albedo = shade[:, :, None] * np.array(tint)
     albedo = albedo * (1 - .30 * patina[:, :, None]) + .30 * patina[:, :, None] * [.88, .92, .74]
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 2.2
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 2.2
@@ -265,7 +265,7 @@ def bark_maps():
         image.pack()
         return image
 
-    return save("corotu_corteza", albedo), save("corotu_corteza_normal", normal, data=True)
+    return save(f"{name}_corteza", albedo), save(f"{name}_corteza_normal", normal, data=True)
 
 
 def color_material(name, bark=None):

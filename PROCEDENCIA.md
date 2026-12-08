@@ -5,6 +5,8 @@ Cada asset, dependencia con licencia relevante o texto de terceros se anota aqu�
 
 | Fecha | Archivo / paquete | Origen | Autor | Licencia | Notas |
 |---|---|---|---|---|---|
+| 2026-12-07 | `assets/models/guayacan.glb`, `arte/blender/guayacan.blend` | Guayacán original de la lámina propia de bosque seco, generado con `scripts/blender/guayacan.py` | FrankmanGames + Codex | Propia del proyecto | Ramas abiertas y flores en forma de trompeta. Geometría, UV y color por vértice propios |
+| 2026-12-07 | `assets/textures/guayacan_corteza.png`, `assets/textures/guayacan_corteza_normal.png` | Albedo y relieve tangente de 768 × 768 generados con vetas y grietas procedurales | FrankmanGames + Codex | Propia del proyecto | Material propio de corteza gris parduzca, sin imágenes externas |
 | 2026-12-07 | `assets/models/corotu.glb`, `arte/blender/corotu.blend` | Geometría, color por vértice y UV originales reproducibles con `scripts/blender/corotu.py` a partir de la lámina propia de bosque seco | FrankmanGames + Codex | Propia del proyecto | CDX-ARBOL-01: corotú de dos piezas con 4.712 triángulos |
 | 2026-12-07 | `assets/textures/corotu_corteza.png`, `assets/textures/corotu_corteza_normal.png` | Albedo y normal tangente de 768 × 768 generados en Blender a partir de fisuras, placas, fibras y motas procedurales | FrankmanGames + Codex | Propia del proyecto | Sin imágenes externas |
 | 2026-12-07 | `src/ui/menus/systemIcons.ts` | CDX-ICO-04. Geometría SVG dibujada desde cero para los controles del juego | FrankmanGames + Codex | Propia del proyecto | Glifos vectoriales de dos tonos con color derivado por CSS |

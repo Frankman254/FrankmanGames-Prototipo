@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ARBOL-01: guayacán en flor (Codex)
+
+- Tras la aprobación del corotú, primera especie del resto del lote. El guayacán tiene ramas abiertas, racimos de corolas con garganta ámbar y corteza gris parduzca con mapas propios de albedo y relieve. Tres portes de 4.830 triángulos, cada uno con LOD de 1.437.
+- La variante A se carga en el dispersor en las ubicaciones existentes. Electron verificó tronco, flores y carga de ambos mapas en el muelle de Iguanera. Evidencia en `work/codex-cdxarbol01/electron-guayacan/`; dibujo de los tres portes en `work/codex-cdxarbol01/guayacan-variantes.jpg`.
+
 ## 2026-12-07 · CDX-ARBOL-01: corteza del corotú en el juego (Codex)
 
 - Por petición del creador, el dispersor usa el corotú A texturizado en las ubicaciones existentes. El tronco, las raíces y las ramas tienen UV que siguen la veta, albedo original y relieve tangente. La copa mantiene la paleta por vértice. El modelo de juego tiene 4.712 triángulos.

@@ -92,18 +92,19 @@ interface ShapeParts {
     parts: Array<{ mesh: Mesh; castShadow: boolean }>;
 }
 
+const DETAILED_TREES = new Set(['corotu', 'guayacan']);
+
 function buildShape(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts {
     const solid = kind.shape === 'tree' || kind.shape === 'rock';
     return {
         parts: kind.pieces.map((p) => {
-            const bark = p.piece === 'v_corotu_tronco';
-            const corotu = bark || p.piece === 'v_corotu_copa';
-            const piece = corotu ? `${p.piece}_detalle` : p.piece;
+            const detailed = DETAILED_TREES.has(id);
+            const piece = detailed ? `${p.piece}_detalle` : p.piece;
             const mesh = staticMesh(scene, piece, `${id}:${p.piece}`);
-            const m = material(scene, `${id}:${p.piece}:mat`, corotu ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
-            if (bark) {
-                m.diffuseTexture = staticTexture(scene, 'corotu_corteza');
-                const normal = staticTexture(scene, 'corotu_corteza_normal');
+            const m = material(scene, `${id}:${p.piece}:mat`, detailed ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
+            if (detailed && p.piece.endsWith('_tronco')) {
+                m.diffuseTexture = staticTexture(scene, `${id}_corteza`);
+                const normal = staticTexture(scene, `${id}_corteza_normal`);
                 normal.gammaSpace = false;
                 normal.level = 0.78;
                 m.bumpTexture = normal;

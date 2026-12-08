@@ -8,12 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "work" / "codex-cdxarbol01"
-NODES = {"v_corotu_copa", "v_corotu_tronco"}
 COMPONENTS = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
 
-def inspect_glb(path, suffix=""):
+def inspect_glb(path, suffix="", species="corotu", width_range=(7, 11)):
     blob = path.read_bytes()
     magic, version, size, json_size, json_type = struct.unpack_from("<5I", blob)
     assert (magic, version, size, json_type) == (0x46546C67, 2, len(blob), 0x4E4F534A), path
@@ -34,7 +33,8 @@ def inspect_glb(path, suffix=""):
         return list(struct.iter_unpack(fmt, blob[bin_at + 8 + offset:bin_at + 8 + offset + length]))
 
     assert not any(spec.get(key) for key in ("images", "skins", "animations", "extensionsRequired")), path
-    assert len(spec["nodes"]) == 2 and {node["name"] for node in spec["nodes"]} == {n + suffix for n in NODES}, path
+    names = {f"v_{species}_{part}{suffix}" for part in ("copa", "tronco")}
+    assert len(spec["nodes"]) == 2 and {node["name"] for node in spec["nodes"]} == names, path
     assert len(spec["materials"]) == 2, path
     triangles = 0
     extents = []
@@ -44,7 +44,7 @@ def inspect_glb(path, suffix=""):
         assert primitive.get("mode", 4) == 4, path
         attributes = primitive["attributes"]
         positions = read(attributes["POSITION"])
-        if node["name"].removesuffix(suffix) == "v_corotu_tronco":
+        if node["name"].removesuffix(suffix).endswith("_tronco"):
             uvs = read(attributes["TEXCOORD_0"])
             assert len(uvs) == len(positions) and len(set(uvs)) > 100, path
         normals = read(attributes["NORMAL"])
@@ -61,7 +61,7 @@ def inspect_glb(path, suffix=""):
 
     limits = [(min(axis), max(axis)) for axis in zip(*extents)]
     assert -.31 <= limits[1][0] < 0 and 4.9 < limits[1][1] < 6.2, path
-    assert all(7 < limits[axis][1] - limits[axis][0] < 11 for axis in (0, 2)), path
+    assert all(width_range[0] < limits[axis][1] - limits[axis][0] < width_range[1] for axis in (0, 2)), path
     return triangles, limits
 
 

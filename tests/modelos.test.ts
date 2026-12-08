@@ -29,6 +29,7 @@ describe('assets/models', () => {
             'vegetacion.glb',
             'vegetacion_lod.glb',
             'corotu.glb',
+            'guayacan.glb',
             'interiores.glb',
             'objetos.glb',
             'equipo.glb',

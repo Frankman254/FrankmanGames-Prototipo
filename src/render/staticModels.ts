@@ -10,7 +10,7 @@ const TEXTURES: Record<string, string> = import.meta.glob('/assets/textures/*.pn
     eager: true,
 });
 const STATIC_FILES: Record<string, string> = import.meta.glob(
-    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu}.glb',
+    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan}.glb',
     { query: '?url', import: 'default', eager: true },
 );
 
@@ -104,7 +104,7 @@ const library = new Map<string, StaticGeometry>();
 export function registerStaticGlb(data: ArrayBuffer, linearVertexColors = false): void {
     for (const [name, g] of parseStaticGlb(data)) {
         // El material de vegetación pinta en el mismo espacio que sus tintes.
-        // El corotú trae la paleta glTF lineal de Blender.
+        // Los árboles detallados traen la paleta glTF lineal de Blender.
         if (linearVertexColors && g.colors) {
             for (let i = 0; i < g.colors.length; i += 4) {
                 g.colors[i] = g.colors[i]! ** (1 / 2.2);
@@ -122,7 +122,8 @@ export async function loadStaticModels(): Promise<void> {
         Object.entries(STATIC_FILES).map(async ([file, url]) => {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`[modelos] no se pudo leer ${url}: ${res.status}`);
-            registerStaticGlb(await res.arrayBuffer(), file === '/assets/models/corotu.glb');
+            const linearVertexColors = file === '/assets/models/corotu.glb' || file === '/assets/models/guayacan.glb';
+            registerStaticGlb(await res.arrayBuffer(), linearVertexColors);
         }),
     );
 }
