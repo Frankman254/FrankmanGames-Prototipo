@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-TEX-01: texturas repetibles para la rebanada (Codex)
+
+- 24 texturas de color originales con acabado pictórico generado con ImageGen. Cada material tiene tres variantes en PNG RGB de 1024 × 1024. La exportación ajustó la repetición en ambos ejes y conservó el ritmo de las juntas de la madera de muelle.
+- Láminas comparativas renderizadas en Electron y verificación numérica de los bordes en `work/codex-cdxtex01/`. El lote espera la selección del creador antes de integrar las texturas.
+
 ## 2026-12-07 · CDX-ARBOL-01: diez árboles de las láminas modelados (Codex)
 
 - Guácimo con hojas aserradas y frutos oscuros, indio desnudo con corteza de cobre, ceiba con raíces tabulares, árbol Panamá con hojas lobuladas y frutos rojos, palma real pinnada, palma de abanico, uvero compacto y almendro de playa escalonado. Tres portes y tres LOD por especie, validados dentro de 5.000 triángulos por ejemplar.
