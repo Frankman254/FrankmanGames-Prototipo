@@ -1,3 +1,8 @@
+## 2026-12-07 · CDX-ARBOL-01: corteza del corotú en el juego (Codex)
+
+- Por petición del creador, el dispersor usa el corotú A texturizado en las ubicaciones existentes. El tronco, las raíces y las ramas tienen UV que siguen la veta, albedo original y relieve tangente. La copa mantiene la paleta por vértice. El modelo de juego tiene 4.712 triángulos.
+- Electron abre una partida de revisión separada junto al ejemplar del muelle de Iguanera. Capturas de Pintura, Natural y detalle en `work/codex-cdxarbol01/electron-corteza/`. Las variantes B y C y los LOD siguen como material de revisión.
+
 ## 2026-12-07 · CDX-ARBOL-01: corotú piloto (Codex)
 
 - A partir de la lámina de bosque seco, tres variantes de corotú con cambio de porte y ramificación, copas facetadas y dos piezas con color por vértice. Los seis GLB conservan los nombres de nodos del catálogo. El validador comprobó 4.936 triángulos por variante y 1.534 en cada LOD. Blender reabrió los GLB y renderizó frente, perfil, tres cuartos y detalle.

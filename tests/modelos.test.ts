@@ -28,6 +28,7 @@ describe('assets/models', () => {
             'mazmorra.glb',
             'vegetacion.glb',
             'vegetacion_lod.glb',
+            'corotu.glb',
             'interiores.glb',
             'objetos.glb',
             'equipo.glb',

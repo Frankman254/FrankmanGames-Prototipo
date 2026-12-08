@@ -20,7 +20,7 @@ import type { PropDef, ScatterInstance, ScatterKindDef } from '../world/scatter'
 import { atlasToShape } from '../world/pageContext';
 import { terrainHeight } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
-import { staticMesh } from './staticModels';
+import { staticMesh, staticTexture } from './staticModels';
 import { WindPlugin } from './windPlugin';
 
 export interface LampPost {
@@ -96,8 +96,19 @@ function buildShape(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts 
     const solid = kind.shape === 'tree' || kind.shape === 'rock';
     return {
         parts: kind.pieces.map((p) => {
-            const mesh = staticMesh(scene, p.piece, `${id}:${p.piece}`);
-            const m = material(scene, `${id}:${p.piece}:mat`, p.color, p.wind ?? kind.wind);
+            const bark = p.piece === 'v_corotu_tronco';
+            const corotu = bark || p.piece === 'v_corotu_copa';
+            const piece = corotu ? `${p.piece}_detalle` : p.piece;
+            const mesh = staticMesh(scene, piece, `${id}:${p.piece}`);
+            const m = material(scene, `${id}:${p.piece}:mat`, corotu ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
+            if (bark) {
+                m.diffuseTexture = staticTexture(scene, 'corotu_corteza');
+                const normal = staticTexture(scene, 'corotu_corteza_normal');
+                normal.gammaSpace = false;
+                normal.level = 0.78;
+                m.bumpTexture = normal;
+                m.invertNormalMapY = true;
+            }
             // Hojas y briznas son láminas: se ven y se iluminan por las dos caras. Las copas,
             // cerradas, no: así la cámara ve a través de una que le quede encima.
             m.backFaceCulling = !p.thin;

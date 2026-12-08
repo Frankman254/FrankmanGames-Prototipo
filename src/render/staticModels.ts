@@ -10,7 +10,7 @@ const TEXTURES: Record<string, string> = import.meta.glob('/assets/textures/*.pn
     eager: true,
 });
 const STATIC_FILES: Record<string, string> = import.meta.glob(
-    '/assets/models/{mazmorra,vegetacion,interiores,objetos}.glb',
+    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu}.glb',
     { query: '?url', import: 'default', eager: true },
 );
 
@@ -101,17 +101,28 @@ export function parseStaticGlb(data: ArrayBuffer): Map<string, StaticGeometry> {
 const library = new Map<string, StaticGeometry>();
 
 /** Añade las piezas de un GLB ya leído. */
-export function registerStaticGlb(data: ArrayBuffer): void {
-    for (const [name, g] of parseStaticGlb(data)) library.set(name, g);
+export function registerStaticGlb(data: ArrayBuffer, linearVertexColors = false): void {
+    for (const [name, g] of parseStaticGlb(data)) {
+        // El material de vegetación pinta en el mismo espacio que sus tintes.
+        // El corotú trae la paleta glTF lineal de Blender.
+        if (linearVertexColors && g.colors) {
+            for (let i = 0; i < g.colors.length; i += 4) {
+                g.colors[i] = g.colors[i]! ** (1 / 2.2);
+                g.colors[i + 1] = g.colors[i + 1]! ** (1 / 2.2);
+                g.colors[i + 2] = g.colors[i + 2]! ** (1 / 2.2);
+            }
+        }
+        library.set(name, g);
+    }
 }
 
 /** Se llama una vez al arrancar, antes de crear la escena. */
 export async function loadStaticModels(): Promise<void> {
     await Promise.all(
-        Object.values(STATIC_FILES).map(async (url) => {
+        Object.entries(STATIC_FILES).map(async ([file, url]) => {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`[modelos] no se pudo leer ${url}: ${res.status}`);
-            registerStaticGlb(await res.arrayBuffer());
+            registerStaticGlb(await res.arrayBuffer(), file === '/assets/models/corotu.glb');
         }),
     );
 }
