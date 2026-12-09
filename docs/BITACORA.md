@@ -1,3 +1,8 @@
+## 2026-12-09 · CDX-TEX-01 y CDX-VEG-02: muestras en la escena de Iguanera (Codex)
+
+- Prueba temporal de Electron en una partida aislada. Las siete familias de CDX-TEX-01 que conservó el creador se comparan en tres franjas con la misma escala y 0,82 m de relieve geométrico. El selector carga A, B y C y ofrece vista general y rasante. Evidencia en `work/codex-cdxtex01/prueba-en-vivo/electron-final/`. La selección y la aplicación definitiva siguen pendientes.
+- Cocotero costero y mangle con raíces en arco, tres portes y un LOD por porte, por debajo de 5.000 triángulos por ejemplar. En la escena de prueba se muestran junto a guácimo, ceiba, palma real, palma de abanico, uvero y almendro de playa. Los candidatos conservan los nombres de nodo que usa el dispersor. Las observaciones sobre cobertura del pasto y viento de árboles y palmeras quedaron para el coordinador como VEG-DENS-01 y VEG-VIENTO-01.
+
 ## 2026-12-07 · PUL-SUELO-01, ISLA-03 e ISLA-04: suelo, horizonte e interior de Iguanera (Claude «REB-14»)
 
 - **Suelo.** Los manchones amarillos y naranjas venían del paso de pintura (`src/render/paintStyle.ts`). Partía la luz en 4 bandas con escalón duro, y el suelo, que cambia de luz despacio, quedaba en parches de borde neto. Ahora pasa de una banda a otra en rampa suave (`bandSoftness` 0.35). No era JL-DET-01 y no se tocaron las texturas de CDX-TEX-01. El amarillo fuerte del mediodía con «Solazo» sigue: viene de la luz, no del paso de pintura. Capturas en `work/claude-pul/suelo/` (antes, después y variante 0.5).
