@@ -300,6 +300,13 @@ def iglesia(scene,m,rng,key,lod):
 def pozo(scene,m,rng,key,lod):
     b=fg.Builder('FG_Pozo')
     sides=14
+    # El mortero interior cierra las juntas visibles sin tapar el fondo del pozo.
+    for i in range(sides):
+        a=TAU*i/sides
+        c=TAU*(i+1)/sides
+        p=(.549*math.cos(a),.549*math.sin(a))
+        q=(.549*math.cos(c),.549*math.sin(c))
+        b.card(((*q,.25),(*p,.25),(*p,.790),(*q,.790)),m['joint'])
     for row in range(4):
         for i in range(sides):
             a=TAU*(i+row*.48)/sides
@@ -325,7 +332,7 @@ def pozo(scene,m,rng,key,lod):
     b.tube((.81,-.25,1.76),(1.008,-.25,1.76),.038,.042,m['wood_light'],sides=7)
     for n in range(7):
         b.tube((-.105+n*.031,0,1.917),(-.081+n*.031,0,1.917),.086,.086,m['penca'],sides=8)
-    roof(b,0,0,2.08,1.54,2.21,2.79,m,rng,True)
+    roof(b,0,0,2.08,1.54,2.21,2.79,m,rng)
     body=b.object(scene)
     d=fg.Builder('FG_Pozo_Cubo')
     d.tube((0,0,1.40),(0,0,1.88),.013,.012,m['penca'],sides=6)
