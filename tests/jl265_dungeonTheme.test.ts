@@ -10,15 +10,9 @@ describe('JL-265: tema por profundidad en la cripta', () => {
     const data = loadGameData();
     const def = loadDungeon(data);
 
-    it('tiene los 6 temas (3 originales + 3 nuevos)', () => {
+    it('conserva los 6 temas antiguos (los 4 que salen del ciclo quedan como alias)', () => {
         const ids = Object.keys(def.themes);
-        expect(ids).toContain('losa');
-        expect(ids).toContain('osario');
-        expect(ids).toContain('musgo');
-        expect(ids).toContain('raices');
-        expect(ids).toContain('humedo');
-        expect(ids).toContain('oro');
-        expect(ids.length).toBe(6);
+        for (const id of ['losa', 'osario', 'musgo', 'raices', 'humedo', 'oro']) expect(ids).toContain(id);
     });
 
     describe('temas originales sin textura', () => {
@@ -65,47 +59,33 @@ describe('JL-265: tema por profundidad en la cripta', () => {
         });
     });
 
-    describe('pisos profundos eligen tema por nivel', () => {
-        // Los tiers de deep asignan:
-        // fromLevel 10-30 → raices, 35-60 → humedo, 70-90 → oro
-        // parseDeep genera pisos desde floors.length+1 hasta deep.floors
+    // DUN-TEMA-01 (creador, 2026-12-09) sustituye el tema por nivel: el piso n usa el tema
+    // (n − 1) mod 10 del ciclo y cada diez pisos vuelve a empezar.
+    describe('ciclo de diez temas (DUN-TEMA-01)', () => {
+        const ciclo = ['losa', 'osario', 'casona', 'bodega', 'bosque', 'mina', 'tunel', 'pantano', 'huaca', 'lava'];
 
-        it('el primer piso profundo (índice 5) usa raices', () => {
-            // El piso 6 (índice 5) tiene nivel ~10 → tier raices
-            const floor = def.floors[5];
-            expect(floor).toBeDefined();
-            expect(floor!.theme).toBe('raices');
+        it('el ciclo tiene los diez temas en orden y cada uno su kit', () => {
+            expect(def.themeCycle).toEqual(ciclo);
+            for (const id of ciclo) expect(def.themes[id]!.kit).toBe(`mazmorra_${id}`);
         });
 
-        it('un piso de nivel medio usa humedo', () => {
-            // Busca un piso con levelMin entre 35 y 60
-            const medio = def.floors.find((f) => f.levelMin >= 35 && f.levelMin <= 60);
-            expect(medio).toBeDefined();
-            expect(medio!.theme).toBe('humedo');
+        it('pisos 1, 10, 11, 20 y 21', () => {
+            expect(def.floors[0]!.theme).toBe('losa');
+            expect(def.floors[9]!.theme).toBe('lava');
+            expect(def.floors[10]!.theme).toBe('losa');
+            expect(def.floors[19]!.theme).toBe('lava');
+            expect(def.floors[20]!.theme).toBe('losa');
         });
 
-        it('un piso de nivel alto usa oro', () => {
-            // Busca un piso con levelMin entre 70 y 90
-            const alto = def.floors.find((f) => f.levelMin >= 70 && f.levelMin <= 90);
-            expect(alto).toBeDefined();
-            expect(alto!.theme).toBe('oro');
+        it('todos los pisos siguen el ciclo', () => {
+            def.floors.forEach((f, i) => expect(f.theme).toBe(ciclo[i % 10]));
         });
 
-        it('ningún piso profundo usa losa, osario ni musgo', () => {
-            // Los pisos profundos empiezan en el índice 5
-            const profundos = def.floors.slice(5);
-            const temasProhibidos = ['losa', 'osario', 'musgo'];
-            for (const f of profundos) {
-                expect(temasProhibidos).not.toContain(f.theme);
-            }
-        });
-
-        it('los temas de los pisos profundos son raices, humedo u oro', () => {
-            const profundos = def.floors.slice(5);
-            const temasValidos = ['raices', 'humedo', 'oro'];
-            for (const f of profundos) {
-                expect(temasValidos).toContain(f.theme);
-            }
+        it('los monstruos siguen por tramo de nivel, no por tema', () => {
+            const a = def.floors[10]!;
+            const b = def.floors[60]!;
+            expect(a.theme).toBe(b.theme);
+            expect(a.spawns).not.toEqual(b.spawns);
         });
     });
 

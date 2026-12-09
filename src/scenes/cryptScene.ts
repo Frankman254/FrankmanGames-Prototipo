@@ -6,7 +6,7 @@
 import type { TransformNode } from '@babylonjs/core';
 import { goldOutline } from '../render/interactOutline';
 import type { GameData } from '../data';
-import type { DungeonDef } from '../data/dungeonSchema';
+import { themedLight, type DungeonDef } from '../data/dungeonSchema';
 import type { DungeonFloorMapDef, ManualObject } from '../data/dungeonFloorMap';
 import type { ArenaView } from '../render/arenaView';
 import { buildCryptEntrance, DungeonFloorView, pickEntrance, type DungeonFeature } from '../render/dungeonView';
@@ -606,7 +606,7 @@ export class CryptScene {
         this.floorData = f;
         this.floorView = new DungeonFloorView(v.scene, this.host.def, f, this.opened, this.openedDoors, this.broken);
         this.host.ground.flatHeight = 0;
-        v.atmosphere.setInterior(this.host.def.light, this.floorView.lamps);
+        v.atmosphere.setInterior(themedLight(this.host.def.light, f.theme), this.floorView.lamps);
         v.rig.blockers = this.floorView.blockers;
         v.rig.blockerMode = 'inside';
         v.rig.distanceCap = this.host.def.camera.maxDistance;

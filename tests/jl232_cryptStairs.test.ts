@@ -3,7 +3,12 @@
 import { describe, it, expect } from 'vitest';
 import { loadGameData } from '../src/data';
 import { loadDungeon } from '../src/data/dungeonSchema';
-import { generateFloor } from '../src/world/dungeon';
+import { generateFloor, HAND_FLOOR_SCALE } from '../src/world/dungeon';
+
+// DUN-ANCHO-01: los pisos manuales se amplían ×HAND_FLOOR_SCALE; la baldosa t del JSON queda en el
+// centro de su bloque.
+const k = HAND_FLOOR_SCALE;
+const big = (c: number, r: number): [number, number] => [c * k + Math.floor(k / 2), r * k + Math.floor(k / 2)];
 
 const data = loadGameData();
 const def = loadDungeon(data);
@@ -84,7 +89,7 @@ describe('JL-232: escaleras de la cripta', () => {
         const ts = floor.tileSize;
         const upTc = Math.floor(floor.upStairs.x / ts - 0.5);
         const upTr = Math.floor(floor.upStairs.y / ts - 0.5);
-        expect([upTc, upTr]).toEqual([1, 1]);
+        expect([upTc, upTr]).toEqual(big(1, 1));
         // El atrio (piso 0) no tiene 'N' en el JSON — pero tiene 'D'.
         // generateHandFloor busca 'N' para downStairs.
         // Si no hay 'N', downStairs es null.
@@ -92,7 +97,7 @@ describe('JL-232: escaleras de la cripta', () => {
         if (floor.downStairs) {
             const downTc = Math.floor(floor.downStairs.x / ts - 0.5);
             const downTr = Math.floor(floor.downStairs.y / ts - 0.5);
-            expect([downTc, downTr]).toEqual([13, 13]);
+            expect([downTc, downTr]).toEqual(big(13, 13));
         }
     });
 
@@ -102,12 +107,12 @@ describe('JL-232: escaleras de la cripta', () => {
         // U en (1,1)
         const upTc = Math.floor(floor.upStairs.x / ts - 0.5);
         const upTr = Math.floor(floor.upStairs.y / ts - 0.5);
-        expect([upTc, upTr]).toEqual([1, 1]);
+        expect([upTc, upTr]).toEqual(big(1, 1));
         // N en (9,7) — dentro de la cámara del jefe
         if (floor.downStairs) {
             const downTc = Math.floor(floor.downStairs.x / ts - 0.5);
             const downTr = Math.floor(floor.downStairs.y / ts - 0.5);
-            expect([downTc, downTr]).toEqual([9, 7]);
+            expect([downTc, downTr]).toEqual(big(9, 7));
         }
     });
 });

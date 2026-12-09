@@ -11,6 +11,7 @@ import type { DungeonDef, DungeonFloorDef, DungeonThemeDef } from '../data/dunge
 import type { LootTableDef } from '../rpg/contracts';
 import type { FishingSpotDef } from '../rpg/content';
 import { waterDistance, type NavGrid, type RectObstacle } from '../sim/navGrid';
+import { placeDecor, type DungeonDecor } from './dungeonDecor';
 import { Rng } from '../sim/rng';
 import type { Vec2 } from '../sim/vec2';
 import designedDungeonJson from '../../data/dungeons/cripta-tulivieja.json';
@@ -18,6 +19,7 @@ import {
     parseRows,
     shouldSpawnRare,
     tileToWorld,
+    upscaleDesignedFloor,
     validateDesignedFloor,
     type DesignedDungeonDef,
     type DesignedFloorDef,
@@ -141,6 +143,8 @@ export interface DungeonFloor {
     /** Piezas decorativas de utilería (crip_* de utileria_cripta.glb). */
     props: DungeonProp[];
     /** Roca como rectángulos fusionados (rejilla de colisión). */
+    /** Obstáculos y adornos del kit base repartidos con semilla (DUN-OBST-01). */
+    decor: DungeonDecor[];
     obstacles: RectObstacle[];
     /** Baldosas de roca que tocan suelo (las únicas que se dibujan como muro). */
     wallTiles: Array<{ c: number; r: number }>;
@@ -183,6 +187,10 @@ const POOL_MARGIN = 1.2;
 const STAIRS_CLEARANCE = 2.5;
 /** Una boca más ancha que esto (baldosas) es un pasillo que pasa rozando: no lleva puerta. */
 const DOOR_MAX_SPAN = 3;
+/** Ninguna puerta ni boca más estrecha que esto (DUN-ANCHO-01, creador 2026-12-09). */
+export const MIN_PASSAGE_TILES = 3;
+/** Los pisos manuales se diseñaron con pasos de una baldosa: se amplían ×3 al generarse. */
+export const HAND_FLOOR_SCALE = 3;
 /** Una puerta de proximidad debe tener al menos este ancho (baldosas). */
 const DOOR_PROXIMITY_MIN_SPAN = 3;
 const DESIGNED_DUNGEON = designedDungeonJson as unknown as DesignedDungeonDef;
@@ -447,7 +455,8 @@ export function floodDistances(cells: Uint8Array, cols: number, rows: number, c:
     return dist;
 }
 
-function generateHandFloor(def: DungeonDef, index: number, hand: DesignedFloorDef): DungeonFloor {
+function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFloorDef): DungeonFloor {
+    const hand = upscaleDesignedFloor(designed, HAND_FLOOR_SCALE);
     const checked = validateDesignedFloor(hand);
     if (!checked.ok) throw new Error(`[dungeon] piso manual ${hand.id}: ${checked.errors.join('; ')}`);
     const fd = def.floors[index]!;
@@ -535,9 +544,13 @@ function generateHandFloor(def: DungeonDef, index: number, hand: DesignedFloorDe
             room,
             x: pos.x,
             y: pos.y,
-            span: ts,
+            // La puerta cierra todo el ancho del paso ampliado (HAND_FLOOR_SCALE baldosas).
+            span: ts * HAND_FLOOR_SCALE,
             horizontal: verticalPassage,
-            cells: [{ c, r }],
+            cells: Array.from({ length: HAND_FLOOR_SCALE }, (_, k) => {
+                const d = k - Math.floor(HAND_FLOOR_SCALE / 2);
+                return verticalPassage ? { c: c + d, r } : { c, r: r + d };
+            }),
         };
     });
     // Las puertas de proximidad deben tener al menos DOOR_PROXIMITY_MIN_SPAN baldosas.
@@ -579,7 +592,9 @@ function generateHandFloor(def: DungeonDef, index: number, hand: DesignedFloorDe
         ts,
     );
     const handTorches: DungeonTorch[] = [];
-    // Si el piso declara sus antorchas, las usa y salta la generación automática.
+    // Las antorchas que declara el piso van primero. Como las plantas a mano se
+    // agrandan HAND_FLOOR_SCALE veces (DUN-ANCHO-01), la generación automática
+    // completa los muros que quedan lejos de las declaradas.
     if (hand.torches && hand.torches.length > 0) {
         for (const t of hand.torches) {
             const [tc, tr] = t.tile;
@@ -595,7 +610,11 @@ function generateHandFloor(def: DungeonDef, index: number, hand: DesignedFloorDe
             const edgeY = pos.y + tny * (ts * 0.5);
             handTorches.push({ x: edgeX, y: edgeY, nx: tnx, ny: tny });
         }
-    } else {
+    }
+    {
+        const declared = handTorches.slice();
+        const nearDeclared = (x: number, y: number): boolean =>
+            declared.some((t) => Math.hypot(t.x - x, t.y - y) < def.light.torchEvery * ts);
         // Generación automática: una cada `torchEvery` baldosas de muro, con la normal hacia el suelo.
         const avoidPoints: Vec2[] = [handUpStairs, handDownStairs, handArrivalFromAbove, handArrivalFromBelow].filter(
             Boolean,
@@ -643,11 +662,46 @@ function generateHandFloor(def: DungeonDef, index: number, hand: DesignedFloorDe
             // penetra, así que no hay que "asomarlo" con rellenos.
             const edgeX = pos.x + nx * (ts * 0.5);
             const edgeY = pos.y + ny * (ts * 0.5);
+            if (nearDeclared(edgeX, edgeY)) continue;
+            // Ni pegada al marco de una puerta (las puertas de las plantas a mano miden 3 baldosas).
+            const byDoor = doors.some((d) =>
+                d.cells.some((cell) => Math.hypot((cell.c + 0.5) * ts - edgeX, (cell.r + 0.5) * ts - edgeY) < ts * 1.5),
+            );
+            if (byDoor) continue;
             handTorches.push({ x: edgeX, y: edgeY, nx, ny });
         }
     }
     const solid = new Uint8Array(cells.length);
     for (let i = 0; i < cells.length; i++) solid[i] = cells[i] ? 0 : 1;
+    const handProps = (hand.props ?? []).map((p) => ({ ...p, pos: at(p.tile) }));
+    const symbols: Vec2[] = [];
+    for (let r = 0; r < grid.rows; r++)
+        for (let c = 0; c < grid.cols; c++) {
+            const ch = grid.cells[r * grid.cols + c];
+            if (ch !== '#' && ch !== '.') symbols.push(at([c, r]));
+        }
+    const handDecor = decorate(
+        def,
+        index,
+        cells,
+        grid.cols,
+        grid.rows,
+        ts,
+        [
+            handUpStairs,
+            ...(handDownStairs ? [handDownStairs] : []),
+            handArrivalFromAbove,
+            handArrivalFromBelow,
+            ...chests.map((ch) => ch.pos),
+            ...spawns.map((sp) => sp.pos),
+            ...symbols,
+            ...handProps.map((p) => p.pos),
+            ...rooms.flatMap((rm) => roomKeepPoints(rm, ts)),
+        ],
+        doors,
+        () => true,
+        handProps.filter((p) => /altar|sarcofago|mesa/.test(p.piece)).map((p) => p.pos),
+    );
     return {
         index,
         map: floorMap,
@@ -674,19 +728,103 @@ function generateHandFloor(def: DungeonDef, index: number, hand: DesignedFloorDe
         doors,
         breakables: [],
         ambushes: [],
-        props: (hand.props ?? []).map((p) => {
-            const pos = at(p.tile);
-            return {
-                piece: p.piece,
-                pos,
-                rotation: ((p.rotDeg ?? 0) * Math.PI) / 180,
-                scale: p.scale ?? 1,
-            };
-        }),
-        obstacles: mergeRects(solid, grid.cols, grid.rows, ts),
+        props: handProps.map((p) => ({
+            piece: p.piece,
+            pos: p.pos,
+            rotation: ((p.rotDeg ?? 0) * Math.PI) / 180,
+            scale: p.scale ?? 1,
+        })),
+        decor: handDecor.decor,
+        obstacles: [...mergeRects(solid, grid.cols, grid.rows, ts), ...handDecor.obstacles],
         wallTiles,
         wallRects: mergeRects(wallMask, grid.cols, grid.rows, ts),
     };
+}
+
+/** Distancia libre (m) entre un adorno y una escalera, llegada, cofre o pieza a evitar. */
+const DECOR_CLEARANCE = 2.4;
+
+/** Reparte la utilería de `def.decor` y devuelve también sus obstáculos (las piezas sólidas). */
+/** Centro de la sala y su orilla oeste (la que se usa si el centro es agua): la utilería no los tapa. */
+function roomKeepPoints(rm: Room, ts: number): Vec2[] {
+    const cy = (rm.y0 + rm.h / 2) * ts;
+    return [
+        { x: (rm.x0 + rm.w / 2) * ts, y: cy },
+        { x: (rm.x0 + 1) * ts, y: cy },
+    ];
+}
+
+function decorate(
+    def: DungeonDef,
+    index: number,
+    cells: Uint8Array,
+    cols: number,
+    rows: number,
+    ts: number,
+    keep: readonly Vec2[],
+    doors: readonly DungeonDoor[],
+    extra: (c: number, r: number) => boolean,
+    tables: readonly Vec2[] = [],
+): { decor: DungeonDecor[]; obstacles: RectObstacle[] } {
+    const doorNear = new Set<number>();
+    for (const d of doors)
+        for (const cell of d.cells)
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) doorNear.add((cell.r + dr) * cols + cell.c + dc);
+    const decor = placeDecor({
+        seed: floorSeed(def, index) ^ 0xdec0,
+        cells,
+        cols,
+        rows,
+        tileSize: ts,
+        decor: def.decor,
+        tables,
+        allowed: (c, r) => {
+            if (doorNear.has(r * cols + c) || !extra(c, r)) return false;
+            const p = tileCenter(ts, c, r);
+            return keep.every((q) => Math.hypot(p.x - q.x, p.y - q.y) > DECOR_CLEARANCE);
+        },
+    });
+    const obstacles: RectObstacle[] = decor
+        .filter((d) => d.solid)
+        .map((d) => ({ x: d.pos.x, y: d.pos.y, w: d.size[0], d: d.size[1] }));
+    return { decor, obstacles };
+}
+
+/** ¿Cabe la baldosa (c, r) en algún cuadrado k×k todo de suelo? */
+export function inWideSquare(cells: Uint8Array, cols: number, rows: number, c: number, r: number, k: number): boolean {
+    for (let y0 = r - k + 1; y0 <= r; y0++)
+        for (let x0 = c - k + 1; x0 <= c; x0++) {
+            if (x0 < 0 || y0 < 0 || x0 + k > cols || y0 + k > rows) continue;
+            let ok = true;
+            for (let y = y0; y < y0 + k && ok; y++) for (let x = x0; x < x0 + k && ok; x++) ok = cells[y * cols + x] === 1;
+            if (ok) return true;
+        }
+    return false;
+}
+
+/**
+ * Ensancha cada baldosa de suelo que no cabe en un cuadrado k×k de suelo: talla el cuadrado que la
+ * contiene con menos roca, sin tocar el borde del mapa. Así no queda paso más estrecho que k.
+ */
+export function widenNarrowPassages(cells: Uint8Array, cols: number, rows: number, k: number): void {
+    for (let r = 1; r < rows - 1; r++)
+        for (let c = 1; c < cols - 1; c++) {
+            if (!cells[r * cols + c] || inWideSquare(cells, cols, rows, c, r, k)) continue;
+            let best: [number, number] | null = null;
+            let bestRock = Infinity;
+            for (let y0 = r - k + 1; y0 <= r; y0++)
+                for (let x0 = c - k + 1; x0 <= c; x0++) {
+                    if (x0 < 1 || y0 < 1 || x0 + k > cols - 1 || y0 + k > rows - 1) continue;
+                    let rock = 0;
+                    for (let y = y0; y < y0 + k; y++) for (let x = x0; x < x0 + k; x++) rock += cells[y * cols + x] ? 0 : 1;
+                    if (rock < bestRock) {
+                        bestRock = rock;
+                        best = [x0, y0];
+                    }
+                }
+            if (!best) continue;
+            for (let y = best[1]; y < best[1] + k; y++) for (let x = best[0]; x < best[0] + k; x++) cells[y * cols + x] = 1;
+        }
 }
 
 /** Genera el piso `index` (0 = el primero) de forma determinista. */
@@ -765,6 +903,9 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
             carveH(q.r, p.c, q.c);
         }
     }
+
+    // Ningún paso más estrecho que MIN_PASSAGE_TILES (recortes junto al borde o cruces raros).
+    widenNarrowPassages(cells, cols, rows, MIN_PASSAGE_TILES);
 
     // Llegada en la primera sala; salida en la más lejana por los pasillos.
     const startRoom = 0;
@@ -987,6 +1128,28 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
 
     const solid = new Uint8Array(cells.length);
     for (let i = 0; i < cells.length; i++) solid[i] = cells[i] ? 0 : 1;
+    const roomOf = new Uint8Array(cells.length);
+    for (const rm of rooms)
+        for (let r = rm.y0; r < rm.y0 + rm.h; r++) for (let c = rm.x0; c < rm.x0 + rm.w; c++) roomOf[r * cols + c] = 1;
+    const floorDecor = decorate(
+        def,
+        index,
+        cells,
+        cols,
+        rows,
+        ts,
+        [
+            upStairs,
+            ...(downStairs ? [downStairs] : []),
+            arrivalFromAbove,
+            arrivalFromBelow,
+            ...chests.map((ch) => ch.pos),
+            ...breakables.map((b) => b.pos),
+            ...rooms.flatMap((rm) => roomKeepPoints(rm, ts)),
+        ],
+        doors,
+        (c, r) => roomOf[r * cols + c] === 1 && dry(tileCenter(ts, c, r)),
+    );
 
     return {
         index,
@@ -1015,7 +1178,8 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         breakables,
         ambushes,
         props: [],
-        obstacles: mergeRects(solid, cols, rows, ts),
+        decor: floorDecor.decor,
+        obstacles: [...mergeRects(solid, cols, rows, ts), ...floorDecor.obstacles],
         wallTiles,
         wallRects: mergeRects(wallMask, cols, rows, ts),
     };
@@ -1089,7 +1253,7 @@ function placeDoors(
             }
             if (cur.length) groups.push(cur);
             for (const g of groups) {
-                if (g.length > DOOR_MAX_SPAN) continue;
+                if (g.length > DOOR_MAX_SPAN || g.length < MIN_PASSAGE_TILES) continue;
                 if (
                     (g[0] === side.line[0] && side.startOpen) ||
                     (g[g.length - 1] === side.line[side.line.length - 1] && side.endOpen)

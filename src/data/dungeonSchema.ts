@@ -17,6 +17,32 @@ export interface DungeonThemeDef {
   floorTex?: string;
   /** Textura del muro (sin extensión). Default: "muro". */
   wallTex?: string;
+  /** Kit de Blender propio del tema (`mazmorra_<tema>`); mientras falte se usa el kit base teñido. */
+  kit?: string;
+  /** Color de las antorchas del tema; si falta, `light.torch.color`. */
+  torchColor?: Rgb;
+  /** Color de la niebla del tema; si falta, `light.fogColor`. */
+  fogColor?: Rgb;
+}
+
+/** Una pieza de utilería repartida con semilla por los pisos generados (DUN-OBST-01). */
+export interface DungeonDecorPieceDef {
+  piece: string;
+  weight: number;
+  /** Bloquea su baldosa (obstáculo). */
+  solid: boolean;
+  /** Sólo en rincones (dos muros a escuadra). */
+  corner: boolean;
+  /** Huella [ancho, fondo] en metros (de geometria.json de Codex). */
+  footprint: [number, number];
+  /** Altura sobre el suelo (m); la telaraña cuelga del rincón. */
+  lift: number;
+}
+
+export interface DungeonDecorDef {
+  /** Piezas por cada 100 baldosas de suelo. */
+  per100Cells: number;
+  pieces: DungeonDecorPieceDef[];
 }
 
 export interface DungeonSpawnDef {
@@ -103,6 +129,9 @@ export interface DungeonDef {
   chest: { goldPerFloor: number; extraRollsPerFloor: number };
   breakable: DungeonBreakableDef;
   themes: Record<string, DungeonThemeDef>;
+  /** Orden de temas: el piso n usa `themeCycle[(n − 1) mod largo]` (DUN-TEMA-01). Vacío = cada piso su `theme`. */
+  themeCycle: string[];
+  decor: DungeonDecorDef;
   floors: DungeonFloorDef[];
 }
 
@@ -243,8 +272,27 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     const entry: DungeonThemeDef = { id, floor: rgb(c, v, 'floor'), floorVariation: c.num(v, 'floorVariation', { min: 0, max: 0.5 }), wall: rgb(c, v, 'wall'), wallTop: rgb(c, v, 'wallTop') };
     if (v['floorTex'] !== undefined) entry.floorTex = c.str(v, 'floorTex');
     if (v['wallTex'] !== undefined) entry.wallTex = c.str(v, 'wallTex');
+    if (v['kit'] !== undefined) entry.kit = c.str(v, 'kit');
+    if (v['torchColor'] !== undefined) entry.torchColor = rgb(c, v, 'torchColor');
+    if (v['fogColor'] !== undefined) entry.fogColor = rgb(c, v, 'fogColor');
     themes[id] = entry;
   }
+  const cyc = o['themeCycle'] === undefined ? [] : r.arr(o, 'themeCycle');
+  const themeCycle = cyc.map((_, i) => r.child('themeCycle').str(cyc as unknown as Record<string, unknown>, String(i), Object.keys(themes)));
+  const dc = r.child('decor');
+  const dv = o['decor'] === undefined ? { per100Cells: 0, pieces: [] } : dc.obj(o['decor']);
+  const decor: DungeonDecorDef = {
+    per100Cells: dc.num(dv, 'per100Cells', { min: 0, max: 20, def: 0 }),
+    pieces: (dv['pieces'] === undefined ? [] : dc.arr(dv, 'pieces')).map((raw, i) => {
+      const pc2 = dc.child(`pieces[${i}]`);
+      const pv = pc2.obj(raw);
+      const fpc = pc2.child('footprint');
+      const fp = pc2.arr(pv, 'footprint');
+      if (fp.length !== 2) pc2.fail('footprint', 'se esperaba [ancho, fondo]');
+      const footprint: [number, number] = [fpc.num(fp as unknown as Record<string, unknown>, '0', { min: 0.05, max: 1.5 }), fpc.num(fp as unknown as Record<string, unknown>, '1', { min: 0.05, max: 1.5 })];
+      return { piece: pc2.str(pv, 'piece'), weight: pc2.num(pv, 'weight', { min: 0.01 }), solid: pv['solid'] === true, corner: pv['corner'] === true, footprint, lift: pc2.num(pv, 'lift', { min: 0, max: 5, def: 0 }) };
+    }),
+  };
 
   const floors = r.arr(o, 'floors').map((raw, i): DungeonFloorDef => {
     const c = r.child(`floors[${i}]`);
@@ -330,11 +378,23 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
       monsterChance: bkc.num(bk, 'monsterChance', { min: 0, max: 1, def: 0 }),
     },
     themes,
-    floors,
+    themeCycle,
+    decor,
+    floors: themeCycle.length ? floors.map((f, i) => ({ ...f, theme: themeCycle[i % themeCycle.length]! })) : floors,
   };
 }
 
 /** `data/dungeon.json` validado contra los arquetipos y las tablas de botín cargados. */
 export function loadDungeon(data: GameData): DungeonDef {
   return parseDungeon(dungeonJson, Object.keys(data.enemies.archetypes), Object.keys(data.rpg.lootTables), Object.keys(data.rpg.items));
+}
+
+/** Luz del piso con el color de antorcha y de niebla de su tema (DUN-TEMA-01). */
+export function themedLight(light: DungeonLightDef, theme: DungeonThemeDef): DungeonLightDef {
+  if (!theme.torchColor && !theme.fogColor) return light;
+  return {
+    ...light,
+    fogColor: theme.fogColor ?? light.fogColor,
+    torch: { ...light.torch, color: theme.torchColor ?? light.torch.color },
+  };
 }

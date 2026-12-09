@@ -48,7 +48,9 @@ describe('JL-374: rework de los pisos a mano', () => {
             const generated = generateFloor(dungeon, index);
             const declaredTorches = floor.torches?.length ?? 0;
             expect(declaredTorches, `${floor.id}: sin antorchas declaradas`).toBeGreaterThan(0);
-            expect(generated.torches.length, `${floor.id}: antorchas no generadas`).toBe(declaredTorches);
+            // DUN-ANCHO-01 (creador, 2026-12-09) agranda las plantas a mano HAND_FLOOR_SCALE veces:
+            // las antorchas declaradas siguen todas y la generación automática completa los muros lejanos.
+            expect(generated.torches.length, `${floor.id}: antorchas no generadas`).toBeGreaterThanOrEqual(declaredTorches);
         });
     });
 });

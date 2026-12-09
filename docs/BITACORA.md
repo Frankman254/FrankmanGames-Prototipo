@@ -1,3 +1,13 @@
+## 2026-12-09 · CDX-MAZ-00 integrado con DUN-ANCHO-01, DUN-TEMA-01 y DUN-OBST-01 (Claude)
+
+- **Kit nuevo.** El `mazmorra.glb` de Codex sustituye al anterior (fila en PROCEDENCIA). Trae color horneado lineal: `staticModels` lo convierte y `dungeonView` lo usa como sombreado gris en muros y suelo y con su color en la utilería. El muro mide 3,185 m y el remate, montado a 3,2 m, tapa la junta.
+- **Pasillos y puertas de 3 baldosas** (DUN-ANCHO-01). `corridorWidth` 3 en los pisos generados; los cinco pisos a mano se amplían ×3 (`upscaleDesignedFloor`) y `widenNarrowPassages` ensancha lo que quede angosto. Ninguna puerta baja de 3 baldosas.
+- **Diez temas en ciclo** (DUN-TEMA-01): losa, osario, casona, bodega, bosque, mina, túnel, pantano, huaca y lava; el piso 11 vuelve a losa. Cada tema tiene luz, niebla y `kit` propios; mientras Codex no entregue CDX-MAZ-01…10, usa el kit base con su color. Los temas viejos quedan como alias. Colores PROPUESTA.
+- **Utilería sólida** (DUN-OBST-01, `src/world/dungeonDecor.ts`): cajas, barriles, sacos, postes de farol, velas y telarañas junto a muros y rincones, con semilla, y nunca cortan el camino entre bocas, escaleras, cofres y centros de sala (se comprueba con el buscador de caminos).
+- **Antorchas.** Al crecer ×3, los pisos a mano quedaban casi a oscuras con sus 10 antorchas declaradas. Ahora se añaden antorchas automáticas lejos de las declaradas y de los marcos de puerta.
+- **Pruebas con la nueva especificación.** `jl374` pasa a pedir al menos tantas antorchas como las declaradas, por la escala ×3. `modelos` comprueba que el muro alcanza el borde inferior del remate (antes pedía 3,2 m exactos). Las de puertas y escaleras usan las celdas ×3. Prueba nueva: `tests/dun_mazmorraAnchaYUtileria.test.ts`.
+- **Electron**: `work/claude-mazmorra/shots/` (pisos 1, 2, 6 y 9; pasillos, esquinas, escaleras y utilería), entre 103 y 120 FPS. `npm test`: 5.811 en verde. Sólo fallan las dos de `hz04c_medida`, que vienen del balance sin publicar (BAL-RECURSO). Pendiente: recorrer a pie las escaleras altas.
+
 ## 2026-12-09 · CDX-VIEJO-01…04 integrados y mazmorra a la cola (Claude coordinador)
 
 - Los 14 GLB remodelados por Codex sustituyen a los de `assets/models/`: casa, casa_dorada, iglesia, pozo, trapiche, farola, estandarte, estandarte_castillo, castillo, lancha, escenografia_regional, utileria, objetos y cofre. Conservan nombres de nodo y clips, así que el código no cambia. La única excepción es `objetos.glb`, cuya máscara de color por vértice pasa por la corrección de gamma de `staticModels`. Copia de los anteriores en `work/claude-viejo/antes/`. Los `*-lod.glb` no se integran porque el juego no tiene LOD para estos modelos.

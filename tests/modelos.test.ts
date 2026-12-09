@@ -315,9 +315,15 @@ describe('piezas estáticas', () => {
             expect(g!.indices.length % 3, name).toBe(0);
             expect(Math.max(...g!.indices), name).toBeLessThan(vertices);
         }
-        // El muro nace en el suelo y mide lo que dice el script; la Z ya está reflejada.
-        const y = pieces.get('d_muro')!.positions.filter((_, i) => i % 3 === 1);
-        expect(Math.max(...y)).toBeCloseTo(3.2);
+        // El muro nace en el suelo y llega al remate, que se monta a 3,2 m (WALL_H del script)
+        // y baja un poco para tapar la junta (CDX-MAZ-00): ninguna rendija entre muro y remate.
+        const ys = (name: string): number[] => [...pieces.get(name)!.positions].filter((_, i) => i % 3 === 1);
+        const capBottom = 3.2 + Math.min(...ys('d_remate'));
+        for (const wall of ['d_muro', 'd_esquina_ext', 'd_esquina_int']) {
+            expect(Math.min(...ys(wall)), wall).toBeCloseTo(0, 1);
+            expect(Math.max(...ys(wall)), wall).toBeGreaterThanOrEqual(capBottom - 0.006);
+            expect(Math.max(...ys(wall)), wall).toBeLessThanOrEqual(3.2 + 0.005);
+        }
         expect(pieces.get('d_baldosa')!.uvs).not.toBeNull();
     });
 });

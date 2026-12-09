@@ -99,6 +99,46 @@ function key(x: number, y: number): string {
     return `${x},${y}`;
 }
 
+/**
+ * Amplía un piso manual `k` veces (DUN-ANCHO-01, creador 2026-12-09): cada baldosa pasa a ser un bloque
+ * k×k, así una puerta o un pasillo de una baldosa mide k baldosas. El símbolo queda en el centro del
+ * bloque y las coordenadas de puertas, monstruos, palancas, antorchas y utilería se llevan a ese centro.
+ */
+export function upscaleDesignedFloor(floor: DesignedFloorDef, k: number): DesignedFloorDef {
+    if (k === 1 || floor.mode !== 'hand' || !floor.rows) return floor;
+    const mid = Math.floor(k / 2);
+    const at = (t: readonly [number, number]): [number, number] => [t[0] * k + mid, t[1] * k + mid];
+    const rows: string[] = [];
+    for (const row of floor.rows)
+        for (let i = 0; i < k; i++)
+            rows.push(
+                [...row]
+                    .map((ch) => {
+                        const fill = ch === '#' ? '#' : '.';
+                        return Array.from({ length: k }, (_, j) => (i === mid && j === mid ? ch : fill)).join('');
+                    })
+                    .join(''),
+            );
+    return {
+        ...floor,
+        rows,
+        ...(floor.spawns ? { spawns: floor.spawns.map((s) => ({ ...s, tile: at(s.tile) })) } : {}),
+        ...(floor.doors ? { doors: floor.doors.map((d) => ({ ...d, tile: at(d.tile) })) } : {}),
+        ...(floor.triggers ? { triggers: floor.triggers.map((t) => ({ ...t, tile: at(t.tile) })) } : {}),
+        ...(floor.torches
+            ? {
+                  // La antorcha va en la cara de roca que toca el suelo: el borde del bloque hacia `dir`.
+                  torches: floor.torches.map((t) => {
+                      const [c, r] = at(t.tile);
+                      return { ...t, tile: [c + t.dir[0] * mid, r + t.dir[1] * mid] as [number, number] };
+                  }),
+              }
+            : {}),
+        ...(floor.props ? { props: floor.props.map((p) => ({ ...p, tile: at(p.tile) })) } : {}),
+        ...(floor.rareSpawn ? { rareSpawn: { ...floor.rareSpawn, tile: at(floor.rareSpawn.tile) } } : {}),
+    };
+}
+
 export function validateDesignedFloor(floor: DesignedFloorDef): FloorValidation {
     if (floor.mode === 'seed') return { ok: true, errors: [], reachable: new Set() };
     const errors: string[] = [];

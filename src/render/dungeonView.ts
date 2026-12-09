@@ -14,6 +14,7 @@ import {
     Quaternion,
     StandardMaterial,
     TransformNode,
+    VertexBuffer,
     Vector3,
     type AbstractMesh,
     type Texture,
@@ -23,7 +24,7 @@ import {
 } from '@babylonjs/core';
 import { quietInstantiate } from './assetCache';
 import { goldOutline } from './interactOutline';
-import { staticMesh, staticTexture } from './staticModels';
+import { staticMesh as libraryMesh, staticTexture } from './staticModels';
 import type { DungeonDef, Rgb } from '../data/dungeonSchema';
 import { Rng } from '../sim/rng';
 import type { DungeonFloor, DungeonTorch } from '../world/dungeon';
@@ -144,6 +145,27 @@ function mat(scene: Scene, name: string, rgb: Rgb, occluding = false): StandardM
     return m;
 }
 
+/**
+ * Pieza del kit de mazmorra (CDX-MAZ-00). El kit trae luz horneada en COLOR_0;
+ * en la estructura el color lo pone el tema, así que el horneado queda como
+ * sombra gris relativa a lo más claro de la pieza y no oscurece el tinte.
+ */
+function staticMesh(scene: Scene, piece: string, name = piece): Mesh {
+    const mesh = libraryMesh(scene, piece, name);
+    const c = mesh.getVerticesData(VertexBuffer.ColorKind);
+    if (!c) return mesh;
+    const lum = (i: number): number => 0.2126 * c[i]! + 0.7152 * c[i + 1]! + 0.0722 * c[i + 2]!;
+    let max = 0;
+    for (let i = 0; i < c.length; i += 4) max = Math.max(max, lum(i));
+    const out = new Float32Array(c.length);
+    for (let i = 0; i < c.length; i += 4) {
+        const k = max > 0 ? 0.35 + 0.65 * (lum(i) / max) : 1;
+        out.set([k, k, k, 1], i);
+    }
+    mesh.setVerticesData(VertexBuffer.ColorKind, out);
+    return mesh;
+}
+
 /** Medidas de las piezas en `scripts/blender/mazmorra.py`. */
 const MODEL_TILE = 1.5;
 const MODEL_WALL_HEIGHT = 3.2;
@@ -176,6 +198,30 @@ function matrices(
         m.copyToArray(buf, i * 16);
     });
     return buf;
+}
+
+/** Matrices con giro en Y (esquinas y utilería). */
+function rotatedMatrices(
+    items: ReadonlyArray<{ x: number; y: number; z: number; rot: number; sx?: number; sy?: number; sz?: number }>,
+): Float32Array {
+    const buf = new Float32Array(items.length * 16);
+    const m = new Matrix();
+    items.forEach((it, i) => {
+        Matrix.ComposeToRef(
+            new Vector3(it.sx ?? 1, it.sy ?? 1, it.sz ?? 1),
+            Quaternion.RotationAxis(Vector3.Up(), it.rot),
+            new Vector3(it.x, it.y, it.z),
+            m,
+        );
+        m.copyToArray(buf, i * 16);
+    });
+    return buf;
+}
+
+/** Giro de `d_esquina_int` para que su hueco cóncavo mire a la diagonal (dc, dr) con suelo. */
+function innerCornerRotation(dc: number, dr: number): number {
+    if (dc > 0) return dr > 0 ? 0 : Math.PI / 2;
+    return dr > 0 ? -Math.PI / 2 : Math.PI;
 }
 
 function tagPickable(meshes: readonly AbstractMesh[], f: DungeonFeature): void {
@@ -301,25 +347,60 @@ export class DungeonFloorView {
         under.isPickable = false;
 
         // Muros: un bloque por baldosa de roca que toca suelo, con remate oscuro encima.
-        const wall = own(staticMesh(scene, 'd_muro', 'dWall'));
-        wall.material = textured(mat(scene, 'dWallMat', th.wall, true), staticTexture(scene, th.wallTex ?? 'muro'));
-        wall.thinInstanceSetBuffer(
-            'matrix',
-            matrices(
-                floor.wallTiles.map((t) => ({
-                    x: (t.c + 0.5) * ts,
-                    y: 0,
-                    z: (t.r + 0.5) * ts,
-                    sx: pieceScale,
-                    sy: wh / MODEL_WALL_HEIGHT,
-                    sz: pieceScale,
-                })),
-            ),
-            16,
-            true,
-        );
-        wall.isPickable = false;
-        wall.receiveShadows = true;
+        // Esquinas redondeadas (CDX-MAZ-00): muro que asoma al suelo por dos caras → esquina exterior;
+        // muro que sólo ve suelo en diagonal → esquina interior con el hueco hacia ese suelo.
+        const open = (c: number, r: number): boolean =>
+            c >= 0 && r >= 0 && c < floor.cols && r < floor.rows && floor.cells[r * floor.cols + c] === 1;
+        const plain: Array<{ c: number; r: number }> = [];
+        const outer: Array<{ c: number; r: number }> = [];
+        const inner: Array<{ c: number; r: number; rot: number }> = [];
+        for (const t of floor.wallTiles) {
+            const sides = [open(t.c + 1, t.r), open(t.c - 1, t.r), open(t.c, t.r + 1), open(t.c, t.r - 1)];
+            const nSides = sides.filter(Boolean).length;
+            if (nSides >= 2) {
+                outer.push(t);
+                continue;
+            }
+            if (nSides === 0) {
+                const diag = ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as const).filter(([dc, dr]) => open(t.c + dc, t.r + dr));
+                if (diag.length === 1) {
+                    inner.push({ ...t, rot: innerCornerRotation(diag[0]![0], diag[0]![1]) });
+                    continue;
+                }
+                if (diag.length > 1) {
+                    outer.push(t);
+                    continue;
+                }
+            }
+            plain.push(t);
+        }
+        const wallMat = textured(mat(scene, 'dWallMat', th.wall, true), staticTexture(scene, th.wallTex ?? 'muro'));
+        const wallPiece = (piece: string, name: string, list: ReadonlyArray<{ c: number; r: number; rot?: number }>): void => {
+            if (list.length === 0) return;
+            const m = own(staticMesh(scene, piece, name));
+            m.material = wallMat;
+            m.thinInstanceSetBuffer(
+                'matrix',
+                rotatedMatrices(
+                    list.map((t) => ({
+                        x: (t.c + 0.5) * ts,
+                        y: 0,
+                        z: (t.r + 0.5) * ts,
+                        rot: t.rot ?? 0,
+                        sx: pieceScale,
+                        sy: wh / MODEL_WALL_HEIGHT,
+                        sz: pieceScale,
+                    })),
+                ),
+                16,
+                true,
+            );
+            m.isPickable = false;
+            m.receiveShadows = true;
+        };
+        wallPiece('d_muro', 'dWall', plain);
+        wallPiece('d_esquina_ext', 'dWallOuter', outer);
+        wallPiece('d_esquina_int', 'dWallInner', inner);
         const cap = own(staticMesh(scene, 'd_remate', 'dWallTop'));
         cap.material = mat(scene, 'dWallTopMat', th.wallTop, true);
         cap.thinInstanceSetBuffer(
@@ -359,7 +440,7 @@ export class DungeonFloorView {
             true,
         );
         bracket.isPickable = false;
-        this.torchRig = new TorchRig(scene, floor.torches, torchY + 0.36, def.light.torch.color, TORCH_FLAME_OFFSET);
+        this.torchRig = new TorchRig(scene, floor.torches, torchY + 0.36, floor.theme.torchColor ?? def.light.torch.color, TORCH_FLAME_OFFSET);
         this.torchRig.attachTo(this.root);
         this.lamps = floor.torches.map((t) => {
             const pos = torchPosition(t, TORCH_LAMP_OFFSET);
@@ -460,6 +541,27 @@ export class DungeonFloorView {
         this.buildDoors(floor, openDoors);
         this.buildBreakables(floor, broken);
         this.buildProps(floor);
+        this.buildDecor(floor);
+    }
+
+    /** Utilería del kit base (DUN-OBST-01): una malla con thin instances por pieza. */
+    private buildDecor(floor: DungeonFloor): void {
+        const byPiece = new Map<string, typeof floor.decor>();
+        for (const d of floor.decor) byPiece.set(d.piece, [...(byPiece.get(d.piece) ?? []), d]);
+        for (const [piece, list] of byPiece) {
+            // La utilería lleva el color que pintó el modelista en COLOR_0.
+            const mesh = libraryMesh(this.scene, piece, `dDecor-${piece}`);
+            mesh.parent = this.root;
+            mesh.material = mat(this.scene, `dDecor-${piece}Mat`, [1, 1, 1]);
+            mesh.thinInstanceSetBuffer(
+                'matrix',
+                rotatedMatrices(list.map((d) => ({ x: d.pos.x, y: d.y, z: d.pos.y, rot: d.rotation }))),
+                16,
+                true,
+            );
+            mesh.receiveShadows = true;
+            mesh.isPickable = false;
+        }
     }
 
     /** Piezas decorativas de utilería (crip_* de utileria_cripta.glb). */

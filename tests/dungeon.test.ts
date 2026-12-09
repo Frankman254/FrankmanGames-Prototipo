@@ -98,7 +98,7 @@ describe('mazmorra: datos', () => {
         };
         expect(bad((r) => (r.floors[0].spawns[0].archetype = 'dragon'))).toThrow(DataError);
         expect(bad((r) => (r.floors[0].chestTable = 'no_existe'))).toThrow(/chestTable/);
-        expect(bad((r) => (r.floors[0].theme = 'lava'))).toThrow(/theme/);
+        expect(bad((r) => (r.floors[0].theme = 'tema_inexistente'))).toThrow(/theme/);
         expect(bad((r) => (r.deep.tiers[1].fromLevel = 1))).toThrow(/tramos/);
         expect(bad((r) => (r.deep.tiers[0].guardian = 'dragon'))).toThrow(DataError);
         expect(bad((r) => (r.floors[1].levelMax = 1))).toThrow(/levelMax/);
@@ -137,7 +137,17 @@ describe('mazmorra: generación', () => {
     it('materializa las puertas de los pisos manuales y conserva clic por defecto', () => {
         const first = generateFloor(def, 0);
         expect(first.doors).toHaveLength(1);
-        expect(first.doors[0]).toMatchObject({ id: 'reja-atrio', activation: 'click', cells: [{ c: 4, r: 6 }] });
+        // DUN-ANCHO-01: el piso manual se amplía ×3; la baldosa (4,6) pasa al centro (13,19) y la reja
+        // cierra las tres baldosas del paso.
+        expect(first.doors[0]).toMatchObject({
+            id: 'reja-atrio',
+            activation: 'click',
+            cells: [
+                { c: 12, r: 19 },
+                { c: 13, r: 19 },
+                { c: 14, r: 19 },
+            ],
+        });
         expect(first.doors[0]!.horizontal).toBe(true);
         for (let i = 0; i < 5; i++) expect(generateFloor(def, i).doors.length).toBeGreaterThan(0);
     });

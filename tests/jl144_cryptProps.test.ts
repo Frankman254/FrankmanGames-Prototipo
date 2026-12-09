@@ -28,12 +28,12 @@ describe('JL-144: utilería de la cripta no tapa pasillos ni antorchas', () => {
     });
 
     it('cada prop está sobre una baldosa caminable, no roca', () => {
-        const ts = designed.tileSize || def.tileSize;
         for (const i of handIndices) {
             const floor = generateFloor(def, i);
             const hand = designed.floors[i]!;
-            for (const p of hand.props ?? []) {
-                const { c, r } = posToTile(ts, p.tile[0] * ts + ts * 0.5, p.tile[1] * ts + ts * 0.5);
+            // Se mira la posición real en el juego (el piso manual se amplía ×3, DUN-ANCHO-01).
+            for (const p of floor.props) {
+                const { c, r } = posToTile(floor.tileSize, p.pos.x, p.pos.y);
                 const idx = r * floor.cols + c;
                 expect(
                     floor.cells[idx],

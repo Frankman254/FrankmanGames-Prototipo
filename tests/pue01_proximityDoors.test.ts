@@ -4,6 +4,7 @@ import { loadDungeon } from '../src/data/dungeonSchema';
 import {
     generateFloor,
     floodDistances,
+    HAND_FLOOR_SCALE,
     proximityDoors,
 } from '../src/world/dungeon';
 
@@ -76,13 +77,13 @@ describe('PUE-01: puertas de proximidad con span mínimo 3 baldosas', () => {
         }
     });
 
-    it('pisos manuales: las puertas click no se expanden', () => {
+    it('pisos manuales: las puertas click cubren el paso ampliado (DUN-ANCHO-01) y nada más', () => {
         // Los 5 primeros pisos son manuales.
         for (let i = 0; i < 5; i++) {
             const floor = generateFloor(def, i);
             for (const door of floor.doors) {
                 if (door.activation === 'click') {
-                    expect(door.cells.length).toBe(1);
+                    expect(door.cells.length).toBe(HAND_FLOOR_SCALE);
                 }
             }
         }
