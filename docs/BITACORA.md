@@ -10095,3 +10095,11 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 Opciones → Interfaz tiene dos selectores persistentes. Los marcos y botones cambian al momento. La próxima carga usa la composición elegida y mantiene el sorteo global de fondos. Las preferencias de versiones anteriores se abren en Clásico.
 
 El escenario `disenosInterfaz` comprueba ambos selectores, la persistencia tras reabrir el renderer y las tres composiciones con el componente de carga real. Capturas en `work/codex-cdxui01/`.
+
+## 2026-12-09 — CDX-BLENDER-02, modelado de la Piedra Pintada (Codex)
+
+Pedestal 3D del objeto que se usa para viajar. Conserva la huella de la piedra del juego y el pivote de su cristal. La base lleva bordes erosionados, vetas de color por vértice y petroglifos propios tallados en cuatro caras. El cristal tiene tres fragmentos facetados. El editable está en `arte/blender/piedra_viaje.blend`.
+
+El GLB tiene 4.832 triángulos y dos materiales. El cargador de Babylon leyó `p_base` y `p_cristal` con sus colores por vértice y pudo seguir creando el anillo original `p_aro`. La oscilación conserva un mínimo de 7 cm entre el cristal y el pedestal. Evidencia en `work/codex-cdxblender02/` (GLB, renders, `validacion.log` y `cargador.log`).
+
+El coordinador integra el candidato y comprueba en Electron el color del anillo y del cristal en ambos estados de visita. La observación del creador sobre el tamaño de los iconos en mapa y minimapa quedó en MAPA-02 para Interfaz.
