@@ -9,19 +9,19 @@ import bpy
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'work/codex-cdxblender02/tallada'
+OUT = ROOT / 'work/codex-cdxblender02/relieve'
 sys.path.insert(0, str(ROOT / 'scripts/blender'))
 from corotu import Piece, color_material, export, point, tone
 
-SLATE = ((.21,.25,.27),(.32,.39,.41),(.46,.51,.49),(.60,.60,.53))
-CUT = ((.18,.19,.18),(.29,.32,.30),(.47,.49,.41),(.66,.61,.47))
+SLATE = ((.105,.114,.111),(.214,.233,.225),(.346,.368,.340),(.473,.488,.435))
+CUT = ((.074,.086,.083),(.132,.148,.134),(.217,.234,.198),(.332,.335,.281))
 GEM = ((.08,.24,.34),(.12,.53,.62),(.26,.75,.79),(.72,.95,.91))
-WATER = ((.08,.28,.34),(.16,.46,.52),(.27,.61,.64),(.50,.72,.69))
-OCHRE = ((.25,.19,.14),(.43,.30,.18),(.68,.48,.25),(.79,.65,.37))
+WATER = ((.043,.092,.094),(.083,.181,.179),(.164,.307,.286),(.295,.425,.368))
+OCHRE = ((.104,.078,.056),(.226,.172,.116),(.373,.299,.203),(.544,.445,.314))
 TAU = math.tau
 CRYSTAL_OFFSET = 1.6
 PILLAR_HEIGHTS = (4.05, 4.26, 4.15, 4.32)
-PILLAR_RADIUS = 3.66
+PILLAR_RADIUS = 3.55
 
 
 def tier(piece, profile, seed, sides=18, palette=SLATE, offset=(0.,0.)):
@@ -51,116 +51,117 @@ def tier(piece, profile, seed, sides=18, palette=SLATE, offset=(0.,0.)):
 
 
 def plaza(piece, blockout):
-    """Continúa los surcos desde el suelo de piedra hasta sus bordes."""
-    sides = 40 if blockout else 60
+    """Pavimento cerrado con juntas coincidentes y bandas de piedra hundidas."""
+    # Los tres radios de cada banda expresan la junta y sus hombros con geometría.
     profiles = (
-        # Radio, cota, amplitud del contorno, variación cromática.
-        (4.39, 0, 1, -.24), (4.29, .038, 1, .05), (4.10, .140, 1, .20),
-        (3.83, .145, .9, .02), (3.68, .143, .65, .15),
-        (3.60, .081, .6, -.53), (3.48, .084, .5, -.45),
-        (3.39, .126, .45, .10), (2.96, .072, .35, .02),
-        (2.08, .057, .25, .08), (1.55, .063, .13, .16),
-        (1.47, .022, .10, -.38), (1.34, .024, .08, -.35),
-        (1.26, .072, .06, .16), (.80, .080, .05, 0),
+        (4.37,0), (4.455,.040), (4.35,.119), (4.19,.148), (3.79,.145),
+        (3.66,.140), (3.59,.062), (3.47,.067), (3.38,.129), (3.17,.106),
+        (2.36,.078), (1.56,.068), (1.48,.028), (1.35,.027), (1.27,.073), (.80,.080),
     )
+    phase = (.012,.095,.78,.988) if not blockout else (.0,.14,.86)
     previous = None
-    for ring_index, (radius, height, roughness, shade) in enumerate(profiles):
+    for ring, (radius, height) in enumerate(profiles):
         row = []
-        for column in range(sides):
-            angle = column * TAU / sides
-            wave = math.sin(4 * angle + .10) + .46 * math.sin(11 * angle + .82)
-            ripple = math.cos(17 * angle + ring_index * .57)
-            # Profundidad fina que aparece también sin color por vértice.
-            joint = max(0, (math.cos(12 * angle + .42) - .60) / .40)
-            outer_motif = 4 <= ring_index <= 7
-            wave_cut = .036 * math.sin(4 * angle + .17) if outer_motif else 0
-            z = height + .007 * ripple if ring_index else 0
-            z -= .015 * joint if ring_index > 2 else 0
-            z -= .025 * joint if outer_motif else 0
-            radial = radius + (.12 * wave + .044 * ripple) * roughness + wave_cut
-            tint = 1.42 + shade + .29 * wave + .17 * ripple - .38 * joint
-            palette = SLATE
-            if not blockout and ring_index in (5, 6):
-                palette = OCHRE if math.sin(8 * angle + .4) > .02 else CUT
-            if not blockout and ring_index in (11, 12):
-                palette = WATER if math.cos(6 * angle) > -.30 else CUT
-            row.append(piece.add(point(angle, radial, z), tone(palette, tint)))
+        for sector in range(10):
+            for j, p in enumerate(phase):
+                angular_offset = .002 * math.sin(sector*7.4)
+                a = (sector + p)*TAU/10+angular_offset
+                joint = j in (0,len(phase)-1)
+                shape = .038*math.cos(a*5+.57) + .024*math.cos(a*11+.73)
+                if 5 <= ring <= 8:
+                    shape += .032*math.cos(a*6)
+                radial = radius + shape * min(1,radius/3.7)
+                z = height-.013*joint if 3 <= ring <= 14 else height
+                if ring in (5,6,7,8):
+                    z -= .009*joint
+                tint = 1.12 + .51*math.sin(sector*2.7+.5)**2 + .26*math.sin(ring*.69+sector*.9)
+                tint += .22 if j==1 else -.25 if joint else .03
+                pal = SLATE
+                if not blockout:
+                    if ring in (6,7):
+                        pal = OCHRE if sector%3!=2 else CUT
+                        tint += .31
+                    if ring in (12,13):
+                        pal = WATER if sector%3!=2 else CUT
+                row.append(piece.add(point(a,radial,z),tone(pal,tint)))
         if previous is None:
             piece.faces.append(tuple(reversed(row)))
         else:
             piece.join(previous, row)
-        previous = row
+        previous=row
     piece.faces.append(tuple(previous))
+
+
+def pillar_profile(z, h):
+    """Arranque macizo, hombro estrecho, entablamento y capitel irregular."""
+    profile = (
+        (.045,.57,.39),(.125,.62,.44),(.25,.60,.43),(.38,.52,.38),(.48,.51,.37),
+        (.58,.46,.34),(.72,.42,.31),(1.04,.39,.30),(2.96,.32,.27),
+        (h-.74,.31,.26),(h-.61,.38,.30),(h-.48,.37,.29),(h-.34,.29,.24),
+        (h-.18,.265,.23),(h,.145,.151),
+    )
+    for a,b in zip(profile,profile[1:]):
+        if z <= b[0]:
+            mix=(z-a[0])/(b[0]-a[0])
+            return tuple(a[i]+(b[i]-a[i])*mix for i in (1,2))
+    return profile[-1][1:]
 
 
 def pillar(piece, index, blockout):
-    """Bisel y canal tallado en la sección del monolito, de pie a remate."""
+    """Talla continua en una envolvente cerrada, con dos caras labradas."""
     height = PILLAR_HEIGHTS[index]
-    angle = index * math.pi / 2 + .06
-    radial = point(angle, 1, 0)
-    tangent = point(angle + math.pi / 2, 1, 0)
+    angle = index * math.pi / 2 + (.009 if index%2 else -.013)
+    radial = point(angle,1,0)
+    tangent = point(angle + math.pi/2,1,0)
     center = radial * PILLAR_RADIUS
-    rng = random.Random(1009 + index)
-    courses = (
-        (.04,.62,.54), (.17,.68,.56), (.32,.62,.54), (.42,.53,.50),
-        (.51,.55,.51), (.61,.45,.45), (.83,.42,.42), (1.15,.41,.40),
-        (1.56,.39,.38), (2.04,.37,.36), (2.46,.36,.34), (2.90,.34,.32),
-        (height-.69,.32,.30), (height-.53,.37,.34), (height-.40,.36,.35),
-        (height-.25,.29,.28), (height-.12,.24,.23), (height,.14,.16),
-    )
-    # Las dos caras anchas incluyen la sección en V del grabado. Las tres
-    # cotas centrales están hundidas dentro del contorno de la propia piedra.
-    corner_scales = [rng.uniform(.95, 1.05) for _ in range(8)]
-    crown = [rng.uniform(-.11, .035) for _ in range(8)]
+    rng = random.Random(4220+index)
+    z_rows = (.045,.125,.25,.38,.58,.79,1.04,1.31,1.55,1.79,2.05,2.30,2.56,2.83,3.08,
+              height-.74,height-.61,height-.48,height-.34,height-.18,height)
+    edge_factors = [rng.uniform(.965,1.025) for _ in range(16)]
     previous = None
-    for course, (z, width, depth) in enumerate(courses):
-        row = []
-        active = 6 <= course <= 12 and not blockout
-        groove = math.sin((course - 6) / 6 * math.pi)**.7 if active else 0
-        drift = .29 * math.sin(z * 3.1 + .9 + index * .16)
-        notch = groove * .086
-        half_width = .14 + .055 * groove
-        cut = ((-.72, 0), (drift-half_width-.065, 0), (drift-half_width, notch*.72),
-               (drift, notch), (drift+half_width, notch*.72), (drift+half_width+.065, 0), (.72, 0))
-        section = (
-            [(u, -1, inset) for u, inset in cut]
-            + [(1, -.72, 0), (1, .72, 0)]
-            + [(u, 1, inset) for u, inset in reversed(cut)]
-            + [(-1, .72, 0), (-1, -.72, 0)]
-        )
-        for corner, (u, v, inset) in enumerate(section):
-            rock_corner = corner * 8 // len(section)
-            bevel = corner_scales[rock_corner]
-            lean = z / height * .19
-            fracture = max(0, z - (height - .46)) * (-.33 if index % 2 else .29)
-            xy = center + tangent * (u * width * bevel + lean * .25 + fracture)
-            xy += radial * (v * (depth * bevel - inset) - lean)
-            chipped = crown[rock_corner] if z > height - .27 else rng.uniform(-.017, .017)
-            tint = 1.58 + .32 * math.sin(u * 3.4 + v * 2.4 + index)
-            tint += rng.uniform(-.18, .20) + .085 * z
-            if course in (3, 5, 12, 15):
-                tint -= .36
-            palette = CUT if course == 14 else SLATE
-            if inset > .01:
-                palette = WATER
-                tint -= .47 * inset / .086
-            row.append(piece.add(xy + Vector((0, 0, z + chipped)), tone(palette, tint)))
+    for row_index,z in enumerate(z_rows):
+        width,depth = pillar_profile(z,height)
+        mask = min(1,max(0,(z-.76)*4),max(0,(3.18-z)*4)) if not blockout else 0
+        drift = (.19*math.sin((z-.76)*5.3+index*.24)+.12*math.sin((z-.83)*10.9))*mask
+        notch = max(0.,math.sin((z-.85)*7.3+index*.31))**1.8 * mask
+        cuts = [(-.76,0),(drift-.16,(.013+.033*notch)*mask),
+                (drift-.062,.093*mask),(drift+.040,.121*mask),
+                (drift+.155,.035*mask),(.56,(.018+.058*notch)*mask),(.76,0)]
+        # La base tangente/radial invierte la mano. Se recorre la sección hacia el exterior.
+        section = ([(u,1,inset) for u,inset in cuts] + [(1,.58,0),(1,-.58,0)] +
+                   [(u,-1,inset) for u,inset in reversed(cuts)] + [(-1,-.58,0),(-1,.58,0)])
+        result=[]
+        for i,(u,v,inset) in enumerate(section):
+            break_edge = .029*math.sin(i*2.7 + index*.88) if row_index > 18 else .011*math.sin(i*2.64+row_index*2.1)
+            lean = (z/height)**1.5 * .098
+            local_u = u*width*edge_factors[i%len(edge_factors)] + .023*math.sin(z*2+index)
+            local_v = v*(depth-inset+break_edge) - lean
+            xy = center+tangent*local_u+radial*local_v
+            crown = -.07*(abs(u)-.12) + .035*math.sin(i*2.3+index) if row_index>=22 else .010*math.sin(i+row_index*.44)
+            tint = (1.40 + .31*math.sin(i*.76+index*.23) +
+                    .24*math.sin(row_index*.91+i*.51) + .09*z)
+            pal=SLATE
+            if inset > .062:
+                pal=WATER
+                tint -= .18
+            elif inset > .034 or row_index in (3,4,16,19):
+                pal=CUT
+                tint -= .24
+            result.append(piece.add(xy+Vector((0,0,z+crown)),tone(pal,tint)))
         if previous is None:
-            piece.faces.append(tuple(reversed(row)))
+            piece.faces.append(tuple(reversed(result)))
         else:
-            piece.join(previous, row)
-        previous = row
+            piece.join(previous,result)
+        previous=result
     piece.faces.append(tuple(previous))
 
 
-def pedestal(piece, blockout=False):
-    plaza(piece, blockout)
-    for index in range(len(PILLAR_HEIGHTS)):
-        pillar(piece, index, blockout)
-    tier(piece,[(.098,.99),(.178,1.00),(.365,.91)],440,16)
-    tier(piece,[(.364,1.01),(.406,.943),(.448,.837),(.463,.85),(.546,.76)],440,16)
-    tier(piece,[(.49,.74),(.548,.71),(.568,.74),(.648,.62),(.712,.50)],400,16)
-    tier(piece,[(.676,.51),(.733,.54),(.776,.425),(.725,.34)],415,16,palette=CUT)
+def altar(piece):
+    """Capas torcidas con cantos, rebajes y encastre para el cristal."""
+    tier(piece,[(.077,.93),(.130,1.00),(.249,.99),(.295,.91)],440,14)
+    tier(piece,[(.290,.91),(.321,.95),(.364,.88),(.452,.84),(.48,.71)],440,14)
+    tier(piece,[(.473,.71),(.512,.76),(.585,.72),(.626,.59),(.66,.53)],400,14)
+    tier(piece,[(.655,.51),(.718,.56),(.765,.461),(.723,.38)],415,14,palette=CUT)
 
 
 def crystal(piece, blockout=False):
@@ -195,36 +196,64 @@ def crystal(piece, blockout=False):
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('destino',nargs='?',type=Path,default=OUT)
+    parser.add_argument('--bloque',action='store_true')
+    args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    destination=args.destino.resolve()
+    destination.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
-    args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-    blockout='--bloque' in args
     scene=bpy.context.scene
     collection=bpy.data.collections.new('Piedra Pintada')
     scene.collection.children.link(collection)
-    base, gem=Piece(),Piece()
-    pedestal(base,blockout)
-    crystal(gem,blockout)
+    stone=color_material('Piedra gris verdosa · talla')
+    blue=color_material('Cristal de viaje · color por faceta')
+    shader=blue.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Roughness'].default_value=.30
+    shader.inputs['Metallic'].default_value=.17
+    shader.inputs['Emission Color'].default_value=(.014,.17,.20,1)
+    shader.inputs['Emission Strength'].default_value=.26
+
+    deck=Piece()
+    plaza(deck,args.bloque)
+    pedestal=Piece()
+    altar(pedestal)
+    components=[deck.object('Pavimento',stone,collection,False),
+                pedestal.object('Altar',stone,collection,False)]
+    for i,name in enumerate(('este','norte','oeste','sur')):
+        single=Piece()
+        pillar(single,i,args.bloque)
+        components.append(single.object(f'Pilar · {name}',stone,collection,False))
+    gem=Piece()
+    crystal(gem,args.bloque)
     for vertex in gem.vertices:
         vertex.x *= 1.34
         vertex.y *= 1.34
         if vertex.z > 0:
             vertex.z *= 1.45
-    stone=color_material('Andesita azul grisácea · color por vértice')
-    blue=color_material('Cristal de viaje · color por faceta')
-    shader=blue.node_tree.nodes.get("Principled BSDF")
-    shader.inputs['Roughness'].default_value=.30
-    shader.inputs['Metallic'].default_value=.17
-    shader.inputs['Emission Color'].default_value=(.014,.17,.20,1)
-    shader.inputs['Emission Strength'].default_value=.26
-    base_node=base.object('p_base',stone,collection,False)
     gem_node=gem.object('p_cristal',blue,collection,False)
-    export([base_node,gem_node],OUT / ('bloque.glb' if blockout else 'piedra_viaje.glb'))
-    if not blockout:
+    if not args.bloque:
         gem_node.location.z=CRYSTAL_OFFSET
         gem_node['offset_juego_m']=CRYSTAL_OFFSET
-        bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'piedra_viaje.blend'),compress=True,copy=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(destination/'piedra_viaje.blend'),compress=True,copy=True)
+    gem_node.location.z=0
+
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in components:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active=components[0]
+    bpy.ops.object.join()
+    base_node=bpy.context.object
+    base_node.name='p_base'
+    base_node.data.name='p_base'
+    # El runtime estático exige una sola primitiva con COLOR_0 por nodo.
+    base_node.data.materials.clear()
+    base_node.data.materials.append(stone)
+    for face in base_node.data.polygons:
+        face.material_index=0
+    export([base_node,gem_node],destination/('bloque.glb' if args.bloque else 'piedra_viaje.glb'))
 
 
 if __name__=='__main__':
