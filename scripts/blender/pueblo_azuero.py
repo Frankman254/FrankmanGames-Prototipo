@@ -605,7 +605,7 @@ FACTORY={'casa':house,'casa_dorada':house,'iglesia':iglesia,'pozo':pozo,'trapich
          'farola':farola,'estandarte':banner,'estandarte_castillo':banner,'castillo':castle}
 
 
-def bake_palette(objects):
+def bake_palette(objects, keep_wood=False):
     """Consolida materiales mates en color por vértice sin perder las luces."""
     shared={}
     for obj in objects:
@@ -618,7 +618,12 @@ def bake_palette(objects):
             shader=source.node_tree.nodes.get('Principled BSDF')
             c=tuple(shader.inputs['Base Color'].default_value)
             power=shader.inputs['Emission Strength'].default_value
-            names.append(source.name if power else 'Acabado mate')
+            if power:
+                names.append(source.name)
+            elif keep_wood and source.name.lower().startswith('madera'):
+                names.append('madera de ribera')
+            else:
+                names.append('Acabado mate')
             paints.append((c,power))
             if names[-1] not in shared:
                 dest=fg.material(names[-1],(1.,1.,1.),rough=.82)
