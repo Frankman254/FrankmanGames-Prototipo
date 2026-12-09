@@ -5,6 +5,13 @@
 - **VEG-VIENTO-01.** `WindPlugin` dobla por especie con base firme y fase por raíz; tronco y copa comparten curva y solo las hojas tiemblan. Antes/después con la misma cámara en `work/claude-vegviento01/viento-antes.jpg` y `viento-despues.jpg`. Las sombras siguen estáticas.
 - **Pruebas.** `tests/groundSplat.test.ts` comprueba que el suelo no carga textura de pasto; `tests/vegViento01.test.ts` es nuevo.
 
+## 2026-12-09 · CDX-VEG-02, integración de los árboles de Codex
+
+- `scripts/integrar_arboles_codex.py` une los GLB de Codex en `assets/models/arboles_costa.glb`, sin tocar la geometría: 48 piezas, 8 especies en 3 portes. También copia las 16 cortezas a `assets/textures/`.
+- La palma del dispersor usa ya el cocotero (`v_cocotero_*`, corteza `cocotero_corteza`), y el mangle usa el modelo nuevo. Guácimo, ceiba, uvero, almendro de playa, palma real y palma de abanico entran como tipos nuevos con pesos PROPUESTA por bioma: costa (Iguanera, Pedasol, Punta Venada, Cambutal), sabana (Azuero, Sabanas) y Canajagua/Macanas.
+- Todas las copas son de dos caras. Las palmas nuevas se doblan con el viento de palma.
+- Evidencia: capturas de Pedasol, Iguanera, Raspadura y Cerro Punta en `work/claude-cdxveg02/`. Las 3 pruebas que fallaban en el árbol de trabajo (atajos de teclado e i18n) son del trabajo a medias de CAM-PUL-01, no de esta entrega.
+
 ## 2026-12-09 · TEX-INT-01: las 24 texturas de Codex en el juego, por reglas (Claude «REB-14»)
 
 - **Copia y procedencia.** `assets/textures/suelo/` (18) y `assets/textures/repetibles/` (corteza y madera de muelle, 6), con su fila en `PROCEDENCIA.md`.

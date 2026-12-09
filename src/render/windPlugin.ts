@@ -67,6 +67,7 @@ export const GRASS_FLEX: WindFlex = { stiffness: 0.24, bendHeight: 1, flutter: 1
 const BUSH_FLEX: WindFlex = { stiffness: 0.24, bendHeight: 1.2, flutter: 1 };
 const TREE_FLEX = { stiffness: 0.06, bendHeight: 4 };
 const PALM_FLEX = { stiffness: 0.09, bendHeight: 6 };
+const PALM_KINDS = new Set(['palma', 'platano', 'palma_real', 'palma_abanico']);
 
 /** Pieza leñosa: tronco, tallo o raíces; se dobla pero no tiembla. */
 export function isWoodyPiece(piece: string): boolean {
@@ -76,7 +77,7 @@ export function isWoodyPiece(piece: string): boolean {
 /** Flexión de una pieza según la forma del ejemplar y el nombre de la pieza. */
 export function windFlexFor(shape: string, kindId: string, piece: string): WindFlex {
     if (shape !== 'tree') return shape === 'bush' ? BUSH_FLEX : GRASS_FLEX;
-    const base = kindId === 'palma' || kindId === 'platano' ? PALM_FLEX : TREE_FLEX;
+    const base = PALM_KINDS.has(kindId) ? PALM_FLEX : TREE_FLEX;
     return { ...base, flutter: isWoodyPiece(piece) ? 0 : 1 };
 }
 

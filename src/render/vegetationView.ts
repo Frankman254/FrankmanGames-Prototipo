@@ -100,8 +100,22 @@ interface ShapeParts {
     parts: Array<{ mesh: Mesh; castShadow: boolean }>;
 }
 
-const BLADE_CROWNS = new Set(['arbol_panama', 'indio_desnudo']);
+// CDX-VEG-02: árboles de Codex en arboles_costa.glb, todos con copa de hojas planas a dos caras.
+const BLADE_CROWNS = new Set([
+    'arbol_panama',
+    'indio_desnudo',
+    'palma',
+    'mangle',
+    'guacimo',
+    'ceiba',
+    'uvero',
+    'almendro_playa',
+    'palma_real',
+    'palma_abanico',
+]);
 const DETAILED_TREES = new Set(['corotu', 'guayacan', ...BLADE_CROWNS]);
+/** Corteza propia cuando el modelo no se llama como el tipo: la palma del dispersor es el cocotero. */
+const BARK_NAME: Readonly<Record<string, string>> = { palma: 'cocotero' };
 const TREE_SIZES = ['_detalle', '_pequeno', '_grande'] as const;
 
 function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts[] {
@@ -121,9 +135,10 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
             windFlexFor(kind.shape, id, p.piece),
         );
         if (bark) m.diffuseTexture = repeatTexture(scene, bark);
-        if (detailed && p.piece.endsWith('_tronco')) {
-            m.diffuseTexture = staticTexture(scene, `${id}_corteza`);
-            const normal = staticTexture(scene, `${id}_corteza_normal`);
+        if (detailed && /_(tronco|raices)$/.test(p.piece)) {
+            const barkName = BARK_NAME[id] ?? id;
+            m.diffuseTexture = staticTexture(scene, `${barkName}_corteza`);
+            const normal = staticTexture(scene, `${barkName}_corteza_normal`);
             normal.gammaSpace = false;
             normal.level = 0.78;
             m.bumpTexture = normal;
