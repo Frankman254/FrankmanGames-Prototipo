@@ -1,3 +1,10 @@
+## 2026-12-09 · Suelo de tierra bajo el pasto, pasto tupido y viento sin gelatina (Claude «REB-14»)
+
+- **TEX-INT-01, regla de tierra.** La zona de pasto ya no lleva `pasto_sabana`: usa la familia `tierra` (las variantes del sendero calibradas a un tono oscuro y húmedo, PROPUESTA) con manchas de hojarasca por ruido. Capturas y coste en `work/claude-texint01/tierra/` (`mosaico2.jpg`, `serie2.log`: 136 fps en el muelle).
+- **VEG-DENS-01.** Medido en cuatro sitios de Iguanera (`work/claude-vegdens01/antes.log`, `despues.log`): ≈0,1 matas de hierba por m²; presupuesto por trozo, anillos y densidad no limitaban. PROPUESTA: hierba 0,7→8 en los biomas de Iguanera y capa `pasto_sabana` ×2 en `data/ambient.json`.
+- **VEG-VIENTO-01.** `WindPlugin` dobla por especie con base firme y fase por raíz; tronco y copa comparten curva y solo las hojas tiemblan. Antes/después con la misma cámara en `work/claude-vegviento01/viento-antes.jpg` y `viento-despues.jpg`. Las sombras siguen estáticas.
+- **Pruebas.** `tests/groundSplat.test.ts` comprueba que el suelo no carga textura de pasto; `tests/vegViento01.test.ts` es nuevo.
+
 ## 2026-12-09 · TEX-INT-01: las 24 texturas de Codex en el juego, por reglas (Claude «REB-14»)
 
 - **Copia y procedencia.** `assets/textures/suelo/` (18) y `assets/textures/repetibles/` (corteza y madera de muelle, 6), con su fila en `PROCEDENCIA.md`.
