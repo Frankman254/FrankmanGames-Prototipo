@@ -31,6 +31,7 @@ describe('assets/models', () => {
             'corotu.glb',
             'guayacan.glb',
             'arboles_bosque.glb',
+            'arboles_costa.glb',
             'interiores.glb',
             'objetos.glb',
             'equipo.glb',
@@ -251,6 +252,8 @@ describe('piezas estáticas', () => {
             ['corotu.glb', ['corotu']],
             ['guayacan.glb', ['guayacan']],
             ['arboles_bosque.glb', ['indio', 'panama']],
+            // CDX-VEG-02: árboles de Codex unidos por scripts/integrar_arboles_codex.py.
+            ['arboles_costa.glb', ['cocotero', 'mangle', 'guacimo', 'ceiba', 'uvero', 'almendro_playa', 'palma_real', 'palma_abanico']],
         ] as const;
         for (const [file, species] of trees) {
             const raw = readFileSync(join(DIR, file));
@@ -258,7 +261,7 @@ describe('piezas estáticas', () => {
             expect(mesh.size).toBe(species.length * 6);
             for (const kind of species) {
                 for (const size of ['detalle', 'pequeno', 'grande']) {
-                    const trunk = mesh.get(`v_${kind}_tronco_${size}`)!;
+                    const trunk = mesh.get(`v_${kind}_${kind === 'mangle' ? 'raices' : 'tronco'}_${size}`)!;
                     const crown = mesh.get(`v_${kind}_copa_${size}`)!;
                     expect(trunk.uvs).not.toBeNull();
                     expect(crown.colors).not.toBeNull();

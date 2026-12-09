@@ -74,6 +74,9 @@ const GROUP_COVERED = new Set([
   'vegetacion.glb',
   // validar_arboles_panama.py comprueba arboles_bosque.glb y sus modelos de revisión.
   'arboles_bosque.glb',
+  // CDX-VEG-02: une los GLB que validaron validar_arboles_panama.py y los validadores de Codex en work/;
+  // tests/modelos.test.ts comprueba sus 48 piezas.
+  'arboles_costa.glb',
   // validar_casa_creador.py cubre las variantes de la casa
   'casa_creador_espejo.glb', 'casa_creador_espejo_interior.glb', 'casa_creador_interior.glb',
   // validar_tramos_cripta.py, validar_rompibles.py, validar_entrada_cripta.py, validar_antorchas.py

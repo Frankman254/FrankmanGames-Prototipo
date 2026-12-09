@@ -221,7 +221,7 @@ function classifyFamily(name: string): string {
   if (/^(cofre|pozo|estandarte|farola|prop_)/.test(base)) return 'props';
   // Catálogos / kits modulares
   if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada)/.test(base) ||
-      /^(corotu|guayacan|arboles_bosque)$/.test(base)) return 'catalogos';
+      /^(corotu|guayacan|arboles_bosque|arboles_costa)$/.test(base)) return 'catalogos';
   // Mazmorra
   if (/^mazmorra/.test(base)) return 'mazmorra';
   // NPC
