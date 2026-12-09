@@ -6,6 +6,20 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
+## Pregunta pendiente (BAL-RECURSO: duelo espejo de la Vanguardia a nivel 200)
+
+Subir el recurso, como pidió el creador el 2026-12-09, choca con una prueba de balance anterior. `tests/hz04c_medida.test.ts` exige que el «duelo espejo» de la Vanguardia a nivel 200 (vida ÷ daño por segundo) dure más de 10 s.
+
+Medido en una copia limpia de 63cc3abb, que incluye el arreglo del enemigo a 0 de vida:
+- Semilla 1: de 11,4 s pasa a 8,0 s. Basta subir la regeneración de 1,5 a 2 para que baje a ~8 s. La Vanguardia deja de quedarse sin vigor y pega más.
+- Las otras 5 semillas medidas quedan por encima de 9,6 s.
+
+No se ha relajado la prueba. Las cifras de recurso, comercios, botín y partidas de prueba están listas, pero **sin publicar** hasta que decida el creador. Evidencia en `work/claude-balance/`.
+
+Decide el creador:
+1. ¿Se baja el umbral del duelo espejo de la Vanguardia (por ejemplo, a más de 7,5 s)?
+2. ¿Se mantienen los 10 s y se busca otra forma, por ejemplo menos daño de los hechizos de la Vanguardia?
+
 ## Respondida (REB-14: densidad de Iguanera junto al faro y la Piedra)
 
 Medido el 2026-12-05 en nueve corridas de J-R4 en Electron (`work/claude-reb14/electron-0N.log`). No se tocó ninguna cifra.

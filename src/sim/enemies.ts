@@ -376,7 +376,8 @@ export class EnemySystem {
             case 'telegraph':
                 if (e.stateTime >= e.current.telegraphSeconds + e.telegraphExtra) {
                     this.resolve(e, ctx);
-                    enter(e, 'attack');
+                    // El golpe puede matarlo (espinas, reflejo): un muerto no vuelve a atacar.
+                    if ((e.state as EnemyState) !== 'dead') enter(e, 'attack');
                 }
                 return;
             case 'attack':
@@ -515,6 +516,7 @@ export class EnemySystem {
         e.current = at;
         // Embotado: el aviso tarda más, o el lanzamiento falla y se pierde.
         const extra = ctx.castStart ? ctx.castStart(e, at) : 0;
+        if ((e.state as EnemyState) === 'dead') return;
         if (extra === null) {
             this.spendCooldown(e, at);
             enter(e, 'recover');
