@@ -5,7 +5,8 @@
 import type { RectObstacle } from '../sim/navGrid';
 import { atlasToShape, type WorldContext } from './pageContext';
 import { scatterRegion, type ScatterInstance } from './scatter';
-import { computeSplatRegion, HeightField, terrainHeight } from './terrain';
+import { computeGroundSplat, litterFromTrees } from './groundSplat';
+import { HeightField, terrainHeight } from './terrain';
 
 export interface PageData {
     /** Índice de página. */
@@ -16,8 +17,10 @@ export interface PageData {
     size: number;
     /** Alturas, (size + 1)² a un metro. */
     heights: Float32Array;
-    /** Mezcla de suelo RGBA, `splatRes`². */
+    /** Mezcla de suelo RGBA, `splatRes`²: pasto, baldío, sendero, arena seca (TEX-INT-01). */
     splat: Uint8Array;
+    /** Segunda mezcla: arena húmeda, hojarasca, roca costera y variante del sendero. */
+    splat2: Uint8Array;
     splatRes: number;
     /** Celdas que no se pisan por mar o por región cerrada, `cells`². */
     mask: Uint8Array;
@@ -59,8 +62,6 @@ export function generatePage(ctx: WorldContext, px: number, pz: number): PageDat
     for (let r = 0; r < edge; r++)
         heights.set(wide.subarray((r + MARGIN) * line + MARGIN, (r + MARGIN) * line + MARGIN + edge), r * edge);
 
-    const splatRes = Math.round(size / SPLAT_METERS);
-    const splat = computeSplatRegion(terrain, hf, x0, z0, size, splatRes, shape.seaLevel);
 
     const cells = Math.round(size / cellSize);
     const mask = new Uint8Array(cells * cells);
@@ -74,6 +75,9 @@ export function generatePage(ctx: WorldContext, px: number, pz: number): PageDat
     }
 
     const scatter = scatterRegion(vegetation, terrain, hf, x0, z0, size, dryAbove);
+    const splatRes = Math.round(size / SPLAT_METERS);
+    const litter = litterFromTrees(scatter.byKind, x0, z0, size);
+    const { a: splat, b: splat2 } = computeGroundSplat(terrain, hf, x0, z0, size, splatRes, shape.seaLevel, litter);
     const kinds: Record<string, Float32Array> = {};
     for (const [id, list] of scatter.byKind) if (list.length > 0) kinds[id] = packInstances(list);
     return {
@@ -84,6 +88,7 @@ export function generatePage(ctx: WorldContext, px: number, pz: number): PageDat
         size,
         heights,
         splat,
+        splat2,
         splatRes,
         mask,
         cells,
@@ -112,5 +117,5 @@ function packObstacles(list: readonly RectObstacle[]): Float32Array {
 
 /** Los buffers de una página, para pasarlos entre hilos sin copiarlos. */
 export function pageBuffers(p: PageData): ArrayBuffer[] {
-    return [p.heights, p.splat, p.mask, p.obstacles, ...Object.values(p.kinds)].map((a) => a.buffer as ArrayBuffer);
+    return [p.heights, p.splat, p.splat2, p.mask, p.obstacles, ...Object.values(p.kinds)].map((a) => a.buffer as ArrayBuffer);
 }

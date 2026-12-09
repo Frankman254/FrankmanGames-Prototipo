@@ -1,3 +1,21 @@
+## 2026-12-09 · TEX-INT-01: las 24 texturas de Codex en el juego, por reglas (Claude «REB-14»)
+
+- **Copia y procedencia.** `assets/textures/suelo/` (18) y `assets/textures/repetibles/` (corteza y madera de muelle, 6), con su fila en `PROCEDENCIA.md`.
+- **Suelo.** `src/world/groundSplat.ts` calcula dos mezclas por página: pasto, baldío, sendero, arena seca; arena húmeda, hojarasca, roca y variante del sendero. Reglas, todas PROPUESTA:
+  - sendero A en el centro, B en el borde y C en los cruces;
+  - baldío con sendero-C y arena seca por ruido grande;
+  - arena seca en una rampa de 1,2 a 2,6 m sobre el mar y arena húmeda en la orilla;
+  - roca en pendientes fuertes;
+  - hojarasca bajo las copas, con su radio.
+  - Las variantes A, B y C se reparten con ruido de gran escala. Las transiciones se funden.
+- **Material.** `src/render/groundMaterial.ts` mezcla un arreglo de 18 capas con `textureGrad` sobre el color por vértice, la luz, la sombra y la niebla de siempre. Cada capa se calibra al cargar hacia un tono de familia (`GROUND_FAMILY_TONE`, PROPUESTA) para que ninguna variante tiña el suelo de rojo.
+- **Corteza.** Va en los troncos de roble, ciprés, cuipo y mangle que no la traían. Conserva el color medio del tronco. Las palmas no la llevan.
+- **Madera de muelle.** Grano triplanar en los materiales `*madera*` de los catálogos de ambiente (cercas, bancas, letreros, amarraderos). El muelle de Iguanera no tiene modelo propio de muelle: solo los amarraderos llevan madera.
+- **Pasos.** La regla del sonido (`src/audio/surface.ts`, de otra sesión) usa arena por debajo de mar+1,9 y sendero con borde < 0,4. La textura usa rampas que cubren esos cortes; no se tocó ese archivo.
+- **Coste sin vsync.** En los seis puntos medidos el render no empeora: muelle 137,5→147,4 fps, bosque 144,4→153,5, playa 161,8→174. Mismas mallas activas. Datos en `coste-antes.log` y `coste-despues.log`.
+- **Capturas.** Muelle, playa, sendero al faro, bosque y loma, a altura de juego y rasante, a las 3, 5 y 72 (tres horas), antes y después, más cerca y letrero de cerca. Están en `work/claude-texint01/capturas/`.
+- **Validación.** `tests/groundSplat.test.ts` (12) y `tests/repeatTextures.test.ts` (5). `npm test` da 5.676 aprobadas; typecheck, build y docs:check en verde.
+
 ## 2026-12-09 · CDX-TEX-01 y CDX-VEG-02: muestras en la escena de Iguanera (Codex)
 
 - Prueba temporal de Electron en una partida aislada. Las siete familias de CDX-TEX-01 que conservó el creador se comparan en tres franjas con la misma escala y 0,82 m de relieve geométrico. El selector carga A, B y C y ofrece vista general y rasante. Evidencia en `work/codex-cdxtex01/prueba-en-vivo/electron-final/`. La selección y la aplicación definitiva siguen pendientes.

@@ -21,6 +21,8 @@ import { atlasToShape } from '../world/pageContext';
 import { terrainHeight } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
 import { staticMesh, staticTexture } from './staticModels';
+import { repeatTexture } from './repeatMaterials';
+import { barkDiffuse, BARK_FOR_KIND } from './repeatTextures';
 import { WindPlugin } from './windPlugin';
 
 export interface LampPost {
@@ -101,7 +103,11 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
     const detailed = DETAILED_TREES.has(id);
     const parts = kind.pieces.map((p) => {
         const grass = p.piece === 'v_hierba';
-        const m = material(scene, `${id}:${p.piece}:mat`, detailed || grass ? [1, 1, 1] : p.color, p.wind ?? kind.wind);
+        // TEX-INT-01: corteza de CDX-TEX-01 en los troncos que no tienen la suya.
+        const bark = !detailed && /_(tronco|raices)$/.test(p.piece) ? BARK_FOR_KIND[id] : undefined;
+        const rgb = detailed || grass ? ([1, 1, 1] as [number, number, number]) : bark ? barkDiffuse(p.color, bark) : p.color;
+        const m = material(scene, `${id}:${p.piece}:mat`, rgb, p.wind ?? kind.wind);
+        if (bark) m.diffuseTexture = repeatTexture(scene, bark);
         if (detailed && p.piece.endsWith('_tronco')) {
             m.diffuseTexture = staticTexture(scene, `${id}_corteza`);
             const normal = staticTexture(scene, `${id}_corteza_normal`);

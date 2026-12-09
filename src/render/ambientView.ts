@@ -22,6 +22,7 @@ import {
     type CatalogInstance,
     type MergedGeometry,
 } from './catalogGeometry';
+import { WoodGrainPlugin } from './repeatMaterials';
 
 const MODELS: Record<string, string> = import.meta.glob(
     '/assets/models/{detalle_suelo,costa_modular,caminos_rurales,naturaleza_suelo,naturaleza_modular,utileria,escenografia_regional,simbolos_istmo,flora_rebanada,flora_laminas,piedra_rebanada,faro_iguanera}.glb',
@@ -152,6 +153,8 @@ export class AmbientView {
         this.material.diffuseColor = new Color3(1, 1, 1);
         this.material.specularColor = new Color3(0.03, 0.03, 0.03);
         this.material.maxSimultaneousLights = 6;
+        // TEX-INT-01: veta de madera de muelle en las piezas de madera de los catálogos.
+        new WoodGrainPlugin(this.material, scene);
         this.material.freeze();
         // `buildOverworld` ya cargó la parcela inicial antes de que exista la vista.
         for (const page of ow.stream.activePages) this.addPage(page);
@@ -226,6 +229,8 @@ export class AmbientView {
         data.colors = merged.colors;
         data.indices = merged.indices;
         data.applyToMesh(mesh);
+        // El alfa de vértice solo marca la madera: no es transparencia.
+        mesh.hasVertexAlpha = false;
         mesh.material = this.material;
         mesh.isPickable = false;
         mesh.receiveShadows = ambientRingReceivesShadows(ring);

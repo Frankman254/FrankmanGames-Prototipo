@@ -3,6 +3,7 @@
 // el color de cada material horneado por vértice: así cientos de piezas distintas caben
 // en una malla y un material. Si la primitiva trae COLOR_0 (catálogos de REB-20), ese color
 // por vértice se multiplica por el del material antes de hornearlo. Puro: no usa el motor, se prueba con Vitest.
+import { isWoodMaterial, woodAlpha, woodVariant } from './repeatTextures';
 
 export interface CatalogGeometry {
     positions: Float32Array;
@@ -14,6 +15,8 @@ export interface CatalogGeometry {
     /** Caja de la pieza: mínimo y máximo en X, Y, Z. */
     min: [number, number, number];
     max: [number, number, number];
+    /** 1 por vértice si su material es de madera (TEX-INT-01); null si la pieza no tiene madera. */
+    wood?: Uint8Array | null;
 }
 
 interface Accessor {
@@ -41,7 +44,7 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
         meshes: Array<{
             primitives: Array<{ attributes: Record<string, number>; indices: number; material?: number }>;
         }>;
-        materials?: Array<{ pbrMetallicRoughness?: { baseColorFactor?: number[] } }>;
+        materials?: Array<{ name?: string; pbrMetallicRoughness?: { baseColorFactor?: number[] } }>;
         accessors: Accessor[];
         bufferViews: Array<{ byteOffset?: number; byteLength: number; byteStride?: number }>;
     };
@@ -98,6 +101,7 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
                 base: [base[0]!, base[1]!, base[2]!] as const,
                 color: [toDisplay(base[0]!), toDisplay(base[1]!), toDisplay(base[2]!)] as const,
                 vertexColor,
+                wood: isWoodMaterial(json.materials?.[p.material ?? -1]?.name),
             };
         });
         const vertices = parts.reduce((n, p) => n + p.positions.length / 3, 0);
@@ -105,6 +109,7 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
         const normals = new Float32Array(vertices * 3);
         const colors = new Float32Array(vertices * 3);
         const indices = new Uint32Array(parts.reduce((n, p) => n + p.indices.length, 0));
+        const wood = parts.some((p) => p.wood) ? new Uint8Array(vertices) : null;
         const min: [number, number, number] = [Infinity, Infinity, Infinity];
         const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
         let v = 0;
@@ -132,10 +137,11 @@ export function parseCatalogGlb(data: ArrayBuffer): Map<string, CatalogGeometry>
                 }
             }
             for (let k = 0; k < p.indices.length; k++) indices[i + k] = p.indices[k]! + v;
+            if (wood && p.wood) wood.fill(1, v, v + p.positions.length / 3);
             v += p.positions.length / 3;
             i += p.indices.length;
         }
-        out.set(node.name, { positions, normals, colors, indices, triangles: indices.length / 3, min, max });
+        out.set(node.name, { positions, normals, colors, indices, triangles: indices.length / 3, min, max, wood });
     }
     return out;
 }
@@ -159,7 +165,7 @@ export interface CatalogInstance {
 export interface MergedGeometry {
     positions: Float32Array;
     normals: Float32Array;
-    /** RGBA por vértice. */
+    /** RGBA por vértice. El alfa marca la madera (ver `woodAlpha`). */
     colors: Float32Array;
     indices: Uint32Array;
     /** Índices acumulados tras cada copia: dibujar las N primeras es cortar ahí. */
@@ -188,6 +194,7 @@ export function mergeCatalogInstances(items: readonly CatalogInstance[]): Merged
         const g = it.geometry;
         const c = Math.cos(it.rotY);
         const s = Math.sin(it.rotY);
+        const woodA = g.wood ? woodAlpha(woodVariant(it.x, it.z)) : 1;
         const count = g.positions.length / 3;
         for (let k = 0; k < count; k++) {
             const lx = g.positions[k * 3]! * it.scale;
@@ -208,7 +215,7 @@ export function mergeCatalogInstances(items: readonly CatalogInstance[]): Merged
             colors[q] = g.colors[k * 3]! * it.tint;
             colors[q + 1] = g.colors[k * 3 + 1]! * it.tint;
             colors[q + 2] = g.colors[k * 3 + 2]! * it.tint;
-            colors[q + 3] = 1;
+            colors[q + 3] = g.wood && g.wood[k] ? woodA : 1;
         }
         for (let k = 0; k < g.indices.length; k++) indices[i + k] = g.indices[k]! + v;
         v += count;

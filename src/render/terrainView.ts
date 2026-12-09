@@ -2,8 +2,7 @@
 // más o menos vértices según lo lejos que quede del jugador. Solo existe en memoria lo que se
 // está usando: al alejarse la página, malla y textura se sueltan. Un faldón oculta las
 // rendijas entre trozos de distinto detalle. Texturas de suelo de Blender.
-import { Color3, Constants, Mesh, RawTexture, Texture, TransformNode, VertexData, type Scene } from '@babylonjs/core';
-import { TerrainMaterial } from '@babylonjs/materials/terrain/terrainMaterial';
+import { Mesh, TransformNode, VertexData, type Material, type Scene } from '@babylonjs/core';
 import { pathEdgeDistance } from '../sim/paths';
 import type { TerrainDetailDef } from '../world/detail';
 import { atlasToShape } from '../world/pageContext';
@@ -11,7 +10,7 @@ import { pageKey, type PageData } from '../world/pages';
 import type { WorldShape } from '../world/shape';
 import type { WorldStream } from '../world/stream';
 import type { HeightField, TerrainDef } from '../world/terrain';
-import { staticTexture } from './staticModels';
+import { createGroundMaterial, GroundTextures } from './groundMaterial';
 import { terrainChunkUpdate, terrainSurfaceTint } from './terrainViewLogic';
 
 const SKIRT = 1.5;
@@ -19,16 +18,6 @@ const SKIRT = 1.5;
 const BUILDS_PER_FRAME = 1;
 /** Metros entre muestras del tinte de zona: cambia despacio y calcularlo cuesta. */
 const TINT_CELL = 8;
-
-function tileTexture(scene: Scene, name: string, tileMeters: number, pageMeters: number): Texture {
-    const tex = staticTexture(scene, name);
-    tex.wrapU = Constants.TEXTURE_WRAP_ADDRESSMODE;
-    tex.wrapV = Constants.TEXTURE_WRAP_ADDRESSMODE;
-    tex.anisotropicFilteringLevel = 8;
-    tex.uScale = pageMeters / tileMeters;
-    tex.vScale = pageMeters / tileMeters;
-    return tex;
-}
 
 interface Chunk {
     x0: number;
@@ -42,7 +31,8 @@ interface Page {
     x0: number;
     z0: number;
     size: number;
-    material: TerrainMaterial;
+    material: Material;
+    disposeMaterial: () => void;
     chunks: Chunk[];
 }
 
@@ -51,7 +41,7 @@ export type GroundTint = (x: number, z: number) => readonly [number, number, num
 export class TerrainView {
     readonly root: TransformNode;
     private readonly pages = new Map<string, Page>();
-    private readonly tiles: { grass: Texture; dirt: Texture; path: Texture };
+    private readonly textures: GroundTextures;
     private readonly tintCache = new Map<number, readonly [number, number, number]>();
     private readonly terrainDef: TerrainDef;
     private readonly shape: WorldShape;
@@ -68,12 +58,8 @@ export class TerrainView {
         this.terrainDef = def;
         this.shape = atlasToShape(stream.ctx);
         this.root = new TransformNode('terrain', scene);
-        const size = stream.size;
-        this.tiles = {
-            grass: tileTexture(scene, 'suelo_pasto', def.layers.grass.tileMeters, size),
-            dirt: tileTexture(scene, 'suelo_tierra', def.layers.dirt.tileMeters, size),
-            path: tileTexture(scene, 'suelo_camino', def.layers.path.tileMeters, size),
-        };
+        // TEX-INT-01: un solo array con las texturas de suelo de CDX-TEX-01 para todas las páginas.
+        this.textures = new GroundTextures(scene);
         stream.listen({ name: 'terreno', ready: (p) => this.addPage(p), released: (p) => this.removePage(p) });
         this.update(def.playerStart.x, def.playerStart.y);
     }
@@ -96,30 +82,14 @@ export class TerrainView {
     }
 
     private addPage(p: PageData): void {
-        const mat = new TerrainMaterial(`terrain:${p.px}:${p.pz}`, this.scene);
-        // UV: u = x / lado, v = z / lado → fila 0 de la mezcla = z mínima.
-        mat.mixTexture = RawTexture.CreateRGBATexture(
-            p.splat,
-            p.splatRes,
-            p.splatRes,
-            this.scene,
-            true,
-            false,
-            Texture.TRILINEAR_SAMPLINGMODE,
-        );
-        mat.diffuseTexture1 = this.tiles.grass;
-        mat.diffuseTexture2 = this.tiles.dirt;
-        mat.diffuseTexture3 = this.tiles.path;
-        mat.specularColor = new Color3(0.02, 0.02, 0.02);
-        mat.specularPower = 16;
-        mat.maxSimultaneousLights = 6;
+        const { material, dispose } = createGroundMaterial(`terrain:${p.px}:${p.pz}`, this.scene, this.textures, p);
         const chunks: Chunk[] = [];
         const size = this.detail.chunkMeters;
         for (let z = 0; z < p.size; z += size) {
             for (let x = 0; x < p.size; x += size)
                 chunks.push({ x0: p.x0 + x, z0: p.z0 + z, size, level: -1, mesh: null });
         }
-        this.pages.set(pageKey(p.px, p.pz), { x0: p.x0, z0: p.z0, size: p.size, material: mat, chunks });
+        this.pages.set(pageKey(p.px, p.pz), { x0: p.x0, z0: p.z0, size: p.size, material, disposeMaterial: dispose, chunks });
     }
 
     private removePage(p: PageData): void {
@@ -128,8 +98,7 @@ export class TerrainView {
         if (!page) return;
         this.pages.delete(key);
         for (const c of page.chunks) c.mesh?.dispose(false, false);
-        page.material.mixTexture?.dispose();
-        page.material.dispose(false);
+        page.disposeMaterial();
     }
 
     update(px: number, pz: number): void {
