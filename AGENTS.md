@@ -82,7 +82,7 @@ Mapa de dónde va cada cosa: `docs/ARQUITECTURA.md`. No se reescriben `src/sim/`
 | **Junie** | Editor del mundo, simulación y sistemas RPG, pruebas, refactors pequeños |
 | **OMP programador** (`scripts/mac/omp_programador.sh`) | Tareas de código acotadas |
 | **OMP Blender** (`scripts/mac/omp_blender.sh`) | Modelado, escultura, materiales, rig, exportación y validación |
-| **Codex** | Integración compleja, herramientas y auditorías independientes |
+| **Codex** | Modelado, texturas y pulido en Blender. Por decisión del creador (2026-12-09), Codex gasta su inferencia solo en Blender: entrega en `work/` y la integración en el juego (`assets/`, `data/`, código) la hacen los agentes Claude |
 
 OMP usa solo Skynet (Qwen3.8-Flash-Next, contexto configurado de 180K) y nunca modelos locales del Mac. El detalle está en `docs/GUIA_BLENDER_MCP.md`.
 
