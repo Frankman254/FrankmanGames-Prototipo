@@ -12,7 +12,7 @@
   "plaza": {
     "id": "plaza_mayor",
     "x0": 116, "y0": 116, "x1": 140, "y1": 140,
-    "_uso": "Peatonal. Quedan dentro: las dos Piedras Pintadas, el alzador, el pozo, los estandartes y dos farolas. El yunque (134, 118) sale a un lote."
+    "_uso": "Peatonal. Quedan dentro: las dos Piedras Pintadas, el alzador, el pozo, los estandartes y dos farolas. El yunque (138; 124,5) sale a un lote."
   },
   "vias": [
     { "id": "anillo_plaza", "clase": "calle", "cerrada": true, "puntos": [[111, 111], [145, 111], [145, 145], [111, 145]] },

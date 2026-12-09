@@ -1,3 +1,10 @@
+## 2026-12-09 · CDX-VIEJO-01…04 integrados y mazmorra a la cola (Claude coordinador)
+
+- Los 14 GLB remodelados por Codex sustituyen a los de `assets/models/`: casa, casa_dorada, iglesia, pozo, trapiche, farola, estandarte, estandarte_castillo, castillo, lancha, escenografia_regional, utileria, objetos y cofre. Conservan nombres de nodo y clips, así que el código no cambia. La única excepción es `objetos.glb`, cuya máscara de color por vértice pasa por la corrección de gamma de `staticModels`. Copia de los anteriores en `work/claude-viejo/antes/`. Los `*-lod.glb` no se integran porque el juego no tiene LOD para estos modelos.
+- Con la Piedra de 9,2 m, el yunque y los Alzadores de Raspadura, Bajareque y Cerro Punta quedaban sobre su borde. Se apartaron a 7,8 m o más del centro de su Piedra (`data/death.json`, `data/rpg/professions.json`; el QA de oficios usa el yunque nuevo).
+- Electron: `work/claude-viejo/*.jpg` (`viejo.js`, `plaza.js`), con iglesia, castillo, talleres, muelle, pueblos y plaza.
+- Mazmorra: en `TAREAS.md` y en la cola de Codex se añaden DUN-ANCHO-01, DUN-TEMA-01 (diez temas que se repiten cada 10 pisos), DUN-OBST-01 y CDX-MAZ-00…10, a petición del creador.
+
 ## 2026-12-09 · CDX-BLENDER-02: la Piedra tallada en todas las Piedras de viaje (Claude coordinador)
 
 - El creador pidió poner la tallada en todas las Piedras («ponla en todas»). `scripts/integrar_piedra_viaje.py` (antes `integrar_piedra_candidatas.py`) genera `assets/models/piedra_viaje.glb`. Las mallas se llaman `pv_base` y `pv_cristal`; el GLB lo carga `staticModels`, con la corrección de gamma del color por vértice. `stoneView` deja el aro y el material plano. El cristal flota a 1,6 m, y sólo él abre el menú de destinos.

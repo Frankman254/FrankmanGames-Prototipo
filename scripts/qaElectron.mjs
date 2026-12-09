@@ -6927,7 +6927,7 @@ const scenarios = {
         }
         const st = await js(`Object.values(__game.world.content?.professions?.stations ?? {}).map(s=>[s.id,s.x,s.y])`);
         for (const [id, x, y] of st ?? [
-            ['forge', 134, 118],
+            ['forge', 138, 124.5],
             ['loom', 122, 138],
             ['still', 126, 108],
         ]) {
@@ -15233,8 +15233,8 @@ const scenarios = {
         // 5) Contar espadas antes de fabricar.
         const beforeSword = await js(`${W}.character.inventory.count ? ${W}.character.inventory.count('short_sword') : 0`);
 
-        // 6) Mover al jugador al yunque (forge: 134, 118).
-        await js(`(() => { const p=${W}.player; p.pos={x:134,y:118}; p.path=[]; p.moveTarget=null; })()`);
+        // 6) Mover al jugador al yunque (forge: 138; 124,5).
+        await js(`(() => { const p=${W}.player; p.pos={x:138,y:124.5}; p.path=[]; p.moveTarget=null; })()`);
         await sleep(500);
         const atForge = await js(`${S}.nearStation('forge')`);
         check('oficios: jugador junto al yunque', atForge === true, String(atForge));

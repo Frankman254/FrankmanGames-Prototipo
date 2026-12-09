@@ -129,6 +129,7 @@ export async function loadStaticModels(): Promise<void> {
                 '/assets/models/arboles_costa.glb',
                 '/assets/models/flora_laminas.glb',
                 '/assets/models/piedra_viaje.glb',
+                '/assets/models/objetos.glb',
             ].includes(file);
             registerStaticGlb(await res.arrayBuffer(), linearVertexColors);
         }),
