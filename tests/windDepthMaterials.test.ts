@@ -55,7 +55,7 @@ describe('inyección del balanceo en el shader de profundidad', () => {
         expect(src).toContain('vec4 worldPos=finalWorld*vec4(positionUpdated,1.0);\n');
         expect(src.indexOf('worldPos.xz +=')).toBeGreaterThan(src.indexOf('vec4 worldPos=finalWorld'));
         // El bloque del plugin, sin copiar la fórmula: misma fuente que el pase de color.
-        expect(src).toContain('float phase = worldPos.x * 0.21');
+        expect(src).toContain('float phase = windRoot.x * 0.21');
     });
 
     it('falla rápido si el motor cambia su shader base', () => {

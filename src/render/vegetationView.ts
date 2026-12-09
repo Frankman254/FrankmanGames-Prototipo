@@ -23,7 +23,7 @@ import { OcclusionPlugin } from './occlusion';
 import { staticMesh, staticTexture } from './staticModels';
 import { repeatTexture } from './repeatMaterials';
 import { barkDiffuse, BARK_FOR_KIND } from './repeatTextures';
-import { WindPlugin } from './windPlugin';
+import { WindPlugin, windFlexFor, type WindFlex } from './windPlugin';
 
 export interface LampPost {
     x: number;
@@ -73,12 +73,18 @@ export function vegetationChunkState(
     return { count, enabled: outdoorVisible && count > 0 };
 }
 
-function material(scene: Scene, name: string, rgb: [number, number, number], wind: number): StandardMaterial {
+function material(
+    scene: Scene,
+    name: string,
+    rgb: [number, number, number],
+    wind: number,
+    flex?: WindFlex,
+): StandardMaterial {
     const m = new StandardMaterial(name, scene);
     m.diffuseColor = new Color3(...rgb);
     m.specularColor = new Color3(0.03, 0.03, 0.03);
     m.maxSimultaneousLights = 6;
-    if (wind > 0) new WindPlugin(m, wind);
+    if (wind > 0) new WindPlugin(m, wind, flex);
     m.freeze();
     return m;
 }
@@ -105,8 +111,15 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
         const grass = p.piece === 'v_hierba';
         // TEX-INT-01: corteza de CDX-TEX-01 en los troncos que no tienen la suya.
         const bark = !detailed && /_(tronco|raices)$/.test(p.piece) ? BARK_FOR_KIND[id] : undefined;
-        const rgb = detailed || grass ? ([1, 1, 1] as [number, number, number]) : bark ? barkDiffuse(p.color, bark) : p.color;
-        const m = material(scene, `${id}:${p.piece}:mat`, rgb, p.wind ?? kind.wind);
+        const rgb =
+            detailed || grass ? ([1, 1, 1] as [number, number, number]) : bark ? barkDiffuse(p.color, bark) : p.color;
+        const m = material(
+            scene,
+            `${id}:${p.piece}:mat`,
+            rgb,
+            p.wind ?? kind.wind,
+            windFlexFor(kind.shape, id, p.piece),
+        );
         if (bark) m.diffuseTexture = repeatTexture(scene, bark);
         if (detailed && p.piece.endsWith('_tronco')) {
             m.diffuseTexture = staticTexture(scene, `${id}_corteza`);

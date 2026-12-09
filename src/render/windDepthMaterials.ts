@@ -16,7 +16,7 @@ import {
     type Scene,
     type SubMesh,
 } from '@babylonjs/core';
-import { WIND_SWAY_GLSL, WindPlugin, windMaterialAmplitude } from './windPlugin';
+import { GRASS_FLEX, WIND_SWAY_GLSL, windMaterialSetting, windParams, type WindSetting } from './windPlugin';
 import {
     OCCLUSION_CUT_GLSL,
     OCCLUSION_FRAGMENT_UNIFORMS,
@@ -103,7 +103,7 @@ class WindDepthMaterial extends ShaderMaterial {
             defines: string[];
             maxSimultaneousLights: number;
         }>,
-        private readonly amplitude: number,
+        private readonly wind: WindSetting | null,
     ) {
         super(name, scene, shaders, options, false);
     }
@@ -119,15 +119,7 @@ class WindDepthMaterial extends ShaderMaterial {
         super.bindForSubMesh(world, mesh, subMesh);
         const effect = this.getEffect();
         if (!effect) return;
-        if (this.amplitude > 0) {
-            effect.setFloat4(
-                'windParams',
-                WindPlugin.time * WindPlugin.speed,
-                this.amplitude * WindPlugin.strength,
-                0,
-                0,
-            );
-        }
+        if (this.wind) effect.setFloat4('windParams', ...windParams(this.wind.amplitude, this.wind.flex));
         const occ = readOcclusionCircles();
         for (let i = 0; i < OCCLUSION_UNIFORM_NAMES.length; i++) {
             const c = occ[i]!;
@@ -137,20 +129,26 @@ class WindDepthMaterial extends ShaderMaterial {
 }
 
 /**
- * Devuelve un material de profundidad con viento para cada amplitud. Cacheados
- * por amplitud (hay tres o cuatro valores en todo el juego); los uniforms
- * se fijan por submalla en `bindForSubMesh`.
+ * Devuelve un material de profundidad con viento para cada amplitud y flexión.
+ * Cacheados por esos valores (unas pocas combinaciones en todo el juego); los
+ * uniforms se fijan por submalla en `bindForSubMesh`.
  */
 function materialFor(
     scene: Scene,
     depth: DepthRenderer,
-    cache: Map<number, ShaderMaterial>,
-    amplitude: number,
+    cache: Map<string, ShaderMaterial>,
+    wind: WindSetting,
 ): ShaderMaterial {
-    let mat = cache.get(amplitude);
+    const f = wind.flex;
+    const plain =
+        f.stiffness === GRASS_FLEX.stiffness &&
+        f.bendHeight === GRASS_FLEX.bendHeight &&
+        f.flutter === GRASS_FLEX.flutter;
+    const key = plain ? `${wind.amplitude}` : `${wind.amplitude}:${f.stiffness}:${f.bendHeight}:${f.flutter}`;
+    let mat = cache.get(key);
     if (mat) return mat;
     mat = new WindDepthMaterial(
-        `windDepth${amplitude}`,
+        `windDepth${key}`,
         scene,
         {
             vertexSource: windDepthVertexSource(),
@@ -166,9 +164,9 @@ function materialFor(
             defines: depth.isPacked ? ['PACKED'] : [],
             samplers: [],
         },
-        amplitude,
+        wind,
     );
-    cache.set(amplitude, mat);
+    cache.set(key, mat);
     return mat;
 }
 
@@ -180,7 +178,7 @@ function materialFor(
  * siluetas fantasma de rocas y casas en el pase de contorno.
  */
 export function bindWindDepthMaterials(depth: DepthRenderer, scene: Scene): WindDepthSync {
-    const cache = new Map<number, ShaderMaterial>();
+    const cache = new Map<string, ShaderMaterial>();
     const bound = new WeakSet<AbstractMesh>();
     let queued = false;
     let disposed = false;
@@ -203,17 +201,17 @@ export function bindWindDepthMaterials(depth: DepthRenderer, scene: Scene): Wind
                 defines: depth.isPacked ? ['PACKED'] : [],
                 samplers: [],
             },
-            0,
+            null,
         );
         return staticOccMat;
     };
 
     const tryMesh = (mesh: AbstractMesh): void => {
         if (bound.has(mesh) || !mesh.material) return;
-        const amplitude = windMaterialAmplitude(mesh.material);
-        if (amplitude !== undefined) {
+        const wind = windMaterialSetting(mesh.material);
+        if (wind !== undefined) {
             // Malla con viento: material de profundidad con balanceo + oclusión.
-            depth.setMaterialForRendering(mesh, materialFor(scene, depth, cache, amplitude));
+            depth.setMaterialForRendering(mesh, materialFor(scene, depth, cache, wind));
             bound.add(mesh);
         } else if (OcclusionPlugin.hasPlugin(mesh.material)) {
             // Malla estática con oclusión (roca, casa…): material de profundidad con oclusión sola.
