@@ -101,6 +101,36 @@ export function groundTintAt(biomes: readonly BiomeDef[], x: number, z: number):
     return out;
 }
 
+/** Caja sólida dentro de un prop, en metros relativos a su centro y sin girar. */
+export interface PropSolid {
+    x: number;
+    y: number;
+    w: number;
+    d: number;
+}
+
+/** Rectángulos que bloquean el paso de un prop: sus `solids` girados, o la huella entera. */
+export function propObstacles(p: {
+    x: number;
+    y: number;
+    w: number;
+    d: number;
+    rotDeg: number;
+    solids?: readonly PropSolid[];
+}): RectObstacle[] {
+    if (!p.solids || p.solids.length === 0) return [{ x: p.x, y: p.y, w: p.w, d: p.d }];
+    const rad = (p.rotDeg * Math.PI) / 180;
+    const cos = Math.round(Math.cos(rad));
+    const sin = Math.round(Math.sin(rad));
+    const quarter = Math.round(Math.abs(p.rotDeg) / 90) % 2 === 1;
+    return p.solids.map((s) => ({
+        x: p.x + s.x * cos + s.y * sin,
+        y: p.y - s.x * sin + s.y * cos,
+        w: quarter ? s.d : s.w,
+        d: quarter ? s.w : s.d,
+    }));
+}
+
 export interface PropDef {
     kind: PropKind;
     /** `landmark`: archivo de assets/models/, sin extensión. */
@@ -115,6 +145,12 @@ export interface PropDef {
     w: number;
     d: number;
     rotDeg: number;
+    /**
+     * CDX-BLENDER-02: cajas que bloquean, relativas al centro y sin girar. Sin ellas bloquea
+     * toda la huella; con ellas la huella sólo aparta plantas y aplana el suelo, y se camina
+     * por dentro (la Piedra Pintada: piso libre, pilares y altar sólidos).
+     */
+    solids?: PropSolid[];
     /**
      * `group` (editor): piezas fusionadas en un solo objeto. `x/y/w/d` son la caja
      * que las envuelve y `parts` guarda las hijas en coordenadas locales (relativas
@@ -149,6 +185,7 @@ export function flattenProps(props: readonly PropDef[]): FlatProp[] {
                 kind: q.kind as Exclude<PropKind, 'group'>,
                 ...(q.model === undefined ? {} : { model: q.model }),
                 ...(q.node === undefined ? {} : { node: q.node }),
+                ...(q.solids === undefined ? {} : { solids: q.solids }),
                 style: q.style ?? 'default',
                 x: p.x + q.x * cos + q.y * sin,
                 y: p.y - q.x * sin + q.y * cos,
@@ -281,7 +318,7 @@ export function scatterVegetation(
     pageMeters = SCATTER_PAGE,
 ): Scatter {
     const byKind = new Map<string, ScatterInstance[]>();
-    const obstacles: RectObstacle[] = veg.props.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d }));
+    const obstacles: RectObstacle[] = veg.props.flatMap(propObstacles);
     for (let z0 = 0; z0 < terrain.depth; z0 += pageMeters) {
         for (let x0 = 0; x0 < terrain.width; x0 += pageMeters) {
             const s = scatterRegion(veg, terrain, hf, x0, z0, pageMeters, null, onlyKinds);

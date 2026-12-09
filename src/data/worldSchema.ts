@@ -236,6 +236,15 @@ export function parseVegetation(raw: unknown): VegetationDef {
         w: c2.num(q, 'w', { min: 0.1 }),
         d: c2.num(q, 'd', { min: 0.1 }),
         rotDeg: ((rot2 % 360) + 360) % 360,
+        ...(q['solids'] === undefined
+          ? {}
+          : {
+              solids: c2.arr(q, 'solids').map((sv, k) => {
+                const cs = r.child(`props[${i}].solids[${k}]`);
+                const s = cs.obj(sv);
+                return { x: cs.num(s, 'x'), y: cs.num(s, 'y'), w: cs.num(s, 'w', { min: 0.1 }), d: cs.num(s, 'd', { min: 0.1 }) };
+              }),
+            }),
       };
     };
     const prop = one(v, -1, false);

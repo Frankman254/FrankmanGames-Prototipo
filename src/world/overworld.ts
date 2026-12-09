@@ -10,7 +10,7 @@ import type { LightingDef } from './dayNight';
 import type { DetailDef } from './detail';
 import { INSTANCE_STRIDE, type PageData } from './pages';
 import { atlasToShape } from './pageContext';
-import type { Scatter, ScatterInstance, VegetationDef } from './scatter';
+import { propObstacles, type Scatter, type ScatterInstance, type VegetationDef } from './scatter';
 import type { WorldBounds } from './shape';
 import { WorldStream } from './stream';
 import { HeightField } from './terrain';
@@ -44,7 +44,7 @@ export interface Overworld {
  * `extras` son las cajas que puso `main.ts` (el banco), que no viven en los JSON.
  */
 export function refreshWorldObstacles(ow: Overworld, extras: readonly RectObstacle[] = []): void {
-    const list: RectObstacle[] = ow.vegetation.props.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d }));
+    const list: RectObstacle[] = ow.vegetation.props.flatMap(propObstacles);
     const byKind = new Map<string, ScatterInstance[]>();
     for (const id of Object.keys(ow.vegetation.kinds)) byKind.set(id, []);
     for (const page of ow.stream.activePages) {
@@ -113,7 +113,7 @@ export function buildOverworld(wd: WorldData): Overworld {
         bounds.pageMeters,
     );
     // Los que se pusieron a mano bloquean aunque su página aún no esté cargada.
-    for (const p of wd.vegetation.props) grid.stamp({ x: p.x, y: p.y, w: p.w, d: p.d });
+    for (const p of wd.vegetation.props) for (const o of propObstacles(p)) grid.stamp(o);
     // Igual que las piezas sólidas de la capa ambiental (cercas, rocas de costa, tocones).
     const ambientSolids = ambientObstacles(wd.ambient);
     for (const o of ambientSolids) grid.stamp(o);
@@ -166,7 +166,7 @@ export function ambientSite(ow: Overworld): AmbientSite {
 /** Lo que hay en las páginas iniciales, en la forma que usan el mapa y el editor. */
 function plotScatter(veg: VegetationDef, pages: readonly PageData[]): Scatter {
     const byKind = new Map<string, ScatterInstance[]>();
-    const obstacles: RectObstacle[] = veg.props.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d }));
+    const obstacles: RectObstacle[] = veg.props.flatMap(propObstacles);
     for (const id of Object.keys(veg.kinds)) byKind.set(id, []);
     for (const page of pages) {
         for (const [id, data] of Object.entries(page.kinds)) {

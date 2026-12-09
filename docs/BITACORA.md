@@ -9,6 +9,11 @@
 - **Cifras PROPUESTA** en `data/camera.json` (`feel`) y `data/player.json`. Textos nuevos traducidos en `data/i18n/en.ui.json`.
 - **Evidencia.** `work/claude-camara/`: `cam-01/02` zoom, `cam-03` cámara baja, `cam-04` fijado, `cam-05` clic sobre el personaje, `cam-07/08` cripta, y `MEDICIONES.md`. Pruebas en `tests/camera/camPul01.test.ts`.
 
+## 2026-12-09 — CDX-BLENDER-02: la Piedra tallada, elegida y caminable en Iguanera; CDX-VIEJO-01…06 a la cola de Codex (Claude coordinador)
+
+- Las tres versiones de Codex (primera, monumental y tallada) están como hitos provisionales `piedra_candidata_1…3` al norte de la Piedra actual de Iguanera (606, 622 y 644; y 262), en un claro del tamaño de cada una. `scripts/integrar_piedra_candidatas.py` copia los GLB, sube el cristal a 1,6 m y pasa el color por vértice a gamma, como `staticModels` con los árboles de Codex: sin eso salían casi negras y el cielo las teñía de azul. Capturas en `work/claude-piedra/` (`frente-0-14.jpg`, `frente-0-40.jpg`, `tres-versiones.jpg`). El creador eligió la tallada (la más grande) y pidió que el interior se pudiera caminar con los pilares sólidos. Se retiraron la primera y la monumental. Los props aceptan `solids`: la huella sigue apartando árboles y aplanando el suelo, pero bloquean sólo las cajas, aquí cuatro pilares de 0,95 × 1,3 m a 3,55 m y el altar de 2,2 m. Electron: el héroe entra al piso, y el pilar y el altar lo detienen (`work/claude-piedra/dentro-38.jpg`, `dentro-12.jpg`, `dentro.js`). Prueba: `tests/cdxblender02_propSolids.test.ts`.
+- Modelos viejos detectados (de noviembre, con primitivas) y encargados a Codex con lámina primero y modelo después, con los mismos nombres de nodo: edificios del pueblo (CDX-VIEJO-01), muelle y lancha (02), utilería (03), objetos y recolección (04), naturaleza suelta (05) e interiores (06).
+
 ## 2026-12-09 · Suelo de tierra bajo el pasto, pasto tupido y viento sin gelatina (Claude «REB-14»)
 
 - **TEX-INT-01, regla de tierra.** La zona de pasto ya no lleva `pasto_sabana`: usa la familia `tierra` (las variantes del sendero calibradas a un tono oscuro y húmedo, PROPUESTA) con manchas de hojarasca por ruido. Capturas y coste en `work/claude-texint01/tierra/` (`mosaico2.jpg`, `serie2.log`: 136 fps en el muelle).

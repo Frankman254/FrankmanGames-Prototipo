@@ -76,6 +76,7 @@
     { "kind": "house", "x": 26, "y": 508, "w": 7, "d": 6, "rotDeg": 0 },
     { "kind": "house", "x": -34, "y": 500, "w": 6, "d": 6, "rotDeg": 270 },
     { "kind": "landmark", "model": "lancha", "x": 564, "y": 234, "w": 1.5, "d": 4.6, "rotDeg": 90 },
+    { "kind": "landmark", "_cdxblender02": "Piedra Pintada tallada de Codex, elegida por el creador el 2026-12-09. Piso caminable; bloquean sólo los cuatro pilares y el altar (solids).", "model": "piedra_candidata_3", "x": 644, "y": 262, "w": 9, "d": 9, "rotDeg": 0, "solids": [{ "x": 3.55, "y": 0, "w": 0.95, "d": 1.3 }, { "x": -3.55, "y": 0, "w": 0.95, "d": 1.3 }, { "x": 0, "y": 3.55, "w": 1.3, "d": 0.95 }, { "x": 0, "y": -3.55, "w": 1.3, "d": 0.95 }, { "x": 0, "y": 0, "w": 2.2, "d": 2.2 }] },
     { "kind": "landmark", "model": "lancha", "x": 520, "y": 12, "w": 1.5, "d": 4.6, "rotDeg": 90 },
     { "kind": "landmark", "model": "estandarte_castillo", "x": 115, "y": 76.5, "w": 0.6, "d": 0.6, "rotDeg": 270 },
     { "kind": "landmark", "model": "estandarte_castillo", "x": 115, "y": 87.5, "w": 0.6, "d": 0.6, "rotDeg": 270 },
