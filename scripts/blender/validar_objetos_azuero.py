@@ -17,13 +17,15 @@ FAMILIES = (
 )
 
 
-def replace_meshes(baseline, patch, output, names):
+def replace_meshes(baseline, patch, output, names, additions=()):
     original, existing_data = read(baseline)
     update, new_data = read(patch)
     incoming = {n['name']: n for n in update['nodes']}
-    require(set(incoming) == names and len(update['nodes']) == len(names),
+    expected = names | set(additions)
+    require(set(incoming) == expected and len(update['nodes']) == len(expected),
             'el parche tiene nodos ajenos al encargo')
-    require(not (names & RESERVE) and names <= {n['name'] for n in original['nodes']},
+    known = {n['name'] for n in original['nodes']}
+    require(not (expected & RESERVE) and names <= known and not (set(additions) & known),
             'nodos desconocidos o reservados')
     require(not any(update.get(k) for k in ('textures', 'images', 'skins', 'animations',
                                             'extensionsUsed', 'extensionsRequired')),
@@ -51,6 +53,11 @@ def replace_meshes(baseline, patch, output, names):
         replacement = incoming[node['name']]
         require(not (TRANSFORM & replacement.keys()), f'{node["name"]}: transformación en el parche')
         node['mesh'] = replacement['mesh'] + first_mesh
+    for name in additions:
+        replacement = incoming[name]
+        require(not (TRANSFORM & replacement.keys()), f'{name}: transformación en una pieza nueva')
+        original['scenes'][original.get('scene',0)]['nodes'].append(len(original['nodes']))
+        original['nodes'].append({'name':name,'mesh':replacement['mesh']+first_mesh})
     binary = existing_data.tobytes() + new_data.tobytes()
     original['buffers'][0]['byteLength'] = len(binary)
     body = json.dumps(original, separators=(',', ':'), ensure_ascii=False).encode()
