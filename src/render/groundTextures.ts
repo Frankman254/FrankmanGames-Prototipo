@@ -3,7 +3,7 @@
 
 /** Familias con textura de suelo, en el orden del array (cada una con A, B y C seguidas). */
 export const GROUND_TEXTURE_FAMILIES = [
-    'pasto_sabana',
+    'tierra',
     'sendero',
     'arena_seca',
     'arena_humeda',
@@ -12,11 +12,32 @@ export const GROUND_TEXTURE_FAMILIES = [
 ] as const;
 export type GroundTextureFamily = (typeof GROUND_TEXTURE_FAMILIES)[number];
 
-/** Capas del array: `familia-a`, `familia-b`, `familia-c`… (nombres de archivo en `assets/textures/suelo/`). */
+/**
+ * De qué archivo sale cada familia. Regla del creador (2026-12-09): «el pasto o hierba se modela en
+ * blender y se pone en el suelo bien tupida […] la idea sería poner una textura de tierra y encima el
+ * pasto». La zona de pasto lleva `tierra`: las variantes del sendero calibradas a un tono más oscuro y
+ * húmedo, con manchas de hojarasca en el shader. `pasto_sabana` se conserva en `assets/` pero no va al suelo.
+ */
+export const GROUND_LAYER_SOURCE: Readonly<Record<GroundTextureFamily, string>> = {
+    tierra: 'sendero',
+    sendero: 'sendero',
+    arena_seca: 'arena_seca',
+    arena_humeda: 'arena_humeda',
+    hojarasca: 'hojarasca',
+    roca_costera: 'roca_costera',
+};
+
+/** Capas del array: `familia-a`, `familia-b`, `familia-c`… */
 export const GROUND_LAYERS: readonly string[] = GROUND_TEXTURE_FAMILIES.flatMap((f) => [`${f}-a`, `${f}-b`, `${f}-c`]);
 
+/** Archivo de `assets/textures/suelo/` de cada capa, en el mismo orden que `GROUND_LAYERS`. */
+export const GROUND_LAYER_FILES: readonly string[] = GROUND_TEXTURE_FAMILIES.flatMap((f) => {
+    const src = GROUND_LAYER_SOURCE[f];
+    return [`${src}-a`, `${src}-b`, `${src}-c`];
+});
+
 export const GROUND_TILE_METERS: Readonly<Record<GroundTextureFamily, number>> = {
-    pasto_sabana: 3.2,
+    tierra: 3.4,
     sendero: 4,
     arena_seca: 4,
     arena_humeda: 4,
@@ -35,7 +56,7 @@ export const GROUND_VARIANT_METERS = 26;
  * parten de las medias de `suelo_pasto` (124,129,67) y `suelo_camino` (155,132,101). PROPUESTA.
  */
 export const GROUND_FAMILY_TONE: Readonly<Record<GroundTextureFamily, readonly [number, number, number]>> = {
-    pasto_sabana: [128, 128, 64],
+    tierra: [86, 78, 66],
     sendero: [150, 128, 102],
     arena_seca: [204, 178, 134],
     arena_humeda: [150, 133, 110],

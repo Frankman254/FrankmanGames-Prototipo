@@ -21,6 +21,7 @@ import {
     applyGain,
     familyGain,
     GROUND_FAMILY_TONE,
+    GROUND_LAYER_FILES,
     GROUND_LAYERS,
     GROUND_TEXTURE_FAMILIES,
     GROUND_TILE_METERS,
@@ -59,7 +60,7 @@ export class GroundTextures {
         const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
         const data = new Uint8Array(SIDE * SIDE * 4 * GROUND_LAYERS.length);
         const images = await Promise.all(
-            GROUND_LAYERS.map(async (name) => {
+            GROUND_LAYER_FILES.map(async (name) => {
                 const url = FILES[`/assets/textures/suelo/${name}.png`];
                 if (!url) throw new Error(`[suelo] falta la textura ${name}`);
                 const blob = await (await fetch(url)).blob();
@@ -147,7 +148,7 @@ class GroundSplatPlugin extends MaterialPluginBase {
     override bindForSubMesh(ubo: UniformBuffer, _scene: Scene, _engine: AbstractEngine, _subMesh: SubMesh): void {
         const t = GROUND_TILE_METERS;
         ubo.updateFloat4('groundPage', this.page.x0, this.page.z0, 1 / this.page.size, 1 / GROUND_VARIANT_METERS);
-        ubo.updateFloat4('groundTileA', 1 / t.pasto_sabana, 1 / t.sendero, 1 / t.arena_seca, 1 / t.arena_humeda);
+        ubo.updateFloat4('groundTileA', 1 / t.tierra, 1 / t.sendero, 1 / t.arena_seca, 1 / t.arena_humeda);
         ubo.updateFloat4('groundTileB', 1 / t.hojarasca, 1 / t.roca_costera, 0, 0);
         ubo.setTexture('groundSplatA', this.splatA);
         ubo.setTexture('groundSplatB', this.splatB);
@@ -217,7 +218,13 @@ vec3 groundColor(vec2 xz) {
   vec4 a = texture2D(groundSplatA, suv);
   vec4 b = texture2D(groundSplatB, suv);
   vec3 c = vec3(0.0);
-  if (a.r > 0.004) c += a.r * gFamily(xz, dx, dy, groundTileA.x, ${L.pasto_sabana}.0, gVariants(xz, 1.0));
+  if (a.r > 0.004) {
+    // Zona de pasto: tierra oscura (sin textura de pasto; el pasto son las mallas de encima) con
+    // manchas de hojarasca repartidas por un ruido propio.
+    float lf = 0.6 * smoothstep(0.55, 0.8, gNoise(xz * groundPage.w * 1.7 + 71.0));
+    c += a.r * (1.0 - lf) * gFamily(xz, dx, dy, groundTileA.x, ${L.tierra}.0, gVariants(xz, 1.0));
+    c += a.r * lf * gFamily(xz, dx, dy, groundTileB.x, ${L.hojarasca}.0, gVariants(xz, 7.0));
+  }
   if (a.g > 0.004) {
     // Baldío: sendero C con arena seca, repartidos por un ruido aún más grande.
     float m = smoothstep(0.35, 0.65, gNoise(xz * groundPage.w * 0.6 + 31.0));

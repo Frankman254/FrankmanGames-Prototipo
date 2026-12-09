@@ -4,7 +4,7 @@ import path from 'path';
 import { worldData } from './fixtures/overworld';
 import { generateHeightField, HeightField } from '../src/world/terrain';
 import { computeGroundSplat, groundAt, litterFromTrees, GROUND_RULES, type GroundInputs } from '../src/world/groundSplat';
-import { GROUND_LAYERS, GROUND_TEXTURE_FAMILIES } from '../src/render/groundTextures';
+import { GROUND_LAYER_FILES, GROUND_LAYERS, GROUND_TEXTURE_FAMILIES } from '../src/render/groundTextures';
 import { GROUND_SPLAT_GLSL } from '../src/render/groundMaterial';
 
 // TEX-INT-01: reglas de dónde va cada textura de suelo de CDX-TEX-01.
@@ -116,9 +116,15 @@ describe('TEX-INT-01: splat del suelo', () => {
 describe('TEX-INT-01: texturas y shader', () => {
     it('cada capa del array tiene su archivo en assets/textures/suelo', () => {
         const dir = path.resolve(__dirname, '../assets/textures/suelo');
-        const files = fs.readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.replace('.png', '')).sort();
-        expect([...GROUND_LAYERS].sort()).toEqual(files);
+        const files = new Set(fs.readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.replace('.png', '')));
+        for (const f of GROUND_LAYER_FILES) expect(files.has(f), f).toBe(true);
+        expect(GROUND_LAYER_FILES).toHaveLength(GROUND_LAYERS.length);
         expect(GROUND_LAYERS).toHaveLength(GROUND_TEXTURE_FAMILIES.length * 3);
+    });
+
+    it('el suelo no lleva textura de pasto: la zona de pasto es tierra (creador, 2026-12-09)', () => {
+        expect(GROUND_LAYER_FILES.some((f) => f.startsWith('pasto'))).toBe(false);
+        expect(GROUND_TEXTURE_FAMILIES).toContain('tierra');
     });
 
     it('el shader mezcla variantes y normaliza los pesos', () => {
