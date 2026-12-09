@@ -49,7 +49,7 @@
     "padFalloff": 5,
     "padMinSize": 1.5,
     "tolerance": 0.3,
-    "footprints": { "stone": 3.2, "station": 2.2, "resurrector": 2.2, "crypt": 5 },
+    "footprints": { "stone": 9.2, "station": 2.2, "resurrector": 2.2, "crypt": 5 },
     "afloat": { "lancha": { "draft": 0.3 } }
   },
   "paths": [

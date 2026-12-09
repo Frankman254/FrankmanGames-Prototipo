@@ -12,8 +12,26 @@ export interface StoneDef {
     face?: { x: number; y: number };
 }
 
-/** Metros de la Piedra a los que se aparece: a su lado, no dentro de su malla (QA Q03). */
+/** Metros de la Piedra a los que se aparece: en su piso, entre el altar y los pilares (QA Q03). */
 export const ARRIVE_METERS = 2.5;
+
+/**
+ * CDX-BLENDER-02: lo sólido de la Piedra tallada (`assets/models/piedra_viaje.glb`), relativo a su
+ * centro. Cuatro pilares de 0,85 × 0,83 m a 3,55 m en los ejes y el altar de 2,2 m; el resto del
+ * piso de 8,9 m se camina (creador, 2026-12-09). Medido del GLB, no es una cifra de juego.
+ */
+export const STONE_SOLIDS: readonly { x: number; y: number; w: number; d: number }[] = [
+    { x: 3.55, y: 0, w: 0.95, d: 1.3 },
+    { x: -3.55, y: 0, w: 0.95, d: 1.3 },
+    { x: 0, y: 3.55, w: 1.3, d: 0.95 },
+    { x: 0, y: -3.55, w: 1.3, d: 0.95 },
+    { x: 0, y: 0, w: 2.2, d: 2.2 },
+];
+
+/** Rectángulos que bloquean el paso de una Piedra puesta en `at`. */
+export function stoneObstacles(at: { x: number; y: number }): { x: number; y: number; w: number; d: number }[] {
+    return STONE_SOLIDS.map((s) => ({ x: at.x + s.x, y: at.y + s.y, w: s.w, d: s.d }));
+}
 
 /** Sitio al lado de la Piedra (puesta en `at`) hacia `face`, o al sur si no tiene. */
 export function arrivalSpot(z: StoneDef, at: { x: number; y: number }): { x: number; y: number } {
@@ -40,6 +58,8 @@ export function prepareStoneArrival(
     approximateStone: { x: number; y: number },
     nav: StoneArrivalNavigation,
     padding = 4,
+    /** La Piedra ya está asentada (sus pilares y su altar marcados): no se vuelve a mover. */
+    settled = false,
 ): { stone: { x: number; y: number }; arrival: { x: number; y: number } } | null {
     const approximateArrival = arrivalSpot(z, approximateStone);
     nav.ensure(
@@ -48,9 +68,12 @@ export function prepareStoneArrival(
         Math.max(approximateStone.x, approximateArrival.x) + padding,
         Math.max(approximateStone.y, approximateArrival.y) + padding,
     );
-    const stoneCell = nav.nearestWalkable(approximateStone);
-    if (stoneCell < 0) return null;
-    const stone = nav.center(stoneCell);
+    let stone = approximateStone;
+    if (!settled) {
+        const stoneCell = nav.nearestWalkable(approximateStone);
+        if (stoneCell < 0) return null;
+        stone = nav.center(stoneCell);
+    }
     const wanted = arrivalSpot(z, stone);
     const arrivalCell = nav.nearestWalkable(wanted);
     return { stone, arrival: arrivalCell >= 0 ? nav.center(arrivalCell) : stone };

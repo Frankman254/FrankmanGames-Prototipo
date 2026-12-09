@@ -77,8 +77,8 @@ const GROUP_COVERED = new Set([
   // CDX-VEG-02: une los GLB que validaron validar_arboles_panama.py y los validadores de Codex en work/;
   // tests/modelos.test.ts comprueba sus 48 piezas.
   'arboles_costa.glb',
-  // validar_piedra_viaje.py valida la Piedra Pintada de Codex; la candidata 3 es su versión tallada.
-  'piedra_candidata_3.glb',
+  // validar_piedra_viaje.py valida la Piedra Pintada de Codex; piedra_viaje.glb es su versión tallada.
+  'piedra_viaje.glb',
   // validar_casa_creador.py cubre las variantes de la casa
   'casa_creador_espejo.glb', 'casa_creador_espejo_interior.glb', 'casa_creador_interior.glb',
   // validar_tramos_cripta.py, validar_rompibles.py, validar_entrada_cripta.py, validar_antorchas.py

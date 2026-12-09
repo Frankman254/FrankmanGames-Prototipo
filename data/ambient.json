@@ -281,7 +281,7 @@
     { "piece": "camino_cerca_2m", "x": 634.2, "y": 262, "rotDeg": 0, "scale": 1 },
     { "piece": "camino_cerca_rota", "x": 636.3, "y": 262, "rotDeg": 0, "scale": 1 },
     { "piece": "camino_poste_simple", "x": 637.7, "y": 262, "rotDeg": 0, "scale": 1 },
-    { "piece": "camino_letrero_doble", "x": 637, "y": 250, "rotDeg": 180, "scale": 1 },
+    { "piece": "camino_letrero_doble", "x": 640, "y": 251, "rotDeg": 180, "scale": 1 },
     { "piece": "prop_banco", "x": 620.1, "y": 253, "rotDeg": 10, "scale": 1 },
     { "piece": "prop_cajon", "x": 640, "y": 256, "rotDeg": 40, "scale": 1 },
     { "piece": "prop_barril", "x": 646, "y": 252, "rotDeg": 200, "scale": 1 },

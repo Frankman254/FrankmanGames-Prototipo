@@ -1,5 +1,6 @@
-// Piedras Pintadas en el mundo: losa de piedra con un anillo y un cristal que flota y
-// gira. Brillan más cuando el jugador ya los conoce. Clic = elegir destino.
+// Piedras Pintadas en el mundo: la Piedra tallada de Codex (plataforma, cuatro pilares y altar,
+// CDX-BLENDER-02) con un cristal que flota y gira. Brilla más cuando el jugador ya la conoce.
+// Clic = elegir destino.
 import { Color3, StandardMaterial, TransformNode, type Mesh, type Scene } from '@babylonjs/core';
 import { staticMesh } from './staticModels';
 import type { StoneDef } from '../world/stones';
@@ -8,7 +9,6 @@ import { stoneIdFromMesh, stoneVisualState } from './stoneVisualLogic';
 interface StoneEls {
     root: TransformNode;
     crystal: Mesh;
-    ring: Mesh;
     phase: number;
 }
 
@@ -24,7 +24,8 @@ export class StoneView {
         private readonly ground: { sample(x: number, z: number): number },
     ) {
         this.stone = new StandardMaterial('stoneStone', scene);
-        this.stone.diffuseColor = new Color3(0.55, 0.53, 0.5);
+        // Blanco: el color lo pone el de los vértices del modelo.
+        this.stone.diffuseColor = new Color3(1, 1, 1);
         this.stone.specularColor = new Color3(0.05, 0.05, 0.05);
         this.lit = new StandardMaterial('stoneLit', scene);
         this.lit.diffuseColor = new Color3(0.3, 0.8, 0.9);
@@ -47,17 +48,18 @@ export class StoneView {
             const root = new TransformNode(`stone_${z.id}`, this.scene);
             root.position.set(p.x, this.ground.sample(p.x, p.y), p.y);
             const md = { stoneId: z.id };
-            const base = staticMesh(this.scene, 'p_base', `stoneBase_${z.id}`);
+            const base = staticMesh(this.scene, 'pv_base', `stoneBase_${z.id}`);
             base.material = this.stone;
-            const ring = staticMesh(this.scene, 'p_aro', `stoneRing_${z.id}`);
-            const crystal = staticMesh(this.scene, 'p_cristal', `stoneCrystal_${z.id}`);
+            const crystal = staticMesh(this.scene, 'pv_cristal', `stoneCrystal_${z.id}`);
             crystal.position.y = 1.6;
-            for (const m of [base, ring, crystal]) {
+            for (const m of [base, crystal]) {
                 m.parent = root;
                 m.metadata = md;
-                m.isPickable = true;
             }
-            this.els.set(z.id, { root, crystal, ring, phase: this.els.size * 1.3 });
+            // Sólo el cristal abre los destinos: el piso se camina y un clic en él es para andar.
+            base.isPickable = false;
+            crystal.isPickable = true;
+            this.els.set(z.id, { root, crystal, phase: this.els.size * 1.3 });
         }
     }
 
@@ -83,7 +85,6 @@ export class StoneView {
             // El suelo de una página lejana llega después de crear la piedra.
             e.root.position.y = this.ground.sample(e.root.position.x, e.root.position.z);
             e.crystal.material = mat;
-            e.ring.material = mat;
             e.crystal.rotation.y = this.time * visual.rotationSpeed + e.phase;
             e.crystal.position.y = 1.6 + Math.sin(this.time * 1.6 + e.phase) * visual.bobAmplitude;
         }

@@ -22,7 +22,8 @@ import { StoneView } from './render/stoneView';
 import { WeatherView } from './render/weatherView';
 import { NAVIDAD, NAVIDAD_STONE } from './world/navidad';
 import { WEATHER_KINDS } from './data/zonesSchema';
-import { StoneBook, faceYawDeg, mapCoords, parseStones, prepareStoneArrival, type StoneDef } from './world/stones';
+import { StoneBook, faceYawDeg, mapCoords, parseStones, prepareStoneArrival, stoneObstacles, type StoneDef } from './world/stones';
+import type { RectObstacle } from './sim/navGrid';
 import { boatAt, boatOpen, canBoard, parseBoats, type BoatDef } from './world/boats';
 import stonesJson from '../data/stones.json';
 import { loadFx } from './data/fxSchema';
@@ -285,13 +286,29 @@ const boatAllowed = (b: BoatDef): boolean =>
 const stoneView = new StoneView(view.scene, view.heights);
 /** Posición real de cada Piedra Pintada: la casilla caminable más cercana a la de los datos. */
 const stonePos = new Map<string, { x: number; y: number }>();
+/**
+ * CDX-BLENDER-02: Piedras ya asentadas, con pilares y altar marcados en la rejilla. Desde ahí no se
+ * mueven (su centro ya no es pisable). `stoneSolids` los guarda para que el editor los vuelva a marcar.
+ */
+const settledStones = new Set<string>();
+const stoneSolids: RectObstacle[] = [];
+const settleStone = (id: string, p: { x: number; y: number }): void => {
+    stonePos.set(id, p);
+    if (benchMode || settledStones.has(id)) return;
+    settledStones.add(id);
+    for (const o of stoneObstacles(p)) {
+        stoneSolids.push(o);
+        outdoorGrid.stamp(o);
+    }
+};
 const stoneAt = (z: StoneDef): { x: number; y: number } => {
     let p = stonePos.get(z.id);
     if (!p) {
         // Fuera de la parcela la página aún no existe: vale el sitio de los datos (las pruebas lo exigen pisable).
         const inPlot = z.x >= 0 && z.y >= 0 && z.x <= overworld.def.width && z.y <= overworld.def.depth;
         const cell = inPlot ? world.grid.nearestWalkable({ x: z.x, y: z.y }) : -1;
-        stonePos.set(z.id, (p = cell >= 0 ? world.grid.center(cell) : { x: z.x, y: z.y }));
+        if (cell >= 0) settleStone(z.id, (p = world.grid.center(cell)));
+        else stonePos.set(z.id, (p = { x: z.x, y: z.y }));
     }
     return p;
 };
@@ -301,12 +318,18 @@ const arriveAt = (z: StoneDef): { x: number; y: number } => {
         ensure: (x0, y0, x1, y1) => overworld.stream.ensure(x0, y0, x1, y1),
         nearestWalkable: (p, maxRing) => outdoorGrid.nearestWalkable(p, maxRing),
         center: (cell) => outdoorGrid.center(cell),
-    });
+    }, 4, settledStones.has(z.id));
     if (!prepared) {
         console.warn(`[piedras] no hay llegada transitable para ${z.id}; se usa el inicio seguro`);
         return { ...overworld.def.playerStart };
     }
-    stonePos.set(z.id, prepared.stone);
+    const moved = !settledStones.has(z.id);
+    settleStone(z.id, prepared.stone);
+    // Recién asentada: la llegada se busca con los pilares y el altar ya marcados.
+    if (moved) {
+        const cell = outdoorGrid.nearestWalkable(prepared.arrival);
+        if (cell >= 0) return outdoorGrid.center(cell);
+    }
     return prepared.arrival;
 };
 let stones = new StoneBook(stonesDef);
@@ -781,7 +804,7 @@ function editorApply(
                     applyStones: applyStonesJson,
                     refreshMap: refreshMapWorld,
                     refreshPropSolids: pushExtraSolids,
-                    extraObstacles: () => (benchMode ? [] : [BANK_LOCATION.building]),
+                    extraObstacles: () => (benchMode ? [] : [BANK_LOCATION.building, ...stoneSolids]),
                     refreshHouses: () =>
                         houses?.setHouses(
                             overworld.vegetation.props.filter((p) => p.kind === 'house'),

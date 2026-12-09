@@ -58,8 +58,8 @@ describe('assets/models', () => {
             'flora_rebanada.glb',
             'flora_laminas.glb',
             'piedra_rebanada.glb',
-            // CDX-BLENDER-02: la Piedra Pintada tallada elegida, fija; el cristal lo anima el juego.
-            'piedra_candidata_3.glb',
+            // CDX-BLENDER-02: la Piedra Pintada tallada de las Piedras de viaje, fija; el cristal lo anima el juego.
+            'piedra_viaje.glb',
         ];
         const missing = readdirSync(DIR).filter(
             (f) => f.endsWith('.glb') && !FIXED.includes(f) && clips(f).length === 0,

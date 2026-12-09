@@ -1,3 +1,12 @@
+## 2026-12-09 · CDX-BLENDER-02: la Piedra tallada en todas las Piedras de viaje (Claude coordinador)
+
+- El creador pidió poner la tallada en todas las Piedras («ponla en todas»). `scripts/integrar_piedra_viaje.py` (antes `integrar_piedra_candidatas.py`) genera `assets/models/piedra_viaje.glb`. Las mallas se llaman `pv_base` y `pv_cristal`; el GLB lo carga `staticModels`, con la corrección de gamma del color por vértice. `stoneView` deja el aro y el material plano. El cristal flota a 1,6 m, y sólo él abre el menú de destinos.
+- **Colisión.** `stoneObstacles` añade cuatro pilares de 0,95 × 1,3 m a 3,55 m y el altar de 2,2 m. `main.ts` los marca al asentar cada Piedra, una sola vez, y los vuelve a marcar tras una edición en caliente (`extraObstacles`). Una Piedra asentada no se recoloca con `nearestWalkable`, porque su propio altar la empujaría fuera del centro.
+- **Asiento.** La huella `stone` pasa de 3,2 a 9,2 m (`data/terrain.json`). Al crecer, chocaba con otras plataformas: `isla01_asiento` y `structures` fallaban por el letrero doble de Iguanera y por la casa (62, −224) junto a la Piedra de Cambutal. Se movió el letrero a (640, 251) y la Piedra de Cambutal a (50, −210), y vuelven a pasar.
+- Se retiró el hito `piedra_candidata_3` (vegetación y GLB). PROCEDENCIA tiene una fila nueva y la vieja anota el retiro.
+- **Electron**, en Iguanera, Pedasol, Raspadura, Cerro Punta y Cambutal: se llega al piso, la orden de ir al pilar o al altar se queda fuera de ellos, y el color es el de Codex (`work/claude-piedra/todas-*.jpg`, `todas.js`, `cambutal.js`). Prueba: `tests/cdxblender02_propSolids.test.ts` (pilares y altar sólidos, piso libre, la llegada cae en el piso y tiene camino de salida).
+- Pendiente: las Piedras de Navidad y la Barriada siguen con el modelo viejo.
+
 ## 2026-12-09 · CAM-PUL-01: cámara, zoom y clic para moverse (Claude, sesión de cámara)
 
 - **Zoom.** La rueda se normaliza a muescas (ratón y panel táctil iguales); cada muesca multiplica la distancia por 1,12 y la distancia que se ve la persigue con su propia velocidad. Teclas `NumpadAdd`/`NumpadSubtract` mantenidas. Medido: 3 muescas = 28→39 m en unos 0,7 s, sin salto.
