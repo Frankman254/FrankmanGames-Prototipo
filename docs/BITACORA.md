@@ -1,3 +1,14 @@
+## 2026-12-09 · CAM-PUL-01: cámara, zoom y clic para moverse (Claude, sesión de cámara)
+
+- **Zoom.** La rueda se normaliza a muescas (ratón y panel táctil iguales); cada muesca multiplica la distancia por 1,12 y la distancia que se ve la persigue con su propia velocidad. Teclas `NumpadAdd`/`NumpadSubtract` mantenidas. Medido: 3 muescas = 28→39 m en unos 0,7 s, sin salto.
+- **Cámara baja.** `minPitchDeg` 12→−8. Por debajo de 14° la cámara se acerca por el rayo para no atravesar el suelo y sube el punto de mira: mira al personaje desde abajo.
+- **Interiores y cripta.** Distancia mínima al entrar (12 m) y tope 20 m en casas. Si un muro tapa, la cámara sube por encima (hasta +70°, rápida al subir y lenta al bajar) en vez de pegarse a la cabeza, sin atravesar el muro. En la cripta, junto a una esquina y a 19°: antes 1,7 m, ahora 13 m en los 12 ángulos.
+- **Cámara inteligente.** La rama semiautomática estaba vacía: ahora gira despacio detrás de la marcha (no parada, ni recién girada a mano, ni al recular). La automática se ponía delante del personaje (+180 de más): ahora va detrás mirando al enemigo.
+- **Fijado.** Espacio (o `Numpad0`): vista alta isométrica (64°, 22 m) centrada entre el personaje y el objetivo (ataque, último o el más cercano). Se puede seguir girando y haciendo zoom; al soltar vuelve a la de antes.
+- **Clic para moverse.** Zona muerta de 0,9 m: un clic sobre el personaje no lo mueve (medido: posición idéntica 600 ms). Al mantener el clic no se recalcula la ruta si el destino cambia menos de 0,6 m. El giro visual del cuerpo es más suave. No se tocó `moveSpeed` (dato de clase) ni se añadió una rampa de arranque en `src/sim/`, porque cambiaría las pruebas de velocidad: queda para el creador.
+- **Cifras PROPUESTA** en `data/camera.json` (`feel`) y `data/player.json`. Textos nuevos traducidos en `data/i18n/en.ui.json`.
+- **Evidencia.** `work/claude-camara/`: `cam-01/02` zoom, `cam-03` cámara baja, `cam-04` fijado, `cam-05` clic sobre el personaje, `cam-07/08` cripta, y `MEDICIONES.md`. Pruebas en `tests/camera/camPul01.test.ts`.
+
 ## 2026-12-09 · Suelo de tierra bajo el pasto, pasto tupido y viento sin gelatina (Claude «REB-14»)
 
 - **TEX-INT-01, regla de tierra.** La zona de pasto ya no lleva `pasto_sabana`: usa la familia `tierra` (las variantes del sendero calibradas a un tono oscuro y húmedo, PROPUESTA) con manchas de hojarasca por ruido. Capturas y coste en `work/claude-texint01/tierra/` (`mosaico2.jpg`, `serie2.log`: 136 fps en el muelle).

@@ -1,5 +1,5 @@
 import { loadGameData } from './data';
-import { tr } from './i18n';
+import { tr, trf } from './i18n';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
 import { casaCreadorDoor, isCasaCreador } from './world/casaCreador';
 import { StreetView } from './render/streetView';
@@ -60,7 +60,8 @@ import { grantAllItems } from './rpg/devItems';
 import { forceDeath, exhaustPulse, forceDeathAndExhaust } from './rpg/devDeath';
 import { SceneInspector } from './ui/dev/inspector';
 import { levelRangeOf } from './sim/levelRange';
-import { CAMERA_MODES, type CameraMode, type FramingId } from './camera';
+import { CAMERA_MODES, wheelNotches, type CameraMode, type FramingId } from './camera';
+import { clickMovesPlayer, holdShouldRepath } from './ui/clickMove';
 import { CAMERA_MODE_NAMES } from './ui/menus/screens/modals';
 import { buildOverworld, withOverworldZone } from './world/overworld';
 import { CharacterPreview } from './render/characterPreview';
@@ -110,6 +111,42 @@ const SIM_HZ = 60;
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const perfEl = document.getElementById('perf')!;
 const perf = new PerfOverlay(perfEl);
+
+/** CAM-PUL-01: enemigo del fijado isométrico (null = centrado en el personaje). */
+let cameraLockId: number | null = null;
+/**
+ * Fijado de objetivo: vista isométrica alta para apuntar hechizos. Toma el último
+ * objetivo del jugador o, si no hay, el enemigo vivo más cercano a tiro.
+ */
+function toggleCameraLock(): void {
+    const rig = view.rig;
+    if (rig.isLocked) {
+        rig.setLock(false);
+        cameraLockId = null;
+        menus?.toast(tr('Cámara libre'), 'info');
+        return;
+    }
+    const p = world.player;
+    const alive = (id: number | null): boolean =>
+        id !== null && world.enemies.list.some((e) => e.id === id && e.state !== 'dead');
+    let id: number | null = alive(p.attackTarget) ? p.attackTarget : alive(p.lastTarget) ? p.lastTarget : null;
+    if (id === null) {
+        let best = rig.feel.lockMaxRange;
+        for (const e of world.enemies.list) {
+            if (e.state === 'dead' || e.hidden) continue;
+            const d = Math.hypot(e.pos.x - p.pos.x, e.pos.y - p.pos.y);
+            if (d < best) {
+                best = d;
+                id = e.id;
+            }
+        }
+    }
+    cameraLockId = id;
+    rig.setLock(true);
+    const target = id === null ? undefined : world.enemies.list.find((e) => e.id === id);
+    const name = target ? world.content.enemies[target.def.id]?.name : null;
+    menus?.toast(name ? trf('Fijado: {name}', { name: tr(name) }) : tr('Vista de apuntado'), 'info');
+}
 
 /** Modo de cámara elegido; en interiores siempre se sigue al personaje. */
 let cameraMode: CameraMode = 'manual';
@@ -489,7 +526,8 @@ function switchInterior(inside: boolean, outdoor = false): void {
     );
     view.rig.blockers = inside ? [] : view.vegetation.solids;
     view.rig.blockerMode = inside && !outdoor ? 'inside' : 'ray';
-    view.rig.distanceCap = inside && !outdoor ? 14 : null;
+    // CAM-PUL-01: en casas y edificios la cámara puede alejarse más (antes, 14 m).
+    view.rig.distanceCap = inside && !outdoor ? view.rig.feel.interiorMaxDistance : null;
     applyCameraMode();
     // Estar en el edificio no concede acceso: se habla con el empleado o cofre.
     session?.setBankAccess(false);
@@ -1040,6 +1078,11 @@ function moveToGround(sx: number, sy: number, stamp: number): void {
             return;
         }
     }
+    // CAM-PUL-01: un clic sobre el personaje o muy cerca no lo mueve (antes daba un tirón).
+    if (!clickMovesPlayer(world.player.pos, p, world.data.player)) {
+        pendingClickStamp = null;
+        return;
+    }
     world.commandMove(p); // la orden entra antes del siguiente tick
     pendingClickStamp = world.player.path.length > 0 ? stamp : null;
 }
@@ -1567,7 +1610,8 @@ function cursorAim(): { point: { x: number; y: number }; targetId: number | null
 canvas.addEventListener(
     'wheel',
     (e) => {
-        view.rig.zoomBy(Math.sign(e.deltaY) * 2);
+        // CAM-PUL-01: muescas normalizadas (ratón y panel táctil iguales) y zoom suave en el rig.
+        view.rig.zoomBy(wheelNotches(e.deltaY, e.deltaMode));
         e.preventDefault();
     },
     { passive: false },
@@ -1987,6 +2031,10 @@ menus?.onAction((a) => {
             );
         return;
     }
+    if (a === 'cameraLock') {
+        toggleCameraLock();
+        return;
+    }
     if (a === 'cameraNextMode') {
         cameraMode = CAMERA_MODES[(CAMERA_MODES.indexOf(cameraMode) + 1) % CAMERA_MODES.length]!;
         applyCameraMode();
@@ -2353,6 +2401,15 @@ view.engine.runRenderLoop(() => {
     if (!keyboardCaptured) {
         const turn = (input.isHeld(holdKeys('cameraRight')) ? 1 : 0) - (input.isHeld(holdKeys('cameraLeft')) ? 1 : 0);
         if (turn !== 0) view.rig.turn(turn * cameraKeySpeed * frameSeconds);
+        // CAM-PUL-01: zoom mantenido con teclas, suave como la rueda.
+        const zoom = (input.isHeld(holdKeys('cameraZoomOut')) ? 1 : 0) - (input.isHeld(holdKeys('cameraZoomIn')) ? 1 : 0);
+        if (zoom !== 0) view.rig.zoomBy(zoom * view.rig.feel.zoomKeyNotchesPerSecond * frameSeconds);
+    }
+    // CAM-PUL-01: el fijado sigue al objetivo mientras viva; si muere, centra al personaje.
+    if (view.rig.isLocked) {
+        const e = cameraLockId === null ? undefined : world.enemies.list.find((x) => x.id === cameraLockId);
+        if (!e || e.state === 'dead') cameraLockId = null;
+        view.rig.lockPoint = e && e.state !== 'dead' ? { x: e.pos.x, z: e.pos.y } : null;
     }
     // Depuración del ciclo día/noche en teclas F (1–6, Q, E y R son del juego).
     if (!keyboardCaptured && input.consumeKey('F2')) world.timeScale = world.timeScale === 1 ? 40 : 1;
@@ -2411,7 +2468,9 @@ view.engine.runRenderLoop(() => {
                 world.commandAttack(holdEnemy);
             } else {
                 const p = view.pickGround(input.x, input.y);
-                if (p) world.commandMove(p);
+                // CAM-PUL-01: con el cursor sobre el personaje, o casi en el mismo destino, no se retraza la ruta.
+                if (p && holdShouldRepath(world.player.pos, world.player.moveTarget, p, world.data.player))
+                    world.commandMove(p);
             }
         }
     }

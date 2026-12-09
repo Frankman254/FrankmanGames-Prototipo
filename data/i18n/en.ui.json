@@ -534,5 +534,11 @@
   "Catálogo de objetos {index}": "Item catalog {index}",
   "Las {pieces} piezas puestas a nivel {level}, con sus bonos de conjunto; puntos libres para repartir.": "The {pieces} pieces are equipped at level {level}, with their set bonuses; attribute points are free to distribute.",
   "{count} hechizos actuales de clase y universales, incluidos los de QA; barra inicial con {bar} para revisar iconos y efectos.": "{count} current class and universal spells, including QA entries; the initial hotbar has {bar} for reviewing icons and effects.",
-  "{count} objetos reales · niveles {levels} · desde {first} hasta {last}.": "{count} actual items · levels {levels} · from {first} to {last}."
+  "{count} objetos reales · niveles {levels} · desde {first} hasta {last}.": "{count} actual items · levels {levels} · from {first} to {last}.",
+  "Fijar objetivo (vista isométrica para apuntar)": "Lock target (isometric aiming view)",
+  "Acercar la cámara (mantener)": "Zoom camera in (hold)",
+  "Alejar la cámara (mantener)": "Zoom camera out (hold)",
+  "Cámara libre": "Free camera",
+  "Vista de apuntado": "Aiming view",
+  "Fijado: {name}": "Locked: {name}"
 }

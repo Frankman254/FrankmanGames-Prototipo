@@ -1,4 +1,5 @@
 import { moveAngleTowards, wrapDegrees } from './damping';
+import { followHeadingYaw } from './feel';
 import { fitZoneCell, ZONE_VIEW_MARGIN, type ZoneCell } from './framing';
 import type { CameraMode, CameraPoint, CameraPose, CameraThreat, CameraTuning } from './types';
 
@@ -12,6 +13,10 @@ export interface ModeInput {
     tuning: CameraTuning;
     /** Casilla vigente de la cámara estática y datos para encuadrarla. */
     zone?: { cell: ZoneCell; fovDeg: number; aspect: number };
+    /** CAM-PUL-01: velocidad del personaje (m/s en x, z) para que la cámara siga la marcha. */
+    heading?: { x: number; z: number };
+    /** Velocidad mínima para seguir la marcha; por defecto 1,5 m/s. */
+    followMinSpeed?: number;
 }
 
 export interface ModeTarget {
@@ -58,11 +63,16 @@ export function modeTarget(input: ModeInput): ModeTarget {
     // Modo Manual y Semiautomático: no cambian el foco ni la distancia por amenazas.
     if (mode === 'manual' || mode === 'semiAuto') {
         let desiredYaw = pose.yawDeg;
-        // Semiautomático: gira solo si el jugador no lo ha tocado recientemente.
-        if (mode === 'semiAuto' && input.manualPause <= 0) {
-            // Gira despacio hacia detrás del personaje (usar el último movimiento como referencia).
-            // Sin amenazas, se queda en el yaw actual.
-        }
+        // CAM-PUL-01: el Semiautomático gira despacio hasta quedar detrás de la marcha,
+        // salvo justo después de un giro del jugador.
+        if (mode === 'semiAuto' && input.manualPause <= 0 && input.heading)
+            desiredYaw = followHeadingYaw(
+                pose.yawDeg,
+                input.heading,
+                tuning.smartTurnRateDeg,
+                input.dt,
+                input.followMinSpeed ?? 1.5,
+            );
         return { focus: target, pose: { yawDeg: desiredYaw, pitchDeg: pose.pitchDeg, distance: pose.distance } };
     }
     // Modo Automático y Encuadre de combate: ajustan distancia y foco según amenazas.
@@ -75,7 +85,9 @@ export function modeTarget(input: ModeInput): ModeTarget {
             const nearest = threats.reduce((a, c) =>
                 Math.hypot(c.x - target.x, c.z - target.z) < Math.hypot(a.x - target.x, a.z - target.z) ? c : a,
             );
-            const ideal = wrapDegrees((Math.atan2(nearest.x - target.x, nearest.z - target.z) * 180) / Math.PI + 180);
+            // CAM-PUL-01: la cámara se pone detrás del personaje mirando al enemigo (antes
+            // sumaba 180° y se colocaba detrás del enemigo, de cara al jugador).
+            const ideal = wrapDegrees((Math.atan2(nearest.x - target.x, nearest.z - target.z) * 180) / Math.PI);
             desiredYaw = moveAngleTowards(pose.yawDeg, ideal, tuning.smartTurnRateDeg * input.dt);
         }
         // Encuadre de combate: siempre encuadra al grupo de amenazas.
@@ -91,5 +103,20 @@ export function modeTarget(input: ModeInput): ModeTarget {
             },
         };
     }
+    // Automático sin peligro: sigue la marcha como el Semiautomático.
+    if (mode === 'auto' && input.manualPause <= 0 && input.heading)
+        return {
+            focus: target,
+            pose: {
+                ...pose,
+                yawDeg: followHeadingYaw(
+                    pose.yawDeg,
+                    input.heading,
+                    tuning.smartTurnRateDeg,
+                    input.dt,
+                    input.followMinSpeed ?? 1.5,
+                ),
+            },
+        };
     return { focus: target, pose };
 }

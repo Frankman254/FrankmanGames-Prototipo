@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Códigos de KeyboardEvent.code (posición física; en el teclado español Semicolon es la Ñ). Barra de hechizos en hasta 3 filas de 10: QWERTYUIOP, ASDFGHJKLÑ y ZXCVBNM,./. La fila 3 sale sin tecla por defecto — el jugador las asigna en Opciones → Atajos. La barra de objetos usa toda la fila 1–0. Paneles: B mochila, C personaje, V libro, N diario, M mapa; Inicio edita la interfaz. Los antiguos accesos numéricos de cámara, pesca y compendio pasan al teclado numérico. Z cambia el modo de cámara. Todo se puede cambiar en Opciones → Atajos y se guarda localmente.",
+  "_nota": "Códigos de KeyboardEvent.code (posición física; en el teclado español Semicolon es la Ñ). Barra de hechizos en hasta 3 filas de 10: QWERTYUIOP, ASDFGHJKLÑ y ZXCVBNM,./. La fila 3 sale sin tecla por defecto — el jugador las asigna en Opciones → Atajos. La barra de objetos usa toda la fila 1–0. Paneles: B mochila, C personaje, V libro, N diario, M mapa; Inicio edita la interfaz. Los antiguos accesos numéricos de cámara, pesca y compendio pasan al teclado numérico. Z cambia el modo de cámara. Espacio (o 0 del teclado numérico) fija el objetivo con vista isométrica para apuntar; + y − del teclado numérico acercan y alejan la cámara (CAM-PUL-01). Todo se puede cambiar en Opciones → Atajos y se guarda localmente.",
   "actions": {
     "hotbar1": ["KeyQ"],
     "hotbar2": ["KeyW"],
@@ -62,6 +62,9 @@
     "cameraIsometric": ["Numpad7"],
     "cameraCinematic": ["Numpad8"],
     "cameraNextMode": ["KeyZ", "MouseMiddle"],
+    "cameraLock": ["Space", "Numpad0"],
+    "cameraZoomIn": ["NumpadAdd"],
+    "cameraZoomOut": ["NumpadSubtract"],
     "castModeNext": [],
     "toggleFlight": ["Tab"],
     "moveClick": ["MouseLeft"],

@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Cámara 3D orbital que sigue al jugador. Ángulos en grados, distancias en metros. Mantener pulsada la rueda y arrastrar gira el yaw (libre) y el pitch (entre minPitchDeg y maxPitchDeg); la rueda hace zoom.",
+  "_nota": "Cámara 3D orbital que sigue al jugador. Ángulos en grados, distancias en metros. Mantener pulsada la rueda y arrastrar gira el yaw (libre) y el pitch (entre minPitchDeg y maxPitchDeg); la rueda hace zoom. CAM-PUL-01: minPitchDeg pasa de 12 a -8 para bajar la cámara casi al ras del personaje.",
   "pitchDeg": 55,
   "yawDeg": 45,
   "distance": 20,
@@ -8,12 +8,35 @@
   "followLerpPerSecond": 8,
   "minDistance": 2.5,
   "maxDistance": 70,
-  "minPitchDeg": 12,
+  "minPitchDeg": -8,
   "maxPitchDeg": 82,
   "orbitDegPerPixel": 0.3,
   "invertX": false,
   "invertY": false,
   "groundClearance": 1.5,
   "_tuning": "Modos de cámara. smartTurnRateDeg: grados por segundo que gira sola la inteligente; manualPauseSeconds: cuánto respeta un giro tuyo; zoneCellSize: casilla de la cámara estática, la de las coordenadas del mapa.",
-  "tuning": { "smartTurnRateDeg": 32, "manualPauseSeconds": 2.5, "zoneCellSize": 32 }
+  "tuning": {
+    "smartTurnRateDeg": 32,
+    "manualPauseSeconds": 2.5,
+    "zoneCellSize": 32
+  },
+  "_feel": "CAM-PUL-01 (2026-12-09), PROPUESTA. zoomStepFactor: la rueda multiplica la distancia por este factor por muesca; zoomKeyNotchesPerSecond: muescas por segundo con las teclas de zoom; zoomRate: velocidad (1/s) con la que el zoom llega a su destino. lowPitchStartDeg: por debajo, la cámara baja al ras, se acerca para no atravesar el suelo (lowGroundClearance m sobre él) y sube el punto de mira hasta lowLookLift m para mirar hacia arriba. interiorMinDistance/interiorMaxDistance: distancia mínima al entrar y tope en interiores. wallLiftMaxDeg, wallLiftUpRate y wallLiftRate: en interiores la cámara sube hasta esos grados por encima de un muro en vez de pegarse a la cabeza (sube rápido y baja despacio). followMinSpeed: m/s a partir de los que la semiautomática sigue la marcha. lock*: fijado isométrico (inclinación, distancia, peso del objetivo en el foco y alcance).",
+  "feel": {
+    "zoomStepFactor": 1.12,
+    "zoomKeyNotchesPerSecond": 6,
+    "zoomRate": 6,
+    "lowPitchStartDeg": 14,
+    "lowLookLift": 1.1,
+    "lowGroundClearance": 0.35,
+    "interiorMinDistance": 12,
+    "interiorMaxDistance": 20,
+    "wallLiftMaxDeg": 70,
+    "wallLiftRate": 3,
+    "wallLiftUpRate": 10,
+    "followMinSpeed": 1.5,
+    "lockPitchDeg": 64,
+    "lockDistance": 22,
+    "lockTargetWeight": 0.4,
+    "lockMaxRange": 26
+  }
 }

@@ -198,7 +198,8 @@ export class PlayerAvatar {
         const m = this.model;
         m.root.position.set(x, y, z);
         const targetYaw = -p.facing;
-        this.visualYaw = this.visualYaw === null ? targetYaw : dampRadians(this.visualYaw, targetYaw, 22, dt);
+        // CAM-PUL-01: giro más suave (antes 22/s, que en un clic cercano parecía un latigazo).
+        this.visualYaw = this.visualYaw === null ? targetYaw : dampRadians(this.visualYaw, targetYaw, 12, dt);
         m.root.rotation.y = this.visualYaw;
 
         // Montado no camina: anda la montura; el jinete va sentado (reposo + postura de jinete).

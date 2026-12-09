@@ -19,5 +19,8 @@
   "_commandQueueWindow": "Ventana (s) para encolar un hechizo. Si el jugador pulsa un hechizo mientras está ocupado (lanzando o en GCD) y le faltan commandQueueWindow segundos o menos para quedar libre, la orden se guarda y se lanza en cuanto pueda. Se guarda una sola: la última pulsación sustituye a la anterior. 0 = desactivado.",
   "commandQueueWindow": 0.3,
   "_aimAssistRadius": "Radio (m) de asistencia al apuntar. Si el cursor cae dentro de este radio de un enemigo, el apuntado se pega al enemigo más cercano. 0 = desactivado.",
-  "aimAssistRadius": 1.5
+  "aimAssistRadius": 1.5,
+  "_clickMove": "CAM-PUL-01 (2026-12-09), PROPUESTA. clickDeadZone: radio (m) alrededor del personaje en el que un clic no lo mueve. holdRepathMinDistance: al mantener el clic, metros que debe cambiar el destino para volver a trazar la ruta (evita tirones). La velocidad (moveSpeed) es de la clase y no se toca.",
+  "clickDeadZone": 0.9,
+  "holdRepathMinDistance": 0.6
 }

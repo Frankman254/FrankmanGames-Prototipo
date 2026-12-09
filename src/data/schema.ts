@@ -1,6 +1,7 @@
 // Tipos de datos ajustables y su parseo con validación. Todo número aquí es
 // PROPUESTA: vive en `data/*.json`, no en el código.
 import type { CameraTuning } from '../camera/types';
+import type { CameraFeel } from '../camera/feel';
 import type { PathDef } from '../sim/paths';
 import type { SharedWorld, NavPaint, RectObstacle } from '../sim/navGrid';
 import { ELEMENTS, type Element } from '../rpg/contracts';
@@ -24,6 +25,35 @@ export interface CameraDef {
   groundClearance: number;
   /** Ajustes de los modos de cámara (giro de la inteligente, casilla de la estática…). */
   tuning: Partial<CameraTuning>;
+  /** CAM-PUL-01: tacto (zoom suave, cámara baja, muros de interiores, fijado isométrico). */
+  feel: Partial<CameraFeel>;
+}
+
+function parseCameraFeel(r: Reader, o: Record<string, unknown>): Partial<CameraFeel> {
+  if (o['feel'] === undefined) return {};
+  const c = r.child('feel');
+  const f = c.obj(o['feel']);
+  const out: Partial<CameraFeel> = {};
+  const opt = (key: keyof CameraFeel, min: number, max: number): void => {
+    if (f[key] !== undefined) out[key] = c.num(f, key, { min, max });
+  };
+  opt('zoomStepFactor', 1.01, 2);
+  opt('zoomKeyNotchesPerSecond', 0.5, 30);
+  opt('zoomRate', 0.5, 40);
+  opt('lowPitchStartDeg', -30, 60);
+  opt('lowLookLift', 0, 5);
+  opt('lowGroundClearance', 0.05, 5);
+  opt('interiorMinDistance', 1, 60);
+  opt('interiorMaxDistance', 2, 120);
+  opt('wallLiftMaxDeg', 0, 80);
+  opt('wallLiftRate', 0.1, 30);
+  opt('wallLiftUpRate', 0.1, 60);
+  opt('followMinSpeed', 0, 20);
+  opt('lockPitchDeg', 10, 89);
+  opt('lockDistance', 2, 120);
+  opt('lockTargetWeight', 0, 0.5);
+  opt('lockMaxRange', 0, 200);
+  return out;
 }
 
 function parseCameraTuning(r: Reader, o: Record<string, unknown>): Partial<CameraTuning> {
@@ -42,7 +72,8 @@ export function parseCamera(raw: unknown): CameraDef {
   const o = r.obj(raw);
   const minDistance = r.num(o, 'minDistance', { min: 1 });
   const maxDistance = r.num(o, 'maxDistance', { min: minDistance });
-  const minPitchDeg = r.num(o, 'minPitchDeg', { min: 1, max: 89, def: 15 });
+  // CAM-PUL-01: la inclinación puede ser negativa (cámara al ras mirando hacia arriba).
+  const minPitchDeg = r.num(o, 'minPitchDeg', { min: -30, max: 89, def: 15 });
   const maxPitchDeg = r.num(o, 'maxPitchDeg', { min: minPitchDeg, max: 89, def: 80 });
   const bool = (key: string): boolean => {
     const v = o[key];
@@ -65,6 +96,7 @@ export function parseCamera(raw: unknown): CameraDef {
     invertY: bool('invertY'),
     groundClearance: r.num(o, 'groundClearance', { min: 0, max: 20, def: 1.5 }),
     tuning: parseCameraTuning(r, o),
+    feel: parseCameraFeel(r, o),
   };
 }
 
@@ -208,6 +240,10 @@ export interface PlayerDef {
   commandQueueWindow: number;
   /** Radio (m) de asistencia al apuntar. Si el cursor cae dentro de este radio de un enemigo, se pega al más cercano. 0 = desactivado. */
   aimAssistRadius: number;
+  /** CAM-PUL-01: radio (m) alrededor del personaje en el que un clic no lo mueve. */
+  clickDeadZone: number;
+  /** CAM-PUL-01: al mantener el clic, metros que debe cambiar el destino para retrazar la ruta. */
+  holdRepathMinDistance: number;
 }
 
 function parseClassCost(r: Reader, raw: unknown): Record<string, number> {
@@ -245,6 +281,8 @@ export function parsePlayer(raw: unknown): PlayerDef {
     clickTalkRadius: r.num(o, 'clickTalkRadius', { min: 0.1, max: 10 }),
     commandQueueWindow: r.num(o, 'commandQueueWindow', { min: 0, max: 2, def: 0.3 }),
     aimAssistRadius: r.num(o, 'aimAssistRadius', { min: 0, max: 5, def: 1.5 }),
+    clickDeadZone: r.num(o, 'clickDeadZone', { min: 0, max: 5, def: 0 }),
+    holdRepathMinDistance: r.num(o, 'holdRepathMinDistance', { min: 0, max: 5, def: 0 }),
   };
 }
 

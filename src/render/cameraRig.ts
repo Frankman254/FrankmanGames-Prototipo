@@ -10,6 +10,15 @@ import {
     DEFAULT_FRAMINGS,
     blockersOccludingRay,
     distanceBeforeBlocker,
+    DEFAULT_CAMERA_FEEL,
+    groundClearanceAt,
+    groundSafeDistance,
+    lockDistance,
+    lockFocus,
+    lowLookLift,
+    wallLiftDeg,
+    zoomDistance,
+    type CameraFeel,
     modeTarget,
     nextZoneCell,
     type ZoneCell,
@@ -81,6 +90,20 @@ export class CameraRig {
     occludingTargetAlpha = 0.35;
     /** Suavidad de la transición de opacidad. */
     occludingFadeRate = 4;
+    /** CAM-PUL-01: tacto de la cámara (zoom, cámara baja, muros, fijado). */
+    readonly feel: CameraFeel;
+    /** Grados que la cámara ha subido sola para ver por encima de un muro (interiores). */
+    private shownLift = 0;
+    /** Velocidad suavizada del personaje, para que la semiautomática siga la marcha. */
+    private readonly moveVel = { x: 0, z: 0 };
+    private readonly prevTarget = new Vector3();
+    private prevTargetValid = false;
+    /** Fijado isométrico: activo, objetivo (si lo hay) y pose de antes para volver a ella. */
+    private locked = false;
+    lockPoint: { x: number; z: number } | null = null;
+    private beforeLock: { pitchDeg: number; distance: number } | null = null;
+    /** Punto al que mira la cámara en este fotograma. */
+    readonly lookPoint = new Vector3();
 
     constructor(
         scene: Scene,
@@ -97,6 +120,40 @@ export class CameraRig {
         this.shownPitch = def.pitchDeg;
         this.shownDistance = def.distance;
         this.tuning = { ...DEFAULT_CAMERA_TUNING, ...def.tuning };
+        this.feel = { ...DEFAULT_CAMERA_FEEL, ...def.feel };
+    }
+
+    /** Tope de alejamiento vigente (el de la escena o el de los datos). */
+    private get maxDistance(): number {
+        return this.distanceCap ?? this.def.maxDistance;
+    }
+
+    /** ¿Está activo el fijado isométrico? */
+    get isLocked(): boolean {
+        return this.locked;
+    }
+
+    /**
+     * Fijado isométrico (CAM-PUL-01): lleva la cámara con suavidad a una vista alta,
+     * buena para apuntar hechizos, sin tocar el giro. El jugador puede seguir girando y
+     * haciendo zoom; al soltar el fijado vuelve a la inclinación y distancia de antes.
+     */
+    setLock(on: boolean): void {
+        if (on === this.locked) return;
+        this.locked = on;
+        if (on) {
+            this.beforeLock = { pitchDeg: this.pitchDeg, distance: this.distance };
+            this.pitchDeg = Math.min(this.def.maxPitchDeg, Math.max(this.def.minPitchDeg, this.feel.lockPitchDeg));
+            this.distance = Math.min(this.maxDistance, Math.max(this.def.minDistance, this.feel.lockDistance));
+        } else {
+            if (this.beforeLock) {
+                this.pitchDeg = this.beforeLock.pitchDeg;
+                this.distance = Math.min(this.maxDistance, Math.max(this.def.minDistance, this.beforeLock.distance));
+            }
+            this.beforeLock = null;
+            this.lockPoint = null;
+        }
+        this.manualPause = this.tuning.manualPauseSeconds;
     }
 
     /** Distancia que se ve ahora (con su suavizado). */
@@ -104,18 +161,32 @@ export class CameraRig {
         return this.shownDistance;
     }
 
-    zoomBy(steps: number): void {
-        // Cada paso es proporcional a la distancia: de cerca se afina y de lejos no hace falta girar la rueda sin fin (F14).
-        const step = steps * Math.max(0.25, this.distance / 14);
-        this.distance = Math.min(
-            this.distanceCap ?? this.def.maxDistance,
-            Math.max(this.def.minDistance, this.distance + step),
+    /**
+     * Zoom en muescas (positivo aleja). CAM-PUL-01: cada muesca multiplica la distancia
+     * (de cerca se afina, de lejos no hace falta girar sin fin) y la distancia que se ve
+     * la persigue con `feel.zoomRate`, sin saltos.
+     */
+    zoomBy(notches: number): void {
+        this.distance = zoomDistance(
+            this.distance,
+            notches,
+            this.feel.zoomStepFactor,
+            this.def.minDistance,
+            this.maxDistance,
         );
         this.manualPause = this.tuning.manualPauseSeconds;
     }
 
+    /** Va a un encuadre con suavidad; suelta el fijado. */
+    private releaseLockSilently(): void {
+        this.locked = false;
+        this.beforeLock = null;
+        this.lockPoint = null;
+    }
+
     /** Va a un encuadre con suavidad. `default` es el de los datos; los demás, los de src/camera. */
     setFraming(id: FramingId): void {
+        this.releaseLockSilently();
         const pose =
             id === 'default'
                 ? { yawDeg: this.def.yawDeg, pitchDeg: this.def.pitchDeg, distance: this.def.distance }
@@ -141,10 +212,14 @@ export class CameraRig {
 
     /** Pone la distancia (dentro de los límites) y salta al próximo foco sin suavizado (cambio de escena). */
     jumpTo(distance: number): void {
-        this.distance = Math.min(this.distanceCap ?? this.def.maxDistance, Math.max(this.def.minDistance, distance));
+        // CAM-PUL-01: al entrar en un interior la cámara no se pega a la cabeza.
+        const min = this.blockerMode === 'inside' ? Math.max(this.def.minDistance, this.feel.interiorMinDistance) : this.def.minDistance;
+        this.distance = Math.min(this.maxDistance, Math.max(min, distance));
         this.shownDistance = this.distance;
         this.shownYaw = this.yawDeg;
         this.shownPitch = this.pitchDeg;
+        this.shownLift = 0;
+        this.prevTargetValid = false;
         this.initialised = false;
     }
 
@@ -177,13 +252,28 @@ export class CameraRig {
             this.mode === 'zone'
                 ? nextZoneCell(this.zoneCell, target.x, target.z, Math.max(4, this.tuning.zoneCellSize))
                 : null;
+        // Velocidad del personaje (no del foco): la semiautomática sigue la marcha.
+        if (this.prevTargetValid && frameSeconds > 0) {
+            const vx = (target.x - this.prevTarget.x) / frameSeconds;
+            const vz = (target.z - this.prevTarget.z) / frameSeconds;
+            // Un salto (teletransporte, cambio de escena) no cuenta como marcha.
+            const jump = Math.hypot(vx, vz) > 40;
+            this.moveVel.x = damp(this.moveVel.x, jump ? 0 : vx, 6, frameSeconds);
+            this.moveVel.z = damp(this.moveVel.z, jump ? 0 : vz, 6, frameSeconds);
+        }
+        this.prevTarget.copyFrom(target);
+        this.prevTargetValid = true;
         const engine = this.camera.getScene().getEngine();
         const aspect = engine.getRenderHeight() > 0 ? engine.getRenderWidth() / engine.getRenderHeight() : 16 / 9;
         const goal = modeTarget({
             zone: this.zoneCell ? { cell: this.zoneCell, fovDeg: this.def.fovDeg, aspect } : undefined,
             mode: this.mode,
-            target,
-            threats: this.threats,
+            target: this.locked
+                ? lockFocus(target, this.lockPoint, this.feel.lockTargetWeight, this.feel.lockMaxRange)
+                : target,
+            threats: this.locked ? [] : this.threats,
+            heading: this.locked ? undefined : this.moveVel,
+            followMinSpeed: this.feel.followMinSpeed,
             pose: { yawDeg: this.yawDeg, pitchDeg: this.pitchDeg, distance: this.distance },
             dt: frameSeconds,
             manualPause: this.manualPause,
@@ -192,10 +282,11 @@ export class CameraRig {
         // La cámara inteligente gira sola: ese giro pasa a ser el pedido.
         this.yawDeg = goal.pose.yawDeg;
         // La casilla pide la distancia que haga falta: el tope de zoom es para el jugador.
-        const goalDistance =
-            this.mode === 'zone'
-                ? goal.pose.distance
-                : Math.min(this.distanceCap ?? this.def.maxDistance, goal.pose.distance);
+        // Con el fijado, la cámara se aleja lo justo para ver también al objetivo.
+        const wanted = this.locked
+            ? Math.max(goal.pose.distance, this.lockPoint ? lockDistance(target, this.lockPoint, 0, this.feel.lockMaxRange) : 0)
+            : goal.pose.distance;
+        const goalDistance = this.mode === 'zone' ? wanted : Math.min(this.maxDistance, wanted);
         if (!this.initialised) {
             this.focus.set(goal.focus.x, goal.focus.y, goal.focus.z);
             this.focusVel.set(0, 0, 0);
@@ -237,19 +328,60 @@ export class CameraRig {
             // El giro responde más rápido que el seguimiento: va pegado a la mano.
             this.shownYaw = dampAngle(this.shownYaw, this.yawDeg, rate * 2.5, frameSeconds);
             this.shownPitch = damp(this.shownPitch, this.pitchDeg, rate * 2.5, frameSeconds);
-            this.shownDistance = damp(this.shownDistance, goalDistance, rate, frameSeconds);
+            // CAM-PUL-01: el zoom tiene su propia velocidad, más suave que el seguimiento.
+            this.shownDistance = damp(this.shownDistance, goalDistance, Math.min(rate, this.feel.zoomRate), frameSeconds);
         }
-        const pitch = this.shownPitch * DEG;
+        // Interiores: si un muro tapa el rayo, la cámara sube por encima de él en vez
+        // de pegarse a la cabeza; vuelve a bajar cuando el muro deja de estorbar.
+        const liftGoal =
+            this.blockerMode === 'inside' && this.blockers.length > 0
+                ? wallLiftDeg(
+                      { x: this.focus.x, y: this.focus.y + 1, z: this.focus.z },
+                      this.shownYaw,
+                      this.shownPitch,
+                      this.shownDistance,
+                      this.blockers.map((b) => ({ x: b.x, z: b.z, halfWidth: b.hw, halfDepth: b.hd, top: b.top })),
+                      this.def.maxPitchDeg,
+                      this.feel.wallLiftMaxDeg,
+                  )
+                : 0;
+        const liftRate = liftGoal > this.shownLift ? this.feel.wallLiftUpRate : this.feel.wallLiftRate;
+        this.shownLift = damp(this.shownLift, liftGoal, liftRate, frameSeconds);
+        const pitchDeg = Math.min(this.def.maxPitchDeg, this.shownPitch + this.shownLift);
+        const pitch = pitchDeg * DEG;
         const yaw = this.shownYaw * DEG;
         const dx = -Math.sin(yaw) * Math.cos(pitch);
         const dy = Math.sin(pitch);
         const dz = -Math.cos(yaw) * Math.cos(pitch);
-        const dist = this.unblockedDistance(dx, dy, dz);
+        let dist = this.unblockedDistance(dx, dy, dz);
+        const f = this.feel;
+        const clearance = groundClearanceAt(
+            pitchDeg,
+            f.lowPitchStartDeg,
+            this.def.minPitchDeg,
+            this.def.groundClearance,
+            f.lowGroundClearance,
+        );
+        // Cámara baja: se acerca por el rayo en vez de atravesar el suelo o una loma.
+        if (this.ground && pitchDeg < f.lowPitchStartDeg) {
+            const g = this.ground;
+            dist = groundSafeDistance(
+                { x: this.focus.x, y: this.focus.y + 1, z: this.focus.z },
+                { x: dx, y: dy, z: dz },
+                dist,
+                (x, z) => g.sample(x, z),
+                clearance,
+                Math.min(dist, 1.2),
+            );
+        }
         const p = this.camera.position;
         p.set(this.focus.x + dx * dist, this.focus.y + 1 + dy * dist, this.focus.z + dz * dist);
-        if (this.ground) p.y = Math.max(p.y, this.ground.sample(p.x, p.z) + this.def.groundClearance);
-        // Mira un poco por encima de los pies para que el personaje quede centrado.
-        this.camera.setTarget(new Vector3(this.focus.x, this.focus.y + 1, this.focus.z));
+        if (this.ground) p.y = Math.max(p.y, this.ground.sample(p.x, p.z) + clearance);
+        // Mira un poco por encima de los pies para que el personaje quede centrado; al
+        // ras del suelo el punto de mira sube y la cámara mira hacia arriba.
+        const lift = lowLookLift(pitchDeg, f.lowPitchStartDeg, this.def.minPitchDeg, f.lowLookLift);
+        this.lookPoint.set(this.focus.x, this.focus.y + 1 + lift, this.focus.z);
+        this.camera.setTarget(this.lookPoint.clone());
         // JL-71: en Manual y Semiautomático, detecta qué blockers tapan al personaje
         // para que arenaView.ts los haga semitransparentes.
         if (this.mode === 'manual' || this.mode === 'semiAuto') {

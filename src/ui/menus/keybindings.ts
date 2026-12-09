@@ -76,6 +76,9 @@ export const ACTIONS = [
     'cameraIsometric',
     'cameraCinematic',
     'cameraNextMode',
+    'cameraLock',
+    'cameraZoomIn',
+    'cameraZoomOut',
     'castModeNext',
     'toggleFlight',
     'moveClick',
@@ -114,7 +117,13 @@ export const UI_ACTIONS: ReadonlySet<Action> = new Set<Action>([
     'toggleGrid',
 ]);
 /** Acciones que se mantienen pulsadas: `main.ts` mira si su tecla sigue abajo. */
-export const HOLD_ACTIONS: ReadonlySet<Action> = new Set<Action>(['cameraOrbit', 'cameraLeft', 'cameraRight']);
+export const HOLD_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+    'cameraOrbit',
+    'cameraLeft',
+    'cameraRight',
+    'cameraZoomIn',
+    'cameraZoomOut',
+]);
 
 /** Nombre de cada acción en la pantalla de atajos, agrupado. */
 export const ACTION_GROUPS: { title: string; actions: { action: Action; label: string }[] }[] = [
@@ -167,6 +176,9 @@ export const ACTION_GROUPS: { title: string; actions: { action: Action; label: s
             { action: 'cameraIsometric', label: 'Encuadre isométrico' },
             { action: 'cameraCinematic', label: 'Encuadre de cine' },
             { action: 'cameraNextMode', label: 'Cambiar modo de cámara' },
+            { action: 'cameraLock', label: 'Fijar objetivo (vista isométrica para apuntar)' },
+            { action: 'cameraZoomIn', label: 'Acercar la cámara (mantener)' },
+            { action: 'cameraZoomOut', label: 'Alejar la cámara (mantener)' },
             { action: 'castModeNext', label: 'Cambiar modo de lanzar' },
             { action: 'toggleFlight', label: 'Volar / aterrizar (montura voladora)' },
             { action: 'moveClick', label: 'Moverse, interactuar y atacar (mantener clic)' },
