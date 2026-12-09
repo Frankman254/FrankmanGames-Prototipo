@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_GLB = ROOT / "work/codex-cdxblender02/monumental/piedra_viaje.glb"
+DEFAULT_GLB = ROOT / "work/codex-cdxblender02/tallada/piedra_viaje.glb"
 FORMATS = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
 COMPONENTS = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}
 
@@ -59,18 +59,28 @@ def validate(path):
     floor, top = min(y), max(y)
     width, depth = x_max - x_min, z_max - z_min
     assert abs(floor) < 0.001
-    assert 5.0 <= width <= 5.6 and 5.0 <= depth <= 5.6
+    assert 8.7 <= width <= 9.1 and 8.7 <= depth <= 9.1
 
     # Cuatro siluetas altas separadas y entrada despejada entre los pilares.
     pillars = {}
+    feet = []
     for vx, vy, vz in base:
-        if vy > 2.8:
+        radius = math.hypot(vx, vz)
+        if vy > 0.17 and radius > 1.12:
+            feet.append(radius)
+        if vy > 3.1:
             major, minor = sorted((abs(vx), abs(vz)), reverse=True)
-            assert major > 1.2 and minor < 0.55
+            assert major > 2.75 and minor < 0.70
             direction = round(math.atan2(vz, vx) / (math.pi / 2)) % 4
             pillars[direction] = max(pillars.get(direction, 0), vy)
     assert len(pillars) == 4
-    assert all(3.25 <= height <= 3.75 for height in pillars.values())
+    assert all(3.95 <= height <= 4.40 for height in pillars.values())
+    # La llegada nominal está a 2,5 m del centro; el radio del jugador es 0,45 m.
+    assert min(feet) > 2.95
+
+    # El borde y el fondo del surco exterior son geometría del pavimento.
+    rim = [vy for vx, vy, vz in base if 3.30 <= math.hypot(vx, vz) <= 3.75 and vy < .16]
+    assert max(rim) - min(rim) >= .05
 
     # StoneView coloca el cristal a 1,6 m y oscila hasta 0,12 m.
     crystal_y = [vy for _, vy, _ in crystal]
@@ -80,6 +90,8 @@ def validate(path):
     assert 0.05 <= clearance <= 0.15 and 1.0 <= max(crystal_y) <= 1.13
     print(f"Piedra Pintada: {triangles} triángulos, 2 nodos, 2 materiales")
     print(f"Monumento: {width:.2f} × {depth:.2f} × {top:.2f} m, cuatro pilares")
+    print(f"Diámetro despejado entre pilares: {2 * min(feet):.2f} m en torno al altar")
+    print(f"Relieve presente en el anillo exterior: {max(rim) - min(rim):.3f} m")
     print(f"Luz mínima del cristal al oscilar: {clearance:.3f} m. Radio de giro: {sweep_radius:.3f} m")
 
 
