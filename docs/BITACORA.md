@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-500: limpieza de avisos no-unused-vars (Junie)
+
+- `src/ui/menus/itemFilters.ts`: retirados el helper `elementLabel`, su import `tr` y el indicador `hasDamage` sin uso. No se modificó el comportamiento.
+- `npx eslint src/ui/menus/itemFilters.ts` sin avisos; `tests/ui/itemFilters.test.ts` (16/16), suite completa, `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl500/RESULTADO.md`.
+
 ## 2026-12-10 · JL-499: limpieza de avisos no-unused-vars (Junie)
 
 - `src/ui/map/worldMap.ts`: retiradas las asignaciones no utilizadas `bounds`, `barCx` y `barCy` de la rama de dibujo; `barriadaWorldBounds` sigue usándose al centrar. No se modificó el comportamiento.

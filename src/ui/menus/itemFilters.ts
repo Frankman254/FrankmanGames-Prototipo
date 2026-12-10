@@ -1,6 +1,5 @@
 // JUI-02: Filtros combinables para catálogo grande (mochila, banco, tienda).
 // Clasifica un ItemDef por elemento, conjunto y enfoque sin depender de UI.
-import { tr } from '../../i18n';
 import type { Element, ItemDef, ItemSetDef } from '../../rpg/contracts';
 import { ELEMENTS } from '../../rpg/contracts';
 
@@ -29,11 +28,6 @@ export const ELEMENT_LABEL_RAW: Record<Element, string> = {
     frost: 'Hielo',
     lightning: 'Rayo',
 };
-
-/** Etiqueta traducida de un elemento. */
-function elementLabel(elem: Element): string {
-    return tr(ELEMENT_LABEL_RAW[elem]);
-}
 
 /** Compatibilidad: el mismo objeto sin traducir. */
 export const ELEMENT_LABEL: Record<Element, string> = ELEMENT_LABEL_RAW;
@@ -113,14 +107,12 @@ export function getFocusOf(def: ItemDef, sets: Readonly<Record<string, ItemSetDe
     if (setDef && isLearningSet(setDef)) return 'learning';
 
     // Analizar implicit stats
-    let hasDamage = false;
     let hasResist = false;
     let hasSupport = false;
 
     for (const mod of def.implicit) {
         const stat = mod.stat;
         if (typeof stat === 'string') {
-            if (stat.startsWith('damage.')) hasDamage = true;
             if (stat.startsWith('resist.')) hasResist = true;
             if (stat === 'maxHealth') hasResist = true;
             if (stat === 'healingPower' || stat === 'cooldownReduction' || stat === 'castStability') hasSupport = true;
@@ -131,7 +123,6 @@ export function getFocusOf(def: ItemDef, sets: Readonly<Record<string, ItemSetDe
     for (const roll of def.rolls) {
         const stat = roll.stat;
         if (typeof stat === 'string') {
-            if (stat.startsWith('damage.')) hasDamage = true;
             if (stat.startsWith('resist.')) hasResist = true;
             if (stat === 'maxHealth') hasResist = true;
             if (stat === 'healingPower' || stat === 'cooldownReduction' || stat === 'castStability') hasSupport = true;
