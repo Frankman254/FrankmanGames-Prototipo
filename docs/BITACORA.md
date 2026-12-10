@@ -1,3 +1,8 @@
+## 2026-12-09 · CDX-VIEJO-05: Naturaleza suelta (Codex)
+
+- Cuatro láminas de frente, perfil y planta. Doce nodos remodelados con sus cotas de montaje, catálogo de 26.338 triángulos y LOD de 5.664. Cada malla aligerada conserva su huella. Cuatro modelos de detalle, 1.221 triángulos. Grietas probadas sobre sendero y roca costera. Roca limpia y roca húmeda con mapas de musgo. Evidencia en `work/codex-cdxviejo05/` (`catalogo-naturaleza.jpg`, `musgo-comparativa.png`, `suelo-tierra.png`, `suelo-roca.png`, `validacion.log`, `cargador.log`).
+- Por petición del creador, se sustituyó el GLB del mundo. Las posiciones, colisiones, huellas y límites de ambiente de Iguanera se conservan. Las cinco piezas usadas ya son las nuevas. La colocación de piezas adicionales y el recorrido automatizado en Electron quedaron pendientes tras la revisión automática de permisos. El arranque de Electron y las 38 pruebas de integración se registraron en `work/codex-cdxviejo05/`.
+
 ## 2026-12-09 · HADA-01: hada guía en el juego (Claude)
 
 - Integrado el modelo de Codex (`work/codex-cdxhada01/hada_guia.glb` → `assets/models/hada_guia.glb`, PROCEDENCIA). Clips `Revolotear` y `Fijar`.
