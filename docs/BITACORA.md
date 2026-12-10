@@ -1,3 +1,10 @@
+## 2026-12-10 · CDX-PJ-04, tocado con la cara visible (Codex)
+
+- Corona adaptada a la línea de las cejas de los seis héroes. El borde queda más arriba y atrás, la cara queda libre de careta y de las caídas frontales. Se conservan la banda menta con espejos, el arco asimétrico de pompones y las cintas detrás de las orejas.
+- `work/codex-cdxpj04/`: seis editables y GLB de piezas, láminas comparativas y mediciones de visibilidad en reposo, caminata y carrera. Ojos, cejas y boca quedaron libres en todas las muestras. La banda cubre parte de la frente alta en algunas vistas. La malla conserva el identificador de equipo y sus tres huesos de cinta. Las otras siete piezas coinciden byte a byte con los GLB vigentes. Autoría de la revisión: FrankmanGames + Codex, licencia propia del proyecto. Pendiente de integración.
+
+- Observación del creador para la próxima revisión de la falda: la campana se ve demasiado angosta de frente. Comparar el ancho frontal en reposo y en locomoción al volver a ajustar CDX-PJ-02.
+
 ## 2026-12-10 · JL-494: limpieza de avisos no-unused-vars (Junie)
 
 - `src/ui/menus/bagView.ts`: retirados seis imports sin uso. No se modificó la lógica ni el comportamiento de la mochila.
