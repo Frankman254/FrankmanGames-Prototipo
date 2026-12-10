@@ -1,3 +1,8 @@
+## 2026-12-10 · CDX-PJ-02, ajuar de la Diablica Espeja a medida (Codex)
+
+- Las ocho piezas se adaptaron a los seis cuerpos de CDX-PJ-01. La blusa continua comparte el patrón y los pesos del torso. La falda conserva campana, pétalos, espejos y encaje. La cintura va fija al cuerpo y cada panel delantero acompaña a su rodilla. Las cintas del tocado y el lazo llevan cadenas de huesos con retraso. El bastón se ajustó al agarre derecho.
+- Blender y visor aislado de Electron. En `work/codex-cdxpj02/` quedaron los editables, las vistas vestidas, las láminas y el contacto medido en 822 poses. Los archivos `*-piezas.glb` exponen las ocho piezas por `itemId` para integrarlas con el esqueleto del héroe. El GLB vestido contiene las pistas de los controles en reposo, caminar y correr. Al equipar las piezas que corresponden, el montaje vestido reemplaza `Ropa`, `Ropa2`, `Mangas` y `Botas`. Autoría: FrankmanGames + Codex, licencia propia del proyecto. Pendiente de integración.
+
 ## 2026-12-10 · CDX-PJ-01, ajuste de cadera y pecho (Codex)
 
 - Segundo ajuste pedido por el creador. Se amplió el volumen de cadera y pecho en las tres heroínas. La camisa y el pantalón siguen el mismo contorno sobre la cadera para que la unión acompañe el movimiento.
