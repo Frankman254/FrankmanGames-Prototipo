@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-499: limpieza de avisos no-unused-vars (Junie)
+
+- `src/ui/map/worldMap.ts`: retiradas las asignaciones no utilizadas `bounds`, `barCx` y `barCy` de la rama de dibujo; `barriadaWorldBounds` sigue usándose al centrar. No se modificó el comportamiento.
+- `npx eslint src/ui/map/worldMap.ts` sin avisos; `npx tsc --noEmit`, `npm run typecheck`, `npm test` (5.842 aprobadas, 1 omitida y 1 `todo`) y `npm run docs:check` en verde. Sin cambio visual que requiera Electron.
+- Evidencia: `work/junie-jl499/RESULTADO.md`.
+
 ## 2026-12-10 · JL-498: limpieza de avisos no-unused-vars (Junie)
 
 - `src/sim/world.ts`: retirados el import sin uso `castBlock`, la directiva `eslint-disable` obsoleta y el local `ctx` sin uso. No se modificó el comportamiento.

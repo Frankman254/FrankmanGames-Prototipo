@@ -427,9 +427,6 @@ export class WorldMap extends Panel {
         // JL-218: si estamos en la barriada, dibujamos su mapa en lugar del mundo.
         if (f && f.inside === 'Praderas del Norte' && !this.panama) {
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            const bounds = barriadaWorldBounds();
-            const barCx = (bounds.x0 + bounds.x1) / 2;
-            const barCy = (bounds.y0 + bounds.y1) / 2;
             // Centramos la vista en el jugador si es la primera vez, o mantenemos el pan.
             const barView = this.view;
             const ppm = st.def.bigMap.zoom * st.def.pixelsPerMeter;
