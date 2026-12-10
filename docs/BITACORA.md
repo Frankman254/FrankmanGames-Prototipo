@@ -1,3 +1,8 @@
+## 2026-12-10 · CDX-HADA-02: espíritu de vela y semilla alada (Codex)
+
+- Modelos de 25 cm de envergadura con cuerpo claro teñible y núcleo emisivo blanco separado. Vela de 1.394 triángulos con borde de cera y tres filamentos. Semilla de 1.460 con cápsula de dos valvas y brácteas articuladas. Ambas llevan `Revolotear`, `Fijar` y `Reposo`.
+- Entrega original de FrankmanGames + Codex, licencia propia del proyecto. GLB, editables y vistas de trabajo en `work/codex-cdxhada02/skins-hada.jpg`, comparadas a escala del Centinela. `work/codex-cdxhada02/` reúne los registros de Blender, Babylon y Electron aislado. Enlace con el inventario a cargo de HADA-02.
+
 ## 2026-12-10 · Círculo en el cielo y luz del hada blanca (Claude)
 
 - **Círculo que seguía a la cámara**: la cúpula del cielo mide 4.500 m de radio y la cámara de la isla corta a 4.200 m (`FAR_PLANE` en `arenaView.ts`). El centro de la vista, que es la parte más lejana de la cúpula, quedaba fuera y se veía un círculo del color de fondo, sin estrellas. Arreglo de raíz: el shader del cielo fija su profundidad en el plano lejano (`farDepth`), así que ya no depende de lo que mida la cámara. Electron de noche mirando al horizonte: `work/claude-mazmorra/shots/cielo-arreglo-1.jpg` y `cielo-arreglo-2.jpg`.
