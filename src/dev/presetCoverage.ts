@@ -253,3 +253,109 @@ export function guardianCoverageProfiles(data: GameData, dungeon: DungeonDef): G
     });
     return out;
 }
+
+/**
+ * Creador (2026-12-09): «hay demasiadas [partidas de prueba] y están mal calibradas». Tramos de
+ * nivel del menú reducido: una partida por clase en cada tramo, con build equilibrada y lo mejor
+ * obtenible a ese nivel (las reglas de los perfiles de balance, sin cifras nuevas de equipo).
+ */
+export const TEST_LEVEL_TIERS: readonly number[] = [1, 10, 25, 50, 100, 200];
+
+/**
+ * Lugar de cada tramo: el nivel 1 empieza en el hogar (comerciantes y piedra); el resto, en la
+ * zona jugable cuyo rango de nivel lo contiene o, si ninguna llega tan alto, la de más nivel.
+ */
+export function tierZone(
+    data: GameData,
+    level: number,
+    placeable: (zoneId: string) => boolean = () => true,
+): BalanceProfile['band']['zone'] {
+    // `placeable`: solo zonas donde el mapa actual puede poner al jugador (si no, caería en el pueblo).
+    const combat = data.zones.zones.filter((z) => z.areas.length && !z.safe && placeable(z.id));
+    if (level <= 1) return null;
+    const inside = combat
+        .filter((z) => z.levelMin <= level && level <= z.levelMax)
+        .sort((a, b) => b.levelMin - a.levelMin)[0];
+    return inside ?? [...combat].sort((a, b) => b.levelMax - a.levelMax)[0] ?? null;
+}
+
+/** Perfiles del menú de tramos: `tramo:<nivel>:<clase>`. */
+export function tierProfiles(data: GameData, placeable?: (zoneId: string) => boolean): BalanceProfile[] {
+    const out: BalanceProfile[] = [];
+    for (const raw of TEST_LEVEL_TIERS) {
+        const level = Math.min(data.rpg.progression.maxLevel, raw);
+        const zone = tierZone(data, level, placeable);
+        for (const classId of Object.keys(data.rpg.classes)) {
+            const id = `tramo:${level}:${classId}`;
+            out.push({
+                id,
+                seed: stableSeed(id),
+                classId,
+                level,
+                build: 'balanced',
+                equipmentTier: 'optimized-obtainable',
+                band: {
+                    id: `tramo-${level}`,
+                    label: zone ? zone.name : `Nivel ${level}`,
+                    level,
+                    zone,
+                    territory: zone ? 'playable' : 'hypothetical',
+                },
+            });
+        }
+    }
+    return out;
+}
+
+/**
+ * Consumibles de una partida de prueba según su nivel (PROPUESTA, creador 2026-12-09): curas del
+ * escalón que corresponde a la vida de ese nivel, tónicos de recurso, llaves de la cripta y
+ * regreso. Sustituye al lote fijo de 20 pociones que recibían todas por igual.
+ */
+export function testKit(data: GameData, level: number): { itemId: string; quantity: number }[] {
+    const heal =
+        level >= 50
+            ? [
+                  ['supreme_health_potion', 10],
+                  ['greater_health_potion', 10],
+              ]
+            : level >= 10
+              ? [
+                    ['greater_health_potion', 10],
+                    ['health_potion', 10],
+                ]
+              : [
+                    ['health_potion', 10],
+                    ['minor_health_potion', 10],
+                ];
+    const kit: [string, number][] = [
+        ...(heal as [string, number][]),
+        ['resource_tonic', 15],
+        ['crypt_key', 3],
+        ['seco_del_regreso', 2],
+    ];
+    return kit.filter(([id]) => data.rpg.items[id]).map(([itemId, quantity]) => ({ itemId, quantity }));
+}
+
+/** Oro de una partida de prueba: alcanza para comprar unas piezas de su nivel, no todo el catálogo. */
+export function testGold(level: number): number {
+    return Math.round((500 + 5 * level * level) / 100) * 100;
+}
+
+/** Pisos de muestra de la cripta: el primero, los cuartos y el último. */
+export function cryptSampleFloors(dungeon: DungeonDef): number[] {
+    const last = dungeon.floors.length - 1;
+    return [...new Set([0, Math.round(last / 4), Math.round(last / 2), Math.round((3 * last) / 4), last])];
+}
+
+/** Jefes de muestra de la cripta: el primero, el del medio y el último, cada uno con una clase. */
+export function cryptSampleGuardians(all: GuardianCoverageProfile[], classIds: string[]): GuardianCoverageProfile[] {
+    const floors = [...new Set(all.map((g) => g.floor))].sort((a, b) => a - b);
+    if (!floors.length) return [];
+    const picks = [...new Set([floors[0]!, floors[Math.floor(floors.length / 2)]!, floors.at(-1)!])];
+    return picks.map(
+        (floor, i) =>
+            all.find((g) => g.floor === floor && g.profile.classId === classIds[i % classIds.length]) ??
+            all.find((g) => g.floor === floor)!,
+    );
+}

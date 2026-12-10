@@ -470,7 +470,9 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
         case 'teleport':
             return `teletransporte hasta ${trim(e.maxDistance, 1)} m`;
         case 'restoreResource':
-            return `recupera ${n(e.amount)} de recurso`;
+            return e.percent
+                ? `recupera ${n(e.amount)} + ${trim(e.percent, 1)} % del recurso máximo`
+                : `recupera ${n(e.amount)} de recurso`;
         case 'summon': {
             const who = content.pets[e.archetype]?.name ?? `aliado${e.count > 1 ? 's' : ''}`;
             return `invoca ${e.count > 1 ? `${e.count} × ` : ''}${who} durante ${trim(e.duration, 1)} s`;

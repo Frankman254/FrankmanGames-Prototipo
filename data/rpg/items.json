@@ -948,11 +948,12 @@
       "rolls": [],
       "use": {
         "kind": "effects",
-        "cooldown": 20,
+        "cooldown": 12,
         "effects": [
           {
             "type": "restoreResource",
-            "amount": 25
+            "amount": 20,
+            "percent": 25
           }
         ]
       },
@@ -1874,7 +1875,7 @@
       "slot": null,
       "rarity": "uncommon",
       "level": 1,
-      "value": 5,
+      "value": 30,
       "maxStack": 10,
       "implicit": [],
       "rolls": [],

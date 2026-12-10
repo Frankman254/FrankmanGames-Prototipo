@@ -485,7 +485,12 @@ export class GameSession implements GameSessionApi {
             let amount = 0;
             for (const e of use.effects) {
                 if (e.type !== wanted) continue;
-                amount += e.type === 'heal' ? (e.min + e.max) / 2 : e.type === 'restoreResource' ? e.amount : 0;
+                amount +=
+                    e.type === 'heal'
+                        ? (e.min + e.max) / 2
+                        : e.type === 'restoreResource'
+                          ? e.amount + ((e.percent ?? 0) * c.maxResource) / 100
+                          : 0;
             }
             if (amount > 0 && (!best || amount > best.amount)) best = { uid: inst.uid, amount };
         }

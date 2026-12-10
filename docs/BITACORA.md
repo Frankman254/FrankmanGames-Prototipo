@@ -8,6 +8,29 @@
 - **Pruebas con la nueva especificación.** `jl374` pasa a pedir al menos tantas antorchas como las declaradas, por la escala ×3. `modelos` comprueba que el muro alcanza el borde inferior del remate (antes pedía 3,2 m exactos). Las de puertas y escaleras usan las celdas ×3. Prueba nueva: `tests/dun_mazmorraAnchaYUtileria.test.ts`.
 - **Electron**: `work/claude-mazmorra/shots/` (pisos 1, 2, 6 y 9; pasillos, esquinas, escaleras y utilería), entre 103 y 120 FPS. `npm test`: 5.811 en verde. Sólo fallan las dos de `hz04c_medida`, que vienen del balance sin publicar (BAL-RECURSO). Pendiente: recorrer a pie las escaleras altas.
 
+## 2026-12-09 · BAL-RECURSO: partidas de prueba, comercios, botín y recurso (Claude, sesión de balance)
+
+- **Partidas de prueba.** Pasan de ~348 a 33: las manuales, una por clase en los niveles 1, 10, 25, 50, 100 y 200, cinco pisos y tres jefes de la cripta, y los catálogos de hechizos y del conjunto. Cada una trae oro (`testGold`) y consumibles de su nivel (`testKit`). Las zonas solo se eligen si el mapa puede poner al jugador en ellas; antes, una partida de Sarigua aparecía en el pueblo.
+- **Comercios.** Venden la llave de la cripta (la botica; Chalo no, por CLA-CRIPTA2), tónicos, curas y materiales. El Buhonero de pruebas vende todos los consumibles y los materiales básicos.
+- **Botín.** Todos los monstruos sueltan el tónico de recurso: ≈12 % por muerte por debajo del nivel 25 y ≈15 % desde el 25.
+- **Recurso.** Más máximo y regeneración por clase, +0,4 de máximo por nivel y el tónico a 20 + 25 % del máximo. Tabla antes/después en `work/claude-balance/rafaga-*.txt`. Electron: `work/claude-balance/shot-02…09`; con cuatro hechizos seguidos a nivel 200, el Vigor queda en 980/1008.
+- **Fallo de simulación.** Un enemigo que moría por las espinas al resolver su golpe volvía a atacar con 0 de vida y ya no se le podía matar. Arreglado en `src/sim/enemies.ts`, con `tests/bal_enemigoMuertoNoAtaca.test.ts`, que falla sin el arreglo.
+- **Pruebas con cifras actualizadas**, porque el creador pidió exactamente ese cambio:
+  - DUN-05: la llave se vende en el pueblo.
+  - JL-368: Chalo tiene 10 productos.
+  - JL-409: los tónicos se cuentan aparte; la huella del resto se comprobó con los datos de 63cc3abb.
+  - El tope de regeneración de `resourceBalance` pasa a 8,5.
+- **Enfriamientos** (respuesta del creador sobre HZ-04c: nivelar recurso y enfriamiento). Medido a nivel 200 por hechizo:
+  - el golpe básico pone el 24–30 % del daño;
+  - el daño por golpe lo pone sobre todo la característica, y la potencia es cuántos enemigos alcanza el hechizo;
+  - en peleas de 11–20 s se lanza la barra entera una vez, así que ni el recurso ni el enfriamiento de cada hechizo cambiaban el duelo espejo.
+
+  Por eso hay dos reglas:
+  - enfriamiento ≥ daño por lanzamiento ÷ 60 (sube diez hechizos);
+  - enfriamiento global ≥ 1 s, salvo en los de relleno.
+
+  HZ-04c pasa sin tocar la prueba: con la semilla 1, 13,9 / 16,8 / 12,4 s; en total, 35 de 36 combinaciones por encima de 10 s. JL-239 ahora espera el enfriamiento real del hechizo y no 6 s fijos. Evidencia: `work/claude-balance/enfriamientos-antes-despues.md`, `probe-head.txt`, `probe-final.txt`, `regla_potencia.py`.
+
 ## 2026-12-09 · CDX-VIEJO-01…04 integrados y mazmorra a la cola (Claude coordinador)
 
 - Los 14 GLB remodelados por Codex sustituyen a los de `assets/models/`: casa, casa_dorada, iglesia, pozo, trapiche, farola, estandarte, estandarte_castillo, castillo, lancha, escenografia_regional, utileria, objetos y cofre. Conservan nombres de nodo y clips, así que el código no cambia. La única excepción es `objetos.glb`, cuya máscara de color por vértice pasa por la corrección de gamma de `staticModels`. Copia de los anteriores en `work/claude-viejo/antes/`. Los `*-lod.glb` no se integran porque el juego no tiene LOD para estos modelos.

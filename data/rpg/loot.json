@@ -76,7 +76,8 @@
         {
           "itemId": "corn_bollo",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 2.85 }
       ]
     },
     "goblin_skirmisher": {
@@ -122,7 +123,7 @@
         },
         {
           "itemId": "resource_tonic",
-          "weight": 2
+          "weight": 2.4
         },
         {
           "itemId": "short_sword",
@@ -287,7 +288,8 @@
         {
           "itemId": "minor_health_potion",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 12.0 }
       ]
     },
     "alpha_wolf": {
@@ -370,7 +372,8 @@
         {
           "itemId": "cane_crossbow",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.8 }
       ]
     },
     "goblin_veteran": {
@@ -443,7 +446,8 @@
         {
           "itemId": "straw_cape",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.91 }
       ]
     },
     "fishing_meadow_night": {
@@ -586,7 +590,8 @@
         {
           "itemId": "moonstone_amulet",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.84 }
       ],
       "_nota": "Franjas 10–100 (generada desde «alpha_wolf», oro ×5). PROPUESTA: botín propio por franja pendiente."
     },
@@ -640,7 +645,8 @@
         {
           "itemId": "scroll_stone_skin",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.82 }
       ],
       "_nota": "Franjas 10–100 (generada desde «goblin_veteran», oro ×5). PROPUESTA: botín propio por franja pendiente."
     },
@@ -734,7 +740,8 @@
         {
           "itemId": "minor_health_potion",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 12.0 }
       ],
       "_nota": "Franjas 10–100 (generada desde «bone_imp», oro ×2). PROPUESTA: botín propio por franja pendiente."
     },
@@ -798,7 +805,8 @@
         {
           "itemId": "moonstone_amulet",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.84 }
       ],
       "_nota": "Franjas 10–100 (generada desde «alpha_wolf», oro ×8). PROPUESTA: botín propio por franja pendiente."
     },
@@ -905,7 +913,8 @@
         { "itemId": "bone_bracers", "weight": 2 },
         { "itemId": "bone_sandals", "weight": 2 },
         { "itemId": "bone_buckler", "weight": 2 },
-        { "itemId": "bone_helmet", "weight": 2 }
+        { "itemId": "bone_helmet", "weight": 2 },
+        { "itemId": "resource_tonic", "weight": 1.13 }
       ]
     },
     "chame_ranged": {
@@ -961,7 +970,8 @@
         { "itemId": "bone_bracers", "weight": 2 },
         { "itemId": "bone_sandals", "weight": 2 },
         { "itemId": "bone_buckler", "weight": 2 },
-        { "itemId": "bone_helmet", "weight": 2 }
+        { "itemId": "bone_helmet", "weight": 2 },
+        { "itemId": "resource_tonic", "weight": 0.82 }
       ]
     },
     "chame_caster": {
@@ -1107,7 +1117,8 @@
         {
           "itemId": "mangrove_root_wand",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.83 }
       ]
     },
     "boquete_beast": {
@@ -1167,7 +1178,8 @@
         {
           "itemId": "coffee_mill_hammer",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.78 }
       ]
     },
     "boquete_ranged": {
@@ -1229,7 +1241,8 @@
         {
           "itemId": "picker_gloves",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.88 }
       ]
     },
     "boquete_caster": {
@@ -1375,7 +1388,8 @@
         {
           "itemId": "picker_gloves",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.94 }
       ]
     },
     "cerro_punta_beast": {
@@ -1467,7 +1481,8 @@
         {
           "itemId": "plata_ring",
           "weight": 3
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 1.54 }
       ]
     },
     "cerro_punta_ranged": {
@@ -1553,7 +1568,8 @@
         {
           "itemId": "plata_ring",
           "weight": 3
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 1.96 }
       ]
     },
     "cerro_punta_caster": {
@@ -1707,7 +1723,8 @@
         {
           "itemId": "potato_farmer_boots",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.89 }
       ]
     },
     "baru_beast": {
@@ -1763,7 +1780,8 @@
         {
           "itemId": "baru_cloud_cape",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.73 }
       ]
     },
     "baru_ranged": {
@@ -1817,7 +1835,8 @@
         {
           "itemId": "lookout_crossbow",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.74 }
       ]
     },
     "baru_caster": {
@@ -1943,7 +1962,8 @@
         {
           "itemId": "baru_cloud_cape",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.77 }
       ]
     },
     "darien_beast": {
@@ -2049,7 +2069,8 @@
         { "itemId": "acero_bracers", "weight": 2 },
         { "itemId": "acero_sandals", "weight": 2 },
         { "itemId": "acero_buckler", "weight": 2 },
-        { "itemId": "acero_helmet", "weight": 2 }
+        { "itemId": "acero_helmet", "weight": 2 },
+        { "itemId": "resource_tonic", "weight": 1.07 }
       ]
     },
     "darien_ranged": {
@@ -2165,7 +2186,8 @@
         { "itemId": "acero_bracers", "weight": 2 },
         { "itemId": "acero_sandals", "weight": 2 },
         { "itemId": "acero_buckler", "weight": 2 },
-        { "itemId": "acero_helmet", "weight": 2 }
+        { "itemId": "acero_helmet", "weight": 2 },
+        { "itemId": "resource_tonic", "weight": 1.37 }
       ]
     },
     "darien_caster": {
@@ -2295,7 +2317,8 @@
         {
           "itemId": "chonta_spike",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.83 }
       ]
     },
     "bocas_beast": {
@@ -2363,7 +2386,8 @@
         {
           "itemId": "buccaneer_sabre",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.69 }
       ]
     },
     "bocas_ranged": {
@@ -2413,7 +2437,8 @@
         {
           "itemId": "doubloon_ring",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.67 }
       ]
     },
     "bocas_caster": {
@@ -2587,7 +2612,8 @@
         {
           "itemId": "bocas_gale_cape",
           "weight": 2
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.78 }
       ]
     },
     "perlas_beast": {
@@ -2683,7 +2709,8 @@
         {
           "itemId": "nacar2_cape",
           "weight": 2
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.94 }
       ]
     },
     "perlas_ranged": {
@@ -2777,7 +2804,8 @@
         {
           "itemId": "nacar2_cape",
           "weight": 2
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 1.05 }
       ]
     },
     "perlas_caster": {
@@ -2903,7 +2931,8 @@
         {
           "itemId": "reef_bracers",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.72 }
       ]
     },
     "fortuna_beast": {
@@ -2959,7 +2988,8 @@
         {
           "itemId": "coyote_belt",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.67 }
       ]
     },
     "fortuna_ranged": {
@@ -3013,7 +3043,8 @@
         {
           "itemId": "fortuna_hood",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.7 }
       ]
     },
     "fortuna_caster": {
@@ -3139,7 +3170,8 @@
         {
           "itemId": "fortuna_hood",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.72 }
       ]
     },
     "ancon_beast": {
@@ -3233,7 +3265,8 @@
         { "itemId": "perlanegra_bracers", "weight": 1 },
         { "itemId": "perlanegra_sandals", "weight": 1 },
         { "itemId": "perlanegra_buckler", "weight": 1 },
-        { "itemId": "perlanegra_helmet", "weight": 1 }
+        { "itemId": "perlanegra_helmet", "weight": 1 },
+        { "itemId": "resource_tonic", "weight": 0.73 }
       ]
     },
     "ancon_ranged": {
@@ -3333,7 +3366,8 @@
         { "itemId": "perlanegra_bracers", "weight": 1 },
         { "itemId": "perlanegra_sandals", "weight": 1 },
         { "itemId": "perlanegra_buckler", "weight": 1 },
-        { "itemId": "perlanegra_helmet", "weight": 1 }
+        { "itemId": "perlanegra_helmet", "weight": 1 },
+        { "itemId": "resource_tonic", "weight": 0.79 }
       ]
     },
     "ancon_caster": {
@@ -3523,7 +3557,8 @@
         {
           "itemId": "istmo_tideplate_amulet",
           "weight": 2
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.77 }
       ]
     },
     "espejo_beast": {
@@ -3575,7 +3610,8 @@
         {
           "itemId": "mist_orb",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.55 }
       ]
     },
     "espejo_ranged": {
@@ -3757,7 +3793,8 @@
         {
           "itemId": "diablica_espeja_staff",
           "weight": 1
-        }
+        },
+        { "itemId": "resource_tonic", "weight": 0.58 }
       ]
     }
   }

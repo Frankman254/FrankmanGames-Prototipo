@@ -415,8 +415,11 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
             return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }) };
         case 'teleport':
             return { type, maxDistance: r.num(o, 'maxDistance', { min: 0.5, max: 40 }) };
-        case 'restoreResource':
-            return { type, amount: r.num(o, 'amount', { min: 1 }) };
+        case 'restoreResource': {
+            const amount = r.num(o, 'amount', { min: 1 });
+            if (o['percent'] === undefined) return { type, amount };
+            return { type, amount, percent: r.num(o, 'percent', { min: 0, max: 100 }) };
+        }
         case 'blink':
             return { type, maxDistance: r.num(o, 'maxDistance', { min: 0.5, max: 40 }) };
         case 'swap':
@@ -1800,6 +1803,7 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
     };
     // MER-01: el Buhonero de pruebas solo debe vender objetos de nivel ≥ 101 con cantidad ilimitada.
     // Las monturas de desarrollo (EQ-13) son una excepción: se conservan con su cantidad original.
+    // BAL-RECURSO (2026-12-09): los consumibles y materiales también (ver `isDevBasic`).
     for (const m of Object.values(c.merchants)) {
         if (m.devOnly !== true) continue;
         m.stock = m.stock
@@ -1808,6 +1812,8 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
                 if (!itemDef) return false;
                 // Conservar monturas de desarrollo; filtrar el resto de nivel bajo.
                 if (itemDef.slot === 'mount') return true;
+                // Creador (2026-12-09): también vende consumibles, llaves y materiales de cualquier nivel.
+                if (isDevBasic(itemDef)) return true;
                 return itemDef.level >= 101;
             })
             .map((e) => {
@@ -1822,6 +1828,11 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
     checkPetEffects(c);
     checkCharacteristics(c);
     return c;
+}
+
+/** Consumibles, llaves y materiales que el Buhonero de pruebas vende a cualquier nivel (BAL-RECURSO). */
+export function isDevBasic(item: { category: string }): boolean {
+    return item.category === 'consumable' || item.category === 'material';
 }
 
 function checkReferences(c: RpgContent, archetypes: readonly string[]): void {

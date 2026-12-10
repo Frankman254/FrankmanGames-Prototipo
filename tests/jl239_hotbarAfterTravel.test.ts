@@ -122,8 +122,10 @@ describe('JL-239: Barra tras cambiar de lugar', () => {
         if (spellId) {
             w.commandCast(spellId, { point: { ...w.player.pos }, targetId: null });
         }
-        // Esperar a que bajen todos los cooldowns (máximo 5s + margen).
-        run(w, 6);
+        // Esperar a que bajen todos los cooldowns: el del hechizo lanzado más un margen.
+        // BAL-RECURSO (creador, 2026-12-09): los golpes potentes tardan más en volver,
+        // así que la espera sale del enfriamiento real y no de una cifra fija.
+        run(w, (spellId ? data.rpg.spells[spellId]!.cooldown : 0) + 1);
 
         const state = w.hotbarState();
         for (const slot of state) {

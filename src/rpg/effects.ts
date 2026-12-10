@@ -273,7 +273,10 @@ export class RestoreResourceEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext, target: Actor, power: number): void {
-        ctx.restoreResource(target, Math.floor(this.def.amount * power));
+        // BAL-RECURSO: `percent` del máximo del objetivo, para que el tónico siga valiendo a nivel alto.
+        const max = 'maxResource' in target ? Number((target as { maxResource: unknown }).maxResource) || 0 : 0;
+        const extra = this.def.percent ? (max * this.def.percent) / 100 : 0;
+        ctx.restoreResource(target, Math.floor((this.def.amount + extra) * power));
     }
 }
 

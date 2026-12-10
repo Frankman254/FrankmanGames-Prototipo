@@ -145,13 +145,17 @@ describe('DUN-05: Llave de la cripta — coherencia de punta a punta', () => {
         });
     });
 
-    describe('Ningún merchant vende la llave', () => {
-        it('crypt_key no aparece en ningún merchant', () => {
-            for (const [mid, merchant] of Object.entries(rpg.merchants)) {
-                for (const entry of merchant.stock) {
-                    expect(entry.itemId).not.toBe('crypt_key');
-                }
-            }
+    // BAL-RECURSO (creador, 2026-12-09): «hay npcs que no venden … objetos como llaves».
+    // Antes ningún comercio la vendía (auditoría DUN-05); ahora la vende la botica
+    // del pueblo, y Chalo, dentro de la cripta, sigue sin venderla (CLA-CRIPTA2).
+    describe('Quién vende la llave', () => {
+        it('la botica del pueblo la vende y Chalo, dentro de la cripta, no', () => {
+            const sellers = Object.entries(rpg.merchants)
+                .filter(([, m]) => m.stock.some((e) => e.itemId === 'crypt_key'))
+                .map(([id]) => id);
+            expect(sellers).toContain('apothecary');
+            expect(sellers).not.toContain('crypt_peddler');
+            for (const id of sellers) expect(rpg.merchants[id]!.crypt ?? false, id).toBe(false);
         });
     });
 

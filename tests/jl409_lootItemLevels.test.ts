@@ -11,6 +11,8 @@ const items = (raw.items as { items: Record<string, ItemSource> }).items;
 const enemies = (raw.enemies as { enemies: Record<string, EnemySource> }).enemies;
 const tables = (raw.loot as { tables: Record<string, LootTableSource> }).tables;
 
+const TONIC_EXCEPTIONS = 60;
+
 describe('JL-409: nivel de los objetos de botín', () => {
     it('mantiene identificadas todas las excepciones al margen de ±5', () => {
         const missing: string[] = [];
@@ -38,12 +40,18 @@ describe('JL-409: nivel de los objetos de botín', () => {
             }
         }
 
-        const sortedExceptions = exceptions.sort();
+        // BAL-RECURSO (creador, 2026-12-09): todos los monstruos sueltan el tónico de
+        // recurso (nivel 1), que vale a cualquier nivel porque recupera un % del máximo.
+        // Esas excepciones se cuentan aparte (11 antes, 60 ahora); las otras 463 son las
+        // mismas que antes (huella comprobada con los datos de 63cc3abb).
+        const tonic = exceptions.filter((x) => x.split('|')[3] === 'resource_tonic');
+        const sortedExceptions = exceptions.filter((x) => x.split('|')[3] !== 'resource_tonic').sort();
         const fingerprint = createHash('sha256').update(sortedExceptions.join('\n')).digest('hex');
 
         expect(Object.keys(enemies), 'no se encontraron enemigos RPG').not.toHaveLength(0);
         expect(missing).toEqual([]);
-        expect(sortedExceptions).toHaveLength(474);
-        expect(fingerprint).toBe('7230624bd2506187de3ea377992e7bb15b0f130582b0bdc0b0b8a09bd048b46b');
+        expect(tonic).toHaveLength(TONIC_EXCEPTIONS);
+        expect(sortedExceptions).toHaveLength(463);
+        expect(fingerprint).toBe('5a4d482ee8fb68e0abb250d6a3cddb995e8f0a9988f8df0498cd444b093c9cae');
     });
 });

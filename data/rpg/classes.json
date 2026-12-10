@@ -12,8 +12,8 @@
         "id": "vigor",
         "name": "Vigor",
         "color": "#e8823a",
-        "max": 60,
-        "regenPerSecond": 1.5
+        "max": 100,
+        "regenPerSecond": 5
       },
       "baseStats": {
         "strength": 0,
@@ -31,7 +31,7 @@
         "resist.earth": 5,
         "will": 0
       },
-      "statsPerLevel": {},
+      "statsPerLevel": { "maxResource": 0.4 },
       "affinity": [
         "fire",
         "earth"
@@ -112,8 +112,8 @@
         "id": "mana",
         "name": "Maná",
         "color": "#4aa3ff",
-        "max": 140,
-        "regenPerSecond": 3
+        "max": 160,
+        "regenPerSecond": 6
       },
       "baseStats": {
         "strength": 0,
@@ -130,7 +130,7 @@
         "pickupRadius": 1.5,
         "will": 0
       },
-      "statsPerLevel": {},
+      "statsPerLevel": { "maxResource": 0.4 },
       "affinity": [
         "lightning",
         "frost"
@@ -211,8 +211,8 @@
         "id": "aim",
         "name": "Puntería",
         "color": "#7bc96f",
-        "max": 100,
-        "regenPerSecond": 2.5
+        "max": 120,
+        "regenPerSecond": 4.5
       },
       "baseStats": {
         "strength": 0,
@@ -229,7 +229,7 @@
         "pickupRadius": 1.5,
         "will": 0
       },
-      "statsPerLevel": {},
+      "statsPerLevel": { "maxResource": 0.4 },
       "affinity": [
         "air",
         "water"

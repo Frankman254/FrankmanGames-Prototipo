@@ -88,18 +88,21 @@ import {
     type PresetWorld,
 } from './dev/presets';
 import {
+    cryptSampleFloors,
+    cryptSampleGuardians,
     dungeonCoverageProfiles,
     guardianCoverageProfiles,
     type GuardianCoverageProfile,
-    itemCatalogPresets,
-    regionCoverageProfiles,
     spellCatalogPresets,
     setShowcasePresets,
+    testGold,
+    testKit,
+    tierProfiles,
     type DungeonCoverageProfile,
 } from './dev/presetCoverage';
 import { withProgressionGains } from './rpg/progressionConfig';
 import { buildAcquisitionIndex } from '../scripts/balance/v3/acquisition';
-import { buildProfile, generateProfiles, type BalanceProfile } from '../scripts/balance/v3/profiles';
+import { buildProfile, type BalanceProfile } from '../scripts/balance/v3/profiles';
 import type { DungeonSaveState, SaveData, SavePlace } from './rpg/contracts';
 import { ResurrectorView } from './render/resurrectorView';
 import { UI_LAYER_Z } from './ui/menus/windows';
@@ -1268,26 +1271,36 @@ function presetWorld(): PresetWorld {
     };
 }
 
-/** Menú «Partidas de prueba»: combina entradas de QA manuales y catálogos actuales. */
+/**
+ * Menú «Partidas de prueba» (creador, 2026-12-09: eran ~350 y estaban mal calibradas). Queda un
+ * juego reducido: las manuales de QA, una partida por clase en cada tramo de nivel, pisos y jefes
+ * de muestra de la cripta y los catálogos de hechizos y del conjunto. Cada partida lleva oro y
+ * consumibles de su nivel (`testKit`, `testGold`); el catálogo de objetos de su nivel sigue
+ * yendo al banco (creador, 2026-11-28).
+ */
 function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPresets'] {
     const file = loadPresets();
     const manualPresetsById = new Map(file.presets.map((p) => [p.id, p]));
     const pw = presetWorld();
     const acquisition = buildAcquisitionIndex(data);
-    const coverage = generateProfiles(data).filter(
-        (p) => p.build === 'balanced' && p.equipmentTier === 'optimized-obtainable',
-    );
-    const coverageById = new Map(coverage.map((p) => [`qa:${p.id}`, p]));
-    const itemPresets = itemCatalogPresets(data, stonesDef.home);
-    const itemPresetsById = new Map(itemPresets.map((p) => [p.id, p]));
+    const placeable = new Map<string, boolean>();
+    const tiers = tierProfiles(data, (zoneId) => {
+        let ok = placeable.get(zoneId);
+        if (ok === undefined)
+            placeable.set(zoneId, (ok = pointInZone(pw.zones, zoneId, pw.width, pw.depth, pw.walkable) !== null));
+        return ok;
+    });
+    const tiersById = new Map(tiers.map((p) => [p.id, p]));
     const spellPresets = spellCatalogPresets(data, stonesDef.home);
     const spellPresetsById = new Map(spellPresets.map((p) => [p.id, p]));
     const setPresets = setShowcasePresets(data, stonesDef.home, 'diablica_espeja');
     const setPresetsById = new Map(setPresets.map((p) => [p.id, p]));
-    const regions = regionCoverageProfiles(data);
-    const regionsById = new Map(regions.map((p) => [p.id, p]));
-    const dungeonProfiles = dungeonCoverageProfiles(data, dungeonDef);
-    const guardianProfiles = guardianCoverageProfiles(data, dungeonDef);
+    const sampleFloors = new Set(cryptSampleFloors(dungeonDef));
+    const dungeonProfiles = dungeonCoverageProfiles(data, dungeonDef).filter((p) => sampleFloors.has(p.floor));
+    const guardianProfiles = cryptSampleGuardians(
+        guardianCoverageProfiles(data, dungeonDef),
+        Object.keys(data.rpg.classes),
+    );
     const dungeonById = new Map<string, DungeonCoverageProfile | GuardianCoverageProfile>(
         [...dungeonProfiles, ...guardianProfiles].map((p) => [p.profile.id, p]),
     );
@@ -1314,18 +1327,15 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
                       },
                   ]
                 : []),
-            ...(setPresets.length ? [setShowcaseGroup(setPresets)] : []),
+            tierGroup(tiers),
+            cryptGroup(dungeonProfiles, guardianProfiles),
             spellCatalogGroup(spellPresets),
-            itemCatalogGroup(itemPresets),
-            regionCoverageGroup(regions),
-            guardianCoverageGroup(guardianProfiles),
-            ...dungeonCoverageGroups(dungeonProfiles),
-            ...coverageGroups(coverage),
+            ...(setPresets.length ? [setShowcaseGroup(setPresets)] : []),
         ],
         build: (id, progression) => {
             const save = buildDevPreset(id, progression);
-            // Creador (2026-11-28): todos los objetos de su nivel, salvo en los lotes del catálogo de objetos.
-            if (!save || itemPresetsById.has(id)) return save;
+            if (!save) return null;
+            // Creador (2026-11-28): todos los objetos de su nivel (al banco lo que no quepa).
             return addLevelCatalog(withProgressionGains(data.rpg, progression), save);
         },
     };
@@ -1337,51 +1347,91 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
         if (manualPreset) return buildPresetSave(qaRpg, manualPreset, pw, file.allStones);
         const spellPreset = spellPresetsById.get(id);
         if (spellPreset) return buildPresetSave(qaRpg, spellPreset, pw, file.allStones);
-        const itemPreset = itemPresetsById.get(id);
-        if (itemPreset) return buildPresetSave(qaRpg, itemPreset, pw, file.allStones);
         const setPreset = setPresetsById.get(id);
         if (setPreset) return buildPresetSave(qaRpg, setPreset, pw, file.allStones);
-        const region = regionsById.get(id);
-        if (region) {
-            const built = buildProfile(qaData, region, acquisition);
+        const kitted = (profile: BalanceProfile): SaveData => {
+            const built = buildProfile(qaData, profile, acquisition);
+            const ch = built.session.character;
+            ch.name = `${qaRpg.classes[profile.classId]!.name} ${profile.level}`;
+            for (const k of testKit(qaData, profile.level)) ch.give(k.itemId, k.quantity);
+            ch.gold = testGold(profile.level);
+            return addPowerKit(qaRpg, built.session.save());
+        };
+        const tier = tiersById.get(id);
+        if (tier)
             return {
-                ...addPowerKit(qaRpg, built.session.save()),
-                label: `Mapa · ${qaRpg.classes[region.classId]!.name} · ${region.band.label}`,
-                place: coveragePlace(region, pw),
+                ...kitted(tier),
+                label: `Prueba · ${qaRpg.classes[tier.classId]!.name} ${tier.level}`,
+                place: coveragePlace(tier, pw),
             };
-        }
         const dungeon = dungeonById.get(id);
-        if (dungeon) {
-            const built = buildProfile(qaData, dungeon.profile, acquisition);
-            built.session.character.give('health_potion', 20);
-            built.session.character.give('resource_tonic', 20);
-            built.session.character.give('crypt_key', 2);
-            return {
-                ...addPowerKit(qaRpg, built.session.save()),
-                label: `Cripta · ${'guardian' in dungeon ? 'jefe del ' : ''}piso ${dungeon.floor + 1} · ${qaRpg.classes[dungeon.profile.classId]!.name}`,
-                place: {
-                    scene: 'dungeon',
-                    dungeon: 'crypt',
-                    floor: dungeon.floor,
-                    x: null,
-                    y: null,
-                    stone: pw.home,
-                    knownStones: [...pw.stones],
-                    timeOfDay: 0.25,
-                    name: floorTitle(dungeonDef, dungeon.floor),
-                },
-            };
-        }
-        const profile = coverageById.get(id);
-        if (!profile) return null;
-        const built = buildProfile(qaData, profile, acquisition);
-        const save = addPowerKit(qaRpg, built.session.save());
+        if (!dungeon) return null;
         return {
-            ...save,
-            label: `QA · ${qaRpg.classes[profile.classId]!.name} · ${profile.band.label}`,
-            place: coveragePlace(profile, pw),
+            ...kitted(dungeon.profile),
+            label: `Cripta · ${'guardian' in dungeon ? 'jefe del ' : ''}piso ${dungeon.floor + 1} · ${qaRpg.classes[dungeon.profile.classId]!.name}`,
+            place: {
+                scene: 'dungeon',
+                dungeon: 'crypt',
+                floor: dungeon.floor,
+                x: null,
+                y: null,
+                stone: pw.home,
+                knownStones: [...pw.stones],
+                timeOfDay: 0.25,
+                name: floorTitle(dungeonDef, dungeon.floor),
+            },
         };
     }
+}
+
+function tierGroup(
+    profiles: BalanceProfile[],
+): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
+    return {
+        name: tr('Por nivel · una partida por clase y tramo'),
+        entries: profiles.map((p) => ({
+            id: p.id,
+            name: `${data.rpg.classes[p.classId]!.name} ${p.level}`,
+            description: `Build equilibrada y equipo obtenible a nivel ${p.level} · ${testGold(p.level)} de oro · pociones, tónicos de recurso y llaves de su nivel.`,
+            group: 'coverage',
+            role: tr('prueba por nivel'),
+            classId: p.classId,
+            level: p.level,
+            place: p.band.zone ? p.band.label : (data.zones.zones.find((z) => z.id === stonesDef.home)?.name ?? stonesDef.home),
+        })),
+    };
+}
+
+function cryptGroup(
+    floors: DungeonCoverageProfile[],
+    guardians: GuardianCoverageProfile[],
+): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
+    const entries = [
+        ...floors.map((p) => ({
+            id: p.profile.id,
+            name: `Piso ${p.floor + 1} · ${data.rpg.classes[p.profile.classId]!.name}`,
+            description: `Nivel del piso ${p.floorLevelMin}–${p.floorLevelMax} · build ${p.profile.build} · equipo obtenible · pociones, tónicos y llaves.`,
+            role: `mazmorra · ${p.profile.build}`,
+            p,
+        })),
+        ...guardians.map((p) => ({
+            id: p.profile.id,
+            name: `Jefe piso ${p.floor + 1} · ${data.rpg.enemies[p.guardian.archetype]?.name ?? p.guardian.archetype} · ${data.rpg.classes[p.profile.classId]!.name}`,
+            description: `Guardián nivel ${p.guardian.level} (piso ${p.floorLevelMin}–${p.floorLevelMax}) · personaje a su nivel · pociones, tónicos y llaves.`,
+            role: tr('mazmorra · jefe'),
+            p,
+        })),
+    ].sort((a, b) => a.p.floor - b.p.floor);
+    return {
+        name: tr('Cripta · pisos y jefes de muestra'),
+        entries: entries.map(({ p, ...e }) => ({
+            ...e,
+            group: 'dungeon',
+            classId: p.profile.classId,
+            level: p.profile.level,
+            place: floorTitle(dungeonDef, p.floor),
+        })),
+    };
 }
 
 function spellCatalogGroup(
@@ -1402,6 +1452,7 @@ function spellCatalogGroup(
     };
 }
 
+
 function setShowcaseGroup(
     presets: ReturnType<typeof setShowcasePresets>,
 ): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
@@ -1420,110 +1471,6 @@ function setShowcaseGroup(
     };
 }
 
-function itemCatalogGroup(
-    presets: ReturnType<typeof itemCatalogPresets>,
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    return {
-        name: tr('Catálogo completo · objetos e iconos'),
-        entries: presets.map((p) => ({
-            id: p.id,
-            name: p.name,
-            description: p.description,
-            group: 'catalog',
-            role: p.role,
-            classId: p.classId,
-            level: p.level,
-            place: 'Villa Raspadura',
-        })),
-    };
-}
-
-function regionCoverageGroup(
-    profiles: BalanceProfile[],
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    return {
-        name: 'Mapa de Panamá · todos los lugares y clases',
-        entries: profiles.map((p) => ({
-            id: p.id,
-            name: `${p.band.label} · ${data.rpg.classes[p.classId]!.name}`,
-            description: `${p.band.territory === 'playable' ? 'Llegada real caminable' : 'Lugar planificado: abre en el hogar hasta que tenga geografía jugable'} · build equilibrada y equipo obtenible.`,
-            group: 'regions',
-            role: tr('exploración · lugar y clase'),
-            classId: p.classId,
-            level: p.level,
-            place: p.band.territory === 'playable' ? p.band.label : `${p.band.label} · planificado`,
-        })),
-    };
-}
-
-function guardianCoverageGroup(
-    profiles: GuardianCoverageProfile[],
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    return {
-        name: tr('Cripta · jefes (nivel del guardián)'),
-        entries: profiles.map((p) => ({
-            id: p.profile.id,
-            name: `Jefe piso ${p.floor + 1} · ${data.rpg.enemies[p.guardian.archetype]?.name ?? p.guardian.archetype} · ${data.rpg.classes[p.profile.classId]!.name}`,
-            description: `Guardián nivel ${p.guardian.level} (piso ${p.floorLevelMin}–${p.floorLevelMax}) · personaje al nivel del guardián, build equilibrada y equipo optimizado obtenible · pociones y llaves.`,
-            group: 'dungeon',
-            role: tr('mazmorra · jefe'),
-            classId: p.profile.classId,
-            level: p.profile.level,
-            place: floorTitle(dungeonDef, p.floor),
-        })),
-    };
-}
-
-function dungeonCoverageGroups(
-    profiles: DungeonCoverageProfile[],
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'] {
-    const ranges = [
-        [0, 24],
-        [25, 49],
-        [50, 74],
-        [75, 99],
-    ] as const;
-    return ranges.map(([from, to]) => ({
-        name: `Cripta · builds por piso ${from + 1}–${to + 1}`,
-        entries: profiles
-            .filter((p) => p.floor >= from && p.floor <= to)
-            .map((p) => ({
-                id: p.profile.id,
-                name: `Piso ${p.floor + 1} · ${data.rpg.classes[p.profile.classId]!.name}`,
-                description: `Nivel del piso ${p.floorLevelMin}–${p.floorLevelMax} · build ${p.profile.build} · equipo optimizado obtenible · pociones y llaves.`,
-                group: 'dungeon',
-                role: `mazmorra · ${p.profile.build}`,
-                classId: p.profile.classId,
-                level: p.profile.level,
-                place: floorTitle(dungeonDef, p.floor),
-            })),
-    }));
-}
-
-function coverageGroups(
-    profiles: BalanceProfile[],
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'] {
-    const ranges = [
-        { name: 'Cobertura completa · niveles 1–25', min: 0, max: 25 },
-        { name: 'Cobertura completa · niveles 26–100', min: 26, max: 100 },
-        { name: 'Cobertura futura · niveles 101–200', min: 101, max: 200 },
-    ];
-    return ranges.map((range) => ({
-        name: range.name,
-        entries: profiles
-            .filter((p) => p.level >= range.min && p.level <= range.max)
-            .map((p) => ({
-                id: `qa:${p.id}`,
-                name: `${data.rpg.classes[p.classId]!.name} ${p.level}`,
-                description: `${p.band.territory === 'playable' ? 'Territorio jugable' : 'Simulación hipotética sin territorio completo'} · build equilibrada · equipo optimizado con procedencia demostrable · semilla ${p.seed}.`,
-                group: 'coverage',
-                role: 'balance reproducible',
-                classId: p.classId,
-                level: p.level,
-                place: p.band.territory === 'playable' ? p.band.label : 'Sin territorio implementado',
-            })),
-    }));
-}
 
 function coveragePlace(profile: BalanceProfile, world: PresetWorld): SavePlace {
     if (profile.band.zone && profile.band.territory === 'playable') {
@@ -1550,7 +1497,7 @@ function coveragePlace(profile: BalanceProfile, world: PresetWorld): SavePlace {
         stone: world.home,
         knownStones: [...world.stones],
         timeOfDay: 0.5,
-        name: `Simulación nivel ${profile.level} · sin territorio`,
+        name: world.zones.get(world.home)?.name ?? world.home,
     };
 }
 

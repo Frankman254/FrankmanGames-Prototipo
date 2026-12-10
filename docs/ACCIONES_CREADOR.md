@@ -6,7 +6,7 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
-## Pregunta pendiente (BAL-RECURSO: duelo espejo de la Vanguardia a nivel 200)
+## Respondida (BAL-RECURSO: duelo espejo de la Vanguardia a nivel 200)
 
 Subir el recurso, como pidió el creador el 2026-12-09, choca con una prueba de balance anterior. `tests/hz04c_medida.test.ts` exige que el «duelo espejo» de la Vanguardia a nivel 200 (vida ÷ daño por segundo) dure más de 10 s.
 
@@ -19,6 +19,14 @@ No se ha relajado la prueba. Las cifras de recurso, comercios, botín y partidas
 Decide el creador:
 1. ¿Se baja el umbral del duelo espejo de la Vanguardia (por ejemplo, a más de 7,5 s)?
 2. ¿Se mantienen los 10 s y se busca otra forma, por ejemplo menos daño de los hechizos de la Vanguardia?
+
+**Respuesta del creador (2026-12-09, por el coordinador):** no se baja el umbral. Hay que nivelar la cantidad de recurso y el enfriamiento, y los hechizos muy potentes tardan más en volver.
+
+Aplicado, como PROPUESTA:
+- enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60;
+- enfriamiento global ≥ 1 s, salvo en los de relleno.
+
+HZ-04c pasa. Queda para que lo pruebe el creador: el ritmo de un hechizo por segundo en combate y los diez enfriamientos que suben (`work/claude-balance/enfriamientos-antes-despues.md`).
 
 ## Respondida (REB-14: densidad de Iguanera junto al faro y la Piedra)
 

@@ -15,11 +15,13 @@ const compendium = buildCompendium({
 });
 
 describe('JL-368: exposición de los PNJ de la cripta', () => {
-    it('incluye a Chalo como vendedor en las fichas de sus seis productos', () => {
+    // BAL-RECURSO (creador, 2026-12-09): Chalo pasa de seis a diez productos
+    // (pociones mayores y supremas, café y seco de regreso).
+    it('incluye a Chalo como vendedor en las fichas de sus diez productos', () => {
         const chalo = data.rpg.merchants.crypt_peddler!;
 
         expect(chalo.crypt).toBe(true);
-        expect(chalo.stock).toHaveLength(6);
+        expect(chalo.stock).toHaveLength(10);
         for (const offer of chalo.stock) {
             const item = compendium.items.find((candidate) => candidate.id === offer.itemId);
             expect(item?.soldBy, offer.itemId).toContain(chalo.name);

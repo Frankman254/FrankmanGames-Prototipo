@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data';
 import { loadDungeon } from '../src/data/dungeonSchema';
 import {
+    cryptSampleFloors,
+    cryptSampleGuardians,
     dungeonCoverageProfiles,
+    guardianCoverageProfiles,
+    TEST_LEVEL_TIERS,
+    testGold,
+    testKit,
+    tierProfiles,
     itemCatalogPresets,
     regionCoverageProfiles,
     spellCatalogPresets,
@@ -113,6 +120,49 @@ describe('cobertura generada de partidas de prueba', () => {
             const built = buildProfile(data, entry.profile);
             expect(built.session.character.level).toBe(entry.profile.level);
             expect(built.session.character.classDef.id).toBe(entry.profile.classId);
+        }
+    });
+});
+
+describe('BAL-RECURSO: menú reducido de partidas de prueba', () => {
+    it('una partida por clase en cada tramo de nivel, en una zona de su nivel', () => {
+        const tiers = tierProfiles(data);
+        expect(tiers).toHaveLength(TEST_LEVEL_TIERS.length * Object.keys(data.rpg.classes).length);
+        for (const p of tiers) {
+            if (!p.band.zone) expect(p.level).toBe(1);
+            else expect(p.band.zone.levelMin).toBeLessThanOrEqual(p.level);
+        }
+    });
+
+    it('el kit y el oro crecen con el nivel y llevan llaves y tónicos', () => {
+        for (const level of TEST_LEVEL_TIERS) {
+            const kit = new Map(testKit(data, level).map((k) => [k.itemId, k.quantity]));
+            expect(kit.get('resource_tonic')).toBeGreaterThan(0);
+            expect(kit.get('crypt_key')).toBeGreaterThan(0);
+        }
+        expect(testKit(data, 1).some((k) => k.itemId === 'supreme_health_potion')).toBe(false);
+        expect(testKit(data, 100).some((k) => k.itemId === 'supreme_health_potion')).toBe(true);
+        expect(testGold(1)).toBeLessThan(testGold(25));
+        expect(testGold(25)).toBeLessThan(testGold(200));
+    });
+
+    it('la cripta se muestra con pocos pisos y jefes de ejemplo', () => {
+        const floors = cryptSampleFloors(dungeon);
+        expect(floors[0]).toBe(0);
+        expect(floors.at(-1)).toBe(dungeon.floors.length - 1);
+        expect(floors.length).toBeLessThanOrEqual(5);
+        const bosses = cryptSampleGuardians(guardianCoverageProfiles(data, dungeon), Object.keys(data.rpg.classes));
+        expect(bosses.length).toBeGreaterThan(0);
+        expect(bosses.length).toBeLessThanOrEqual(3);
+    });
+
+    it('cada tramo se construye con su nivel y el kit cabe en la mochila', () => {
+        for (const p of tierProfiles(data)) {
+            const built = buildProfile(data, p);
+            const ch = built.session.character;
+            for (const k of testKit(data, p.level)) ch.give(k.itemId, k.quantity);
+            expect(ch.level).toBe(p.level);
+            expect(ch.inventory.count('crypt_key')).toBe(3);
         }
     });
 });

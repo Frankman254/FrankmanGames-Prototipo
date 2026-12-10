@@ -3057,6 +3057,22 @@
         {
           "itemId": "nazareno_bow",
           "quantity": null
+        },
+        {
+          "itemId": "ore",
+          "quantity": null
+        },
+        {
+          "itemId": "iron_nugget",
+          "quantity": null
+        },
+        {
+          "itemId": "wood_cedar",
+          "quantity": null
+        },
+        {
+          "itemId": "wood_guayacan",
+          "quantity": null
         }
       ]
     },
@@ -3299,6 +3315,42 @@
         {
           "itemId": "ovillo_de_regreso",
           "quantity": 3
+        },
+        {
+          "itemId": "supreme_health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "bajareque_coffee",
+          "quantity": null
+        },
+        {
+          "itemId": "seco_del_regreso",
+          "quantity": null
+        },
+        {
+          "itemId": "crypt_key",
+          "quantity": null
+        },
+        {
+          "itemId": "fiber_bijao",
+          "quantity": null
+        },
+        {
+          "itemId": "cotton_boll",
+          "quantity": null
+        },
+        {
+          "itemId": "essence",
+          "quantity": null
+        },
+        {
+          "itemId": "hide",
+          "quantity": null
+        },
+        {
+          "itemId": "fang",
+          "quantity": null
         }
       ]
     },
@@ -5236,6 +5288,94 @@
         {
           "itemId": "mount_falcopama_brio",
           "quantity": 1
+        },
+        {
+          "itemId": "minor_health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "seco_del_regreso",
+          "quantity": null
+        },
+        {
+          "itemId": "ovillo_de_regreso",
+          "quantity": null
+        },
+        {
+          "itemId": "pulse_draught",
+          "quantity": null
+        },
+        {
+          "itemId": "resource_tonic",
+          "quantity": null
+        },
+        {
+          "itemId": "haste_elixir",
+          "quantity": null
+        },
+        {
+          "itemId": "corn_bollo",
+          "quantity": null
+        },
+        {
+          "itemId": "raspadura_block",
+          "quantity": null
+        },
+        {
+          "itemId": "greater_health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "bajareque_coffee",
+          "quantity": null
+        },
+        {
+          "itemId": "supreme_health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "crypt_key",
+          "quantity": null
+        },
+        {
+          "itemId": "fang",
+          "quantity": null
+        },
+        {
+          "itemId": "hide",
+          "quantity": null
+        },
+        {
+          "itemId": "ore",
+          "quantity": null
+        },
+        {
+          "itemId": "essence",
+          "quantity": null
+        },
+        {
+          "itemId": "wood_cedar",
+          "quantity": null
+        },
+        {
+          "itemId": "wood_guayacan",
+          "quantity": null
+        },
+        {
+          "itemId": "iron_nugget",
+          "quantity": null
+        },
+        {
+          "itemId": "fiber_bijao",
+          "quantity": null
+        },
+        {
+          "itemId": "cotton_boll",
+          "quantity": null
         }
       ]
     },
@@ -5274,6 +5414,22 @@
         },
         {
           "itemId": "raspadura_block",
+          "quantity": null
+        },
+        {
+          "itemId": "greater_health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "supreme_health_potion",
+          "quantity": null
+        },
+        {
+          "itemId": "bajareque_coffee",
+          "quantity": null
+        },
+        {
+          "itemId": "seco_del_regreso",
           "quantity": null
         }
       ]

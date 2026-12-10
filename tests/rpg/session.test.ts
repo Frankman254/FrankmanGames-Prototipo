@@ -28,7 +28,8 @@ describe('consumibles', () => {
         expect(h.stats.get('moveSpeed')).toBeGreaterThan(speed);
         h.resource = 0;
         s.useItem(h.inventory.slots.find((x) => x?.itemId === 'resource_tonic')!.uid);
-        expect(h.resource).toBe(25);
+        // BAL-RECURSO (2026-12-09): 20 fijos + 25 % del máximo.
+        expect(h.resource).toBe(Math.floor(20 + h.maxResource * 0.25));
     });
 });
 

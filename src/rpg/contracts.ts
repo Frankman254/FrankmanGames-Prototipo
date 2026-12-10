@@ -143,7 +143,7 @@ export type EffectDef =
     | { type: 'knockback'; distance: number }
     | { type: 'dash'; distance: number }
     | { type: 'teleport'; maxDistance: number }
-    | { type: 'restoreResource'; amount: number }
+    | { type: 'restoreResource'; amount: number; /** % del recurso máximo, además de `amount` (BAL-RECURSO). */ percent?: number }
     | { type: 'summon'; archetype: string; count: number; duration: number }
     /** Añadido (rama A): zona persistente que aplica `effects` a los enemigos dentro cada `every` s. En `summon`, `archetype` = id de `PetDef`. */
     | { type: 'zone'; radius: number; duration: number; every: number; effects: EffectDef[] }

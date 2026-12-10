@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../src/data';
 import { Character } from '../src/rpg/character';
 import { compileSpell } from '../src/rpg/spells';
+import { rankAtLevel } from '../src/rpg/spellRank';
+import { xpToNext } from '../src/rpg/progression';
 import { Rng } from '../src/sim/rng';
 
 const data = loadGameData();
 
-function hero(classId: string, spirit = 0): Character {
+function hero(classId: string, spirit = 0, level = 1): Character {
     const c = Character.create(data.rpg, classId, 'Recursos', new Rng(1));
+    let xp = 0;
+    for (let l = 1; l < level; l++) xp += xpToNext(data.rpg.progression, l);
+    if (xp > 0) c.gainXp(xp);
     if (spirit > 0) c.stats.set('test:spirit', [{ stat: 'spirit', op: 'flat', value: spirit }]);
     return c;
 }
@@ -27,7 +32,9 @@ describe('presupuesto de recursos', () => {
             const invested = hero(id, 145);
             expect(invested.maxResource - empty.maxResource, id).toBe(290);
             expect(invested.stats.get('resourceRegen') / empty.stats.get('resourceRegen'), id).toBeCloseTo(1.3625);
-            expect(invested.stats.get('resourceRegen'), id).toBeLessThan(4.1);
+            // BAL-RECURSO (creador, 2026-12-09): la regeneración base sube; el tope lo pone la
+            // prueba siguiente (los ataques sin enfriamiento siguen gastando más de lo que entra).
+            expect(invested.stats.get('resourceRegen'), id).toBeLessThan(8.5);
         }
     });
 
@@ -57,7 +64,60 @@ describe('presupuesto de recursos', () => {
         const tonic = resourceUse('resource_tonic');
         const eel = resourceUse('fish_storm_eel');
         const cane = resourceUse('raspadura_block');
-        expect([tonic.cooldown, eel.cooldown, cane.cooldown]).toEqual([20, 30, 25]);
-        expect(tonic.effects.find((e) => e.type === 'restoreResource')?.amount).toBe(25);
+        // BAL-RECURSO (creador, 2026-12-09): el tónico es la poción de recurso de combate.
+        expect([tonic.cooldown, eel.cooldown, cane.cooldown]).toEqual([12, 30, 25]);
+        const restore = tonic.effects.find((e) => e.type === 'restoreResource');
+        expect(restore?.type === 'restoreResource' && restore.amount).toBe(20);
+        expect(restore?.type === 'restoreResource' && restore.percent).toBe(25);
     });
+
+    // Creador (2026-12-09): «lanzar una ráfaga de hechizos me deja sin recurso y no puedo pegar».
+    // Sin Espíritu ni equipo (el peor caso), con los hechizos de clase que tiene a ese nivel.
+    describe('BAL-RECURSO: ráfaga y sostén sin Espíritu', () => {
+        for (const level of [1, 10, 50, 100, 200])
+            for (const classId of ['ember_vanguard', 'storm_weaver', 'mangrove_hunter']) {
+                const c = hero(classId, 0, level);
+                const costs = Object.values(data.rpg.spells)
+                    .filter((s) => s.classId === classId && !s.devOnly && (s.unlockLevel ?? 1) <= level)
+                    .map(
+                        (s) =>
+                            compileSpell(
+                                data.rpg,
+                                s,
+                                rankAtLevel(s, level, data.rpg.progression.maxLevel, data.rpg.progression.spellRankFactors!),
+                            ).cost,
+                    )
+                    .sort((a, b) => b - a);
+                const average = costs.reduce((a, b) => a + b, 0) / costs.length;
+                it(`${classId} ${level}: cinco hechizos medios no vacían la reserva`, () => {
+                    expect(c.maxResource).toBeGreaterThanOrEqual(5 * average + 10);
+                });
+                it(`${classId} ${level}: los cinco más caros caben en la reserva`, () => {
+                    const top = costs.slice(0, 5);
+                    const burst = top.reduce((a, b) => a + b, 0) + (5 - top.length) * average;
+                    expect(c.maxResource).toBeGreaterThanOrEqual(burst);
+                });
+                it(`${classId} ${level}: regenera un hechizo medio en 3,5 s o menos`, () => {
+                    expect(average / c.stats.get('resourceRegen')).toBeLessThanOrEqual(3.5);
+                });
+            }
+    });
+});
+
+describe('BAL-RECURSO: los monstruos sueltan tónicos de recurso', () => {
+    const tables = new Set(
+        Object.values(data.rpg.enemies)
+            .map((e) => e.lootTable)
+            .filter((t): t is string => !!t),
+    );
+    for (const id of tables)
+        it(`${id}: al menos un 10 % por muerte`, () => {
+            const t = data.rpg.lootTables[id]!;
+            const weightOf = (e: (typeof t.entries)[number]): number =>
+                e.weight * (data.rpg.items[e.itemId]?.dropWeight ?? 0);
+            const total = t.entries.reduce((a, e) => a + weightOf(e), 0);
+            const tonic = t.entries.filter((e) => e.itemId === 'resource_tonic').reduce((a, e) => a + weightOf(e), 0);
+            const perKill = 1 - (1 - (t.chance * tonic) / total) ** t.rolls;
+            expect(perKill).toBeGreaterThanOrEqual(0.1);
+        });
 });
