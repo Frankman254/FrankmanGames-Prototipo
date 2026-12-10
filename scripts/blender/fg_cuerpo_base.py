@@ -263,12 +263,12 @@ def plain_clothes(fit, name):
         model.hull(fit.torso())
         if fit.fem:
             # Fullness follows the front of the shirt, tapering into the ribs and collar.
+            center=fit.shoulder_y-.105
             for i,(x,y,z) in enumerate(model.positions):
-                center=fit.shoulder_y-.105
-                height=np.exp(-((y-center)/.081)**2)
-                width=np.exp(-((abs(x)-.054)/.086)**2)
+                height=np.exp(-((y-center)/.087)**2)
+                width=np.exp(-((abs(x)-.058)/.094)**2)
                 front=float(np.clip((z-.009)/.062,0,1))
-                model.positions[i]=(x,y,z+.054*height*width*front)
+                model.positions[i]=(x,y,z+.094*height*width*front)
         for side in 'LR':
             model.hull(fit.sleeve(side),axis=1 if side=='L' else -1)
     elif name=='Mangas':
@@ -306,6 +306,12 @@ def plain_clothes(fit, name):
         model.hull(fit.collar(),top=True)
     else:
         raise ValueError(name)
+    if fit.fem and name in ('Ropa','Ropa2'):
+        # Shape both sides of the clothing seam with the same pelvic contour.
+        for i,(x,y,z) in enumerate(model.positions):
+            hip=np.exp(-((y-fit.hip+.030)/.105)**2)
+            back=float(np.clip((-.015-z)/.070,0,1))
+            model.positions[i]=(x*(1+.23*hip),y,z-.030*hip*back)
     return model
 
 

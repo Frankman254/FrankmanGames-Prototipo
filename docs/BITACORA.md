@@ -1,3 +1,8 @@
+## 2026-12-10 · CDX-PJ-01, ajuste de cadera y pecho (Codex)
+
+- Segundo ajuste pedido por el creador. Se amplió el volumen de cadera y pecho en las tres heroínas. La camisa y el pantalón siguen el mismo contorno sobre la cadera para que la unión acompañe el movimiento.
+- `work/codex-cdxpj01/cadera-pecho-antes-despues.jpg` compara frente y perfil. `cadera-pecho-medidas.json` registra el cambio respecto de la entrega anterior y `medidas.json` contiene las cotas vigentes para el equipo. GLB y editables actualizados en la misma carpeta. Los modelos masculinos y de reserva conservan sus GLB, verificados por suma SHA-256.
+
 ## 2026-12-10 · CDX-PJ-01, revisión de proporciones (Codex)
 
 - A pedido del creador, se marcaron cintura, cadera y pecho en las tres heroínas y se afinaron sus extremidades. Los tres héroes ganaron volumen de hombros, torso y brazos. La ropa base sigue lisa y acompaña los nuevos volúmenes.
