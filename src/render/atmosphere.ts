@@ -30,10 +30,15 @@ Effect.ShadersStore['skyDomeVertexShader'] = `
 precision highp float;
 attribute vec3 position;
 uniform mat4 worldViewProjection;
+uniform float farDepth;
 varying vec3 vDir;
 void main() {
   vDir = position;
   gl_Position = worldViewProjection * vec4(position, 1.0);
+  // La cúpula se pinta siempre pegada al plano lejano, mida lo que mida la cámara: si la
+  // esfera quedaba más allá de maxZ se recortaba el centro de la vista y salía un círculo
+  // del color de fondo que seguía a la cámara (2026-12-10).
+  gl_Position.z = gl_Position.w * farDepth;
 }`;
 
 Effect.ShadersStore['skyDomeFragmentShader'] = `
@@ -177,8 +182,10 @@ export class Atmosphere {
         this.sky.applyFog = false;
         this.skyMat = new ShaderMaterial('skyMat', scene, 'skyDome', {
             attributes: ['position'],
-            uniforms: ['haze', 'worldViewProjection', 'zenith', 'horizon', 'toSun', 'sunColor', 'stars'],
+            uniforms: ['haze', 'worldViewProjection', 'zenith', 'horizon', 'toSun', 'sunColor', 'stars', 'farDepth'],
         });
+        // Profundidad del plano lejano en NDC (casi 1; casi 0 con el búfer de profundidad invertido).
+        this.skyMat.setFloat('farDepth', scene.getEngine().useReverseDepthBuffer ? 1e-6 : 0.999999);
         this.skyMat.backFaceCulling = false;
         this.skyMat.disableDepthWrite = true;
         this.sky.material = this.skyMat;

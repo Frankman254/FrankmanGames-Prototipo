@@ -1,3 +1,9 @@
+## 2026-12-10 · Círculo en el cielo y luz del hada blanca (Claude)
+
+- **Círculo que seguía a la cámara**: la cúpula del cielo mide 4.500 m de radio y la cámara de la isla corta a 4.200 m (`FAR_PLANE` en `arenaView.ts`). El centro de la vista, que es la parte más lejana de la cúpula, quedaba fuera y se veía un círculo del color de fondo, sin estrellas. Arreglo de raíz: el shader del cielo fija su profundidad en el plano lejano (`farDepth`), así que ya no depende de lo que mida la cámara. Electron de noche mirando al horizonte: `work/claude-mazmorra/shots/cielo-arreglo-1.jpg` y `cielo-arreglo-2.jpg`.
+- **Hada**: la luz es siempre blanca, también con objetivo fijado; sólo se tiñe el cuerpo. Prueba en `tests/hada01.test.ts`.
+- Pedido del creador: las variantes del hada serán skins que se cambian en el inventario, con color del cuerpo a elegir. Filas CDX-HADA-02 (Codex modela vela y semilla) y HADA-02 (Claude, skins y color).
+
 ## 2026-12-09 · CDX-VIEJO-05: Naturaleza suelta (Codex)
 
 - Cuatro láminas de frente, perfil y planta. Doce nodos remodelados con sus cotas de montaje, catálogo de 26.338 triángulos y LOD de 5.664. Cada malla aligerada conserva su huella. Cuatro modelos de detalle, 1.221 triángulos. Grietas probadas sobre sendero y roca costera. Roca limpia y roca húmeda con mapas de musgo. Evidencia en `work/codex-cdxviejo05/` (`catalogo-naturaleza.jpg`, `musgo-comparativa.png`, `suelo-tierra.png`, `suelo-roca.png`, `validacion.log`, `cargador.log`).

@@ -144,7 +144,8 @@ export class FairyView {
         if (this.core?.emissiveColor) this.core.emissiveColor.set(r, g, b);
         this.haloMat.emissiveColor.set(r, g, b);
         this.haloMat.diffuseColor.set(r, g, b);
-        this.lightAt = { x: m.pos.x, y: m.pos.y, z: m.pos.z, color: [r, g, b] };
+        // La luz es siempre blanca (creador, 2026-12-10); sólo el cuerpo cambia de color.
+        this.lightAt = { x: m.pos.x, y: m.pos.y, z: m.pos.z, color: this.def.light.color };
     }
 
     dispose(): void {

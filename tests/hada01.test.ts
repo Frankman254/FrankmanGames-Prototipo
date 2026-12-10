@@ -97,4 +97,16 @@ describe('HADA-01 hada guía', () => {
         const dungeon = JSON.parse(readFileSync('data/dungeon.json', 'utf8'));
         expect(DEF.light.intensity).toBeGreaterThan(dungeon.light.playerLight.intensity);
     });
+    it('la luz es siempre blanca, aunque el cuerpo se tiña al fijar objetivo', () => {
+        expect(DEF.light.color).toEqual([1, 1, 1]);
+        const view = readFileSync('src/render/fairyView.ts', 'utf8');
+        expect(view).toMatch(/color: this\.def\.light\.color/);
+    });
+
+    it('el cielo se pinta pegado al plano lejano: sin círculo recortado en el centro', () => {
+        // La cúpula mide 4500 m de radio y la cámara de la isla corta a 4200 m.
+        const atm = readFileSync('src/render/atmosphere.ts', 'utf8');
+        expect(atm).toMatch(/gl_Position\.z = gl_Position\.w \* farDepth;/);
+        expect(atm).toMatch(/setFloat\('farDepth'/);
+    });
 });

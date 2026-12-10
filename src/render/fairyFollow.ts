@@ -29,7 +29,7 @@ export interface FairyDef {
     /** Tamaño del halo (m). */
     halo: number;
     /** Luz propia del hada (toma su color). */
-    light: { intensity: number; range: number };
+    light: { intensity: number; range: number; color: Rgb };
     /** Luz de prueba sobre los enemigos vivos más cercanos. */
     enemyLight: { count: number; intensity: number; range: number; color: Rgb; height: number; maxDistance: number };
 }

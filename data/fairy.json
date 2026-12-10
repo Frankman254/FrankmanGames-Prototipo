@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "HADA-01 (creador, 2026-12-09: «un hada que persiga al personaje muy cerca para darle luz y para fijar el objetivo el hada cambia de color y se fija en el enemigo»; «debe tener libertad de movimiento en cierto rango al rededor del personaje y no debe ser predecible ni bruscos sus movimientos»). Sólo render: no cambia el combate. Modelo de CDX-HADA-01 (cocuyo). wander: anillo entre minRadius y radius (m) alrededor del personaje y altura entre heightMin y heightMax sobre su cabeza; drift = inquietud. spring: resorte amortiguado con velocidad máxima (sin saltos). target: revolotea sobre el objetivo fijado. Colores RGB 0–1. light: luz propia del hada (sigue su color). enemyLight: luz de prueba sobre los count enemigos vivos más cercanos (a menos de maxDistance m), height m sobre su cabeza. Las tres fuentes (personaje, hada, enemigos) se encienden por separado en Opciones › Desarrollo (creador, 2026-12-09: «personaje, enemigos, hada y pede ser solo uno 2 o los 3 a la vez»). Color normal blanco (creador: «su color normal es blanco»).",
+  "_nota": "HADA-01 (creador, 2026-12-09: «un hada que persiga al personaje muy cerca para darle luz y para fijar el objetivo el hada cambia de color y se fija en el enemigo»; «debe tener libertad de movimiento en cierto rango al rededor del personaje y no debe ser predecible ni bruscos sus movimientos»). Sólo render: no cambia el combate. Modelo de CDX-HADA-01 (cocuyo). wander: anillo entre minRadius y radius (m) alrededor del personaje y altura entre heightMin y heightMax sobre su cabeza; drift = inquietud. spring: resorte amortiguado con velocidad máxima (sin saltos). target: revolotea sobre el objetivo fijado. Colores RGB 0–1. light: luz propia del hada (sigue su color). enemyLight: luz de prueba sobre los count enemigos vivos más cercanos (a menos de maxDistance m), height m sobre su cabeza. Las tres fuentes (personaje, hada, enemigos) se encienden por separado en Opciones › Desarrollo (creador, 2026-12-09: «personaje, enemigos, hada y pede ser solo uno 2 o los 3 a la vez»). Color normal blanco (creador: «su color normal es blanco»). La luz es siempre blanca, también con objetivo fijado (creador, 2026-12-10: «su luz se mantiene blanca»).",
   "model": "hada_guia",
   "scale": 2.0,
   "wander": {
@@ -36,7 +36,12 @@
   "halo": 1.0,
   "light": {
     "intensity": 4.5,
-    "range": 18
+    "range": 18,
+    "color": [
+      1.0,
+      1.0,
+      1.0
+    ]
   },
   "enemyLight": {
     "count": 3,
