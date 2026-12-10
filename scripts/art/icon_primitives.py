@@ -92,6 +92,21 @@ class Recipe:
     element: str | None
     rarity: str
     material: str
+    liquid: tuple[int, int, int] | None = None
+
+
+# Líquido de las pociones por su efecto (creador, 2026-12-09): las de vida, rojas;
+# las de recurso, ámbar dorado, distinto del rojo y de los colores de vigor, maná y puntería.
+LIQUID_HEAL = (204, 61, 66)
+LIQUID_RESOURCE = (242, 182, 50)
+
+
+def liquid_for(item: dict) -> tuple[int, int, int] | None:
+    use = item.get("use") or {}
+    types = {e.get("type") for e in use.get("effects", [])} if use.get("kind") == "effects" else set()
+    if "heal" in types: return LIQUID_HEAL
+    if "restoreResource" in types: return LIQUID_RESOURCE
+    return None
 
 
 class IconCanvas:
@@ -392,7 +407,7 @@ def _draw_consumable(c: IconCanvas, kind: str):
         bottle=c.polygon([(105,45),(151,45),(151,82),(164,99),(183,177),(162,215),(94,215),(73,177),(92,99),(105,82)])
         c.material(bottle,"glass",ELEMENTS.get(c.recipe.element or "",None),.03)
         liquid=c.polygon([(82,155),(174,155),(180,180),(158,204),(98,204),(76,180)])
-        color=ELEMENTS.get(c.recipe.element or "",(204,61,66)); c.glow(liquid,color,.35,9); layer=Image.new("RGBA",(SIZE,SIZE),(*color,0)); layer.putalpha(liquid); c.image=Image.alpha_composite(c.image,layer)
+        color=c.recipe.liquid or ELEMENTS.get(c.recipe.element or "",LIQUID_HEAL); c.glow(liquid,color,.35,9); layer=Image.new("RGBA",(SIZE,SIZE),(*color,0)); layer.putalpha(liquid); c.image=Image.alpha_composite(c.image,layer)
         cork=c.rounded((101,42,155,78),6); c.material(cork,"wood",texture=.16); c.gem(128,122,7)
     elif kind=="scroll":
         paper=c.rounded((64,50,192,207),17); c.material(paper,"paper",texture=.18)
@@ -431,7 +446,7 @@ def render_item_icon(item_id: str, item: dict, spell_emblem: Image.Image | None 
     element=element_for(item_id,str(item.get("name") or ""))
     rarity=str(item.get("rarity") or "common")
     material=material_for(item_id,kind,category,str(item.get("name") or ""))
-    c=IconCanvas(item_id,Recipe(kind,category,slot,element,rarity,material))
+    c=IconCanvas(item_id,Recipe(kind,category,slot,element,rarity,material,liquid_for(item)))
     c.element_backdrop()
     if kind in WEAPONS: _draw_weapon(c,kind)
     elif kind in {"ring","amulet","huaca","charm"} or category in {"jewel","petCharm"}: _draw_jewel(c,kind)

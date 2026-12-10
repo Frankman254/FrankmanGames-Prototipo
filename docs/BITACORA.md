@@ -1,3 +1,9 @@
+## 2026-12-09 · BAL-RECURSO: enfriamientos aprobados y pociones sin espera (Claude, sesión de balance)
+
+- **Enfriamientos de hechizos**: el creador los aprueba como cifras finales («estan bien los enfriamientos dejalos como cifras finales»). Detalle de cada ajuste, antes y después, con su justificación: [08 Ajustes de recurso y enfriamientos](diseno/08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md); decisión fechada en [00 Decisiones](diseno/00_DECISIONES.md).
+- **Pociones sin enfriamiento**: las cuatro de vida (4 s → 0) y el tónico (12 s → 0). Las pruebas que exigían la espera cambian citando la orden; el enfriamiento de objetos se sigue comprobando con la anguila de tormenta.
+- **Colores**: las de vida siguen rojas; el tónico pasa de rojo a ámbar dorado (242, 182, 50), distinto del Vigor naranja, el Maná azul y la Puntería verde. Icono regenerado con `scripts/art/render_item_icons.py` (fila en PROCEDENCIA) y el mismo color en el icono vectorial de respaldo. Comparación en `work/claude-pociones/antes-despues.png`; Electron en `work/claude-pociones/`.
+
 ## 2026-12-09 · CDX-MAZ-00 integrado con DUN-ANCHO-01, DUN-TEMA-01 y DUN-OBST-01 (Claude)
 
 - **Kit nuevo.** El `mazmorra.glb` de Codex sustituye al anterior (fila en PROCEDENCIA). Trae color horneado lineal: `staticModels` lo convierte y `dungeonView` lo usa como sombreado gris en muros y suelo y con su color en la utilería. El muro mide 3,185 m y el remate, montado a 3,2 m, tapa la junta.

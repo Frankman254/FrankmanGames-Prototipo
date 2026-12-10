@@ -4,7 +4,10 @@ import { RpgSessionFactory } from '../../src/rpg/session';
 import { content, session } from './helpers';
 
 describe('consumibles', () => {
-    it('la poción cura, se gasta y tiene enfriamiento', () => {
+    // Creador (2026-12-09): «no deberia tener enfriamiento tomarse una posima para curarse
+    // ni para recuperar recurso». La poción se bebe seguida; el enfriamiento de objetos
+    // sigue vigente en los demás consumibles, como la anguila.
+    it('la poción cura, se gasta y se puede beber seguida; otros consumibles sí esperan', () => {
         const s = session();
         const h = s.character;
         h.health = 10;
@@ -12,9 +15,14 @@ describe('consumibles', () => {
         expect(s.useItem(pot()).ok).toBe(true);
         expect(h.health).toBeGreaterThanOrEqual(35);
         expect(h.inventory.count('minor_health_potion')).toBe(2);
-        expect(s.useItem(pot())).toEqual({ ok: false, reason: 'En enfriamiento' });
-        h.tickTimers(5);
         expect(s.useItem(pot()).ok).toBe(true);
+        expect(h.inventory.count('minor_health_potion')).toBe(1);
+        h.give('fish_storm_eel', 2);
+        const eel = () => h.inventory.slots.find((x) => x?.itemId === 'fish_storm_eel')!.uid;
+        expect(s.useItem(eel()).ok).toBe(true);
+        expect(s.useItem(eel())).toEqual({ ok: false, reason: 'En enfriamiento' });
+        h.tickTimers(30);
+        expect(s.useItem(eel()).ok).toBe(true);
     });
 
     it('el elixir aplica su estado; el tónico devuelve recurso', () => {

@@ -22,11 +22,11 @@ Decide el creador:
 
 **Respuesta del creador (2026-12-09, por el coordinador):** no se baja el umbral. Hay que nivelar la cantidad de recurso y el enfriamiento, y los hechizos muy potentes tardan más en volver.
 
-Aplicado, como PROPUESTA:
+Aplicado (el creador lo aprobó como cifras finales el 2026-12-09: «estan bien los enfriamientos dejalos como cifras finales»):
 - enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60;
 - enfriamiento global ≥ 1 s, salvo en los de relleno.
 
-HZ-04c pasa. Queda para que lo pruebe el creador: el ritmo de un hechizo por segundo en combate y los diez enfriamientos que suben (`work/claude-balance/enfriamientos-antes-despues.md`).
+HZ-04c pasa. Detalle de cada ajuste y su justificación en [08 Ajustes de recurso y enfriamientos](diseno/08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md). Las pociones de vida y el tónico ya no tienen enfriamiento, y el tónico es ámbar dorado, por orden del creador del mismo día.
 
 ## Respondida (REB-14: densidad de Iguanera junto al faro y la Piedra)
 

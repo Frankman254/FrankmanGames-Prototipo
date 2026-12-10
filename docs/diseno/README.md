@@ -14,6 +14,7 @@ Estos documentos dicen **qué se va a construir y por qué**. Los agentes los le
 | [05 Versión estable](05_VERSION_ESTABLE.md) | Qué falta para una versión jugable de principio a fin, misiones y fichas de zona |
 | [06 Plan de implementación](06_PLAN_IMPLEMENTACION.md) | En qué orden se construye, con qué dependencias y pruebas |
 | [07 Equipo y conjuntos](07_EQUIPO_Y_CONJUNTOS.md) | Cómo escala el equipo, qué amplitud tiene cada franja y qué sets regionales faltan |
+| [08 Ajustes de recurso y enfriamientos](08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md) | Cada ajuste de BAL-RECURSO (recurso, enfriamientos, pociones, botín, comercios), antes y después, con su justificación |
 
 ## Estado (respuesta del creador, 2026-11-13)
 

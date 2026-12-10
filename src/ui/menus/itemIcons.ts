@@ -604,7 +604,8 @@ export function liquidOf(def: Pick<ItemDef, 'use' | 'id'>): string | undefined {
     if (use?.kind !== 'effects') return undefined;
     const types = use.effects.map((e) => e.type);
     if (types.includes('heal')) return '#d9534a';
-    if (types.includes('restoreResource')) return '#4f8fe0';
+    // Creador (2026-12-09): vida roja; recurso ámbar dorado, distinto del vigor, el maná y la puntería.
+    if (types.includes('restoreResource')) return '#f2b632';
     if (types.includes('status')) return '#7cc46a';
     return '#c25a8a'; // sin efecto directo (p. ej. el trago de pulso)
 }

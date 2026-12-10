@@ -122,6 +122,12 @@ Actualización del creador (2026-12-05, densidad de Iguanera; en el chat del coo
 - **`a1_piedra`: «Satos a nivel 1–2».** Los tres Satos Cimarrones de la misión no pasan de nivel 2; el resto de Iguanera sigue en 1–3. Sustituye a la primera respuesta, «Bajar el lobo alfa a nivel 2», que contestaba a una pregunta equivocada: la misión no tiene lobo alfa. Se aplica con un tope de nivel por objetivo (`spawn.levelMax` en `data/rpg/quests.json`, `PROPUESTA`).
 - **Enemigos de misión de Iguanera: «Ambas cosas»** (2026-12-06). Tope fijo por misión (`a1_despertar` nivel 1, `a1_piedra` nivel 2) y, además, nunca más nivel que el jugador. Va en `spawn.levelMax` de `data/rpg/quests.json` (`PROPUESTA`).
 
+Actualización del creador (2026-12-09, BAL-RECURSO; en el chat del coordinador, detalle en [08 Ajustes de recurso y enfriamientos](08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md)):
+- **Enfriamientos de hechizos: aprobados como cifras finales.** «estan bien los enfriamientos dejalos como cifras finales». Regla: enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60 (diez hechizos suben) y enfriamiento global ≥ 1 s en los hechizos con enfriamiento propio; Chispa y Flecha del cazador conservan 0,8 s. Las cifras de `data/rpg/spells.json` de BAL-RECURSO dejan de ser `PROPUESTA`.
+- **Pociones sin enfriamiento.** «no deberia tener enfriamiento tomarse una posima para curarse ni para recuperar recurso». Las cuatro pociones de vida y el tónico de recurso tienen 0 s; los demás consumibles conservan el suyo.
+- **Colores de las pociones.** «los colores de las posimas de vida y de recurso no pueden ser iguales, por lo general las de vida son rojas». Vida, roja; recurso, ámbar dorado (elegido por el agente: no se confunde con el Vigor naranja, el Maná azul ni la Puntería verde).
+- El resto de BAL-RECURSO (recurso por clase, efecto del tónico, botín, comercios y partidas de prueba) sigue siendo `PROPUESTA`.
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

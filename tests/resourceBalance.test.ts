@@ -60,12 +60,13 @@ describe('presupuesto de recursos', () => {
         expect(s.def?.effects.find((e) => e.type === 'damage')?.element).toBe('water');
     });
 
-    it('los recuperadores de recurso dejan una decisión entre usos', () => {
+    it('el tónico se bebe sin espera; los demás recuperadores de recurso dejan una decisión entre usos', () => {
         const tonic = resourceUse('resource_tonic');
         const eel = resourceUse('fish_storm_eel');
         const cane = resourceUse('raspadura_block');
-        // BAL-RECURSO (creador, 2026-12-09): el tónico es la poción de recurso de combate.
-        expect([tonic.cooldown, eel.cooldown, cane.cooldown]).toEqual([12, 30, 25]);
+        // BAL-RECURSO (creador, 2026-12-09): el tónico es la poción de recurso de combate y
+        // «no deberia tener enfriamiento tomarse una posima para curarse ni para recuperar recurso».
+        expect([tonic.cooldown, eel.cooldown, cane.cooldown]).toEqual([0, 30, 25]);
         const restore = tonic.effects.find((e) => e.type === 'restoreResource');
         expect(restore?.type === 'restoreResource' && restore.amount).toBe(20);
         expect(restore?.type === 'restoreResource' && restore.percent).toBe(25);

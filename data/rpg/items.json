@@ -834,7 +834,7 @@
       "rolls": [],
       "use": {
         "kind": "effects",
-        "cooldown": 4,
+        "cooldown": 0,
         "effects": [
           {
             "type": "heal",
@@ -861,7 +861,7 @@
       "rolls": [],
       "use": {
         "kind": "effects",
-        "cooldown": 4,
+        "cooldown": 0,
         "effects": [
           {
             "type": "heal",
@@ -948,7 +948,7 @@
       "rolls": [],
       "use": {
         "kind": "effects",
-        "cooldown": 12,
+        "cooldown": 0,
         "effects": [
           {
             "type": "restoreResource",
@@ -2600,7 +2600,7 @@
       "rolls": [],
       "use": {
         "kind": "effects",
-        "cooldown": 4,
+        "cooldown": 0,
         "effects": [
           {
             "type": "heal",
@@ -4926,7 +4926,7 @@
       "rolls": [],
       "use": {
         "kind": "effects",
-        "cooldown": 4,
+        "cooldown": 0,
         "effects": [
           {
             "type": "heal",
