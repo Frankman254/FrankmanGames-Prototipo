@@ -3,6 +3,12 @@
 - Muro, esquinas y remate de 1,50 m por baldosa con hiladas que siguen a través del empalme. La cara suelta `d_muro_cara` permite instanciar sólo el contorno que da a la sala, sin las caras internas que delataban el montaje al ver entre muros. Grano de piedra original sin juntas impresas. Antorcha con cazoleta, carbón y mecha, vela, grupo y candelabro rehechos. Procedencia de la entrega: FrankmanGames + Codex, licencia propia del proyecto.
 - El visor aislado de Electron usó el trazado real del piso 6 y los parámetros vigentes de Ver entre muros. Centró la llama en la mecha, ocultó soporte y fuego junto con el muro, y ajustó el halo y el humo para que tampoco lo atraviesen. Verificó 106 antorchas en las cuatro orientaciones y 64 muestras del movimiento. La mínima separación medida de una capa fue 5,1 cm. `work/codex-cdxmaz00b/`: editable, GLB, textura, anclas, montaje de prueba, `piso-6-comparacion.jpg`, `piso-6-medidas.json` y `validacion.log`. Pendiente de integración en el juego.
 
+## 2026-12-10 · CDX-MAZ-00b integrada en la cripta (Claude)
+
+- Codex dejó el kit en `work/` y el montaje como parche de prueba (`montaje-previa.mjs`). Se aplica al código real: el muro se dibuja con `d_muro_cara` sólo en las caras que dan a una celda transitable (612 caras en el piso 6), sin bloques ni esquinas sueltas; la llama se centra en la mecha (0,22 m) y halo, humo y chispas se recortan con Ver entre muros.
+- Todos los temas usan `muro_piedra.png`, sin juntas, teñida con el color del tema. Las texturas `wallTex` llevaban juntas pintadas que se doblaban con las de la geometría.
+- La cripta sigue igual de clara que antes: la comparación con el kit anterior en el piso 6 da la misma luz. `work/claude-mazmorra/shots/maz00b-antes-despues.jpg`, `maz00b-piso2.jpg`.
+
 ## 2026-12-10 · HADA-02: hada por personaje y skins de Codex integradas (Claude)
 
 - El creador lo quiere «por personaje»: skin y color pasan de las opciones a la partida (`SaveData.fairy`, validado al cargar; falta = cocuyo blanco). Cada personaje lleva su hada.

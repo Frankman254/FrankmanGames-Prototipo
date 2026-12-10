@@ -218,12 +218,6 @@ function rotatedMatrices(
     return buf;
 }
 
-/** Giro de `d_esquina_int` para que su hueco cóncavo mire a la diagonal (dc, dr) con suelo. */
-function innerCornerRotation(dc: number, dr: number): number {
-    if (dc > 0) return dr > 0 ? 0 : Math.PI / 2;
-    return dr > 0 ? -Math.PI / 2 : Math.PI;
-}
-
 function tagPickable(meshes: readonly AbstractMesh[], f: DungeonFeature): void {
     for (const m of meshes) {
         m.isPickable = true;
@@ -380,61 +374,29 @@ export class DungeonFloorView {
             under.isPickable = false;
         }
 
-        // Muros: un bloque por baldosa de roca que toca suelo, con remate oscuro encima.
-        // Esquinas redondeadas (CDX-MAZ-00): muro que asoma al suelo por dos caras → esquina exterior;
-        // muro que sólo ve suelo en diagonal → esquina interior con el hueco hacia ese suelo.
-        const open = (c: number, r: number): boolean =>
-            c >= 0 && r >= 0 && c < floor.cols && r < floor.rows && floor.cells[r * floor.cols + c] === 1;
-        const plain: Array<{ c: number; r: number }> = [];
-        const outer: Array<{ c: number; r: number }> = [];
-        const inner: Array<{ c: number; r: number; rot: number }> = [];
-        for (const t of floor.wallTiles) {
-            const sides = [open(t.c + 1, t.r), open(t.c - 1, t.r), open(t.c, t.r + 1), open(t.c, t.r - 1)];
-            const nSides = sides.filter(Boolean).length;
-            if (nSides >= 2) {
-                outer.push(t);
-                continue;
-            }
-            if (nSides === 0) {
-                const diag = ([[1, 1], [1, -1], [-1, 1], [-1, -1]] as const).filter(([dc, dr]) => open(t.c + dc, t.r + dr));
-                if (diag.length === 1) {
-                    inner.push({ ...t, rot: innerCornerRotation(diag[0]![0], diag[0]![1]) });
-                    continue;
-                }
-                if (diag.length > 1) {
-                    outer.push(t);
-                    continue;
-                }
-            }
-            plain.push(t);
-        }
-        const wallMat = textured(mat(scene, 'dWallMat', th.wall, true), staticTexture(scene, th.wallTex ?? 'muro'));
-        const wallPiece = (piece: string, name: string, list: ReadonlyArray<{ c: number; r: number; rot?: number }>): void => {
-            if (list.length === 0) return;
-            const m = own(staticMesh(scene, piece, name));
-            m.material = wallMat;
-            m.thinInstanceSetBuffer(
-                'matrix',
-                rotatedMatrices(
-                    list.map((t) => ({
-                        x: (t.c + 0.5) * ts,
-                        y: 0,
-                        z: (t.r + 0.5) * ts,
-                        rot: t.rot ?? 0,
-                        sx: pieceScale,
-                        sy: wh / MODEL_WALL_HEIGHT,
-                        sz: pieceScale,
-                    })),
-                ),
-                16,
-                true,
-            );
-            m.isPickable = false;
-            m.receiveShadows = true;
-        };
-        wallPiece('d_muro', 'dWall', plain);
-        wallPiece('d_esquina_ext', 'dWallOuter', outer);
-        wallPiece('d_esquina_int', 'dWallInner', inner);
+        // Muros (CDX-MAZ-00b): sólo la cara de roca que linda con una celda transitable,
+        // con hiladas continuas entre módulos; sin caras internas que delaten el montaje
+        // al ver entre muros. Textura sin juntas en todos los temas: las juntas van en la geometría
+        // y el color del tema (`th.wall`) la tiñe. Por eso `wallTex` del tema ya no se usa en el muro.
+        const wallMat = textured(mat(scene, 'dWallMat', th.wall, true), staticTexture(scene, 'muro_piedra'));
+        wallMat.unfreeze();
+        wallMat.backFaceCulling = false;
+        wallMat.twoSidedLighting = true;
+        wallMat.freeze();
+        const wall = own(staticMesh(scene, 'd_muro_cara', 'dWall'));
+        wall.material = wallMat;
+        const exposed = floor.wallTiles.flatMap(({ c, r }) =>
+            ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).flatMap(([dx, dz]) => {
+                const column = c + dx;
+                const row = r + dz;
+                if (column < 0 || row < 0 || column >= floor.cols || row >= floor.rows || floor.cells[row * floor.cols + column] !== 1)
+                    return [];
+                return [yawMatrix((c + 0.5) * ts, 0, (r + 0.5) * ts, yawOf(dx, dz), pieceScale, wh / MODEL_WALL_HEIGHT, pieceScale)];
+            }),
+        );
+        wall.thinInstanceSetBuffer('matrix', packMatrices(exposed), 16, true);
+        wall.isPickable = false;
+        wall.receiveShadows = true;
         const cap = own(staticMesh(scene, 'd_remate', 'dWallTop'));
         cap.material = mat(scene, 'dWallTopMat', th.wallTop, true);
         cap.thinInstanceSetBuffer(
@@ -461,10 +423,10 @@ export class DungeonFloorView {
         // offset frontal 0 (la malla lo lleva). La luz sigue con offset 0.5 m.
         const torchY = wh * 0.62;
         const _TORCH_BRACKET_OFFSET = 0; // O9: el modelo ya no necesita asomarse
-        const TORCH_FLAME_OFFSET = 0; // O9: el modelo ya no necesita asomarse
+        const TORCH_FLAME_OFFSET = 0.22; // CDX-MAZ-00b: la llama sobre la mecha (anclas.json)
         const TORCH_LAMP_OFFSET = 0.5; // luz más delante para iluminar la sala
         const bracket = own(staticMesh(scene, 'd_antorcha', 'dTorch'));
-        bracket.material = mat(scene, 'dTorchMat', [0.22, 0.16, 0.1]);
+        bracket.material = mat(scene, 'dTorchMat', [0.22, 0.16, 0.1], true);
         bracket.thinInstanceSetBuffer(
             'matrix',
             packMatrices(

@@ -1,3 +1,4 @@
+import { OcclusionPlugin } from './occlusion';
 // Fuego de antorchas estilizado (Prompt 2, 2026-11-12). Cuatro mallas
 // thin-instanced por piso — núcleo, halo, humo y chispa — para TODAS las
 // antorchas: cuatro draw calls fijos por piso, ninguno por antorcha, cero
@@ -16,6 +17,7 @@
 import {
     Color3,
     Constants,
+    Material,
     Matrix,
     Mesh,
     Quaternion,
@@ -91,7 +93,7 @@ export class TorchRig {
     private readonly baseY: number;
     private time = 0;
 
-    constructor(scene: Scene, torches: readonly DungeonTorch[], baseY: number, color: Rgb, flameOffset = 0.16) {
+    constructor(scene: Scene, torches: readonly DungeonTorch[], baseY: number, color: Rgb, private readonly flameOffset = 0.16) {
         this.baseY = baseY;
         this.color = color;
         const n = torches.length;
@@ -118,6 +120,7 @@ export class TorchRig {
         this.haloMat.emissiveColor = new Color3(1, 1, 1);
         this.haloMat.disableLighting = true;
         this.haloMat.alphaMode = Constants.ALPHA_ADD;
+        this.haloMat.transparencyMode = Material.MATERIAL_ALPHABLEND;
         this.haloMat.disableDepthWrite = true;
         this.smokeMat = new StandardMaterial('dSmokeMat', scene);
         this.smokeMat.diffuseColor = new Color3(0.16, 0.155, 0.15);
@@ -128,6 +131,7 @@ export class TorchRig {
         this.smokeMat.alpha = 0.99;
         this.smokeMat.disableDepthWrite = true;
         this.smokeMat.backFaceCulling = false;
+        for (const material of [this.coreMat, this.haloMat, this.smokeMat]) new OcclusionPlugin(material);
         const mk = (piece: string, name: string, material: StandardMaterial): Mesh => {
             const m = staticMesh(scene, piece, name);
             m.material = material;
@@ -141,6 +145,11 @@ export class TorchRig {
         this.halo = mk('d_llama_halo', 'dHalo', this.haloMat);
         this.smoke = mk('d_llama_humo', 'dSmoke', this.smokeMat);
         this.sparks = mk('d_llama_chispa', 'dSparks', this.haloMat);
+        // El GLB conserva los pivotes históricos. Centrar cada efecto sobre su ancla.
+        this.core.bakeTransformIntoVertices(Matrix.Translation(-.22, 0, 0));
+        this.halo.bakeTransformIntoVertices(Matrix.Translation(-.22, 0, 0));
+        this.smoke.bakeTransformIntoVertices(Matrix.Translation(-.36, 0, 0));
+        this.sparks.bakeTransformIntoVertices(Matrix.Translation(-.22, 0, 0));
         const sz = (k: number): Float32Array => new Float32Array(k);
         this.tmats = { core: sz(n * 16), halo: sz(n * 16), smoke: sz(n * 16), sparks: sz(n * 16) };
         this.tcols = { core: sz(n * 4), halo: sz(n * 4), smoke: sz(n * 4), sparks: sz(n * 4) };
@@ -179,7 +188,8 @@ export class TorchRig {
             // O9-RT3: el remolino de humo y chispa no gira sobre el ancla (que
             // toca el plano de la pared) sino adelantado hacia la sala; si no,
             // la trayectoria cruza el muro a mitad de ciclo.
-            const [sx, sz] = swirlCenter(x, z, this.normal[i * 2]!, this.normal[i * 2 + 1]!);
+            const nx = this.normal[i * 2]!, nz = this.normal[i * 2 + 1]!;
+            const [sx, sz] = swirlCenter(x - nx * this.flameOffset, z - nz * this.flameOffset, nx, nz);
             const ph = this.phases[i]!;
             const w = wiggle(t, ph);
             const y = this.baseY;
@@ -195,14 +205,16 @@ export class TorchRig {
             Matrix.ComposeToRef(s, q, p, m);
             m.copyToArray(this.tmats.core, i * 16);
             // Halo: respira en contra del nucleo, ciclo mas lento.
-            s.setAll(1.02 + 0.14 * wiggle(t * 0.7, ph + 3));
+            const haloSize = 1.02 + 0.14 * wiggle(t * 0.7, ph + 3);
+            s.set(.68 * haloSize, .94 * haloSize, .68 * haloSize);
             Quaternion.RotationYawPitchRollToRef(0, 0, Math.sin(t * 1.6 + ph) * 0.18, q);
             Matrix.ComposeToRef(s, q, p, m);
             m.copyToArray(this.tmats.halo, i * 16);
             // Humo: bucle de subida de ~2.4 s, agrandandose y derivando con el aire.
             const u = (t * 0.42 + ph * 0.11 + i * 0.37) % 1;
-            s.setAll(0.2 + 0.75 * u);
-            Quaternion.RotationYawPitchRollToRef(u * 1.4 + ph, 0, Math.sin(u * 3 + ph) * 0.2, q);
+            const smokeSize = 0.2 + 0.75 * u;
+            s.set(.66 * smokeSize, smokeSize, .66 * smokeSize);
+            Quaternion.RotationYawPitchRollToRef(u * 1.4 + ph, 0, Math.sin(u * 3 + ph) * 0.11, q);
             const [hx, hz] = smokeSwirl(u, ph, sx, sz);
             p.set(hx, y + 0.3 + 0.9 * u, hz);
             Matrix.ComposeToRef(s, q, p, m);
