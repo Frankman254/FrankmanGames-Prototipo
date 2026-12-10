@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-493: limpieza de avisos no-unused-vars (Junie)
+
+- `src/ui/menus/inventory.ts`: quitados los imports y el mapa de orden sin uso; `_GROUPS` conserva los literales del catálogo y el tipo `GroupId`, sin intervenir en el menú ejecutado.
+- ESLint del archivo sin avisos; typecheck y suite completa en verde (5.840 pruebas aprobadas, 1 omitida, 1 `todo`). No hubo cambios visibles que requirieran QA en Electron.
+- Evidencia: `work/junie-jl493/RESULTADO.md`.
+
 ## 2026-12-10 · CDX-PJ-01/02 integrados y lote leve de Junie (Claude)
 
 - Los cuerpos pulidos de Codex (seis héroes y `personaje.glb`) sustituyen a los anteriores: mismos 68 huesos y 18 clips, comprobado nodo a nodo. El ajuar de la Diablica Espeja ya no son piezas rígidas pegadas a huesos: cada héroe carga `assets/models/sets/diablica_espeja/<héroe>.glb` y las piezas se deforman con su propio esqueleto. Las cintas, la falda y los paneles se mueven en el juego con la misma cuenta que Codex horneó en Blender (`setCordsMath.ts`). Al equiparlas se quitan `Ropa`, `Ropa2`, `Mangas`, `Botas`, `Brazal` y los cintos que tapan.

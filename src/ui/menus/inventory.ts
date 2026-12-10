@@ -18,17 +18,13 @@ import {
 } from './bagView';
 import { FOCUS_LABEL, getElements, getSetIds } from './itemFilters';
 import {
-    ELEMENTS,
     EQUIP_SLOTS,
-    INVENTORY_SORT_KEYS,
     RARITIES,
     HUACA_SLOTS,
     type EquipSlot,
-    type InventorySortKey,
     type ItemDef,
     type ItemKind,
     type Rarity,
-    type StatId,
 } from '../../rpg/contracts';
 import { fitsEquipSlot, ITEM_KIND_GROUP, isTwoHanded, kindOf } from '../../rpg/items';
 import { itemTip, type UiContext } from './context';
@@ -41,12 +37,9 @@ import {
     KIND_LABEL,
     RARITY_LABEL,
     SLOT_LABEL,
-    formatModifier,
-    formatStatValue,
-    statLabel,
     type TipLine,
 } from './format';
-import { ELEMENT_COLOR, RARITY_COLOR, itemIcon, kindIcon, namedIcon } from './icons';
+import { RARITY_COLOR, itemIcon, kindIcon, namedIcon } from './icons';
 import { Panel } from './panel';
 import { renderFairyLookBox } from './fairyLookBox';
 import { itemInformationLines, looksMenuOpen, showItemContextMenu } from './itemContextMenu';
@@ -143,8 +136,8 @@ const DOLL_PLACE_3D: Record<DollSlot, [number, number]> = {
 /** Huecos que son un par (dos guantes, dos botas): su hueco vacío enseña dos siluetas. */
 const PAIR_SLOTS: ReadonlySet<EquipSlot> = new Set<EquipSlot>(['hands', 'feet']);
 
-/** Grupos de los filtros rápidos de la mochila. */
-const GROUPS = [
+/** Etiquetas fuente conservadas para el catálogo; el menú usa BAG_GROUPS. */
+const _GROUPS = [
     { id: 'all', label: 'Todo' },
     { id: 'weapon', label: 'Armas' },
     { id: 'armor', label: 'Armadura' },
@@ -152,15 +145,7 @@ const GROUPS = [
     { id: 'use', label: 'Consumibles' },
     { id: 'material', label: 'Materiales' },
 ] as const;
-type GroupId = (typeof GROUPS)[number]['id'];
-
-const SORT_LABEL: Record<InventorySortKey, string> = {
-    category: 'Categoría',
-    kind: 'Tipo',
-    rarity: 'Rareza',
-    level: 'Nivel',
-    name: 'Nombre',
-};
+type GroupId = (typeof _GROUPS)[number]['id'];
 
 export function groupOf(def: ItemDef): Exclude<GroupId, 'all'> {
     const g = ITEM_KIND_GROUP[kindOf(def)];
