@@ -10,7 +10,7 @@ import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
 import { h, setTranslatedAttribute } from '../menus/dom';
 import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
-import { drawBarriadaMinimap, barriadaWorldBounds } from './barriadaMap';
+import { drawBarriadaMinimap } from './barriadaMap';
 import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
 import {
     clampMinimapSize,
