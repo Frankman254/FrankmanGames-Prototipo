@@ -1,3 +1,8 @@
+## 2026-12-10 · CDX-MAZ-00b: muros y luminarias de la cripta (Codex)
+
+- Muro, esquinas y remate de 1,50 m por baldosa con hiladas que siguen a través del empalme. La cara suelta `d_muro_cara` permite instanciar sólo el contorno que da a la sala, sin las caras internas que delataban el montaje al ver entre muros. Grano de piedra original sin juntas impresas. Antorcha con cazoleta, carbón y mecha, vela, grupo y candelabro rehechos. Procedencia de la entrega: FrankmanGames + Codex, licencia propia del proyecto.
+- El visor aislado de Electron usó el trazado real del piso 6 y los parámetros vigentes de Ver entre muros. Centró la llama en la mecha, ocultó soporte y fuego junto con el muro, y ajustó el halo y el humo para que tampoco lo atraviesen. Verificó 106 antorchas en las cuatro orientaciones y 64 muestras del movimiento. La mínima separación medida de una capa fue 5,1 cm. `work/codex-cdxmaz00b/`: editable, GLB, textura, anclas, montaje de prueba, `piso-6-comparacion.jpg`, `piso-6-medidas.json` y `validacion.log`. Pendiente de integración en el juego.
+
 ## 2026-12-10 · HADA-02: hada por personaje y skins de Codex integradas (Claude)
 
 - El creador lo quiere «por personaje»: skin y color pasan de las opciones a la partida (`SaveData.fairy`, validado al cargar; falta = cocuyo blanco). Cada personaje lleva su hada.
