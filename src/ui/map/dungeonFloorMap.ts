@@ -7,10 +7,10 @@ import { button, h } from '../menus/dom';
 import { Panel } from '../menus/panel';
 import type { UiContext } from '../menus/context';
 import type { KeyValueStore } from '../menus/saveStore';
-import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
+import { interiorPixels, type InteriorColors } from './interiorMap';
 import { drawLabel, drawMarker } from './mapDraw';
-import { FogOfWar, playerArrowAngle, projectToMinimap } from './mapLogic';
-import type { DungeonFeature, MapState } from './mapState';
+import { playerArrowAngle } from './mapLogic';
+import type { MapState } from './mapState';
 
 /** Colores del mapa del piso. */
 const DUNGEON_COLORS: InteriorColors = { floor: [120, 110, 90], wall: [50, 42, 32] };

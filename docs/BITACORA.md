@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-497: limpieza de avisos no-unused-vars (Junie)
+
+- `src/ui/map/dungeonFloorMap.ts`: retirados cuatro imports sin uso (`InteriorGrid`, `FogOfWar`, `projectToMinimap` y `DungeonFeature`); no se modificó el comportamiento.
+- `npx eslint src/ui/map/dungeonFloorMap.ts` sin avisos; pruebas dirigidas de mazmorra (40/40), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida y 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. Sin cambio visual que requiera Electron.
+- Evidencia: `work/junie-jl497/RESULTADO.md`.
+
 ## 2026-12-10 · JL-496: limpieza de avisos no-unused-vars (Junie)
 
 - `src/sim/vec2.ts`: retirados los cinco helpers privados sin uso (`vec2`, `dot`, `lerp`, `normalize` y `moveTowards`). Las exportaciones públicas se conservaron y no se modificó el comportamiento.
