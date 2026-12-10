@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-496: limpieza de avisos no-unused-vars (Junie)
+
+- `src/sim/vec2.ts`: retirados los cinco helpers privados sin uso (`vec2`, `dot`, `lerp`, `normalize` y `moveTowards`). Las exportaciones públicas se conservaron y no se modificó el comportamiento.
+- ESLint sin avisos; `npx tsc --noEmit`, `npm run typecheck` y `npm test` (529 archivos, 5.842 aprobadas, 1 omitida y 1 `todo`) en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl496/RESULTADO.md`.
+
 ## 2026-12-10 · JL-495: limpieza de avisos no-unused-vars (Junie)
 
 - `src/render/fx/spellProfile.ts`: retirados dos imports y un valor local sin uso; dos parámetros conservan sus firmas con prefijo `_`. No se modificó el comportamiento.
