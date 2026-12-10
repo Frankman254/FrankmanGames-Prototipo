@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-501: limpieza de avisos no-unused-vars (Junie)
+
+- `src/render/fx/reactionFx.ts`: retirado el import `Color3` sin uso. No se modificó el comportamiento.
+- `npx eslint src/render/fx/reactionFx.ts` sin avisos; `tests/fxr01_reactionFx.test.ts` (11/11), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl501/RESULTADO.md`.
+
 ## 2026-12-10 · JL-500: limpieza de avisos no-unused-vars (Junie)
 
 - `src/ui/menus/itemFilters.ts`: retirados el helper `elementLabel`, su import `tr` y el indicador `hasDamage` sin uso. No se modificó el comportamiento.

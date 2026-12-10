@@ -6,7 +6,6 @@
 // de `data/fx.json` (ambos de la cola, no de la sim); la duración y el radio de las zonas
 // son las de la sim.
 import {
-    Color3,
     Color4,
     MeshBuilder,
     ParticleSystem,
