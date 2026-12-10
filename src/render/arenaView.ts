@@ -59,6 +59,8 @@ import { groundTintAt } from '../world/scatter';
 import { tr } from '../i18n';
 import { buildVegetation, type VegetationView } from './vegetationView';
 import { visibleEnemyLabelIds } from './enemyLabels';
+import { FairyView } from './fairyView';
+import { FAIRY } from './fairyData';
 import { AmbientView } from './ambientView';
 import { HitPauseController } from './hitPause';
 import type { DetailDef } from '../world/detail';
@@ -126,6 +128,10 @@ export class ArenaView {
     readonly spellFx: SpellFx;
     readonly statusFx: StatusFx;
     readonly pets: PetView;
+    /** HADA-01: hada guía que da luz y marca el objetivo fijado. */
+    readonly fairy: FairyView;
+    /** HADA-01: enemigo fijado con la tecla de fijado (lo pone `main`); null = el objetivo del ataque. */
+    fairyLockId: number | null = null;
     readonly floating: FloatingText;
     /** Nombre y efecto de las reacciones elementales (FX-R01). */
     readonly reactions: ReactionFx;
@@ -247,6 +253,7 @@ export class ArenaView {
         this.enemyDetailInside = { ...this.enemyDetail, ...this.enemyDetail.inside };
         this.enemies.detail = this.enemyDetail;
         this.enemies.ground = this.heights;
+        this.fairy = new FairyView(this.scene);
         this.pets = new PetView(
             this.scene,
             { ...chars, cache: this.assets },
@@ -600,6 +607,7 @@ export class ArenaView {
         this.animEvents.push(...this.enemies.animEvents);
         this.arrows.update(world, frameSeconds);
         this.tmp.set(x, y, z);
+        this.syncFairy(world, x, y, z, frameSeconds);
         this.atmosphere.cameraDistance = this.rig.viewDistance;
         this.atmosphere.update(frameSeconds, this.tmp, world.timeOfDay);
         // Encuadre de combate y automático encuadran a quien pelea contigo; cerca de 18 m.
@@ -627,6 +635,39 @@ export class ArenaView {
         // JL-71: en Manual/Semiautomático, los obstáculos que tapan al personaje
         // se recortan más para que se le vea a través de ellos.
         this.updateOccludingBlockers(x, y, z, frameSeconds);
+    }
+
+    /** HADA-01: el hada sigue al personaje o revolotea sobre el enemigo fijado; la luz sale de ella. */
+    private syncFairy(world: World, x: number, y: number, z: number, dt: number): void {
+        const p = world.player;
+        const alive = (id: number | null) =>
+            id === null ? undefined : world.enemies.list.find((e) => e.id === id && e.state !== 'dead' && !e.hidden);
+        const e = alive(this.fairyLockId) ?? alive(p.attackTarget);
+        const target = e
+            ? {
+                  x: e.pos.x,
+                  z: e.pos.y,
+                  ground: this.heights.sample(e.pos.x, e.pos.y),
+                  height: this.enemies.heightOf(e.id) ?? 1.6,
+              }
+            : null;
+        // Montado, el personaje va más alto: se toma la altura real de su modelo.
+        const feet = Math.max(y, this.player.model.root.position.y);
+        this.fairy.sync({ x, y: feet, z }, this.player.model.height, target, dt);
+        this.atmosphere.fairyAt = this.fairy.lightAt;
+        // Luz de prueba sobre los enemigos vivos más cercanos (Opciones › Desarrollo).
+        const el = FAIRY.enemyLight;
+        this.atmosphere.enemiesAt = world.enemies.list
+            .filter((e) => e.state !== 'dead' && !e.hidden)
+            .map((e) => ({ e, d: Math.hypot(e.pos.x - p.pos.x, e.pos.y - p.pos.y) }))
+            .filter((o) => o.d < el.maxDistance)
+            .sort((a, b) => a.d - b.d)
+            .slice(0, el.count)
+            .map(({ e }) => ({
+                x: e.pos.x,
+                y: this.heights.sample(e.pos.x, e.pos.y) + (this.enemies.heightOf(e.id) ?? 1.6),
+                z: e.pos.y,
+            }));
     }
 
     /**

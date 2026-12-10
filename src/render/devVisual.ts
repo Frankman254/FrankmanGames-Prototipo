@@ -49,6 +49,10 @@ export interface DevVisual {
     lightMode: LightMode;
     /** Luz propia del personaje (LUZ-03). */
     heroLight: boolean;
+    /** HADA-01: luz que sale del hada guía (creador, 2026-12-09: elegir fuente de luz para probar). */
+    fairyLight: boolean;
+    /** HADA-01: luz sobre los enemigos más cercanos (prueba de iluminación). */
+    enemyLight: boolean;
     /** Skin del indicador de apuntado (OMP-POL-12): marcador, trayectoria y aro de aterrizaje. */
     aimSkin: AimSkinId;
 }
@@ -64,6 +68,8 @@ export const DEV_VISUAL_DEFAULTS: DevVisual = {
     damageStyle: 'bloque',
     lightMode: 'vivo',
     heroLight: true,
+    fairyLight: true,
+    enemyLight: false,
     aimSkin: AIM_SKIN_DEFAULT,
 };
 
@@ -106,6 +112,8 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
         damageStyle: pick('damageStyle', DAMAGE_STYLES, d.damageStyle),
         lightMode: pick('lightMode', LIGHT_MODES, d.lightMode),
         heroLight: typeof o.heroLight === 'boolean' ? o.heroLight : d.heroLight,
+        fairyLight: typeof o.fairyLight === 'boolean' ? o.fairyLight : d.fairyLight,
+        enemyLight: typeof o.enemyLight === 'boolean' ? o.enemyLight : d.enemyLight,
         aimSkin: pick('aimSkin', AIM_SKINS.map((s) => s.id) as AimSkinId[], d.aimSkin),
     };
 }

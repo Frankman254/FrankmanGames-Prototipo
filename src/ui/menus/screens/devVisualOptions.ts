@@ -63,6 +63,15 @@ export function devVisualOptions(): HTMLElement[] {
     hero.checked = devVisual().heroLight;
     hero.addEventListener('change', () => set(devVisualOptionPatch('heroLight', hero.checked)));
     refreshers.push(() => (hero.checked = devVisual().heroLight));
+    const lightCheck = (key: 'fairyLight' | 'enemyLight'): HTMLInputElement => {
+        const c = h('input', { type: 'checkbox', 'data-opt': `dev.${key}` }) as HTMLInputElement;
+        c.checked = devVisual()[key];
+        c.addEventListener('change', () => set(devVisualOptionPatch(key, c.checked)));
+        refreshers.push(() => (c.checked = devVisual()[key]));
+        return c;
+    };
+    const fairyLight = lightCheck('fairyLight');
+    const enemyLight = lightCheck('enemyLight');
 
     const sample = h('canvas', { width: TEX_W * 2, height: TEX_H }) as HTMLCanvasElement;
     sample.style.cssText = 'display:block;max-width:100%;background:#4a6b45;border-radius:6px;margin:4px 0';
@@ -98,6 +107,11 @@ export function devVisualOptions(): HTMLElement[] {
         h('h4', { text: 'Iluminación' }),
         pick('Modo', 'lightMode', LIGHT_MODES, (v) => LIGHT_MODE_DEFS[v].name),
         h('label.opt-row.check', null, h('span', { text: 'Luz propia del personaje' }), hero),
+        h('label.opt-row.check', null, h('span', { text: 'Luz del hada guía' }), fairyLight),
+        h('label.opt-row.check', null, h('span', { text: 'Luz sobre los enemigos cercanos' }), enemyLight),
+        h('p.hint', {
+            text: 'Fuentes de luz de prueba: una, dos o las tres a la vez. Intensidad y alcance en data/fairy.json.',
+        }),
         h('p.hint', {
             text: 'El modo sube la luz ambiente, hace que el suelo devuelva luz a los costados y bajos, y aclara las sombras. Original es la luz de antes. La luz del personaje va entera de noche y en la cripta, y tenue de día.',
         }),

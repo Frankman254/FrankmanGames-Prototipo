@@ -1,3 +1,10 @@
+## 2026-12-09 · HADA-01: hada guía en el juego (Claude)
+
+- Integrado el modelo de Codex (`work/codex-cdxhada01/hada_guia.glb` → `assets/models/hada_guia.glb`, PROCEDENCIA). Clips `Revolotear` y `Fijar`.
+- Movimiento: a petición del creador, nada rígido. Revolotea en un anillo de 0,55 a 1,3 m alrededor del personaje, con ángulo, radio y altura guiados por ruido suave sin patrón, y la sigue un muelle con velocidad máxima, así que no da saltos. Al fijar objetivo (tecla de fijado o el objetivo de ataque) se tiñe de rojo y vuela sobre el enemigo; al soltarlo vuelve. Lógica pura en `src/render/fairyFollow.ts`, prueba `tests/hada01.test.ts` (8).
+- Luz: el creador la vio tenue y pidió elegir la fuente. Ahora el hada tiene luz propia (4,5 de intensidad y 18 m, más que la del personaje en la cripta) y es blanca en reposo. En Opciones › Desarrollo se encienden por separado la luz del personaje, la del hada y una luz sobre los tres enemigos más cercanos. Cifras PROPUESTA en `data/fairy.json`.
+- Electron, piso 7 de la cripta: `work/claude-mazmorra/shots/hada-objetivo-2.jpg`, `hada-deambula-*.jpg`, `luz-solo-hada.jpg`, `luz-personaje-y-hada.jpg`, `luz-las-tres.jpg`.
+
 ## 2026-12-09 · CDX-HADA-01 y HADA-01: tareas del hada guía (Claude, coordinador)
 
 - El creador pidió crear la tarea del hada «para ver como queda». Hay dos filas en `TAREAS.md`: CDX-HADA-01, en la que Codex hace la lámina con tres variantes y el modelo, y HADA-01, en la que Claude programa el seguimiento, la luz propia y el cambio de color al fijar objetivo con el fijado de CAM-PUL-01. CDX-HADA-01 va primera en la cola de Codex.

@@ -614,6 +614,8 @@ export interface GameOptions {
     damageNumbers: boolean;
     /** Cartel con nombre y nivel sobre los enemigos. */
     enemyLabels: boolean;
+    /** HADA-01: hada guía junto al personaje (luz y objetivo fijado). */
+    guideFairy: boolean;
     /** Pedir confirmación antes de vender un objeto raro o mejor. */
     confirmRareSell: boolean;
     /** Anillo del alcance del hechizo mientras se carga o se apunta. */
@@ -761,6 +763,7 @@ export const DEFAULT_OPTIONS: GameOptions = {
     enemyBars: 'heridos',
     damageNumbers: true,
     enemyLabels: true,
+    guideFairy: true,
     confirmRareSell: true,
     showSpellRange: true,
     castMode: 'pressClick',
@@ -865,6 +868,7 @@ export function normalizeOptions(raw: unknown): GameOptions {
         enemyBars: pick('enemyBars', ENEMY_BAR_MODES),
         damageNumbers: bool('damageNumbers'),
         enemyLabels: bool('enemyLabels'),
+        guideFairy: bool('guideFairy'),
         confirmRareSell: bool('confirmRareSell'),
         showSpellRange: bool('showSpellRange'),
         castMode: pick('castMode', CAST_MODES),

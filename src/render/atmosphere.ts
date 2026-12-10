@@ -3,6 +3,7 @@
 // estrellas, farolas (sólo las `maxActive` más cercanas encienden luz real) y
 // una luz que acompaña al jugador (entera de noche, tenue de día: LUZ-03). Encima, el modo de
 // iluminación de Opciones › Desarrollo (LUZ-02, `lightModes.ts`).
+import { FAIRY } from './fairyData';
 import {
     Color3,
     DirectionalLight,
@@ -109,6 +110,11 @@ export class Atmosphere {
     private readonly tmp = new Vector3();
     /** CLA-BARR2: farolas de una zona aparte (la barriada); mientras no es null, sustituye a las del mapa. */
     zoneLamps: readonly LampPost[] | null = null;
+    /** HADA-01: luz del hada (punto y color) y de los enemigos cercanos; las pone la vista cada fotograma. */
+    fairyAt: { x: number; y: number; z: number; color: readonly [number, number, number] } | null = null;
+    enemiesAt: readonly { x: number; y: number; z: number }[] = [];
+    private readonly fairyLight: PointLight;
+    private readonly enemyLights: PointLight[] = [];
     /** Interior (piso de mazmorra): luz fija sin ciclo de día y antorchas en lugar de farolas. */
     private interior: { light: DungeonLightDef; torches: readonly LampPost[]; time: number } | null = null;
 
@@ -148,6 +154,18 @@ export class Atmosphere {
         this.playerLight.diffuse = new Color3(...def.playerLight.color);
         this.playerLight.specular = Color3.Black();
         this.playerLight.range = def.playerLight.range;
+        this.fairyLight = new PointLight('fairyLight', Vector3.Zero(), scene);
+        this.fairyLight.specular = Color3.Black();
+        this.fairyLight.range = FAIRY.light.range;
+        lightOn(this.fairyLight, false);
+        for (let i = 0; i < FAIRY.enemyLight.count; i++) {
+            const l = new PointLight(`enemyLight${i}`, Vector3.Zero(), scene);
+            l.diffuse = new Color3(...FAIRY.enemyLight.color);
+            l.specular = Color3.Black();
+            l.range = FAIRY.enemyLight.range;
+            lightOn(l, false);
+            this.enemyLights.push(l);
+        }
 
         this.sky = MeshBuilder.CreateSphere(
             'sky',
@@ -169,7 +187,7 @@ export class Atmosphere {
         scene.fogMode = Scene.FOGMODE_EXP2;
         // Cualquier material (también los de enemigos que nacen después) admite
         // sol + ambiente + farolas + luz del jugador.
-        const maxLights = 2 + def.lamps.maxActive + 1;
+        const maxLights = 2 + def.lamps.maxActive + 1 + 1 + FAIRY.enemyLight.count;
         const widen = (mat: Material): void => {
             const m = mat as Material & { maxSimultaneousLights?: number };
             if (typeof m.maxSimultaneousLights === 'number' && m.maxSimultaneousLights < maxLights)
@@ -341,6 +359,30 @@ export class Atmosphere {
         lightOn(this.playerLight, dv.heroLight);
         this.playerLight.intensity = l.playerLight.intensity;
         this.playerLight.position.set(focus.x, focus.y + pl.height, focus.z);
+        this.placeTestLights(1);
+    }
+
+    /** HADA-01: luces de prueba del hada y de los enemigos cercanos; `level` = 1 de noche y en la cripta. */
+    private placeTestLights(level: number): void {
+        const dv = devVisual();
+        const f = this.fairyAt;
+        const fOn = dv.fairyLight && f !== null && level > 0.01;
+        lightOn(this.fairyLight, fOn);
+        if (fOn && f) {
+            this.fairyLight.position.set(f.x, f.y, f.z);
+            this.fairyLight.diffuse.set(...f.color);
+            this.fairyLight.intensity = FAIRY.light.intensity * level;
+        }
+        const e = FAIRY.enemyLight;
+        this.enemyLights.forEach((l, i) => {
+            const p = this.enemiesAt[i];
+            const on = dv.enemyLight && p !== undefined && level > 0.01;
+            lightOn(l, on);
+            if (on && p) {
+                l.position.set(p.x, p.y + e.height, p.z);
+                l.intensity = e.intensity * level;
+            }
+        });
     }
 
     /** Aplica la luz de la hora `t` (la pone la simulación) alrededor de `focus`. */
@@ -402,5 +444,6 @@ export class Atmosphere {
         lightOn(this.playerLight, hero > 0.01);
         this.playerLight.intensity = pl.intensity * hero;
         this.playerLight.position.set(focus.x, focus.y + pl.height, focus.z);
+        this.placeTestLights(heroLightLevel(s, dv.lightMode, true));
     }
 }

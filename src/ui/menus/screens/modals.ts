@@ -395,6 +395,7 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 check('Nombre y nivel', 'enemyLabels'),
                 check('Números de daño flotantes', 'damageNumbers'),
                 check(tr('Pausa de impacto y sacudida de cámara'), 'hitPause'),
+                check(tr('Hada guía (luz y objetivo fijado)'), 'guideFairy'),
                 h('h4', { text: 'Combate' }),
                 select('Lanzar hechizos', 'castMode', CAST_MODES, (v) => CAST_MODE_NAMES[v]),
                 h('p.hint', {

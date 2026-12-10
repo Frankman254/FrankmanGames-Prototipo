@@ -2184,6 +2184,7 @@ menus?.onOptions((o) => {
     view.applyGraphics(o);
     view.showDamageNumbers = o.damageNumbers;
     view.showEnemyLabels = o.enemyLabels;
+    view.fairy.setEnabled(o.guideFairy);
     view.enemies.barMode = o.enemyBars;
     view.spellFx.showRange = o.showSpellRange;
     // JUG-03: activar/desactivar pausa de impacto y sacudida.
@@ -2381,6 +2382,7 @@ view.engine.runRenderLoop(() => {
         if (!e || e.state === 'dead') cameraLockId = null;
         view.rig.lockPoint = e && e.state !== 'dead' ? { x: e.pos.x, z: e.pos.y } : null;
     }
+    view.fairyLockId = view.rig.isLocked ? cameraLockId : null;
     // Depuración del ciclo día/noche en teclas F (1–6, Q, E y R son del juego).
     if (!keyboardCaptured && input.consumeKey('F2')) world.timeScale = world.timeScale === 1 ? 40 : 1;
     if (!keyboardCaptured && input.consumeKey('F3')) world.timeOfDay = (world.timeOfDay + 3 / 24) % 1;

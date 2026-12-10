@@ -1,0 +1,53 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "HADA-01 (creador, 2026-12-09: «un hada que persiga al personaje muy cerca para darle luz y para fijar el objetivo el hada cambia de color y se fija en el enemigo»; «debe tener libertad de movimiento en cierto rango al rededor del personaje y no debe ser predecible ni bruscos sus movimientos»). Sólo render: no cambia el combate. Modelo de CDX-HADA-01 (cocuyo). wander: anillo entre minRadius y radius (m) alrededor del personaje y altura entre heightMin y heightMax sobre su cabeza; drift = inquietud. spring: resorte amortiguado con velocidad máxima (sin saltos). target: revolotea sobre el objetivo fijado. Colores RGB 0–1. light: luz propia del hada (sigue su color). enemyLight: luz de prueba sobre los count enemigos vivos más cercanos (a menos de maxDistance m), height m sobre su cabeza. Las tres fuentes (personaje, hada, enemigos) se encienden por separado en Opciones › Desarrollo (creador, 2026-12-09: «personaje, enemigos, hada y pede ser solo uno 2 o los 3 a la vez»). Color normal blanco (creador: «su color normal es blanco»).",
+  "model": "hada_guia",
+  "scale": 2.0,
+  "wander": {
+    "radius": 1.3,
+    "minRadius": 0.55,
+    "heightMin": -0.45,
+    "heightMax": 0.35,
+    "drift": 0.75
+  },
+  "spring": {
+    "stiffness": 9,
+    "damping": 5,
+    "maxSpeed": 4.5
+  },
+  "target": {
+    "above": 0.45,
+    "radius": 0.6,
+    "maxSpeed": 9
+  },
+  "colorRate": 3,
+  "colors": {
+    "follow": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "target": [
+      1.0,
+      0.32,
+      0.26
+    ]
+  },
+  "halo": 1.0,
+  "light": {
+    "intensity": 4.5,
+    "range": 18
+  },
+  "enemyLight": {
+    "count": 3,
+    "intensity": 2.2,
+    "range": 9,
+    "color": [
+      1.0,
+      0.92,
+      0.8
+    ],
+    "height": 2.2,
+    "maxDistance": 22
+  }
+}
