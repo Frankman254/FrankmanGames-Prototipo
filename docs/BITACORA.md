@@ -1,3 +1,9 @@
+## 2026-12-10 · CDX-PJ-01/02 integrados y lote leve de Junie (Claude)
+
+- Los cuerpos pulidos de Codex (seis héroes y `personaje.glb`) sustituyen a los anteriores: mismos 68 huesos y 18 clips, comprobado nodo a nodo. El ajuar de la Diablica Espeja ya no son piezas rígidas pegadas a huesos: cada héroe carga `assets/models/sets/diablica_espeja/<héroe>.glb` y las piezas se deforman con su propio esqueleto. Las cintas, la falda y los paneles se mueven en el juego con la misma cuenta que Codex horneó en Blender (`setCordsMath.ts`). Al equiparlas se quitan `Ropa`, `Ropa2`, `Mangas`, `Botas`, `Brazal` y los cintos que tapan.
+- Evidencia: `work/claude-mazmorra/shots/pj02-lamina.jpg` (frente, perfil, espalda y dos fotogramas corriendo). Se probó solo `cazador_f`; los otros cinco quedan en la QA de Junie (JL-570).
+- Junie: lote leve JL-493…JL-592 (lint, pruebas de módulos sin prueba, integridad de datos, i18n, determinismo, mediciones, QA en Electron, documentación y editor), en `TAREAS.md` y su cola.
+
 ## 2026-12-10 · CDX-PJ-02, ajuar de la Diablica Espeja a medida (Codex)
 
 - Las ocho piezas se adaptaron a los seis cuerpos de CDX-PJ-01. La blusa continua comparte el patrón y los pesos del torso. La falda conserva campana, pétalos, espejos y encaje. La cintura va fija al cuerpo y cada panel delantero acompaña a su rodilla. Las cintas del tocado y el lazo llevan cadenas de huesos con retraso. El bastón se ajustó al agarre derecho.

@@ -1,0 +1,239 @@
+/**
+ * CDX-PJ-02: ajuar a medida con piel. Cada héroe tiene su archivo
+ * `assets/models/sets/<set>/<héroe>.glb` (los `*-piezas.glb` de Codex): las piezas van pesadas al
+ * mismo esqueleto del héroe más unos controles `de_*` (cintas, falda, paneles, bastón). Aquí se
+ * copia el archivo, los huesos del héroe pasan a mover la piel de las piezas y los controles se
+ * mueven con la cuenta de `setCordsMath.ts`.
+ */
+import '@babylonjs/loaders/glTF';
+import {
+    LoadAssetContainerAsync,
+    Matrix,
+    Quaternion,
+    TransformNode,
+    Vector3,
+    type AbstractMesh,
+    type AssetContainer,
+    type InstantiatedEntries,
+    type Node,
+    type Scene,
+} from '@babylonjs/core';
+import {
+    PANELS,
+    cordRotations,
+    flareScale,
+    panelForward,
+    panelOffset,
+    panelScale,
+    type CordClip,
+} from './setCordsMath';
+
+const FILES: Record<string, string> = import.meta.glob('/assets/models/sets/*/*.glb', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+});
+
+/** Conjuntos con piezas a medida con piel (prefijo del id de objeto = id del conjunto). */
+export const SKINNED_SETS = ['diablica_espeja'] as const;
+
+/** Ruta del archivo del conjunto para ese héroe, si existe. */
+export function skinnedSetUrl(setId: string, heroKey: string): string | undefined {
+    return FILES[`/assets/models/sets/${setId}/${heroKey}.glb`];
+}
+
+/** Id del objeto de un nodo de pieza: `obj_<id>` u `obj_<id>__<parte>`. */
+export function pieceItemId(nodeName: string): string | null {
+    const n = nodeName.slice(nodeName.lastIndexOf(':') + 1);
+    if (!n.startsWith('obj_')) return null;
+    return n.slice(4).replace(/__.*$/, '').replace(/\.\d+$/, '');
+}
+
+/** Ropa del héroe que tapa cada hueco del ajuar con piel. */
+export const SKINNED_DROPS: Readonly<Record<string, readonly string[]>> = {
+    chest: ['Ropa'],
+    hands: ['Mangas', 'Brazal'],
+    feet: ['Ropa2', 'Botas'],
+    waist: ['Cinto_1', 'Cinto_2'],
+};
+
+const loading = new Map<string, WeakMap<Scene, Promise<AssetContainer | null>>>();
+
+function setFile(scene: Scene, url: string): Promise<AssetContainer | null> {
+    let perScene = loading.get(url);
+    if (!perScene) loading.set(url, (perScene = new WeakMap()));
+    let p = perScene.get(scene);
+    if (!p) {
+        p = LoadAssetContainerAsync(url, scene, { pluginExtension: '.glb' }).catch((err: unknown) => {
+            console.warn('[equipo] no se pudo cargar el ajuar', url, err);
+            return null;
+        });
+        perScene.set(scene, p);
+    }
+    return p;
+}
+
+const bare = (n: string): string => n.slice(n.lastIndexOf(':') + 1);
+
+/** Copia montada en un héroe: mallas puestas y controles que mover. */
+export class SkinnedSet {
+    private readonly cords = new Map<string, { node: TransformNode; rest: Quaternion; restScale: Vector3; restPos: Vector3 }>();
+    /** Para cada panel delantero, de su adelanto en el glTF al marco de su padre (medido en reposo). */
+    private readonly panelBasis = new Map<string, Matrix>();
+    private hipsRest: Matrix | null = null;
+    private hipsRestHead = 0;
+
+    private constructor(
+        private readonly inst: InstantiatedEntries,
+        readonly meshes: AbstractMesh[],
+        readonly items: ReadonlySet<string>,
+        private readonly heroJoints: ReadonlyMap<string, Node>,
+        private readonly gltfRoot: TransformNode,
+    ) {}
+
+    /**
+     * Monta en el héroe las piezas de `wanted` que tenga el archivo. `parent` es el nodo que lleva
+     * el glTF del héroe y `heroJoints` sus huesos por nombre. Con el esqueleto del héroe en reposo.
+     */
+    static async mount(
+        scene: Scene,
+        url: string,
+        prefix: string,
+        wanted: ReadonlySet<string>,
+        parent: TransformNode,
+        heroJoints: ReadonlyMap<string, Node>,
+        gltfRoot: TransformNode,
+    ): Promise<SkinnedSet | null> {
+        // La cadera en reposo se mide antes de esperar al archivo: luego la animación ya la movió.
+        const hips = heroJoints.get('hips') as TransformNode | undefined;
+        const hipsRest = hips
+            ? hips.computeWorldMatrix(true).multiply(gltfRoot.computeWorldMatrix(true).clone().invert()).clone()
+            : null;
+        const c = await setFile(scene, url);
+        if (!c) return null;
+        const inst = c.instantiateModelsToScene((n) => `${prefix}:${n}`, false, { doNotInstantiate: true });
+        for (const g of inst.animationGroups) g.dispose();
+        const meshes: AbstractMesh[] = [];
+        const items = new Set<string>();
+        for (const r of inst.rootNodes) {
+            r.parent = parent;
+            for (const m of r.getChildMeshes(false)) {
+                const id = pieceItemId(m.name);
+                if (id && wanted.has(id)) {
+                    meshes.push(m);
+                    items.add(id);
+                    m.isPickable = false;
+                } else m.dispose(false, false);
+            }
+        }
+        if (items.size === 0) {
+            for (const s of inst.skeletons) s.dispose();
+            for (const r of inst.rootNodes) r.dispose(false, false);
+            return null;
+        }
+        // La piel de las piezas sigue a los huesos del héroe; los controles `de_*` quedan propios.
+        for (const sk of inst.skeletons)
+            for (const bone of sk.bones) {
+                const own = bone.getTransformNode();
+                const hero = own ? heroJoints.get(bare(own.name)) : undefined;
+                if (hero instanceof TransformNode) bone.linkTransformNode(hero);
+            }
+        const set = new SkinnedSet(inst, meshes, items, heroJoints, gltfRoot);
+        set.measureRest(hipsRest);
+        return set;
+    }
+
+    private rootInv(): Matrix {
+        return this.gltfRoot.computeWorldMatrix(true).clone().invert();
+    }
+
+    private relRoot(n: TransformNode, rootInv: Matrix): Matrix {
+        return n.computeWorldMatrix(true).multiply(rootInv);
+    }
+
+    private measureRest(hipsRest: Matrix | null): void {
+        if (hipsRest) {
+            this.hipsRest = hipsRest;
+            this.hipsRestHead = hipsRest.getTranslation().y;
+        }
+        const rootInv = this.rootInv();
+        for (const sk of this.inst.skeletons)
+            for (const bone of sk.bones) {
+                const n = bone.getTransformNode();
+                if (!n || !bare(n.name).startsWith('de_')) continue;
+                n.rotationQuaternion ??= Quaternion.FromEulerVector(n.rotation);
+                this.cords.set(bare(n.name), {
+                    node: n,
+                    rest: n.rotationQuaternion.clone(),
+                    restScale: n.scaling.clone(),
+                    restPos: n.position.clone(),
+                });
+            }
+        // El marco de reposo del padre de cada panel, en el glTF y con la escala del esqueleto.
+        // El padre se mide con los huesos del héroe (los nodos propios no se mueven).
+        for (const name of ['delanteraL', 'delanteraR']) {
+            const parentBone = this.inst.skeletons[0]?.bones.find((b) => bare(b.getTransformNode()?.name ?? '') === `de_alza_${name}_1`)?.getParent();
+            const pNode = parentBone?.getTransformNode();
+            if (!pNode) continue;
+            const m = this.boneRestRel(bare(pNode.name), rootInv);
+            if (m) this.panelBasis.set(name, m.clone().invert());
+        }
+    }
+
+    /** Reposo de un hueso (del héroe o control propio, encadenado al héroe) respecto del glTF. */
+    private boneRestRel(name: string, rootInv: Matrix): Matrix | null {
+        if (name === 'hips' && this.hipsRest) return this.hipsRest.clone();
+        const hero = this.heroJoints.get(name) as TransformNode | undefined;
+        if (hero) return this.relRoot(hero, rootInv).clone();
+        const own = this.cords.get(name)?.node;
+        const parent = own?.parent as TransformNode | null | undefined;
+        if (!own || !parent) return null;
+        const up = this.boneRestRel(bare(parent.name), rootInv);
+        if (!up) return null;
+        return own.computeWorldMatrix(true).multiply(parent.computeWorldMatrix(true).clone().invert()).multiply(up);
+    }
+
+    /** Mueve los controles para el clip y la fase (0…1); sin clip, en reposo. */
+    update(clip: CordClip | null, phase: number): void {
+        for (const c of this.cords.values()) {
+            c.node.rotationQuaternion!.copyFrom(c.rest);
+            c.node.scaling.copyFrom(c.restScale);
+            c.node.position.copyFrom(c.restPos);
+        }
+        if (!clip) return;
+        for (const [name, q] of cordRotations(clip, phase)) {
+            const c = this.cords.get(name);
+            if (c) c.node.rotationQuaternion!.copyFrom(c.rest.multiply(new Quaternion(q[0], q[1], q[2], q[3])));
+        }
+        const flare = this.cords.get('de_falda_1');
+        if (flare) flare.node.scaling.multiplyInPlace(new Vector3(...flareScale(clip)));
+        PANELS.forEach((name, k) => {
+            const c = this.cords.get(`de_alza_${name}_1`);
+            if (!c) return;
+            c.node.scaling.multiplyInPlace(new Vector3(...panelScale(clip, phase, k)));
+            const basis = this.panelBasis.get(name);
+            if (k > 1 || !basis || clip !== 'Correr') return;
+            const forward = panelForward(clip, this.kneeRise(k === 0 ? 'shinL' : 'shinR'));
+            if (forward <= 0) return;
+            const d = Vector3.TransformNormal(new Vector3(...panelOffset(k, forward)), basis);
+            c.node.position.addInPlace(d);
+        });
+    }
+
+    /** Altura de la rodilla sobre la cadera en reposo, con la cadera sin su movimiento. */
+    private kneeRise(shin: string): number {
+        const knee = this.heroJoints.get(shin) as TransformNode | undefined;
+        const hips = this.heroJoints.get('hips') as TransformNode | undefined;
+        if (!knee || !hips || !this.hipsRest) return -1;
+        const rootInv = this.rootInv();
+        const undo = this.relRoot(hips, rootInv).clone().invert().multiply(this.hipsRest);
+        const p = Vector3.TransformCoordinates(Vector3.TransformCoordinates(knee.getAbsolutePosition(), rootInv), undo);
+        return p.y - this.hipsRestHead;
+    }
+
+    dispose(): void {
+        for (const m of this.meshes) if (!m.isDisposed()) m.dispose(false, false);
+        for (const s of this.inst.skeletons) s.dispose();
+        for (const r of this.inst.rootNodes) r.dispose(false, false);
+    }
+}

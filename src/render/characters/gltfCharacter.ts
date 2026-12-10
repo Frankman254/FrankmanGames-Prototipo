@@ -32,6 +32,8 @@ import {
     type HeldSlot,
 } from './heldGear';
 import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
+import { SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
+import { cordClipFor } from './setCordsMath';
 import {
     SecondaryPhysics,
     DEFAULT_CHAIN_CONFIG,
@@ -105,6 +107,8 @@ export class GltfCharacter implements CharacterModel {
     private secondaryPhys: SecondaryPhysics | null = null;
     /** Huesos `fis_*` por grupo de cadena (nombre → TransformNode). */
     private secondaryBones: Array<Array<{ node: TransformNode; restPos: Vec3 }>> = [];
+    /** Ajuares con piel montados (CDX-PJ-02). */
+    private readonly skinnedSets: SkinnedSet[] = [];
     /** Inercia pendiente para aplicar en el observer. */
     private inertiaVec: Vec3 = { x: 0, y: 0, z: 0 };
 
@@ -233,6 +237,35 @@ export class GltfCharacter implements CharacterModel {
         // Piezas a medida (EQ-10): una malla por hueso, pegadas con la tabla de ajuste de este GLB.
         const fitted = new Set<string>();
         const root = this.gltfRoot as TransformNode | null;
+        const items = [look.weaponItem, look.headItem, look.backItem, ...(look.bodyItems ?? [])].filter(
+            (i): i is string => !!i,
+        );
+        // Ajuar con piel (CDX-PJ-02): si el héroe tiene el archivo del conjunto, sus piezas van
+        // pesadas a su esqueleto y sustituyen a las rígidas de `equipo.glb`.
+        const heroKey = this.entry.file.replace(/^.*\//, '').replace(/\.glb$/, '');
+        const skinnedDrop = new Set<string>();
+        if (root) {
+            for (const setId of SKINNED_SETS) {
+                const wanted = new Set(items.filter((i) => i.startsWith(`${setId}_`)));
+                const url = wanted.size > 0 ? skinnedSetUrl(setId, heroKey) : undefined;
+                if (!url) continue;
+                const set = await SkinnedSet.mount(scene, url, name, wanted, this.inner, this.joints, root);
+                if (this.disposed) {
+                    set?.dispose();
+                    return;
+                }
+                if (!set) continue;
+                this.skinnedSets.push(set);
+                this.meshes.push(...set.meshes);
+                for (const id of set.items) {
+                    fitted.add(id);
+                    const slot = /_(chest|waist|feet|hands)$/.exec(id)?.[1];
+                    for (const part of (slot && SKINNED_DROPS[slot]) || []) skinnedDrop.add(part);
+                }
+                if (!this.poseObserver)
+                    this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
+            }
+        }
         const fit = FIT[this.entry.file.replace(/^.*\//, '').replace(/\.glb$/, '')];
         if (root && fit) {
             // Reposo de cada hueso de la tabla, medido ya: tras el primer `await` la animación
@@ -243,9 +276,8 @@ export class GltfCharacter implements CharacterModel {
                 const j = this.joints.get(bone) as TransformNode | undefined;
                 if (j) restRel.set(bone, freshWorld(j).multiply(rootInv));
             }
-            const items = [look.weaponItem, look.headItem, look.backItem, ...(look.bodyItems ?? [])];
             for (const item of items) {
-                if (!item || fitted.has(item)) continue;
+                if (fitted.has(item)) continue;
                 const parts = await attachFitted(scene, item, this.joints, name, fit, restRel);
                 if (this.disposed) return;
                 if (parts.length === 0) continue;
@@ -258,6 +290,7 @@ export class GltfCharacter implements CharacterModel {
                 [...fitted].map((id) => /_(chest|waist|feet|hands|amulet|head|back|staff)$/.exec(id)?.[1]),
             );
             const drop = [
+                ...skinnedDrop,
                 ...(slots.has('chest') ? ['Ropa'] : []),
                 ...(slots.has('waist') ? ['Ropa2'] : []),
                 ...(slots.has('chest') && slots.has('waist') && slots.has('feet') ? ['Traje'] : []),
@@ -614,6 +647,12 @@ export class GltfCharacter implements CharacterModel {
                 n.rotationQuaternion.copyFrom(base.multiply(Quaternion.RotationYawPitchRoll(0, angle * rad, spread * rad)));
             }
         }
+        // Cintas y falda del ajuar con piel, al compás del clip que suena.
+        if (this.skinnedSets.length > 0) {
+            const clip = this.cur && this.cur.key === this.cur.state ? cordClipFor(this.cur.state) : null;
+            const phase = this.cur ? this.normalized(this.cur.group) : 0;
+            for (const set of this.skinnedSets) set.update(clip, phase);
+        }
         // Aplicar físicas secundarias después de las animaciones y la pose.
         this.applySecondaryPhysics();
     }
@@ -725,6 +764,8 @@ export class GltfCharacter implements CharacterModel {
         this.secondaryBones = [];
         if (this.poseObserver) this.sceneRef.onAfterAnimationsObservable.remove(this.poseObserver);
         this.poseObserver = null;
+        for (const set of this.skinnedSets) set.dispose();
+        this.skinnedSets.length = 0;
         for (const g of this.groups.values()) g.stop();
         // Las copias de equipo.glb comparten material y textura con el archivo cargado (y con los
         // demás personajes): se quitan antes, sin sus materiales, para que el siguiente modelo
