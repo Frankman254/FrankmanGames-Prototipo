@@ -1,3 +1,10 @@
+## 2026-12-10 · Ajustes de la Diablica tras la prueba del creador (Claude)
+
+- La carrera se reproducía a ×4,75: el héroe va a 6,2 m/s y el clip `Correr` está hecho para 1,3 m/s. Nuevo campo `maxAnimRate` en `data/assets.json` (1,4 en las siete plantillas de héroe) que limita la velocidad de caminar y correr. Medido en Electron: `Correr` a ×1,40.
+- Falda: el vuelo y el alzado al correr bajan (vuelo 1,42 → 1,16, alzado 0,43 → 0,16) y la intensidad pasa de un clip a otro en ~0,3 s en vez de saltar (`dampLevels`). Prueba en `tests/cdxpj02_setCords.test.ts`.
+- El Bastón de la Diablica Espeja pasa a ser de una mano (`hands: 1`), por petición del creador, y cabe en la mano izquierda.
+- A Codex: CDX-PJ-04 (tocado que deje ver la cara), CDX-PJ-05 (agarre del bastón y pieza para la mano izquierda) y CDX-PJ-06 (`Correr` con zancada larga, porque con el tope los pies patinan). Evidencia: `work/claude-mazmorra/shots/pj02b-lamina.jpg`.
+
 ## 2026-12-10 · JL-493: limpieza de avisos no-unused-vars (Junie)
 
 - `src/ui/menus/inventory.ts`: quitados los imports y el mapa de orden sin uso; `_GROUPS` conserva los literales del catálogo y el tipo `GroupId`, sin intervenir en el menú ejecutado.

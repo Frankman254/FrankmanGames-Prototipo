@@ -20,12 +20,14 @@ import {
 } from '@babylonjs/core';
 import {
     PANELS,
-    cordRotations,
-    flareScale,
-    panelForward,
+    cordLevels,
+    cordRotationsAt,
+    dampLevels,
+    panelForwardAt,
     panelOffset,
-    panelScale,
+    panelScaleAt,
     type CordClip,
+    type CordLevels,
 } from './setCordsMath';
 
 const FILES: Record<string, string> = import.meta.glob('/assets/models/sets/*/*.glb', {
@@ -82,6 +84,7 @@ export class SkinnedSet {
     private readonly panelBasis = new Map<string, Matrix>();
     private hipsRest: Matrix | null = null;
     private hipsRestHead = 0;
+    private levels: CordLevels = cordLevels(null);
 
     private constructor(
         private readonly inst: InstantiatedEntries,
@@ -193,30 +196,30 @@ export class SkinnedSet {
         return own.computeWorldMatrix(true).multiply(parent.computeWorldMatrix(true).clone().invert()).multiply(up);
     }
 
-    /** Mueve los controles para el clip y la fase (0…1); sin clip, en reposo. */
-    update(clip: CordClip | null, phase: number): void {
+    /** Mueve los controles para el clip y la fase (0…1); la intensidad pasa de un clip a otro sin saltos. */
+    update(clip: CordClip | null, phase: number, dt: number): void {
+        this.levels = dampLevels(this.levels, cordLevels(clip), dt);
+        const lv = this.levels;
         for (const c of this.cords.values()) {
             c.node.rotationQuaternion!.copyFrom(c.rest);
             c.node.scaling.copyFrom(c.restScale);
             c.node.position.copyFrom(c.restPos);
         }
-        if (!clip) return;
-        for (const [name, q] of cordRotations(clip, phase)) {
+        for (const [name, q] of cordRotationsAt(lv.travel, phase)) {
             const c = this.cords.get(name);
             if (c) c.node.rotationQuaternion!.copyFrom(c.rest.multiply(new Quaternion(q[0], q[1], q[2], q[3])));
         }
         const flare = this.cords.get('de_falda_1');
-        if (flare) flare.node.scaling.multiplyInPlace(new Vector3(...flareScale(clip)));
+        if (flare) flare.node.scaling.multiplyInPlace(new Vector3(...lv.flare));
         PANELS.forEach((name, k) => {
             const c = this.cords.get(`de_alza_${name}_1`);
             if (!c) return;
-            c.node.scaling.multiplyInPlace(new Vector3(...panelScale(clip, phase, k)));
+            c.node.scaling.multiplyInPlace(new Vector3(...panelScaleAt(lv.lift, phase, k)));
             const basis = this.panelBasis.get(name);
-            if (k > 1 || !basis || clip !== 'Correr') return;
-            const forward = panelForward(clip, this.kneeRise(k === 0 ? 'shinL' : 'shinR'));
+            if (k > 1 || !basis || lv.run < 0.01) return;
+            const forward = panelForwardAt(lv.run, this.kneeRise(k === 0 ? 'shinL' : 'shinR'));
             if (forward <= 0) return;
-            const d = Vector3.TransformNormal(new Vector3(...panelOffset(k, forward)), basis);
-            c.node.position.addInPlace(d);
+            c.node.position.addInPlace(Vector3.TransformNormal(new Vector3(...panelOffset(k, forward)), basis));
         });
     }
 

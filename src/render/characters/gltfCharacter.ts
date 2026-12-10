@@ -529,7 +529,7 @@ export class GltfCharacter implements CharacterModel {
                 c.key === 'walk' && this.groups.has('walk')
                     ? this.entry.runSpeed * (this.clipSeconds('run') / this.clipSeconds('walk'))
                     : this.entry.runSpeed;
-            c.group.speedRatio = Math.max(0.3, moveSpeed / natural);
+            c.group.speedRatio = Math.min(this.entry.maxAnimRate, Math.max(0.3, moveSpeed / natural));
         }
         const step = this.blendSeconds > 0 ? dt / this.blendSeconds : 1;
         let curW = 1;
@@ -651,7 +651,8 @@ export class GltfCharacter implements CharacterModel {
         if (this.skinnedSets.length > 0) {
             const clip = this.cur && this.cur.key === this.cur.state ? cordClipFor(this.cur.state) : null;
             const phase = this.cur ? this.normalized(this.cur.group) : 0;
-            for (const set of this.skinnedSets) set.update(clip, phase);
+            const dt = this.sceneRef.getEngine().getDeltaTime() / 1000;
+            for (const set of this.skinnedSets) set.update(clip, phase, dt);
         }
         // Aplicar físicas secundarias después de las animaciones y la pose.
         this.applySecondaryPhysics();

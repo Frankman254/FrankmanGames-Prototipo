@@ -24,8 +24,39 @@ export const CORD_FAMILIES: ReadonlyArray<readonly [string, readonly [number, nu
 
 export const PANELS = ['delanteraL', 'delanteraR', 'trasera'] as const;
 
-const FLARE: Readonly<Record<CordClip, Vec3>> = { Reposo: [1, 1, 1], Caminar: [1, 1, 1.1], Correr: [1.08, 0.9, 1.42] };
-const LIFT: Readonly<Record<CordClip, number>> = { Reposo: 0, Caminar: 0.09, Correr: 0.43 };
+/*
+ * Vuelo y alzado de la falda. Codex horneó Correr con [1.08, 0.9, 1.42] y alzado 0,43; en el juego
+ * se veía estirarse como chicle (creador, 2026-12-10), así que aquí van más contenidos: la tela
+ * se abre algo y los paneles se recogen poco. El paso entre clips lo suaviza `dampLevels`.
+ */
+const FLARE: Readonly<Record<CordClip, Vec3>> = { Reposo: [1, 1, 1], Caminar: [1, 1, 1.05], Correr: [1.03, 0.97, 1.16] };
+const LIFT: Readonly<Record<CordClip, number>> = { Reposo: 0, Caminar: 0.05, Correr: 0.16 };
+
+/** Intensidad continua de los controles; se acerca a la del clip sin saltos. */
+export interface CordLevels {
+    travel: number;
+    flare: Vec3;
+    lift: number;
+    /** 1 al correr: los paneles delanteros dejan pasar la rodilla. */
+    run: number;
+}
+
+export function cordLevels(clip: CordClip | null): CordLevels {
+    if (!clip) return { travel: 0, flare: [1, 1, 1], lift: 0, run: 0 };
+    return { travel: CORD_TRAVEL[clip], flare: FLARE[clip], lift: LIFT[clip], run: clip === 'Correr' ? 1 : 0 };
+}
+
+/** Acerca `cur` a `target` con constante de tiempo `tau` segundos (independiente del paso). */
+export function dampLevels(cur: CordLevels, target: CordLevels, dt: number, tau = 0.3): CordLevels {
+    const k = 1 - Math.exp(-Math.max(0, dt) / tau);
+    const l = (a: number, b: number) => a + (b - a) * k;
+    return {
+        travel: l(cur.travel, target.travel),
+        flare: [l(cur.flare[0], target.flare[0]), l(cur.flare[1], target.flare[1]), l(cur.flare[2], target.flare[2])],
+        lift: l(cur.lift, target.lift),
+        run: l(cur.run, target.run),
+    };
+}
 
 /** Cuaternión de un Euler XYZ de Blender (primero X, luego Y, luego Z). */
 export function eulerXYZ(x: number, y: number, z: number): Quat {
@@ -43,7 +74,10 @@ export function eulerXYZ(x: number, y: number, z: number): Quat {
 
 /** Giro de cada eslabón de cinta y falda en la fase `phase` (0…1 del clip). */
 export function cordRotations(clip: CordClip, phase: number): Array<readonly [string, Quat]> {
-    const travel = CORD_TRAVEL[clip];
+    return cordRotationsAt(CORD_TRAVEL[clip], phase);
+}
+
+export function cordRotationsAt(travel: number, phase: number): Array<readonly [string, Quat]> {
     const p = Math.PI * 2 * phase;
     const out: Array<readonly [string, Quat]> = [];
     for (const [family, amps] of CORD_FAMILIES) {
@@ -67,7 +101,10 @@ export function flareScale(clip: CordClip): Vec3 {
 
 /** Escala del panel `k` (0 delantero izquierdo, 1 delantero derecho, 2 trasero). */
 export function panelScale(clip: CordClip, phase: number, k: number): Vec3 {
-    const lift = LIFT[clip];
+    return panelScaleAt(LIFT[clip], phase, k);
+}
+
+export function panelScaleAt(lift: number, phase: number, k: number): Vec3 {
     const step = 0.92 + 0.08 * Math.cos(Math.PI * 2 * phase + (k === 2 ? Math.PI : 0) - 0.4);
     return [1, 1 - lift * step, 1 + lift * 0.58 * step];
 }
@@ -82,8 +119,12 @@ function ease(v: number): number {
  * altura de la rodilla sobre la cadera en reposo, en metros, medida con la cadera sin su giro.
  */
 export function panelForward(clip: CordClip, kneeRise: number): number {
-    if (clip !== 'Correr') return 0;
-    return 0.33 * ease((kneeRise + 0.134) / 0.107);
+    return panelForwardAt(clip === 'Correr' ? 1 : 0, kneeRise);
+}
+
+export function panelForwardAt(run: number, kneeRise: number): number {
+    if (run <= 0) return 0;
+    return 0.33 * run * ease((kneeRise + 0.134) / 0.107);
 }
 
 /**

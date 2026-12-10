@@ -153,6 +153,7 @@
       "file": "assets/models/heroes_h/centinela.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.75,
       "clips": {
         "idle": "Reposo",
@@ -236,6 +237,7 @@
       "file": "assets/models/heroes_m/centinela_f.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.65,
       "clips": {
         "idle": "Reposo",
@@ -319,6 +321,7 @@
       "file": "assets/models/heroes_h/oraculo.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.75,
       "clips": {
         "idle": "Reposo",
@@ -402,6 +405,7 @@
       "file": "assets/models/heroes_m/oraculo_f.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.65,
       "clips": {
         "idle": "Reposo",
@@ -485,6 +489,7 @@
       "file": "assets/models/heroes_h/cazador.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.75,
       "clips": {
         "idle": "Reposo",
@@ -568,6 +573,7 @@
       "file": "assets/models/heroes_m/cazador_f.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.65,
       "clips": {
         "idle": "Reposo",
@@ -651,6 +657,7 @@
       "file": "assets/models/personaje.glb",
       "yawDeg": 90,
       "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
       "height": 1.75,
       "clips": {
         "idle": "Reposo",

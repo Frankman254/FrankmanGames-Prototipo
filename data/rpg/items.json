@@ -46655,6 +46655,7 @@
         }
       ],
       "dropWeight": 17,
+      "hands": 1,
       "weapon": {
         "min": 8,
         "max": 14,
