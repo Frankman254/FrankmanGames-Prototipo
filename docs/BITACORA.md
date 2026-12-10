@@ -1,3 +1,8 @@
+## 2026-12-09 · CDX-HADA-01 y HADA-01: tareas del hada guía (Claude, coordinador)
+
+- El creador pidió crear la tarea del hada «para ver como queda». Hay dos filas en `TAREAS.md`: CDX-HADA-01, en la que Codex hace la lámina con tres variantes y el modelo, y HADA-01, en la que Claude programa el seguimiento, la luz propia y el cambio de color al fijar objetivo con el fijado de CAM-PUL-01. CDX-HADA-01 va primera en la cola de Codex.
+- Revisión de la cola de Codex: quedan CDX-HADA-01, CDX-VIEJO-05 (naturaleza suelta), los diez kits de tema CDX-MAZ-01…10 y CDX-VIEJO-06 (interiores). Falta integrar, a cargo de Claude, la revisión de los pilares de la Piedra de viaje (b42dde58), las Piedras de Navidad y la Barriada y las dos escaleras de espiral de CDX-MAZ-00.
+
 ## 2026-12-09 · DUN-ESC-01 y DUN-LUZ-01: escaleras altas a pie y cripta más clara (Claude)
 
 - **Escaleras altas**: en 7a3dc092 sólo entraron las escaleras cortas; faltaban las altas de Codex. Ahora las dos rectas (caliza, terracota) ocupan 4×3 baldosas; el personaje camina hasta la entrada, sube o baja los peldaños (0,18 m cada uno) y el piso cambia al 57 % del recorrido, ya en la penumbra. Caben en 92 subidas y 85 bajadas de 100; en el resto queda la corta. Los pisos a mano no mueven su escalera. La junta oscura bajo el suelo se recorta alrededor del hueco de la bajada. Prueba `tests/cdx_mazEscalerasAltas.test.ts`; Electron en `work/claude-mazmorra/shots/sube-20-medio.jpg` y `mira-down-5.jpg`.
