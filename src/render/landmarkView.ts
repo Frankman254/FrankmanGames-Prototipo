@@ -226,7 +226,7 @@ export class LandmarkView {
                 if (open && close && p.groundAt) {
                     // Abierta del todo en el último fotograma de Cerrar: se deja cerrada al empezar.
                     open.start(false, 1, open.from, open.from);
-                    for (const m of meshes) if (m.name.includes('Puerta')) goldOutline(m, 0.02);
+                    for (const m of meshes) if (m.name.includes('Puerta')) goldOutline(m);
                     this.doors.push({ x: p.groundAt.x, y: p.groundAt.y, open, close, isOpen: false });
                 }
                 // MUN-04: recolecta los materiales de ventana para modular su brillo con el ciclo día/noche.

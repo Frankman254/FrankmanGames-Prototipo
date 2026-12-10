@@ -5,6 +5,7 @@
 // para mallas sueltas y para thin instances (no se toca ninguna instancia).
 // Sólo se recorta lo que está MÁS CERCA de la cámara que el personaje.
 import {
+    RegisterClass,
     Camera,
     Matrix,
     MaterialPluginBase,
@@ -120,6 +121,8 @@ ${OCCLUSION_CUT_GLSL}
         };
     }
 }
+// Material.clone() rehace los plugins por nombre de clase: sin registrarla, clonar fallaba (UI-HALO-01).
+RegisterClass('BABYLON.OcclusionPlugin', OcclusionPlugin);
 
 /** Personaje que debe verse: posición en el mundo (a media altura) y radio en metros. */
 export interface OcclusionTarget {

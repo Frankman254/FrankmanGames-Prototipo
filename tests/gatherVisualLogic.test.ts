@@ -7,7 +7,7 @@ describe('gatherVisualState', () => {
             state: 'full',
             depleted: false,
             scale: 1,
-            ringEnabled: true,
+            haloEnabled: true,
             pickable: true,
         });
     });
@@ -17,7 +17,7 @@ describe('gatherVisualState', () => {
             state: 'spent',
             depleted: true,
             scale: 0.55,
-            ringEnabled: false,
+            haloEnabled: false,
             pickable: false,
         });
     });
@@ -28,7 +28,7 @@ describe('gatherVisualState', () => {
                 state: 'regrowing',
                 depleted: true,
                 scale: 0.35,
-                ringEnabled: false,
+                haloEnabled: false,
                 pickable: false,
             });
             expect(gatherVisualState(0, 60, shape).state).toBe('full');

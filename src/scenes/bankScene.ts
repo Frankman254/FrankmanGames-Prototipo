@@ -141,7 +141,7 @@ export class BankScene {
         const exit = this.piece('banco_salida', wood, this.interior, 'bank-exit');
         exit.position.set(10, 0, 0.3);
         this.targets.set(exit, { action: 'leave', pos: { x: 10, y: 2 } });
-        goldOutline(exit, 0.04);
+        goldOutline(exit);
         this.interior.setEnabled(false);
     }
 
@@ -315,7 +315,7 @@ export class BankScene {
             void m.ready?.then(() => {
                 for (const mesh of m.meshes) {
                     mesh.isPickable = false;
-                    goldOutline(mesh, 0.012);
+                    goldOutline(mesh);
                 }
             });
             this.clerkModel = m;
@@ -333,7 +333,7 @@ export class BankScene {
                 for (const n of inst.rootNodes) n.parent = root;
                 for (const mesh of root.getChildMeshes(false)) {
                     mesh.isPickable = false;
-                    goldOutline(mesh, 0.012);
+                    goldOutline(mesh);
                 }
                 const open = inst.animationGroups.find((g) => g.name.endsWith('Abrir'));
                 const close = inst.animationGroups.find((g) => g.name.endsWith('Cerrar'));
@@ -365,7 +365,7 @@ export class BankScene {
                     for (const group of inst.animationGroups) group.stop();
                     for (const mesh of root.getChildMeshes(false)) {
                         mesh.isPickable = false;
-                        goldOutline(mesh, 0.006);
+                        goldOutline(mesh);
                     }
                 }
             })

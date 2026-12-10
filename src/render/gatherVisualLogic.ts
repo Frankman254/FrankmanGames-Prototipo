@@ -4,7 +4,7 @@ export interface GatherNodeVisualState {
     state: 'full' | 'spent' | 'regrowing';
     depleted: boolean;
     scale: number;
-    ringEnabled: boolean;
+    haloEnabled: boolean;
     pickable: boolean;
 }
 
@@ -20,7 +20,7 @@ export function gatherVisualState(
         state,
         depleted,
         scale: depleted ? (shape === 'rock' ? 0.55 : 0.35) : 1,
-        ringEnabled: !depleted,
+        haloEnabled: !depleted,
         pickable: !depleted,
     };
 }

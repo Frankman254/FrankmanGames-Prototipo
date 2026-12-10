@@ -1,3 +1,8 @@
+## 2026-12-10 · UI-HALO-01 y tareas de pulido para Codex (Claude)
+
+- Pedido del creador: quitar los círculos de las entradas, marcar lo usable con un halo dorado y mejorar la marca del clic. Quitados `d_anillo` (escaleras) y `r_aro` (recolección). `goldOutline` da ahora brillo fresnel dorado más contorno fino que late. El destino del clic es una onda y un punto de luz. Se probó antes HighlightLayer: rellenaba los objetos enteros de amarillo por falta de stencil útil y se descartó. `work/claude-mazmorra/shots/halo-objetos.jpg`, `halo-clic.jpg`.
+- Pulido de personajes y mascoturas: el personaje de prueba con el set de la Diablica, la arpía (alta, delgada, alas planas y rígidas) y la Falcopama simétrica (cabezona) se capturaron de cerca (`pulido-diablica.jpg`, `pulido-monturas.jpg`). Quedan seis tareas para Codex por delante de los kits de mazmorra: CDX-PJ-01…03 y CDX-MASC-01…03.
+
 ## 2026-12-10 · CDX-MAZ-00b: muros y luminarias de la cripta (Codex)
 
 - Muro, esquinas y remate de 1,50 m por baldosa con hiladas que siguen a través del empalme. La cara suelta `d_muro_cara` permite instanciar sólo el contorno que da a la sala, sin las caras internas que delataban el montaje al ver entre muros. Grano de piedra original sin juntas impresas. Antorcha con cazoleta, carbón y mecha, vela, grupo y candelabro rehechos. Procedencia de la entrega: FrankmanGames + Codex, licencia propia del proyecto.

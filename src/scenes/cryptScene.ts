@@ -125,7 +125,7 @@ export class CryptScene {
 
     constructor(private readonly host: CryptHost) {
         this.entrance = buildCryptEntrance(host.view.scene, host.def, host.ground);
-        for (const m of this.entrance.getChildMeshes()) goldOutline(m, 0.04);
+        for (const m of this.entrance.getChildMeshes()) goldOutline(m);
     }
 
     get inside(): boolean {

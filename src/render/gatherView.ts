@@ -10,7 +10,7 @@ import {
     type Mesh,
     type Scene,
 } from '@babylonjs/core';
-import { goldOutline } from './interactOutline';
+import { goldOutline, setHalo } from './interactOutline';
 import { staticMesh } from './staticModels';
 import { gatherVisualState } from './gatherVisualLogic';
 import type { GatherNodeDef, ProfessionsDef, StationDef } from '../rpg/professions';
@@ -23,7 +23,6 @@ interface NodeEls {
     root: TransformNode;
     meshes: Mesh[];
     /** Aro en el suelo que distingue el recurso de los árboles y rocas de decorado. */
-    ring: Mesh;
     depleted: boolean | null;
 }
 
@@ -70,7 +69,6 @@ export class GatherView {
     resetNodes(): void {
         for (const els of this.nodes.values()) {
             for (const m of els.meshes) m.dispose(false, false);
-            els.ring.dispose(false, false);
             els.root.dispose(false, false);
         }
         this.nodes.clear();
@@ -113,20 +111,13 @@ export class GatherView {
             const visual = gatherVisualState(n.respawn, kind.respawnSeconds, kind.shape);
             if (els.depleted === visual.depleted) continue;
             els.depleted = visual.depleted;
-            els.ring.setEnabled(visual.ringEnabled);
             els.root.scaling.setAll(visual.scale);
             els.meshes.forEach((m, i) => {
                 m.isPickable = visual.pickable;
                 m.material = visual.depleted ? this.spent : this.nodeMaterial(kind, i);
+                setHalo(m, visual.haloEnabled);
             });
         }
-    }
-
-    private ringMaterial(): StandardMaterial {
-        const m = this.material('ring', new Color3(0.95, 0.85, 0.5));
-        m.emissiveColor = new Color3(0.75, 0.62, 0.25);
-        m.alpha = 0.75;
-        return m;
     }
 
     private nodeMaterial(kind: GatherNodeDef, part: number): StandardMaterial {
@@ -182,13 +173,8 @@ export class GatherView {
         } else {
             hull(MeshBuilder.CreateSphere(`gHitPlant${id}`, { diameter: 1.5 * size, segments: 6 }, s), 0.45 * size);
         }
-        const ring = staticMesh(s, 'r_aro', `gRing${id}`);
-        ring.scaling.setAll(kind.shape === 'plant' ? 1.3 : 1.9);
-        ring.parent = root;
-        ring.position.y = 0.08;
-        ring.isPickable = false;
-        ring.material = this.ringMaterial();
-        return { root, meshes, ring, depleted: null };
+        // Sin aro en el suelo: el halo dorado marca lo que se puede recolectar (UI-HALO-01).
+        return { root, meshes, depleted: null };
     }
 
     private buildStation(st: StationDef): TransformNode {
@@ -201,7 +187,7 @@ export class GatherView {
             m.parent = root;
             m.material = mat;
             m.metadata = { gather: { kind: 'station', id: st.id } satisfies GatherPick };
-            goldOutline(m, 0.015);
+            goldOutline(m);
             meshes.push(m);
         };
         const wood = this.material('stationWood', GATHER_COLORS.wood);

@@ -233,7 +233,6 @@ const CHEST_URLS: Record<string, string> = import.meta.glob('/assets/models/cofr
 /** Tamaño del modelo en el juego; `scripts/blender/cofre.py` lo escribe en metros. */
 const CHEST_SCALE = 0.85;
 /** Fino: el modelo tiene muchas aristas y un contorno grueso lo tapa. */
-const CHEST_OUTLINE = 0.012;
 const chestModels = new WeakMap<Scene, Promise<AssetContainer>>();
 
 const cryptPropModels = new WeakMap<Scene, Promise<AssetContainer>>();
@@ -448,8 +447,6 @@ export class DungeonFloorView {
             mat(scene, 'dStairMat', th.wall.map((v) => Math.min(1, v * 1.25)) as Rgb),
             staticTexture(scene, 'muro'),
         );
-        const runeUp = glow(scene, 'dRuneUp', [0.95, 0.75, 0.35]);
-        const runeDown = glow(scene, 'dRuneDown', [0.35, 0.6, 1.0]);
         // Escaleras altas de Codex (CDX-MAZ-00): se recorren; el fondo negro tapa el final.
         const tallStair = (s: DungeonStairs, kind: 'up' | 'down'): void => {
             const t = s.tall!;
@@ -465,11 +462,8 @@ export class DungeonFloorView {
             back.rotation.y = t.rotation;
             back.scaling.copyFrom(stairs.scaling);
             back.material = glow(scene, 'dHoleMat', [0.005, 0.005, 0.01]);
-            const ring = own(staticMesh(scene, 'd_anillo', `dTallRing-${kind}`));
-            ring.position.set((t.anchor.c + 0.5) * ts, 0.04, (t.anchor.r + 0.5) * ts);
-            ring.rotation.y = t.rotation;
-            ring.material = kind === 'up' ? runeUp : runeDown;
-            ring.isPickable = false;
+            // Sin aro en el suelo: lo que se usa lleva el halo dorado (UI-HALO-01).
+            goldOutline(stairs);
             tagPickable([stairs, back], { kind });
         };
         if (floor.upStairs.tall) tallStair(floor.upStairs, 'up');
@@ -481,11 +475,6 @@ export class DungeonFloorView {
             stairs.material = stone;
             goldOutline(stairs);
             const parts: Mesh[] = [stairs];
-            const ring = own(staticMesh(scene, 'd_anillo', 'dUpRing'));
-            ring.position.set(s.x, 0.04, s.y);
-            ring.rotation.y = s.rotation;
-            ring.material = runeUp;
-            ring.isPickable = false;
             tagPickable(parts, { kind: 'up' });
         }
         if (floor.downStairs?.tall) tallStair(floor.downStairs, 'down');
@@ -501,12 +490,6 @@ export class DungeonFloorView {
             frame.material = stone;
             goldOutline(frame);
             const parts: Mesh[] = [hole, frame];
-            const ring = own(staticMesh(scene, 'd_anillo', 'dDownRing'));
-            ring.scaling.setAll(3.6 / 3.2);
-            ring.position.set(s.x, 0.04, s.y);
-            ring.rotation.y = s.rotation;
-            ring.material = runeDown;
-            ring.isPickable = false;
             tagPickable(parts, { kind: 'down' });
         }
 
@@ -519,7 +502,7 @@ export class DungeonFloorView {
             post.parent = this.root;
             post.position.set(arr.x, 0.7, arr.y);
             post.material = ret;
-            goldOutline(post, 0.03);
+            goldOutline(post);
             // Anillo base.
             const ring = MeshBuilder.CreateTorus('d_returnRing', { diameter: 0.5, thickness: 0.06 }, scene);
             ring.parent = this.root;
@@ -731,7 +714,7 @@ export class DungeonFloorView {
         leaf.isPickable = true;
         leaf.metadata = { dungeonFeatures: features } satisfies FeatureMeta;
         leaf.receiveShadows = true;
-        goldOutline(leaf, 0.02);
+        goldOutline(leaf);
         this.leafMesh = leaf;
     }
 
@@ -809,7 +792,7 @@ export class DungeonFloorView {
                 mesh.thinInstanceEnablePicking = true;
                 mesh.isPickable = true;
                 mesh.metadata = { dungeonFeatures: l.features } satisfies FeatureMeta;
-                goldOutline(mesh, 0.012);
+                goldOutline(mesh);
             });
         }
         if (barrels[0]!.mats.length === 0) hoops.setEnabled(false);
@@ -866,7 +849,7 @@ export class DungeonFloorView {
             chest.open = inst.animationGroups.find((g) => g.name.endsWith('Abrir')) ?? null;
             for (const m of chest.meshes) {
                 m.isPickable = false;
-                goldOutline(m, CHEST_OUTLINE);
+                goldOutline(m);
             }
             // Ya abierto al entrar: sin animación, en su pose final. Si no, cerrado: al
             // cargar, el modelo queda en el primer fotograma del último clip.

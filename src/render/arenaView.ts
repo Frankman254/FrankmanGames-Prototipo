@@ -1,4 +1,5 @@
 // Traduce el estado de `World` a la escena Babylon: terreno, jugador y marcadores.
+import { MoveMarker } from './moveMarker';
 import {
     Color3,
     Color4,
@@ -11,7 +12,6 @@ import {
     Vector3,
     TransformNode,
     type LinesMesh,
-    type Mesh,
 } from '@babylonjs/core';
 import type { GameData } from '../data';
 import { isQuietHeal, type GameEvent } from '../sim/events';
@@ -34,7 +34,6 @@ import { OcclusionController, OcclusionPlugin, occlusionPicks, type OcclusionTar
 import { particleDetail } from './fx/particles';
 import type { FxDef } from '../data/fxSchema';
 import { PetView } from './petView';
-import { solidMaterial } from './materials';
 import { AssetCache } from './assetCache';
 import { Atmosphere } from './atmosphere';
 import { loadWorldData } from '../data/worldData';
@@ -142,7 +141,7 @@ export class ArenaView {
     cursorGround: () => { x: number; y: number } | null = () => null;
     /** Eventos de animación del último fotograma (jugador y enemigos). */
     animEvents: AnimEvent[] = [];
-    private readonly marker: Mesh;
+    private readonly marker: MoveMarker;
     private readonly tmp = new Vector3();
     readonly chasers: ChaserView;
     readonly enemies: EnemyView;
@@ -172,7 +171,7 @@ export class ArenaView {
         this.engine = new Engine(
             canvas,
             this.msaa,
-            { preserveDrawingBuffer: false, stencil: false, powerPreference: 'high-performance' },
+            { preserveDrawingBuffer: false, stencil: true, powerPreference: 'high-performance' },
             true,
         );
         this.scene = new Scene(this.engine);
@@ -226,14 +225,7 @@ export class ArenaView {
             spellProfiles,
         );
 
-        this.marker = MeshBuilder.CreateTorus(
-            'moveMarker',
-            { diameter: 0.8, thickness: 0.06, tessellation: 24 },
-            this.scene,
-        );
-        this.marker.material = solidMaterial(this.scene, 'markerMat', [0.95, 0.85, 0.3]);
-        this.marker.isPickable = false;
-        this.marker.isVisible = false;
+        this.marker = new MoveMarker(this.scene);
 
         this.chasers = new ChaserView(this.scene, data.loadTest.radius);
         this.atmosphere = new Atmosphere(
@@ -551,16 +543,11 @@ export class ArenaView {
         this.statusFx.sync(world, frameSeconds);
         this.floating.update(frameSeconds);
         this.reactions.update(frameSeconds);
-        if (p.moveTarget) {
-            this.marker.isVisible = true;
-            this.marker.position.set(
-                p.moveTarget.x,
-                this.heights.sample(p.moveTarget.x, p.moveTarget.y) + 0.05,
-                p.moveTarget.y,
-            );
-        } else {
-            this.marker.isVisible = false;
-        }
+        this.marker.update(
+            p.moveTarget ?? null,
+            p.moveTarget ? this.heights.sample(p.moveTarget.x, p.moveTarget.y) : 0,
+            frameSeconds,
+        );
         this.syncPathLine(world, x, z);
         const focus = this.rig.camera.position;
         this.vegetation.update(frameSeconds, p.pos.x, p.pos.y);
