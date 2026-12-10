@@ -445,6 +445,15 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         sell: (uid) => sellFlow(uid),
         trade: new ConfirmGate(),
         enterDungeon: (floor) => opts.enterDungeon?.(floor),
+        fairyLook: {
+            get: () => ({ skin: options.fairySkin, color: options.fairyColor, enabled: options.guideFairy }),
+            set: (p) =>
+                setOptions({
+                    ...options,
+                    ...(p.skin ? { fairySkin: p.skin } : {}),
+                    ...(p.color ? { fairyColor: p.color } : {}),
+                }),
+        },
         ...(opts.preview3d ? { preview3d: opts.preview3d } : {}),
         confirm: ({ title, text, yes, input, skip, onYes }) => {
             const m = confirmModal(

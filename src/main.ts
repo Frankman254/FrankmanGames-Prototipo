@@ -2185,6 +2185,7 @@ menus?.onOptions((o) => {
     view.showDamageNumbers = o.damageNumbers;
     view.showEnemyLabels = o.enemyLabels;
     view.fairy.setEnabled(o.guideFairy);
+    view.fairy.setLook(o.fairySkin, o.fairyColor);
     view.enemies.barMode = o.enemyBars;
     view.spellFx.showRange = o.showSpellRange;
     // JUG-03: activar/desactivar pausa de impacto y sacudida.

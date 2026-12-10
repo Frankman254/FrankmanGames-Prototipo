@@ -26,6 +26,9 @@ export interface FairyDef {
     /** Rapidez del cambio de color (1/s). */
     colorRate: number;
     colors: { follow: Rgb; target: Rgb };
+    /** HADA-02: skins elegibles en la mochila y muestras de color del brillo. */
+    skins: { id: string; name: string; model: string }[];
+    palette: string[];
     /** Tamaño del halo (m). */
     halo: number;
     /** Luz propia del hada (toma su color). */
@@ -143,8 +146,8 @@ export function blendToward(blend: number, on: boolean, rate: number, dt: number
     return on ? Math.min(1, blend + step) : Math.max(0, blend - step);
 }
 
-export function fairyColor(def: FairyDef, blend: number): Rgb {
-    const a = def.colors.follow;
+export function fairyColor(def: FairyDef, blend: number, follow: Rgb = def.colors.follow): Rgb {
+    const a = follow;
     const b = def.colors.target;
     const t = Math.min(1, Math.max(0, blend));
     if (t <= 0) return [a[0], a[1], a[2]];

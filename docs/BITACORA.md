@@ -1,3 +1,11 @@
+## 2026-12-10 · HADA-02: skins y color del hada en la mochila (Claude)
+
+- La mochila tiene un apartado «Hada guía» bajo el equipo, con las tres skins de la lámina. Cocuyo está activa; espíritu de vela y semilla alada salen deshabilitadas («Falta su modelo») hasta que Codex entregue CDX-HADA-02 y sus GLB entren en `assets/models/`. Al entrar, se activan solas.
+- Color: ocho muestras (`palette` en `data/fairy.json`) y un selector libre. El color tiñe el núcleo y el halo; al fijar objetivo sigue pasando al rojo de objetivo, y la luz que da el hada es siempre blanca.
+- Se guarda en las opciones (`fairySkin`, `fairyColor`), es decir, por máquina y no por personaje. Queda anotado en la fila por si el creador lo quiere por personaje.
+- Lógica pura en `src/render/fairyLook.ts`, con 6 pruebas en `tests/hada02.test.ts`. `data/fairy.json` entra en la prueba de inglés de los datos.
+- Electron: `work/claude-mazmorra/shots/hada02-mochila.jpg` (apartado en la mochila) y `hada02-azul-cerca.jpg` (hada con brillo azul y luz blanca; halo [0,48, 0,72, 1], luz [1, 1, 1]).
+
 ## 2026-12-10 · CDX-HADA-02: espíritu de vela y semilla alada (Codex)
 
 - Modelos de 25 cm de envergadura con cuerpo claro teñible y núcleo emisivo blanco separado. Vela de 1.394 triángulos con borde de cera y tres filamentos. Semilla de 1.460 con cápsula de dos valvas y brácteas articuladas. Ambas llevan `Revolotear`, `Fijar` y `Reposo`.

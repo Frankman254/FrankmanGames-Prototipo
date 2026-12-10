@@ -48,6 +48,7 @@ import {
 } from './format';
 import { ELEMENT_COLOR, RARITY_COLOR, itemIcon, kindIcon, namedIcon } from './icons';
 import { Panel } from './panel';
+import { renderFairyLookBox } from './fairyLookBox';
 import { itemInformationLines, looksMenuOpen, showItemContextMenu } from './itemContextMenu';
 
 /** Silueta de hueco vacío. */
@@ -200,6 +201,8 @@ export class InventoryPanel extends Panel {
     private readonly setSel: HTMLSelectElement;
     private readonly focusSel: HTMLSelectElement;
     private readonly count: HTMLElement;
+    /** HADA-02: skin y color del hada guía. */
+    private readonly fairyBox: HTMLElement;
     private readonly weight: HTMLElement;
     private filter: BagViewFilter = { ...BAG_FILTER_DEFAULT };
     /** U18: orden automático; de fábrica, por fecha de llegada. */
@@ -223,6 +226,7 @@ export class InventoryPanel extends Panel {
         this.doll = h('div.doll');
         this.huacas = h('div.huaca-strip');
         this.hands = h('p.eq-hands');
+        this.fairyBox = h('div.fairy-look');
         this.grid = h('div.inv-grid');
         // Creador (2026-11-19): como mucho 10 columnas; con más sitio, las casillas crecen
         // (el mínimo de cada columna pasa a ser un décimo del ancho) en vez de sumar columnas.
@@ -280,6 +284,7 @@ export class InventoryPanel extends Panel {
                       this.huacas,
                       this.hands,
                       onStats ? button('Características', onStats, 'small eq-open-stats') : null,
+                      this.fairyBox,
                   ),
             h(
                 'section.bag-col',
@@ -347,6 +352,7 @@ export class InventoryPanel extends Panel {
         if (!this.tradeOnly) {
             this.renderDoll();
             this.hands.textContent = tr(handsSummary(this.ctx.session().content, this.ctx.session().equipment()));
+            renderFairyLookBox(this.ctx, this.fairyBox);
         }
         this.renderBag();
     }

@@ -18,6 +18,8 @@ import { CAST_MODES, type CastMode } from '../../sim/castModes';
 import { LOCK_MODES, type LockMode } from '../../sim/lock';
 import { DAY_LENGTH_DEFAULT_MINUTES, normalizeDayLengthMinutes } from '../../world/dayNight';
 import { isSavedHouseRoom } from '../../world/placement';
+import { FAIRY } from '../../render/fairyData';
+import { FAIRY_DEFAULT_COLOR, normalizeFairyColor } from '../../render/fairyLook';
 
 /** Lo mínimo de `Storage` que se usa. */
 export interface KeyValueStore {
@@ -616,6 +618,9 @@ export interface GameOptions {
     enemyLabels: boolean;
     /** HADA-01: hada guía junto al personaje (luz y objetivo fijado). */
     guideFairy: boolean;
+    /** HADA-02: skin del hada (id de `data/fairy.json`) y color de su brillo (`#rrggbb`). */
+    fairySkin: string;
+    fairyColor: string;
     /** Pedir confirmación antes de vender un objeto raro o mejor. */
     confirmRareSell: boolean;
     /** Anillo del alcance del hechizo mientras se carga o se apunta. */
@@ -764,6 +769,8 @@ export const DEFAULT_OPTIONS: GameOptions = {
     damageNumbers: true,
     enemyLabels: true,
     guideFairy: true,
+    fairySkin: FAIRY.skins[0]?.id ?? 'cocuyo',
+    fairyColor: FAIRY_DEFAULT_COLOR,
     confirmRareSell: true,
     showSpellRange: true,
     castMode: 'pressClick',
@@ -869,6 +876,8 @@ export function normalizeOptions(raw: unknown): GameOptions {
         damageNumbers: bool('damageNumbers'),
         enemyLabels: bool('enemyLabels'),
         guideFairy: bool('guideFairy'),
+        fairySkin: pick('fairySkin', FAIRY.skins.map((sk) => sk.id)),
+        fairyColor: normalizeFairyColor(o.fairyColor),
         confirmRareSell: bool('confirmRareSell'),
         showSpellRange: bool('showSpellRange'),
         castMode: pick('castMode', CAST_MODES),

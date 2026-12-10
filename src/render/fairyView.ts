@@ -21,10 +21,11 @@ import {
     type FairyDef,
     type FairyMotion,
     type FairyTarget,
+    type Rgb,
     type Vec3,
 } from './fairyFollow';
-import { modelFile } from './modelFiles';
-
+import { hexToRgb, resolveFairySkin } from './fairyLook';
+import { hasModelFile, modelFile } from './modelFiles';
 
 type Emissive = Material & { emissiveColor?: { set(r: number, g: number, b: number): unknown } };
 
@@ -42,11 +43,16 @@ export class FairyView {
     /** Arranca en un punto al azar del ruido: cada partida deambula distinto. */
     private time = Math.random() * 1000;
     private hadTarget = false;
+    private inner: TransformNode | null = null;
+    private model = '';
+    /** Color del brillo elegido en la mochila (HADA-02). */
+    private follow: Rgb;
     private enabled = true;
     /** Punto y color de la luz del hada (null = apagada). */
     lightAt: (Vec3 & { color: readonly [number, number, number] }) | null = null;
 
     constructor(private readonly scene: Scene, private readonly def: FairyDef = FAIRY) {
+        this.follow = def.colors.follow;
         this.root = new TransformNode('fairy', scene);
         this.halo = MeshBuilder.CreatePlane('fairyHalo', { size: def.halo }, scene);
         this.halo.parent = this.root;
@@ -74,28 +80,45 @@ export class FairyView {
         this.halo.renderingGroupId = 1;
         this.root.setEnabled(false);
 
-        void modelFile(scene, def.model)
+        this.loadModel(def.model);
+    }
+
+    /** HADA-02: skin (id de `data/fairy.json`) y color del brillo (`#rrggbb`). La luz sigue blanca. */
+    setLook(skinId: string, color: string): void {
+        this.follow = hexToRgb(color) ?? this.def.colors.follow;
+        const skin = resolveFairySkin(this.def.skins, skinId, hasModelFile);
+        if (skin && skin.model !== this.model) this.loadModel(skin.model);
+    }
+
+    private loadModel(name: string): void {
+        this.model = name;
+        void modelFile(this.scene, name)
             .then((model) => {
-                const inner = new TransformNode('fairyInner', scene);
+                if (this.model !== name) return; // llegó tarde: ya se eligió otra skin
+                this.inner?.dispose();
+                for (const a of this.inst?.animationGroups ?? []) a.dispose();
+                this.core = null;
+                const inner = new TransformNode('fairyInner', this.scene);
                 inner.parent = this.root;
                 // El modelo mira a +Z; el juego orienta por +X.
                 inner.rotation.y = Math.PI / 2;
-                inner.scaling.setAll(def.scale);
+                inner.scaling.setAll(this.def.scale);
                 const inst = model.instantiateModelsToScene((n) => `fairy:${n}`, true, { doNotInstantiate: true });
                 for (const n of inst.rootNodes) n.parent = inner;
                 for (const m of inner.getChildMeshes(false)) {
                     m.isPickable = false;
                     if (m.name.endsWith('hada_nucleo')) this.core = m.material as Emissive | null;
                 }
-                const clip = (name: string): AnimationGroup | null =>
-                    inst.animationGroups.find((a) => a.name.endsWith(name)) ?? null;
+                const clip = (n: string): AnimationGroup | null =>
+                    inst.animationGroups.find((a) => a.name.endsWith(n)) ?? null;
                 for (const a of inst.animationGroups) a.stop();
                 this.flutter = clip('Revolotear');
                 this.lockClip = clip('Fijar');
                 this.flutter?.start(true);
                 this.inst = inst;
+                this.inner = inner;
             })
-            .catch((err: unknown) => console.error(`[modelos] no se pudo cargar assets/models/${def.model}.glb`, err));
+            .catch((err: unknown) => console.error(`[modelos] no se pudo cargar assets/models/${name}.glb`, err));
     }
 
     setEnabled(on: boolean): void {
@@ -140,7 +163,7 @@ export class FairyView {
         }
         this.hadTarget = target !== null;
         this.blend = blendToward(this.blend, target !== null, this.def.colorRate, dt);
-        const [r, g, b] = fairyColor(this.def, this.blend);
+        const [r, g, b] = fairyColor(this.def, this.blend, this.follow);
         if (this.core?.emissiveColor) this.core.emissiveColor.set(r, g, b);
         this.haloMat.emissiveColor.set(r, g, b);
         this.haloMat.diffuseColor.set(r, g, b);
@@ -149,7 +172,8 @@ export class FairyView {
     }
 
     dispose(): void {
-        this.inst?.rootNodes.forEach((n) => n.dispose());
+        this.model = '';
+        this.inner?.dispose();
         for (const a of this.inst?.animationGroups ?? []) a.dispose();
         this.halo.dispose();
         this.haloMat.dispose();

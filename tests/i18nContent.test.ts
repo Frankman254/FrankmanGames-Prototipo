@@ -25,6 +25,7 @@ const FILES = [
     'data/enemies.json',
     'data/ui/chat.json',
     'data/dev/presets.json',
+    'data/fairy.json',
 ];
 const texts = collectDataTexts(
     Object.fromEntries(FILES.map((f) => [f, JSON.parse(readFileSync(f, 'utf8')) as unknown])),

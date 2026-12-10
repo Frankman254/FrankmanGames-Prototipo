@@ -41,6 +41,11 @@ export interface UiContext {
     trade: ConfirmGate;
     /** MUE-02: entra en la cripta en el piso indicado (0-indexado). null = piso 1. */
     enterDungeon(floor: number | null): void;
+    /** HADA-02: skin y color del hada guía, que se cambian desde la mochila. */
+    fairyLook?: {
+        get(): { skin: string; color: string; enabled: boolean };
+        set(patch: { skin?: string; color?: string }): void;
+    };
     /** UI-06: vista 3D del personaje para el muñeco de la mochila; sin ella, la silueta. */
     preview3d?: Preview3d;
 }
