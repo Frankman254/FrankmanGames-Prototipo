@@ -252,7 +252,6 @@ export class NavGrid {
         water: ReadonlyArray<{ x: number; y: number; radius: number }>,
         rect: { x0: number; z0: number; x1: number; z1: number },
     ): void {
-        const s = this.cellSize;
         const pad = this.inflate + 1;
         const inRect = (x: number, y: number, hw = 0, hd = 0): boolean =>
             x + hw + pad >= rect.x0 && x - hw - pad <= rect.x1 && y + hd + pad >= rect.z0 && y - hd - pad <= rect.z1;

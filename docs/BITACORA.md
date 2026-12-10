@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-505: limpieza de aviso no-unused-vars (Junie)
+
+- `src/sim/navGrid.ts`: retirada la variable local `s` sin uso de `refreshFixed`. No se modificó el comportamiento.
+- `npx eslint src/sim/navGrid.ts` sin avisos; `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (330 rutas) en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl505/RESULTADO.md`.
+
 ## 2026-12-10 · JL-504: limpieza de aviso no-unused-vars (Junie)
 
 - `src/sim/damageBreakdown.ts`: retirado el cálculo local `zeroedAvg` sin uso de la rama de `critChance`. No se modificó el comportamiento.
