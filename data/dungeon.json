@@ -125,7 +125,7 @@
     "maxDistance": 20
   },
   "light": {
-    "ambient": 0.32,
+    "ambient": 0.62,
     "skyColor": [
       0.42,
       0.42,
@@ -142,7 +142,7 @@
       0.6,
       0.8
     ],
-    "fogDensity": 0.022,
+    "fogDensity": 0.013,
     "fogColor": [
       0.02,
       0.02,
@@ -154,8 +154,8 @@
         0.62,
         0.3
       ],
-      "intensity": 2.4,
-      "range": 15,
+      "intensity": 2.0,
+      "range": 19,
       "flicker": 0.18
     },
     "playerLight": {
@@ -164,8 +164,8 @@
         0.88,
         0.72
       ],
-      "intensity": 1.15,
-      "range": 13
+      "intensity": 2.8,
+      "range": 16
     },
     "torchEvery": 4
   },
@@ -1081,5 +1081,6 @@
         "guardian": "ancon_driver"
       }
     ]
-  }
+  },
+  "_light": "Luz de la cripta subida el 2026-12-09 a petición del creador («la mazmorra esta muy oscura, la luz de las antorchas es muy tenue»): ambiente 0,32→0,62, niebla 0,022→0,013, antorcha 2,4/15→2,0/19 m (más alcance y seis a la vez sin quemar los muros), luz del personaje 1,15/13→2,8/16 m. PROPUESTA visual."
 }

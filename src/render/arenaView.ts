@@ -104,6 +104,8 @@ export class ArenaView {
     private readonly sea: SeaView;
     readonly stream: WorldStream;
     readonly heights: HeightField;
+    /** Altura extra del jugador (m): la pone la cripta mientras recorre una escalera alta. */
+    playerLift = 0;
     /**
      * El terreno calculado, sin depender de las páginas cargadas: con él se asientan las
      * estructuras, que se colocan al arrancar, cuando el suelo lejano aún no ha llegado.
@@ -498,7 +500,7 @@ export class ArenaView {
         const x = p.prevPos.x + (p.pos.x - p.prevPos.x) * alpha;
         const z = p.prevPos.y + (p.pos.y - p.prevPos.y) * alpha;
         // En vuelo, la montura y el jinete suben sobre el suelo (la cámara los sigue).
-        const y = this.heights.sample(x, z) + (p.flight?.altitude ?? 0);
+        const y = this.heights.sample(x, z) + (p.flight?.altitude ?? 0) + this.playerLift;
         // MUE-03: cuando el jugador es espectral, la montura no se ve.
         const isSpectral = world.character.spectral.active;
         const mount = isSpectral ? null : world.character.equipment.get('mount');

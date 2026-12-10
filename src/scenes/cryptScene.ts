@@ -38,6 +38,10 @@ import type { SwitchableHeightField } from '../world/switchableGround';
 import type { EnemyState } from '../sim/enemies';
 import type { DungeonSaveState } from '../rpg/contracts';
 import { cryptStairDestination } from './cryptSceneLogic';
+import { tallStairWalk, walkAt, walkLength } from '../world/tallStairs';
+
+/** Paso por una escalera alta (m/s): algo más lento que andar por llano. */
+const TALL_STAIR_WALK_SPEED = 2.6;
 
 /** Estados de enemigo que cuentan como combate activo. */
 const ENGAGED_STATES = new Set<EnemyState>(['pursue', 'telegraph', 'attack', 'recover']);
@@ -91,6 +95,15 @@ export class CryptScene {
     private floorView: DungeonFloorView | null = null;
     private readonly entrance: TransformNode;
     private pending: Pending | null = null;
+    /** Recorrido de una escalera alta en curso (CDX-MAZ-00). */
+    private stairWalk: {
+        kind: 'up' | 'down';
+        pts: Array<{ x: number; y: number; h: number }>;
+        t: number;
+        length: number;
+        darkFrom: number;
+        used: boolean;
+    } | null = null;
     /** CLA-CRIPTA2: PNJ de la cripta puestos en el piso (la vista los olvida al salir). */
     private staff: string[] = [];
     /** Cofres ya abiertos en esta partida («piso:sala»). */
@@ -282,6 +295,7 @@ export class CryptScene {
      */
     click(screenX: number, screenY: number): boolean {
         if (this.host.world().character.spectral.active) return false;
+        if (this.stairWalk) return true; // en plena escalera no se acepta otra orden
         this.pending = null;
         let feature: DungeonFeature | null = null;
         let pos: Vec2 | null = null;
@@ -333,6 +347,10 @@ export class CryptScene {
             for (const id of proximityDoors(floor, this.openedDoors, world.player.pos, this.host.def.interactReach))
                 this.openDoor(id);
         }
+        if (this.stairWalk) {
+            this.walkStairs(dt);
+            return;
+        }
         const p = this.pending;
         if (!p) return;
         const w = world;
@@ -349,15 +367,23 @@ export class CryptScene {
         this.pending = null;
         w.player.path = [];
         switch (p.feature.kind) {
-            case 'down': {
-                const destination = cryptStairDestination(this.floor!, 'down');
-                this.veil('Bajando a', destination.index, () => this.enter(destination.index, destination.from));
-                break;
-            }
+            case 'down':
             case 'up': {
-                const destination = cryptStairDestination(this.floor!, 'up');
-                if (destination.kind === 'surface') this.veil('Volviendo a', null, () => this.leave());
-                else this.veil('Subiendo a', destination.index, () => this.enter(destination.index, destination.from));
+                const kind = p.feature.kind;
+                const tall = (kind === 'up' ? floor?.upStairs : floor?.downStairs)?.tall;
+                if (tall && floor) {
+                    // Creador (2026-12-09): ir al primer peldaño, recorrer la escalera y cambiar
+                    // de piso al entrar en la penumbra del final.
+                    const pts = tallStairWalk(tall, floor.tileSize);
+                    this.stairWalk = {
+                        kind,
+                        pts,
+                        t: 0,
+                        length: walkLength(pts),
+                        darkFrom: tall.design.darkFrom,
+                        used: false,
+                    };
+                } else this.useStairs(kind);
                 break;
             }
             case 'return': {
@@ -381,6 +407,46 @@ export class CryptScene {
         }
     }
 
+    /** Cambia de piso por la escalera `kind`, tras la pantalla de carga. */
+    private useStairs(kind: 'up' | 'down'): void {
+        if (kind === 'down') {
+            const destination = cryptStairDestination(this.floor!, 'down');
+            this.veil('Bajando a', destination.index, () => this.enter(destination.index, destination.from));
+            return;
+        }
+        const destination = cryptStairDestination(this.floor!, 'up');
+        if (destination.kind === 'surface') this.veil('Volviendo a', null, () => this.leave());
+        else this.veil('Subiendo a', destination.index, () => this.enter(destination.index, destination.from));
+    }
+
+    /** Lleva al jugador peldaño a peldaño; al entrar en la penumbra, cambia de piso. */
+    private walkStairs(dt: number): void {
+        const s = this.stairWalk!;
+        const w = this.host.world();
+        if (!w.player.alive || w.character.spectral.active) {
+            this.endStairWalk();
+            return;
+        }
+        s.t = Math.min(1, s.t + (dt * TALL_STAIR_WALK_SPEED) / Math.max(0.1, s.length));
+        const at = walkAt(s.pts, s.t);
+        const ahead = walkAt(s.pts, Math.min(1, s.t + 0.02));
+        if (Math.hypot(ahead.x - at.x, ahead.y - at.y) > 1e-4)
+            w.player.facing = Math.atan2(ahead.y - at.y, ahead.x - at.x);
+        w.player.path = [];
+        w.player.pos = { x: at.x, y: at.y };
+        w.player.prevPos = { x: at.x, y: at.y };
+        this.host.view.playerLift = at.h;
+        if (!s.used && s.t >= s.darkFrom) {
+            s.used = true;
+            this.useStairs(s.kind);
+        }
+    }
+
+    private endStairWalk(): void {
+        this.stairWalk = null;
+        this.host.view.playerLift = 0;
+    }
+
     /**
      * Baja (o sube) al piso `index`; `from` dice por qué escalera se llega. Con
      * `at` (al cargar un guardado) aparece en ese punto del piso, o en la
@@ -388,6 +454,7 @@ export class CryptScene {
      */
     enter(index: number, from: 'above' | 'below', at?: Vec2): boolean {
         if (this.host.world().character.spectral.active) return false;
+        this.endStairWalk();
         const def = this.host.def;
         if (index < 0 || index >= def.floors.length) return false;
         const f = generateFloor(def, index);
@@ -482,6 +549,7 @@ export class CryptScene {
 
     /** Vuelve al mundo abierto delante de la boca de la cripta. */
     leave(): void {
+        this.endStairWalk();
         if (!this.inside) return;
         const data = this.host.data;
         const start = entranceExit(this.host.def);
@@ -503,6 +571,7 @@ export class CryptScene {
      */
     reset(): void {
         this.pending = null;
+        this.endStairWalk();
         if (this.inside) {
             this.showOutdoor();
             this.host.view.rig.jumpTo(this.outdoorZoom);

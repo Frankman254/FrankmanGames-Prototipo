@@ -1,3 +1,9 @@
+## 2026-12-09 · DUN-ESC-01 y DUN-LUZ-01: escaleras altas a pie y cripta más clara (Claude)
+
+- **Escaleras altas**: en 7a3dc092 sólo entraron las escaleras cortas; faltaban las altas de Codex. Ahora las dos rectas (caliza, terracota) ocupan 4×3 baldosas; el personaje camina hasta la entrada, sube o baja los peldaños (0,18 m cada uno) y el piso cambia al 57 % del recorrido, ya en la penumbra. Caben en 92 subidas y 85 bajadas de 100; en el resto queda la corta. Los pisos a mano no mueven su escalera. La junta oscura bajo el suelo se recorta alrededor del hueco de la bajada. Prueba `tests/cdx_mazEscalerasAltas.test.ts`; Electron en `work/claude-mazmorra/shots/sube-20-medio.jpg` y `mira-down-5.jpg`.
+- **Luz**: ambiente, alcance de antorchas y luz del personaje más altos; seis antorchas a la vez. Antes y después en `work/claude-mazmorra/shots/luz-antes-piso6.jpg` y `mira-down-5.jpg`. Con 3,2 de intensidad las antorchas quemaban los muros a amarillo, por eso quedan en 2,0 con 19 m de alcance.
+- Las espirales esperan a que se sepa por dónde se entra a su tambor.
+
 ## 2026-12-09 · BAL-RECURSO: enfriamientos aprobados y pociones sin espera (Claude, sesión de balance)
 
 - **Enfriamientos de hechizos**: el creador los aprueba como cifras finales («estan bien los enfriamientos dejalos como cifras finales»). Detalle de cada ajuste, antes y después, con su justificación: [08 Ajustes de recurso y enfriamientos](diseno/08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md); decisión fechada en [00 Decisiones](diseno/00_DECISIONES.md).

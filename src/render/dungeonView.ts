@@ -27,7 +27,7 @@ import { goldOutline } from './interactOutline';
 import { staticMesh as libraryMesh, staticTexture } from './staticModels';
 import type { DungeonDef, Rgb } from '../data/dungeonSchema';
 import { Rng } from '../sim/rng';
-import type { DungeonFloor, DungeonTorch } from '../world/dungeon';
+import type { DungeonFloor, DungeonStairs, DungeonTorch } from '../world/dungeon';
 import type { HeightField } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
 import { TorchRig } from './torchFlame';
@@ -319,9 +319,15 @@ export class DungeonFloorView {
         // Bajo el agua de los estanques no hay losas: se ve el fondo oscuro.
         const wet = (x: number, z: number): boolean =>
             floor.pools.some((p) => waterDistance(p, { x, y: z }) < -ts * 0.35);
+        // El hueco de una escalera alta de bajada tampoco lleva losas.
+        const pit = new Set((floor.downStairs?.tall?.cells ?? []).map((k) => k.r * floor.cols + k.c));
         for (let r = 0; r < floor.rows; r++)
             for (let c = 0; c < floor.cols; c++)
-                if (floor.cells[r * floor.cols + c] && !wet((c + 0.5) * ts, (r + 0.5) * ts))
+                if (
+                    floor.cells[r * floor.cols + c] &&
+                    !pit.has(r * floor.cols + c) &&
+                    !wet((c + 0.5) * ts, (r + 0.5) * ts)
+                )
                     floorTiles.push({ x: (c + 0.5) * ts, y: 0, z: (r + 0.5) * ts });
         const tile = own(staticMesh(scene, 'd_baldosa', 'dFloor'));
         tile.material = textured(mat(scene, 'dFloorMat', [1, 1, 1]), staticTexture(scene, th.floorTex ?? 'baldosa'));
@@ -341,10 +347,38 @@ export class DungeonFloorView {
         tile.receiveShadows = true;
         tile.isPickable = false;
         // Junta oscura bajo las baldosas.
-        const under = own(MeshBuilder.CreateGround('dUnder', { width: floor.width, height: floor.depth }, scene));
-        under.position.set(floor.width / 2, -0.02, floor.depth / 2);
-        under.material = mat(scene, 'dUnderMat', [th.floor[0] * 0.35, th.floor[1] * 0.35, th.floor[2] * 0.35]);
-        under.isPickable = false;
+        // Con escalera alta de bajada, la junta rodea su hueco en cuatro franjas.
+        const underMat = mat(scene, 'dUnderMat', [th.floor[0] * 0.35, th.floor[1] * 0.35, th.floor[2] * 0.35]);
+        const pitCells = floor.downStairs?.tall?.cells ?? [];
+        const hole = pitCells.length
+            ? {
+                  x0: Math.min(...pitCells.map((k) => k.c)) * ts,
+                  x1: (Math.max(...pitCells.map((k) => k.c)) + 1) * ts,
+                  z0: Math.min(...pitCells.map((k) => k.r)) * ts,
+                  z1: (Math.max(...pitCells.map((k) => k.r)) + 1) * ts,
+              }
+            : null;
+        const strips = hole
+            ? [
+                  { x0: 0, x1: floor.width, z0: 0, z1: hole.z0 },
+                  { x0: 0, x1: floor.width, z0: hole.z1, z1: floor.depth },
+                  { x0: 0, x1: hole.x0, z0: hole.z0, z1: hole.z1 },
+                  { x0: hole.x1, x1: floor.width, z0: hole.z0, z1: hole.z1 },
+              ]
+            : [{ x0: 0, x1: floor.width, z0: 0, z1: floor.depth }];
+        for (const [i, r] of strips.entries()) {
+            if (r.x1 - r.x0 <= 0 || r.z1 - r.z0 <= 0) continue;
+            const under = own(
+                MeshBuilder.CreateGround(
+                    i ? `dUnder${i}` : 'dUnder',
+                    { width: r.x1 - r.x0, height: r.z1 - r.z0 },
+                    scene,
+                ),
+            );
+            under.position.set((r.x0 + r.x1) / 2, -0.02, (r.z0 + r.z1) / 2);
+            under.material = underMat;
+            under.isPickable = false;
+        }
 
         // Muros: un bloque por baldosa de roca que toca suelo, con remate oscuro encima.
         // Esquinas redondeadas (CDX-MAZ-00): muro que asoma al suelo por dos caras → esquina exterior;
@@ -454,7 +488,30 @@ export class DungeonFloorView {
         );
         const runeUp = glow(scene, 'dRuneUp', [0.95, 0.75, 0.35]);
         const runeDown = glow(scene, 'dRuneDown', [0.35, 0.6, 1.0]);
-        {
+        // Escaleras altas de Codex (CDX-MAZ-00): se recorren; el fondo negro tapa el final.
+        const tallStair = (s: DungeonStairs, kind: 'up' | 'down'): void => {
+            const t = s.tall!;
+            // Lleva los colores que pintó Codex (caliza, terracota) en COLOR_0, sin teñir por tema.
+            const stairs = own(libraryMesh(scene, t.design.node, `dTall-${kind}`));
+            stairs.position.set(t.origin.x, 0, t.origin.y);
+            stairs.rotation.y = t.rotation;
+            stairs.scaling.set(t.scale[0], 1, t.scale[1]);
+            stairs.material = mat(scene, `dTall-${kind}Mat`, [1, 1, 1]);
+            stairs.receiveShadows = true;
+            const back = own(staticMesh(scene, t.design.backdrop, `dTallBack-${kind}`));
+            back.position.copyFrom(stairs.position);
+            back.rotation.y = t.rotation;
+            back.scaling.copyFrom(stairs.scaling);
+            back.material = glow(scene, 'dHoleMat', [0.005, 0.005, 0.01]);
+            const ring = own(staticMesh(scene, 'd_anillo', `dTallRing-${kind}`));
+            ring.position.set((t.anchor.c + 0.5) * ts, 0.04, (t.anchor.r + 0.5) * ts);
+            ring.rotation.y = t.rotation;
+            ring.material = kind === 'up' ? runeUp : runeDown;
+            ring.isPickable = false;
+            tagPickable([stairs, back], { kind });
+        };
+        if (floor.upStairs.tall) tallStair(floor.upStairs, 'up');
+        else {
             const s = floor.upStairs;
             const stairs = own(staticMesh(scene, 'd_subida', 'dUpStairs'));
             stairs.position.set(s.x, 0, s.y);
@@ -469,7 +526,8 @@ export class DungeonFloorView {
             ring.isPickable = false;
             tagPickable(parts, { kind: 'up' });
         }
-        if (floor.downStairs) {
+        if (floor.downStairs?.tall) tallStair(floor.downStairs, 'down');
+        else if (floor.downStairs) {
             const s = floor.downStairs;
             const hole = own(staticMesh(scene, 'd_boca', 'dDownHole'));
             hole.position.set(s.x, 0.02, s.y);

@@ -12,6 +12,7 @@ import type { LootTableDef } from '../rpg/contracts';
 import type { FishingSpotDef } from '../rpg/content';
 import { waterDistance, type NavGrid, type RectObstacle } from '../sim/navGrid';
 import { placeDecor, type DungeonDecor } from './dungeonDecor';
+import { placeTallStair, tallStairDesign, type TallStairPlacement } from './tallStairs';
 import { Rng } from '../sim/rng';
 import type { Vec2 } from '../sim/vec2';
 import designedDungeonJson from '../../data/dungeons/cripta-tulivieja.json';
@@ -53,6 +54,8 @@ export interface DungeonStairs {
     y: number;
     /** Rotación Y: el arco de la escalera apunta en la dirección del muro más cercano. */
     rotation: number;
+    /** Escalera alta que se recorre (CDX-MAZ-00); sin ella, la escalera corta de siempre. */
+    tall?: TallStairPlacement;
 }
 
 export interface DungeonSpawn {
@@ -702,42 +705,228 @@ function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFlo
         () => true,
         handProps.filter((p) => /altar|sarcofago|mesa/.test(p.piece)).map((p) => p.pos),
     );
+    return withTallStairs(
+        {
+            index,
+            map: floorMap,
+            def: fd,
+            theme,
+            cols: grid.cols,
+            rows: grid.rows,
+            tileSize: ts,
+            width: grid.cols * ts,
+            depth: grid.rows * ts,
+            cells,
+            rooms,
+            startRoom: 0,
+            exitRoom: rooms.length - 1,
+            links,
+            upStairs: handUpStairs,
+            downStairs: handDownStairs,
+            arrivalFromAbove: handArrivalFromAbove,
+            arrivalFromBelow: handArrivalFromBelow,
+            chests,
+            torches: handTorches,
+            spawns,
+            pools: [],
+            doors,
+            breakables: [],
+            ambushes: [],
+            props: handProps.map((p) => ({
+                piece: p.piece,
+                pos: p.pos,
+                rotation: ((p.rotDeg ?? 0) * Math.PI) / 180,
+                scale: p.scale ?? 1,
+            })),
+            decor: handDecor.decor,
+            obstacles: [...mergeRects(solid, grid.cols, grid.rows, ts), ...handDecor.obstacles],
+            wallTiles,
+            wallRects: mergeRects(wallMask, grid.cols, grid.rows, ts),
+        },
+        true,
+    );
+}
+
+/**
+ * Cambia las escaleras cortas por las altas de Codex (CDX-MAZ-00) donde caben: 4×3 baldosas de
+ * suelo libres delante de una baldosa de entrada, sin puertas, agua, cofres ni utilería, y sin
+ * partir el piso. Lo que quedara encima (monstruos, cofres, jarras, llegadas) se aparta a la
+ * baldosa libre más cercana. Si no cabe en ningún sitio, queda la escalera corta.
+ */
+/** Distancia mínima entre una antorcha y la entrada de una escalera alta (J16). */
+const TALL_STAIR_TORCH_CLEARANCE = 2.2;
+
+function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
+    const { cols, rows, cells, tileSize: ts } = f;
+    const idx = (c: number, r: number): number => r * cols + c;
+    const inGrid = (c: number, r: number): boolean => c >= 0 && r >= 0 && c < cols && r < rows;
+    const cellOf = (p: Vec2): { c: number; r: number } => ({ c: Math.floor(p.x / ts), r: Math.floor(p.y / ts) });
+    const taken = new Uint8Array(cells.length);
+    for (const d of f.decor) if (d.solid) taken[idx(d.c, d.r)] = 1;
+    for (const p of f.props) {
+        const k = cellOf(p.pos);
+        if (inGrid(k.c, k.r)) taken[idx(k.c, k.r)] = 1;
+    }
+    const doorNear = new Set<number>();
+    for (const d of f.doors)
+        for (const cell of d.cells)
+            for (let dr = -1; dr <= 1; dr++)
+                for (let dc = -1; dc <= 1; dc++) doorNear.add(idx(cell.c + dc, cell.r + dr));
+    const wet = (c: number, r: number): boolean =>
+        f.pools.some((o) => waterDistance(o, { x: (c + 0.5) * ts, y: (r + 0.5) * ts }) <= POOL_MARGIN);
+    const blocked = new Uint8Array(cells.length);
+    const free = (c: number, r: number): boolean =>
+        inGrid(c, r) && cells[idx(c, r)] === 1 && !taken[idx(c, r)] && !blocked[idx(c, r)];
+    const component = (c: number, r: number, extra: Set<number>): number => {
+        const seen = new Uint8Array(cells.length);
+        const stack = [idx(c, r)];
+        seen[idx(c, r)] = 1;
+        let n = 0;
+        while (stack.length) {
+            const i = stack.pop()!;
+            n++;
+            const cc = i % cols;
+            const rr = (i - cc) / cols;
+            for (const [dc, dr] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ] as const) {
+                const nc = cc + dc;
+                const nr = rr + dr;
+                if (!free(nc, nr) || extra.has(idx(nc, nr)) || seen[idx(nc, nr)]) continue;
+                seen[idx(nc, nr)] = 1;
+                stack.push(idx(nc, nr));
+            }
+        }
+        return n;
+    };
+    // Centros de sala y su borde de entrada (RJ-13) quedan libres; las antorchas, a más de 2 m.
+    const keep = new Set<number>();
+    for (const rm of f.rooms)
+        for (const q of roomKeepPoints(rm, ts))
+            for (const dx of [-0.8, 0, 0.8])
+                for (const dy of [-0.8, 0, 0.8]) {
+                    const k = cellOf({ x: q.x + dx, y: q.y + dy });
+                    keep.add(idx(k.c, k.r));
+                }
+    const nearTorch = (c: number, r: number): boolean =>
+        f.torches.some((t) => Math.hypot(t.x - (c + 0.5) * ts, t.y - (r + 0.5) * ts) <= TALL_STAIR_TORCH_CLEARANCE);
+    const fit = (s: DungeonStairs, kind: 'up' | 'down', avoid: Set<number>): DungeonStairs => {
+        const design = tallStairDesign(kind, f.index);
+        const home = cellOf(s);
+        const prefer = { dc: Math.round(Math.cos(s.rotation)), dr: Math.round(-Math.sin(s.rotation)) };
+        const dirs = [
+            prefer,
+            { dc: -prefer.dr, dr: prefer.dc },
+            { dc: prefer.dr, dr: -prefer.dc },
+            { dc: -prefer.dc, dr: -prefer.dr },
+        ];
+        const anchors: Array<{ c: number; r: number }> = [];
+        // En los pisos hechos a mano la escalera no se mueve de su baldosa.
+        for (let rad = 0; rad <= (keepPlace ? 0 : 3); rad++)
+            for (let dr = -rad; dr <= rad; dr++)
+                for (let dc = -rad; dc <= rad; dc++)
+                    if (Math.max(Math.abs(dc), Math.abs(dr)) === rad) anchors.push({ c: home.c + dc, r: home.r + dr });
+        for (const anchor of anchors) {
+            if (!free(anchor.c, anchor.r) || avoid.has(idx(anchor.c, anchor.r)) || wet(anchor.c, anchor.r)) continue;
+            if (nearTorch(anchor.c, anchor.r)) continue;
+            for (const dir of dirs) {
+                const back = { c: anchor.c - dir.dc, r: anchor.r - dir.dr };
+                if (free(back.c, back.r) && nearTorch(back.c, back.r)) continue;
+                // La llegada (detrás de la entrada) necesita sitio alrededor para Chalo y Nina (JL-362).
+                let roomy = true;
+                for (let dr = -2; dr <= 2 && roomy; dr++)
+                    for (let dc = -2; dc <= 2 && roomy; dc++) {
+                        const c = back.c + dc;
+                        const r = back.r + dr;
+                        // Sólo cuenta lo que queda detrás de la entrada; delante está la escalera.
+                        if ((c - anchor.c) * dir.dc + (r - anchor.r) * dir.dr > 0) continue;
+                        if (!free(c, r) || wet(c, r)) roomy = false;
+                    }
+                if (!roomy) continue;
+                const p = placeTallStair(design, kind, anchor, dir, ts);
+                const ok = p.cells.every(
+                    (k) =>
+                        free(k.c, k.r) &&
+                        !doorNear.has(idx(k.c, k.r)) &&
+                        !wet(k.c, k.r) &&
+                        !avoid.has(idx(k.c, k.r)) &&
+                        !keep.has(idx(k.c, k.r)),
+                );
+                if (!ok) continue;
+                const set = new Set(p.cells.map((k) => idx(k.c, k.r)));
+                if (component(anchor.c, anchor.r, set) !== component(anchor.c, anchor.r, new Set()) - set.size)
+                    continue;
+                for (const k of p.cells) blocked[idx(k.c, k.r)] = 1;
+                return { x: (anchor.c + 0.5) * ts, y: (anchor.r + 0.5) * ts, rotation: p.rotation, tall: p };
+            }
+        }
+        return s;
+    };
+    const downAvoid = new Set<number>();
+    const upStairs = fit(f.upStairs, 'up', new Set());
+    if (upStairs.tall) {
+        const a = upStairs.tall.anchor;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) downAvoid.add(idx(a.c + dc, a.r + dr));
+    }
+    const downStairs = f.downStairs ? fit(f.downStairs, 'down', downAvoid) : null;
+    if (!upStairs.tall && !downStairs?.tall) return f;
+
+    // Apartar lo que quede sobre las baldosas ocupadas.
+    const anchorsSet = new Set<number>();
+    for (const s of [upStairs, downStairs]) if (s?.tall) anchorsSet.add(idx(s.tall.anchor.c, s.tall.anchor.r));
+    const nearestFree = (p: Vec2, allowAnchor: boolean): Vec2 => {
+        const k = cellOf(p);
+        if (inGrid(k.c, k.r) && !blocked[idx(k.c, k.r)]) return p;
+        for (let rad = 1; rad < Math.max(cols, rows); rad++)
+            for (let dr = -rad; dr <= rad; dr++)
+                for (let dc = -rad; dc <= rad; dc++) {
+                    if (Math.max(Math.abs(dc), Math.abs(dr)) !== rad) continue;
+                    const c = k.c + dc;
+                    const r = k.r + dr;
+                    if (free(c, r) && !wet(c, r) && (allowAnchor || !anchorsSet.has(idx(c, r))))
+                        return { x: (c + 0.5) * ts, y: (r + 0.5) * ts };
+                }
+        return p;
+    };
+    const onStair = (p: Vec2): boolean => {
+        const k = cellOf(p);
+        return inGrid(k.c, k.r) && blocked[idx(k.c, k.r)] === 1;
+    };
+    const arrival = (s: DungeonStairs, old: Vec2): Vec2 => {
+        if (!s.tall) return nearestFree(old, false);
+        // Junto a la baldosa de entrada, del lado contrario a los peldaños.
+        const a = s.tall.anchor;
+        const back = { c: a.c - s.tall.dir.dc, r: a.r - s.tall.dir.dr };
+        if (free(back.c, back.r) && !wet(back.c, back.r)) return { x: (back.c + 0.5) * ts, y: (back.r + 0.5) * ts };
+        return { x: (a.c + 0.5) * ts, y: (a.r + 0.5) * ts };
+    };
+    const solidMask = new Uint8Array(cells.length);
+    for (let i = 0; i < cells.length; i++) solidMask[i] = cells[i] ? 0 : 1;
+    const decor = f.decor.filter((d) => !blocked[idx(d.c, d.r)]);
+    const decorObstacles: RectObstacle[] = decor
+        .filter((d) => d.solid)
+        .map((d) => ({ x: d.pos.x, y: d.pos.y, w: d.size[0], d: d.size[1] }));
+    const moveSpawn = (s: DungeonSpawn): DungeonSpawn =>
+        onStair(s.pos) ? { ...s, pos: nearestFree(s.pos, false) } : s;
     return {
-        index,
-        map: floorMap,
-        def: fd,
-        theme,
-        cols: grid.cols,
-        rows: grid.rows,
-        tileSize: ts,
-        width: grid.cols * ts,
-        depth: grid.rows * ts,
-        cells,
-        rooms,
-        startRoom: 0,
-        exitRoom: rooms.length - 1,
-        links,
-        upStairs: handUpStairs,
-        downStairs: handDownStairs,
-        arrivalFromAbove: handArrivalFromAbove,
-        arrivalFromBelow: handArrivalFromBelow,
-        chests,
-        torches: handTorches,
-        spawns,
-        pools: [],
-        doors,
-        breakables: [],
-        ambushes: [],
-        props: handProps.map((p) => ({
-            piece: p.piece,
-            pos: p.pos,
-            rotation: ((p.rotDeg ?? 0) * Math.PI) / 180,
-            scale: p.scale ?? 1,
-        })),
-        decor: handDecor.decor,
-        obstacles: [...mergeRects(solid, grid.cols, grid.rows, ts), ...handDecor.obstacles],
-        wallTiles,
-        wallRects: mergeRects(wallMask, grid.cols, grid.rows, ts),
+        ...f,
+        upStairs,
+        downStairs,
+        arrivalFromAbove: arrival(upStairs, f.arrivalFromAbove),
+        arrivalFromBelow: downStairs ? arrival(downStairs, f.arrivalFromBelow) : nearestFree(f.arrivalFromBelow, false),
+        spawns: f.spawns.map(moveSpawn),
+        ambushes: f.ambushes.map((a) => ({ ...a, spawns: a.spawns.map(moveSpawn) })),
+        chests: f.chests.map((c) => (onStair(c.pos) ? { ...c, pos: nearestFree(c.pos, false) } : c)),
+        breakables: f.breakables.map((b) => (onStair(b.pos) ? { ...b, pos: nearestFree(b.pos, false) } : b)),
+        decor,
+        obstacles: [
+            ...mergeRects(solidMask, cols, rows, ts),
+            ...decorObstacles,
+            ...mergeRects(blocked, cols, rows, ts),
+        ],
     };
 }
 
@@ -1151,7 +1340,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         (c, r) => roomOf[r * cols + c] === 1 && dry(tileCenter(ts, c, r)),
     );
 
-    return {
+    return withTallStairs({
         index,
         map: floorMap,
         def: fd,
@@ -1182,7 +1371,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         obstacles: [...mergeRects(solid, cols, rows, ts), ...floorDecor.obstacles],
         wallTiles,
         wallRects: mergeRects(wallMask, cols, rows, ts),
-    };
+    });
 }
 
 /**
