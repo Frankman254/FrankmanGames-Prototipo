@@ -1,3 +1,8 @@
+## 2026-12-10 · CDX-PJ-01, revisión de proporciones (Codex)
+
+- A pedido del creador, se marcaron cintura, cadera y pecho en las tres heroínas y se afinaron sus extremidades. Los tres héroes ganaron volumen de hombros, torso y brazos. La ropa base sigue lisa y acompaña los nuevos volúmenes.
+- Comparación en `work/codex-cdxpj01/proporciones-antes-despues.jpg`. Medidas y modelos actualizados en la misma carpeta para que CDX-PJ-02 y CDX-PJ-03 partan de esta versión. Se conservaron los esqueletos y clips de los seis héroes, revisados en Blender y en el visor aislado de Electron.
+
 ## 2026-12-10 · CDX-PJ-01, cuerpos jugables pulidos en Blender (Codex)
 
 - Se corrigió la unión del cuello y el hombro y se preparó ropa base lisa y ceñida. Los cortes femeninos llegan a la nuca y los hombros. Los masculinos varían por clase. Se retocaron manos, botas y pesos de la ropa. Las mangas pertenecen al torso de la camisa para que desaparezcan con esa capa al equipar un peto, con las manos en una malla aparte.

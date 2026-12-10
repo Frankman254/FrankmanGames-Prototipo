@@ -113,9 +113,11 @@ class Fit:
         self.knee=self.bone['shinL'][1]
         self.foot=self.bone['footL'][1]
         self.neck=self.bone.get('neck',self.bone['head'])
-        self.span=.163 if self.fem else .185
-        self.pelvis=.150 if self.fem else .154
-        self.depth=.103 if self.fem else .112
+        style=sculpt.style
+        self.span=(.155 if self.fem else .204)*(1+.42*style.shoulder)
+        self.pelvis=(.158 if self.fem else .154)*(1+.28*style.pelvis)
+        self.waist=(.102 if self.fem else .151)*(1+.26*style.waist)
+        self.depth=.097 if self.fem else .121
 
     def mix(self, a,b,t):
         a=self.ids[a]
@@ -131,12 +133,16 @@ class Fit:
         h,s,c,d=self.hip,self.shoulder_y,self.chest,self.depth
         n=self.neck[1]
         spine='spine'
+        hem=self.pelvis*(.96 if self.fem else 1.025)
         return [
-            ((0,h+.008,-.023),(self.pelvis*1.025,d*.98),self.mix('hips',spine,.03),.88),
-            ((0,h+.023,-.022),(self.pelvis*1.02,d*.97),self.mix('hips',spine,.08),.91),
-            ((0,h+.040,-.018),(self.pelvis*.96,d*.91),self.mix('hips',spine,.26),.99),
-            ((0,h+.135,-.013),(self.span*.76,d*.80),self.mix('hips',spine,.72),1),
-            ((0,c-.054,-.016),(self.span*.87,d*.91),self.mix(spine,'chest',.52),1),
+            ((0,h+.008,-.023),(hem,d*.98),self.mix('hips',spine,.03),.88),
+            ((0,h+.026,-.021),(hem,d*.96),self.mix('hips',spine,.10),.91),
+            ((0,h+.051,-.018),(hem*.94,d*.90),self.mix('hips',spine,.29),.99),
+            ((0,h+.083,-.015),(hem*.53+self.waist*.47,d*.86),self.mix('hips',spine,.48),1),
+            ((0,h+.116,-.013),(self.waist*1.04,d*.82),self.mix('hips',spine,.66),1),
+            ((0,h+.148,-.013),(self.waist,d*.78),self.mix('hips',spine,.75),1),
+            ((0,c-.054,-.016),(self.waist*.44+self.span*.49,d*.90),self.mix(spine,'chest',.52),1),
+            ((0,c-.015,-.014),(self.span*.88,d*.97),self.mix(spine,'chest',.69),1),
             ((0,c+.020,-.013),(self.span*.94,d),self.mix(spine,'chest',.84),1),
             ((0,s-.055,-.011),(self.span,d*.94),self.mix('chest','chest',1),.99),
             ((0,s+.020,-.018),(self.span*.88,d*.78),self.mix('chest','chest',1),.94),
@@ -148,33 +154,37 @@ class Fit:
     def sleeve(self, side):
         sign=1 if side=='L' else -1
         u,e,h=(self.bone[key+side] for key in ('upperArm','foreArm','hand'))
-        f=.89 if self.fem else 1.0
+        f=.80 if self.fem else 1.14
+        upper=(.85 if self.fem else 1.19)*(1+.25*self.sculpt.style.limbs)
+        wrist=.89 if self.fem else 1.0
         fore=.047*f
         shoulder=self.mix('chest','upperArm'+side,.66)
         return [
             ((u[0]-sign*.054,u[1],u[2]),(.047*f,.054*f),self.mix('chest','upperArm'+side,.22),.91),
-            ((u[0]-sign*.018,u[1]-.014,u[2]),(.058*f,.064*f),shoulder,.99),
-            ((u[0]+sign*.035,u[1]-.006,u[2]),(.062*f,.064*f),self.mix('chest','upperArm'+side,.91),1),
+            ((u[0]-sign*.018,u[1]-.014,u[2]),(.058*upper,.064*upper),shoulder,.99),
+            ((u[0]+sign*.035,u[1]-.006,u[2]),(.062*upper,.064*upper),self.mix('chest','upperArm'+side,.91),1),
             ((e[0]-sign*.057,e[1],e[2]),(.051*f,.054*f),self.mix('upperArm'+side,'foreArm'+side,.08),1),
             ((e[0],e[1],e[2]),(.048*f,.047*f),self.mix('upperArm'+side,'foreArm'+side,.49),.94),
             ((e[0]+sign*.059,e[1],e[2]),(fore,fore),self.mix('upperArm'+side,'foreArm'+side,.92),.98),
-            ((h[0]-sign*.040,h[1]-.003,h[2]),(.034*f,.038*f),self.mix('foreArm'+side,'hand'+side,.07),1),
-            ((h[0]+sign*.009,h[1]-.002,h[2]),(.032*f,.036*f),self.mix('foreArm'+side,'hand'+side,.49),.91),
+            ((h[0]-sign*.040,h[1]-.003,h[2]),(.034*wrist,.038*wrist),self.mix('foreArm'+side,'hand'+side,.07),1),
+            ((h[0]+sign*.009,h[1]-.002,h[2]),(.032*wrist,.036*wrist),self.mix('foreArm'+side,'hand'+side,.49),.91),
         ]
 
     def trouser(self, side):
         p,k,f=(self.bone[key+side] for key in ('thigh','shin','foot'))
-        wide=.078 if self.fem else .089
+        wide=.073 if self.fem else .096
+        knee=.92 if self.fem else 1.04
+        thigh_depth=.076 if self.fem else .090
         labels=('foot'+side,'shin'+side,'thigh'+side,'hips')
         return [
             ((f[0],.087,f[2]),(.050,.050),self.mix(labels[0],labels[1],.56),.80),
             ((f[0],.144,-.060),(.049,.055),self.mix(labels[0],labels[1],.93),.88),
-            ((k[0],k[1]-.143,-.044),(.057,.065),self.mix(labels[1],labels[2],.03),.94),
-            ((k[0],k[1]-.052,k[2]),(.056,.056),self.mix(labels[1],labels[2],.07),1),
-            ((k[0],k[1]+.015,k[2]+.005),(.057,.061),self.mix(labels[1],labels[2],.55),.95),
-            ((p[0],k[1]+.081,p[2]+.006),(.066,.069),self.mix(labels[1],labels[2],.95),.99),
-            ((p[0],p[1]-.135,p[2]+.011),(wide,.083),self.mix(labels[2],labels[3],.10),1),
-            ((p[0]*.79,p[1]-.045,p[2]+.015),(wide*.90,.079),self.mix(labels[2],labels[3],.34),1),
+            ((k[0],k[1]-.143,-.044),(.057*knee,.065*knee),self.mix(labels[1],labels[2],.03),.94),
+            ((k[0],k[1]-.052,k[2]),(.056*knee,.056*knee),self.mix(labels[1],labels[2],.07),1),
+            ((k[0],k[1]+.015,k[2]+.005),(.057*knee,.061*knee),self.mix(labels[1],labels[2],.55),.95),
+            ((p[0],k[1]+.081,p[2]+.006),(.066*knee,.069*knee),self.mix(labels[1],labels[2],.95),.99),
+            ((p[0],p[1]-.135,p[2]+.011),(wide,thigh_depth),self.mix(labels[2],labels[3],.10),1),
+            ((p[0]*.79,p[1]-.045,p[2]+.015),(wide*.90,thigh_depth*.95),self.mix(labels[2],labels[3],.34),1),
             ((p[0]*.69,p[1]+.042,p[2]+.021),(wide*.73,.075),self.mix(labels[2],labels[3],.86),.96),
         ]
 
@@ -251,6 +261,14 @@ def plain_clothes(fit, name):
     model=Surface()
     if name=='Ropa':
         model.hull(fit.torso())
+        if fit.fem:
+            # Fullness follows the front of the shirt, tapering into the ribs and collar.
+            for i,(x,y,z) in enumerate(model.positions):
+                center=fit.shoulder_y-.105
+                height=np.exp(-((y-center)/.081)**2)
+                width=np.exp(-((abs(x)-.054)/.086)**2)
+                front=float(np.clip((z-.009)/.062,0,1))
+                model.positions[i]=(x,y,z+.054*height*width*front)
         for side in 'LR':
             model.hull(fit.sleeve(side),axis=1 if side=='L' else -1)
     elif name=='Mangas':
