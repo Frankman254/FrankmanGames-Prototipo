@@ -53,7 +53,7 @@ import { compileSpell, type CompiledSpell } from '../rpg/spells';
 import { ChaserSystem } from './chasers';
 import { FishingManager, type FishingHost, type FishingState } from './fishing';
 import { TrapManager, type Trap, type TrapHost, type TrapView } from './traps';
-import { castBlock, type CastBlock, type CombatState } from './combat';
+import { type CastBlock, type CombatState } from './combat';
 import { separate } from './crowd';
 import {
     clampCritChance,
@@ -482,7 +482,6 @@ export class World implements SessionWorld {
         ch.body = this.player;
         // Mercaderes y PNJ dentro de la zona, en la celda libre más cercana a su sitio.
         this.placeNpcs();
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
         const world = this;
         this.enemyCtx = {
             grid: this.grid,
@@ -1788,7 +1787,6 @@ export class World implements SessionWorld {
 
     /** HZ-04b: aplica el efecto de una reacción elemental. */
     private applyReaction(reaction: ElementalReaction, source: Actor, target: Actor): void {
-        const ctx = this.context(source, `reaction:${reaction.id}`, copy(target.pos), 0);
         switch (reaction.effect) {
             case 'status': {
                 const def = this.content.statuses[reaction.statusId!];

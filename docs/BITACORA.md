@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-498: limpieza de avisos no-unused-vars (Junie)
+
+- `src/sim/world.ts`: retirados el import sin uso `castBlock`, la directiva `eslint-disable` obsoleta y el local `ctx` sin uso. No se modificó el comportamiento.
+- `npx eslint src/sim/world.ts` sin avisos; `npm test` (529 archivos, 5.842 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` en verde. Sin cambio visual que requiera Electron.
+- Evidencia: `work/junie-jl498/RESULTADO.md`.
+
 ## 2026-12-10 · JL-497: limpieza de avisos no-unused-vars (Junie)
 
 - `src/ui/map/dungeonFloorMap.ts`: retirados cuatro imports sin uso (`InteriorGrid`, `FogOfWar`, `projectToMinimap` y `DungeonFeature`); no se modificó el comportamiento.
