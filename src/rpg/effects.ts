@@ -9,7 +9,7 @@ import type { HitSpec } from '../sim/damage';
 import type { Rng } from '../sim/rng';
 import type { Vec2 } from '../sim/vec2';
 import type { Actor } from './actor';
-import type { EffectDef, Element, PetDef, StatusDef, StatId, StatModifier } from './contracts';
+import type { EffectDef, Element, PetDef, StatusDef, StatId } from './contracts';
 import type { RpgContent } from './content';
 
 /** Id del estado que representa un escudo (requerido en `statuses.json`). */

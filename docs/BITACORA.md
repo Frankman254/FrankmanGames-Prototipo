@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-503: limpieza de aviso no-unused-vars (Junie)
+
+- `src/rpg/effects.ts`: retirado el import de tipo `StatModifier` sin uso. No se modificó el comportamiento.
+- `npx eslint src/rpg/effects.ts` sin avisos; pruebas dirigidas de efectos (36/36), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` (330 rutas) en verde. Sin cambio visual que requiera QA en Electron.
+- Evidencia: `work/junie-jl503/RESULTADO.md`.
+
 ## 2026-12-10 · JL-502: limpieza de avisos no-unused-vars (Junie)
 
 - `src/rpg/character.ts`: retirada la asignación local `effective`, que no se utilizaba. No se modificó el comportamiento.
