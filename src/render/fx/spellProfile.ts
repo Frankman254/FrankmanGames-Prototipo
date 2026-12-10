@@ -3,12 +3,10 @@
 // flujo genérico de SpellFx. No modifica daño, alcance ni balance.
 import {
     Color3,
-    Color4,
     MeshBuilder,
     StandardMaterial,
     TransformNode,
     Vector3,
-    type LinesMesh,
     type Mesh,
     type ParticleSystem,
     type Scene,
@@ -147,7 +145,7 @@ interface ActiveFx {
 /**
  * Crea un anillo que crece y se desvanece.
  */
-export function ringBurst(scene: Scene, at: Vector3, def: RingDef, bursts: BurstPool): ActiveFx {
+export function ringBurst(scene: Scene, at: Vector3, def: RingDef, _bursts: BurstPool): ActiveFx {
     const ring = MeshBuilder.CreateTorus(
         'fxProfileRing',
         {
@@ -265,10 +263,9 @@ export function profileProjectile(
     scene: Scene,
     at: Vector3,
     def: ProjectileDef,
-    fx: FxDef,
+    _fx: FxDef,
 ): { mesh: Mesh; trail?: ParticleSystem } {
     let mesh: Mesh;
-    const col = def.color;
     const core = def.core;
 
     if (def.type === 'sphere') {

@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-495: limpieza de avisos no-unused-vars (Junie)
+
+- `src/render/fx/spellProfile.ts`: retirados dos imports y un valor local sin uso; dos parámetros conservan sus firmas con prefijo `_`. No se modificó el comportamiento.
+- `npx eslint src/render/fx/spellProfile.ts` sin avisos; `npm run typecheck`, `npm test` (529 archivos, 5.842 aprobadas, 1 omitida y 1 `todo`) y `npm run docs:check` (330 rutas) en verde. Sin cambio visual que requiera QA en Electron.
+- Evidencia: `work/junie-jl495/RESULTADO.md`.
+
 ## 2026-12-10 · CDX-PJ-04, tocado con la cara visible (Codex)
 
 - Corona adaptada a la línea de las cejas de los seis héroes. El borde queda más arriba y atrás, la cara queda libre de careta y de las caídas frontales. Se conservan la banda menta con espejos, el arco asimétrico de pompones y las cintas detrás de las orejas.
