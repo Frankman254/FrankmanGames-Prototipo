@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-494: limpieza de avisos no-unused-vars (Junie)
+
+- `src/ui/menus/bagView.ts`: retirados seis imports sin uso. No se modificó la lógica ni el comportamiento de la mochila.
+- ESLint sin avisos; `npx tsc --noEmit`, las pruebas del módulo (22/22), la suite completa (5.842 aprobadas, 1 omitida, 1 `todo`) y `npm run docs:check` (330 rutas) en verde. Sin cambio visual que requiera QA en Electron.
+- Evidencia: `work/junie-jl494/RESULTADO.md`.
+
 ## 2026-12-10 · Ajustes de la Diablica tras la prueba del creador (Claude)
 
 - La carrera se reproducía a ×4,75: el héroe va a 6,2 m/s y el clip `Correr` está hecho para 1,3 m/s. Nuevo campo `maxAnimRate` en `data/assets.json` (1,4 en las siete plantillas de héroe) que limita la velocidad de caminar y correr. Medido en Electron: `Correr` a ×1,40.

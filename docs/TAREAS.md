@@ -23,6 +23,7 @@ Junie puede ejecutar sin preguntar cualquier tarea de estos lotes. Que una tarea
 - **JL-454…JL-492**: creador, 2026-11-27 («autorizo todo mi rey»).
 - **JL-493…JL-592**: creador, 2026-12-10 («bien agrega unas 100 tareas leves para junie XD normal mi rey haha para que haga algo»). Lote leve; detalle en la fila del lote.
 - **JL-493**: Hecho (2026-12-10; commit «JL-493: limpiar avisos no-unused-vars del inventario»). Limpieza sin cambios de comportamiento en `src/ui/menus/inventory.ts`; ESLint con 0 avisos, typecheck y suite completa en verde. Evidencia: `work/junie-jl493/RESULTADO.md`.
+- **JL-494**: Hecho (2026-12-10; commit «JL-494: limpiar avisos no-unused-vars de la mochila»). Limpieza sin cambios de comportamiento en `src/ui/menus/bagView.ts`; ESLint con 0 avisos, 22 pruebas del módulo y suite completa (5.842 aprobadas), typecheck y `docs:check` (330 rutas) en verde. Evidencia: `work/junie-jl494/RESULTADO.md`.
 - **RJ-01…RJ-40**: reserva, por encargo del creador el 2026-11-26. Terminada; desde el 2026-12-01 no hay reserva: con la cola vacía, Junie para.
 - **REB-02a…e, REB-07**: rebanada 1–10, autorizada por el creador el 2026-11-18 (Q14).
 - **CDX-REB-01…03** (Codex): creador, 2026-12-04, mismos bloques.

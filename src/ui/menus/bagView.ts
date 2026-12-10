@@ -5,14 +5,9 @@
 //  - objetos idénticos (mismo objeto y mismas tiradas) en una sola casilla con la cantidad;
 //  - orden automático, por fecha de llegada de fábrica (el uid crece al crear cada objeto).
 // JUI-02: filtros combinables por elemento, conjunto y enfoque para catálogo grande.
-import type { Element, ItemDef, ItemInstance, ItemKind, ItemSetDef, Rarity } from '../../rpg/contracts';
+import type { ItemDef, ItemInstance, ItemKind, ItemSetDef, Rarity } from '../../rpg/contracts';
 import { ITEM_KIND_GROUP, kindOf, sameItemProperties } from '../../rpg/items';
 import {
-    ELEMENT_LABEL,
-    FOCUS_LABEL,
-    getElements,
-    getFocusOf,
-    getSetIds,
     matchesCatalogFilter,
     type ItemCatalogFilter,
 } from './itemFilters';
