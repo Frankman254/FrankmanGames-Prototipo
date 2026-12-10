@@ -112,7 +112,6 @@ export function computeDamageBreakdown(
             };
             const zeroedProfile = { ...baseProfile, stats: zeroedCC };
             const zeroedPreview = sp.hits.map((h) => previewHit(h, zeroedProfile, noDefender, rules));
-            const zeroedAvg = zeroedPreview.reduce((s, p) => s + (p.min + p.max) / 2, 0);
             // critChance no afecta el daño directo, solo el crítico; la contribución
             // se mide como la diferencia entre daño promedio con crítico y sin.
             // Pero previewHit no incluye el crítico en min/max, solo en critMin/critMax.

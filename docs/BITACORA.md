@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-504: limpieza de aviso no-unused-vars (Junie)
+
+- `src/sim/damageBreakdown.ts`: retirado el cálculo local `zeroedAvg` sin uso de la rama de `critChance`. No se modificó el comportamiento.
+- `npx eslint src/sim/damageBreakdown.ts` sin avisos; `tests/eq15_damageBreakdown.test.ts` (8/8), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl504/RESULTADO.md`.
+
 ## 2026-12-10 · JL-503: limpieza de aviso no-unused-vars (Junie)
 
 - `src/rpg/effects.ts`: retirado el import de tipo `StatModifier` sin uso. No se modificó el comportamiento.
