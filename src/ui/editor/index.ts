@@ -790,36 +790,6 @@ export function mountEditor(host: EditorHost): EditorHandle {
         workspace.render(state);
     }
 
-    let listCache: EditorObject[] = [];
-    let listAt = { x: Infinity, y: Infinity, v: -1, f: '', scope: '' };
-    function nearbyList(): EditorObject[] {
-        const dungeon = activeDungeonDoc();
-        const scope = dungeon?.scopeId ?? 'overworld';
-        const version = dungeon?.version ?? doc.version;
-        const moved = Math.hypot(cam.focus.x - listAt.x, cam.focus.y - listAt.y) > 6;
-        if (moved || listAt.v !== version || listAt.f !== filter || listAt.scope !== scope) {
-            listAt = { x: cam.focus.x, y: cam.focus.y, v: version, f: filter, scope };
-            const f = filter.trim().toLowerCase();
-            listCache = activeObjects()
-                .filter(
-                    (o) =>
-                        edView.layers.has(o.category) &&
-                        (!f || o.label.toLowerCase().includes(f) || o.kind.includes(f)),
-                )
-                .map((o) => ({
-                    o,
-                    d:
-                        o.category === 'zones'
-                            ? Math.hypot(o.x - cam.focus.x, o.y - cam.focus.y) * 4
-                            : Math.hypot(o.x - cam.focus.x, o.y - cam.focus.y),
-                }))
-                .sort((a, b) => a.d - b.d)
-                .slice(0, 120)
-                .map((e) => e.o);
-        }
-        return listCache;
-    }
-
     // ---- Acciones ------------------------------------------------------------------
 
     function setTool(t: Tool): void {

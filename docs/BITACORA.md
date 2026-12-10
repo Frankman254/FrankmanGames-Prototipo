@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-506: limpieza de avisos no-unused-vars (Junie)
+
+- `src/ui/editor/index.ts`: retirados `nearbyList()` y su caché sin referencias. `src/ui/editor/panel.ts`: eliminada la implementación inactiva `EditorPanel` con sus contratos y helpers exclusivos; se conserva `Tool`, usado por el editor actual. No cambió el comportamiento del workspace.
+- `npx eslint src/ui/editor/index.ts src/ui/editor/panel.ts` sin avisos; `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl506/RESULTADO.md`.
+
 ## 2026-12-10 · JL-505: limpieza de aviso no-unused-vars (Junie)
 
 - `src/sim/navGrid.ts`: retirada la variable local `s` sin uso de `refreshFixed`. No se modificó el comportamiento.
