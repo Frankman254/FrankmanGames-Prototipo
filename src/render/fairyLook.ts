@@ -8,6 +8,8 @@ export interface FairySkin {
     name: string;
     /** `assets/models/<model>.glb`. */
     model: string;
+    /** El cuerpo (gris neutro) toma también el color elegido. */
+    tintBody?: boolean;
 }
 
 export interface FairySkinOption extends FairySkin {

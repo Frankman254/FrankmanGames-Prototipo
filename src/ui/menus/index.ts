@@ -102,6 +102,8 @@ import { SpoilsPanel } from './spoils';
 import { SpellbookPanel } from './spellbook';
 import { Tooltip } from './tooltip';
 import { onUiSound as subscribeUiSound, type UiSoundEvent } from './uiSound';
+import { FAIRY } from '../../render/fairyData';
+import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -446,13 +448,20 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         trade: new ConfirmGate(),
         enterDungeon: (floor) => opts.enterDungeon?.(floor),
         fairyLook: {
-            get: () => ({ skin: options.fairySkin, color: options.fairyColor, enabled: options.guideFairy }),
-            set: (p) =>
-                setOptions({
-                    ...options,
-                    ...(p.skin ? { fairySkin: p.skin } : {}),
-                    ...(p.color ? { fairyColor: p.color } : {}),
-                }),
+            // Por personaje (creador, 2026-12-10): se guarda en la partida, no en las opciones.
+            get: () => {
+                const look = session?.fairyLook?.() ?? null;
+                return {
+                    skin: look?.skin ?? FAIRY.skins[0]?.id ?? 'cocuyo',
+                    color: look?.color ?? FAIRY_DEFAULT_COLOR,
+                    enabled: options.guideFairy,
+                };
+            },
+            set: (p) => {
+                if (!session?.setFairyLook) return;
+                const cur = ctx.fairyLook!.get();
+                session.setFairyLook({ skin: p.skin ?? cur.skin, color: p.color ?? cur.color });
+            },
         },
         ...(opts.preview3d ? { preview3d: opts.preview3d } : {}),
         confirm: ({ title, text, yes, input, skip, onYes }) => {

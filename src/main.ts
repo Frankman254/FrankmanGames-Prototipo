@@ -109,6 +109,8 @@ import { UI_LAYER_Z } from './ui/menus/windows';
 import { LoadingScreen, type LoadingText } from './ui/loadingScreen';
 import { assetsLoading } from './render/assetCache';
 import { regionAt } from './world/atlas';
+import { FAIRY } from './render/fairyData';
+import { FAIRY_DEFAULT_COLOR } from './render/fairyLook';
 
 const SIM_HZ = 60;
 
@@ -2064,8 +2066,16 @@ function recallToStone(stone = stones.respawn): void {
     menus?.toast(`Despiertas en ${stone.name}`, 'info');
 }
 
+/** HADA-02: el hada de cada personaje lleva la skin y el color que eligió en la mochila. */
+const applyFairyLook = (s: { fairyLook?(): { skin: string; color: string } | null }): void => {
+    const look = s.fairyLook?.() ?? null;
+    view.fairy.setLook(look?.skin ?? FAIRY.skins[0]?.id ?? 'cocuyo', look?.color ?? FAIRY_DEFAULT_COLOR);
+};
+
 menus?.onSession((s) => {
+    applyFairyLook(s);
     s.on((e) => {
+        if (e.type === 'changed') applyFairyLook(s);
         if (e.type === 'recall') recallToStone();
         if (e.type === 'dungeonReturn' && crypt?.inside) {
             const dungeon = crypt;
@@ -2185,7 +2195,6 @@ menus?.onOptions((o) => {
     view.showDamageNumbers = o.damageNumbers;
     view.showEnemyLabels = o.enemyLabels;
     view.fairy.setEnabled(o.guideFairy);
-    view.fairy.setLook(o.fairySkin, o.fairyColor);
     view.enemies.barMode = o.enemyBars;
     view.spellFx.showRange = o.showSpellRange;
     // JUG-03: activar/desactivar pausa de impacto y sacudida.

@@ -736,6 +736,9 @@ export interface GameSessionApi {
     unequip(slot: EquipSlot): CommandResult;
     /** Cambia la apariencia de una montura (en la mochila o puesta) a otra de sus variantes. Opcional. */
     setItemLook?(uid: string, look: string): CommandResult;
+    /** HADA-02: aspecto del hada guía de este personaje (null = por defecto). Opcional. */
+    fairyLook?(): FairyLookSave | null;
+    setFairyLook?(look: FairyLookSave): CommandResult;
     useItem(uid: string): CommandResult;
     dropItem(uid: string, quantity: number): CommandResult;
     moveItem(fromIndex: number, toIndex: number): CommandResult;
@@ -903,6 +906,23 @@ export interface SaveData {
     dungeonState?: DungeonSaveState;
     /** Piso más hondo alcanzado en la cripta. Persiste al salir. (DUN-02) */
     deepestFloor?: number;
+    /** HADA-02: skin y color del brillo del hada guía de este personaje. Falta = cocuyo blanco. */
+    fairy?: FairyLookSave;
+}
+
+/** HADA-02: aspecto del hada guía (id de `data/fairy.json` y color `#rrggbb`). */
+export interface FairyLookSave {
+    skin: string;
+    color: string;
+}
+
+/** Valida el aspecto del hada de un guardado; lo que no vale se descarta (null = por defecto). */
+export function normalizeFairyLookSave(x: unknown): FairyLookSave | null {
+    if (!x || typeof x !== 'object') return null;
+    const o = x as Record<string, unknown>;
+    const skin = typeof o['skin'] === 'string' && /^[a-z0-9_-]{1,32}$/.test(o['skin']) ? o['skin'] : null;
+    const color = typeof o['color'] === 'string' && /^#[0-9a-fA-F]{6}$/.test(o['color']) ? o['color'].toLowerCase() : null;
+    return skin && color ? { skin, color } : null;
 }
 
 export type LegacySaveDataV1 = Omit<SaveData, 'version' | 'migration'> & { version: 1 };

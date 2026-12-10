@@ -17,6 +17,8 @@ const blenderDir = join(projectRoot, 'scripts', 'blender');
 
 // GLB cubiertos por validadores de grupo (no detectables por nombre de archivo)
 const GROUP_COVERED = new Set([
+  // validar_hada_skins.py (CDX-HADA-02)
+  'hada_vela.glb', 'hada_semilla.glb',
   // validar_fauna_chame.py
   'caiman.glb', 'garza.glb',
   // validar_fauna_darien.py

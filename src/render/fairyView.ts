@@ -28,6 +28,9 @@ import { hexToRgb, resolveFairySkin } from './fairyLook';
 import { hasModelFile, modelFile } from './modelFiles';
 
 type Emissive = Material & { emissiveColor?: { set(r: number, g: number, b: number): unknown } };
+type Color3Like = { r: number; g: number; b: number; set(r: number, g: number, b: number): unknown };
+type Tintable = Material & { albedoColor?: Color3Like; diffuseColor?: Color3Like };
+const baseColorOf = (m: Tintable): Color3Like | null => m.albedoColor ?? m.diffuseColor ?? null;
 
 export class FairyView {
     private readonly root: TransformNode;
@@ -45,6 +48,8 @@ export class FairyView {
     private hadTarget = false;
     private inner: TransformNode | null = null;
     private model = '';
+    /** Materiales del cuerpo que toman el color elegido (skins con `tintBody`) y su color de base. */
+    private bodyTint: { color: Color3Like; base: Rgb }[] = [];
     /** Color del brillo elegido en la mochila (HADA-02). */
     private follow: Rgb;
     private enabled = true;
@@ -87,10 +92,17 @@ export class FairyView {
     setLook(skinId: string, color: string): void {
         this.follow = hexToRgb(color) ?? this.def.colors.follow;
         const skin = resolveFairySkin(this.def.skins, skinId, hasModelFile);
-        if (skin && skin.model !== this.model) this.loadModel(skin.model);
+        if (skin && skin.model !== this.model) this.loadModel(skin.model, skin.tintBody === true);
+        this.applyBodyTint();
     }
 
-    private loadModel(name: string): void {
+    /** Color de base × color elegido: con blanco el cuerpo queda como lo modeló Codex. */
+    private applyBodyTint(): void {
+        const [r, g, b] = this.follow;
+        for (const t of this.bodyTint) t.color.set(t.base[0] * r, t.base[1] * g, t.base[2] * b);
+    }
+
+    private loadModel(name: string, tintBody = false): void {
         this.model = name;
         void modelFile(this.scene, name)
             .then((model) => {
@@ -98,6 +110,7 @@ export class FairyView {
                 this.inner?.dispose();
                 for (const a of this.inst?.animationGroups ?? []) a.dispose();
                 this.core = null;
+                this.bodyTint = [];
                 const inner = new TransformNode('fairyInner', this.scene);
                 inner.parent = this.root;
                 // El modelo mira a +Z; el juego orienta por +X.
@@ -108,7 +121,14 @@ export class FairyView {
                 for (const m of inner.getChildMeshes(false)) {
                     m.isPickable = false;
                     if (m.name.endsWith('hada_nucleo')) this.core = m.material as Emissive | null;
+                    else if (tintBody) {
+                        // El cargador glTF da una malla por primitiva: un material por malla.
+                        const color = m.material ? baseColorOf(m.material as Tintable) : null;
+                        if (color && !this.bodyTint.some((t) => t.color === color))
+                            this.bodyTint.push({ color, base: [color.r, color.g, color.b] });
+                    }
                 }
+                this.applyBodyTint();
                 const clip = (n: string): AnimationGroup | null =>
                     inst.animationGroups.find((a) => a.name.endsWith(n)) ?? null;
                 for (const a of inst.animationGroups) a.stop();

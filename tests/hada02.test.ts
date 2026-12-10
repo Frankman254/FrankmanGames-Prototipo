@@ -10,9 +10,12 @@ import {
     resolveFairySkin,
     rgbToHex,
 } from '../src/render/fairyLook';
-import { DEFAULT_OPTIONS, normalizeOptions } from '../src/ui/menus/saveStore';
+import { loadGameData } from '../src/data';
+import { normalizeFairyLookSave } from '../src/rpg/contracts';
+import { RpgSessionFactory } from '../src/rpg/session';
 import { existsSync } from 'node:fs';
 
+const data = loadGameData();
 const DEF = fairyJson as unknown as FairyDef;
 const onDisk = (m: string): boolean => existsSync(`assets/models/${m}.glb`);
 
@@ -52,14 +55,24 @@ describe('HADA-02: skins y color del hada', () => {
         expect(DEF.light.color).toEqual([1, 1, 1]);
     });
 
-    it('las opciones guardan skin y color, y corrigen lo que no vale', () => {
-        expect(DEFAULT_OPTIONS.fairySkin).toBe('cocuyo');
-        expect(DEFAULT_OPTIONS.fairyColor).toBe('#ffffff');
-        const o = normalizeOptions({ fairySkin: 'semilla', fairyColor: '#B9A2FF' });
-        expect(o.fairySkin).toBe('semilla');
-        expect(o.fairyColor).toBe('#b9a2ff');
-        const bad = normalizeOptions({ fairySkin: 'dragón', fairyColor: 'azul' });
-        expect(bad.fairySkin).toBe('cocuyo');
-        expect(bad.fairyColor).toBe('#ffffff');
+    it('cada personaje guarda su skin y su color; lo que no vale vuelve al cocuyo blanco', () => {
+        const f = new RpgSessionFactory(data.rpg);
+        const ana = f.newGame('storm_weaver', 'Ana', 3, 'femenino');
+        const lia = f.newGame('mangrove_hunter', 'Lía', 5, 'femenino');
+        expect(ana.fairyLook()).toBeNull();
+        expect(ana.setFairyLook({ skin: 'semilla', color: '#B9A2FF' }).ok).toBe(true);
+        expect(ana.fairyLook()).toEqual({ skin: 'semilla', color: '#b9a2ff' });
+        expect(lia.fairyLook()).toBeNull();
+        const saved = ana.save();
+        expect(saved.fairy).toEqual({ skin: 'semilla', color: '#b9a2ff' });
+        expect(f.load(saved, 3).fairyLook()).toEqual({ skin: 'semilla', color: '#b9a2ff' });
+        expect(lia.save().fairy).toBeUndefined();
+        expect(f.load({ ...saved, fairy: { skin: 'Dragón!', color: 'azul' } }, 3).fairyLook()).toBeNull();
+        expect(ana.setFairyLook({ skin: 'vela', color: 'rojo' }).ok).toBe(false);
+        expect(normalizeFairyLookSave({ skin: 'vela', color: '#7AB8FF' })).toEqual({ skin: 'vela', color: '#7ab8ff' });
+    });
+
+    it('las tres skins tienen su modelo en assets/models (CDX-HADA-02 integrada)', () => {
+        for (const s of DEF.skins) expect(onDisk(s.model), s.model).toBe(true);
     });
 });

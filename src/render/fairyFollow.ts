@@ -27,7 +27,7 @@ export interface FairyDef {
     colorRate: number;
     colors: { follow: Rgb; target: Rgb };
     /** HADA-02: skins elegibles en la mochila y muestras de color del brillo. */
-    skins: { id: string; name: string; model: string }[];
+    skins: { id: string; name: string; model: string; tintBody?: boolean }[];
     palette: string[];
     /** Tamaño del halo (m). */
     halo: number;

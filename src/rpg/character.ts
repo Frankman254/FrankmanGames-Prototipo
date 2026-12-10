@@ -9,9 +9,11 @@ import { Actor } from './actor';
 import {
     EQUIP_SLOTS,
     PRIMARY_STATS,
+    normalizeFairyLookSave,
     type ClassDef,
     type CommandResult,
     type EquipSlot,
+    type FairyLookSave,
     type ItemDef,
     type ItemInstance,
     type PlayerView,
@@ -101,6 +103,8 @@ export class Character extends Actor {
     sex: CharacterSex = 'masculino';
     /** Cara, peinado y colores elegidos al crearlo; sin ellos, los de su clase. */
     appearance: Appearance | null = null;
+    /** HADA-02: aspecto del hada guía (null = cocuyo blanco). */
+    fairy: FairyLookSave | null = null;
 
     constructor(
         readonly content: RpgContent,
@@ -707,6 +711,7 @@ export class Character extends Actor {
             activePetItemUid: this.activePetItemUid,
             spectral: this.spectral.toSave(),
             professions: this.professions.toSave(),
+            ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
         };
     }
 
@@ -847,6 +852,7 @@ export class Character extends Actor {
             c.emit({ type: 'message', text: `Rangos actualizados: ${lines.join(', ')}` });
         }
         c.setActivePet(save.activePetItemUid);
+        c.fairy = normalizeFairyLookSave(save.fairy);
         c.restore();
         return c;
     }

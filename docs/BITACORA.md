@@ -1,3 +1,9 @@
+## 2026-12-10 · HADA-02: hada por personaje y skins de Codex integradas (Claude)
+
+- El creador lo quiere «por personaje»: skin y color pasan de las opciones a la partida (`SaveData.fairy`, validado al cargar; falta = cocuyo blanco). Cada personaje lleva su hada.
+- CDX-HADA-02 revisada: nodos y clips iguales al cocuyo, núcleo blanco, cuerpo gris neutro. `hada_vela.glb` y `hada_semilla.glb` entran en `assets/models/`, sus `.blend` en `arte/blender/` y PROCEDENCIA. Con `tintBody` en `data/fairy.json`, el cuerpo de vela y semilla toma el color elegido; el cocuyo sólo tiñe el brillo.
+- Electron: las tres skins seleccionables, guardado en la partida y luz blanca [1, 1, 1]. Capturas en `work/claude-mazmorra/shots/hada02-skins-juego.jpg` (vela lavanda, semilla celeste, cocuyo dorado).
+
 ## 2026-12-10 · HADA-02: skins y color del hada en la mochila (Claude)
 
 - La mochila tiene un apartado «Hada guía» bajo el equipo, con las tres skins de la lámina. Cocuyo está activa; espíritu de vela y semilla alada salen deshabilitadas («Falta su modelo») hasta que Codex entregue CDX-HADA-02 y sus GLB entren en `assets/models/`. Al entrar, se activan solas.

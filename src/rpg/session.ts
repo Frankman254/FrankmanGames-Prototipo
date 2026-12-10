@@ -3,7 +3,7 @@
 // contexto de efectos y lo que se tira cae al suelo.
 import type { Appearance } from './appearance';
 import { Rng } from '../sim/rng';
-import type { CharacterSex } from './contracts';
+import { normalizeFairyLookSave, type CharacterSex, type FairyLookSave } from './contracts';
 import { Actor } from './actor';
 import { Character, fail, OK } from './character';
 import { mountLookAllowed } from './mountColor';
@@ -290,6 +290,19 @@ export class GameSession implements GameSessionApi {
         if ((inst.look ?? mount.variant) === look) return OK;
         if (look === mount.variant) delete inst.look;
         else inst.look = look;
+        return this.done(OK);
+    }
+
+    fairyLook(): FairyLookSave | null {
+        return this.character.fairy ? { ...this.character.fairy } : null;
+    }
+
+    setFairyLook(look: FairyLookSave): CommandResult {
+        const next = normalizeFairyLookSave(look);
+        if (!next) return fail('Ese aspecto del hada no vale');
+        const cur = this.character.fairy;
+        if (cur && cur.skin === next.skin && cur.color === next.color) return OK;
+        this.character.fairy = next;
         return this.done(OK);
     }
 
