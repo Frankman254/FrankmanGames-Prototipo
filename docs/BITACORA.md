@@ -1,3 +1,8 @@
+## 2026-12-10 · CDX-PJ-01, cuerpos jugables pulidos en Blender (Codex)
+
+- Se corrigió la unión del cuello y el hombro y se preparó ropa base lisa y ceñida. Los cortes femeninos llegan a la nuca y los hombros. Los masculinos varían por clase. Se retocaron manos, botas y pesos de la ropa. Las mangas pertenecen al torso de la camisa para que desaparezcan con esa capa al equipar un peto, con las manos en una malla aparte.
+- `work/codex-cdxpj01/` reúne los seis héroes y el modelo de reserva en GLB y Blender. Incluye `medidas.json` para el ajuste de los sets, `cuerpos-y-peinados.jpg`, `movimiento.jpg`, `validacion.log` y capturas del visor aislado de Electron. Los esqueletos y los clips coinciden con los GLB vigentes. Autoría de la entrega: FrankmanGames + Codex, licencia propia del proyecto. Integración y ajuste del set de la Diablica Espeja pendientes.
+
 ## 2026-12-10 · UI-HALO-01 y tareas de pulido para Codex (Claude)
 
 - Pedido del creador: quitar los círculos de las entradas, marcar lo usable con un halo dorado y mejorar la marca del clic. Quitados `d_anillo` (escaleras) y `r_aro` (recolección). `goldOutline` da ahora brillo fresnel dorado más contorno fino que late. El destino del clic es una onda y un punto de luz. Se probó antes HighlightLayer: rellenaba los objetos enteros de amarillo por falta de stencil útil y se descartó. `work/claude-mazmorra/shots/halo-objetos.jpg`, `halo-clic.jpg`.
