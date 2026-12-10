@@ -1,3 +1,9 @@
+## 2026-12-10 · JL-502: limpieza de avisos no-unused-vars (Junie)
+
+- `src/rpg/character.ts`: retirada la asignación local `effective`, que no se utilizaba. No se modificó el comportamiento.
+- `npx eslint src/rpg/character.ts` sin avisos; pruebas RPG (40 archivos, 472 pruebas), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- Evidencia: `work/junie-jl502/RESULTADO.md`.
+
 ## 2026-12-10 · JL-501: limpieza de avisos no-unused-vars (Junie)
 
 - `src/render/fx/reactionFx.ts`: retirado el import `Color3` sin uso. No se modificó el comportamiento.

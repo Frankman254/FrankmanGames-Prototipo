@@ -339,7 +339,6 @@ export class Character extends Actor {
         for (const spell of spells) {
             const savedRank = this.spellbook.rank(spell.id);
             const autoRank = cfg ? rankAtLevel(spell, this.level, maxLevel, cfg) : 1;
-            const effective = savedRank > 0 ? effectiveRank(savedRank, autoRank, spell.maxRank) : autoRank;
             if (savedRank === 0) {
                 // Primer aprendizaje: siempre empieza en rango 1.
                 // El rango automático se aplica al subir de nivel después.
