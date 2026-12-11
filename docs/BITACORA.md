@@ -1,3 +1,8 @@
+## 2026-12-11 · CDX-PJ-01, perfil del torso femenino (Codex)
+
+- Se suavizó la transición entre el pecho y las costillas en Centinela, Oráculo y Cazadora. La blusa, las costuras y el broche de la Diablica Espeja siguen el nuevo contorno. Se conservaron los pesos, huesos, clips y materiales.
+- `work/codex-cdxpj01-redondeo/` reúne los GLB, editables, cotas, capturas de Electron y la comparativa `torso-antes-despues.jpg`. Modelado sobre las mallas del proyecto. Autoría: FrankmanGames + Codex, licencia propia del proyecto. Integración pendiente.
+
 ## 2026-12-10 · JL-507: limpieza de aviso no-unused-vars (Junie)
 
 - `src/ui/map/minimap.ts`: retirada la importación `barriadaWorldBounds`, que no se utilizaba. No se modificó el comportamiento.
