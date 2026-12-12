@@ -1,3 +1,9 @@
+## 2026-12-12 · CDX-PJ-10, proporciones de los tres héroes masculinos (Codex)
+
+- Centinela, Oráculo y Cazador pasan de 79,68 a 60 mm de cuello y quedan en unas 6,8 cabezas de alto. Se suavizó el encuentro con los hombros y se ajustó el volumen del pecho. Las piernas, sus apoyos y la duración de los clips se conservaron.
+- Se ajustaron la blusa, el tocado y las cintas de la Diablica Espeja. El mismo retarget se aplica al cuerpo y al equipo. Ojos, cejas y boca quedan libres en las muestras. La banda aún puede ocupar parte de la frente alta, recogida en CDX-PJ-08.
+- `work/codex-cdxpj10/` contiene los GLB, editables, cotas, comparativas y pruebas en Blender y Electron. El directorio `diablica_espeja/` parte del equipo vigente. El generador acepta `--equipo` para aplicar el ajuste a la falda de CDX-PJ-09 si ya está integrada. Autoría: FrankmanGames + Codex, licencia del proyecto. Pendiente de integración por Claude.
+
 ## 2026-12-12 · CDX-PJ-09, campana de la Diablica Espeja redonda al correr (Codex)
 
 - Se ensanchó la campana vista de frente. Los paneles superiores ceden ante las rodillas y el bajo sigue la cadena de la falda. El bajo trasero sube un poco para despejar el pie en carrera. La medición de pesos iniciales ya estaba libre de muslos directos. El arrastre venía de los paneles del control de rodilla y del contorno estrecho de origen.
