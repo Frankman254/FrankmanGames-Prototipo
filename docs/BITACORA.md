@@ -1,3 +1,8 @@
+## 2026-12-12 · CDX-PJ-09, campana de la Diablica Espeja redonda al correr (Codex)
+
+- Se ensanchó la campana vista de frente. Los paneles superiores ceden ante las rodillas y el bajo sigue la cadena de la falda. El bajo trasero sube un poco para despejar el pie en carrera. La medición de pesos iniciales ya estaba libre de muslos directos. El arrastre venía de los paneles del control de rodilla y del contorno estrecho de origen.
+- `work/codex-cdxpj09/` contiene los seis GLB y editables, láminas frontal y cenital, mediciones y capturas del visor de Electron. En 450 muestras de Blender no se detectaron cruces de la falda con medias, zapatos, manos o bastón. Los nombres y pesos de las otras piezas se conservaron. Autoría de la revisión: FrankmanGames + Codex, licencia propia del proyecto. Pendiente de integración por Claude.
+
 ## 2026-12-12 · Pilares de la Piedra de viaje, falda redonda y proporciones (Claude)
 
 - Piedra de viaje: los pilares se veían cortados porque la mitad exterior de cada uno trae las caras hacia dentro (medido: ~70 % de esos triángulos), y el material descartaba las caras ocultas. Ahora es a dos caras con luz en ambas (`src/render/stoneView.ts`). Comprobado en Electron: antes y después en `work/claude-pj04/piedra.jpg`. Recalcular las normales del GLB solo lo arreglaba a medias; la corrección de fondo va a CDX-BLENDER-03.
