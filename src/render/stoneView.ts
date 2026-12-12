@@ -27,6 +27,10 @@ export class StoneView {
         // Blanco: el color lo pone el de los vértices del modelo.
         this.stone.diffuseColor = new Color3(1, 1, 1);
         this.stone.specularColor = new Color3(0.05, 0.05, 0.05);
+        // Media cara exterior de cada pilar viene con las normales hacia dentro (CDX-BLENDER-03):
+        // sin esto los pilares se veían cortados por la mitad. Dos caras, con luz en ambas.
+        this.stone.backFaceCulling = false;
+        this.stone.twoSidedLighting = true;
         this.lit = new StandardMaterial('stoneLit', scene);
         this.lit.diffuseColor = new Color3(0.3, 0.8, 0.9);
         this.lit.emissiveColor = new Color3(0.25, 0.75, 0.85);

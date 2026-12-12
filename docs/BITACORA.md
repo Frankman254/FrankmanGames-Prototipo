@@ -1,3 +1,9 @@
+## 2026-12-12 · Pilares de la Piedra de viaje, falda redonda y proporciones (Claude)
+
+- Piedra de viaje: los pilares se veían cortados porque la mitad exterior de cada uno trae las caras hacia dentro (medido: ~70 % de esos triángulos), y el material descartaba las caras ocultas. Ahora es a dos caras con luz en ambas (`src/render/stoneView.ts`). Comprobado en Electron: antes y después en `work/claude-pj04/piedra.jpg`. Recalcular las normales del GLB solo lo arreglaba a medias; la corrección de fondo va a CDX-BLENDER-03.
+- Falda: el vuelo abría más hacia delante y atrás que hacia los lados, y eso la volvía ovalada. Ahora abre igual en X y Z (prueba en `tests/cdxpj02_setCords.test.ts`). Al correr, los muslos aún la deforman (`work/claude-pj04/falda-arriba-corre.jpg`): va a CDX-PJ-09.
+- Hombres con cuello largo y cabeza pequeña (cuello 0,076 frente a 0,060 en las heroínas): CDX-PJ-10. Las tres tareas van al frente de la cola de Codex.
+
 ## 2026-12-12 · CDX-PJ-04 y redondeo de CDX-PJ-01 integrados; nuevas tareas de Codex (Claude)
 
 - Las dos entregas chocaban: el redondeo del torso femenino traía el tocado viejo, y la del tocado traía la blusa vieja. En las tres heroínas se unieron (tocado de CDX-PJ-04 sobre la blusa redondeada) con `replace_head` del propio script de Codex. Los editables se unieron en Blender (`work/claude-pj04/fusionar.py`, `editables.py`). Los héroes usan el tocado de CDX-PJ-04 tal cual. Cuerpos femeninos redondeados en `assets/models/heroes_m/`, con los mismos huesos, clips y mallas.

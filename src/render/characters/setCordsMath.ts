@@ -29,7 +29,9 @@ export const PANELS = ['delanteraL', 'delanteraR', 'trasera'] as const;
  * se veía estirarse como chicle (creador, 2026-12-10), así que aquí van más contenidos: la tela
  * se abre algo y los paneles se recogen poco. El paso entre clips lo suaviza `dampLevels`.
  */
-const FLARE: Readonly<Record<CordClip, Vec3>> = { Reposo: [1, 1, 1], Caminar: [1, 1, 1.05], Correr: [1.03, 0.97, 1.16] };
+// X y Z son los dos ejes horizontales del hueso: iguales, para que la falda abra en redondo y no
+// en óvalo (creador, 2026-12-12: «no esta completamente redonda»).
+const FLARE: Readonly<Record<CordClip, Vec3>> = { Reposo: [1, 1, 1], Caminar: [1.03, 1, 1.03], Correr: [1.12, 0.97, 1.12] };
 const LIFT: Readonly<Record<CordClip, number>> = { Reposo: 0, Caminar: 0.05, Correr: 0.16 };
 
 /** Intensidad continua de los controles; se acerca a la del clip sin saltos. */

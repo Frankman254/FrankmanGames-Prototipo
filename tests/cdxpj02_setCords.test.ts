@@ -23,6 +23,7 @@ describe('CDX-PJ-02: controles del ajuar con piel', () => {
         expect(flareScale('Reposo')).toEqual([1, 1, 1]);
         expect(flareScale('Correr')[2]).toBeGreaterThan(1.1);
         expect(flareScale('Correr')[2]).toBeLessThanOrEqual(1.2);
+        for (const c of ['Reposo', 'Caminar', 'Correr'] as const) expect(flareScale(c)[0], c).toBe(flareScale(c)[2]);
         expect(panelScale('Reposo', 0.5, 0)).toEqual([1, 1, 1]);
         const y = panelScale('Correr', 0.5, 0)[1];
         expect(y).toBeLessThan(0.95);
