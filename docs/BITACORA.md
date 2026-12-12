@@ -1,3 +1,9 @@
+## 2026-12-12 · CDX-PJ-09 devuelta y CDX-PJ-11 (Claude)
+
+- CDX-PJ-09 no se integra: la falda pasó de campana a plato plano a la altura de la cadera (1,25 m frente a 0,95 m), también en reposo (`work/codex-cdxpj09/falda-reposo.jpg`).
+- El creador marca en el juego hombros de hombre, una tira suelta junto a la cabeza y la falda mal (`work/claude-pj11/`). Medido además: el cuello usa un color plano más naranja que la cara.
+- Todo junto pasa a CDX-PJ-11, con medidas concretas y aceptación con capturas del juego junto a las del creador. CDX-PJ-10 (cuellos de los hombres) se integra con ella.
+
 ## 2026-12-12 · CDX-PJ-10, proporciones de los tres héroes masculinos (Codex)
 
 - Centinela, Oráculo y Cazador pasan de 79,68 a 60 mm de cuello y quedan en unas 6,8 cabezas de alto. Se suavizó el encuentro con los hombros y se ajustó el volumen del pecho. Las piernas, sus apoyos y la duración de los clips se conservaron.
