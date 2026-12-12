@@ -1,3 +1,9 @@
+## 2026-12-12 · CDX-PJ-04 y redondeo de CDX-PJ-01 integrados; nuevas tareas de Codex (Claude)
+
+- Las dos entregas chocaban: el redondeo del torso femenino traía el tocado viejo, y la del tocado traía la blusa vieja. En las tres heroínas se unieron (tocado de CDX-PJ-04 sobre la blusa redondeada) con `replace_head` del propio script de Codex. Los editables se unieron en Blender (`work/claude-pj04/fusionar.py`, `editables.py`). Los héroes usan el tocado de CDX-PJ-04 tal cual. Cuerpos femeninos redondeados en `assets/models/heroes_m/`, con los mismos huesos, clips y mallas.
+- Comprobado en Electron: las doce piezas montadas y la cara a la vista (`work/claude-pj04/lamina.jpg`). La banda aún roza la frente: queda en CDX-PJ-08.
+- Nuevas tareas para Codex: CDX-PJ-07 (resto de clips), CDX-PJ-08 (blusa y banda), CDX-ARMA-01 (armas de una mano para las dos manos), CDX-ENE-01 (enemigos de la rebanada) y CDX-PNJ-01 (PNJ con oficio).
+
 ## 2026-12-11 · CDX-PJ-01, perfil del torso femenino (Codex)
 
 - Se suavizó la transición entre el pecho y las costillas en Centinela, Oráculo y Cazadora. La blusa, las costuras y el broche de la Diablica Espeja siguen el nuevo contorno. Se conservaron los pesos, huesos, clips y materiales.
