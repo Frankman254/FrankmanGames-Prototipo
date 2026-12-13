@@ -1,3 +1,10 @@
+## 2026-12-13 · Integración de CDX-MASC-01 y CDX-MASC-02: arpías y Falcopama con revisión anime (Claude)
+
+- Se copian al juego `aguila_arpia.glb`, `montura_arpia.glb` y `falcopama_v3.glb` de `work/codex-monturas-anime/`, con sus editables en `arte/blender/`. Tienen los mismos clips y nodos que antes; Codex añade mallas de coberteras, rostro y huesos de plumas. El código no cambia.
+- En Electron, montado con el Centinela (`mount_dev_harpy` y `mount_dev_falcopama_v3`), en tres cuartos, de frente, de perfil, de cerca y andando: el jinete queda sentado sobre el lomo y los clips corren. Evidencia: `work/claude-masc-int/monturas-juego.jpg` y `masc-*.jpg`. `montura_arpia.glb` no la usa ningún objeto.
+- La consola muestra `Cannot read properties of null (reading 'program')` también sin monturas. Sale de Babylon 9 (ENG-01), no de estos modelos.
+- Validación: `npm test` (5890 pruebas) y `npm run typecheck` en verde.
+
 ## 2026-12-13 · VFX-04, la Flecha de pólvora cae en arco (Claude)
 
 - La flecha sale de la mano y sube en parábola hasta el punto apuntado. La altura crece con la distancia (0,5 m + 0,3 m por metro, tope 3,5 m) y vuela a 16 m/s, como mínimo 0,3 s; cifras visuales en el bloque `arcShot` de `data/fx.json`. Al caer estalla con el área a su tamaño real (radio 2,4 m) y el impacto del perfil. El proyectil del perfil pasa de bola a punta de flecha orientada en el vuelo.
