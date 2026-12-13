@@ -35,6 +35,8 @@ export interface BankHost {
     ground?: { sample(x: number, y: number): number };
     world(): World;
     install(world: World): void;
+    /** MUN-PERSIST-01: el mundo de fuera guardado al entrar, puesto al día, con el jugador en `at`. */
+    resumeOutdoor?(at: { x: number; y: number }): World | null;
     /** Oculta/restaura terreno, vegetación, agua y PNJ; cambia flatHeight. */
     switchInside(inside: boolean): void;
     onBank(): void;
@@ -236,19 +238,21 @@ export class BankScene {
     leave(): void {
         if (!this.active) return;
         const d = this.host.data;
-        const w = this.makeWorld(
-            {
-                ...d,
-                zone: {
-                    ...d.zone,
-                    shared: undefined,
-                    originX: 0,
-                    originY: 0,
-                    playerStart: { ...BANK_LOCATION.returnPoint },
+        const w =
+            this.host.resumeOutdoor?.({ ...BANK_LOCATION.returnPoint }) ??
+            this.makeWorld(
+                {
+                    ...d,
+                    zone: {
+                        ...d.zone,
+                        shared: undefined,
+                        originX: 0,
+                        originY: 0,
+                        playerStart: { ...BANK_LOCATION.returnPoint },
+                    },
                 },
-            },
-            false,
-        );
+                false,
+            );
         this.reset();
         this.host.install(w);
     }

@@ -124,6 +124,11 @@ export interface DungeonDef {
   entrance: { x: number; y: number; facingDeg: number; reach: number };
   /** Distancia (m) a la que se usa una escalera o se abre un cofre. */
   interactReach: number;
+  /**
+   * MUN-PERSIST-01 (creador 2026-12-13): segundos tras dejar un piso antes de que vuelva a poblarse.
+   * Antes de ese tiempo el piso se encuentra como se dejó (vivos y muertos). Cifra PROPUESTA.
+   */
+  floorRespawnSeconds: number;
   camera: { distance: number; maxDistance: number };
   light: DungeonLightDef;
   chest: { goldPerFloor: number; extraRollsPerFloor: number };
@@ -357,6 +362,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     corridorWidth,
     entrance: { x: ec.num(e, 'x'), y: ec.num(e, 'y'), facingDeg: ec.num(e, 'facingDeg'), reach: ec.num(e, 'reach', { min: 0.5, max: 10 }) },
     interactReach: r.num(o, 'interactReach', { min: 0.5, max: 10 }),
+    floorRespawnSeconds: r.num(o, 'floorRespawnSeconds', { min: 0, max: 86400, def: 900 }),
     camera: { distance: cc.num(cam, 'distance', { min: 3 }), maxDistance: cc.num(cam, 'maxDistance', { min: 3 }) },
     light: {
       ambient: lc.num(l, 'ambient', { min: 0, max: 2 }),

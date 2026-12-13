@@ -1,3 +1,10 @@
+## 2026-12-13 · MUN-PERSIST-01, el mundo de fuera no se reinicia (Claude)
+
+- El creador (2026-12-13) fijó la regla: entrar y salir de un interior no reinicia nada; los bichos siguen con su reloj de reaparición, también en la mazmorra. Queda escrita en `diseno/00_DECISIONES.md`.
+- Al entrar en el banco, una casa o la cripta, el mundo de fuera se guarda en vez de tirarse. Al salir vuelve con `World.elapseAway`: corren la reaparición, los recursos, los cardúmenes, los cadáveres y el botín, con un tope de 2 h.
+- Los pisos de la cripta se guardan igual. Un piso limpio sigue limpio hasta `floorRespawnSeconds`, 900 s, cifra PROPUESTA en `data/dungeon.json`.
+- Validación: 5 pruebas nuevas en `tests/sim/munPersist01_elapseAway.test.ts`. En Electron, el banco, la casa y la cripta devuelven el mismo mundo con los mismos vivos y el muerto sigue muerto. El piso 1 limpio sigue con 0 vivos al volver del piso 2. Evidencia: `work/claude-munpersist01/qa.log` y capturas.
+
 ## 2026-12-13 · AUD-PUL-01, muestras de la música de región nueva (Claude)
 
 - El creador pide reemplazar la música vieja: las 9 pistas de región (`regiones.py`, motivo automático) siguen sonando.

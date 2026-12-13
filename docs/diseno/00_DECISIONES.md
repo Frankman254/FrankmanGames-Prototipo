@@ -128,6 +128,14 @@ Actualización del creador (2026-12-09, BAL-RECURSO; en el chat del coordinador,
 - **Colores de las pociones.** «los colores de las posimas de vida y de recurso no pueden ser iguales, por lo general las de vida son rojas». Vida, roja; recurso, ámbar dorado (elegido por el agente: no se confunde con el Vigor naranja, el Maná azul ni la Puntería verde).
 - El resto de BAL-RECURSO (recurso por clase, efecto del tónico, botín, comercios y partidas de prueba) sigue siendo `PROPUESTA`.
 
+Actualización del creador (2026-12-13, persistencia de enemigos; en el chat de la sesión de arquitectura):
+- **El mundo no se reinicia al entrar y salir.** «esto al final va a ser un mmorpg por servidor, el servidor manda en general asi que entrar y salir no deberia reinciar deberia contar el tiempo de reaparicion de los bichos o sus reglas (igual en la mazmorra)».
+- **Regla**:
+  - salir de un interior (banco, casa, mazmorra) y volver no hace reaparecer ni desaparecer enemigos;
+  - cada enemigo muerto vuelve sólo cuando cumple su propio tiempo de reaparición, y ese tiempo corre aunque el jugador no esté;
+  - en la mazmorra, un piso ya limpio no se repuebla al volver «sin haber cumplido el tiempo».
+- Los tiempos concretos siguen siendo `PROPUESTA`.
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

@@ -277,6 +277,9 @@ export type Outcome = 'playing' | 'victory' | 'defeat';
 
 type ActiveStatusLike = Actor['statuses']['list'][number];
 
+/** MUN-PERSIST-01: tope del tiempo que se simula al volver de un interior (2 h). */
+export const ELAPSE_AWAY_MAX_SECONDS = 7200;
+
 export class World implements SessionWorld {
     private static liveInstanceCountValue = 0;
 
@@ -587,6 +590,62 @@ export class World implements SessionWorld {
         if (this.disposed) return;
         this.disposed = true;
         World.liveInstanceCountValue--;
+    }
+
+    /** MUN-PERSIST-01: vuelve a usar un mundo que se dejó al entrar en un interior. */
+    reopen(): void {
+        if (this.disposed) {
+            this.disposed = false;
+            World.liveInstanceCountValue++;
+        }
+        // El personaje es el mismo objeto: vuelve a apuntar a su cuerpo de este mundo.
+        this.character.id = this.player.id;
+        this.character.body = this.player;
+    }
+
+    /**
+     * MUN-PERSIST-01 (creador, 2026-12-13): el mundo sigue sin el jugador mientras está en un
+     * interior. Corren los relojes de reaparición (grupos de enemigos, recursos, cardúmenes),
+     * los cadáveres desaparecen y el botín envejece; nadie se mueve ni pelea. Pasos de 1 s,
+     * con un tope de `ELAPSE_AWAY_MAX_SECONDS`: pasado ese tiempo todo ya habría vuelto.
+     */
+    elapseAway(seconds: number): void {
+        let left = Math.min(Math.max(0, seconds), ELAPSE_AWAY_MAX_SECONDS);
+        const day = this.data.lighting.dayLengthSeconds;
+        const life = this.content.rules.lootLifetime;
+        while (left > 0) {
+            const dt = Math.min(1, left);
+            left -= dt;
+            this.timeOfDay = (this.timeOfDay + (dt * this.timeScale) / day) % 1;
+            for (const e of this.enemies.list) if (e.state === 'dead') e.stateTime += dt;
+            if (this.population) {
+                this.removeCorpses();
+                this.population.tick(dt);
+            }
+            this.gatherField?.tick(dt);
+            this.shoals?.tick(dt);
+            for (let i = this.loot.length - 1; i >= 0; i--) {
+                const l = this.loot[i]!;
+                l.age += dt;
+                if (l.age >= life) this.loot.splice(i, 1);
+            }
+            this.time += dt;
+        }
+    }
+
+    /** MUN-PERSIST-01: el jugador reaparece en `at` (salida de un interior), sin órdenes pendientes. */
+    placePlayer(at: Vec2): void {
+        const p = this.player;
+        const cell = this.grid.walkable(at) ? -2 : this.grid.nearestWalkable(at);
+        const to = cell < 0 ? copy(at) : this.grid.center(cell);
+        p.pos = copy(to);
+        p.prevPos = copy(to);
+        p.path = [];
+        p.moveTarget = null;
+        p.attackTarget = null;
+        p.pickupTarget = null;
+        this.talkTarget = null;
+        this.pendingCast = null;
     }
 
     // ─── GRP-01: participantes del bando del jugador ─────────────────────────

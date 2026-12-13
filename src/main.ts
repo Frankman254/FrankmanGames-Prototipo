@@ -536,6 +536,7 @@ const crypt = benchMode
           landmarks,
           world: () => world,
           install: installWorld,
+          resumeOutdoor,
           nextSeed: () => data.loadTest.seed + ++runIndex,
           loading: veil,
       });
@@ -572,6 +573,7 @@ const bank: BankScene | null = benchMode
           ground,
           world: () => world,
           install: installWorld,
+          resumeOutdoor,
           nextSeed: () => data.loadTest.seed + ++runIndex,
           switchInside: switchInterior,
           onBank: () => {
@@ -589,6 +591,7 @@ const houses: HouseScene | null = benchMode
               ground,
               world: () => world,
               install: installWorld,
+              resumeOutdoor,
               nextSeed: () => data.loadTest.seed + ++runIndex,
               switchInside: switchInterior,
           },
@@ -1529,9 +1532,35 @@ function readDevFlag(): boolean {
 }
 
 /** Pone `w` como mundo en curso: sesión, vistas, registro y reloj (también al cambiar de escena). */
+/**
+ * MUN-PERSIST-01 (creador 2026-12-13): el mundo de fuera se guarda mientras el jugador está en un
+ * interior (banco, casa, cripta). Al salir se reanuda con el tiempo transcurrido: los enemigos vivos
+ * y muertos siguen igual y sus relojes de reaparición han corrido.
+ */
+let away: { world: World; since: number } | null = null;
+
+/** El mundo de fuera guardado, puesto al día y con el jugador en `at`; null si no hay ninguno. */
+function resumeOutdoor(at: { x: number; y: number }): World | null {
+    const a = away;
+    if (!a) return null;
+    away = null;
+    a.world.reopen();
+    a.world.elapseAway((performance.now() - a.since) / 1000);
+    a.world.placePlayer(at);
+    return a.world;
+}
+
 function installWorld(w: World): void {
     session?.attach(null);
-    if (world !== w) world.dispose();
+    if (world !== w) {
+        if (!world.interior && w.interior && !away) away = { world, since: performance.now() };
+        else world.dispose();
+    }
+    // Partida nueva, carga o reinicio con un mundo de fuera nuevo: el guardado ya no vale.
+    if (!w.interior && away && away.world !== w) {
+        away.world.dispose();
+        away = null;
+    }
     world = w;
     world.aimProvider = cursorAim;
     // Creador 2026-11-20: fuera de alcance, el personaje se acerca andando y lanza.

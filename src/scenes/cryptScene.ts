@@ -59,6 +59,10 @@ export interface CryptHost {
     world(): World;
     /** Sustituye el mundo en curso (sesión, vistas y reloj). */
     install(world: World): void;
+    /** MUN-PERSIST-01: el mundo de fuera guardado al entrar, puesto al día, con el jugador en `at`. */
+    resumeOutdoor?(at: { x: number; y: number }): World | null;
+    /** Reloj en segundos para la reaparición de los pisos (por defecto, `performance.now`). */
+    now?(): number;
     /** Semilla para el próximo mundo. */
     nextSeed(): number;
     /** Tapa el cambio de piso con la pantalla de carga (sin ella, se hace en el acto). */
@@ -117,6 +121,14 @@ export class CryptScene {
     private readonly defeatedGuardians = new Set<number>();
     /** Rejilla del piso sin puertas: al abrir una se rehace desde aquí. */
     private baseBlocked: Uint8Array | null = null;
+    /**
+     * MUN-PERSIST-01 (creador 2026-12-13): pisos dejados atrás, tal como quedaron. Volver antes de
+     * `floorRespawnSeconds` los encuentra igual (vivos y muertos); después se vuelven a poblar.
+     */
+    private readonly visited = new Map<
+        number,
+        { world: World; leftAt: number; baseBlocked: Uint8Array | null; sprung: string[]; staff: string[] }
+    >();
     /** Mallas del mundo abierto que estaban activas al entrar (se reactivan al salir). */
     private hiddenOutdoor: TransformNode[] = [];
     private outdoorZoom = 0;
@@ -457,11 +469,28 @@ export class CryptScene {
         this.endStairWalk();
         const def = this.host.def;
         if (index < 0 || index >= def.floors.length) return false;
+        this.keepFloor();
         const f = generateFloor(def, index);
         this.applyMapOverrides(f, f.map);
         const arrival = from === 'above' ? f.arrivalFromAbove : f.arrivalFromBelow;
         const inside = at && at.x >= 0 && at.y >= 0 && at.x <= f.width && at.y <= f.depth;
         const start = inside ? at : arrival;
+        const kept = this.visited.get(index);
+        this.visited.delete(index);
+        if (kept && this.clock() - kept.leftAt < def.floorRespawnSeconds) {
+            const w = kept.world;
+            w.reopen();
+            w.elapseAway(this.clock() - kept.leftAt);
+            w.placePlayer(start);
+            this.sprung.clear();
+            for (const id of kept.sprung) this.sprung.add(id);
+            this.baseBlocked = kept.baseBlocked;
+            this.staff = kept.staff;
+            this.showFloor(f);
+            this.host.install(w);
+            this.announceFloor(w, index, f);
+            return true;
+        }
         const w = this.carryOver(
             (ch) =>
                 new World(floorGameData(this.host.data, f, start), {
@@ -479,6 +508,28 @@ export class CryptScene {
         this.placeStaff(w, f);
         this.showFloor(f);
         this.host.install(w);
+        this.announceFloor(w, index, f);
+        return true;
+    }
+
+    private clock(): number {
+        return this.host.now ? this.host.now() : performance.now() / 1000;
+    }
+
+    /** Guarda el piso actual tal como queda para volver a él (MUN-PERSIST-01). */
+    private keepFloor(): void {
+        if (this.floor === null) return;
+        this.visited.set(this.floor, {
+            world: this.host.world(),
+            leftAt: this.clock(),
+            baseBlocked: this.baseBlocked,
+            sprung: [...this.sprung],
+            staff: this.staff,
+        });
+    }
+
+    private announceFloor(w: World, index: number, f: DungeonFloor): void {
+        const def = this.host.def;
         this.host.view.rig.jumpTo(def.camera.distance);
         w.character.emit({
             type: 'zoneEnter',
@@ -488,7 +539,6 @@ export class CryptScene {
             levelMax: f.def.levelMax,
             safe: false,
         });
-        return true;
     }
 
     /**
@@ -551,15 +601,23 @@ export class CryptScene {
     leave(): void {
         this.endStairWalk();
         if (!this.inside) return;
+        this.keepFloor();
         const data = this.host.data;
         const start = entranceExit(this.host.def);
-        const w = this.carryOver(
-            (ch) =>
-                new World(
-                    { ...data, zone: { ...data.zone, playerStart: start } },
-                    { seed: this.host.nextSeed(), zones: true, character: ch, timeOfDay: this.host.world().timeOfDay },
-                ),
-        );
+        const w =
+            this.host.resumeOutdoor?.(start) ??
+            this.carryOver(
+                (ch) =>
+                    new World(
+                        { ...data, zone: { ...data.zone, playerStart: start } },
+                        {
+                            seed: this.host.nextSeed(),
+                            zones: true,
+                            character: ch,
+                            timeOfDay: this.host.world().timeOfDay,
+                        },
+                    ),
+            );
         this.showOutdoor();
         this.host.install(w);
         this.host.view.rig.jumpTo(this.outdoorZoom);
@@ -572,6 +630,7 @@ export class CryptScene {
     reset(): void {
         this.pending = null;
         this.endStairWalk();
+        this.visited.clear();
         if (this.inside) {
             this.showOutdoor();
             this.host.view.rig.jumpTo(this.outdoorZoom);

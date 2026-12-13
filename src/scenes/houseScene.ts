@@ -473,7 +473,9 @@ export class HouseScene {
     leave(): void {
         if (!this.room) return;
         const d = this.host.data;
-        const w = this.makeWorld({ ...d, zone: { ...d.zone, playerStart: { ...this.outside! } } }, false);
+        const w =
+            this.host.resumeOutdoor?.({ ...this.outside! }) ??
+            this.makeWorld({ ...d, zone: { ...d.zone, playerStart: { ...this.outside! } } }, false);
         this.reset();
         this.host.install(w);
     }

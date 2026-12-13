@@ -120,6 +120,7 @@
     "reach": 2.4
   },
   "interactReach": 2.2,
+  "floorRespawnSeconds": 900,
   "camera": {
     "distance": 13,
     "maxDistance": 20
