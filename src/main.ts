@@ -1,4 +1,5 @@
 import { loadGameData } from './data';
+import { routeClick, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
 import { tr, trf } from './i18n';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
 import { casaCreadorDoor, isCasaCreador } from './world/casaCreador';
@@ -948,101 +949,121 @@ input.onPointerDown((e) => {
     clickConsumed = false;
     holdTimer = 0;
     moveHold = new MoveClickHold(moveBtn);
-    // En vuelo el clic de andar es un destino, incluso sobre enemigos o interacciones del suelo.
-    if (world.player.flight) {
-        holdEnemy = null;
-        const p = view.pickGround(e.offsetX, e.offsetY);
-        if (p) world.commandMove(p);
-        return;
-    }
-    // Boca de la cripta, escaleras y cofres: ir hasta allí y usarlo al llegar.
-    if (
-        (!crypt?.inside && !houses?.inside && bank?.click(e.offsetX, e.offsetY)) ||
-        (!bank?.inside && !houses?.inside && crypt?.click(e.offsetX, e.offsetY)) ||
-        (!bank?.inside && !crypt?.inside && houses?.click(e.offsetX, e.offsetY))
-    ) {
-        holdEnemy = null;
-        pendingClickStamp = null;
-        return;
-    }
-    // Clic sobre un enemigo (picking de su malla) = ataque básico.
-    holdEnemy = view.pickEnemy(e.offsetX, e.offsetY);
-    if (holdEnemy !== null) {
-        world.commandAttack(holdEnemy);
-        pendingClickStamp = null;
-        return;
-    }
-    // Pescando, cualquier clic con el pez picado lo saca (también F).
-    if (world.fishing?.state === 'bite') {
-        world.commandFish(null);
-        pendingClickStamp = null;
-        return;
-    }
-    // Clic sobre una Piedra Pintada = ir hasta ella; al llegar se abre la lista de destinos.
-    const stoneId = stoneView.pick(e.offsetX, e.offsetY);
-    if (stoneId !== null) {
-        const z = stones.get(stoneId)!;
-        stoneTarget = stoneId;
-        world.commandMove(stoneAt(z));
-        clickConsumed = true;
-        pendingClickStamp = null;
-        return;
-    }
-    stoneTarget = null;
-    stationTarget = null;
-    // Clic sobre un PNJ o mercader = ir a hablarle (al llegar, diálogo o tienda).
-    // CLA-NPC-01: solo la malla visible del PNJ abre el diálogo (ya no hay radio invisible en el suelo).
-    const npcId = npcView.pick(e.offsetX, e.offsetY);
-    if (npcId !== null) {
-        talkTo(npcId);
-        clickConsumed = true;
-        pendingClickStamp = null;
-        return;
-    }
-    // Clic sobre un botín del suelo = ir a recogerlo.
-    const lootId = lootView.pick(view.scene, e.offsetX, e.offsetY);
-    if (lootId !== null) {
-        world.commandPickup(lootId);
-        clickConsumed = true;
-        pendingClickStamp = null;
-        return;
-    }
-    // Clic sobre un recurso = ir a recogerlo; sobre un taller = ir y abrir los oficios.
-    const gathered = gatherView.pick(e.offsetX, e.offsetY);
-    if (gathered?.kind === 'node') {
-        world.commandGather(gathered.id);
-        // Sin esto, mantener el botón un instante repetía «caminar» y cancelaba la recolección.
-        clickConsumed = true;
-        pendingClickStamp = null;
-        return;
-    }
-    if (gathered?.kind === 'station') {
-        const st = data.rpg.professions.stations[gathered.id]!;
-        if (world.character.spectral.active) {
-            menus?.toast('Busca un Alzador antes de trabajar', 'warn');
-            clickConsumed = true;
-            pendingClickStamp = null;
-            return;
-        }
-        stationTarget = gathered.id;
-        clickConsumed = true;
-        world.commandMove(st);
-        pendingClickStamp = null;
-        return;
-    }
-    // Clic en el agua = pescar (o sacar el sedal si ya está dentro), sobre la superficie que se ve.
-    const water = world.interior
-        ? null
-        : waterView.pickWater(view.scene.createPickingRay(e.offsetX, e.offsetY, Matrix.Identity(), view.rig.camera));
-    if (water && world.fishingSpotAt(water)) {
-        world.commandFish(water);
-        // Sin esto, mantener el botón un instante se volvía «caminar» y cancelaba la pesca (F15).
-        clickConsumed = true;
-        pendingClickStamp = null;
-        return;
-    }
-    moveToGround(e.offsetX, e.offsetY, e.timeStamp);
+    routeClick(worldClickTargets(e));
 });
+
+/**
+ * ARQ-01: los objetivos del clic de andar, en orden de prioridad (`CLICK_PRIORITY`). Cada uno
+ * hace su picking y, si el clic es suyo, actúa y lo reclama. El suelo siempre lo reclama.
+ */
+function worldClickTargets(e: { offsetX: number; offsetY: number; timeStamp: number }): ClickTarget[] {
+    const x = e.offsetX;
+    const y = e.offsetY;
+    /** El clic ya tiene dueño: no repetir «caminar» al mantener el botón. */
+    const consume = (): true => {
+        clickConsumed = true;
+        pendingClickStamp = null;
+        return true;
+    };
+    const targets: Record<ClickTargetId, () => boolean> = {
+        // En vuelo el clic de andar es un destino, incluso sobre enemigos o interacciones del suelo.
+        flight: () => {
+            if (!world.player.flight) return false;
+            holdEnemy = null;
+            const p = view.pickGround(x, y);
+            if (p) world.commandMove(p);
+            return true;
+        },
+        // Boca de la cripta, escaleras y cofres: ir hasta allí y usarlo al llegar.
+        building: () => {
+            const hit =
+                (!crypt?.inside && !houses?.inside && bank?.click(x, y)) ||
+                (!bank?.inside && !houses?.inside && crypt?.click(x, y)) ||
+                (!bank?.inside && !crypt?.inside && houses?.click(x, y));
+            if (!hit) return false;
+            holdEnemy = null;
+            pendingClickStamp = null;
+            return true;
+        },
+        // Clic sobre un enemigo (picking de su malla) = ataque básico.
+        enemy: () => {
+            holdEnemy = view.pickEnemy(x, y);
+            if (holdEnemy === null) return false;
+            world.commandAttack(holdEnemy);
+            pendingClickStamp = null;
+            return true;
+        },
+        // Pescando, cualquier clic con el pez picado lo saca (también F).
+        fishBite: () => {
+            if (world.fishing?.state !== 'bite') return false;
+            world.commandFish(null);
+            pendingClickStamp = null;
+            return true;
+        },
+        // Clic sobre una Piedra Pintada = ir hasta ella; al llegar se abre la lista de destinos.
+        stone: () => {
+            const stoneId = stoneView.pick(x, y);
+            if (stoneId === null) {
+                stoneTarget = null;
+                stationTarget = null;
+                return false;
+            }
+            stoneTarget = stoneId;
+            world.commandMove(stoneAt(stones.get(stoneId)!));
+            return consume();
+        },
+        // Clic sobre un PNJ o mercader = ir a hablarle (al llegar, diálogo o tienda).
+        // CLA-NPC-01: solo la malla visible del PNJ abre el diálogo (ya no hay radio invisible en el suelo).
+        npc: () => {
+            const npcId = npcView.pick(x, y);
+            if (npcId === null) return false;
+            talkTo(npcId);
+            return consume();
+        },
+        // Clic sobre un botín del suelo = ir a recogerlo.
+        loot: () => {
+            const lootId = lootView.pick(view.scene, x, y);
+            if (lootId === null) return false;
+            world.commandPickup(lootId);
+            return consume();
+        },
+        // Clic sobre un recurso = ir a recogerlo. Sin consumir, mantener el botón un instante
+        // repetía «caminar» y cancelaba la recolección.
+        gatherNode: () => {
+            const g = gatherView.pick(x, y);
+            if (g?.kind !== 'node') return false;
+            world.commandGather(g.id);
+            return consume();
+        },
+        // Clic sobre un taller = ir y abrir los oficios.
+        station: () => {
+            const g = gatherView.pick(x, y);
+            if (g?.kind !== 'station') return false;
+            if (world.character.spectral.active) {
+                menus?.toast('Busca un Alzador antes de trabajar', 'warn');
+                return consume();
+            }
+            stationTarget = g.id;
+            world.commandMove(data.rpg.professions.stations[g.id]!);
+            return consume();
+        },
+        // Clic en el agua = pescar (o sacar el sedal si ya está dentro), sobre la superficie que se ve.
+        // Sin consumir, mantener el botón se volvía «caminar» y cancelaba la pesca (F15).
+        water: () => {
+            const water = world.interior
+                ? null
+                : waterView.pickWater(view.scene.createPickingRay(x, y, Matrix.Identity(), view.rig.camera));
+            if (!water || !world.fishingSpotAt(water)) return false;
+            world.commandFish(water);
+            return consume();
+        },
+        ground: () => {
+            moveToGround(x, y, e.timeStamp);
+            return true;
+        },
+    };
+    return CLICK_PRIORITY.map((id) => ({ id, claim: targets[id] }));
+}
 
 /** Ir a hablar con un PNJ, con el aviso de por qué no se puede (fantasma o combate). */
 function talkTo(npcId: string): void {

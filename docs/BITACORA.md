@@ -1,3 +1,12 @@
+## 2026-12-13 · ARQ-01, enrutador de clics, e investigación VFX-03/04 (Claude)
+- **ARQ-01**, autorizada por el creador («tambien no te olvides de la tarea de la arquitectura del juego»):
+  - el clic de andar de `main.ts` deja de ser una cadena de `if`: `src/input/clickRouter.ts` recorre la lista ordenada `CLICK_PRIORITY` (vuelo, edificios, enemigo, pez picado, piedra, PNJ, botín, recurso, taller, agua, suelo);
+  - no cambia el comportamiento;
+  - pruebas: `tests/input/arq01_clickRouter.test.ts`, 5 pruebas; la suite completa da 5.867 en verde;
+  - Electron: el clic sobre el PNJ abre el diálogo, sobre el enemigo lo fija como objetivo, sobre el recurso recolecta y sobre el suelo anda. Evidencia en `work/claude-arq01/`.
+- **ARQ-02…06** quedan autorizadas, una por entrega.
+- **Efectos «de firma»**: investigación en `work/claude-vfx03/INVESTIGACION.md`. babylon.quarks pide Babylon 9 (usamos 7.54); el holograma y la explosión se montan con piezas propias. VFX-03 (aparición) y VFX-04 (flecha en arco con explosión de zona) quedan propuestas.
+
 ## 2026-12-13 · VFX-02, efectos de los hechizos de la rebanada 1–10 (Claude)
 
 - `data/spell-fx.json` pasa de 19 a 36 perfiles. Los 17 nuevos cubren lo que faltaba hasta el nivel 10: ember_mine, fiery_slash, stunning_pommel, bulwark y ember_chain (Vanguardia); voltaic_arc y frost_recoil (Tejedora); hawk_eye, vine_arrow y heron_leap (Cazador); y los pergaminos stone_skin, wolf_spirit, time_echo, still_aegis, bramble_snare, seer_dust y double_monsoon. Los 19 perfiles anteriores no cambian y `spells.json` no se toca. Generador: `work/claude-vfx02/gen.py`.
