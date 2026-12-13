@@ -1,3 +1,11 @@
+## 2026-12-13 · AUD-PUL-01, pasos por superficie y efectos rehechos (Claude)
+
+- El creador escuchó las comparativas y aprueba integrar pasos y efectos como primeras versiones: «aun suenan sinteticos pero como primeras versiones me parecen bien para integrarlos».
+- Pasos: 36 WAV sintetizados por `scripts/audio/render_pasos.py` (seis superficies × seis variaciones). `src/audio/surface.ts` elige la superficie bajo el jugador y una variación distinta de la anterior. La receta `footstep_<superficie>` queda de respaldo.
+- Efectos: `scripts/generateSfx.mjs` rehace por capas los diez más oídos, añade una sala propia y los iguala a −13 LUFS. Regenerados, son idénticos byte a byte a los escuchados (`work/claude-audpul01/efectos_v1/`).
+- Electron (`work/claude-audpul01/qa_pasos_electron.mjs`, `qa/pasos.json`) 4/4: cargan 6×6 variaciones; a pie suenan 14 pasos de hierba con cinco variaciones, todos de muestra. El preset de prueba empieza montado y montado no hay pasos del jinete, como corresponde.
+- La música de título sigue pendiente: hay que elegir A, B o C en `work/claude-audpul01/titulo/pruebas_v1/`.
+
 ## 2026-12-13 · CDX-BLENDER-03, Piedra de viaje (Codex)
 
 - Los cuatro pilares del GLB vigente tenían volumen firmado negativo. El candidato tiene envolventes cerradas y orientadas hacia fuera. La captura `work/codex-cdxblender03/comparativa-electron.jpg` enfrenta ambas versiones con descarte de caras posteriores desde cuatro ángulos.

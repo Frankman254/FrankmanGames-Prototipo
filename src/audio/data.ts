@@ -4,6 +4,7 @@ import mixJson from '../../data/audio/mix.json';
 import musicJson from '../../data/audio/music.json';
 import sfxJson from '../../data/audio/sfx.json';
 import { Reader } from '../data/validate';
+import { SURFACES } from './surface';
 
 export const BUSES = ['master', 'music', 'sfx', 'ambience', 'ui'] as const;
 export type Bus = (typeof BUSES)[number];
@@ -39,10 +40,18 @@ export interface SampleDef {
     gain: number;
 }
 
+/** Pasos de una superficie (archivos de src/audio/sfx/pasos/): una variación distinta en cada paso. */
+export interface FootstepDef {
+    files: string[];
+    gain: number;
+}
+
 export interface SfxDef {
     weaponKinds: Record<string, string>;
     /** Por id de sonido; la receta del mismo id es el respaldo. */
     samples: Record<string, SampleDef>;
+    /** Por superficie (ver src/audio/surface.ts); la receta `footstep_<superficie>` es el respaldo. */
+    footsteps: Record<string, FootstepDef>;
     sounds: Record<string, SoundDef>;
 }
 
@@ -160,7 +169,25 @@ export function parseSfx(raw: unknown): SfxDef {
             samples[id] = { file, gain: c.num(s, 'gain', { min: 0, max: 2, def: 1 }) };
         }
     }
-    return { weaponKinds, samples, sounds };
+    const footsteps: Record<string, FootstepDef> = {};
+    if (o['footsteps'] !== undefined) {
+        const pr = r.child('footsteps');
+        for (const [surface, v] of Object.entries(pr.obj(o['footsteps']))) {
+            const c = pr.child(surface);
+            const s = c.obj(v);
+            if (!(SURFACES as readonly string[]).includes(surface))
+                pr.fail(surface, `superficie desconocida (se esperaba ${SURFACES.join(', ')})`);
+            if (!sounds[`footstep_${surface}`]) pr.fail(surface, `falta la receta footstep_${surface} (respaldo)`);
+            const files = c.arr(s, 'files').map((f, i) => {
+                if (typeof f !== 'string' || !/^[\w-]+\.wav$/.test(f))
+                    c.fail(`files.${i}`, 'se esperaba un nombre de archivo .wav');
+                return f as string;
+            });
+            if (files.length === 0) c.fail('files', 'hace falta al menos un archivo');
+            footsteps[surface] = { files, gain: c.num(s, 'gain', { min: 0, max: 2, def: 1 }) };
+        }
+    }
+    return { weaponKinds, samples, footsteps, sounds };
 }
 
 function readRecord<K extends string>(

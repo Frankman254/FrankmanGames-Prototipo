@@ -8,7 +8,9 @@ import { elementOf } from '../render/fx/spellFx';
 import type { Element as GameElement, SessionEvent } from '../rpg/contracts';
 import type { GameEvent } from '../sim/events';
 import type { World } from '../sim/world';
-import { pathEdgeDistance } from '../sim/paths';
+import { Rng } from '../sim/rng';
+import { parseBoats } from '../world/boats';
+import stonesJson from '../../data/stones.json';
 import type { Overworld } from '../world/overworld';
 import {
     combatStarted,
@@ -22,7 +24,8 @@ import {
 } from './cues';
 import { loadAudioData, type AudioData } from './data';
 import { AudioEngine } from './engine';
-import { loadSamples } from './samples';
+import { loadFootsteps, loadSamples } from './samples';
+import { footstepSurface, pickVariant, stepAllowed, type Surface, type SurfaceProbe } from './surface';
 import { AmbiencePlayer, MusicPlayer } from './players';
 import { ambienceMix, moodTargets } from './score';
 import { StingerPlayer, dangerCrossed } from './stingers';
@@ -93,6 +96,14 @@ export class AudioDirector {
     private audioUnavailable = false;
     /** Muestras WAV decodificadas por id de sonido (vacío hasta que terminan de cargar). */
     private samples = new Map<string, AudioBuffer>();
+    /** Variaciones de los pasos por superficie (vacío hasta que cargan: suena la receta). */
+    private steps = new Map<string, AudioBuffer[]>();
+    private readonly stepRng = new Rng(20261203);
+    private readonly lastStepVariant = new Map<string, number>();
+    private stepProbe: SurfaceProbe | null = null;
+    /** Último paso (depuración y QA): superficie y variación. */
+    lastFootstep: { surface: Surface; variant: number } | null = null;
+    private lastStepAt = -Infinity;
     /** Sonidos disparados por id (depuración y medición). */
     readonly played = new Map<string, number>();
     /** Ids ya avisados como inexistentes (para no repetir el warning). */
@@ -107,7 +118,13 @@ export class AudioDirector {
     constructor(private readonly m: AudioMount) {
         if (m.menus) this.vol = { ...m.menus.options };
         m.menus?.onOptions((o) => {
-            this.vol = { volume: o.volume, musicVolume: o.musicVolume, sfxVolume: o.sfxVolume, ambienceVolume: o.ambienceVolume, uiVolume: o.uiVolume };
+            this.vol = {
+                volume: o.volume,
+                musicVolume: o.musicVolume,
+                sfxVolume: o.sfxVolume,
+                ambienceVolume: o.ambienceVolume,
+                uiVolume: o.uiVolume,
+            };
             this.applyVolumes();
         });
         // Sucesos: se leen al pasar por la vista, sin cambiarla.
@@ -175,6 +192,9 @@ export class AudioDirector {
             void loadSamples(ctx, this.data.sfx).then((m) => {
                 if (!this.audioUnavailable) this.samples = m;
             });
+            void loadFootsteps(ctx, this.data.sfx).then((m) => {
+                if (!this.audioUnavailable) this.steps = m;
+            });
             // Música local de pruebas: el módulo sólo existe en desarrollo (el build lo descarta entero).
             if (import.meta.env.DEV) {
                 const engine = this.engine;
@@ -209,6 +229,7 @@ export class AudioDirector {
         this.stingers = null;
         this.localMusic = null;
         this.samples.clear();
+        this.steps.clear();
         try {
             if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => undefined);
         } catch {
@@ -311,6 +332,38 @@ export class AudioDirector {
         if (ok) this.played.set(c.sound, (this.played.get(c.sound) ?? 0) + 1);
     }
 
+    /** Un paso: superficie bajo el jugador y una variación distinta de la anterior. */
+    private footstep(world: World): void {
+        const e = this.engine;
+        if (!e) return;
+        const ow = this.m.overworld;
+        this.stepProbe ??= {
+            interior: false,
+            paths: ow.def.paths,
+            ponds: ow.def.ponds,
+            docks: parseBoats(stonesJson),
+            seaLevel: ow.atlas.seaLevel,
+            height: (x, z) => ow.heights.sample(x, z),
+        };
+        this.stepProbe.interior = world.interior;
+        const p = world.player.pos;
+        const surface = footstepSurface(this.stepProbe, p.x, p.y);
+        const id = `footstep_${surface}`;
+        const bufs = this.steps.get(surface);
+        const def = this.data.sfx.sounds[id];
+        if (!bufs || !def) {
+            this.lastFootstep = { surface, variant: -1 };
+            this.play({ sound: id }, world);
+            return;
+        }
+        const variant = pickVariant(this.stepRng, bufs.length, this.lastStepVariant.get(surface) ?? -1);
+        this.lastStepVariant.set(surface, variant);
+        this.lastFootstep = { surface, variant };
+        const gain = this.data.sfx.footsteps[surface]?.gain ?? 1;
+        if (e.playBuffer(bufs[variant]!, def.vary, { gain }, def.bus))
+            this.played.set(id, (this.played.get(id) ?? 0) + 1);
+    }
+
     private frame(): void {
         const now = performance.now();
         const dt = Math.min(0.25, (now - this.last) / 1000);
@@ -332,12 +385,11 @@ export class AudioDirector {
                 .map((l) => [l.id, { x: l.x, z: l.y, rarity: l.rarity, gold: l.gold, item: l.item !== null }]),
         );
 
-        // Pasos del jugador: los eventos `footstep` de su animación; grava en camino, hierba fuera.
+        // Pasos del jugador: los eventos `footstep` de su animación, con el sonido de lo que pisa.
         const steps = this.m.view.player.footsteps;
-        if (this.engine && steps > this.footsteps && world.player.alive) {
-            const p = world.player.pos;
-            const onPath = pathEdgeDistance(this.m.overworld.def.paths, p.x, p.y) < 0.4;
-            this.play({ sound: onPath ? 'footstep_path' : 'footstep_grass' }, world);
+        if (this.engine && steps > this.footsteps && world.player.alive && stepAllowed(now / 1000, this.lastStepAt)) {
+            this.lastStepAt = now / 1000;
+            this.footstep(world);
         }
         this.footsteps = steps;
         if (!this.engine) return;
@@ -376,7 +428,14 @@ export class AudioDirector {
         const screen = this.m.menus?.screen ?? 'game';
         const town = here.floor === null && (world.currentZone?.safe ?? false);
         const zone = here.floor === null ? here.zone : null;
-        const context: MusicContext | null = musicContext(screen, here.floor, here.guardian ?? false, town, threat > 0, zone);
+        const context: MusicContext | null = musicContext(
+            screen,
+            here.floor,
+            here.guardian ?? false,
+            town,
+            threat > 0,
+            zone,
+        );
         if (this.localMusic) {
             // Portada, pueblos, cripta y guardián tienen piezas empaquetadas propias. Una vieja
             // asignación local `dungeon` no debe tapar la música de cripta ni dejarla

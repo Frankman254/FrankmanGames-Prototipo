@@ -36,6 +36,15 @@
     "telegraph":       { "file": "aviso_golpe.wav", "gain": 0.8 },
     "telegraph_spell": { "file": "aviso_hechizo.wav", "gain": 1.0 }
   },
+  "_footsteps": "Pasos por superficie (AUD-PUL-01): variaciones de src/audio/sfx/pasos/ (scripts/audio/render_pasos.py). Cada paso toma una distinta de la anterior, con la variación de tono y volumen de la receta footstep_<superficie>, que además suena de respaldo. gain = volumen de las muestras.",
+  "footsteps": {
+    "grass":  { "gain": 0.16, "files": ["footstep_grass_01.wav", "footstep_grass_02.wav", "footstep_grass_03.wav", "footstep_grass_04.wav", "footstep_grass_05.wav", "footstep_grass_06.wav"] },
+    "path":   { "gain": 0.16, "files": ["footstep_path_01.wav", "footstep_path_02.wav", "footstep_path_03.wav", "footstep_path_04.wav", "footstep_path_05.wav", "footstep_path_06.wav"] },
+    "sand":   { "gain": 0.17, "files": ["footstep_sand_01.wav", "footstep_sand_02.wav", "footstep_sand_03.wav", "footstep_sand_04.wav", "footstep_sand_05.wav", "footstep_sand_06.wav"] },
+    "wood":   { "gain": 0.11, "files": ["footstep_wood_01.wav", "footstep_wood_02.wav", "footstep_wood_03.wav", "footstep_wood_04.wav", "footstep_wood_05.wav", "footstep_wood_06.wav"] },
+    "stone":  { "gain": 0.16, "files": ["footstep_stone_01.wav", "footstep_stone_02.wav", "footstep_stone_03.wav", "footstep_stone_04.wav", "footstep_stone_05.wav", "footstep_stone_06.wav"] },
+    "water":  { "gain": 0.1, "files": ["footstep_water_01.wav", "footstep_water_02.wav", "footstep_water_03.wav", "footstep_water_04.wav", "footstep_water_05.wav", "footstep_water_06.wav"] }
+  },
   "sounds": {
     "swing_blade":   { "bus": "sfx", "vary": { "pitch": 0.1, "gain": 0.15 }, "layers": [
       { "wave": "noise", "filter": { "type": "bandpass", "freq": 3200, "freqEnd": 900, "q": 1.4 }, "attack": 0.01, "decay": 0.16, "gain": 0.55 } ] },
@@ -135,6 +144,18 @@
     "footstep_path":   { "bus": "sfx", "vary": { "pitch": 0.15, "gain": 0.25 }, "layers": [
       { "wave": "noise", "filter": { "type": "bandpass", "freq": 3200, "q": 1.2 }, "attack": 0.002, "decay": 0.05, "gain": 0.2 },
       { "wave": "noise", "filter": { "type": "lowpass", "freq": 500, "q": 1 }, "attack": 0.002, "decay": 0.04, "gain": 0.12 } ] },
+    "footstep_sand":   { "bus": "sfx", "vary": { "pitch": 0.12, "gain": 0.2 }, "layers": [
+      { "wave": "noise", "filter": { "type": "lowpass", "freq": 420, "q": 0.7 }, "attack": 0.012, "decay": 0.06, "gain": 0.16 },
+      { "wave": "noise", "filter": { "type": "bandpass", "freq": 4200, "q": 0.9 }, "attack": 0.015, "decay": 0.05, "gain": 0.05 } ] },
+    "footstep_wood":   { "bus": "sfx", "vary": { "pitch": 0.08, "gain": 0.2 }, "layers": [
+      { "wave": "sine", "freq": 190, "freqEnd": 150, "attack": 0.001, "decay": 0.09, "gain": 0.16 },
+      { "wave": "noise", "filter": { "type": "highpass", "freq": 3000, "q": 0.7 }, "attack": 0.001, "decay": 0.012, "gain": 0.07 } ] },
+    "footstep_stone":  { "bus": "sfx", "vary": { "pitch": 0.1, "gain": 0.2 }, "layers": [
+      { "wave": "noise", "filter": { "type": "bandpass", "freq": 4800, "q": 2 }, "attack": 0.001, "decay": 0.02, "gain": 0.12 },
+      { "wave": "noise", "filter": { "type": "lowpass", "freq": 320, "q": 1 }, "attack": 0.002, "decay": 0.03, "gain": 0.12 } ] },
+    "footstep_water":  { "bus": "sfx", "vary": { "pitch": 0.12, "gain": 0.2 }, "layers": [
+      { "wave": "noise", "filter": { "type": "bandpass", "freq": 900, "q": 0.7 }, "attack": 0.004, "decay": 0.12, "gain": 0.14 },
+      { "wave": "sine", "freq": 600, "freqEnd": 1300, "attack": 0.002, "decay": 0.05, "gain": 0.05, "delay": 0.04 } ] },
 
     "telegraph":       { "bus": "sfx", "vary": { "pitch": 0.02, "gain": 0.05 }, "layers": [
       { "wave": "triangle", "freq": 587, "attack": 0.005, "decay": 0.12, "gain": 0.22 },

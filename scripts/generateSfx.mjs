@@ -116,64 +116,307 @@ function mix(sec, layers) {
     return out;
 }
 
+/** Sonoridad de destino (LUFS aproximados, ponderación K): todos suenan parejos; el volumen relativo lo da `gain` en sfx.json. */
+export const TARGET_LUFS = -13;
+
+/** Biquad con coeficientes dados (forma directa I). */
+function biquadRaw(x, b0, b1, b2, a1, a2) {
+    const y = new Float32Array(x.length);
+    let x1 = 0,
+        x2 = 0,
+        y1 = 0,
+        y2 = 0;
+    for (let i = 0; i < x.length; i++) {
+        const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1;
+        x1 = x[i];
+        y2 = y1;
+        y1 = v;
+        y[i] = v;
+    }
+    return y;
+}
+
+/**
+ * Sonoridad aproximada (BS.1770): ponderación K (estante +4 dB por encima de ~1,7 kHz y
+ * paso alto a ~38 Hz), media cuadrática por bloques de 100 ms y puerta relativa de -10 LU.
+ */
+export function loudness(x) {
+    const w1 = (2 * Math.PI * 1681.97) / RATE;
+    const A = Math.pow(10, 4 / 40);
+    const al = Math.sin(w1) / (2 * 0.7072);
+    const c1 = Math.cos(w1);
+    const sq = 2 * Math.sqrt(A) * al;
+    let a0 = A + 1 - (A - 1) * c1 + sq;
+    let y = biquadRaw(
+        x,
+        (A * (A + 1 + (A - 1) * c1 + sq)) / a0,
+        (-2 * A * (A - 1 + (A + 1) * c1)) / a0,
+        (A * (A + 1 + (A - 1) * c1 - sq)) / a0,
+        (2 * (A - 1 - (A + 1) * c1)) / a0,
+        (A + 1 - (A - 1) * c1 - sq) / a0,
+    );
+    const w2 = (2 * Math.PI * 38.13) / RATE;
+    const al2 = Math.sin(w2) / (2 * 0.5003);
+    const c2 = Math.cos(w2);
+    a0 = 1 + al2;
+    y = biquadRaw(y, (1 + c2) / 2 / a0, -(1 + c2) / a0, (1 + c2) / 2 / a0, (-2 * c2) / a0, (1 - al2) / a0);
+    const block = Math.round(0.1 * RATE);
+    const ms = [];
+    for (let i = 0; i < y.length; i += block) {
+        let s = 0;
+        const e = Math.min(y.length, i + block);
+        for (let j = i; j < e; j++) s += y[j] * y[j];
+        ms.push(s / Math.max(1, e - i));
+    }
+    const lk = (v) => -0.691 + 10 * Math.log10(Math.max(1e-12, v));
+    const abs = ms.filter((v) => lk(v) > -70);
+    if (abs.length === 0) return -70;
+    const mean = (a) => a.reduce((p, v) => p + v, 0) / a.length;
+    const rel = lk(mean(abs)) - 10;
+    const gated = abs.filter((v) => lk(v) > rel);
+    return lk(mean(gated.length ? gated : abs));
+}
+
 function normalize(x, peak = 0.89) {
     // Quita el pequeño desplazamiento DC que pueden dejar el ruido filtrado y las
-    // ondas asimétricas. Después, saturación muy suave: redondea transitorios sin
-    // convertirlos en el clic digital de un oscilador puro.
+    // ondas asimétricas.
     let mean = 0;
     for (const v of x) mean += v;
     mean /= Math.max(1, x.length);
-    for (let i = 0; i < x.length; i++) x[i] = Math.tanh((x[i] - mean) * 1.15);
-    let m = 0;
-    for (const v of x) m = Math.max(m, Math.abs(v));
-    const k = m > 0 ? peak / m : 1;
+    for (let i = 0; i < x.length; i++) x[i] -= mean;
+    // AUD-PUL-01: sonoridad pareja. Antes cada archivo se llevaba a su pico y la
+    // sonoridad variaba ~10 LU de uno a otro; ahora se iguala la sonoridad y el
+    // pico se redondea con una saturación suave hasta `peak`.
+    const k = Math.pow(10, (TARGET_LUFS - loudness(x)) / 20);
+    for (let i = 0; i < x.length; i++) x[i] = peak * Math.tanh((x[i] * k) / peak);
     // Fundido final de 5 ms para no acabar en un clic.
     const fade = Math.round(0.005 * RATE);
-    for (let i = 0; i < x.length; i++) x[i] *= k * Math.min(1, (x.length - 1 - i) / fade);
+    for (let i = 0; i < x.length; i++) x[i] *= Math.min(1, (x.length - 1 - i) / fade);
     return x;
+}
+
+// ─── Capas (AUD-PUL-01) ────────────────────────────────────────────────────
+
+/** Frecuencia que va de `a` a `b` (a mitad) y acaba en `c`: el aire que pasa junto al oído. */
+function sweep(sec, a, b, c) {
+    const n = Math.max(1, Math.round(sec * RATE));
+    return (i) => {
+        const u = Math.min(1, i / n);
+        return u < 0.5 ? a * Math.pow(b / a, u * 2) : b * Math.pow(c / b, (u - 0.5) * 2);
+    };
+}
+
+/** Envolvente en campana: sube hasta `peakAt` (fracción) y cae; `curve` afila los lados. */
+function bell(x, peakAt = 0.4, curve = 2) {
+    const n = x.length;
+    for (let i = 0; i < n; i++) {
+        const u = i / n;
+        const v = u < peakAt ? u / peakAt : 1 - (u - peakAt) / (1 - peakAt);
+        x[i] *= Math.pow(Math.max(0, v), curve);
+    }
+    return x;
+}
+
+/** Suma de senos (parciales) con un leve trémolo a `trem` Hz (0 = sin trémolo). */
+function partials(sec, freqs, gains, trem = 0) {
+    const b = buf(sec);
+    for (let k = 0; k < freqs.length; k++) {
+        const w = (2 * Math.PI * freqs[k]) / RATE;
+        for (let i = 0; i < b.length; i++) {
+            const am = trem ? 0.85 + 0.15 * Math.sin((2 * Math.PI * trem * i) / RATE + k) : 1;
+            b[i] += Math.sin(w * i + k * 1.7) * gains[k] * am;
+        }
+    }
+    return b;
+}
+
+/** Arranque: chasquido de ruido muy corto por encima de `hp` Hz. */
+function click(sec, seed, hp) {
+    return shape(biquad(noise(sec, seed), 'highpass', hp, 0.8), 0.0002, 9);
+}
+
+/** Crujido: ruido a saltos (muestreo y retención), saturado y filtrado en torno a `f` Hz. */
+function crunch(sec, seed, f) {
+    const r = rng(seed);
+    const x = buf(sec);
+    let v = 0;
+    for (let i = 0; i < x.length; i++) {
+        if (i % 6 === 0) v = r() * 2 - 1;
+        x[i] = Math.tanh(v * 3);
+    }
+    return shape(biquad(x, 'bandpass', f, 1.1), 0.0008, 7);
+}
+
+/** Aleteo: modulación de amplitud a `rate` Hz (tela que bate). */
+function flutter(x, rate) {
+    for (let i = 0; i < x.length; i++) x[i] *= 0.45 + 0.55 * Math.abs(Math.sin((Math.PI * rate * i) / RATE));
+    return x;
+}
+
+/**
+ * Sala propia: cuatro peines con amortiguación y dos pasatodo (estructura de Schroeder),
+ * sin respuestas al impulso de nadie. `size` escala retardos y cola; `wet`, cuánto se oye.
+ * Alarga el sonido lo justo para que la cola no se corte.
+ */
+function room(x, { size = 0.6, wet = 0.12 } = {}) {
+    const tail = Math.round(0.28 * size * RATE);
+    const n = x.length + tail;
+    const dry = new Float32Array(n);
+    dry.set(x);
+    const pre = Math.round(0.007 * RATE);
+    const rt = 0.35 * size; // segundos hasta -60 dB
+    const wetBuf = new Float32Array(n);
+    for (const ms of [29.7, 37.1, 41.1, 43.7]) {
+        const d = Math.max(1, Math.round((ms * (0.6 + 0.4 * size) * RATE) / 1000));
+        const g = Math.pow(10, (-3 * d) / (rt * RATE));
+        const line = new Float32Array(d);
+        let lp = 0;
+        for (let i = 0; i < n; i++) {
+            const k = i % d;
+            const out = line[k];
+            lp = out * 0.55 + lp * 0.45; // las altas mueren antes
+            const input = i >= pre ? dry[i - pre] : 0;
+            line[k] = input + lp * g;
+            wetBuf[i] += out * 0.25;
+        }
+    }
+    let y = wetBuf;
+    for (const [ms, g] of [
+        [5.0, 0.7],
+        [1.7, 0.7],
+    ]) {
+        const d = Math.max(1, Math.round((ms * RATE) / 1000));
+        const line = new Float32Array(d);
+        const out = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+            const k = i % d;
+            const b = line[k];
+            const v = y[i] + b * g;
+            line[k] = v;
+            out[i] = b - v * g;
+        }
+        y = out;
+    }
+    for (let i = 0; i < n; i++) dry[i] += y[i] * wet;
+    return dry;
 }
 
 // ─── Recetas (todas originales) ────────────────────────────────────────────
 
 export const RECIPES = {
-    // Barridos de arma propios. Antes estas acciones caían en osciladores Web
-    // Audio o, peor, reutilizaban impactos: el oído los leía como pitidos.
+    // AUD-PUL-01: los diez más oídos, rehechos por capas (arranque, cuerpo, aire, cola de sala).
+    // Barrido de hoja: el aire sube y baja como al pasar junto al oído, con un brillo de filo.
     swing_blade_01: () =>
-        mix(0.34, [
-            [
-                shape(
-                    biquad(noise(0.34, 1), 'bandpass', (i) => 5200 - i * 0.16, 0.75),
-                    0.018,
-                    8,
-                ),
-                1,
-            ],
-            [shape(osc(0.16, 820, 260, 'tri'), 0.004, 8), 0.16, 0.015],
-        ]),
+        room(
+            mix(0.36, [
+                [bell(biquad(noise(0.36, 1), 'bandpass', sweep(0.36, 1700, 5600, 2600), 0.9), 0.42, 2.2), 1],
+                [bell(biquad(noise(0.3, 101), 'highpass', 6500), 0.38, 3), 0.28, 0.02],
+                [bell(partials(0.3, [3150, 4720, 6930], [1, 0.6, 0.35], 18), 0.45, 3), 0.06, 0.03],
+            ]),
+            { size: 0.5, wet: 0.12 },
+        ),
+    // Barrido pesado: masa que corta el aire despacio, con un sub que empuja.
     swing_heavy_01: () =>
-        mix(0.52, [
-            [
-                shape(
-                    biquad(noise(0.52, 2), 'bandpass', (i) => 1900 - i * 0.055, 0.7),
-                    0.055,
-                    6,
-                ),
-                1,
-            ],
-            [shape(osc(0.32, 150, 58, 'sine'), 0.025, 7), 0.3, 0.025],
-        ]),
+        room(
+            mix(0.56, [
+                [bell(biquad(noise(0.56, 2), 'bandpass', sweep(0.56, 420, 1600, 520), 0.75), 0.48, 1.8), 1],
+                [bell(osc(0.5, 78, 46, 'sine'), 0.5, 1.6), 0.55, 0.02],
+                [bell(biquad(noise(0.5, 102), 'bandpass', sweep(0.5, 2200, 3800, 1800), 1.2), 0.5, 2.6), 0.3, 0.03],
+            ]),
+            { size: 0.7, wet: 0.14 },
+        ),
+    // Barrido contundente: más grave y más corto que la hoja, sin brillo metálico.
     swing_blunt_01: () =>
-        mix(0.4, [
-            [
-                shape(
-                    biquad(noise(0.4, 3), 'bandpass', (i) => 2500 - i * 0.08, 0.8),
-                    0.035,
-                    7,
-                ),
-                1,
-            ],
-            [shape(osc(0.22, 230, 85, 'tri'), 0.012, 8), 0.22, 0.02],
-        ]),
+        room(
+            mix(0.42, [
+                [bell(biquad(noise(0.42, 3), 'bandpass', sweep(0.42, 800, 2600, 900), 0.8), 0.45, 2), 1],
+                [bell(osc(0.36, 140, 75, 'tri'), 0.48, 2), 0.25, 0.015],
+            ]),
+            { size: 0.55, wet: 0.12 },
+        ),
+    // Golpe ligero: chasquido, palmada de carne, cuerpo grave y un tañido corto del filo.
+    hit_blade_light_01: () =>
+        room(
+            mix(0.34, [
+                [click(0.006, 111, 4200), 0.9],
+                [shape(biquad(noise(0.08, 11), 'bandpass', 1100, 0.9), 0.001, 9), 0.75, 0.002],
+                [shape(osc(0.16, 190, 72, 'sine'), 0.001, 7), 0.7],
+                [shape(partials(0.12, [2240, 3410, 5130], [1, 0.7, 0.4], 0), 0.001, 9), 0.12, 0.003],
+                [crunch(0.05, 112, 2400), 0.3, 0.004],
+            ]),
+            { size: 0.45, wet: 0.14 },
+        ),
+    // Golpe pesado: lo mismo con más masa, crujido y un sub que se siente.
+    hit_blade_heavy_01: () =>
+        room(
+            mix(0.52, [
+                [click(0.008, 121, 3600), 1],
+                [shape(biquad(noise(0.14, 12), 'bandpass', sweep(0.14, 1800, 700, 700), 1.1), 0.001, 7), 0.8, 0.002],
+                [shape(osc(0.34, 150, 42, 'sine'), 0.001, 5), 0.95],
+                [crunch(0.09, 122, 1900), 0.45, 0.003],
+                [shape(partials(0.2, [1880, 2960, 4410], [1, 0.6, 0.3], 0), 0.001, 8), 0.1, 0.004],
+            ]),
+            { size: 0.65, wet: 0.16 },
+        ),
+    // Golpe contundente: sordo, con crujido de madera y sin filo.
+    hit_blunt_01: () =>
+        room(
+            mix(0.42, [
+                [click(0.007, 131, 2200), 0.6],
+                [shape(osc(0.3, 125, 44, 'sine'), 0.001, 5), 1],
+                [shape(biquad(noise(0.2, 13), 'lowpass', sweep(0.2, 1400, 1400, 300)), 0.001, 7), 0.85],
+                [crunch(0.07, 132, 1300), 0.4, 0.002],
+            ]),
+            { size: 0.6, wet: 0.14 },
+        ),
+    // Crítico: el golpe pesado con un acento brillante y una campana que queda en la sala.
+    hit_critical_01: () =>
+        room(
+            mix(0.78, [
+                [click(0.01, 141, 3000), 1],
+                [shape(osc(0.42, 140, 38, 'sine'), 0.001, 5), 1],
+                [crunch(0.12, 142, 2100), 0.5, 0.002],
+                [shape(biquad(noise(0.2, 14), 'highpass', 2600), 0.001, 9), 0.55],
+                [shape(partials(0.7, [1318, 1977, 2793, 3951], [1, 0.55, 0.35, 0.2], 0), 0.002, 5), 0.26, 0.012],
+            ]),
+            { size: 0.9, wet: 0.2 },
+        ),
+    // Esquiva: soplo rápido, tela que aletea y un roce de pie.
+    evade_whoosh_01: () =>
+        room(
+            mix(0.48, [
+                [bell(biquad(noise(0.4, 9), 'bandpass', sweep(0.4, 600, 2400, 1100), 0.7), 0.4, 2), 1],
+                [bell(flutter(biquad(noise(0.34, 10), 'bandpass', 1500, 0.8), 24), 0.35, 2.4), 0.35, 0.03],
+                [shape(biquad(noise(0.1, 91), 'bandpass', 2600, 0.9), 0.006, 8), 0.22, 0.3],
+            ]),
+            { size: 0.5, wet: 0.1 },
+        ),
+    // Impulso físico: el aire se recoge (sube) y se suelta, sobre un empuje grave.
+    cast_physical_01: () =>
+        room(
+            mix(0.6, [
+                [bell(biquad(noise(0.5, 7), 'bandpass', sweep(0.5, 300, 900, 1400), 0.7), 0.7, 2), 0.9],
+                [bell(osc(0.5, 66, 88, 'tri'), 0.7, 2), 0.5],
+                [shape(biquad(noise(0.18, 8), 'bandpass', 2200, 1), 0.004, 8), 0.3, 0.34],
+                [shape(osc(0.2, 120, 60, 'sine'), 0.002, 6), 0.4, 0.34],
+            ]),
+            { size: 0.6, wet: 0.14 },
+        ),
+    // Curación: arpegio suave, brillo que flota y una sala amplia (como bajo una bóveda).
+    spell_heal_01: () =>
+        room(
+            mix(1.3, [
+                ...[523.25, 659.25, 783.99, 1046.5].map((f, k) => [
+                    shape(partials(0.9, [f, f * 2, f * 3.01], [1, 0.25, 0.08], 4), 0.025, 4),
+                    0.3,
+                    k * 0.085,
+                ]),
+                [bell(biquad(noise(1.1, 151), 'bandpass', 5200, 2.5), 0.4, 1.4), 0.08, 0.05],
+                [bell(partials(1.1, [1568, 2093, 2637], [0.6, 0.4, 0.3], 6), 0.35, 1.5), 0.08, 0.1],
+            ]),
+            { size: 1.4, wet: 0.3 },
+        ),
     swing_staff_01: () =>
         mix(0.42, [
             [
@@ -197,66 +440,6 @@ export const RECIPES = {
             [shape(osc(0.46, 310, 780, 'sine'), 0.035, 5), 0.7],
             [shape(osc(0.42, 466, 1170, 'sine'), 0.04, 6), 0.3, 0.025],
             [shape(biquad(noise(0.4, 6), 'bandpass', 2600, 1.4), 0.05, 7), 0.25],
-        ]),
-    // Impulso físico: preparación grave y roce, no otro golpe ya consumado.
-    cast_physical_01: () =>
-        mix(0.58, [
-            [
-                shape(
-                    biquad(noise(0.58, 7), 'lowpass', (i) => 450 + i * 0.025, 0.8),
-                    0.055,
-                    5,
-                ),
-                1,
-            ],
-            [shape(osc(0.46, 92, 64, 'tri'), 0.025, 5), 0.55],
-            [shape(biquad(noise(0.2, 8), 'bandpass', 2200, 1), 0.01, 9), 0.28, 0.3],
-        ]),
-    // Esquiva: desplazamiento de aire. Sustituye el bloqueo metálico reutilizado.
-    evade_whoosh_01: () =>
-        mix(0.46, [
-            [
-                shape(
-                    biquad(noise(0.46, 9), 'bandpass', (i) => 650 + i * 0.15, 0.65),
-                    0.07,
-                    6,
-                ),
-                1,
-            ],
-            [shape(biquad(noise(0.3, 10), 'highpass', 4200), 0.035, 8), 0.22, 0.055],
-        ]),
-    // Golpe cortante ligero: chasquido de ruido agudo + tic grave.
-    hit_blade_light_01: () =>
-        mix(0.32, [
-            [shape(biquad(noise(0.32, 11), 'highpass', 1800), 0.002, 9), 1],
-            [shape(osc(0.12, 320, 140, 'tri'), 0.001, 7), 0.6],
-        ]),
-    // Golpe cortante pesado: más cuerpo y cola.
-    hit_blade_heavy_01: () =>
-        mix(0.5, [
-            [
-                shape(
-                    biquad(noise(0.5, 12), 'bandpass', (i) => 2400 - i * 0.12, 1.2),
-                    0.002,
-                    7,
-                ),
-                1,
-            ],
-            [shape(osc(0.3, 180, 60, 'sine'), 0.001, 6), 0.9],
-        ]),
-    // Golpe contundente: golpe sordo filtrado.
-    hit_blunt_01: () =>
-        mix(0.38, [
-            [shape(biquad(noise(0.38, 13), 'lowpass', 900), 0.001, 8), 1],
-            [shape(osc(0.25, 140, 55, 'sine'), 0.001, 6), 1],
-        ]),
-    // Crítico: chasquido brillante + campana inarmónica corta.
-    hit_critical_01: () =>
-        mix(0.7, [
-            [shape(biquad(noise(0.25, 14), 'highpass', 2500), 0.001, 10), 0.9],
-            [shape(osc(0.35, 120, 45, 'sine'), 0.001, 6), 0.9],
-            [shape(osc(0.6, 1320, 1290, 'sine'), 0.002, 5), 0.35, 0.02],
-            [shape(osc(0.6, 1980, 1940, 'sine'), 0.002, 6), 0.22, 0.02],
         ]),
     // Bloqueo: anillo metálico con parciales inarmónicos.
     block_metal_01: () =>
@@ -423,12 +606,6 @@ export const RECIPES = {
             [shape(osc(0.6, 70, 50, 'tri'), 0.04, 4), 1],
             [shape(biquad(noise(0.6, 50), 'lowpass', 600), 0.03, 4), 0.8],
         ]),
-    // Curación: arpegio mayor ascendente de senos suaves.
-    spell_heal_01: () =>
-        mix(
-            1.1,
-            [523.25, 659.25, 783.99, 1046.5].map((f, k) => [shape(osc(0.7, f, f, 'sine'), 0.03, 4), 0.35, k * 0.09]),
-        ),
 };
 
 // ─── WAV PCM 16 bits mono con LIST/INFO ─────────────────────────────────────
@@ -473,14 +650,37 @@ export function encodeWav(samples, name) {
     return Buffer.concat([riff, body]);
 }
 
+/** Los que no se rehicieron por capas llevan igualmente la sala propia, más discreta. */
+const LAYERED = new Set([
+    'swing_blade_01',
+    'swing_heavy_01',
+    'swing_blunt_01',
+    'hit_blade_light_01',
+    'hit_blade_heavy_01',
+    'hit_blunt_01',
+    'hit_critical_01',
+    'evade_whoosh_01',
+    'cast_physical_01',
+    'spell_heal_01',
+]);
+
+export function render(name) {
+    const x = RECIPES[name]();
+    return normalize(LAYERED.has(name) ? x : room(x, { size: 0.55, wet: 0.1 }));
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-    mkdirSync(OUT, { recursive: true });
-    // Sólo quedan los que genera este script.
-    for (const f of readdirSync(OUT))
-        if (f.endsWith('.wav') && !(f.replace(/\.wav$/, '') in RECIPES)) rmSync(join(OUT, f));
-    for (const [name, make] of Object.entries(RECIPES)) {
-        const wav = encodeWav(normalize(make()), name);
-        writeFileSync(join(OUT, `${name}.wav`), wav);
+    // `--out DIR`: escribir en otra carpeta (comparativas en work/) sin tocar las del juego.
+    const at = process.argv.indexOf('--out');
+    const out = at > 0 ? process.argv[at + 1] : OUT;
+    mkdirSync(out, { recursive: true });
+    // Sólo quedan los que genera este script (en la carpeta del juego).
+    if (out === OUT)
+        for (const f of readdirSync(out))
+            if (f.endsWith('.wav') && !(f.replace(/\.wav$/, '') in RECIPES)) rmSync(join(out, f));
+    for (const name of Object.keys(RECIPES)) {
+        const wav = encodeWav(render(name), name);
+        writeFileSync(join(out, `${name}.wav`), wav);
         console.log(`${name}.wav  ${(wav.length / 1024).toFixed(1)} KB`);
     }
 }
