@@ -32,6 +32,10 @@
   - se actualizan las rutas citadas en los documentos vigentes; el histórico no se toca.
 - **Observación**, sin tocar: al salir del banco el mundo exterior se rehace sin enemigos hasta reiniciar la partida.
 
+## 2026-12-13 · CDX-MASC-01, águila arpía y montura (Codex)
+
+Entrega Blender en `work/codex-cdxmasc01/`. Águila de 2,96 m y montura de 1,73 m en reposo, con pecho más ancho, alas con coberteras modeladas y movimiento secundario de plumas y cola. Asientos de 2,170 m y 1,404 m. Once clips verificados en Blender y Electron. Comparativa junto al caballo en `comparacion.jpg`, hojas por modelo y bucles en `movimiento.webp`. Pendiente de revisión e integración por Claude. Los dos GLB y sus editables se entregan con el generador, el validador y las medidas por fase en `medidas.json`. Ajustes de FrankmanGames y Codex, licencia propia del proyecto.
+
 ## 2026-12-13 · CDX-PJ-03, equipo de los seis héroes (Codex)
 
 Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisión e integración por Claude. 136 conjuntos revisados en los seis cuerpos. Se ajustaron las 135 piezas de cabeza y las 88 de espalda. `conjuntos.md` identifica por conjunto las piezas sin malla propia. 28 láminas de perfil en `laminas/`, comparativa inicial en `niveles-1-10.jpg` y seis bibliotecas GLB con sus editables. Las mirillas quedaron libres en las muestras frontales y las capas pasaron la comprobación contra la cadera. En Electron se capturaron 1.632 perfiles de caminar y correr. Blender muestreó ocho fases por clip y cuerpo. Autoría de los ajustes: FrankmanGames + Codex, licencia propia del proyecto.
