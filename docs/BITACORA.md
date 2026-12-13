@@ -1,3 +1,12 @@
+## 2026-12-13 · ARQ-01 comprobada y ARQ-04, tests por sistema (Claude)
+- **ARQ-01**: el clic se probó en Electron con un clic de ratón real en los 12 casos (banco, casa, cripta, enemigo, pez picado, piedra, PNJ, botín, recurso, taller, agua y suelo). Pasan 12 de 12; guion y registro en `work/claude-arq01/casos.{js,log}`.
+- **ARQ-04**:
+  - las 418 pruebas sueltas de `tests/` pasan con `git mv` a carpetas por sistema;
+  - sólo cambian sus rutas relativas;
+  - la suite ejecuta las mismas 5.868 pruebas;
+  - se actualizan las rutas citadas en los documentos vigentes; el histórico no se toca.
+- **Observación**, sin tocar: al salir del banco el mundo exterior se rehace sin enemigos hasta reiniciar la partida.
+
 ## 2026-12-13 · CDX-PJ-11, ajuste de la Diablica Espeja (Codex)
 
 - Falda de campana de 0,975–0,981 m en reposo, con un máximo de 1,32 % de diferencia entre diámetros en 450 poses. Se suavizaron los hombros de las tres heroínas, se ajustó el cuello al tono de la cara muestreado bajo la mandíbula y se sujetaron las cintas del tocado a la banda, detrás de las orejas.
@@ -31,7 +40,7 @@
 - Pasos: 36 WAV sintetizados por `scripts/audio/render_pasos.py` (seis superficies × seis variaciones). `src/audio/surface.ts` elige la superficie bajo el jugador y una variación distinta de la anterior. La receta `footstep_<superficie>` queda de respaldo.
 - Efectos: `scripts/generateSfx.mjs` rehace por capas los diez más oídos, añade una sala propia y los iguala a −13 LUFS. Regenerados, son idénticos byte a byte a los escuchados (`work/claude-audpul01/efectos_v1/`).
 - Electron (`work/claude-audpul01/qa_pasos_electron.mjs`, `qa/pasos.json`) 4/4: cargan 6×6 variaciones; a pie suenan 14 pasos de hierba con cinco variaciones, todos de muestra. El preset de prueba empieza montado y montado no hay pasos del jinete, como corresponde.
-- Música de título: el creador elige la A («usa la A»). `work/claude-audpul01/titulo/titulo_A_completo.py` la alarga a 105 s en bucle con el mismo tema, instrumentos y sala: saloma, tema dos veces, una parte central nueva en mi menor, la saloma en violín y el tema dos veces más. Sale a −16 LUFS en Ogg/Opus. Va como `assets/audio/music/titulo/portada_saloma_y_mejorana.ogg`. Electron (`qa_portada_electron.mjs`, `qa/portada.json`) 2/2: la portada pide la pista nueva y no la anterior. `tests/audio.test.ts` fija la pista nueva por decisión del creador.
+- Música de título: el creador elige la A («usa la A»). `work/claude-audpul01/titulo/titulo_A_completo.py` la alarga a 105 s en bucle con el mismo tema, instrumentos y sala: saloma, tema dos veces, una parte central nueva en mi menor, la saloma en violín y el tema dos veces más. Sale a −16 LUFS en Ogg/Opus. Va como `assets/audio/music/titulo/portada_saloma_y_mejorana.ogg`. Electron (`qa_portada_electron.mjs`, `qa/portada.json`) 2/2: la portada pide la pista nueva y no la anterior. `tests/audio/audio.test.ts` fija la pista nueva por decisión del creador.
 
 ## 2026-12-13 · CDX-BLENDER-03, Piedra de viaje (Codex)
 
@@ -59,7 +68,7 @@
 ## 2026-12-12 · Pilares de la Piedra de viaje, falda redonda y proporciones (Claude)
 
 - Piedra de viaje: los pilares se veían cortados porque la mitad exterior de cada uno trae las caras hacia dentro (medido: ~70 % de esos triángulos), y el material descartaba las caras ocultas. Ahora es a dos caras con luz en ambas (`src/render/stoneView.ts`). Comprobado en Electron: antes y después en `work/claude-pj04/piedra.jpg`. Recalcular las normales del GLB solo lo arreglaba a medias; la corrección de fondo va a CDX-BLENDER-03.
-- Falda: el vuelo abría más hacia delante y atrás que hacia los lados, y eso la volvía ovalada. Ahora abre igual en X y Z (prueba en `tests/cdxpj02_setCords.test.ts`). Al correr, los muslos aún la deforman (`work/claude-pj04/falda-arriba-corre.jpg`): va a CDX-PJ-09.
+- Falda: el vuelo abría más hacia delante y atrás que hacia los lados, y eso la volvía ovalada. Ahora abre igual en X y Z (prueba en `tests/render/cdxpj02_setCords.test.ts`). Al correr, los muslos aún la deforman (`work/claude-pj04/falda-arriba-corre.jpg`): va a CDX-PJ-09.
 - Hombres con cuello largo y cabeza pequeña (cuello 0,076 frente a 0,060 en las heroínas): CDX-PJ-10. Las tres tareas van al frente de la cola de Codex.
 
 ## 2026-12-12 · CDX-PJ-04 y redondeo de CDX-PJ-01 integrados; nuevas tareas de Codex (Claude)
@@ -94,7 +103,7 @@
 ## 2026-12-10 · JL-504: limpieza de aviso no-unused-vars (Junie)
 
 - `src/sim/damageBreakdown.ts`: retirado el cálculo local `zeroedAvg` sin uso de la rama de `critChance`. No se modificó el comportamiento.
-- `npx eslint src/sim/damageBreakdown.ts` sin avisos; `tests/eq15_damageBreakdown.test.ts` (8/8), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- `npx eslint src/sim/damageBreakdown.ts` sin avisos; `tests/sim/eq15_damageBreakdown.test.ts` (8/8), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
 - Evidencia: `work/junie-jl504/RESULTADO.md`.
 
 ## 2026-12-10 · JL-503: limpieza de aviso no-unused-vars (Junie)
@@ -112,7 +121,7 @@
 ## 2026-12-10 · JL-501: limpieza de avisos no-unused-vars (Junie)
 
 - `src/render/fx/reactionFx.ts`: retirado el import `Color3` sin uso. No se modificó el comportamiento.
-- `npx eslint src/render/fx/reactionFx.ts` sin avisos; `tests/fxr01_reactionFx.test.ts` (11/11), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
+- `npx eslint src/render/fx/reactionFx.ts` sin avisos; `tests/render/fxr01_reactionFx.test.ts` (11/11), `npm test` (529 archivos, 5.842 aprobadas, 1 omitida, 1 `todo`), `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` en verde. No aplica Electron: sin cambio visual.
 - Evidencia: `work/junie-jl501/RESULTADO.md`.
 
 ## 2026-12-10 · JL-500: limpieza de avisos no-unused-vars (Junie)
@@ -167,7 +176,7 @@
 ## 2026-12-10 · Ajustes de la Diablica tras la prueba del creador (Claude)
 
 - La carrera se reproducía a ×4,75: el héroe va a 6,2 m/s y el clip `Correr` está hecho para 1,3 m/s. Nuevo campo `maxAnimRate` en `data/assets.json` (1,4 en las siete plantillas de héroe) que limita la velocidad de caminar y correr. Medido en Electron: `Correr` a ×1,40.
-- Falda: el vuelo y el alzado al correr bajan (vuelo 1,42 → 1,16, alzado 0,43 → 0,16) y la intensidad pasa de un clip a otro en ~0,3 s en vez de saltar (`dampLevels`). Prueba en `tests/cdxpj02_setCords.test.ts`.
+- Falda: el vuelo y el alzado al correr bajan (vuelo 1,42 → 1,16, alzado 0,43 → 0,16) y la intensidad pasa de un clip a otro en ~0,3 s en vez de saltar (`dampLevels`). Prueba en `tests/render/cdxpj02_setCords.test.ts`.
 - El Bastón de la Diablica Espeja pasa a ser de una mano (`hands: 1`), por petición del creador, y cabe en la mano izquierda.
 - A Codex: CDX-PJ-04 (tocado que deje ver la cara), CDX-PJ-05 (agarre del bastón y pieza para la mano izquierda) y CDX-PJ-06 (`Correr` con zancada larga, porque con el tope los pies patinan). Evidencia: `work/claude-mazmorra/shots/pj02b-lamina.jpg`.
 
@@ -230,7 +239,7 @@
 - La mochila tiene un apartado «Hada guía» bajo el equipo, con las tres skins de la lámina. Cocuyo está activa; espíritu de vela y semilla alada salen deshabilitadas («Falta su modelo») hasta que Codex entregue CDX-HADA-02 y sus GLB entren en `assets/models/`. Al entrar, se activan solas.
 - Color: ocho muestras (`palette` en `data/fairy.json`) y un selector libre. El color tiñe el núcleo y el halo; al fijar objetivo sigue pasando al rojo de objetivo, y la luz que da el hada es siempre blanca.
 - Se guarda en las opciones (`fairySkin`, `fairyColor`), es decir, por máquina y no por personaje. Queda anotado en la fila por si el creador lo quiere por personaje.
-- Lógica pura en `src/render/fairyLook.ts`, con 6 pruebas en `tests/hada02.test.ts`. `data/fairy.json` entra en la prueba de inglés de los datos.
+- Lógica pura en `src/render/fairyLook.ts`, con 6 pruebas en `tests/render/hada02.test.ts`. `data/fairy.json` entra en la prueba de inglés de los datos.
 - Electron: `work/claude-mazmorra/shots/hada02-mochila.jpg` (apartado en la mochila) y `hada02-azul-cerca.jpg` (hada con brillo azul y luz blanca; halo [0,48, 0,72, 1], luz [1, 1, 1]).
 
 ## 2026-12-10 · CDX-HADA-02: espíritu de vela y semilla alada (Codex)
@@ -241,7 +250,7 @@
 ## 2026-12-10 · Círculo en el cielo y luz del hada blanca (Claude)
 
 - **Círculo que seguía a la cámara**: la cúpula del cielo mide 4.500 m de radio y la cámara de la isla corta a 4.200 m (`FAR_PLANE` en `arenaView.ts`). El centro de la vista, que es la parte más lejana de la cúpula, quedaba fuera y se veía un círculo del color de fondo, sin estrellas. Arreglo de raíz: el shader del cielo fija su profundidad en el plano lejano (`farDepth`), así que ya no depende de lo que mida la cámara. Electron de noche mirando al horizonte: `work/claude-mazmorra/shots/cielo-arreglo-1.jpg` y `cielo-arreglo-2.jpg`.
-- **Hada**: la luz es siempre blanca, también con objetivo fijado; sólo se tiñe el cuerpo. Prueba en `tests/hada01.test.ts`.
+- **Hada**: la luz es siempre blanca, también con objetivo fijado; sólo se tiñe el cuerpo. Prueba en `tests/render/hada01.test.ts`.
 - Pedido del creador: las variantes del hada serán skins que se cambian en el inventario, con color del cuerpo a elegir. Filas CDX-HADA-02 (Codex modela vela y semilla) y HADA-02 (Claude, skins y color).
 
 ## 2026-12-09 · CDX-VIEJO-05: Naturaleza suelta (Codex)
@@ -252,7 +261,7 @@
 ## 2026-12-09 · HADA-01: hada guía en el juego (Claude)
 
 - Integrado el modelo de Codex (`work/codex-cdxhada01/hada_guia.glb` → `assets/models/hada_guia.glb`, PROCEDENCIA). Clips `Revolotear` y `Fijar`.
-- Movimiento: a petición del creador, nada rígido. Revolotea en un anillo de 0,55 a 1,3 m alrededor del personaje, con ángulo, radio y altura guiados por ruido suave sin patrón, y la sigue un muelle con velocidad máxima, así que no da saltos. Al fijar objetivo (tecla de fijado o el objetivo de ataque) se tiñe de rojo y vuela sobre el enemigo; al soltarlo vuelve. Lógica pura en `src/render/fairyFollow.ts`, prueba `tests/hada01.test.ts` (8).
+- Movimiento: a petición del creador, nada rígido. Revolotea en un anillo de 0,55 a 1,3 m alrededor del personaje, con ángulo, radio y altura guiados por ruido suave sin patrón, y la sigue un muelle con velocidad máxima, así que no da saltos. Al fijar objetivo (tecla de fijado o el objetivo de ataque) se tiñe de rojo y vuela sobre el enemigo; al soltarlo vuelve. Lógica pura en `src/render/fairyFollow.ts`, prueba `tests/render/hada01.test.ts` (8).
 - Luz: el creador la vio tenue y pidió elegir la fuente. Ahora el hada tiene luz propia (4,5 de intensidad y 18 m, más que la del personaje en la cripta) y es blanca en reposo. En Opciones › Desarrollo se encienden por separado la luz del personaje, la del hada y una luz sobre los tres enemigos más cercanos. Cifras PROPUESTA en `data/fairy.json`.
 - Electron, piso 7 de la cripta: `work/claude-mazmorra/shots/hada-objetivo-2.jpg`, `hada-deambula-*.jpg`, `luz-solo-hada.jpg`, `luz-personaje-y-hada.jpg`, `luz-las-tres.jpg`.
 
@@ -263,7 +272,7 @@
 
 ## 2026-12-09 · DUN-ESC-01 y DUN-LUZ-01: escaleras altas a pie y cripta más clara (Claude)
 
-- **Escaleras altas**: en 7a3dc092 sólo entraron las escaleras cortas; faltaban las altas de Codex. Ahora las dos rectas (caliza, terracota) ocupan 4×3 baldosas; el personaje camina hasta la entrada, sube o baja los peldaños (0,18 m cada uno) y el piso cambia al 57 % del recorrido, ya en la penumbra. Caben en 92 subidas y 85 bajadas de 100; en el resto queda la corta. Los pisos a mano no mueven su escalera. La junta oscura bajo el suelo se recorta alrededor del hueco de la bajada. Prueba `tests/cdx_mazEscalerasAltas.test.ts`; Electron en `work/claude-mazmorra/shots/sube-20-medio.jpg` y `mira-down-5.jpg`.
+- **Escaleras altas**: en 7a3dc092 sólo entraron las escaleras cortas; faltaban las altas de Codex. Ahora las dos rectas (caliza, terracota) ocupan 4×3 baldosas; el personaje camina hasta la entrada, sube o baja los peldaños (0,18 m cada uno) y el piso cambia al 57 % del recorrido, ya en la penumbra. Caben en 92 subidas y 85 bajadas de 100; en el resto queda la corta. Los pisos a mano no mueven su escalera. La junta oscura bajo el suelo se recorta alrededor del hueco de la bajada. Prueba `tests/world/cdx_mazEscalerasAltas.test.ts`; Electron en `work/claude-mazmorra/shots/sube-20-medio.jpg` y `mira-down-5.jpg`.
 - **Luz**: ambiente, alcance de antorchas y luz del personaje más altos; seis antorchas a la vez. Antes y después en `work/claude-mazmorra/shots/luz-antes-piso6.jpg` y `mira-down-5.jpg`. Con 3,2 de intensidad las antorchas quemaban los muros a amarillo, por eso quedan en 2,0 con 19 m de alcance.
 - Las espirales esperan a que se sepa por dónde se entra a su tambor.
 
@@ -280,7 +289,7 @@
 - **Diez temas en ciclo** (DUN-TEMA-01): losa, osario, casona, bodega, bosque, mina, túnel, pantano, huaca y lava; el piso 11 vuelve a losa. Cada tema tiene luz, niebla y `kit` propios; mientras Codex no entregue CDX-MAZ-01…10, usa el kit base con su color. Los temas viejos quedan como alias. Colores PROPUESTA.
 - **Utilería sólida** (DUN-OBST-01, `src/world/dungeonDecor.ts`): cajas, barriles, sacos, postes de farol, velas y telarañas junto a muros y rincones, con semilla, y nunca cortan el camino entre bocas, escaleras, cofres y centros de sala (se comprueba con el buscador de caminos).
 - **Antorchas.** Al crecer ×3, los pisos a mano quedaban casi a oscuras con sus 10 antorchas declaradas. Ahora se añaden antorchas automáticas lejos de las declaradas y de los marcos de puerta.
-- **Pruebas con la nueva especificación.** `jl374` pasa a pedir al menos tantas antorchas como las declaradas, por la escala ×3. `modelos` comprueba que el muro alcanza el borde inferior del remate (antes pedía 3,2 m exactos). Las de puertas y escaleras usan las celdas ×3. Prueba nueva: `tests/dun_mazmorraAnchaYUtileria.test.ts`.
+- **Pruebas con la nueva especificación.** `jl374` pasa a pedir al menos tantas antorchas como las declaradas, por la escala ×3. `modelos` comprueba que el muro alcanza el borde inferior del remate (antes pedía 3,2 m exactos). Las de puertas y escaleras usan las celdas ×3. Prueba nueva: `tests/world/dun_mazmorraAnchaYUtileria.test.ts`.
 - **Electron**: `work/claude-mazmorra/shots/` (pisos 1, 2, 6 y 9; pasillos, esquinas, escaleras y utilería), entre 103 y 120 FPS. `npm test`: 5.811 en verde. Sólo fallan las dos de `hz04c_medida`, que vienen del balance sin publicar (BAL-RECURSO). Pendiente: recorrer a pie las escaleras altas.
 
 ## 2026-12-09 · BAL-RECURSO: partidas de prueba, comercios, botín y recurso (Claude, sesión de balance)
@@ -289,7 +298,7 @@
 - **Comercios.** Venden la llave de la cripta (la botica; Chalo no, por CLA-CRIPTA2), tónicos, curas y materiales. El Buhonero de pruebas vende todos los consumibles y los materiales básicos.
 - **Botín.** Todos los monstruos sueltan el tónico de recurso: ≈12 % por muerte por debajo del nivel 25 y ≈15 % desde el 25.
 - **Recurso.** Más máximo y regeneración por clase, +0,4 de máximo por nivel y el tónico a 20 + 25 % del máximo. Tabla antes/después en `work/claude-balance/rafaga-*.txt`. Electron: `work/claude-balance/shot-02…09`; con cuatro hechizos seguidos a nivel 200, el Vigor queda en 980/1008.
-- **Fallo de simulación.** Un enemigo que moría por las espinas al resolver su golpe volvía a atacar con 0 de vida y ya no se le podía matar. Arreglado en `src/sim/enemies.ts`, con `tests/bal_enemigoMuertoNoAtaca.test.ts`, que falla sin el arreglo.
+- **Fallo de simulación.** Un enemigo que moría por las espinas al resolver su golpe volvía a atacar con 0 de vida y ya no se le podía matar. Arreglado en `src/sim/enemies.ts`, con `tests/sim/bal_enemigoMuertoNoAtaca.test.ts`, que falla sin el arreglo.
 - **Pruebas con cifras actualizadas**, porque el creador pidió exactamente ese cambio:
   - DUN-05: la llave se vende en el pueblo.
   - JL-368: Chalo tiene 10 productos.
@@ -319,7 +328,7 @@
 - **Colisión.** `stoneObstacles` añade cuatro pilares de 0,95 × 1,3 m a 3,55 m y el altar de 2,2 m. `main.ts` los marca al asentar cada Piedra, una sola vez, y los vuelve a marcar tras una edición en caliente (`extraObstacles`). Una Piedra asentada no se recoloca con `nearestWalkable`, porque su propio altar la empujaría fuera del centro.
 - **Asiento.** La huella `stone` pasa de 3,2 a 9,2 m (`data/terrain.json`). Al crecer, chocaba con otras plataformas: `isla01_asiento` y `structures` fallaban por el letrero doble de Iguanera y por la casa (62, −224) junto a la Piedra de Cambutal. Se movió el letrero a (640, 251) y la Piedra de Cambutal a (50, −210), y vuelven a pasar.
 - Se retiró el hito `piedra_candidata_3` (vegetación y GLB). PROCEDENCIA tiene una fila nueva y la vieja anota el retiro.
-- **Electron**, en Iguanera, Pedasol, Raspadura, Cerro Punta y Cambutal: se llega al piso, la orden de ir al pilar o al altar se queda fuera de ellos, y el color es el de Codex (`work/claude-piedra/todas-*.jpg`, `todas.js`, `cambutal.js`). Prueba: `tests/cdxblender02_propSolids.test.ts` (pilares y altar sólidos, piso libre, la llegada cae en el piso y tiene camino de salida).
+- **Electron**, en Iguanera, Pedasol, Raspadura, Cerro Punta y Cambutal: se llega al piso, la orden de ir al pilar o al altar se queda fuera de ellos, y el color es el de Codex (`work/claude-piedra/todas-*.jpg`, `todas.js`, `cambutal.js`). Prueba: `tests/sim/cdxblender02_propSolids.test.ts` (pilares y altar sólidos, piso libre, la llegada cae en el piso y tiene camino de salida).
 - Pendiente: las Piedras de Navidad y la Barriada siguen con el modelo viejo.
 
 ## 2026-12-09 · CAM-PUL-01: cámara, zoom y clic para moverse (Claude, sesión de cámara)
@@ -335,7 +344,7 @@
 
 ## 2026-12-09 — CDX-BLENDER-02: la Piedra tallada, elegida y caminable en Iguanera; CDX-VIEJO-01…06 a la cola de Codex (Claude coordinador)
 
-- Las tres versiones de Codex (primera, monumental y tallada) están como hitos provisionales `piedra_candidata_1…3` al norte de la Piedra actual de Iguanera (606, 622 y 644; y 262), en un claro del tamaño de cada una. `scripts/integrar_piedra_candidatas.py` copia los GLB, sube el cristal a 1,6 m y pasa el color por vértice a gamma, como `staticModels` con los árboles de Codex: sin eso salían casi negras y el cielo las teñía de azul. Capturas en `work/claude-piedra/` (`frente-0-14.jpg`, `frente-0-40.jpg`, `tres-versiones.jpg`). El creador eligió la tallada (la más grande) y pidió que el interior se pudiera caminar con los pilares sólidos. Se retiraron la primera y la monumental. Los props aceptan `solids`: la huella sigue apartando árboles y aplanando el suelo, pero bloquean sólo las cajas, aquí cuatro pilares de 0,95 × 1,3 m a 3,55 m y el altar de 2,2 m. Electron: el héroe entra al piso, y el pilar y el altar lo detienen (`work/claude-piedra/dentro-38.jpg`, `dentro-12.jpg`, `dentro.js`). Prueba: `tests/cdxblender02_propSolids.test.ts`.
+- Las tres versiones de Codex (primera, monumental y tallada) están como hitos provisionales `piedra_candidata_1…3` al norte de la Piedra actual de Iguanera (606, 622 y 644; y 262), en un claro del tamaño de cada una. `scripts/integrar_piedra_candidatas.py` copia los GLB, sube el cristal a 1,6 m y pasa el color por vértice a gamma, como `staticModels` con los árboles de Codex: sin eso salían casi negras y el cielo las teñía de azul. Capturas en `work/claude-piedra/` (`frente-0-14.jpg`, `frente-0-40.jpg`, `tres-versiones.jpg`). El creador eligió la tallada (la más grande) y pidió que el interior se pudiera caminar con los pilares sólidos. Se retiraron la primera y la monumental. Los props aceptan `solids`: la huella sigue apartando árboles y aplanando el suelo, pero bloquean sólo las cajas, aquí cuatro pilares de 0,95 × 1,3 m a 3,55 m y el altar de 2,2 m. Electron: el héroe entra al piso, y el pilar y el altar lo detienen (`work/claude-piedra/dentro-38.jpg`, `dentro-12.jpg`, `dentro.js`). Prueba: `tests/sim/cdxblender02_propSolids.test.ts`.
 - Modelos viejos detectados (de noviembre, con primitivas) y encargados a Codex con lámina primero y modelo después, con los mismos nombres de nodo: edificios del pueblo (CDX-VIEJO-01), muelle y lancha (02), utilería (03), objetos y recolección (04), naturaleza suelta (05) e interiores (06).
 
 ## 2026-12-09 · Suelo de tierra bajo el pasto, pasto tupido y viento sin gelatina (Claude «REB-14»)
@@ -343,7 +352,7 @@
 - **TEX-INT-01, regla de tierra.** La zona de pasto ya no lleva `pasto_sabana`: usa la familia `tierra` (las variantes del sendero calibradas a un tono oscuro y húmedo, PROPUESTA) con manchas de hojarasca por ruido. Capturas y coste en `work/claude-texint01/tierra/` (`mosaico2.jpg`, `serie2.log`: 136 fps en el muelle).
 - **VEG-DENS-01.** Medido en cuatro sitios de Iguanera (`work/claude-vegdens01/antes.log`, `despues.log`): ≈0,1 matas de hierba por m²; presupuesto por trozo, anillos y densidad no limitaban. PROPUESTA: hierba 0,7→8 en los biomas de Iguanera y capa `pasto_sabana` ×2 en `data/ambient.json`.
 - **VEG-VIENTO-01.** `WindPlugin` dobla por especie con base firme y fase por raíz; tronco y copa comparten curva y solo las hojas tiemblan. Antes/después con la misma cámara en `work/claude-vegviento01/viento-antes.jpg` y `viento-despues.jpg`. Las sombras siguen estáticas.
-- **Pruebas.** `tests/groundSplat.test.ts` comprueba que el suelo no carga textura de pasto; `tests/vegViento01.test.ts` es nuevo.
+- **Pruebas.** `tests/world/groundSplat.test.ts` comprueba que el suelo no carga textura de pasto; `tests/render/vegViento01.test.ts` es nuevo.
 
 ## 2026-12-09 · CDX-VEG-02, integración de los árboles de Codex
 
@@ -368,7 +377,7 @@
 - **Pasos.** La regla del sonido (`src/audio/surface.ts`, de otra sesión) usa arena por debajo de mar+1,9 y sendero con borde < 0,4. La textura usa rampas que cubren esos cortes; no se tocó ese archivo.
 - **Coste sin vsync.** En los seis puntos medidos el render no empeora: muelle 137,5→147,4 fps, bosque 144,4→153,5, playa 161,8→174. Mismas mallas activas. Datos en `coste-antes.log` y `coste-despues.log`.
 - **Capturas.** Muelle, playa, sendero al faro, bosque y loma, a altura de juego y rasante, a las 3, 5 y 72 (tres horas), antes y después, más cerca y letrero de cerca. Están en `work/claude-texint01/capturas/`.
-- **Validación.** `tests/groundSplat.test.ts` (12) y `tests/repeatTextures.test.ts` (5). `npm test` da 5.676 aprobadas; typecheck, build y docs:check en verde.
+- **Validación.** `tests/world/groundSplat.test.ts` (12) y `tests/render/repeatTextures.test.ts` (5). `npm test` da 5.676 aprobadas; typecheck, build y docs:check en verde.
 
 ## 2026-12-09 · CDX-TEX-01 y CDX-VEG-02: muestras en la escena de Iguanera (Codex)
 
@@ -384,7 +393,7 @@
   - farWorld sigue el relieve real bajo las páginas cargadas (`farVertexHeight`).
   - Mosaico de muelle y faro, este y oeste, mañana, mediodía y tarde, con tiempo despejado forzado: `work/claude-pul/hor/mosaico-despues.jpg`. Las tomas «antes» están en la misma carpeta.
 - **Interior.** Pesos PROPUESTA en `data/vegetation.json` (`_isla04`). Árboles del interior: de 233 a 173. Indio desnudo: de 69 a 16. Corotú: de 29 a 43. Conteos en `work/claude-pul/arboles-{antes,despues}-isla04.json`; capturas en `hor/mosaico-interior.jpg`.
-- **Validación.** Pruebas nuevas en `tests/pul_suelo_bandas.test.ts` (7) y `tests/farWorldFloor.test.ts`. `npm test` da 5.659 aprobadas; typecheck, build y docs:check en verde.
+- **Validación.** Pruebas nuevas en `tests/render/pul_suelo_bandas.test.ts` (7) y `tests/render/farWorldFloor.test.ts`. `npm test` da 5.659 aprobadas; typecheck, build y docs:check en verde.
 
 ## 2026-12-07 · UI-PUL-04: pulido del HUD tras el recorrido (Claude «FG · Interfaz»)
 
@@ -468,7 +477,7 @@
 
 - `AmbientView` conserva la fusión por chunk/anillo, construcción limitada por fotograma y LOD por distancia; ahora solo el anillo `prop` recibe sombras dinámicas.
 - Electron `jlDet03Rendimiento`: A/B con 25 muestras por modo en Iguanera, Pedasol y Sabanas; 7/7 checks, consola limpia, mínimos optimizados 93,6 / 88,8 / 75,3 FPS. El cambio no mostró una ganancia uniforme, pero el peor mínimo medido supera 60 FPS.
-- Tabla antes/después, fuentes, muestras y capturas revisadas: `work/junie-jldet03/TABLA_FPS.md` y `work/junie-jldet03/medicion/`. `tests/jldet03_ambientShadows.test.ts` (1/1), `npm test` (516 archivos, 5.630 aprobadas, 1 omitida y 1 `todo`), typecheck y `docs:check`.
+- Tabla antes/después, fuentes, muestras y capturas revisadas: `work/junie-jldet03/TABLA_FPS.md` y `work/junie-jldet03/medicion/`. `tests/render/jldet03_ambientShadows.test.ts` (1/1), `npm test` (516 archivos, 5.630 aprobadas, 1 omitida y 1 `todo`), typecheck y `docs:check`.
 
 ## 2026-12-07 · MAPA-01, UI-PUL-01…03 y CHAT-01: pulido de interfaz (Claude «FG · Interfaz»)
 
@@ -488,7 +497,7 @@
 - **Vegetación.** `treeClearance` (PROPUESTA) deja los árboles a 3 m o más de plataformas y caminos, y ninguna mata ni roca sobre una plataforma. Los pesos de árbol de los biomas `iguanera*` quedan a la mitad. Árboles en la isla: 604 antes, 315 ahora; junto a camino o plataforma: 7 y 11 antes, 0 ahora (`arboles-*.json`).
 - **Horizonte.** Los «rectángulos» eran trozos de terreno cuyo borde leía la página vecina sin cargar como altura 0. `HeightField.sample` lee ahora la vecina cargada.
 - **Validación.**
-  - `tests/isla01_asiento.test.ts` 6/6. `npm run typecheck` y `npm run build` en verde.
+  - `tests/world/isla01_asiento.test.ts` 6/6. `npm run typecheck` y `npm run build` en verde.
   - `npm test`: 510 archivos pasaron y 1 falló, `jl98_i18nCoverage`, por el cambio concurrente de `src/ui/menus/index.ts` (UI-PUL-01), que no es de esta tarea.
   - Simulación J-R4 (`work/claude-isla01/sim.log`): 14/15. La derrota (ember_vanguard, semilla 1) gana con la vegetación de HEAD, pero con las semillas 6–10 las dos configuraciones dan 3/5 con muertes en semillas distintas (`sim-ev-*.log`). Es azar del combate, no efecto del cambio.
   - Capturas antes y después del faro, el muelle, la fonda y el horizonte a tres horas en `work/claude-isla01/capturas/` (`cmp-*.jpg` las pone lado a lado).
@@ -497,13 +506,13 @@
 ## 2026-12-07 · JL-DET-02: flores, pastos y piedras de borde (Junie)
 
 - `data/ambient.json` reparte pasto de sabana, pasto alto/matas junto a caminos, flores y piedras de borde REB-20 con pesos por bioma. Las diez capas son atravesables y quedan fuera de caminos y `flatAreas`, incluidos los claros de combate de REB-14; no se añadieron assets ni se tocaron cifras de balance.
-- `tests/jldet02_ambientLayers.test.ts` (2/2; tres trozos bajo el tope de 900 y capas fuera de caminos/claros), `tests/ambient.test.ts` (6/6) y `npm run typecheck` en verde. `npm test`: 510 archivos pasaron y 1 quedó omitido; falló solo `jl98_i18nCoverage.test.ts` por el nuevo texto «Más» sin inglés en el cambio concurrente UI-PUL-01 de `src/ui/menus/index.ts` (5.565 pruebas pasaron, 1 falló y 1 `todo`).
+- `tests/sim/jldet02_ambientLayers.test.ts` (2/2; tres trozos bajo el tope de 900 y capas fuera de caminos/claros), `tests/render/ambient.test.ts` (6/6) y `npm run typecheck` en verde. `npm test`: 510 archivos pasaron y 1 quedó omitido; falló solo `jl98_i18nCoverage.test.ts` por el nuevo texto «Más» sin inglés en el cambio concurrente UI-PUL-01 de `src/ui/menus/index.ts` (5.565 pruebas pasaron, 1 falló y 1 `todo`).
 - Electron `jlDet01Terreno`: 4/4, consola limpia, 75/75 muestras ≥60 FPS (mínimo 70,9); capturas de Iguanera, Pedasol y Sabanas revisadas en `work/junie-jldet02/electron/`.
 
 ## 2026-12-07 · JL-DET-01: suelo con más detalle (Junie)
 
 - `terrainView.ts` conserva geometría y splat; `terrainViewLogic.ts` añade variación determinista por bioma/pendiente a varias escalas, tierra y piedritas en caminos y arena húmeda alineada con la costa ondulada del atlas. No se añadieron assets ni se cambiaron cifras; CDX-TEX-01 sigue pendiente de elección del creador.
-- `tests/jldet01_terrainSurface.test.ts` (6/6), `npm test` (507 archivos, 5.547 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check` en verde.
+- `tests/render/jldet01_terrainSurface.test.ts` (6/6), `npm test` (507 archivos, 5.547 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check` en verde.
 - Electron `jlDet01Terreno`: 4/4 checks, consola limpia, 25 muestras por ubicación en Iguanera/Pedasol/Sabanas y 75/75 sobre 60 FPS (mínimo 81,8). Capturas antes/después y `jl-det-01-fps.json` revisados en `work/junie-jldet01/`.
 
 ## 2026-12-07 · REB-16: misiones principales con las familias nuevas (bloqueada)
@@ -515,7 +524,7 @@
 
 - `data/zones.json` activa `pedasol_loma` 3–6, `sabanas_gallotes` 5–7 y `sabanas_comejenal` 7–10; los rangos de sus familias y jefes se acotan de forma explícita. Densidad, grupo y reaparición se conservan; el resto de Sabanas sigue por distancia. No se cambiaron cifras existentes.
 - `data/vegetation.json` replica el bioma de Sabanas en las tres áreas; `src/art/patterns.ts` hereda el patrón de la zona con el mismo nombre visible sin tocar `data/art/**`. Los presets y las expectativas de las misiones reflejan las subzonas.
-- Verificación: `tests/rd02_zoneBands.test.ts` (4/4), `npm test` (506 archivos; 5.541 aprobadas, 1 omitida y 1 `todo`), `npm run build` con typecheck y Electron `jr2ComejenNido` (6/6, consola limpia). Capturas revisadas: `work/junie-rd02/electron/jr2-nido-invocando.jpg` y `jr2-nido-roto.jpg`.
+- Verificación: `tests/sim/rd02_zoneBands.test.ts` (4/4), `npm test` (506 archivos; 5.541 aprobadas, 1 omitida y 1 `todo`), `npm run build` con typecheck y Electron `jr2ComejenNido` (6/6, consola limpia). Capturas revisadas: `work/junie-rd02/electron/jr2-nido-invocando.jpg` y `jr2-nido-roto.jpg`.
 - Medidor REB-05, semilla 1 y tope 7.200 s: ember_vanguard nivel 5, storm_weaver nivel 3 y mangrove_hunter nivel 5, sin muertes; ninguna llega al 10 en esos 120 minutos. No se alteró balance. Informe y datos: `work/junie-rd02/medidor/`.
 
 ## 2026-12-07 · CDX-BLENDER-01: el faro de Codex, puesto en Iguanera
@@ -539,7 +548,7 @@
 ## 2026-12-06 · REB-14: el faro y las misiones de Iguanera, con las decisiones del creador
 
 - Creador: «Bajar densidad del faro» → subzona `iguanera_faro` (40 m, densidad 2 en vez de 6) en `data/zones.json`, con su bioma, patrón y música de Iguanera. «Satos a nivel 1–2» y luego «Ambas cosas» → `spawn.levelMax` por objetivo en `data/rpg/quests.json` (`a1_despertar` 1, `a1_piedra` 2); el tope nunca pasa del nivel del jugador (`QuestLog`), y `World.spawnQuestEnemies` solo recorta el nivel de la zona. Cifras `PROPUESTA`. Anotado en `ACCIONES_CREADOR.md` y `00_DECISIONES.md`, con la corrección de que `a1_piedra` no tiene lobo alfa.
-- Pruebas nuevas: `tests/reb14_faroIguanera.test.ts`, `tests/reb14_piedraNivel.test.ts`, `tests/reb14_nivelMision.test.ts`. `reb04_misiones` y `patterns` aceptan la subzona del faro como parte de Iguanera (mismo nombre, mismo patrón).
+- Pruebas nuevas: `tests/sim/reb14_faroIguanera.test.ts`, `tests/sim/reb14_piedraNivel.test.ts`, `tests/rpg/reb14_nivelMision.test.ts`. `reb04_misiones` y `patterns` aceptan la subzona del faro como parte de Iguanera (mismo nombre, mismo patrón).
 - Simulación rápida de J-R4 (`work/claude-reb14/jr4sim.ts`, mundo de `scripts/rebanada/medidor.ts`, bot «medio»): las tres clases × 8 semillas recorren la ruta entera de Iguanera, faro y pasaje incluidos. 23/24 completos y ninguna muerte; el que falta se queda sin intentos de pesca para el pasaje. Resultado en `work/claude-reb14/jr4sim.{log,json}`.
 - J-R4 en Electron (`scripts/qaElectron.mjs`) se defiende si le atacan al andar o al pescar, y vuelve por los senderos desde el monte y la roca del sur. Corrida `work/claude-reb14/electron-14.log`: las cinco misiones de la isla, las dos pescas, el faro y el cruce a Pedasol vivos (106/107). Se agota el tope de 1500 s camino de Sabanas.
 - `npm test`: 5533 en verde; falla solo `jl259_glbValidator` por `assets/models/flora_rebanada.glb`, de REB-20 y sin commit. Typecheck y `docs:check` en verde.
@@ -570,7 +579,7 @@
 - `validar_flora_rebanada.py` comprueba nombres, apoyo en el suelo, huella centrada, topes de triángulos, un material y color sin tramos planos.
 - El motor ahora lee COLOR_0 en `src/render/catalogGeometry.ts` (VEC3 o VEC4; float o entero normalizado) y lo multiplica por el color del material. `ambientView` carga los dos catálogos.
 - Las 53 huellas entran en `data/ambient.json` (`pieces`); las cuatro grandes son sólidas. No se tocaron las capas: Junie las reparte en JL-DET-02.
-- Prueba nueva: `tests/reb20_floraColor.test.ts`.
+- Prueba nueva: `tests/render/reb20_floraColor.test.ts`.
 - En Electron, la fila de piezas junto al jugador en el muelle de Iguanera se ve en `work/claude-reb20/qa/shots/piezas-{juego,cerca}.jpg`. Las capturas «antes» por zona están en `qa/shots/antes-*`. Las de «después» por zona esperan a que JL-DET-02 coloque las piezas.
 - Pendiente: pulir los monstruos de la rebanada (también los de REB-17) y los héroes, en la tanda 2.
 
@@ -639,7 +648,7 @@
 
 **Qué se hizo:** se quitó `scaling.flatPerLevel.armor` de `data/zones.json` y la excepción que permitía al parser ignorarla. El resto de cifras de escalado queda intacto. La prueba comprueba que la clave no aparece en los datos y que, si se reintroduce, el parser la rechaza.
 
-**Validación:** la prueba nueva falló antes del cambio al encontrar `armor: 0.15`; después `tests/zones.test.ts` pasó (17/17), `npm test` pasó (500 archivos, 5.510 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` terminó limpio y `npm run docs:check` pasó.
+**Validación:** la prueba nueva falló antes del cambio al encontrar `armor: 0.15`; después `tests/sim/zones.test.ts` pasó (17/17), `npm test` pasó (500 archivos, 5.510 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` terminó limpio y `npm run docs:check` pasó.
 
 **Evidencia:** `work/junie-rd04/RESULTADO.md`. No aplica Electron: cambio de datos y validación, sin cambio visual.
 
@@ -838,13 +847,13 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-03 — J-R6: verificar integridad de las familias (Junie)
 
-**Archivos:** `tests/jr6_familyDataIntegrity.test.ts`, `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jr6_familyDataIntegrity.test.ts`, `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** prueba para los 11 arquetipos con `family`: cada `_origen` apunta a un arquetipo existente, cada nombre español tiene traducción inglesa en `data/i18n/en.content.json` y cada `enemy.<id>` resuelve a un modelo declarado en `data/assets.json`. Incluye controles negativos para datos ausentes y un origen inexistente. Los datos actuales pasan; no se cambiaron cifras, traducciones ni activos.
 
-**Validación:** `tests/jr6_familyDataIntegrity.test.ts` (3/3); `npm test` (497 archivos; 5.474 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`; `npx tsc --noEmit`; `npm run docs:check`.
+**Validación:** `tests/world/jr6_familyDataIntegrity.test.ts` (3/3); `npm test` (497 archivos; 5.474 aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`; `npx tsc --noEmit`; `npm run docs:check`.
 
-**Evidencia:** `tests/jr6_familyDataIntegrity.test.ts` y `work/junie-jr6/vitest-results.json`. No aplica Electron: sin cambio visual.
+**Evidencia:** `tests/world/jr6_familyDataIntegrity.test.ts` y `work/junie-jr6/vitest-results.json`. No aplica Electron: sin cambio visual.
 
 ---
 
@@ -881,13 +890,13 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-03 — J-R5: claros de pelea para grupo (Junie)
 
-**Archivos:** `scripts/audit/worldDensity.ts`, `scripts/audit/densityOptions.ts`, `tests/auditDensity.test.ts`, fila J-R5 de `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/audit/worldDensity.ts`, `scripts/audit/densityOptions.ts`, `tests/data/auditDensity.test.ts`, fila J-R5 de `docs/TAREAS.md`; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `audit:density` acepta `--radius` (6 m por defecto) y registra, por ancla, la zona y el centro válido más cercano para disco de 6 m y disco grupal del radio elegido. No cambia datos ni cifras del juego.
 
 **Hallazgo:** de 29 anclas, las 18 asignadas a zonas encuentran ambos claros dentro de 12 m. Las diez que no encuentran disco grupal están fuera del rectángulo auditado y sin zona; se documentan como ubicaciones aún fuera del mapa medido, no como defectos jugables.
 
-**Validación:** `tests/auditDensity.test.ts` (3/3); `npx vitest run` (496 archivos; 5.471 aprobadas, 1 omitida y 1 `todo`); `npx tsc --noEmit`; `npm run typecheck`; `npm run docs:check`; `git diff --check`; `npm run audit:density -- --radius=12` (3.000 posiciones, cuatro radios).
+**Validación:** `tests/data/auditDensity.test.ts` (3/3); `npx vitest run` (496 archivos; 5.471 aprobadas, 1 omitida y 1 `todo`); `npx tsc --noEmit`; `npm run typecheck`; `npm run docs:check`; `git diff --check`; `npm run audit:density -- --radius=12` (3.000 posiciones, cuatro radios).
 
 **Evidencia:** `work/junie-grp04/RESULTADO.md` y salida reproducible en `work/auditoria-densidad/resultados.json`.
 
@@ -958,7 +967,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 - FPS y tiempo de fotograma: ON y OFF dan lo mismo dentro del ruido.
 
 **Validación:**
-- `npm test`: `tests/audioReactive.test.ts` y `tests/audioReactiveIsolation.test.ts`. Esta última comprueba que la simulación no importa audio y que la misma pelea con o sin audio, con ruido o con mute da los mismos sucesos, daño y enfriamientos.
+- `npm test`: `tests/audio/audioReactive.test.ts` y `tests/sim/audioReactiveIsolation.test.ts`. Esta última comprueba que la simulación no importa audio y que la misma pelea con o sin audio, con ruido o con mute da los mismos sucesos, daño y enfriamientos.
 - `npm run typecheck`, `npm run build` (el `dist/` solo lleva `index.html`) y `npm run docs:check`.
 - Electron con CDP.
 
@@ -968,7 +977,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-03 — J-R2: preset de prueba del nido en Sabanas (Junie)
 
-**Archivos:** `data/dev/presets.json`, `src/main.ts`, `tests/guardadoPresets.test.ts`, `scripts/qaElectron.mjs`, documentación de estado y tareas; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/dev/presets.json`, `src/main.ts`, `tests/sim/guardadoPresets.test.ts`, `scripts/qaElectron.mjs`, documentación de estado y tareas; casilla local en `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** se añadió el preset manual de nivel 6 `jr2_sabanas_comejenal` en (380, 92), zona `sabanas`, y se conectó al buscador y constructor de guardados de PRE-01. No se activaron los spawns de REB-03 ni se cambiaron cifras productivas. El escenario Electron crea el nido de QA, espera dos comejenes invocados y rompe el nido con un ataque básico; para hacer verificable la captura de muerte, fija el nido en 1 PV antes del ataque. Esto no mide balance.
 
@@ -1008,11 +1017,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-01 — REB-02b: comejenes y el nido (Junie, parcial; bloqueada)
 
-**Archivos:** `src/sim/{bossPhases,crowd,enemies,world}.ts`, `src/rpg/content.ts`, `data/{assets,enemies}.json`, `data/i18n/en.content.json`; `tests/reb02b_comejenes.test.ts` y pruebas de catálogo/rango.
+**Archivos:** `src/sim/{bossPhases,crowd,enemies,world}.ts`, `src/rpg/content.ts`, `data/{assets,enemies}.json`, `data/i18n/en.content.json`; `tests/sim/reb02b_comejenes.test.ts` y pruebas de catálogo/rango.
 
 **Qué se hizo:** cuatro arquetipos estables con fichas RPG heredadas de sus fuentes; nido estático que invoca `comejen_raso` con tope, separación que respeta cuerpos inmóviles, muerte de esbirros sin XP y fases del comejenal mayor por cada umbral de boca. Los cuatro usan el GLB `cangrejo` existente con paletas diferenciadas; no se añadió ningún asset. Los spawns de zona corresponden a REB-03.
 
-**Validación:** `npm test` (491 archivos, 5.427 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` y `tests/reb02b_comejenes.test.ts` (6/6). Electron `jl330Enemigos`: 4/4, 0 errores de consola. `data/dev/presets.json` contiene `presets: []`, por lo que no se pudo hacer la captura pedida con una partida de prueba; la tarea queda bloqueada hasta disponer de un preset autorizado.
+**Validación:** `npm test` (491 archivos, 5.427 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck` y `tests/sim/reb02b_comejenes.test.ts` (6/6). Electron `jl330Enemigos`: 4/4, 0 errores de consola. `data/dev/presets.json` contiene `presets: []`, por lo que no se pudo hacer la captura pedida con una partida de prueba; la tarea queda bloqueada hasta disponer de un preset autorizado.
 
 **Evidencia:** captura diagnóstica y `resultado.json` en `work/junie-reb02b/electron/comejen_nido/`.
 
@@ -1020,11 +1029,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-01 — REB-02c: Gallotes, picada sobre el herido (Junie)
 
-**Archivos:** `src/sim/enemies.ts`, `src/sim/participants.ts`, `src/sim/world.ts`, `src/rpg/enemy.ts`, `src/rpg/content.ts`; `data/enemies.json`, `data/rpg/enemies.json`, `data/assets.json`, `data/i18n/en.content.json`; `tests/reb02c_gallotes.test.ts` y pruebas de catálogo; documentación de la rebanada.
+**Archivos:** `src/sim/enemies.ts`, `src/sim/participants.ts`, `src/sim/world.ts`, `src/rpg/enemy.ts`, `src/rpg/content.ts`; `data/enemies.json`, `data/rpg/enemies.json`, `data/assets.json`, `data/i18n/en.content.json`; `tests/sim/reb02c_gallotes.test.ts` y pruebas de catálogo; documentación de la rebanada.
 
 **Qué se hizo:** `targeting: "weakest"` selecciona en cada decisión al participante vivo y visible con menor porcentaje de vida, con desempate por cercanía; sin el dato se mantiene la selección existente. Se añadieron `gallote_pelon`, `talingo_carterista`, `tijereta_ladrona` y `gallote_rey`, con cifras heredadas de `melee`/`alpha_wolf`, sus modelos de ave y traducciones. Los spawns de zona quedan en REB-03, sin tocar los archivos de Claude A.
 
-**Validación:** `npm test` (490 archivos; 5.421 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `tests/reb02c_gallotes.test.ts` (6/6) y `npm run docs:check`.
+**Validación:** `npm test` (490 archivos; 5.421 aprobadas, 1 omitida y 1 `todo`), `npm run typecheck`, `tests/sim/reb02c_gallotes.test.ts` (6/6) y `npm run docs:check`.
 
 **Evidencia:** capturas Electron revisadas de las cuatro aves en `work/junie-reb02c/electron/`.
 
@@ -1032,15 +1041,15 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-01 — REB-02d: Duendes, esconderse y robar del suelo (Junie)
 
-**Archivos:** `src/sim/enemies.ts`, `src/sim/world.ts`, `src/render/enemyView.ts`, `src/rpg/content.ts`; `data/assets.json`, `data/enemies.json`, `data/i18n/en.content.json`; `tests/reb02d_duendes.test.ts` y pruebas de catálogo/rango.
+**Archivos:** `src/sim/enemies.ts`, `src/sim/world.ts`, `src/render/enemyView.ts`, `src/rpg/content.ts`; `data/assets.json`, `data/enemies.json`, `data/i18n/en.content.json`; `tests/sim/reb02d_duendes.test.ts` y pruebas de catálogo/rango.
 
 **Qué se hizo:** se añadieron `duende_tirapiedras`, `duende_escondedor` y `duende_ladron`, con fichas RPG heredadas de arquetipos del mismo papel y referencias a modelos procedurales existentes. El Escondedor se oculta al resolver un ataque; no es blanco directo mientras está oculto, pero sí recibe ataques de área, reaparece por tiempo o cercanía y revela el cadáver si muere oculto. El Ladrón toma el objeto o las monedas más cercanas del suelo, huye del participante vivo más cercano y devuelve el mismo botín al morir. No se cambiaron cifras productivas ni spawns de zona.
 
-**Validación:** `tests/reb02d_duendes.test.ts` (9/9), pruebas de contenido/animación/rango/auditoría (44/44), `npm test` (492 archivos aprobados, 1 omitido; 5.436 aprobadas y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check`.
+**Validación:** `tests/sim/reb02d_duendes.test.ts` (9/9), pruebas de contenido/animación/rango/auditoría (44/44), `npm test` (492 archivos aprobados, 1 omitido; 5.436 aprobadas y 1 `todo`), `npm run typecheck`, `npm run build` y `npm run docs:check`.
 
 **Electron:** aparecen los tres IDs en la escena; la captura es diagnóstica y no una aprobación visual. Hubo un único `404` de `__local-music/local.json`, recurso de música local opcional.
 
-**Evidencia:** `tests/reb02d_duendes.test.ts` y `work/junie-reb02d/electron-final-20261201/duendes-raspadura-enescena.jpg`.
+**Evidencia:** `tests/sim/reb02d_duendes.test.ts` y `work/junie-reb02d/electron-final-20261201/duendes-raspadura-enescena.jpg`.
 
 ---
 
@@ -1052,7 +1061,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 - **Rótulo.** En una zona segura, la barra superior ya no añade la Piedra Pintada más cercana. En la fonda decía «Fonda del camino · Pedasol · zona segura», y ahora dice «Fonda del camino · zona segura».
 - **Pesca.** Pedasol tiene su sitio, `costa_pedasol` («Orilla del muelle de Pedasol»), en una poza de orilla nueva de `data/terrain.json` (`ponds`), en (498, 40), radio 7, al sur del muelle. Sus cifras y tablas están copiadas de `poza_iguanera` (`_origen`).
 
-**Validación:** `npm test`, `npm run typecheck` y `npm run docs:check`. La pesca de cada sitio en 60 s simulados (`tests/rj26_openWorldFishing.test.ts`) incluye el nuevo.
+**Validación:** `npm test`, `npm run typecheck` y `npm run docs:check`. La pesca de cada sitio en 60 s simulados (`tests/sim/rj26_openWorldFishing.test.ts`) incluye el nuevo.
 
 **Evidencia:** `work/claude-reb03/rotulo/` (antes y después en la fonda y en el corotú).
 
@@ -1103,7 +1112,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-12-01 — REB-04: misiones 1–5, secundarias y despertar por clase (Claude B)
 
-**Archivos:** `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/i18n/en.content.json`, `data/stones.json` (solo la lancha `iguanera_pedasol`, con permiso del coordinador), `src/rpg/contracts.ts`, `src/rpg/content.ts`, `src/rpg/quests.ts`, `src/ui/map/mapLogic.ts`, `tests/reb04_misiones.test.ts` (nueva), `tests/rpg/quests.test.ts`, `tests/rpg/questChain.test.ts`, `tests/zones.test.ts`.
+**Archivos:** `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/i18n/en.content.json`, `data/stones.json` (solo la lancha `iguanera_pedasol`, con permiso del coordinador), `src/rpg/contracts.ts`, `src/rpg/content.ts`, `src/rpg/quests.ts`, `src/ui/map/mapLogic.ts`, `tests/rpg/reb04_misiones.test.ts` (nueva), `tests/rpg/quests.test.ts`, `tests/rpg/questChain.test.ts`, `tests/sim/zones.test.ts`.
 
 **Qué se hizo:**
 - **Principal.** Hay cinco misiones, `a1_despertar` → `a1_piedra` → `a1_cruce` → `a1_duendes` → `a1_estacas`, en Iguanera, Pedasol y las Sabanas. Cada una lleva una nota `_cuenta` que dice quién le debe qué a quién. La lancha a Pedasol ya no espera a `q_igu_marcas`, sino al pasaje (`a1_cruce`).
@@ -1120,13 +1129,13 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 - **Reparto de XP (PROPUESTA):** la principal da 10 070 XP (39 % de las 25 715 que llevan al nivel 10), las secundarias 5 510 (21 %) y cada misión de clase 1 100.
 - **Estado.** Todos los textos y cifras son borrador. Las misiones nuevas llevan `_estado: PROPUESTA…`.
 
-**Pruebas acotadas.** `tests/zones.test.ts` («primera franja») y `tests/rpg/questChain.test.ts` miran ahora solo la cadena «Encargos del pueblo». Lo que dejaron de mirar lo cubre `tests/reb04_misiones.test.ts`:
+**Pruebas acotadas.** `tests/sim/zones.test.ts` («primera franja») y `tests/rpg/questChain.test.ts` miran ahora solo la cadena «Encargos del pueblo». Lo que dejaron de mirar lo cubre `tests/rpg/reb04_misiones.test.ts`:
 - «cada misión caza en su zona» exige que los monstruos de cada misión de Iguanera caigan en la zona `iguanera` y que los de Pedasol y las Sabanas caigan en `sabanas`. Pedasol es zona segura y su entorno es `sabanas`.
 - «las cadenas jugadas con la sesión» recorre la cadena de cada clase del nivel 1 al 10.
 
 **Validación:**
 - `npx tsc --noEmit` pasa limpio.
-- `tests/reb04_misiones.test.ts` (13 pruebas) y `tests/zones.test.ts` pasan.
+- `tests/rpg/reb04_misiones.test.ts` (13 pruebas) y `tests/sim/zones.test.ts` pasan.
 - `npm test` da 4 fallos ajenos: la zona `fonda_sabanas` de REB-03, todavía sin commitear (música, patrón, bioma y senda).
 
 **Evidencia:** `work/claude-reb04/capturas/` (recorrido en Electron con `work/claude-reb04/recorrido.mjs`).
@@ -1159,7 +1168,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 **Qué se hizo:** `EnemyInfoDef` admite `family` opcional, limitado a `duendes`, `comejenes` o `gallotes`; `parseEnemyInfo` conserva el valor y omite la propiedad si falta. No se modificaron los JSON productivos: las 72 fichas actuales siguen idénticas cuando no incluyen familia.
 
-**Validación:** La prueba nueva falló antes del cambio para los tres valores y para el valor inválido; después `tests/rpg/content.test.ts` pasó 14/14 y las 72 fichas actuales quedaron iguales al retirar la familia de prueba. `npm run typecheck` y `npm run docs:check` (255 rutas) terminaron limpios. La última ejecución de `npm test`, con cambios concurrentes de REB-04, tuvo 5.401 aprobadas y 2 fallidas: `tests/reb04_misiones.test.ts` (el punto `c_hilo_suelto` no es transitable) y `tests/zones.test.ts` (`fonda_sab` queda fuera de zona segura); la suite previa a esos cambios pasó completa. No se modificaron esos archivos. No aplica Electron: cambio de parser sin efecto visual.
+**Validación:** La prueba nueva falló antes del cambio para los tres valores y para el valor inválido; después `tests/rpg/content.test.ts` pasó 14/14 y las 72 fichas actuales quedaron iguales al retirar la familia de prueba. `npm run typecheck` y `npm run docs:check` (255 rutas) terminaron limpios. La última ejecución de `npm test`, con cambios concurrentes de REB-04, tuvo 5.401 aprobadas y 2 fallidas: `tests/rpg/reb04_misiones.test.ts` (el punto `c_hilo_suelto` no es transitable) y `tests/sim/zones.test.ts` (`fonda_sab` queda fuera de zona segura); la suite previa a esos cambios pasó completa. No se modificaron esos archivos. No aplica Electron: cambio de parser sin efecto visual.
 
 **Evidencia:** `tests/rpg/content.test.ts` (regresión previa, tres valores, valor inválido y comparación de las 72 fichas).
 
@@ -1210,7 +1219,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-39: verificar hechizos libres de GCD por clase (Junie)
 
-**Archivos:** `tests/rj39_spellFreeGcdByClass.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj39/RESULTADO.md`.
+**Archivos:** `tests/data/rj39_spellFreeGcdByClass.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj39/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre todas las clases cargadas y comprueba que cada una tenga un hechizo propio marcado `offGlobalCooldown`. La cobertura actual es Vanguardia de Brasa: 10, Tejedora de Tormentas: 5 y Cazador del Manglar: 7. La prueba enumera cualquier clase que no cumpla; no se tocaron datos ni se creó una regla de juego nueva.
 
@@ -1222,11 +1231,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-37: blindar el build frente a carpetas locales (Junie)
 
-**Archivos:** `scripts/checkPublishable.mjs`, `scripts/checkPublishable.d.mts`, `scripts/buildMain.mjs`, `vite.config.ts`, `tests/rj37_buildExclusions.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj37/RESULTADO.md`.
+**Archivos:** `scripts/checkPublishable.mjs`, `scripts/checkPublishable.d.mts`, `scripts/buildMain.mjs`, `vite.config.ts`, `tests/data/rj37_buildExclusions.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj37/RESULTADO.md`.
 
 **Qué se hizo:** Vite y esbuild rechazan entradas del grafo de build dentro de `work/`, `reference_assets/` y cualquier `arte/omp-*`. Se desactivó la copia implícita de `public/` para que las fuentes de assets sean visibles al guardián; la lista de electron-builder queda limitada a `dist/**`, `dist-electron/**` y `package.json`. La prueba cubre las tres rutas, nombres parecidos permitidos, activación del guardián de Vite y la lista blanca. No se recorre `work/` (47 GB en este checkout).
 
-**Validación:** `tests/rj37_buildExclusions.test.ts` (4/4); `npm test`: 486 archivos, 5.265 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. El build transformó 4.240 módulos y terminó con `checkPublishable` correcto. No aplica Electron: el cambio se limita al pipeline de empaquetado.
+**Validación:** `tests/data/rj37_buildExclusions.test.ts` (4/4); `npm test`: 486 archivos, 5.265 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. El build transformó 4.240 módulos y terminó con `checkPublishable` correcto. No aplica Electron: el cambio se limita al pipeline de empaquetado.
 
 **Evidencia:** `work/junie-rj37/RESULTADO.md`.
 
@@ -1246,11 +1255,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-35: liberar World al cambiar de escena (Junie)
 
-**Archivos:** `src/sim/world.ts`, `src/main.ts`, `tests/rj35_sceneWorldLifetime.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj35/RESULTADO.md`.
+**Archivos:** `src/sim/world.ts`, `src/main.ts`, `tests/world/rj35_sceneWorldLifetime.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj35/RESULTADO.md`.
 
 **Qué se hizo:** `World.liveInstanceCount` lleva la cuenta de los mundos activos y `World.dispose()` decrementa una sola vez. `installWorld()` libera el mundo anterior al reemplazarlo. La prueba entra y sale del banco, la cripta y un interior con `NullEngine`, y comprueba que queda un solo mundo instalado; cada caso cierra y devuelve el contador al valor inicial. La reproducción previa al arreglo detectó 2 instancias donde debía quedar 1.
 
-**Validación:** `tests/rj35_sceneWorldLifetime.test.ts` (3/3); `npm test`: 485 archivos, 5.261 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: el cambio es de ciclo de vida interno, sin variación visual.
+**Validación:** `tests/world/rj35_sceneWorldLifetime.test.ts` (3/3); `npm test`: 485 archivos, 5.261 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: el cambio es de ciclo de vida interno, sin variación visual.
 
 **Evidencia:** `work/junie-rj35/RESULTADO.md`.
 
@@ -1258,11 +1267,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-34: impedir que la cámara atraviese muros de la cripta (Junie)
 
-**Archivos:** `src/render/cameraRig.ts`, `tests/jug05_camera.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj34/electron/`.
+**Archivos:** `src/render/cameraRig.ts`, `tests/camera/jug05_camera.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj34/electron/`.
 
 **Qué se hizo:** En modo manual, la cámara de interiores ya no conserva la distancia deseada cuando un muro cruza el rayo y la cámara terminaría al otro lado; usa la colisión analítica para detenerse antes del muro. Se conserva el comportamiento manual exterior. La prueba de regresión falló antes del arreglo (distancia de 20 m en vez de menos de 3 m). En el piso 1 la cámara se acerca al mínimo junto al muro de llegada; en los pisos 10 y 50 mantiene un encuadre despejado.
 
-**Validación:** `tests/jug05_camera.test.ts` (12/12); `npm test`: 484 archivos, 5.258 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `criptaPnjVisibilidad`: 13/13, consola limpia; capturas revisadas de pisos 1, 10 y 50.
+**Validación:** `tests/camera/jug05_camera.test.ts` (12/12); `npm test`: 484 archivos, 5.258 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `criptaPnjVisibilidad`: 13/13, consola limpia; capturas revisadas de pisos 1, 10 y 50.
 
 **Evidencia:** `work/junie-rj34/electron/jl369-piso-001.jpg`, `work/junie-rj34/electron/jl369-piso-010.jpg` y `work/junie-rj34/electron/jl369-piso-050.jpg`.
 
@@ -1270,7 +1279,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-33: probar rechazo de botín con inventario lleno (Junie)
 
-**Archivos:** `tests/rj33_fullInventoryLoot.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj33/electron/`.
+**Archivos:** `tests/sim/rj33_fullInventoryLoot.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj33/electron/`.
 
 **Qué se hizo:** Añadí una prueba de integración que llena la mochila, verifica que `short_sword` no cabe, intenta recogerlo desde el suelo y comprueba el mensaje literal, que no entra al inventario y que el mismo UID permanece en `World.loot`. No se modificaron runtime, datos ni cifras.
 
@@ -1282,7 +1291,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-32: comprobar precios de compra y recompra (Junie)
 
-**Archivos:** `tests/rj32_merchantBuybackPrices.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj32/RESULTADO.md`.
+**Archivos:** `tests/rpg/rj32_merchantBuybackPrices.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj32/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre las 824 ofertas vendibles de las tres tiendas con recompra. Para cada objeto crea una instancia con sus tiradas al máximo, compara el precio efectivo de compra con el valor de venta calculado por la sesión, la vende al mercader y verifica que el precio de recompra es exactamente lo pagado. Las 824 ofertas quedan cubiertas sin margen de arbitraje. No se modificaron runtime, datos ni cifras.
 
@@ -1306,7 +1315,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-30: probar los topes del daño por diferencia de nivel (Junie)
 
-**Archivos:** `tests/rj30_levelDiffMultiplier.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj30/RESULTADO.md`.
+**Archivos:** `tests/sim/rj30_levelDiffMultiplier.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj30/RESULTADO.md`.
 
 **Qué se hizo:** Añadí dos pruebas de `levelDiffMultiplier`: los datos vigentes se evalúan con diferencia de ±50 niveles y una configuración controlada verifica que el multiplicador sigue bajo el tope a ±49, lo alcanza a ±50 y no lo rebasa a ±100, en ambos sentidos. No se modificaron runtime, datos, cifras ni reglas.
 
@@ -1318,7 +1327,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-29: probar daño y curación no negativos de hechizos (Junie)
 
-**Archivos:** `tests/rj29_spellNonnegativeEffects.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj29/RESULTADO.md`.
+**Archivos:** `tests/rpg/rj29_spellNonnegativeEffects.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj29/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre todos los hechizos de jugador no marcados `devOnly`, todos sus rangos y clases válidas (cada clase propietaria y todas para hechizos universales). Comprueba daño directo, daño adicional contra estados, daño periódico y efectos anidados en zonas/trampas con resistencias elementales por encima del tope efectivo; también verifica curaciones directas y periódicas en los extremos aleatorios. Los datos vigentes pasan; no se modificaron runtime, datos ni cifras.
 
@@ -1330,7 +1339,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-28: comprobar determinismo de World a 600 ticks (Junie)
 
-**Archivos:** `tests/rj28_worldDeterminism.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj28/RESULTADO.md`.
+**Archivos:** `tests/sim/rj28_worldDeterminism.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj28/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba de integración que crea dos mundos independientes con semilla `28`, ejecuta las mismas cinco órdenes de movimiento y ataque en los mismos ticks y simula 600 pasos de `1/60 s`. Compara estado del jugador y su personaje, enemigos y actores, mascotas, botín, proyectiles, trampas, bancos de pesca, recursos de recolección, clima, eventos y el siguiente valor del RNG; además exige que el reloj alcance los 600 ticks y que haya actividad de combate. No se modificaron el runtime, datos, cifras ni reglas.
 
@@ -1342,11 +1351,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-27: tooltips de objetos en inglés (Junie)
 
-**Archivos:** `src/i18n.ts`, `data/i18n/en.json`, `src/ui/menus/format.ts`, `tests/rj27_itemTooltipI18n.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj27/electron-final/`.
+**Archivos:** `src/i18n.ts`, `data/i18n/en.json`, `src/ui/menus/format.ts`, `tests/rpg/rj27_itemTooltipI18n.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-rj27/electron-final/`.
 
 **Qué se hizo:** Se tradujeron las líneas dinámicas del tooltip de objetos —peso, requisito de nivel, texto de pergaminos, umbrales de set, venta, arma y comparación de estadísticas— y se completaron los nombres ingleses en minúscula para aire y rayo. También se corrigió el plural de una unidad de peso y moneda. La regresión de `HEAD` se reprodujo en seis frases; los cinco tooltips aleatorios inspeccionados en Electron no conservaron texto en español. No se cambiaron nombres de contenido ni cifras.
 
-**Validación:** `tests/rj27_itemTooltipI18n.test.ts` (2/2); `npm test`: 479 archivos, 5.251 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. Electron `ingles`: cinco tooltips y 17/17 comprobaciones, consola limpia.
+**Validación:** `tests/rpg/rj27_itemTooltipI18n.test.ts` (2/2); `npm test`: 479 archivos, 5.251 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. Electron `ingles`: cinco tooltips y 17/17 comprobaciones, consola limpia.
 
 **Evidencia:** capturas revisadas en `work/junie-rj27/electron-final/`.
 
@@ -1354,7 +1363,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-26: probar la pesca en cada punto del mundo abierto (Junie)
 
-**Archivos:** `tests/rj26_openWorldFishing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj26/RESULTADO.md`.
+**Archivos:** `tests/sim/rj26_openWorldFishing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj26/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba de integración que recorre todos los puntos actuales de `data/rpg/fishing.json` (`meadow_pond` y `poza_iguanera`) con la geometría, los bancos y las tablas reales. Desde una orilla caminable, simula hasta 60 s a 60 Hz por punto, saca el pez al picar y comprueba que el objeto o las monedas recibidos corresponden a su tabla activa. No se modificaron runtime, datos, cifras ni reglas.
 
@@ -1368,9 +1377,9 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; auditoría en `work/junie-rj25/RESULTADO.md`.
 
-**Qué se hizo:** La hipótesis de que `snow` y `rain` solo afectan el render es falsa: la nieve acumulada reduce la velocidad del personaje (`WeatherSystem.moveMultiplier()` → `World.tickPlayer()`), y la lluvia reduce el daño de fuego (`World.strike()` → `weatherScaled()`, por `data/weather.json`). A intensidad plena el multiplicador de nieve queda en 0,6 y el de daño de fuego en 0,7; son valores `PROPUESTA` ya existentes, no se cambiaron. Partículas, niebla, oscurecimiento y tinte se procesan por separado en `src/render/`. La nocturnidad afecta spawns y pesca, pero es una regla temporal aparte, no un efecto específico de `snow` o `rain`. No se modificaron runtime, datos ni pruebas: `tests/mundoClima.test.ts` ya cubre ambos efectos simulados y `tests/weatherVisualLogic.test.ts` la presentación.
+**Qué se hizo:** La hipótesis de que `snow` y `rain` solo afectan el render es falsa: la nieve acumulada reduce la velocidad del personaje (`WeatherSystem.moveMultiplier()` → `World.tickPlayer()`), y la lluvia reduce el daño de fuego (`World.strike()` → `weatherScaled()`, por `data/weather.json`). A intensidad plena el multiplicador de nieve queda en 0,6 y el de daño de fuego en 0,7; son valores `PROPUESTA` ya existentes, no se cambiaron. Partículas, niebla, oscurecimiento y tinte se procesan por separado en `src/render/`. La nocturnidad afecta spawns y pesca, pero es una regla temporal aparte, no un efecto específico de `snow` o `rain`. No se modificaron runtime, datos ni pruebas: `tests/sim/mundoClima.test.ts` ya cubre ambos efectos simulados y `tests/render/weatherVisualLogic.test.ts` la presentación.
 
-**Validación:** Línea base `npx tsc --noEmit` y `npx vitest run`: 477 archivos, 5.248 aprobadas, 1 omitida y 1 `todo`, sin fallos. Pruebas dirigidas `npx vitest run tests/mundoClima.test.ts tests/weatherVisualLogic.test.ts`: 2 archivos y 33/33 pruebas aprobadas. Validación final: `npm test`, 477 archivos pasaron y 1 se omitió (5.248 aprobadas, 1 `todo`); `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (252 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual.
+**Validación:** Línea base `npx tsc --noEmit` y `npx vitest run`: 477 archivos, 5.248 aprobadas, 1 omitida y 1 `todo`, sin fallos. Pruebas dirigidas `npx vitest run tests/sim/mundoClima.test.ts tests/render/weatherVisualLogic.test.ts`: 2 archivos y 33/33 pruebas aprobadas. Validación final: `npm test`, 477 archivos pasaron y 1 se omitió (5.248 aprobadas, 1 `todo`); `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (252 rutas) y `git diff --check` limpios. No aplica Electron: sin cambio visual.
 
 **Evidencia:** `work/junie-rj25/RESULTADO.md`.
 
@@ -1390,7 +1399,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-22: comprobar bonos de los sets de ocho piezas (Junie)
 
-**Archivos:** `tests/rj22_eightPieceSetBonuses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj22/RESULTADO.md`.
+**Archivos:** `tests/rpg/rj22_eightPieceSetBonuses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj22/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba de integración que recorre los 61 sets actuales de ocho piezas. En cada uno equipa las piezas progresivamente en huecos válidos y, con el personaje refrescado, compara la fuente `set:<id>` con todos y solo los modificadores cuyos umbrales de `sets.json` ya se alcanzaron, desde 0 hasta 8 piezas. Sesenta sets declaran umbrales 2/4 y uno declara 2/4/6/8; no se modificaron runtime, datos ni cifras.
 
@@ -1402,7 +1411,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-21: verificar límite de nivel del botín (Junie)
 
-**Archivos:** `tests/rj21_enemyLootLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj21/RESULTADO.md`.
+**Archivos:** `tests/sim/rj21_enemyLootLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj21/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba de integración que escala `ancon_driver` a nivel 100, fuerza por separado las 19 entradas de su tabla `ancon_elite` y mata al enemigo mediante `World`. Cada objeto que llega al suelo corresponde a la entrada forzada y tiene nivel ≤100. Los datos vigentes ya cumplen la condición; no se modificaron runtime, datos ni cifras.
 
@@ -1426,7 +1435,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-19: probar el ataque básico del bot sin recurso (Junie)
 
-**Archivos:** `tests/rj19_botZeroResource.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj19/`.
+**Archivos:** `tests/sim/rj19_botZeroResource.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj19/`.
 
 **Qué se hizo:** Añadí una prueba de simulación para las tres clases: con el recurso fijado en 0, cada una tiene hechizos con coste en la barra, el bot detecta la falta de recurso, no lanza esos hechizos y llega a ejecutar el ataque básico. El comportamiento ya estaba implementado; no cambié runtime, cifras ni datos.
 
@@ -1438,7 +1447,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-17: conservar la barra al progresar (Junie)
 
-**Archivos:** `tests/rj17_spellbarLearning.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj17/`.
+**Archivos:** `tests/data/rj17_spellbarLearning.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj17/`.
 
 **Qué se hizo:** Añadí una prueba de regresión para las tres clases: sube al siguiente desbloqueo de hechizo propio, verifica que las ranuras iniciales no cambian de índice, aprende después un hechizo universal y vuelve a comprobar que las ranuras ocupadas se conservan. Se comprueba también que ambos hechizos nuevos aparecen en la barra. No se modificaron runtime, datos ni cifras.
 
@@ -1464,7 +1473,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 **Archivos:** `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj14/CLAVES_SIN_USO.txt`.
 
-**Qué se hizo:** La búsqueda literal en 414 archivos de ejecución halló una clave de `data/i18n/en.ui.json` sin referencia en código ejecutable: `Tope: {cap} %`. `src/ui/menus/character.ts` utiliza la etiqueta distinta `Por elemento (tope {cap} %)`. La clave candidata queda citada en `tests/r08a_i18nData.test.ts:159-161`, pero esa prueba de traducción no la convierte en uso de interfaz. No se eliminó ni cambió ningún dato, código o prueba; la evidencia contiene solo la lista pedida.
+**Qué se hizo:** La búsqueda literal en 414 archivos de ejecución halló una clave de `data/i18n/en.ui.json` sin referencia en código ejecutable: `Tope: {cap} %`. `src/ui/menus/character.ts` utiliza la etiqueta distinta `Por elemento (tope {cap} %)`. La clave candidata queda citada en `tests/data/r08a_i18nData.test.ts:159-161`, pero esa prueba de traducción no la convierte en uso de interfaz. No se eliminó ni cambió ningún dato, código o prueba; la evidencia contiene solo la lista pedida.
 
 **Validación:** Línea base: `npx tsc --noEmit` y `npx vitest run` limpios (473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`). Validación final: `npm test`, `npm run typecheck`, `npm run docs:check` y `git diff --check`.
 
@@ -1474,11 +1483,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-13: cofres y jarras alcanzables desde la llegada (Junie)
 
-**Archivos:** `tests/dungeon.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj13/RESULTADO.md`.
+**Archivos:** `tests/sim/dungeon.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj13/RESULTADO.md`.
 
 **Qué se hizo:** La prueba de conectividad de la cripta queda identificada como RJ-13 y ahora exige explícitamente 100 pisos, llegada caminable en la misma celda que `arrivalFromAbove` y accesibilidad desde ella a cada cofre y objeto rompible. Los errores identifican piso e ID; se conservan las comprobaciones de salas, escaleras y enemigos. No se modificó la simulación ni los datos. No aplica Electron: no hay cambios visuales.
 
-**Validación:** `tests/dungeon.test.ts`: 20/20; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
+**Validación:** `tests/sim/dungeon.test.ts`: 20/20; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
 
 **Evidencia:** `work/junie-rj13/RESULTADO.md`.
 
@@ -1486,11 +1495,11 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-12: enemigos generados sobre terreno caminable (Junie)
 
-**Archivos:** `tests/zones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj12/RESULTADO.md`.
+**Archivos:** `tests/sim/zones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-rj12/RESULTADO.md`.
 
 **Qué se hizo:** Añadí al escenario `zonas: mundo poblado` una aserción para cada enemigo generado: `w.grid.walkable(e.pos)` debe ser `true`. El escenario usa el mundo real con todas las zonas y semilla 7; no se modificaron la simulación, los datos ni cifras. No aplica Electron: es una prueba de simulación sin cambios visuales.
 
-**Validación:** `tests/zones.test.ts`: 17/17; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
+**Validación:** `tests/sim/zones.test.ts`: 17/17; `npm test`: 473 archivos, 5.242 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (252 rutas) y `git diff --check` limpios.
 
 **Evidencia:** `work/junie-rj12/RESULTADO.md`.
 
@@ -1498,7 +1507,7 @@ Entra como `mount_dev_falcopama_v3`, modelo `falcopama_v3`. `falcopama.glb` y `f
 
 ## 2026-11-30 — RJ-11: guardar y cargar por zona del mundo (Junie)
 
-**Archivos:** `tests/j11_saveLoadZone.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia Electron en `work/junie-rj11/electron-20261130-retry/`.
+**Archivos:** `tests/sim/j11_saveLoadZone.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia Electron en `work/junie-rj11/electron-20261130-retry/`.
 
 **Qué se hizo:** Añadí un round-trip de `SaveStore.write/read` que comprueba que las coordenadas se conservan para cada zona con áreas definidas en `data/zones.json`. El escenario Electron guardó una ubicación caminable en cada una de las 15 zonas, cerró y volvió a abrir Electron, cargó la ranura y confirmó la misma posición y zona. No cambié la lógica de producción ni los datos.
 
@@ -1579,11 +1588,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-29 — RJ-09: comprobar invocación y seguimiento de las mascotas (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/rj09_petFollowing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/sim/rj09_petFollowing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba por cada mascota de `data/rpg/pets.json`: invoca mediante su amuleto o hechizo real, recorre durante 10 s a paso fijo en un campo despejado y comprueba en cada segundo que sigue viva, se mueve y no se separa más de 10 m. El escenario Electron `rj09Mascotas` repite las cuatro invocaciones reales en Azuero sobre un tramo caminable y despejado de 70 m; retira del escenario los enemigos sin registrarlos como bajas y toma capturas al inicio y al completar los 10 s. No se modificaron datos, cifras ni comportamiento productivo.
 
-**Validación:** `tests/rj09_petFollowing.test.ts` (4/4); `npm test`: 473 archivos, 5.240 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` limpio. Electron 20/20, consola limpia; para cada mascota el jugador recorrió 60,3–60,8 m y la mascota 54,9–60,8 m, con separación máxima de 1,47–6,99 m. Revisé capturas de las cuatro mascotas junto al jugador en el campo.
+**Validación:** `tests/sim/rj09_petFollowing.test.ts` (4/4); `npm test`: 473 archivos, 5.240 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck` limpio. Electron 20/20, consola limpia; para cada mascota el jugador recorrió 60,3–60,8 m y la mascota 54,9–60,8 m, con separación máxima de 1,47–6,99 m. Revisé capturas de las cuatro mascotas junto al jugador en el campo.
 
 **Evidencia:** `work/junie-rj09/RESULTADO.md`, `work/junie-rj09/electron/rj09-mascotas.json` y ocho capturas `rj09-<id>-{invocada,10s}.jpg`.
 
@@ -1591,11 +1600,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-29 — RJ-08: validar hechizos referenciados por objetos (Junie)
 
-**Archivos:** `tests/rj08_learnSpellReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/rj08_learnSpellReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba de integridad para todos los objetos cuyo `use.kind` es `learnSpell`: `spellId` debe existir en `spells.json` y el hechizo debe tener una clase registrada en `classes.json` o `classId: null` para universal. Los diez objetos actuales cumplen; el control negativo detecta referencias a hechizos inexistentes y clases no registradas. No se modificaron datos ni comportamiento productivo.
 
-**Validación:** `tests/rj08_learnSpellReferences.test.ts` (2/2); `npm test`: 472 archivos, 5.236 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit` y `npm run typecheck` limpios; `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos sin cambio visual.
+**Validación:** `tests/data/rj08_learnSpellReferences.test.ts` (2/2); `npm test`: 472 archivos, 5.236 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit` y `npm run typecheck` limpios; `npm run docs:check` (251 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos sin cambio visual.
 
 **Evidencia:** `work/junie-rj08/RESULTADO.md`.
 
@@ -1673,11 +1682,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-29 — JL-492: probar plantilla urbana con otras medidas (Junie)
 
-**Archivos:** `tests/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que deriva un segundo plano de una copia de la plantilla de Villa Raspadura, escalada y trasladada con medidas distintas. `validarPlanUrbano()` acepta sus vías, lotes y conectividad; `validarColocacionesUrbano()` acepta un árbol en una arboleda y una piedra en la plaza. No se modificaron el juego ni los datos productivos.
 
-**Validación:** `tests/via02_planUrbano.test.ts` 8/8; `npm test`: 469 archivos, 5.228 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier y `npm run docs:check` limpios. No aplica Electron: no cambió la interfaz ni el juego.
+**Validación:** `tests/world/via02_planUrbano.test.ts` 8/8; `npm test`: 469 archivos, 5.228 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier y `npm run docs:check` limpios. No aplica Electron: no cambió la interfaz ni el juego.
 
 **Evidencia:** `work/junie-jl492/RESULTADO.md`.
 
@@ -1685,11 +1694,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-491: generar plano urbano desde plantilla aprobada (Junie)
 
-**Archivos:** `src/world/planUrbano.ts`, `tests/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/world/planUrbano.ts`, `tests/world/via02_planUrbano.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí un módulo puro que lee la plantilla aprobada de Villa Raspadura y deriva segmentos de vía, cruces, manzanas y lotes. Reutiliza `calleAncho` e `insideLot` de `urbanizacion.ts` sin reescribirlo; los validadores comprueban solapes de lotes, calzada, acceso a calle, conectividad BFS desde cada puerta y colocación de árboles y piedras fuera de calles y lotes. No se integró en una vista, porque VIA-02 solo prepara el plano.
 
-**Validación:** `tests/via02_planUrbano.test.ts` 7/7; `npm test`: 469 archivos pasaron (5.227 pruebas aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`, Prettier y `npm run docs:check` limpios. No aplica Electron: el módulo es puro y no cambia la presentación.
+**Validación:** `tests/world/via02_planUrbano.test.ts` 7/7; `npm test`: 469 archivos pasaron (5.227 pruebas aprobadas, 1 omitida y 1 `todo`); `npm run typecheck`, Prettier y `npm run docs:check` limpios. No aplica Electron: el módulo es puro y no cambia la presentación.
 
 **Evidencia:** `work/junie-jl491/RESULTADO.md`.
 
@@ -1769,7 +1778,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-482: corregir solapes del benchmark de perseguidores (Junie)
 
-**Archivos:** `src/sim/crowd.ts`, `src/sim/world.ts`, `tests/jl205_crowd.test.ts`, `tests/jl482_chaserCrowd.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/sim/crowd.ts`, `src/sim/world.ts`, `tests/sim/jl205_crowd.test.ts`, `tests/sim/jl482_chaserCrowd.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** La reproducción del escenario JL-479 falló antes del cambio con 54 pares cuya penetración superaba 5 cm. `World.tick` rehace hasta ocho veces la separación de los perseguidores para que los empujes posteriores no vuelvan a solaparlos; además, los cuerpos exactamente coincidentes ahora reciben un empuje determinista no nulo.
 
@@ -1815,7 +1824,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 **Validación:** `npm test`: 468 archivos, 5.220 aprobadas, 1 omitida y 1 `todo`, sin fallos; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (251 rutas) limpios.
 
-**Evidencia:** `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts:9-37`, `tests/rpg/progression.test.ts:187-208`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`; reserva en `work/prompts-noche/RESERVA_JUNIE.md`.
+**Evidencia:** `tests/data/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts:9-37`, `tests/rpg/progression.test.ts:187-208`, `tests/data/jl14_spellIcons.test.ts`, `tests/sim/jl304_spellCatalog.test.ts` y `tests/data/jl168_procedencia.test.ts`; reserva en `work/prompts-noche/RESERVA_JUNIE.md`.
 
 ---
 
@@ -1911,11 +1920,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — HZ-UX-01: opciones de acceso a los hechizos en Desarrollo (Claude)
 
-**Archivos:** `src/ui/spellAccess.ts`, `src/ui/menus/spellAccessInput.ts`, `src/ui/menus/screens/devSpellAccessOptions.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/index.ts`, `src/main.ts` (sólo el import, soltar la tecla y `selfBuffReach`), `src/sim/world.ts`, `data/i18n/en.json`, `scripts/i18nUi.mjs`, `tests/hzUx01_accesoHechizos.test.ts`, docs.
+**Archivos:** `src/ui/spellAccess.ts`, `src/ui/menus/spellAccessInput.ts`, `src/ui/menus/screens/devSpellAccessOptions.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/index.ts`, `src/main.ts` (sólo el import, soltar la tecla y `selfBuffReach`), `src/sim/world.ts`, `data/i18n/en.json`, `scripts/i18nUi.mjs`, `tests/sim/hzUx01_accesoHechizos.test.ts`, docs.
 
 **Qué:** el creador pidió varias opciones en Desarrollo para llegar a la fila 3 sin teclas propias. Hay cuatro modos (Fijo, Páginas, Capa y Rueda radial) con tecla a elegir, y una opción para que los apoyos «sobre ti» salgan con indicador y alcance (aliado bajo el cursor o uno mismo). Todo apagado por defecto: el juego se comporta igual hasta que se elija otra cosa.
 
-**Validación:** `tests/hzUx01_accesoHechizos.test.ts` 10/10. Las dos pruebas de idioma (`jl98_i18nCoverage`, `ui/i18n`) pedían el inglés de los textos nuevos: añadido en `data/i18n/en.json`. `scripts/i18nUi.mjs` ya no cuenta como texto los códigos de tecla (`Backquote`, `CapsLock`, `ShiftLeft`, `AltLeft`), igual que ya hacía con `Space` o `Tab`. `npm test` con `--testTimeout=30000`: 5.213 aprobadas, 0 fallos. `npm run typecheck`, `npm run build` + `checkPublishable` y `npm run docs:check`: todo limpio. En Electron (Cazador, Cripta piso 2) se probó lo siguiente:
+**Validación:** `tests/sim/hzUx01_accesoHechizos.test.ts` 10/10. Las dos pruebas de idioma (`jl98_i18nCoverage`, `ui/i18n`) pedían el inglés de los textos nuevos: añadido en `data/i18n/en.json`. `scripts/i18nUi.mjs` ya no cuenta como texto los códigos de tecla (`Backquote`, `CapsLock`, `ShiftLeft`, `AltLeft`), igual que ya hacía con `Space` o `Tab`. `npm test` con `--testTimeout=30000`: 5.213 aprobadas, 0 fallos. `npm run typecheck`, `npm run build` + `checkPublishable` y `npm run docs:check`: todo limpio. En Electron (Cazador, Cripta piso 2) se probó lo siguiente:
 - **Páginas:** º pasa a la fila 3 y Q lanza Ojo de halcón.
 - **Capa:** con Mayús mantenida la fila 3 se marca y Q la lanza.
 - **Rueda:** º abre la rueda junto al cursor, señala Ojo de halcón y lo lanza al soltar.
@@ -1927,11 +1936,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — HZ-BUG-02 y HZ-FX-01: potenciadores a 0 % y manchas de hechizos (Claude)
 
-**Archivos:** `src/rpg/effects.ts`, `src/rpg/contracts.ts`, `src/ui/menus/format.ts`, `src/render/fx/particles.ts`, `src/render/fx/spellFx.ts`, `tests/hzBug02_potenciadoresUnidades.test.ts`, `tests/hzFx01_texturaCompartida.test.ts`, `tests/hz04b_potenciadores.test.ts`, docs.
+**Archivos:** `src/rpg/effects.ts`, `src/rpg/contracts.ts`, `src/ui/menus/format.ts`, `src/render/fx/particles.ts`, `src/render/fx/spellFx.ts`, `tests/sim/hzBug02_potenciadoresUnidades.test.ts`, `tests/render/hzFx01_texturaCompartida.test.ts`, `tests/rpg/hz04b_potenciadores.test.ts`, docs.
 
 **Causas:** (HZ-BUG-02) el efecto `critChance` pasaba el % del hechizo tal cual a una estadística de 0 a 1, y las mejoras se redondeaban a décimas, así que el +0,15 de daño crítico salía 0,2 o 0; el tooltip no sumaba el `perLevel` del daño fijo. (HZ-FX-01) `ParticleSystem.dispose()` libera su textura; la de punto suave es compartida, así que el primer emisor que se apagaba dejaba congeladas, en el sitio, las partículas de todos los demás (estelas, chispas de zona, auras). Además, los proyectiles de perfil de hechizos de área no single/line se creaban y nadie los movía ni borraba.
 
-**Validación:** pruebas nuevas 2/2 y 2/2 (la de textura falla sin el arreglo); `tests/hz04b_potenciadores.test.ts` esperaba el valor erróneo 10 y se corrigió a 0,1. `npm test`: 464 archivos, 5.200 aprobadas y 1 fallo ajeno (`tests/junie/jl42_compPreview.test.ts`: la importación en frío tarda ~6 s contra el límite de 5 s; falla igual sin estos cambios y pasa con más margen). `npm run typecheck`, `npm run build` + `checkPublishable` y `npm run docs:check` limpios. En Electron (Cazador nivel 60, 33 hechizos ×3 en la Cripta, piso 2): a los 10 s quedaban 6 proyectiles y 17 emisores congelados; tras el arreglo, 0 mallas de efectos, 40 sistemas de partículas (como al entrar) y 0 congelados; los FPS pasan de ~31 a ~120 en la misma escena.
+**Validación:** pruebas nuevas 2/2 y 2/2 (la de textura falla sin el arreglo); `tests/rpg/hz04b_potenciadores.test.ts` esperaba el valor erróneo 10 y se corrigió a 0,1. `npm test`: 464 archivos, 5.200 aprobadas y 1 fallo ajeno (`tests/junie/jl42_compPreview.test.ts`: la importación en frío tarda ~6 s contra el límite de 5 s; falla igual sin estos cambios y pasa con más margen). `npm run typecheck`, `npm run build` + `checkPublishable` y `npm run docs:check` limpios. En Electron (Cazador nivel 60, 33 hechizos ×3 en la Cripta, piso 2): a los 10 s quedaban 6 proyectiles y 17 emisores congelados; tras el arreglo, 0 mallas de efectos, 40 sistemas de partículas (como al entrar) y 0 congelados; los FPS pasan de ~31 a ~120 en la misma escena.
 
 **Evidencia:** `work/claude-hzbug01/manchas.js`, `work/claude-hzbug01/npmtest.log`, `work/qa-manual/shots/hzfx01-despues.jpg`.
 
@@ -1939,11 +1948,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-471: verificar modelos e iconos de mascotas (Junie)
 
-**Archivos:** `tests/jl471_petAssetCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl471_petAssetCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre las cuatro mascotas de `data/rpg/pets.json`, resuelve sus entradas `pet.<id>` y plantillas de `data/assets.json`, comprueba que sus cuatro modelos GLB existen y que cada icono `assets/icons/pets/<id>.png` existe. En la verificación final, los modelos son `zorro.glb`, `buho.glb`, `tortuga.glb` y `lobo_espiritual.glb` (para `spirit_wolf`). OMP cambió en paralelo la plantilla local de `spirit_wolf` desde `bestia` a `lobo_espiritual`; ambos GLB existen, y el cambio en `data/assets.json` no forma parte de este commit. El control negativo detecta referencias ausentes, plantillas desconocidas, rutas inseguras y modelos procedurales inválidos. No cambié datos ni assets como parte de JL-471.
 
-**Validación:** `tests/jl471_petAssetCoverage.test.ts`: 2/2; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. La primera ejecución de `npm test` detectó cuatro GLB concurrentes sin validador declarado; OMP añadió después el validador y el registro en archivos ajenos, que no se incluyeron. Repeticiones finales de `npm test` y `npx vitest run`: 462 archivos, 5.199 aprobadas, 1 omitida y 1 `todo`, sin fallos. No aplica Electron: prueba de integridad sin cambio visual.
+**Validación:** `tests/world/jl471_petAssetCoverage.test.ts`: 2/2; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. La primera ejecución de `npm test` detectó cuatro GLB concurrentes sin validador declarado; OMP añadió después el validador y el registro en archivos ajenos, que no se incluyeron. Repeticiones finales de `npm test` y `npx vitest run`: 462 archivos, 5.199 aprobadas, 1 omitida y 1 `todo`, sin fallos. No aplica Electron: prueba de integridad sin cambio visual.
 
 **Evidencia:** `work/junie-jl471/RESULTADO.md`.
 
@@ -1951,11 +1960,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-470: validar umbrales de bonificación de sets (Junie)
 
-**Archivos:** `tests/jl470_setBonusThresholds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl470_setBonusThresholds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que cuenta las piezas de cada conjunto desde el `setId` de `items.json` y comprueba que ningún umbral de `sets.json` lo supera. Los 137 sets tienen 812 piezas asignadas y 282 umbrales válidos; el control negativo verifica que se detecta un valor superior y acepta el umbral igual al número de piezas. No se modificaron los catálogos ni las cifras.
 
-**Validación:** `tests/jl470_setBonusThresholds.test.ts`: 2/2; `npx vitest run`: 460 archivos pasan, 1 omitido, 5.192 pruebas aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad sin cambio visual.
+**Validación:** `tests/data/jl470_setBonusThresholds.test.ts`: 2/2; `npx vitest run`: 460 archivos pasan, 1 omitido, 5.192 pruebas aprobadas y 1 `todo`, sin fallos; `npx tsc --noEmit`, `npm run typecheck`, Prettier específico, `npm run docs:check` (237 rutas) y `git diff --check` limpios. No aplica Electron: prueba de integridad sin cambio visual.
 
 **Evidencia:** `work/junie-jl470/RESULTADO.md`.
 
@@ -1963,7 +1972,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — HZ-BUG-01: los apoyos se lanzan sobre uno mismo (Claude)
 
-**Archivos:** `src/sim/world.ts`, `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/hzBug01_apoyoUnoMismo.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`.
+**Archivos:** `src/sim/world.ts`, `src/rpg/contracts.ts`, `src/rpg/content.ts`, `tests/sim/hzBug01_apoyoUnoMismo.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`.
 
 **Causa:** los siete hechizos de apoyo (Fervor de fragua, Poder tejido, Telar cargado, Tempo de vendaval, Velo nulo, Pluma de enlace, Tambor de caza) llevaban `allyTargetable: true` en `spells.json`, pero el cargador no leía la marca y el alcance de `area: single` sólo aceptaba enemigos. Sin enemigo el hechizo daba «Sin objetivo» o «Fuera de alcance»; con uno, la mejora caía en el enemigo.
 
@@ -1977,11 +1986,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-469: comprobar stock y precios efectivos de los mercaderes (Junie)
 
-**Archivos:** `tests/jl469_merchantStock.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl469_merchantStock.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre todas las existencias de los mercaderes, verifica que cada objeto está en `items.json` y exige un precio efectivo finito y mayor que cero mediante `Shop.priceOf()`. Las 1.304 ofertas de los cuatro mercaderes cumplen. `mount_dev_falcopama` tiene `value: 0`, pero `dev_buhonero` fija su precio efectivo en 1; la prueba comprueba el importe real de compra y no confunde el valor base con la excepción del mercader. No se cambiaron catálogos ni cifras. Un control negativo confirma que se detectan referencias ausentes y precio cero.
 
-**Validación:** `tests/jl469_merchantStock.test.ts`: 2/2; `npm test`: 459 archivos aprobados, 5.188 tests aprobados, 1 omitido y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check`, Prettier específico y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos, sin cambios visuales.
+**Validación:** `tests/rpg/jl469_merchantStock.test.ts`: 2/2; `npm test`: 459 archivos aprobados, 5.188 tests aprobados, 1 omitido y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check`, Prettier específico y `git diff --check` limpios. No aplica Electron: prueba de integridad de datos, sin cambios visuales.
 
 **Evidencia:** `work/junie-jl469/RESULTADO.md`.
 
@@ -1989,11 +1998,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-468: validar referencias de misiones (Junie)
 
-**Archivos:** `tests/jl468_questReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl468_questReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba integral para las referencias de las misiones: PNJ que las ofrecen, reciben o aparecen en objetivos; objetos de objetivos, pesca y recompensas; y enemigos de objetivos de eliminación, contrastados con `data/enemies.json` y `data/rpg/enemies.json`. Incluye un control negativo para cada ruta. Las 9 misiones actuales pasan y no se modificaron datos ni cifras.
 
-**Validación:** `tests/jl468_questReferences.test.ts`: 2/2; `npm test`: 457 archivos pasan, 1 omitido; 5.179 pruebas aprobadas y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (236 rutas), Prettier específico y `git diff --check` limpios. No aplica Electron: prueba de integridad sin cambio visual.
+**Validación:** `tests/data/jl468_questReferences.test.ts`: 2/2; `npm test`: 457 archivos pasan, 1 omitido; 5.179 pruebas aprobadas y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (236 rutas), Prettier específico y `git diff --check` limpios. No aplica Electron: prueba de integridad sin cambio visual.
 
 **Evidencia:** `work/junie-jl468/RESULTADO.md`.
 
@@ -2001,7 +2010,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-467: validar referencias de botín y reparto (Junie)
 
-**Archivos:** `tests/jl467_lootSpoilsReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl467_lootSpoilsReferences.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba recursiva para localizar `itemId` e `itemIds` en `loot.json` y `spoils.json`, validar cada ID contra `items.json` y comprobar el detector con referencias sintéticas rotas. Las 53 tablas de `loot.json` contienen 774 referencias válidas. `spoils.json` solo declara reglas de reparto y no contiene referencias directas a objetos; si se añaden campos `itemId`/`itemIds`, la prueba también los validará. No se cambiaron los JSON, reglas ni cifras.
 
@@ -2013,7 +2022,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-466: verificar modelo o respaldo de cada enemigo (Junie)
 
-**Archivos:** `tests/jl466_enemyModelCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl466_enemyModelCoverage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre los 72 enemigos de `data/rpg/enemies.json`, resuelve la herencia de plantillas de `data/assets.json` y exige un GLB existente o un respaldo procedural válido declarado. Los 72 enemigos tienen actualmente un GLB existente; no se cambiaron datos, modelos ni procedencia.
 
@@ -2025,11 +2034,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-465: validar nombres y saludos bilingües de PNJ (Junie)
 
-**Archivos:** `tests/jl465_npcNameGreetingTranslations.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl465_npcNameGreetingTranslations.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba de integridad para los 11 PNJ de `data/rpg/npcs.json`: sus nombres no pueden estar vacíos y deben tener traducción inglesa; su saludo inicial (`hello` o `greet`) no puede estar vacío y debe tener traducción inglesa. El parser oficial resuelve los nombres de mercaderes desde `merchants.json`, incluidos en la comprobación. Los datos no se modificaron.
 
-**Validación:** `npx vitest run tests/jl465_npcNameGreetingTranslations.test.ts`: 1/1; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (235 rutas) limpios. `npm test`: 454 archivos pasan, 1 omitido; 5.172 pruebas pasan y 1 `todo`. Una ejecución previa y la aislada agotaron 5 s en `tests/junie/jl42_compPreview.test.ts` (5.069 ms), pero la suite completa final pasó sin tocar esa prueba. `git diff --check` limpio. No aplica Electron: prueba de integridad sin cambio visual.
+**Validación:** `npx vitest run tests/data/jl465_npcNameGreetingTranslations.test.ts`: 1/1; `npm run typecheck`, `npx tsc --noEmit` y `npm run docs:check` (235 rutas) limpios. `npm test`: 454 archivos pasan, 1 omitido; 5.172 pruebas pasan y 1 `todo`. Una ejecución previa y la aislada agotaron 5 s en `tests/junie/jl42_compPreview.test.ts` (5.069 ms), pero la suite completa final pasó sin tocar esa prueba. `git diff --check` limpio. No aplica Electron: prueba de integridad sin cambio visual.
 
 **Evidencia:** `work/junie-jl465/RESULTADO.md`.
 
@@ -2060,11 +2069,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-464: comprobar volumen ambiente a cero tras reiniciar (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/jl464_ambienceVolumePersistence.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/ui/jl464_ambienceVolumePersistence.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí la prueba de persistencia de `ambienceVolume: 0` y el escenario Electron `jl464AmbienteTrasReinicio`: opciones parte de `70 %`, guarda `0 %` y, tras cerrar y volver a abrir el proceso con el mismo perfil, la interfaz, `localStorage` y el volumen runtime permanecen en cero. No hizo falta modificar el runtime del juego: `normalizeOptions` y `saveOptions` ya conservaban el cero. Corregí el arnés para enlazar el receptor CDP al WebSocket nuevo tras reiniciar Electron.
 
-**Validación:** Prueba dirigida: 1/1; Electron: 4/4, consola limpia; `npm run typecheck`, `npx tsc --noEmit`, `node --check scripts/qaElectron.mjs`, `npm run docs:check` (233 rutas) y `git diff --check` correctos. `npm test`: 451 archivos pasan, 1 falla en `tests/eq10_diablicaEspeja.test.ts:106` (espera 6 modelos y encuentra 3 debido a cambios concurrentes preexistentes en `data/assets.json`/modelos; no se modificaron).
+**Validación:** Prueba dirigida: 1/1; Electron: 4/4, consola limpia; `npm run typecheck`, `npx tsc --noEmit`, `node --check scripts/qaElectron.mjs`, `npm run docs:check` (233 rutas) y `git diff --check` correctos. `npm test`: 451 archivos pasan, 1 falla en `tests/rpg/eq10_diablicaEspeja.test.ts:106` (espera 6 modelos y encuentra 3 debido a cambios concurrentes preexistentes en `data/assets.json`/modelos; no se modificaron).
 
 **Evidencia:** Capturas antes y después del reinicio `work/junie-jl464/electron/jl464-ambiente-cero-antes-reinicio.jpg` y `work/junie-jl464/electron/jl464-ambiente-despues-reinicio.jpg`; `resultado.json` en el mismo directorio.
 
@@ -2076,7 +2085,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 **Qué se hizo:** Revisé el flujo de audio y las 18 zonas no seguras de `data/zones.json`. Todas comparten la receta global de `data/audio/ambience.json`: pájaros de día, grillos de noche, viento en ambos ciclos y agua solo cerca de estanques; el sistema no selecciona ambientes por ID de región. Los tres WAV de costa, sabana y bosque nuboso que existen en `assets/audio/ambience/` no se cargan. Las zonas seguras y la cripta también reciben la receta común. No cambié el runtime, datos ni assets.
 
-**Validación:** `npx vitest run tests/audio.test.ts tests/jl462_regionMusicFolders.test.ts`: 40/40; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (233 rutas) y `git diff --check`: correctos. Las suites completas corrieron mientras cambiaban archivos ajenos concurrentes: `npx vitest run` tuvo 2 fallos de procedencia (`tests/assets.test.ts` y `tests/jl168_procedencia.test.ts`) para `assets/models/heroes_h/{cazador,centinela,oraculo}.glb`; `npm test`, más tarde, tuvo 1 fallo en `tests/eq10_diablicaEspeja.test.ts` (esperaba 6 nombres `*_anime`, encontró 3 tras cambios en `data/assets.json`). No se tocaron assets, `PROCEDENCIA.md`, `data/assets.json` ni esos tests. No aplica Electron: es un informe sin cambio visual.
+**Validación:** `npx vitest run tests/audio/audio.test.ts tests/audio/jl462_regionMusicFolders.test.ts`: 40/40; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (233 rutas) y `git diff --check`: correctos. Las suites completas corrieron mientras cambiaban archivos ajenos concurrentes: `npx vitest run` tuvo 2 fallos de procedencia (`tests/data/assets.test.ts` y `tests/data/jl168_procedencia.test.ts`) para `assets/models/heroes_h/{cazador,centinela,oraculo}.glb`; `npm test`, más tarde, tuvo 1 fallo en `tests/rpg/eq10_diablicaEspeja.test.ts` (esperaba 6 nombres `*_anime`, encontró 3 tras cambios en `data/assets.json`). No se tocaron assets, `PROCEDENCIA.md`, `data/assets.json` ni esos tests. No aplica Electron: es un informe sin cambio visual.
 
 **Evidencia:** `work/junie-jl463/INFORME.md`.
 
@@ -2084,11 +2093,11 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 ## 2026-11-28 — JL-462: comprobar contexto y carpeta de música por región (Junie)
 
-**Archivos:** `tests/jl462_regionMusicFolders.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/audio/jl462_regionMusicFolders.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que recorre las 18 zonas no seguras de `data/zones.json`, comprueba que `musicContext()` obtiene su contexto regional desde `REGION_TRACK` y que la carpeta `assets/audio/music/region/` y cada archivo Ogg asignado existen. No se cambiaron el runtime, los datos ni los assets.
 
-**Validación:** Prueba dirigida: 1/1; `npm test`: 451 archivos, 5.161 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. La primera suite completa previa al cambio falló una medición de `tests/jl70_secondaryIntegration.test.ts` (20 `SecondaryPhysics`: 0,8458 ms frente al límite de 0,5 ms); la suite final pasó sin ese fallo. No aplica Electron: prueba de integridad sin cambio visual.
+**Validación:** Prueba dirigida: 1/1; `npm test`: 451 archivos, 5.161 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. La primera suite completa previa al cambio falló una medición de `tests/render/jl70_secondaryIntegration.test.ts` (20 `SecondaryPhysics`: 0,8458 ms frente al límite de 0,5 ms); la suite final pasó sin ese fallo. No aplica Electron: prueba de integridad sin cambio visual.
 
 **Evidencia:** `work/junie-jl462/RESULTADO.md`.
 
@@ -2120,7 +2129,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 **Qué se hizo:** Medí el catálogo en el JSON del GLB y preparé el desglose por ranura y los 30 nodos de malla `obj_*` más pesados para MOD-09c. El conteo directo es 98.273 triángulos (1.727 bajo el tope de 100.000), con 402 IDs en 424 nodos. JL-259 imprime 98.245 porque su parser omite 28 triángulos de `obj_abismo_crossbow`: su accessor `POSITION` válido tiene índice 0 y la condición del test lo toma por ausente. No modifiqué el modelo ni el test.
 
-**Validación:** `npx vitest run tests/jl259_glbValidator.test.ts`: 8/8 (el resumen imprime 98.245 por el defecto descrito); `npx vitest run`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. No aplica Electron: es un informe de datos, no un cambio visual.
+**Validación:** `npx vitest run tests/data/jl259_glbValidator.test.ts`: 8/8 (el resumen imprime 98.245 por el defecto descrito); `npx vitest run`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (233 rutas) y `git diff --check` limpios. No aplica Electron: es un informe de datos, no un cambio visual.
 
 **Evidencia:** `work/junie-jl459/INFORME.md` (incluye SHA-256 del GLB, método, desglose por ranura y listado de los 30 nodos).
 
@@ -2138,7 +2147,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 **Qué se hizo:** Añadí `scripts/art/coberturaImagenes.mjs`, que contrasta las rutas esperadas con archivos existentes por familia y lista las ausencias sin fallar. Los IDs de héroes, PNJ, enemigos y zonas salen de `data/`; también reporta el alias de carga `crypt` → `cripta.jpg` y la portada fija. No se modificaron assets ni datos.
 
-**Validación:** El script reporta 6/6 retratos de héroes presentes y 109 imágenes ausentes (11 PNJ, 72 enemigos, 24 fondos de zona, `cripta.jpg` y portada), con código de salida 0. `tests/jl457_imageCoverage.test.ts`: 1/1; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit` y `node --check scripts/art/coberturaImagenes.mjs` limpios. No aplica Electron: no hubo cambio visual.
+**Validación:** El script reporta 6/6 retratos de héroes presentes y 109 imágenes ausentes (11 PNJ, 72 enemigos, 24 fondos de zona, `cripta.jpg` y portada), con código de salida 0. `tests/data/jl457_imageCoverage.test.ts`: 1/1; `npm test`: 450 archivos, 5.160 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit` y `node --check scripts/art/coberturaImagenes.mjs` limpios. No aplica Electron: no hubo cambio visual.
 
 **Evidencia:** `work/junie-jl457/INFORME.md`.
 
@@ -2190,7 +2199,7 @@ Los peinados UBC de hombre llevan el flequillo, como en las mujeres. El validado
 
 **Validación:** `npm test`, `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: auditoría documental sin cambio visual.
 
-**Evidencia:** Referencias y casillas en `work/prompts-noche/RESERVA_JUNIE.md`; pruebas existentes en `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts`, `tests/rpg/progression.test.ts`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`.
+**Evidencia:** Referencias y casillas en `work/prompts-noche/RESERVA_JUNIE.md`; pruebas existentes en `tests/data/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts`, `tests/rpg/progression.test.ts`, `tests/data/jl14_spellIcons.test.ts`, `tests/sim/jl304_spellCatalog.test.ts` y `tests/data/jl168_procedencia.test.ts`.
 
 ---
 
@@ -2278,7 +2287,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Qué se hizo:** El límite responsive del libro ya no se sobrescribe con el alto completo del viewport; el panel se acota y su cuerpo desplaza la lista. Los nombres de hechizos se envuelven a varias líneas en lugar de truncarse con puntos suspensivos.
 
-**Validación:** `tests/jl444_spellbookOverflow.test.ts` pasó 2/2; Electron `jl444Spellbook` pasó 11/11 con 42 hechizos aprendidos a 1920×1080 y 1366×768, sin nombres cortados ni errores de consola. `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run build` (incluye `checkPublishable`) y `npm run docs:check` limpios.
+**Validación:** `tests/data/jl444_spellbookOverflow.test.ts` pasó 2/2; Electron `jl444Spellbook` pasó 11/11 con 42 hechizos aprendidos a 1920×1080 y 1366×768, sin nombres cortados ni errores de consola. `npm test`: 448 archivos, 5.154 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run build` (incluye `checkPublishable`) y `npm run docs:check` limpios.
 
 **Evidencia:** `work/junie-jl444/electron/final/resultado.json` y capturas revisadas en `work/junie-jl444/electron/final/`.
 
@@ -2286,21 +2295,21 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-28 — JL-443: comprobar que los sets no comparten piezas (Junie)
 
-**Qué se hizo:** Añadí `tests/jl443_exclusiveEquipmentSets.test.ts`, que agrupa las piezas de `data/rpg/items.json` por `setId` y comprueba que ninguna aparezca en dos sets. El control negativo verifica que una pieza duplicada entre dos sets se detecta. El catálogo no tiene piezas compartidas; no se modificaron datos ni cifras.
+**Qué se hizo:** Añadí `tests/data/jl443_exclusiveEquipmentSets.test.ts`, que agrupa las piezas de `data/rpg/items.json` por `setId` y comprueba que ninguna aparezca en dos sets. El control negativo verifica que una pieza duplicada entre dos sets se detecta. El catálogo no tiene piezas compartidas; no se modificaron datos ni cifras.
 
 **Validación:** Prueba dirigida 2/2; `npm test`: 447 archivos, 5.152 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npx tsc --noEmit` limpios. `npm run docs:check` (227 rutas) y `git diff --check` limpios. No aplica Electron: no hubo cambio visual.
 
-**Evidencia:** `tests/jl443_exclusiveEquipmentSets.test.ts` y `work/junie-jl443/RESULTADO.md`.
+**Evidencia:** `tests/data/jl443_exclusiveEquipmentSets.test.ts` y `work/junie-jl443/RESULTADO.md`.
 
 ---
 
 ## 2026-11-28 — JL-440: validar referencias de recetas de oficio (Junie)
 
-**Qué se hizo:** Añadí `tests/jl440_professionRecipeRefs.test.ts`, que comprueba que el producto y cada ingrediente de todas las recetas de `data/rpg/professions.json` existen en `data/rpg/items.json`. Un control negativo verifica que también se detectan referencias inexistentes. El catálogo actual pasa sin faltantes; no se modificaron datos ni cifras.
+**Qué se hizo:** Añadí `tests/data/jl440_professionRecipeRefs.test.ts`, que comprueba que el producto y cada ingrediente de todas las recetas de `data/rpg/professions.json` existen en `data/rpg/items.json`. Un control negativo verifica que también se detectan referencias inexistentes. El catálogo actual pasa sin faltantes; no se modificaron datos ni cifras.
 
 **Validación:** La prueba dirigida pasó 2/2; `npm test` pasó con 445 archivos, 5.149 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` y Prettier específico limpios. No aplica Electron: no hubo cambio visual.
 
-**Evidencia:** `tests/jl440_professionRecipeRefs.test.ts` y `work/junie-jl440/RESULTADO.md`.
+**Evidencia:** `tests/data/jl440_professionRecipeRefs.test.ts` y `work/junie-jl440/RESULTADO.md`.
 
 ---
 
@@ -2316,7 +2325,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-28 — JL-433: verificar referencias de equipo.glb a items.json (Junie)
 
-**Qué se hizo:** Añadí `tests/jl433_equipmentModelReferences.test.ts`, que lee el chunk JSON de `assets/models/equipo.glb` sin Babylon y comprueba que cada nodo `obj_*` identifica un objeto de `data/rpg/items.json`. Resuelve las subpiezas propias del ajuar de la Espeja (`obj_<id>@<hueso>` y `obj_<id>_malla`) al ID padre, y un control negativo confirma que nodos con IDs inexistentes se detectan. Los 424 nodos del GLB tienen objeto asociado; no se modificaron el modelo ni los datos.
+**Qué se hizo:** Añadí `tests/data/jl433_equipmentModelReferences.test.ts`, que lee el chunk JSON de `assets/models/equipo.glb` sin Babylon y comprueba que cada nodo `obj_*` identifica un objeto de `data/rpg/items.json`. Resuelve las subpiezas propias del ajuar de la Espeja (`obj_<id>@<hueso>` y `obj_<id>_malla`) al ID padre, y un control negativo confirma que nodos con IDs inexistentes se detectan. Los 424 nodos del GLB tienen objeto asociado; no se modificaron el modelo ni los datos.
 
 **Validación:** Las pruebas dirigidas JL-433 y JL-432 pasaron 4/4; `npm test` pasó con 443 archivos, 5.146 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check`, Prettier específico y `git diff --check` limpios. No aplica Electron: no hubo cambio visual.
 
@@ -2330,7 +2339,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Validación:** La prueba JL-432 pasó 1/1; `npm test` pasó con 442 archivos, 5.143 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` (227 rutas), Prettier específico y `git diff --check` pasaron. No aplica Electron: no hubo cambio visual.
 
-**Evidencia:** `tests/jl432_equipmentModelCoverage.test.ts` y `work/junie-jl432/RESULTADO.md`.
+**Evidencia:** `tests/data/jl432_equipmentModelCoverage.test.ts` y `work/junie-jl432/RESULTADO.md`.
 
 ---
 
@@ -2360,7 +2369,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Validación:** La prueba de normalización reprodujo la pérdida antes del arreglo; las pruebas dirigidas pasaron 37/37. `npm test`: 441 archivos, 5.142 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` (227 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` pasaron. Electron `guardadoBarriadaCasa` pasó 14/14 con consola limpia.
 
-**Evidencia:** `tests/jl254_houseRoomSave.test.ts`, `work/junie-jl429/electron/resultado.json`, `work/junie-jl429/electron/jl237-casa-despues-carga.jpg` y `work/junie-jl429/electron/jl237-barriada-despues-carga.jpg`.
+**Evidencia:** `tests/rpg/jl254_houseRoomSave.test.ts`, `work/junie-jl429/electron/resultado.json`, `work/junie-jl429/electron/jl237-casa-despues-carga.jpg` y `work/junie-jl429/electron/jl237-barriada-despues-carga.jpg`.
 
 ---
 
@@ -2431,11 +2440,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-28 — JL-438: comprobar traducciones de hechizos por clase (Junie)
 
-**Archivos:** `tests/jl438_spellTranslations.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`. Sin cambios en los datos productivos.
+**Archivos:** `tests/data/jl438_spellTranslations.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`. Sin cambios en los datos productivos.
 
 **Qué se hizo:** La prueba recorre los hechizos asociados a cada una de las tres clases y exige nombre y descripción en español, además de traducción directa al inglés. Quedaron cubiertos 97 hechizos (32 de Vanguardia, 32 de Tejedora y 33 de Cazador); no aplica captura de Electron porque no cambia la presentación.
 
-**Validación:** `tests/jl438_spellTranslations.test.ts`: 1/1; `npm test`: 444 archivos, 5.147 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (227 rutas) y `git diff --check` limpios.
+**Validación:** `tests/data/jl438_spellTranslations.test.ts`: 1/1; `npm test`: 444 archivos, 5.147 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (227 rutas) y `git diff --check` limpios.
 
 **Evidencia:** `work/junie-jl438/RESULTADO.md`.
 
@@ -2443,11 +2452,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-28 — JL-441: comprobar guardado y carga de equipo, mascota, montura y barra (Junie)
 
-**Archivos:** `tests/jl441_saveLoadState.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-jl441/electron/`. Sin cambios en lógica ni datos productivos.
+**Archivos:** `tests/rpg/jl441_saveLoadState.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md` y `work/prompts-noche/COLA_JUNIE.md`; capturas en `work/junie-jl441/electron/`. Sin cambios en lógica ni datos productivos.
 
 **Qué se hizo:** La prueba crea un personaje, equipa tres piezas y una montura, activa la mascota y asigna un hechizo; guarda en `SaveStore` y reconstruye la sesión desde el guardado. Comprueba los mismos objetos y UID en sus ranuras, la mascota activa y la barra exacta.
 
-**Validación:** `tests/jl441_saveLoadState.test.ts`: 1/1; `npm test`: 446 archivos, 5.150 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (227 rutas) y `git diff --check` limpios. Electron `hechizosClases` a nivel alto: 28/28 comprobaciones, barra/HUD visibles y consola sin errores.
+**Validación:** `tests/rpg/jl441_saveLoadState.test.ts`: 1/1; `npm test`: 446 archivos, 5.150 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` (227 rutas) y `git diff --check` limpios. Electron `hechizosClases` a nivel alto: 28/28 comprobaciones, barra/HUD visibles y consola sin errores.
 
 **Evidencia:** `work/junie-jl441/electron/resultado.json`, `jl188-ember_vanguard-final.jpg` y `jl188-storm_weaver-final.jpg`.
 
@@ -2519,11 +2528,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-28 — JL-425: consumir una carga por estado en HZ-04b (Junie)
 
-**Archivos:** `src/rpg/effects.ts`, `src/rpg/status.ts`, `tests/hz04b_edges.test.ts` y documentación. Evidencia local en `work/junie-jl425/RESULTADO.md`.
+**Archivos:** `src/rpg/effects.ts`, `src/rpg/status.ts`, `tests/sim/hz04b_edges.test.ts` y documentación. Evidencia local en `work/junie-jl425/RESULTADO.md`.
 
 **Qué se hizo:** `bonusVsStatus.consume` decía gastar una acumulación, pero eliminaba el estado entero. `StatusSet.consumeStack()` ahora descuenta una sola carga, recalcula los modificadores si quedan cargas y elimina el estado solo al consumir la última. La prueba de integración aplica tres cargas de `soaked`, lanza `warp_tide` con `consume: true` y comprueba que quedan dos; no se cambiaron datos ni cifras.
 
-**Validación:** La reproducción falló antes del arreglo (`undefined` en vez de 2 cargas). Después, `tests/hz04b_edges.test.ts` pasó 6/6, las cuatro suites dirigidas pasaron 33/33, `npx tsc --noEmit` y `npm run typecheck` pasaron, y `npm test` pasó: 441 archivos, 5.139 aprobadas, 1 omitida y 1 `todo`. `npm run docs:check`: 226 rutas; `git diff --check` limpio. El chequeo Prettier de `src/rpg/effects.ts` también falla en `HEAD` previo; no se aplicó un reformateo global. No aplica Electron: no cambió la presentación.
+**Validación:** La reproducción falló antes del arreglo (`undefined` en vez de 2 cargas). Después, `tests/sim/hz04b_edges.test.ts` pasó 6/6, las cuatro suites dirigidas pasaron 33/33, `npx tsc --noEmit` y `npm run typecheck` pasaron, y `npm test` pasó: 441 archivos, 5.139 aprobadas, 1 omitida y 1 `todo`. `npm run docs:check`: 226 rutas; `git diff --check` limpio. El chequeo Prettier de `src/rpg/effects.ts` también falla en `HEAD` previo; no se aplicó un reformateo global. No aplica Electron: no cambió la presentación.
 
 **Evidencia:** `work/junie-jl425/RESULTADO.md`.
 
@@ -2539,7 +2548,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Validación:** `npm test`: 441 archivos, 5.138 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` y `git diff --check` limpios. Electron `hechizosClases`: 28/28, consola limpia; tres hechizos verifican estado y HUD. `npx prettier --check` reportó diferencias en cinco archivos; no se aplicó formato completo que pudiera reescribir líneas ajenas a la tarea.
 
-**Evidencia:** `tests/hz04b_selfStack.test.ts`, `tests/hz04b_edges.test.ts`, captura `work/junie-jl424/electron/jl188-ember_vanguard-fiery_slash.jpg` y resultados en `work/junie-jl424/RESULTADO.md` y `work/junie-jl424/electron/`.
+**Evidencia:** `tests/rpg/hz04b_selfStack.test.ts`, `tests/sim/hz04b_edges.test.ts`, captura `work/junie-jl424/electron/jl188-ember_vanguard-fiery_slash.jpg` y resultados en `work/junie-jl424/RESULTADO.md` y `work/junie-jl424/electron/`.
 
 ---
 
@@ -2631,7 +2640,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Validación:** `npm test`, `npm run typecheck`, `npx tsc --noEmit`, `npm run docs:check` y `git diff --check` limpios. No aplica Electron: cambio documental sin elemento visual.
 
-**Evidencia:** Referencias `grep` en `work/prompts-noche/RESERVA_JUNIE.md`; pruebas previas en `tests/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts`, `tests/rpg/progression.test.ts`, `tests/jl14_spellIcons.test.ts`, `tests/jl304_spellCatalog.test.ts` y `tests/jl168_procedencia.test.ts`.
+**Evidencia:** Referencias `grep` en `work/prompts-noche/RESERVA_JUNIE.md`; pruebas previas en `tests/data/mun01_npcDialogueI18n.test.ts`, `tests/rpg/compendium.test.ts`, `tests/rpg/progression.test.ts`, `tests/data/jl14_spellIcons.test.ts`, `tests/sim/jl304_spellCatalog.test.ts` y `tests/data/jl168_procedencia.test.ts`.
 
 ---
 
@@ -2655,7 +2664,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Validación:** `npm test`: 440 archivos, 5.134 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (223 rutas) y `git diff --check` limpios. No aplica Electron: cambio documental sin elemento visual.
 
-**Evidencia:** `work/junie-jl392/COMPARADA.md`, `work/junie-jl389/RESULTADO.md`, `work/junie-jl390/RESULTADO.md`, `tests/zones.test.ts` y `tests/rpg/energySpoils.test.ts`.
+**Evidencia:** `work/junie-jl392/COMPARADA.md`, `work/junie-jl389/RESULTADO.md`, `work/junie-jl390/RESULTADO.md`, `tests/sim/zones.test.ts` y `tests/rpg/energySpoils.test.ts`.
 
 ---
 
@@ -2709,11 +2718,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-412: comprobar tiendas con stock por franja (Junie)
 
-**Archivos:** `tests/jl412_merchantStockByBand.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-jl412/RESULTADO.md`.
+**Archivos:** `tests/data/jl412_merchantStockByBand.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-jl412/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba por franja de `data/zones.json`: en cada techo de nivel revisa todo el stock de las tiendas productivas y exige que cada una tenga un artículo con `item.level` menor o igual. Las 18 zonas con franja (14 techos distintos) y las tiendas `smith`, `apothecary` y `crypt_peddler` pasan; no hay tiendas vacías. Se excluye `dev_buhonero` porque es `devOnly`. No cambié datos ni comportamiento del juego.
 
-**Validación:** `tests/jl412_merchantStockByBand.test.ts`: 19/19; `npm test`: 440 archivos, 5.134 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (220 rutas) y Prettier específico limpios. No aplica Electron: auditoría de datos sin cambio visual.
+**Validación:** `tests/data/jl412_merchantStockByBand.test.ts`: 19/19; `npm test`: 440 archivos, 5.134 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (220 rutas) y Prettier específico limpios. No aplica Electron: auditoría de datos sin cambio visual.
 
 **Evidencia:** `work/junie-jl412/RESULTADO.md`.
 
@@ -2721,11 +2730,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-411: listar alcances de hechizos a distancia (Junie)
 
-**Archivos:** `tests/jl411_distanceSpellRange.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-jl411/RESULTADO.md`.
+**Archivos:** `tests/data/jl411_distanceSpellRange.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-jl411/RESULTADO.md`.
 
 **Qué se hizo:** La prueba recorre los 72 enemigos RPG y los 14 arquetipos cuyo rol raíz `_rol` indica «A distancia» o hereda de él. Encuentra cinco hechizos con alcance inferior al ataque básico: cuatro de `trapper` y `Rebote de cascabel` de `espejo_cascabelero`. Se listan las diferencias en el informe; no se cambiaron datos ni cifras.
 
-**Validación:** `tests/jl411_distanceSpellRange.test.ts`: 1/1; `npm test`: 439 archivos, 5.115 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` y Prettier específico limpios. No aplica Electron: auditoría de datos sin cambio visual.
+**Validación:** `tests/data/jl411_distanceSpellRange.test.ts`: 1/1; `npm test`: 439 archivos, 5.115 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` y Prettier específico limpios. No aplica Electron: auditoría de datos sin cambio visual.
 
 **Evidencia:** `work/junie-jl411/RESULTADO.md`.
 
@@ -2733,11 +2742,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-410: comprobar que hechizos libres no canalizan (Junie)
 
-**Archivos:** `tests/hechizosLibres.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-jl410/RESULTADO.md`.
+**Archivos:** `tests/sim/hechizosLibres.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia en `work/junie-jl410/RESULTADO.md`.
 
 **Qué se hizo:** Amplié la prueba de los hechizos con `offGlobalCooldown`: todos requieren `castTime` cero y cualquier propiedad con nombre de canalización, si existe, debe ser inactiva. El contrato `SpellDef` y `data/rpg/spells.json` no tienen actualmente un campo de canalización; no se cambiaron datos ni comportamiento del juego.
 
-**Validación:** `tests/hechizosLibres.test.ts`: 7/7; `npm test`: 438 archivos, 5.114 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (220 rutas) y Prettier específico limpios. No aplica Electron: sin cambio visual.
+**Validación:** `tests/sim/hechizosLibres.test.ts`: 7/7; `npm test`: 438 archivos, 5.114 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (220 rutas) y Prettier específico limpios. No aplica Electron: sin cambio visual.
 
 **Evidencia:** `work/junie-jl410/RESULTADO.md`.
 
@@ -2745,11 +2754,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-409: probar niveles de objetos de botín (Junie)
 
-**Archivos:** `tests/jl409_lootItemLevels.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; inventario completo en `work/junie-jl409/RESULTADO.md`.
+**Archivos:** `tests/data/jl409_lootItemLevels.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; inventario completo en `work/junie-jl409/RESULTADO.md`.
 
 **Qué se hizo:** Añadí una prueba que compara el nivel base de cada enemigo con los niveles de los objetos de su tabla de botín. De los 72 arquetipos se detectaron 471 pares fuera de ±5; quedan enumerados por enemigo, tabla, objeto y diferencia. La prueba fija la identidad de esas excepciones mediante una huella determinista; no se modificaron objetos, enemigos ni cifras.
 
-**Validación:** Prueba dirigida: 1/1; `npm test`: 438 archivos, 5.114 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (220 rutas) y `npx prettier --check tests/jl409_lootItemLevels.test.ts` limpios. La lista del informe se comparó par por par con los datos: 471/471 coincidencias. No aplica Electron: prueba de datos sin cambio visual.
+**Validación:** Prueba dirigida: 1/1; `npm test`: 438 archivos, 5.114 pruebas aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (220 rutas) y `npx prettier --check tests/data/jl409_lootItemLevels.test.ts` limpios. La lista del informe se comparó par por par con los datos: 471/471 coincidencias. No aplica Electron: prueba de datos sin cambio visual.
 
 **Evidencia:** `work/junie-jl409/RESULTADO.md`.
 
@@ -2757,7 +2766,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-408: verificar el contador del set de la Diablica en tooltips (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/eq10_diablicaEspeja.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia Electron en `work/junie-jl408/electron/`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/rpg/eq10_diablicaEspeja.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia Electron en `work/junie-jl408/electron/`.
 
 **Qué se hizo:** Añadí el escenario `jl408TooltipConjunto` y una prueba sobre los datos reales del set de La Diablica Espeja. El tooltip presenta 0/8 sin piezas, 2/8 con dos y 8/8 con todas; los umbrales de 2, 4, 6 y 8 piezas se activan de acuerdo con lo equipado. No se modificó lógica ni datos productivos.
 
@@ -2769,11 +2778,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-407: habilitar teclado en barra y menús principales (Junie)
 
-**Archivos:** `src/main.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/index.ts`, `src/ui/styles/menus.css`, `src/ui/styles/ventanas.css`, `data/i18n/en.ui.json`, `scripts/i18nUi.mjs`, `scripts/qaElectron.mjs`, `tests/jl407_keyboardAccess.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia local en `work/junie-jl407/`.
+**Archivos:** `src/main.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/index.ts`, `src/ui/styles/menus.css`, `src/ui/styles/ventanas.css`, `data/i18n/en.ui.json`, `scripts/i18nUi.mjs`, `scripts/qaElectron.mjs`, `tests/data/jl407_keyboardAccess.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`; evidencia local en `work/junie-jl407/`.
 
 **Qué se hizo:** Los atajos globales dejan que Tab navegue por la interfaz y que Enter/Espacio activen botones nativos; el menú del sistema vuelve a montarse tras iniciar/cargar partida. Las ranuras reciben foco, rol y nombre accesible; filas y plegado exponen su estado; el selector de modo de lanzamiento abre con ContextMenu/Shift+F10, navega con flechas/Home/End y cierra con Escape. Los modales trasladan el foco al abrirse y lo restauran al cerrarse; Escape ya no queda consumido por la cancelación de apuntado cuando se enfoca un menú.
 
-**Validación:** `tests/jl407_keyboardAccess.test.ts`: 8/8; `npm test`: 437 archivos, 5.112 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` (220 rutas), `node --check scripts/qaElectron.mjs` y `node scripts/i18nUi.mjs`: 0 errores / 0 textos sin inglés. Electron `jl407AccesibilidadTeclado`: 20/20, consola limpia. `npm run format:check` sigue reportando 226 archivos; el test nuevo pasa `npx prettier --check tests/jl407_keyboardAccess.test.ts`.
+**Validación:** `tests/data/jl407_keyboardAccess.test.ts`: 8/8; `npm test`: 437 archivos, 5.112 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` (220 rutas), `node --check scripts/qaElectron.mjs` y `node scripts/i18nUi.mjs`: 0 errores / 0 textos sin inglés. Electron `jl407AccesibilidadTeclado`: 20/20, consola limpia. `npm run format:check` sigue reportando 226 archivos; el test nuevo pasa `npx prettier --check tests/data/jl407_keyboardAccess.test.ts`.
 
 **Acciones solo de ratón:** asignar hechizos/objetos arrastrándolos; mover o cambiar tamaño de paneles y elementos del HUD mediante asas; abrir el menú contextual de un objeto con clic derecho y desequipar con doble clic/clic derecho; arrastrar para desplazar el mapa grande y girar a mano la vista 3D del compendio; mostrar tooltips requiere hover. El movimiento/ataque del mundo continúa por clic conforme a DEC-2026-003, sin cambiar esa decisión.
 
@@ -2890,7 +2899,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Validación:**
 - `validar_equipo.py`: 394 nodos y 8 grupos.
-- `tests/jl259_glbValidator.test.ts`: el GLB se quedó primero en 106.793 triángulos, por encima del tope de 100.000. Se rebajó la geometría hasta 98.245, sin tocar la prueba.
+- `tests/data/jl259_glbValidator.test.ts`: el GLB se quedó primero en 106.793 triángulos, por encima del tope de 100.000. Se rebajó la geometría hasta 98.245, sin tocar la prueba.
 - `npm test`, `npm run typecheck`, `npx vite build` y `checkPublishable` limpios.
 - No se miró en Electron: las capturas puestas son JL-404 y JL-434…436 de Junie.
 
@@ -3060,11 +3069,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-396: conservar barra y enfriamiento propio al cargar (Junie)
 
-**Archivos:** `tests/hechizosLibres.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/hechizosLibres.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba de guardado y carga con `GameSession.save()`, `SaveStore` y `RpgSessionFactory.load()`. La prueba comprueba que la barra mantiene su orden y que `storm_focus` puede lanzarse con GCD activo, conservando su enfriamiento propio en el estado de la barra. No modifica la persistencia de temporizadores de combate ni el juego productivo.
 
-**Validación:** `npx vitest run tests/hechizosLibres.test.ts`: 7/7; `npm test`: 434 archivos, 5.100 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run typecheck` limpios; `npm run docs:check`: 218 rutas citadas, todas existen. No aplica Electron: solo prueba lógica/persistencia, sin cambio visual.
+**Validación:** `npx vitest run tests/sim/hechizosLibres.test.ts`: 7/7; `npm test`: 434 archivos, 5.100 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run typecheck` limpios; `npm run docs:check`: 218 rutas citadas, todas existen. No aplica Electron: solo prueba lógica/persistencia, sin cambio visual.
 
 **Evidencia:** `work/junie-jl396/RESULTADO.md`.
 
@@ -3074,7 +3083,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Archivos:** `work/junie-jl395/LENTAS.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
-**Qué se hizo:** Medí y ordené las diez pruebas individuales más lentas de la suite. La más lenta tarda 18.181 ms (`tests/pagedMemory.test.ts`); propuse reducir búsquedas geográficas repetidas al generar páginas, conservando el mismo recorrido y aserciones, sin aplicar cambios de código ni de prueba.
+**Qué se hizo:** Medí y ordené las diez pruebas individuales más lentas de la suite. La más lenta tarda 18.181 ms (`tests/world/pagedMemory.test.ts`); propuse reducir búsquedas geográficas repetidas al generar páginas, conservando el mismo recorrido y aserciones, sin aplicar cambios de código ni de prueba.
 
 **Validación:** `npx vitest run --reporter=verbose`: 434 archivos aprobados, 1 omitido; 5.099 pruebas aprobadas, 1 `todo`; duración total 68,58 s. `npm test`: mismos resultados en 68,72 s; `npx tsc --noEmit`, `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: no hay cambio visual.
 
@@ -3138,11 +3147,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-389: comprobar el efecto de armor en enemigos (Junie)
 
-**Archivos:** `tests/zones.test.ts`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/zones.test.ts`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que carga `data/zones.json`, cambia `flatPerLevel.armor` de 0,15 a 100,15, vuelve a parsear las zonas y crea el mismo enemigo `melee` de nivel 10 en `World`. El parser elimina `armor` antes de `levelStatBlock`; la definición del enemigo, sus estadísticas, vida y recompensas permanecen idénticas. Anoté al creador si prefiere quitar la clave heredada o decidir que tenga efecto. No cambié `src/`, `data/` ni reglas de combate.
 
-**Validación:** `npx vitest run tests/zones.test.ts`: 17/17; `npm test`: 434 archivos, 5.098 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: es una prueba de simulación, sin cambio visual.
+**Validación:** `npx vitest run tests/sim/zones.test.ts`: 17/17; `npm test`: 434 archivos, 5.098 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. No aplica Electron: es una prueba de simulación, sin cambio visual.
 
 **Evidencia:** `work/junie-jl389/RESULTADO.md`.
 
@@ -3294,13 +3303,13 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-375: verificar partículas, niebla y luz de los tiempos existentes (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/weatherVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/ACCIONES_CREADOR.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/render/weatherVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/ACCIONES_CREADOR.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** El escenario Electron `lluvia` fuerza `clear`, `rain`, `sun` y `snow` a mediodía, y comprueba emisores, niebla aplicada y estado de luz/tinte para cada uno. La prueba pura contrasta también los cuatro tipos del `data/weather.json`. No se cambió el juego ni sus datos; la nieve se forzó en Villa Raspadura solo para validar el render, porque no hay una zona fría activa.
 
 **Resultado:** Electron 19/19, consola limpia. Lluvia: 1.800 emisiones/s y 1.260 partículas; nieve: 900/s y 976 partículas. El sol aumenta la luz y reduce el estado de niebla a 0,003, pero la niebla de escena queda en el mínimo 0,00865. El catálogo no tiene IDs de sonido climático; tormenta y audio pasan a pregunta al creador.
 
-**Validación:** `tests/weatherVisualLogic.test.ts`: 5/5; `npm test`: 431 archivos, 5.087 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` (tres proyectos), `npm run docs:check` (217 rutas) y `node --check scripts/qaElectron.mjs` limpios. Capturas revisadas.
+**Validación:** `tests/render/weatherVisualLogic.test.ts`: 5/5; `npm test`: 431 archivos, 5.087 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` (tres proyectos), `npm run docs:check` (217 rutas) y `node --check scripts/qaElectron.mjs` limpios. Capturas revisadas.
 
 **Evidencia:** `work/junie-jl375/electron/resultado.json`, `jl375-clima.json` y `jl375-clima-clear.jpg`, `jl375-clima-rain.jpg`, `jl375-clima-sun.jpg`, `jl375-clima-snow.jpg`.
 
@@ -3308,11 +3317,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-374: rehacer los pisos manuales de la cripta (Junie)
 
-**Archivos:** `data/dungeons/cripta-tulivieja.json`, `tests/jl374_handFloorRework.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/dungeons/cripta-tulivieja.json`, `tests/world/jl374_handFloorRework.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se rehicieron los cinco contornos manuales, con antorchas declaradas y orientadas a suelo transitable; se recolocaron 12 piezas existentes. JL-64 deja de estar bloqueada: ninguna prueba de antorchas cae. El escenario Electron ahora espera la carga del GLB y compara los props declarados con los nodos `dProp-`.
 
-**Validación:** `tests/jl374_handFloorRework.test.ts`: 2/2; las cinco suites dirigidas (antorchas y regresión) pasaron 26/26; `npm test`: 431 archivos, 5.086 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` (tres proyectos), `npm run build`, `npm run docs:check` (217 rutas) y `node --check scripts/qaElectron.mjs` limpios. Electron `utileriaCripta`: 12/17; siguen fallando solo las cinco comprobaciones `meshes dProp` (0/2, 0/2, 0/2, 0/2 y 0/4), aunque cada piso declara props y el GLB es accesible; sin errores de consola. No se amplió JL-374 para corregir ese fallo de render separado.
+**Validación:** `tests/world/jl374_handFloorRework.test.ts`: 2/2; las cinco suites dirigidas (antorchas y regresión) pasaron 26/26; `npm test`: 431 archivos, 5.086 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` (tres proyectos), `npm run build`, `npm run docs:check` (217 rutas) y `node --check scripts/qaElectron.mjs` limpios. Electron `utileriaCripta`: 12/17; siguen fallando solo las cinco comprobaciones `meshes dProp` (0/2, 0/2, 0/2, 0/2 y 0/4), aunque cada piso declara props y el GLB es accesible; sin errores de consola. No se amplió JL-374 para corregir ese fallo de render separado.
 
 **Evidencia:** `work/junie-jl374/electron/resultado.json` y capturas revisadas `jl143-piso-1-atrio.jpg`, `jl143-piso-2-galeria.jpg`, `jl143-piso-3-camara.jpg`, `jl143-piso-4-patio.jpg` y `jl143-piso-5-santuario.jpg`.
 
@@ -3332,13 +3341,13 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-27 — JL-372: traducir diálogos y rótulos de la cripta (Junie)
 
-**Archivos:** `src/i18n.ts`, `src/main.ts`, `src/ui/loadingScreen.ts`, `src/ui/menus/shop.ts`, `tests/i18nContent.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/i18n.ts`, `src/main.ts`, `src/ui/loadingScreen.ts`, `src/ui/menus/shop.ts`, `tests/data/i18nContent.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Los diálogos y opciones de Berto y Nina ya se representan en inglés; el panel de Chalo traduce su nombre/oficio y saludo. El aviso de Nina al intentar salir durante una pelea y el título y rango numérico del piso también se traducen. Se añadió una regresión de contenido y el recorrido Electron `jl372InglesCripta`.
 
 **Resultado:** Berto, Chalo, Nina, el aviso y el título/rango del piso se vieron en inglés. No se modificaron reglas, cifras ni datos productivos.
 
-**Validación:** `tests/i18nContent.test.ts`: 9/9; `npm test`: 430 archivos, 5.084 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` (215 rutas) limpios; Electron 10/10 con consola limpia. Vite mantiene el aviso habitual de chunks mayores de 500 kB.
+**Validación:** `tests/data/i18nContent.test.ts`: 9/9; `npm test`: 430 archivos, 5.084 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` (215 rutas) limpios; Electron 10/10 con consola limpia. Vite mantiene el aviso habitual de chunks mayores de 500 kB.
 
 **Español restante:** Placas 3D con nombres/oficios de Berto, Chalo y Nina; «Consejo», «Cargando modelos (N)…», «100 monedas» y el mensaje de uso de la llave en chat. «duendes» se conserva como término propio en la frase inglesa de Berto. Detalle y capturas en `work/junie-jl372/RESULTADO.md` y `work/junie-jl372/electron/`.
 
@@ -3423,13 +3432,13 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-368: comprobar exposición de PNJ de cripta (Junie)
 
-**Archivos:** `tests/jl368_cryptNpcExposure.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl368_cryptNpcExposure.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba pura que distingue las fichas propias del compendio de los nombres de vendedores en las fichas de objetos, y un escenario Electron que abre el detalle de una poción y el mapa del mundo abierto con «Mercaderes» activo. No se modificó el comportamiento productivo.
 
 **Resultado y pregunta:** Chalo no tiene ficha propia, pero aparece bajo «LO VENDEN» en las seis fichas de su stock: Poción de vida menor, Poción de vida, Tónico de recurso, Trago de pulso, Bollo de maíz y Trozo de raspadura. Nina no tiene ficha ni aparece como vendedora. El mapa exterior no lista a `crypt_peddler` ni a `crypt_guide`. Se pregunta al creador si Chalo debe seguir apareciendo como vendedor en el compendio pese a ser un PNJ exclusivo de la cripta; no se cambia.
 
-**Validación:** `npx vitest run tests/jl368_cryptNpcExposure.test.ts`: 3/3; Electron `jl368CryptNpcLists`: 5/5, consola limpia; `npm test`: 430 archivos, 5.083 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en tres proyectos; `npm run docs:check` validó 215 rutas; `node --check scripts/qaElectron.mjs` y Prettier del test limpios.
+**Validación:** `npx vitest run tests/rpg/jl368_cryptNpcExposure.test.ts`: 3/3; Electron `jl368CryptNpcLists`: 5/5, consola limpia; `npm test`: 430 archivos, 5.083 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en tres proyectos; `npm run docs:check` validó 215 rutas; `node --check scripts/qaElectron.mjs` y Prettier del test limpios.
 
 **Evidencia:** `work/junie-jl368/RESULTADO.md`, `work/junie-jl368/electron/resultado.json` y capturas revisadas `jl368-compendio-chalo-vendedor.jpg`, `jl368-mapa-exterior-mercaderes.jpg`.
 
@@ -3437,7 +3446,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-367: comprobar que los lóbulos caben en la sala (Junie)
 
-**Archivos:** `tests/jl367_lobesWithinRoom.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl367_lobesWithinRoom.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba pura que genera los 100 pisos y, para cada estanque con lóbulos, localiza la sala que contiene su centro y verifica que tanto el círculo principal como todos sus lóbulos quedan dentro del rectángulo de la sala retraído una baldosa por lado. La geometría actual cumple; no se modificó código productivo.
 
@@ -3449,13 +3458,13 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-366: compatibilidad de estanques circulares (Junie)
 
-**Archivos:** `tests/jl366_roundPonds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl366_roundPonds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba con los datos reales de `meadow_pond` y `poza_iguanera`, que no tienen lóbulos. Para ambos confirma un círculo en `waterCircles`, la fórmula histórica de `waterDistance` en interior/orilla/exterior, la selección por `spotAt` y que `FishingManager` conserva los 72 puntos de aproximación en el mismo orden que antes de los lóbulos. No cambia código productivo.
 
-**Validación:** `npx vitest run tests/jl366_roundPonds.test.ts`: 2/2; `npm test`: 427 archivos, 5.078 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y Prettier limpios. No aplica Electron: la prueba cubre lógica pura y no cambia presentación.
+**Validación:** `npx vitest run tests/sim/jl366_roundPonds.test.ts`: 2/2; `npm test`: 427 archivos, 5.078 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y Prettier limpios. No aplica Electron: la prueba cubre lógica pura y no cambia presentación.
 
-**Evidencia:** `tests/jl366_roundPonds.test.ts`.
+**Evidencia:** `tests/sim/jl366_roundPonds.test.ts`.
 
 ---
 
@@ -3473,11 +3482,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-364: conservar PNJ interiores al recargar contenido RPG (Junie)
 
-**Archivos:** `src/sim/world.ts`, `tests/jl364_interiorNpcHotApply.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/sim/world.ts`, `tests/sim/jl364_interiorNpcHotApply.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `World.placeNpcs()` retorna antes de vaciar `this.npcs` cuando el mundo es interior; la colocación de PNJ del mundo abierto sigue reconstruyéndose normalmente. La prueba de regresión reproduce la llamada a `applyRpgContent()` tras colocar a Chalo y Nina: fallaba antes del arreglo porque la lista quedaba vacía. El escenario Electron `criptaRecargaPnj` modifica temporalmente el X del anciano solo en memoria, aplica `npcs.json` desde el editor y verifica que Chalo y Nina conservan posiciones, modelos y carteles; luego restaura los datos originales sin escribir el JSON productivo.
 
-**Validación:** `npx vitest run tests/jl364_interiorNpcHotApply.test.ts`: 1/1; `npm test`: 426 archivos, 5.075 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en los tres proyectos; Electron `criptaRecargaPnj`: 6/6, consola limpia; `node --check scripts/qaElectron.mjs`, Prettier para el test y `npm run docs:check` limpios.
+**Validación:** `npx vitest run tests/sim/jl364_interiorNpcHotApply.test.ts`: 1/1; `npm test`: 426 archivos, 5.075 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en los tres proyectos; Electron `criptaRecargaPnj`: 6/6, consola limpia; `node --check scripts/qaElectron.mjs`, Prettier para el test y `npm run docs:check` limpios.
 
 **Evidencia:** `work/junie-jl364/RESULTADO.md`; capturas revisadas `work/junie-jl364/electron/jl364-cripta-antes-recargar-npcs.jpg` y `work/junie-jl364/electron/jl364-cripta-despues-recargar-npcs.jpg`.
 
@@ -3485,11 +3494,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-363: verificar orillas caminables de estanques con lóbulos (Junie)
 
-**Archivos:** `tests/jl363_lobedPonds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl363_lobedPonds.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba que construye la rejilla efectiva de `World` para los 100 pisos, incluyendo el bloqueo de los círculos principales y lóbulos con el margen de navegación. Con `floodDistances`, comprueba que la llegada es caminable, que cada estanque con lóbulos tiene orilla seca alcanzable desde ella y que el agua no interrumpe la ruta a la escalera de bajada en los pisos que la tienen. La geometría generada ya cumple, por lo que no se modificó código productivo.
 
-**Validación:** `npx vitest run tests/jl363_lobedPonds.test.ts`: 1/1; `npm test`: 425 archivos, 5.074 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en tres proyectos; Prettier limpio. La comprobación no cambia presentación y no requiere escenario Electron.
+**Validación:** `npx vitest run tests/sim/jl363_lobedPonds.test.ts`: 1/1; `npm test`: 425 archivos, 5.074 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en tres proyectos; Prettier limpio. La comprobación no cambia presentación y no requiere escenario Electron.
 
 **Evidencia:** `work/junie-jl363/RESULTADO.md`.
 
@@ -3497,7 +3506,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — Windows tras bajar los cambios del Mac: limpieza y errores (Claude)
 
-**Archivos:** `src/render/disposeWhenSettled.ts` (nuevo), `src/render/characterPreview.ts`, `src/ui/menus/compendiumPreview.ts`, `scripts/qaElectron.mjs`, `tests/jl102_resetConfirm.test.ts`, `tests/jl29_keyboardFocus.test.ts`, `tests/ui/modalP12.test.ts`.
+**Archivos:** `src/render/disposeWhenSettled.ts` (nuevo), `src/render/characterPreview.ts`, `src/ui/menus/compendiumPreview.ts`, `scripts/qaElectron.mjs`, `tests/ui/jl102_resetConfirm.test.ts`, `tests/data/jl29_keyboardFocus.test.ts`, `tests/ui/modalP12.test.ts`.
 
 **Qué se hizo:** Lo que quedaba sin guardar en Windows se guardó en `work/_respaldo-windows-2026-11-26/` (con `LEEME.md`) y en el stash «respaldo Windows antes de bajar del Mac (2026-11-26)»: la carpeta `docs/Frankman_OMP_Windows/`, un prompt suelto y el guardado del editor del piso 1. El juego no arrancaba porque `node_modules/@babylonjs/core` estaba incompleto; se reinstaló con `npm ci`. Las vistas previas 3D (personaje y compendio) cerraban su escena antes de que Babylon terminara de preparar la textura BRDF y saltaba «Cannot read properties of null (reading 'postProcessManager')». Ahora el cierre espera a que esa textura esté lista (máximo 15 s) y su shader se carga de antemano. El escenario `pantallaCarga` perdía su vigilante cuando la partida nueva recargaba la página; ahora se instala en cada documento. Tres pruebas leían archivos con `URL.pathname`, que en Windows da `C:\C:\…`; ahora usan `fileURLToPath`, sin cambiar lo que comprueban.
 
@@ -3507,11 +3516,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-362: despejar los sitios de Chalo y Nina (Junie)
 
-**Archivos:** `src/world/dungeon.ts`, `src/scenes/cryptScene.ts`, `tests/jl362_cryptStaff.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/world/dungeon.ts`, `src/scenes/cryptScene.ts`, `tests/sim/jl362_cryptStaff.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** La prueba de los 100 pisos encontró tres sitios demasiado cerca de una puerta o una jarra: pisos 64, 76 y 91. `cryptStaffSpots` ahora busca en anillos de 2,5 a 5,5 m, conserva la separación entre PNJ y evita los puntos reservados; `CryptScene` entrega los objetos reales y aplica las puertas cerradas antes de colocarlos. La prueba usa `World.placeInteriorNpc`, comprueba el metro mínimo respecto a escaleras, poste, cofres, rompibles y puertas, y verifica la ruta a la bajada con un margen de 1 m.
 
-**Validación:** `npx vitest run tests/jl362_cryptStaff.test.ts`: 1/1; `npm test`: 424 archivos, 5.073 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y Prettier en el test nuevo limpios. Electron `criptaPnj`: 6/8; pasaron las seis comprobaciones funcionales de presencia, compra y retorno. Los dos fallos son de consola: `TypeError` de Babylon (`postProcessManager` nulo en `rgbdTextureTools.js:68`), ya documentado en JL-349; no se ocultó ni se modificó la comprobación.
+**Validación:** `npx vitest run tests/sim/jl362_cryptStaff.test.ts`: 1/1; `npm test`: 424 archivos, 5.073 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y Prettier en el test nuevo limpios. Electron `criptaPnj`: 6/8; pasaron las seis comprobaciones funcionales de presencia, compra y retorno. Los dos fallos son de consola: `TypeError` de Babylon (`postProcessManager` nulo en `rgbdTextureTools.js:68`), ya documentado en JL-349; no se ocultó ni se modificó la comprobación.
 
 **Evidencia:** `work/junie-jl362/RESULTADO.md`, `work/junie-jl362/electron/resultado.json` y captura revisada `work/junie-jl362/electron/jl355-cripta-llegada-pnjs.jpg`.
 
@@ -3681,7 +3690,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 **Qué se hizo:** `button()` admite un título opcional mediante `h()`, de modo que la ayuda también se traduce al cambiar de idioma. Se añadieron ayudas a pestañas, filtros, gestos y envío del chat y a los cuatro botones del editor del HUD; los iconos de gestos muestran la acción, no solo el comando. No cambian reglas ni cifras del juego.
 
-**Validación:** La reproducción Electron fallaba antes del arreglo con 14 botones sin título; después `jl347HudAyudas`: 2/2 comprobaciones y consola limpia. `tests/ui/chat.test.ts` y `tests/i18nContent.test.ts`: 17/17; `npm test`: 423 archivos, 5.072 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run build` limpios (aviso habitual de Vite por chunks mayores de 500 kB).
+**Validación:** La reproducción Electron fallaba antes del arreglo con 14 botones sin título; después `jl347HudAyudas`: 2/2 comprobaciones y consola limpia. `tests/ui/chat.test.ts` y `tests/data/i18nContent.test.ts`: 17/17; `npm test`: 423 archivos, 5.072 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run build` limpios (aviso habitual de Vite por chunks mayores de 500 kB).
 
 **Evidencia:** captura revisada `work/junie-jl347/jl347-hud-ayudas.jpg`.
 
@@ -3757,11 +3766,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-341: mostrar errores al arrancar con datos incompletos (Junie)
 
-**Archivos:** `src/boot.ts`, `src/ui/startupError.ts`, `data/i18n/en.ui.json`, `scripts/qaElectron.mjs`, `tests/jl341_startupError.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/boot.ts`, `src/ui/startupError.ts`, `data/i18n/en.ui.json`, `scripts/qaElectron.mjs`, `tests/ui/jl341_startupError.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Si falla la carga inicial de modelos o la importación del juego, el renderer reemplaza la pantalla vacía por una pantalla accesible con orientación y detalle original del error en texto. Se respeta el idioma guardado y se usa español si las preferencias no están disponibles; el detalle conserva rutas como `data/weather.json`. El escenario de Electron simula la falta del archivo en Vite sin alterar el JSON productivo.
 
-**Validación:** Reproducción previa: pantalla oscura sin explicación. `tests/jl341_startupError.test.ts`: 4/4; Electron `jl341DatosIncompletos`: 5/5; `npm test`: 423 archivos, 5.071 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `node --check scripts/qaElectron.mjs` limpios. En Electron, el único error de consola corresponde al fallo inducido y se comprueba explícitamente.
+**Validación:** Reproducción previa: pantalla oscura sin explicación. `tests/ui/jl341_startupError.test.ts`: 4/4; Electron `jl341DatosIncompletos`: 5/5; `npm test`: 423 archivos, 5.071 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `node --check scripts/qaElectron.mjs` limpios. En Electron, el único error de consola corresponde al fallo inducido y se comprueba explícitamente.
 
 **Evidencia:** captura previa `work/junie-jl341/repro/jl341-datos-incompletos.jpg`; captura final revisada `work/junie-jl341/final/jl341-datos-incompletos.jpg` y `work/junie-jl341/final/resultado.json`.
 
@@ -3769,7 +3778,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-340: arrancar sin audio disponible (Junie)
 
-**Archivos:** `src/audio/director.ts`, `tests/jl340_audioStartup.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/audio/director.ts`, `tests/audio/jl340_audioStartup.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `AudioDirector.start()` aísla los fallos al crear o configurar `AudioContext` y el rechazo de `resume()`: limpia los reproductores, cierra el contexto si puede y deja el juego continuar sin sonido. La prueba unitaria cubre el dispositivo ausente; `jl340AudioBloqueado` fuerza el rechazo asíncrono en Electron y comprueba una partida real.
 
@@ -3793,11 +3802,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-338: guardar al terminar los viajes (Junie)
 
-**Archivos:** `src/main.ts`, `src/ui/menus/index.ts`, `scripts/qaElectron.mjs`, `tests/sav02_autosave.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/main.ts`, `src/ui/menus/index.ts`, `scripts/qaElectron.mjs`, `tests/ui/sav02_autosave.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `veil()` fuerza un autoguardado al completarse cada transición con pantalla de carga, después de que el destino está activo. El autoguardado que suceda durante el viaje permanece como snapshot válido de origen; la escritura final deja la ranura en el destino. `MenusController` expone `flushAutosave()`. La prueba de `SaveStore` comprueba dos escrituras seguidas: la última partida y el respaldo anterior conservan sus snapshots completos.
 
-**Validación:** La reproducción antes del arreglo falla al comprobar la ubicación final (Electron 4/5); tras el cambio, Electron `jl338GuardadoViaje` 5/5, guardado coincidente con el destino y consola limpia. `tests/sav02_autosave.test.ts`: 14/14; `npm test`: 421 archivos, 5.066 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Vite avisa por bundles >500 kB.
+**Validación:** La reproducción antes del arreglo falla al comprobar la ubicación final (Electron 4/5); tras el cambio, Electron `jl338GuardadoViaje` 5/5, guardado coincidente con el destino y consola limpia. `tests/ui/sav02_autosave.test.ts`: 14/14; `npm test`: 421 archivos, 5.066 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Vite avisa por bundles >500 kB.
 
 **Evidencia:** `work/junie-jl338/repro/resultado.json` (fallo antes del cambio), `work/junie-jl338/verified/resultado.json` y captura revisada `work/junie-jl338/verified/jl338-viaje-en-curso.jpg`.
 
@@ -3805,11 +3814,11 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-337: avisar al encontrar guardados ilegibles (Junie)
 
-**Archivos:** `src/ui/menus/saveStore.ts`, `src/ui/menus/index.ts`, `src/ui/menus/screens/title.ts`, `src/ui/menus/screens/modals.ts`, `data/i18n/en.ui.json`, `data/i18n/en.json`, `scripts/qaElectron.mjs`, `tests/jl337_saveReader.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/menus/saveStore.ts`, `src/ui/menus/index.ts`, `src/ui/menus/screens/title.ts`, `src/ui/menus/screens/modals.ts`, `data/i18n/en.ui.json`, `data/i18n/en.json`, `scripts/qaElectron.mjs`, `tests/ui/jl337_saveReader.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `SaveStore.readResult()` distingue guardado vacío, ilegible, cargado y migrado. La interfaz mantiene habilitada la opción de cargar si solo hay una ranura ilegible, la marca con un aviso claro y deshabilita su carga; al migrar una partida v1/v2 muestra la confirmación correspondiente. Los campos adicionales de una partida v3 no invalidan la lectura. Los avisos nuevos tienen traducción inglesa.
 
-**Validación:** `tests/jl337_saveReader.test.ts`: 3/3; `npm test`: 421 archivos, 5.066 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Vite conserva su aviso por bundles mayores de 500 kB. Electron `jl337GuardadoRoto`: 2/2, consola limpia. `git diff --check` limpio. `npm run format:check` sigue fallando en 220 archivos; el test nuevo pasa el chequeo focalizado y los cuatro archivos existentes examinados ya fallaban en `HEAD`.
+**Validación:** `tests/ui/jl337_saveReader.test.ts`: 3/3; `npm test`: 421 archivos, 5.066 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Vite conserva su aviso por bundles mayores de 500 kB. Electron `jl337GuardadoRoto`: 2/2, consola limpia. `git diff --check` limpio. `npm run format:check` sigue fallando en 220 archivos; el test nuevo pasa el chequeo focalizado y los cuatro archivos existentes examinados ya fallaban en `HEAD`.
 
 **Evidencia:** `work/junie-jl337/resultado.json` y captura revisada `work/junie-jl337/jl337-guardado-ilegible.jpg`.
 
@@ -3817,7 +3826,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-336: ventana en segundo plano (Junie)
 
-**Archivos:** `electron/main.ts`, `electron/preload.ts`, `scripts/qaElectron.mjs`, `tests/loop.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `electron/main.ts`, `electron/preload.ts`, `scripts/qaElectron.mjs`, `tests/sim/loop.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se añadió una prueba pura que simula un intervalo de 120 s y confirma que `FixedStepClock` ejecuta como máximo ocho ticks y no arrastra deuda al siguiente fotograma. El QA de Electron usa un puente limitado al modo de desarrollo para minimizar/restaurar la ventana y consultar su foco nativo; no se cambió la lógica ni el balance del juego.
 
@@ -3831,13 +3840,13 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-335: tamaños de ventana y HUD dentro (Junie)
 
-**Archivos:** `electron/main.ts`, `src/ui/menus/saveStore.ts`, `src/ui/menus/screens/modals.ts`, `data/i18n/en.ui.json`, `scripts/qaElectron.mjs`, `tests/jl60_aspectDefaults.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `electron/main.ts`, `src/ui/menus/saveStore.ts`, `src/ui/menus/screens/modals.ts`, `data/i18n/en.ui.json`, `scripts/qaElectron.mjs`, `tests/ui/jl60_aspectDefaults.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se añadieron 1280×720 y 2560×1440 a las opciones de ventana, sus nombres en inglés y la lista segura del puente de Electron. El escenario `ventana` comprueba el redimensionado nativo y emula las cuatro resoluciones objetivo para verificar los límites del HUD visible y del minimapa; las tablas de posición existentes no necesitaron cambios.
 
 **Resultado:** El puente acepta 1280×720 exactamente y limita 2560×1440 al monitor disponible (1800×1102). En los viewports exactos 1280×720, 1920×1080, 2560×1440 y 3440×1440, todos los elementos medidos y el minimapa quedan dentro. Las cuatro capturas se revisaron visualmente; no hubo errores de consola.
 
-**Validación:** Electron `ventana`: 14/14; `npm test`: 420 archivos, 5.062 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios; `npm run build` pasó con aviso de Vite por bundles >500 kB. La prueba JL-335 de `tests/jl60_aspectDefaults.test.ts`: 6/6.
+**Validación:** Electron `ventana`: 14/14; `npm test`: 420 archivos, 5.062 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios; `npm run build` pasó con aviso de Vite por bundles >500 kB. La prueba JL-335 de `tests/ui/jl60_aspectDefaults.test.ts`: 6/6.
 
 **Evidencia:** `work/junie-jl335/jl335-1280x720.jpg`, `jl335-1920x1080.jpg`, `jl335-2560x1440.jpg` y `jl335-3440x1440.jpg`.
 
@@ -3859,7 +3868,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — JL-332: sesión larga en tres zonas (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `scripts/jl332Report.mjs`, `scripts/jl332Report.d.mts`, `tests/jl332Report.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/qaElectron.mjs`, `scripts/jl332Report.mjs`, `scripts/jl332Report.d.mts`, `tests/data/jl332Report.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Escenario Electron `jl332SesionLarga`: paseo automático con `World.commandMove()` durante tres bloques de diez minutos activos, en Villa Raspadura, Pedasol y Chitrí. Cada minuto registra FPS por `requestAnimationFrame`, heap V8 del renderer, recorrido y zona efectiva; no modifica el runtime ni los datos del juego. Genera tabla Markdown, CSV, SVG y datos brutos.
 
@@ -3935,7 +3944,7 @@ Validación: `npm test`: 448 archivos aprobados, uno omitido; 5.154 pruebas apro
 
 ## 2026-11-26 — CLA-CRIPTA2: buhonero, guía de vuelta y estanques con lóbulos (Claude)
 
-**Archivos:** `src/rpg/{contracts,content,quests,session}.ts`, `src/sim/{world,navGrid,fishing}.ts`, `src/world/dungeon.ts`, `src/render/dungeonView.ts`, `src/scenes/cryptScene.ts`, `src/main.ts`, `data/rpg/{merchants,npcs}.json`, `data/i18n/en.{content,ui}.json`, `tests/cla_cripta2.test.ts`; las pruebas de «PNJ en el pueblo» (`zones`, `rpg/quests`) exceptúan los PNJ `crypt` citando al creador.
+**Archivos:** `src/rpg/{contracts,content,quests,session}.ts`, `src/sim/{world,navGrid,fishing}.ts`, `src/world/dungeon.ts`, `src/render/dungeonView.ts`, `src/scenes/cryptScene.ts`, `src/main.ts`, `data/rpg/{merchants,npcs}.json`, `data/i18n/en.{content,ui}.json`, `tests/sim/cla_cripta2.test.ts`; las pruebas de «PNJ en el pueblo» (`zones`, `rpg/quests`) exceptúan los PNJ `crypt` citando al creador.
 
 **Qué se hizo (PROPUESTA):**
 - **PNJ de la cripta.** En cada piso, junto a la llegada desde arriba, aparecen Chalo Farol (buhonero) y Nina Ovillo (guía). Se marcan con `crypt: true`; el mundo abierto no los pone y la escena de la cripta los coloca con `World.placeInteriorNpc` y los retira al salir.
@@ -4110,7 +4119,7 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 **Qué se hizo:** Se añadió el escenario Electron `escaleraCripta`: el personaje acciona las escaleras con clic real, baja del piso 1 al 5 y vuelve por ellas al piso 1. Se repone vida solo durante el recorrido para aislar la transición; no se modificaron la lógica del juego ni los datos.
 
-**Validación:** Electron `escaleraCripta`: 20/20 comprobaciones, incluidas las ocho transiciones, el destino tras cada clic y la consola limpia. `tests/cryptSceneLogic.test.ts` y `tests/jl232_cryptStairs.test.ts`: 406/406; `npm test`: 415 archivos, 5.034 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. `node --check scripts/qaElectron.mjs` limpio.
+**Validación:** Electron `escaleraCripta`: 20/20 comprobaciones, incluidas las ocho transiciones, el destino tras cada clic y la consola limpia. `tests/world/cryptSceneLogic.test.ts` y `tests/world/jl232_cryptStairs.test.ts`: 406/406; `npm test`: 415 archivos, 5.034 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. `node --check scripts/qaElectron.mjs` limpio.
 
 **Evidencia:** `work/junie-jl317/resultado.json` y nueve capturas, incluidas las revisadas `work/junie-jl317/jl317-piso-05-down.jpg` y `work/junie-jl317/jl317-piso-01-up.jpg`.
 
@@ -4256,33 +4265,33 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-304: auditar cobertura de hechizos (Junie)
 
-**Archivos:** `tests/jl304_spellCatalog.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl304_spellCatalog.test.ts`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se añadió cobertura integral para los 108 hechizos: PNG resuelto por la interfaz, nombre y descripción en español/inglés y una malla al lanzarse. Los 19 perfiles y los 89 hechizos que usan el fallback genérico quedaron ejercitados sin cambiar datos, balance ni assets. El escenario `hechizosClases` ofrece salida configurable y capturas inmediatas; en Electron probó los cuatro primeros hechizos de cada clase con 25/25 comprobaciones y consola limpia.
 
-**Validación:** `tests/jl304_spellCatalog.test.ts`: 2/2; `npm test`: 413 archivos, 5.015 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y Prettier para la prueba limpios. Capturas revisadas: `work/junie-jl304/jl304-ember_vanguard-fiery_slash-cast.jpg` y `work/junie-jl304/jl304-ember_vanguard-ember_whirl-cast.jpg`. `scripts/art/validar_spell_icons.py` detecta que `tuna_arrow` excede la caja segura (190 px frente a 180); la procedencia atribuye ese arte al creador y Claude, por lo que se dejó intacto y se documentó en `work/junie-jl304/INFORME.md`.
+**Validación:** `tests/sim/jl304_spellCatalog.test.ts`: 2/2; `npm test`: 413 archivos, 5.015 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y Prettier para la prueba limpios. Capturas revisadas: `work/junie-jl304/jl304-ember_vanguard-fiery_slash-cast.jpg` y `work/junie-jl304/jl304-ember_vanguard-ember_whirl-cast.jpg`. `scripts/art/validar_spell_icons.py` detecta que `tuna_arrow` excede la caja segura (190 px frente a 180); la procedencia atribuye ese arte al creador y Claude, por lo que se dejó intacto y se documentó en `work/junie-jl304/INFORME.md`.
 
 ---
 
 ## 2026-11-25 — JL-303: verificar tablas de botín y probabilidades (Junie)
 
-**Archivos:** `tests/jl303_lootTables.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl303_lootTables.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se añadió una prueba de solo lectura para todas las tablas de botín: comprueba que cada entrada apunta a un objeto existente, valida los rangos de probabilidad y calcula las probabilidades de selección con el peso efectivo (`entry.weight × item.dropWeight`) que usa el juego. Cada tirada suma 1 al incluir la posibilidad de no obtener objeto. No se modificaron datos ni cifras de balance.
 
-**Validación:** `tests/jl303_lootTables.test.ts`: 2/2; `npm test`: 412 archivos, 5.013 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. No cambia la presentación, por lo que no aplica captura Electron.
+**Validación:** `tests/data/jl303_lootTables.test.ts`: 2/2; `npm test`: 412 archivos, 5.013 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. No cambia la presentación, por lo que no aplica captura Electron.
 
-**Evidencia:** `work/junie-jl303/INFORME.md` y `tests/jl303_lootTables.test.ts`.
+**Evidencia:** `work/junie-jl303/INFORME.md` y `tests/data/jl303_lootTables.test.ts`.
 
 ---
 
 ## 2026-11-25 — JL-302: verificar modelos y clips de todos los arquetipos (Junie)
 
-**Archivos:** `tests/jl302_archetypeAssets.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl302_archetypeAssets.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se añadió una prueba que revisa las entradas efectivas `enemy.*` que devuelve `loadWorldData()`, incluida la herencia de plantillas de `data/assets.json`. Los 78 arquetipos son glTF, sus rutas existen y todos sus clips declarados están presentes en el GLB. El test previo JL-145 cubría plantillas, pero no comprobaba por separado las entradas de cada arquetipo. No se modificaron datos ni assets; se retiró la referencia al bloqueo falso de JL-302 del tablero.
 
-**Validación:** `tests/jl302_archetypeAssets.test.ts`: 1/1; `tests/ui/format.test.ts`: 8/8; `npm test`: 411 archivos, 5.011 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. La suite tuvo un timeout transitorio en la primera ejecución completa; la prueba afectada pasó aislada y la segunda suite completa pasó.
+**Validación:** `tests/data/jl302_archetypeAssets.test.ts`: 1/1; `tests/ui/format.test.ts`: 8/8; `npm test`: 411 archivos, 5.011 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run docs:check` limpios. La suite tuvo un timeout transitorio en la primera ejecución completa; la prueba afectada pasó aislada y la segunda suite completa pasó.
 
 **Evidencia:** `work/junie-jl302/EVIDENCIA.md`. No aplica captura Electron porque no cambia la presentación.
 
@@ -4290,11 +4299,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-299: verificar recursos de efectos visuales (Junie)
 
-**Archivos:** `tests/fxr01_reactionFx.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/render/fxr01_reactionFx.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `data/fx.json` no solicita texturas externas; las partículas usan `fxSoftDot`, generada en memoria. Se añadió una prueba con `NullEngine` que instancia todos los estados configurados y confirma que generan mallas o partículas con la textura disponible. La cobertura existente de FX-R01 dibuja y limpia las 15 reacciones. No se modificaron el render, los datos ni los assets.
 
-**Validación:** `tests/fxr01_reactionFx.test.ts`: 11/11; `npm test`: 410 archivos, 5.010 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio. No aplica captura Electron: no cambia la presentación y el escenario `estados` corresponde a JL-314.
+**Validación:** `tests/render/fxr01_reactionFx.test.ts`: 11/11; `npm test`: 410 archivos, 5.010 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio. No aplica captura Electron: no cambia la presentación y el escenario `estados` corresponde a JL-314.
 
 **Evidencia:** `work/junie-jl299/EVIDENCIA.md`.
 
@@ -4302,21 +4311,21 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-298: verificar cobertura de iconos de objetos (Junie)
 
-**Archivos:** `tests/jl15_itemIcons.test.ts` y `scripts/art/validar_item_icons.py` (verificados, sin cambios), `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl15_itemIcons.test.ts` y `scripts/art/validar_item_icons.py` (verificados, sin cambios), `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** La cobertura ya existía: la prueba exige un PNG por cada ID de objeto y el validador coteja el conjunto completo de archivos con los datos, además de revisar el formato de imagen. No se modificaron código, datos ni assets.
 
-**Validación:** `npx vitest run tests/jl15_itemIcons.test.ts`: 2/2; `python3 scripts/art/validar_item_icons.py`: 1.100 PNG RGBA únicos; línea base `npx tsc --noEmit` limpia y `npx vitest run`: 410 archivos, 5.009 aprobadas, 1 omitida y 1 `todo`.
+**Validación:** `npx vitest run tests/data/jl15_itemIcons.test.ts`: 2/2; `python3 scripts/art/validar_item_icons.py`: 1.100 PNG RGBA únicos; línea base `npx tsc --noEmit` limpia y `npx vitest run`: 410 archivos, 5.009 aprobadas, 1 omitida y 1 `todo`.
 
 ---
 
 ## 2026-11-25 — JL-297: cerrar paridad de traducciones (Junie)
 
-**Archivos:** `src/i18nTexts.ts`, `src/ui/menus/chat.ts`, `src/ui/menus/worldHud.ts`, `tests/i18nContent.test.ts`, `data/i18n/en.json`, `data/i18n/en.content.json`, `data/i18n/en.ui.json`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/i18nTexts.ts`, `src/ui/menus/chat.ts`, `src/ui/menus/worldHud.ts`, `tests/data/i18nContent.test.ts`, `data/i18n/en.json`, `data/i18n/en.content.json`, `data/i18n/en.ui.json`, `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** La cobertura de contenido ahora incluye enemigos, Alzadores, aspecto, chat y etiquetas derivadas de clase, además de claves dinámicas comprobadas por otras pruebas. Se añadieron las traducciones que faltaban, se retiraron las claves sin fuente ni consumidor y se unificaron las traducciones contradictorias entre catálogos. El chat traduce las acciones de emote antes de añadir el nombre del jugador y mantiene sus filtros traducibles; el HUD traduce las bandas de nivel y las zonas seguras.
 
-**Validación:** `tests/i18nContent.test.ts`: 8/8; `npm test`: 410 archivos, 5.009 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run build` limpios. Electron `ingles`: 5/5, consola limpia; captura revisada.
+**Validación:** `tests/data/i18nContent.test.ts`: 8/8; `npm test`: 410 archivos, 5.009 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` y `npm run build` limpios. Electron `ingles`: 5/5, consola limpia; captura revisada.
 
 **Evidencia:** `work/junie-jl297/ingles-chat-emote.jpg`.
 
@@ -4336,11 +4345,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-295: separar destinos de escalera de la cripta (Junie)
 
-**Archivos:** `src/scenes/cryptScene.ts`, `src/scenes/cryptSceneLogic.ts`, `tests/cryptSceneLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/scenes/cryptScene.ts`, `src/scenes/cryptSceneLogic.ts`, `tests/world/cryptSceneLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `cryptStairDestination()` concentra en lógica pura el piso destino y el sentido de llegada al subir o bajar; desde el primer piso devuelve la salida a la superficie. `CryptScene.update()` delega en el helper sin cambiar las transiciones ni la presentación.
 
-**Validación:** `tests/cryptSceneLogic.test.ts`: 4/4; `npm test`: 409 archivos, 5.002 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build`, Prettier y `npm run docs:check` (192 rutas) limpios. No aplica captura Electron porque no cambia la presentación.
+**Validación:** `tests/world/cryptSceneLogic.test.ts`: 4/4; `npm test`: 409 archivos, 5.002 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build`, Prettier y `npm run docs:check` (192 rutas) limpios. No aplica captura Electron porque no cambia la presentación.
 
 **Evidencia:** `work/junie-jl295/EVIDENCIA.md`.
 
@@ -4348,23 +4357,23 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-294: extraer selección de celdas dibujadas (Junie)
 
-**Archivos:** `src/render/gridView.ts`, `src/render/gridViewLogic.ts`, `tests/gridViewLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/gridView.ts`, `src/render/gridViewLogic.ts`, `tests/sim/gridViewLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `gridCellsToDraw()` calcula en lógica pura los límites, la atenuación y el estado caminable de las celdas visibles. `GridView.rebuild()` delega la selección y conserva el orden, las líneas y los colores existentes; no cambia la presentación.
 
-**Validación:** `tests/gridViewLogic.test.ts`: 2/2; `npm test`: 408 archivos, 4.998 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. No aplica captura Electron porque no cambia la presentación.
+**Validación:** `tests/sim/gridViewLogic.test.ts`: 2/2; `npm test`: 408 archivos, 4.998 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. No aplica captura Electron porque no cambia la presentación.
 
-**Evidencia:** `tests/gridViewLogic.test.ts`.
+**Evidencia:** `tests/sim/gridViewLogic.test.ts`.
 
 ---
 
 ## 2026-11-25 — JL-293: aislar selección y reconstrucción de trozos de terreno (Junie)
 
-**Archivos:** `src/render/terrainView.ts`, `src/render/terrainViewLogic.ts`, `tests/terrainViewLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/terrainView.ts`, `src/render/terrainViewLogic.ts`, `tests/render/terrainViewLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `terrainChunkUpdate()` calcula el detalle de cada trozo según la distancia al rectángulo, conserva la histéresis y decide si la malla puede reconstruirse con el presupuesto actual. `TerrainView.update()` delega este cálculo; las páginas activas de `WorldStream` siguen determinando qué trozos se dibujan y no cambia la presentación.
 
-**Validación:** `tests/terrainViewLogic.test.ts`: 4/4; suite: 407 archivos, 4.996 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build` y `npm run docs:check` limpios. Electron `piedrasLejanas`: 5/5, consola limpia.
+**Validación:** `tests/render/terrainViewLogic.test.ts`: 4/4; suite: 407 archivos, 4.996 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build` y `npm run docs:check` limpios. Electron `piedrasLejanas`: 5/5, consola limpia.
 
 **Evidencia:** `work/junie-jl293/EVIDENCIA.md`, `work/junie-jl293/piedra-bocas-torito.jpg` y `work/junie-jl293/piedra-colona-oclusion.jpg`.
 
@@ -4372,11 +4381,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-292: deduplicar y reintentar cargas de assets (Junie)
 
-**Archivos:** `src/render/assetCache.ts`, `src/render/assetCacheLogic.ts`, `tests/assetCacheLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/assetCache.ts`, `src/render/assetCacheLogic.ts`, `tests/render/assetCacheLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `getOrCreateAssetPromise()` aísla la caché en lógica pura: una carga por clave, reutilización en aciertos y solicitudes simultáneas, y desalojo de una promesa rechazada para permitir reintentar. `AssetCache.load()` delega el almacenamiento conservando la carga, registro y comportamiento existentes.
 
-**Validación:** `tests/assetCacheLogic.test.ts`: 3/3; `npm test`: 406 archivos, 4.992 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, Prettier y `npm run docs:check` (192 rutas) limpios. No cambia la presentación; no aplica captura Electron.
+**Validación:** `tests/render/assetCacheLogic.test.ts`: 3/3; `npm test`: 406 archivos, 4.992 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, Prettier y `npm run docs:check` (192 rutas) limpios. No cambia la presentación; no aplica captura Electron.
 
 **Evidencia:** `work/junie-jl292/EVIDENCIA.md`.
 
@@ -4384,11 +4393,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-291: extraer parámetros visuales de SceneLook (Junie)
 
-**Archivos:** `src/render/sceneLook.ts`, `src/render/sceneLookLogic.ts`, `src/render/paintStyle.ts`, `tests/sceneLookLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/sceneLook.ts`, `src/render/sceneLookLogic.ts`, `src/render/paintStyle.ts`, `tests/render/sceneLookLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `sceneLookParameters()` deriva en lógica pura los parámetros de render a partir de `DevVisual`; `gradeUniforms()` también vive en el módulo puro y se comparte con el pase de pintura. Se conservan fórmulas, umbrales y presentación. `linearFog.ts` se revisó y quedó intacto: instala un shader fijo sin opciones gráficas.
 
-**Validación:** `tests/sceneLookLogic.test.ts`: 4/4; `npm test`: 405 archivos, 4.989 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `pintura`: 3/3, alternancia de estilos y consola limpia; `piedrasLejanas`: 5/5, consola limpia.
+**Validación:** `tests/render/sceneLookLogic.test.ts`: 4/4; `npm test`: 405 archivos, 4.989 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `pintura`: 3/3, alternancia de estilos y consola limpia; `piedrasLejanas`: 5/5, consola limpia.
 
 **Evidencia:** `work/junie-jl291/EVIDENCIA.md`, `work/junie-jl291/pintura.jpg` y `work/junie-jl291/natural.jpg`.
 
@@ -4396,11 +4405,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-290: separar el estado visual del clima (Junie)
 
-**Archivos:** `src/render/weatherView.ts`, `src/render/weatherVisualLogic.ts`, `tests/weatherVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/weatherView.ts`, `src/render/weatherVisualLogic.ts`, `tests/render/weatherVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `weatherVisualState()` calcula en lógica pura las tasas y activación de partículas, la atenuación, la niebla y el tinte a partir del clima y su intensidad. `WeatherView.update()` aplica ese estado con Babylon, manteniendo los umbrales y fórmulas existentes.
 
-**Validación:** `tests/weatherVisualLogic.test.ts`: 4/4; `npx vitest run`: 404 archivos, 4.985 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run build` limpios. `npm run docs:check` limpio. Electron `barriadaNoche`: 6/8; clima activo y cuatro capturas, pero el escenario acaba con el error Babylon `Cannot read properties of null (reading 'postProcessManager')`. El arnés no permite forzar lluvia, así que la captura no acredita precipitación.
+**Validación:** `tests/render/weatherVisualLogic.test.ts`: 4/4; `npx vitest run`: 404 archivos, 4.985 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run build` limpios. `npm run docs:check` limpio. Electron `barriadaNoche`: 6/8; clima activo y cuatro capturas, pero el escenario acaba con el error Babylon `Cannot read properties of null (reading 'postProcessManager')`. El arnés no permite forzar lluvia, así que la captura no acredita precipitación.
 
 **Evidencia:** `work/junie-jl290/barriada-mediodia-jl290.jpg` (referencia visual; no muestra lluvia). El informe anterior `work/junie-jl290/INFORME.md` corresponde a un intento bloqueado previo.
 
@@ -4408,7 +4417,7 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-289: extraer lógica visual de piedras y bordes (Junie)
 
-**Archivos:** `src/render/stoneView.ts`, `src/render/stoneVisualLogic.ts`, `src/render/zoneBorderView.ts`, `src/render/zoneBorderLogic.ts`, `tests/stoneVisualLogic.test.ts`, `tests/zoneBorderLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/stoneView.ts`, `src/render/stoneVisualLogic.ts`, `src/render/zoneBorderView.ts`, `src/render/zoneBorderLogic.ts`, `tests/render/stoneVisualLogic.test.ts`, `tests/render/zoneBorderLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `stoneVisualState()` y `stoneIdFromMesh()` aíslan la selección de material, movimiento del cristal y lectura del ID de las piedras. `zoneBorderPoints()` calcula el recorrido cerrado del contorno sin Babylon. Las vistas conservan la geometría, los valores y la presentación existentes.
 
@@ -4420,11 +4429,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-288: extraer el estado visual de los recursos (Junie)
 
-**Archivos:** `src/render/gatherView.ts`, `src/render/gatherVisualLogic.ts`, `tests/gatherVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/gatherView.ts`, `src/render/gatherVisualLogic.ts`, `tests/render/gatherVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `gatherVisualState()` separa el estado lleno, gastado o rebrotando y las propiedades de escala, aro y selección. `GatherView.sync()` delega en el helper; gastado y rebrotando mantienen la misma apariencia gris y reducida que antes.
 
-**Validación:** `tests/gatherVisualLogic.test.ts`: 3/3; `npx vitest run`: 401 archivos, 4.976 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run build` limpios. Sin cambio de presentación; no aplica captura Electron.
+**Validación:** `tests/render/gatherVisualLogic.test.ts`: 3/3; `npx vitest run`: 401 archivos, 4.976 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit` y `npm run build` limpios. Sin cambio de presentación; no aplica captura Electron.
 
 **Evidencia:** `work/junie-jl288/EVIDENCIA.md`.
 
@@ -4432,11 +4441,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-287: extraer modelo y orientación de PNJ (Junie)
 
-**Archivos:** `src/render/npcView.ts`, `src/render/npcVisualLogic.ts`, `tests/npcVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/npcView.ts`, `src/render/npcVisualLogic.ts`, `tests/render/npcVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `npcModelAssetId()` separa la selección del asset válido o el modelo genérico; `npcYawTowardPlayer()` calcula el ángulo sin Babylon. `NpcView` delega ambos cálculos conservando la selección de fallback a `player`, el límite de giro y la presentación existentes.
 
-**Validación:** `tests/npcVisualLogic.test.ts`: 7/7; `npm test`: 400 archivos, 4.973 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build` y `npm run docs:check` limpios. Electron `iguanera`: 7/7, consola limpia; captura revisada en `work/junie-jl287/iguanera-lancha.jpg`.
+**Validación:** `tests/render/npcVisualLogic.test.ts`: 7/7; `npm test`: 400 archivos, 4.973 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build` y `npm run docs:check` limpios. Electron `iguanera`: 7/7, consola limpia; captura revisada en `work/junie-jl287/iguanera-lancha.jpg`.
 
 **Evidencia:** `work/junie-jl287/EVIDENCIA.md`.
 
@@ -4444,11 +4453,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-286: extraer la lógica visual del botín (Junie)
 
-**Archivos:** `src/render/lootView.ts`, `src/render/lootVisualLogic.ts`, `tests/lootVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/lootView.ts`, `src/render/lootVisualLogic.ts`, `tests/rpg/lootVisualLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `lootVisualState()` separa a lógica pura la clasificación de monedas, bolsas y cofres según el umbral de rareza, y los cálculos de elevación, giro, brillo del suelo, haz y destellos. `LootView` delega conservando fórmulas, colores, frecuencia, umbral y orden del consumo aleatorio; no cambia la presentación.
 
-**Validación:** `tests/lootVisualLogic.test.ts`: 5/5; `npm test`: 399 archivos, 4.966 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `objetos`: 5/5 y consola limpia; captura revisada en `work/qa/objetos-botin.jpg`.
+**Validación:** `tests/rpg/lootVisualLogic.test.ts`: 5/5; `npm test`: 399 archivos, 4.966 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build` y `npm run docs:check` limpios. Electron `objetos`: 5/5 y consola limpia; captura revisada en `work/qa/objetos-botin.jpg`.
 
 **Evidencia:** `work/junie-jl286/EVIDENCIA.md`.
 
@@ -4456,11 +4465,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-285: extraer posición de los fantasmas de apuntado (Junie)
 
-**Archivos:** `src/render/fx/aimGhosts.ts`, `src/render/fx/aimGhostPlacement.ts`, `tests/aimGhostPlacement.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/fx/aimGhosts.ts`, `src/render/fx/aimGhostPlacement.ts`, `tests/render/aimGhostPlacement.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `aimGhostPlacement()` separa la conversión de destino a X/Z y las alturas del fantasma, el aro y la línea en una función pura. `AimGhosts.sync()` delega manteniendo los offsets y el muestreo del terreno; no cambia el render.
 
-**Validación:** `tests/aimGhostPlacement.test.ts`: 2/2; `npx vitest run`: 398 archivos, 4.961 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build`, `npm run docs:check` y Prettier limpios. Sin cambio de presentación; no aplica captura Electron.
+**Validación:** `tests/render/aimGhostPlacement.test.ts`: 2/2; `npx vitest run`: 398 archivos, 4.961 aprobadas, 1 omitida y 1 `todo`; `npx tsc --noEmit`, `npm run build`, `npm run docs:check` y Prettier limpios. Sin cambio de presentación; no aplica captura Electron.
 
 **Evidencia:** `work/junie-jl285/EVIDENCIA.md`.
 
@@ -4468,11 +4477,11 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-25 — JL-284: extraer selección visual de estados (Junie)
 
-**Archivos:** `src/render/fx/statusFx.ts`, `src/render/fx/statusVisual.ts`, `tests/statusVisual.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/fx/statusFx.ts`, `src/render/fx/statusVisual.ts`, `tests/render/statusVisual.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `statusVisualFor()` concentra la selección de visual configurado, el aura de respaldo para buffs y la omisión de debuffs sin visual. `StatusFx.sync()` delega en el helper puro; no cambia el efecto mostrado ni sus colores.
 
-**Validación:** `tests/statusVisual.test.ts`: 3/3; `npm test`: 397 archivos, 4.959 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` y Prettier limpios. Sin cambio de presentación; no aplica captura Electron.
+**Validación:** `tests/render/statusVisual.test.ts`: 3/3; `npm test`: 397 archivos, 4.959 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run build`, `npm run docs:check` y Prettier limpios. Sin cambio de presentación; no aplica captura Electron.
 
 **Evidencia:** `work/junie-jl284/EVIDENCIA.md`.
 
@@ -4556,7 +4565,7 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 **Qué se hizo:** `mountLookOptionsFromPalette()` separa la transformación de IDs y paleta a opciones puras. `mountLooks.ts` conserva la carga de las paletas por modelo y usa el helper, sin cambiar el orden, los nombres ni los colores de respaldo.
 
-**Validación:** `tests/ui/mountLooksLogic.test.ts` pasó 4/4 y `tests/ui03_mountLooks.test.ts` 6/6. `npm test`: 390 archivos, 4.939 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y Prettier limpios. Sin cambio visual; no aplica captura Electron.
+**Validación:** `tests/ui/mountLooksLogic.test.ts` pasó 4/4 y `tests/ui/ui03_mountLooks.test.ts` 6/6. `npm test`: 390 archivos, 4.939 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck`, `npm run docs:check` y Prettier limpios. Sin cambio visual; no aplica captura Electron.
 
 **Evidencia:** `work/junie-jl277/EVIDENCIA.md`.
 
@@ -4566,7 +4575,7 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 - El creador eligió la opción A. `offGlobalCooldown` en los datos: el hechizo ni pone ni espera el GCD (`checkCast`, `execute`, barrido de `hotbarState`).
 - Lista inicial PROPUESTA: 26 movimientos y defensas propias instantáneos. Ninguna cifra de GCD cambia.
-- Pruebas: `tests/hechizosLibres.test.ts`. Electron: dos hechizos en el mismo tick y captura de la barra en `work/claude-gcd01/`.
+- Pruebas: `tests/sim/hechizosLibres.test.ts`. Electron: dos hechizos en el mismo tick y captura de la barra en `work/claude-gcd01/`.
 
 ## 2026-11-24 — JL-276: extraer el estado visual de la barra de progreso (Junie)
 
@@ -4582,7 +4591,7 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-24 — GRP-01: compañeros simulados en el mismo mundo, en rama de revisión (Claude)
 
-**Archivos:** `src/sim/participants.ts` y `src/sim/groupLedger.ts` (nuevos), `src/sim/world.ts`, `src/sim/enemies.ts`, `scripts/balance/grupo.ts` y `grupoRun.ts` (nuevos), `package.json` (`lab:grupo`), `tests/grp01_companions.test.ts`, `docs/TAREAS.md`.
+**Archivos:** `src/sim/participants.ts` y `src/sim/groupLedger.ts` (nuevos), `src/sim/world.ts`, `src/sim/enemies.ts`, `scripts/balance/grupo.ts` y `grupoRun.ts` (nuevos), `package.json` (`lab:grupo`), `tests/sim/grp01_companions.test.ts`, `docs/TAREAS.md`.
 
 **Qué se hizo:**
 - `World` guarda plazas de participante. La 0 es el jugador; las demás solo existen con `lab.companions`.
@@ -4678,7 +4687,7 @@ Registro de pruebas en `work/claude-mapa/cripta2_npm_test.log`.
 
 ## 2026-11-24 — CLA-COLA: la cola de hechizos ya guarda las pulsaciones (Claude)
 
-**Archivos:** `src/sim/world.ts`, `data/player.json` (solo la descripción), `tests/jug06_commandQueue.test.ts`, `tests/combat.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
+**Archivos:** `src/sim/world.ts`, `data/player.json` (solo la descripción), `tests/sim/jug06_commandQueue.test.ts`, `tests/sim/combat.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
 
 **Estado:** la ventana de la cola (0,3 s, sin cambiar) cuenta ahora lo que le falta al jugador para quedar libre: lo que queda del lanzamiento más su GCD, o el GCD. Si falta eso o menos, el hechizo se guarda y sale en cuanto puede. Se guarda uno solo y la última pulsación manda. Las pruebas de JUG-06 describían la regla rota (encolar al principio de la animación) y se reescribieron a la nueva, pedida por el creador. JL-185 pasa de 0 encolados a 14 (nivel 1) y 65 (nivel 50). No se probó en Electron: el cambio es de `src/sim/`.
 
@@ -4740,13 +4749,13 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-268: encuadre y clics del mapa grande (Junie)
 
-**Archivos:** `src/ui/map/mapLogic.ts`, `src/ui/map/worldMap.ts`, `tests/mapView.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/map/mapLogic.ts`, `src/ui/map/worldMap.ts`, `tests/ui/mapView.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Se extrajo a lógica pura el encuadre del mapa grande (límites de la barriada, jugador o centro del mundo, conservando el zoom) y la conversión de clic a coordenadas del mundo con validación de límites. `WorldMap.center()` y `clickAt()` consumen `frameMapView()` y `worldMapClickPosition()` sin cambiar el comportamiento.
 
-**Validación:** Los dos casos nuevos fallaban antes de implementar por falta de los helpers. `tests/mapView.test.ts`: 14/14; `npm test`: 380 archivos, 4.911 pruebas aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio. No se requiere captura Electron porque el cambio es puramente matemático y no altera lo visual.
+**Validación:** Los dos casos nuevos fallaban antes de implementar por falta de los helpers. `tests/ui/mapView.test.ts`: 14/14; `npm test`: 380 archivos, 4.911 pruebas aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio. No se requiere captura Electron porque el cambio es puramente matemático y no altera lo visual.
 
-**Evidencia:** `tests/mapView.test.ts`.
+**Evidencia:** `tests/ui/mapView.test.ts`.
 
 ---
 
@@ -4788,11 +4797,11 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-265: Tema por profundidad en la cripta (Junie)
 
-**Archivos:** `src/data/dungeonSchema.ts`, `src/render/dungeonView.ts`, `data/dungeon.json`, `tests/jl265_dungeonTheme.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/data/dungeonSchema.ts`, `src/render/dungeonView.ts`, `data/dungeon.json`, `tests/data/jl265_dungeonTheme.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** OMP-POL-02b (era de OMP, pasó a Junie): conectar el tema por profundidad de OMP-POL-02 en la escena de la cripta. Se añadieron `floorTex` y `wallTex` opcionales a `DungeonThemeDef` y al parser de `dungeonSchema.ts`. En `dungeonView.ts`, las texturas del suelo y del muro ya no son fijas (`'baldosa'`/`'muro'`), sino que leen `th.floorTex ?? 'baldosa'` y `th.wallTex ?? 'muro'`. Se añadieron 3 temas nuevos a `data/dungeon.json` (raices, humedo, oro) con sus tintes PROPUESTA y las texturas procedurales de OMP-POL-02 (`baldosa_raices.png`, `muro_raices.png`, etc.). Los 10 tiers de `deep` se reasignaron: niveles 10–30 → raices, 35–60 → humedo, 70–90 → oro. Los 3 temas originales (losa, osario, musgo) siguen sin textura y usan el default. Los 5 pisos manuales conservan sus temas originales.
 
-**Validación:** 17 pruebas verdes en `tests/jl265_dungeonTheme.test.ts` (6 temas, texturas por tema, pisos manuales, pisos profundos, tintes). Suite completa 4908/4908. `npx tsc --noEmit` limpio. `npm run build` OK. Capturas de Electron omitidas (sin display).
+**Validación:** 17 pruebas verdes en `tests/data/jl265_dungeonTheme.test.ts` (6 temas, texturas por tema, pisos manuales, pisos profundos, tintes). Suite completa 4908/4908. `npx tsc --noEmit` limpio. `npm run build` OK. Capturas de Electron omitidas (sin display).
 
 **Evidencia:** `work/junie-jl265/`.
 
@@ -4800,11 +4809,11 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-263: 10 perfiles visuales para hechizos sin perfil (Junie)
 
-**Archivos:** `data/spell-fx.json`, `tests/spellProfile.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl263/INFORME.md`.
+**Archivos:** `data/spell-fx.json`, `tests/render/spellProfile.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl263/INFORME.md`.
 
 **Qué se hizo:** VIS-02 (era de OMP, pasó a Junie): de 108 hechizos, solo 9 tenían perfil visual en `data/spell-fx.json`; los otros 99 usaban el fallback genérico (esfera + partículas del color del elemento). Se añadieron 10 perfiles para los hechizos sin perfil más representativos (nivel bajo, área distintiva): charge (earth/cono de polvo), iron_shout (earth/aura dorada), storm_focus (lightning/chispas estáticas), hunter_arrow (air/proyectil aerodinámico), powder_arrow (fire/explosión con anillo), leaden_gale (frost/cono de escarcha), lightning_step (lightning/anillo eléctrico), reed_cross (earth/proyectil terroso), gale_star (air/remolino estelar), rime_shard (frost/lanza de hielo). De 9 a 19 perfiles; 89 siguen sin perfil. La prueba `spellProfile.test.ts` actualizada (9→19 perfiles, umbral fallback 40→80).
 
-**Validación:** 8 pruebas verdes en `tests/spellProfile.test.ts`. Suite completa 4878/4878. `npx tsc --noEmit` limpio. Capturas de Electron omitidas (sin display).
+**Validación:** 8 pruebas verdes en `tests/render/spellProfile.test.ts`. Suite completa 4878/4878. `npx tsc --noEmit` limpio. Capturas de Electron omitidas (sin display).
 
 **Evidencia:** `work/junie-jl263/INFORME.md`.
 
@@ -4812,11 +4821,11 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-262: Guardianes y hover muestran números de vida (Junie)
 
-**Archivos:** `src/render/enemyView.ts`, `src/main.ts`, `tests/jl262_enemyHealthText.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/enemyView.ts`, `src/main.ts`, `tests/sim/jl262_enemyHealthText.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** UI-04 (era de OMP, pasó a Junie): los guardianes (jefes de piso de cripta) muestran siempre la barra de vida con números "HP / maxHP" sobre el modelo 3D; los demás monstruos muestran la barra con números al pasar el puntero sobre ellos. Se añadió `hoveredId` a `EnemyView` (lo llena `main.ts` con `pickEnemy()` cada frame), `syncHealthText()` que crea/actualiza un DynamicTexture con el texto de vida (reutilizado si el texto no cambia, respetando WIN-01), y `showHealthNumbers` que activa la visualización cuando `e.guardian || e.id === hoveredId`. El texto se posiciona entre la barra y el cartel de nombre.
 
-**Validación:** 16 pruebas verdes en `tests/jl262_enemyHealthText.test.ts` (formato de texto, lógica de guardianes, lógica de hover, consistencia con Enemy.guardian). Suite completa 4878/4878. `npx tsc --noEmit` limpio. Capturas de Electron omitidas (sin display).
+**Validación:** 16 pruebas verdes en `tests/sim/jl262_enemyHealthText.test.ts` (formato de texto, lógica de guardianes, lógica de hover, consistencia con Enemy.guardian). Suite completa 4878/4878. `npx tsc --noEmit` limpio. Capturas de Electron omitidas (sin display).
 
 **Evidencia:** `work/junie-jl262/`.
 
@@ -4836,11 +4845,11 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-259: Validador GLB sin Blender (Junie)
 
-**Archivos:** `tests/jl259_glbValidator.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl259_glbValidator.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Prueba de Node que lee los 135 GLB de `assets/models/` sin Blender: parser puro de cabecera glTF 2.0 (magic, versión, chunks JSON/BINAR), extracción de accesores para triángulos y bounding box, materiales, buffers e imágenes. Clasificación automática en 12 familias (héroes, monturas, enemigos, fauna, estructuras, props, catálogos, mazmorra, NPC, personaje, objetos especiales, otro) con topes PROPUESTA de triángulos y bounding box calibrados con los modelos existentes. 8 checks: parseo sin errores, versión 2.0, triángulos dentro del tope por familia, materiales con nombre, sin URIs externas, bounding box ≤ 50 m, clasificación completa y resumen por familia. Todos los 135 GLB pasan los 8 checks.
 
-**Validación:** 8 pruebas verdes en `tests/jl259_glbValidator.test.ts`. Suite completa 4862/4862. `npx tsc --noEmit` limpio.
+**Validación:** 8 pruebas verdes en `tests/data/jl259_glbValidator.test.ts`. Suite completa 4862/4862. `npx tsc --noEmit` limpio.
 
 **Evidencia:** `work/junie-jl259/` (resumen de familias en stdout de vitest).
 
@@ -4872,25 +4881,25 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-256: Pregunta al creador sobre áreas que atraviesan paredes (Junie)
 
-**Archivos:** `tests/jl256_areaLineOfSight.test.ts`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl256_areaLineOfSight.test.ts`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
-**Qué se hizo:** Hallazgo de JL-241: los hechizos de área (cono, línea, cruz, estrella, cuadrado) golpean a todos los enemigos dentro de la forma geométrica, incluso si hay una pared entre el centro del área y el enemigo. Los de blanco único ya verifican línea de visión. Como es una regla de combate, no se cambia: se escribió la pregunta en `docs/ACCIONES_CREADOR.md` con dos opciones (A: las áreas respetan la línea de visión desde el centro del área; B: se quedan como están). Se dejó una prueba `it.todo` en `tests/jl256_areaLineOfSight.test.ts` que documenta la opción A y el esquema de implementación cuando el creador la elija.
+**Qué se hizo:** Hallazgo de JL-241: los hechizos de área (cono, línea, cruz, estrella, cuadrado) golpean a todos los enemigos dentro de la forma geométrica, incluso si hay una pared entre el centro del área y el enemigo. Los de blanco único ya verifican línea de visión. Como es una regla de combate, no se cambia: se escribió la pregunta en `docs/ACCIONES_CREADOR.md` con dos opciones (A: las áreas respetan la línea de visión desde el centro del área; B: se quedan como están). Se dejó una prueba `it.todo` en `tests/sim/jl256_areaLineOfSight.test.ts` que documenta la opción A y el esquema de implementación cuando el creador la elija.
 
 **Validación:** 1 prueba `it.todo` registrada correctamente. Suite completa 4855/4855 (1 todo). `npx tsc --noEmit` limpio.
 
-**Evidencia:** `tests/jl256_areaLineOfSight.test.ts`, `docs/ACCIONES_CREADOR.md` (sección JL-256), `work/junie-jl256/`.
+**Evidencia:** `tests/sim/jl256_areaLineOfSight.test.ts`, `docs/ACCIONES_CREADOR.md` (sección JL-256), `work/junie-jl256/`.
 
 ---
 
 ## 2026-11-24 — JL-255: Enemigos no nacen en la calle ni los lotes de Los Santos (Junie)
 
-**Archivos:** `src/sim/zones.ts`, `src/sim/world.ts`, `tests/jl247_urbanizacion.test.ts`, `tests/simPurity.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/sim/zones.ts`, `src/sim/world.ts`, `tests/sim/jl247_urbanizacion.test.ts`, `tests/data/simPurity.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
-**Qué se hizo:** Arreglo del hallazgo de JL-247: `ZonePopulation.scan()` podía colocar puntos de spawn de enemigos encima de la calle de Los Santos y dentro de los lotes de la urbanización. Se añadió el método opcional `spawnBlocked?(p: Vec2): boolean` a la interfaz `ZoneHost` en `src/sim/zones.ts`, se filtró en `scan()` y se implementó en `src/sim/world.ts` importando `insideStreet`/`insideLot` de `src/world/urbanizacion.ts`. Los puntos dentro de la calle o de un lote se descartan antes de añadirlos a la lista de anclas. `tests/simPurity.test.ts` actualizado para permitir `../world/urbanizacion` (código puro: datos JSON + funciones). No cambia la cantidad de enemigos en la zona, solo dónde no pueden nacer.
+**Qué se hizo:** Arreglo del hallazgo de JL-247: `ZonePopulation.scan()` podía colocar puntos de spawn de enemigos encima de la calle de Los Santos y dentro de los lotes de la urbanización. Se añadió el método opcional `spawnBlocked?(p: Vec2): boolean` a la interfaz `ZoneHost` en `src/sim/zones.ts`, se filtró en `scan()` y se implementó en `src/sim/world.ts` importando `insideStreet`/`insideLot` de `src/world/urbanizacion.ts`. Los puntos dentro de la calle o de un lote se descartan antes de añadirlos a la lista de anclas. `tests/data/simPurity.test.ts` actualizado para permitir `../world/urbanizacion` (código puro: datos JSON + funciones). No cambia la cantidad de enemigos en la zona, solo dónde no pueden nacer.
 
-**Validación:** 12 pruebas verdes en `tests/jl247_urbanizacion.test.ts` (9 originales + 3 nuevas JL-255). Suite completa 4854/4854. `npx tsc --noEmit` limpio.
+**Validación:** 12 pruebas verdes en `tests/sim/jl247_urbanizacion.test.ts` (9 originales + 3 nuevas JL-255). Suite completa 4854/4854. `npx tsc --noEmit` limpio.
 
-**Evidencia:** `tests/jl247_urbanizacion.test.ts`.
+**Evidencia:** `tests/sim/jl247_urbanizacion.test.ts`.
 
 ---
 
@@ -4908,11 +4917,11 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-254: Guardar dentro de la casa y la barriada (Junie)
 
-**Archivos:** `src/rpg/contracts.ts`, `src/scenes/houseScene.ts`, `src/main.ts`, `tests/jl254_houseRoomSave.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/rpg/contracts.ts`, `src/scenes/houseScene.ts`, `src/main.ts`, `tests/rpg/jl254_houseRoomSave.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Arreglo del hallazgo de JL-237: al guardar dentro de una casa (hogar, taller, salón, casa del creador) y cargar la partida, el jugador aparecía fuera de la puerta sin entrar en la escena interior. `SavePlace` tenía `barriada?: boolean` para la barriada, pero no campo para las salas de casas. Se añadió `houseRoom?: string` a `SavePlace`, se expuso `HouseScene.currentRoom`, `currentPlace()` guarda el ID de la sala cuando el jugador está dentro de una casa (no la barriada), y `enterPlace()` restaura la sala con `houses.enter()`.
 
-**Validación:** 7 pruebas verdes en `tests/jl254_houseRoomSave.test.ts`. Suite completa 4851/4851. `npx tsc --noEmit` limpio. Escenario Electron no ejecutado (CDP no disponible de forma confiable).
+**Validación:** 7 pruebas verdes en `tests/rpg/jl254_houseRoomSave.test.ts`. Suite completa 4851/4851. `npx tsc --noEmit` limpio. Escenario Electron no ejecutado (CDP no disponible de forma confiable).
 
 **Evidencia:** `work/junie-jl254/INFORME.md`.
 
@@ -4932,7 +4941,7 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — CLA-TEL1: capas y pelo con huesos con retraso (coordinador)
 
-**Archivos:** `scripts/blender/fg_telas.py`, `scripts/blender/telas_heroes.py`, `assets/models/{cazador,centinela,oraculo}{,_f}_anime.glb`, `src/render/characters/bodyMass.ts`, `tests/claCr1_bodyMass.test.ts`.
+**Archivos:** `scripts/blender/fg_telas.py`, `scripts/blender/telas_heroes.py`, `assets/models/{cazador,centinela,oraculo}{,_f}_anime.glb`, `src/render/characters/bodyMass.ts`, `tests/render/claCr1_bodyMass.test.ts`.
 
 **Qué se hizo:** método de la guía de Blender (creador, 2026-11-23) en un módulo común. Cada hueso `tela_*` repite el giro y el vaivén de su ancla (pecho o cabeza) con un retraso que crece hacia la punta. En los bucles la punta va un cuarto de ciclo por detrás y el bucle cierra sin salto. Encima se suman colgar, aire al andar y correr, un tope de giro y que nunca se acerque al cuerpo. Aplicado como post-proceso a los seis héroes: capa en centinela y oráculo, pelo de atrás en todos. En el cazador `Capa` es el carcaj y sigue rígido. La complexión (CLA-CR1) trata `tela_` como `fis_`. No usa el motor Verlet en tiempo real de JL-67, que solo actúa sobre huesos `fis_`.
 
@@ -4986,7 +4995,7 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 ## 2026-11-24 — JL-247: Calle de Los Santos — diagnóstico de enemigos en la urbanización (Junie)
 
-**Archivos:** `tests/jl247_urbanizacion.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl247_urbanizacion.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué.** Diagnóstico de por qué los enemigos pueden aparecer encima de la calle de Los Santos y dentro de los lotes de la urbanización.
 
@@ -4994,23 +5003,23 @@ Las 39 entradas de bloqueo que Junie escribió (JL-269…JL-299 y JL-302…JL-30
 
 **Arreglo propuesto.** Añadir en `scan()` un filtro `insideStreet(p.x, p.y, URBANIZACION, 0.5) || insideLot(p.x, p.y, URBANIZACION, 0.5)` → `continue`. Requiere tocar `src/sim/zones.ts` (reparto de enemigos), por lo que necesita autorización del coordinador o creador.
 
-**Validación.** `npx vitest run tests/jl247_urbanizacion.test.ts` — 9/9 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno).
+**Validación.** `npx vitest run tests/sim/jl247_urbanizacion.test.ts` — 9/9 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno).
 
-**Evidencia.** `tests/jl247_urbanizacion.test.ts`, `work/junie-jl247/DIAGNOSTICO.md`.
+**Evidencia.** `tests/sim/jl247_urbanizacion.test.ts`, `work/junie-jl247/DIAGNOSTICO.md`.
 
 ---
 
 ## 2026-11-24 — JL-246: PROCEDENCIA.md cubre todos los assets (Junie)
 
-**Archivos:** `tests/jl168_procedencia.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl168_procedencia.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
-**Qué.** Ampliar la prueba de JL-168 (`tests/jl168_procedencia.test.ts`) para cubrir **todos** los archivos de `assets/`, no solo los GLB de `assets/models/`.
+**Qué.** Ampliar la prueba de JL-168 (`tests/data/jl168_procedencia.test.ts`) para cubrir **todos** los archivos de `assets/`, no solo los GLB de `assets/models/`.
 
 **Resultado.** La prueba ahora recorre recursivamente `assets/` (1914 archivos: 1348 icons, 324 textures, 141 models, 86 audio, 8 emotes, 4 dev_dungeon, 2 quaternius, 1 portrait) y verifica que cada uno tiene mención en `PROCEDENCIA.md`. Todos los archivos en disco están registrados. La prueba también filtra correctamente las referencias genéricas de PROCEDENCIA.md (directorios, plantillas con `<...>`, puntos sueltos).
 
-**Validación.** `npx vitest run tests/jl168_procedencia.test.ts` — 3/3 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno). `npx vitest run` — 4835/4835 en verde.
+**Validación.** `npx vitest run tests/data/jl168_procedencia.test.ts` — 3/3 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno). `npx vitest run` — 4835/4835 en verde.
 
-**Evidencia.** Prueba actualizada en `tests/jl168_procedencia.test.ts`.
+**Evidencia.** Prueba actualizada en `tests/data/jl168_procedencia.test.ts`.
 
 ---
 
@@ -5034,13 +5043,13 @@ Solo OMP-BARR-02…06 son nuevas; el resto ya estaba autorizado.
 
 ## 2026-11-24 — JL-245: cobertura de validadores Blender para GLB (Junie)
 
-**Archivos:** `tests/jl245_glbValidators.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl245/INFORME.md`.
+**Archivos:** `tests/data/jl245_glbValidators.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl245/INFORME.md`.
 
 **Qué.** Inventariar los 135 GLB de `assets/models/` y verificar que cada uno tiene un script de validación Blender (`scripts/blender/validar_*.py`) o una excepción documentada.
 
 **Resultado.** 112 GLB con validador (26 directos + 86 por grupo), 29 excepciones documentadas (héroes base, héroes anime, estructuras, props de mazmorra, modelos especiales, enemigos sin grupo). Prueba automática de 5 tests que falla si un GLB nuevo no tiene cobertura.
 
-**Validación.** `npx vitest run tests/jl245_glbValidators.test.ts` — 5/5 verdes. `npx tsc --noEmit` — solo errores pre-existentes de `balM3.ts` (ajeno).
+**Validación.** `npx vitest run tests/data/jl245_glbValidators.test.ts` — 5/5 verdes. `npx tsc --noEmit` — solo errores pre-existentes de `balM3.ts` (ajeno).
 
 **Evidencia.** `work/junie-jl245/INFORME.md`.
 
@@ -5115,37 +5124,37 @@ Se verificó con prueba directa de `shapeHitsCircle()`: un enemigo detrás de un
 
 ## 2026-11-24 — JL-240: forma del indicador = forma del daño (Junie)
 
-**Archivos:** `tests/jl240_indicatorShape.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl240_indicatorShape.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué.** El creador pedía verificar que el indicador visual de cada hechizo de área usa la misma forma y tamaño que la simulación usa para el daño. Prueba pura que recorre los ~57 hechizos de área de las tres clases.
 
 **Resultado.** Los 6 tipos de forma (circle, cone, line, cross, square, star) coinciden entre `spellFx.ts` (indicador visual) y `world.ts:targetsOf` (daño). Ambos derivan del mismo `AreaDef` de `data/rpg/spells.json` y construyen el mismo `ShapeDef`. `shapeHitsCircle` confirma que el centro siempre toca y un punto lejano nunca. 7 pruebas verdes, tsc limpio, build OK. Sin cambios de código necesarios.
 
-**Evidencia:** `tests/jl240_indicatorShape.test.ts` (7 pruebas).
+**Evidencia:** `tests/rpg/jl240_indicatorShape.test.ts` (7 pruebas).
 
 ---
 
 ## 2026-11-24 — JL-239: barra tras cambiar de lugar — diagnóstico (Junie)
 
-**Archivos:** `tests/jl239_hotbarAfterTravel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl239_hotbarAfterTravel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué.** El creador reportaba que la barra de hechizos quedaba en rojo o con enfriamientos colgados tras viajar por piedra, entrar en la casa o en la barriada y volver. Diagnóstico: ¿el código deja cooldowns colgados al cambiar de lugar?
 
 **Resultado.** El código ya funciona correctamente. Al crear un nuevo World (casa, barriada, cripta), el constructor inicializa `cooldowns: {}`, `gcd: 0` y `lastTarget: null`. Sin enemigos en el nuevo lugar, `hotbarState()` devuelve `inRange: true` para todos los hechizos. El HUD lee `hotbarState()` cada fotograma, por lo que se actualiza al instante. No se encontraron bugs; la tarea se cierra con pruebas que documentan el comportamiento correcto.
 
-**Evidencia.** 7 pruebas verdes (`tests/jl239_hotbarAfterTravel.test.ts`), tsc limpio salvo `balM3.ts` ajeno. Sin cambios de código.
+**Evidencia.** 7 pruebas verdes (`tests/sim/jl239_hotbarAfterTravel.test.ts`), tsc limpio salvo `balM3.ts` ajeno. Sin cambios de código.
 
 ---
 
 ## 2026-11-24 — JL-238: hechizos montado — medición (Junie)
 
-**Archivos:** `tests/jl238_mountSpells.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl238_mountSpells.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué.** Medición autorizada por el creador: qué hechizos se pueden lanzar con montura de tierra y voladora, cuáles se bloquean y con qué texto.
 
 **Resultado.** Con montura de tierra (mule, tapir, horse) y con montura voladora en el suelo, todos los hechizos funcionan normalmente. Solo en vuelo activo (F21 presionado) se bloquean **todos** los hechizos con el motivo `flying` y el texto `"En vuelo no se lanzan hechizos"`. El bloqueo es binario: no hay distinción por tipo de hechizo. `commandCast` en `src/sim/world.ts` intercepta antes que `checkCast`, por lo que la barra no refleja el bloqueo por vuelo en `hotbarState()`.
 
-**Evidencia.** 11 pruebas verdes (`tests/jl238_mountSpells.test.ts`), INFORME.md en `work/junie-jl238/`.
+**Evidencia.** 11 pruebas verdes (`tests/sim/jl238_mountSpells.test.ts`), INFORME.md en `work/junie-jl238/`.
 
 ---
 
@@ -5205,34 +5214,34 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-231: prueba de posición y traducción de Piedras Pintadas (Junie)
 
-**Archivos:** `tests/jl231_stones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl231_stones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Prueba dedicada que verifica las 24 Piedras Pintadas de `data/stones.json`: (1) cada una cae dentro del mundo por páginas; (2) cada una está en tierra de Panamá (no en país vecino); (3) cada una, salvo `praderas_norte`, tiene sitio de llegada transitable (usando `prepareStoneArrival` para cargar la página antes de verificar); (4) `praderas_norte` se confirma como entrada de la barriada (fuera de la parcela principal); (5) cada piedra tiene nombre en inglés en `data/i18n/en.content.json` (24/24, sin duplicados).
 
-**Verificación:** `npx vitest run tests/jl231_stones.test.ts` → 6/6 verdes. `npx tsc --noEmit` sin errores nuevos. Suite completa 4403/4403.
+**Verificación:** `npx vitest run tests/world/jl231_stones.test.ts` → 6/6 verdes. `npx tsc --noEmit` sin errores nuevos. Suite completa 4403/4403.
 
 ---
 
 ## 2026-11-23 — JL-230: clips de animation.json vs. rigs procedurales (Junie)
 
-**Archivos:** `tests/jl230_animationClips.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl230_animationClips.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Prueba dedicada que verifica la coherencia entre `data/animation.json` y el sistema de animación procedural de `src/world/rigs.ts`. `animation.json` define eventos por fotograma para 8 modelos procedurales (humanoid, archer, shaman, imp, wolf, fox, turtle, owl) — no son GLB, sino rigs definidos por código. La prueba comprueba: (1) los modelos de `animation.json` coinciden con `PROCEDURAL_MODELS`; (2) cada clip referenciado en los eventos de cada modelo existe en el rig correspondiente; (3) todos los tipos de evento son válidos (footstep, hit, cast); (4) todos los instantes t están en [0, 1). Nota: `animation.test.ts:129-143` ya cubría parcialmente esto, pero JL-230 pide una prueba específica y más exhaustiva.
 
-**Verificación:** `npx vitest run tests/jl230_animationClips.test.ts` → 12/12 verdes. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Verificación:** `npx vitest run tests/world/jl230_animationClips.test.ts` → 12/12 verdes. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-226/227/228: crestalba en verde, mercaderes ya cubiertos, referencias de misiones (Junie)
 
-**Archivos:** `tests/jl228_questRefs.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl228_questRefs.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **JL-226:** Reintento de JL-85 (`crestalba` no carga y cae CDP). El escenario `crestalba` pasa 5/5 con el arnés actual: 33 meshes, 7 clips (idle_ground, walk, run, takeoff, fly_idle, fly_forward, land), rider_root confirmado, 59.6 FPS, sin errores. Ya resuelto por JL-85b (commit `49501d48`). Sin cambios de código.
-- **JL-227:** Verificar que todo objeto vendido por mercaderes existe. Ya cubierta por `tests/jl13_dataIntegrity.test.ts:167-188` ("merchants apuntan a items existentes") y `tests/d45_contentCheck.test.ts:264-268` (prueba sintética con merchant roto). Sin cambios.
-- **JL-228:** Cada misión cita PNJ, monstruos y objetos que existen. `jl13` ya valida giver/turnIn (PNJ), objectives.itemId y rewards (objetos). Pero no validaba `objectives.type "kill"` → `archetypes` (enemies.json) ni `objectives.type "talk"` → `npcId` (npcs.json). Nuevas pruebas en `tests/jl228_questRefs.test.ts`: 4 tests (kill→archetypes, talk→npcId, fish→itemIds, prueba sintética con archetype inexistente).
+- **JL-227:** Verificar que todo objeto vendido por mercaderes existe. Ya cubierta por `tests/data/jl13_dataIntegrity.test.ts:167-188` ("merchants apuntan a items existentes") y `tests/data/d45_contentCheck.test.ts:264-268` (prueba sintética con merchant roto). Sin cambios.
+- **JL-228:** Cada misión cita PNJ, monstruos y objetos que existen. `jl13` ya valida giver/turnIn (PNJ), objectives.itemId y rewards (objetos). Pero no validaba `objectives.type "kill"` → `archetypes` (enemies.json) ni `objectives.type "talk"` → `npcId` (npcs.json). Nuevas pruebas en `tests/data/jl228_questRefs.test.ts`: 4 tests (kill→archetypes, talk→npcId, fish→itemIds, prueba sintética con archetype inexistente).
 
-**Verificación:** `npx vitest run tests/jl228_questRefs.test.ts` → 4/4 verdes. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno). Escenario `crestalba` en Electron: 5/5.
+**Verificación:** `npx vitest run tests/data/jl228_questRefs.test.ts` → 4/4 verdes. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno). Escenario `crestalba` en Electron: 5/5.
 
 ---
 
@@ -5254,7 +5263,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 **Qué se hizo:** Investigación de por qué el escenario `pesca` (JL-197) no veía el pez en la mochila. Causa: **bug del arnés**, no del juego. El escenario perdía la ventana de reacción de 1.1 s porque `await shot()` entre `until()` y `commandFish(null)` dejaba que el tick expirara el estado `'bite'`. Además, `bag.slots` no se serializaba en `js()` del arnés. Arreglo: hook en `tick()` que llama `commandFish(null)` en el mismo frame que detecta `'bite'`. La consola oculta confirma que el botín llega (`+ Perca plateada`, `+ Carpa de musgo`, etc.).
 
-**Verificación:** Escenario `pesca` 6/6 en Electron. `tests/jl206_fishing.test.ts` 25/25. `npx tsc --noEmit` sin errores nuevos.
+**Verificación:** Escenario `pesca` 6/6 en Electron. `tests/sim/jl206_fishing.test.ts` 25/25. `npx tsc --noEmit` sin errores nuevos.
 
 **No se cambió:** `src/sim/fishing.ts`, `data/rpg/fishing.json`, `data/rpg/loot.json`. El código del juego era correcto.
 
@@ -5337,7 +5346,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-218: mapa grande de la barriada Praderas del Norte (Junie)
 
-**Archivos:** `src/ui/map/barriadaMap.ts`, `src/ui/map/worldMap.ts`, `tests/jl218_barriadaWorldMap.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/map/barriadaMap.ts`, `src/ui/map/worldMap.ts`, `tests/world/jl218_barriadaWorldMap.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Al abrir el mapa grande (tecla M) dentro de la barriada Praderas del Norte, la ventana mostraba solo niebla de guerra sin contenido. Causa: `worldMap.ts` salta el dibujo de piedras, PNJ, landmarks y jugador cuando `f.inside` está activo (línea 506: `if (f && !f.inside)`). El minimapa ya tenía un caso especial para la barriada (JL-217), pero el mapa grande no. Arreglo: `drawBarriadaWorldMap()` en `barriadaMap.ts` dibuja calles, casas, piedra de vuelta y jugador; `worldMap.ts` detecta `f.inside === 'Praderas del Norte'` y delega a esa función. `center()` centra en el centro de la barriada; el pan es libre (sin clamping al mundo base).
 
@@ -5349,7 +5358,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-217: minimapa de la barriada Praderas del Norte (Junie)
 
-**Archivos:** `src/ui/map/barriadaMap.ts`, `src/ui/map/mapFeed.ts`, `src/ui/map/minimap.ts`, `tests/jl217_barriadaMinimap.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/map/barriadaMap.ts`, `src/ui/map/mapFeed.ts`, `src/ui/map/minimap.ts`, `tests/ui/jl217_barriadaMinimap.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** El minimapa dentro de la barriada mostraba una mancha beige sin detalle. Causa: la rejilla de la barriada (~160 K celdas) superaba el umbral de `interiorGrid` en `mapFeed.ts` (1 << 20), pero el código de `minimap.ts` no tenía rama para dibujar la barriada cuando `interiorGrid` era null. Arreglo: (1) bajar el umbral a 1 << 14 (16 K celdas) para que la barriada quede excluida pero las casas y pisos de cripta sigan funcionando; (2) nuevo archivo `barriadaMap.ts` con `drawBarriadaMinimap()` que dibuja calles, aceras y casas desde `barriadaLosas()` y `barriadaCasas()`; (3) método `drawBarriada()` en `minimap.ts` que se activa cuando `f.inside === 'Praderas del Norte'` y `f.interiorGrid` es null.
 
@@ -5359,7 +5368,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-216: viajar desde dentro de la barriada (Junie)
 
-**Archivos:** `src/main.ts`, `data/i18n/en.ui.json`, `tests/jl216_travelFromBarriada.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/main.ts`, `data/i18n/en.ui.json`, `tests/world/jl216_travelFromBarriada.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Cuando el jugador abre el menú de piedras desde dentro de la barriada y viaja a otra piedra, el juego no restauraba el mundo exterior (terreno, vegetación, agua, NPCs ocultos). Causa: el handler de `pickStone` en `main.ts` no llamaba a `houses.leave()` antes de `teleport()`. Arreglo: una línea `if (houses?.inBarriada) houses.leave();` antes del viaje. Además, traducción faltante "Praderas del Norte" → "North Meadows" en `en.ui.json` (fallo pre-existente de i18n).
 
@@ -5369,77 +5378,77 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-212: pruebas de switchableGround.ts (Junie)
 
-**Archivos:** `tests/jl212_switchableGround.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl212_switchableGround.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 15 pruebas puras de `src/world/switchableGround.ts` (SwitchableHeightField): sin flatHeight devuelve el terreno base, flatHeight activa devuelve altura plana en todos los puntos, quitar flatHeight restaura el terreno, flatHeight con relief suma el relieve, quitar relief mantiene flatHeight sin relieve, quitar flatHeight con relief activa vuelve al terreno base, flatHeight cero es válido, flatHeight negativo es válido, relief con valores negativos resta a flatHeight, conserva las propiedades del base (width, depth, step, origin), interpolación del terreno base sin flatHeight, flatHeight ignora la interpolación, cambiar flatHeight varias veces, cambiar relief varias veces, relief depende de las coordenadas (x, z).
 
-**Validación:** `npx vitest run tests/jl212_switchableGround.test.ts` → 15/15 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/world/jl212_switchableGround.test.ts` → 15/15 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-211: pruebas de shape.ts (Junie)
 
-**Archivos:** `tests/jl211_shape.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl211_shape.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 21 pruebas puras de `src/world/shape.ts`: plotFade (7 casos — 0 dentro de la parcela, 0 en el borde, crecimiento 0→1 al alejarse, simetría en los 4 lados, 1 a 80 m fuera, coordenadas negativas, esquina > lado), playableAt (6 casos — true en región jugable, false en el mar, false en región no jugable, claro dentro del radio, claro solo en Panamá, sin claros solo regiones en playable) y buildWorldShape (8 casos — seaLevel del atlas, macro 0 dentro de parcela, macro crece fuera, coast positivo en tierra, coast negativo en mar, playable delega a playableAt, determinismo, coast varía suavemente entre vecinos).
 
-**Validación:** `npx vitest run tests/jl211_shape.test.ts` → 21/21 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/world/jl211_shape.test.ts` → 21/21 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-210: pruebas de noise.ts (Junie)
 
-**Archivos:** `tests/jl210_noise.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl210_noise.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 21 pruebas puras de `src/world/noise.ts`: valueNoise (determinismo con misma semilla, cambia con distinta semilla, rango [0,1) con 100 semillas × 577 coordenadas, puntos enteros estables, continuidad entre vecinos a 0.01 de distancia, puntos lejanos no correlacionados, coordenadas negativas, suavidad fraccionaria con 21 muestras, periodicidad en X, Y y negativos, period=0 no periódico) y fbm (determinismo, rango [0,1), continuidad, más octavas = más detalle, persistence=0 iguala 1 octava, scale controla frecuencia, coordenadas negativas, periodicidad).
 
-**Validación:** `npx vitest run tests/jl210_noise.test.ts` → 21/21 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/world/jl210_noise.test.ts` → 21/21 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-209: pruebas de enemy.ts (Junie)
 
-**Archivos:** `tests/jl209_enemy.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl209_enemy.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 26 pruebas para `src/rpg/enemy.ts` (EnemyActor): creación desde la definición (nombre, nivel, XP, equipo), escalado por nivel (XP, oro, tiradas extra, stats como fuente "level"), estadísticas base (maxHealth, moveSpeed, tackle/escape melee vs ranged, hechizo corto = melee), vida y daño (health getter/setter, takeDamage con onDamage, heal, alive), posición (expone body.pos), recompensa (rewarded inicia en false) e info (elemento y lootTable).
 
-**Validación:** `npx vitest run tests/jl209_enemy.test.ts` → 26/26 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/rpg/jl209_enemy.test.ts` → 26/26 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-208: pruebas de traps.ts (Junie)
 
-**Archivos:** `tests/jl208_traps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl208_traps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 31 pruebas puras de `src/sim/traps.ts` (TrapManager): spot() (posición válida si pisable y sin trampas cercanas, null si no pisable, null si trampa del mismo bando cerca, permite trampas rivales cerca, respeta minSpacing pasado como parámetro), place() (coloca y emite trapPlaced, null y trapBlocked si inválido, elimina trampas viejas al superar maxActive, usa maxActive de reglas si spec no declara, inicializa arming con armSeconds, revealedUntil en -Infinity), remove() (elimina y emite trapGone, idempotente si ya no está), reveal() (revela trampas rivales dentro del radio, no revela propias, no revela fuera del radio, emite evento con conteo), visible() (muestra siempre las propias, oculta rivales no reveladas, muestra rivales reveladas mientras dure, oculta cuando expira la revelación) y tick() (reduce remaining y arming, expira al llegar a 0, expira si el lanzador muere, no se dispara si aún armando, se dispara con víctima y armada, no se dispara sin víctima, aplica efectos a la víctima, emite trapTriggered con posición y bando, procesa múltiples trampas, no aplica efectos si la víctima murió en el primer efecto).
 
-**Validación:** `npx vitest run tests/jl208_traps.test.ts` → 31/31 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/sim/jl208_traps.test.ts` → 31/31 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-207: pruebas de shoals.ts (Junie)
 
-**Archivos:** `tests/jl207_shoals.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl207_shoals.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Pruebas puras de `src/sim/shoals.ts` (ShoalField): 37 pruebas cubriendo constructor (perSpot por spot, IDs únicos, bancos dentro del radio, cargas iniciales, spot vacío), place() (determinismo con semilla fija, semilla diferente → posiciones diferentes, separación entre bancos, spot pequeño), tick() (cuenta regresiva del respawn, restauración de cargas y reposicionamiento, tick parcial, dt mayor que respawn, spot eliminado), at() (punto dentro, en el borde, fuera, banco en respawn, varios bancos, lista vacía), nearest() (más cercano, filtro por spotId, ignora respawn, spotId inexistente, todos en respawn), consume() (resta carga, activa respawn al agotar, no afecta bancos en respawn, id inexistente, consume + tick + reaparece, no afecta otros bancos) y flujo completo (crear → consumir → respawn → reubicar → consumir de nuevo, dos spots independientes).
 
-**Validación:** `npx vitest run tests/jl207_shoals.test.ts` → 37/37 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno). Suite completa 4227/4227.
+**Validación:** `npx vitest run tests/sim/jl207_shoals.test.ts` → 37/37 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno). Suite completa 4227/4227.
 
 ---
 
 ## 2026-11-23 — JL-206: pruebas de fishing.ts (Junie)
 
-**Archivos:** `tests/jl206_fishing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl206_fishing.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 25 pruebas para `src/sim/fishing.ts` (FishingManager): spotAt (encuentra estanque, null sin estanques), command lanzar (cerca del agua, corcho clipped, estanque más cercano, muerto, espectral, lejos → pending), command sacar (escape early, catch con botín), tick (waiting→bite, bite→escape late, nibble), stop (cancela, sin pesca), pending (llega a orilla → lanza, muere → cancela), shoals (sin bancos, sin banco activo → fishNoShoal, banco activo → pesca en banco), night loot (usa nightLootTable de noche), edge cases (reel con pesca en curso, tick sin pesca, facing al corcho). El hallazgo de JL-197 (reel sin botín en el arnés) no se reproduce en pruebas: `reel()` llama correctamente a `rollLoot()`.
 
-**Validación:** `npx vitest run tests/jl206_fishing.test.ts` → 25/25 en verde. Suite completa: 4190/4190. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/sim/jl206_fishing.test.ts` → 25/25 en verde. Suite completa: 4190/4190. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — CLA-BARR2: farolas y árboles en la barriada (coordinador)
 
-**Archivos:** `src/world/barriada.ts`, `src/render/barriadaView.ts`, `src/render/atmosphere.ts`, `src/scenes/houseScene.ts`, `tests/cla_barr1_barriada.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`.
+**Archivos:** `src/world/barriada.ts`, `src/render/barriadaView.ts`, `src/render/atmosphere.ts`, `src/scenes/houseScene.ts`, `tests/world/cla_barr1_barriada.test.ts`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`, `docs/BITACORA.md`.
 
 **Qué se hizo:**
 - **Farolas.** `barriadaFarolas()` pone 70 farolas, una cada tres lotes y alternando acera. Van en la grama, en la linde entre dos lotes, donde no hay andén ni entrada de auto. Se dibujan con `farola.glb` en instancias finas, con el farol hacia la calle, y el farol solo brilla de noche.
@@ -5448,7 +5457,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 - Postes y troncos se suman a `barriadaSolids()`.
 
 **Validación:**
-- `tests/cla_barr1_barriada.test.ts`: 9/9, con dos pruebas nuevas.
+- `tests/world/cla_barr1_barriada.test.ts`: 9/9, con dos pruebas nuevas.
 - Suite completa: 4145/4148. Las 3 que fallaron (`ui03_mountLooks`, `jl42_compPreview`) pasan 16/16 solas, así que fue por carga.
 - `tsc` limpio salvo `balM3`, que no es mío; build con `checkPublishable` limpio.
 - QA Electron: `work/claude-barriada/qa4.js` y `probe3.js`, sin errores de consola. Capturas en `work/qa-manual/shots/barr3-*.jpg`.
@@ -5457,7 +5466,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — OMP-PJ-01: los seis héroes CC0 animan de verdad (OMP Blender)
 
-**Archivos:** `scripts/blender/heroes_cc0.py`, `scripts/blender/validar_heroes_cc0.py`, `assets/models/heroes_cc0/*.glb`, `arte/blender/heroes_cc0.blend`, `PROCEDENCIA.md`, `tests/jl168_procedencia.test.ts`, `docs/TAREAS.md`.
+**Archivos:** `scripts/blender/heroes_cc0.py`, `scripts/blender/validar_heroes_cc0.py`, `assets/models/heroes_cc0/*.glb`, `arte/blender/heroes_cc0.blend`, `PROCEDENCIA.md`, `tests/data/jl168_procedencia.test.ts`, `docs/TAREAS.md`.
 
 **Qué se hizo:** Se completó la entrega de los seis héroes (cazador, centinela, oráculo, hombre y mujer) sobre Universal Base Characters con clips horneados de Universal Animation Library 1 y 2 (Quaternius, CC0 1.0). El hallazgo de esta pasada: **los 18 clips salían planos en el GLB** —el muslo con 2 claves constantes— aunque en Blender las acciones horneadas tenían 41 claves animadas. Causa raíz: `emote()` dejaba todos los huesos del armazón en modo `XYZ` al terminar, y el exportador glTF muestrea el canal de rotación según el *modo actual del hueso*; con los fcurves en `rotation_quaternion` y el hueso en modo euler, exportaba constantes. Corregido: los emotes se escriben ahora en cuaterniones (`Euler(...).to_quaternion()`), mismos gestos, mismo contrato. Reconstruidos los seis GLB y el `.blend` máster.
 
@@ -5473,21 +5482,21 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-213: pruebas de bankSite.ts (Junie)
 
-**Archivos:** `tests/jl213_bankSite.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl213_bankSite.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 10 pruebas para `src/world/bankSite.ts` (BANK_LOCATION): coordenadas válidas, edificio dentro del mundo (centro y 4 esquinas), entrada y punto de retorno dentro del mundo, celda transitable en los 3 puntos, distancia mínima de 10 m a las 24 Piedras Pintadas (centro y entrada), y verificación de que el rectángulo del banco no solapa con ninguna piedra. El banco en (116, 133.5) pasa todas las pruebas.
 
-**Validación:** `npx vitest run tests/jl213_bankSite.test.ts` → 10/10 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/world/jl213_bankSite.test.ts` → 10/10 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-204: pruebas de chasers.ts (Junie)
 
-**Archivos:** `tests/jl204_chasers.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl204_chasers.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Primera tarea de la tanda JL-204…JL-253. 21 pruebas para `src/sim/chasers.ts` (ChaserSystem): spawn con stagger, clear, persecución en línea recta (acercamiento, prevPos, facing), alcance (vacía camino al llegar, mantiene camino fuera de alcance), persecución con A* (rodea muro, presupuesto de repaths, timer de replanificación, camino vacío fuerza búsqueda), línea de visión vs A* (directa sin gastar repath, cambia a directa al aparecer visión), y casos de borde (dt=0, sin chasers, múltiples chasers, misma posición, stagger alto).
 
-**Validación:** `npx vitest run tests/jl204_chasers.test.ts` → 21/21 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/sim/jl204_chasers.test.ts` → 21/21 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ---
 
@@ -5542,7 +5551,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 ## 2026-11-23 — JL-199: content:check valida posición de NPCs
 
 - **Qué:** `content:check` ahora verifica que cada NPC no-mercader de `data/rpg/npcs.json` tenga `position` con `x` e `y` numéricos. Los NPCs con `merchant: true` se excluyen (son de interfaz).
-- **Archivos:** `scripts/contentCheck.ts` (validación + fix de `process.exit` para vitest), `tests/jl199_npcPosition.test.ts` (8 pruebas), `tests/d45_contentCheck.test.ts` (flag movido antes del import).
+- **Archivos:** `scripts/contentCheck.ts` (validación + fix de `process.exit` para vitest), `tests/data/jl199_npcPosition.test.ts` (8 pruebas), `tests/data/d45_contentCheck.test.ts` (flag movido antes del import).
 - **Validación:** 8 pruebas verdes, suite 4124/4125 (1 fallo pre-existente de OMP), tsc limpio, `content:check` OK sobre datos reales.
 
 **Archivos:** `scripts/qaElectron.mjs`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl198/`.
@@ -5599,17 +5608,17 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-193: pruebas de shapes.ts — 71 pruebas, 6 formas (Junie)
 
-**Archivos:** `tests/jl193_shapes.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl193_shapes.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Pruebas completas de `shapeHitsCircle` en `src/sim/shapes.ts` para los 6 tipos de forma: circle (9 pruebas), line (12 pruebas), square (8 pruebas), cross (11 pruebas), star (8 pruebas), cone (14 pruebas) y edge cases (6 pruebas). Cubren puntos dentro, fuera, en el borde, con radio del actor, rotaciones, coordenadas negativas, origin desplazado y formas pequeñas.
 
-**Validación:** `npx vitest run tests/jl193_shapes.test.ts` → 71/71 verdes. `npx tsc --noEmit` limpio (solo balM3.ts ajeno). Suite completa: 4025/4026 (1 fallo pre-existente assets.test.ts por GLB CC0 ajenos).
+**Validación:** `npx vitest run tests/sim/jl193_shapes.test.ts` → 71/71 verdes. `npx tsc --noEmit` limpio (solo balM3.ts ajeno). Suite completa: 4025/4026 (1 fallo pre-existente assets.test.ts por GLB CC0 ajenos).
 
 ---
 
 ## 2026-11-23 — JL-192: pruebas de spatialHash.ts — 19 pruebas, constructor, rebuild, query, bordes (Junie)
 
-**Archivos:** `tests/jl192_spatialHash.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl192_spatialHash.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Pruebas completas de `src/sim/spatialHash.ts` (SpatialHash), un módulo sin cobertura propia que implementa un hash espacial con rejilla uniforme para consultas de vecinos por proximidad. Las 19 pruebas cubren:
 
@@ -5625,23 +5634,23 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 - **rebuild idempotente** (1 prueba): dos rebuilds con los mismos datos dan el mismo resultado.
 - **query en borde de celda** (1 prueba): radio = cellSize/2 en el centro de una celda.
 
-**Validación:** `npx vitest run tests/jl192_spatialHash.test.ts` — 19/19 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/sim/jl192_spatialHash.test.ts` — 19/19 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno).
 
 ---
 
 ## 2026-11-23 — JL-191: pruebas de status.ts — 35 pruebas, apply, acumular, renovar, tick, expirar, remove, clear, absorb, shield, control, view, shareDamage (Junie)
 
-**Archivos:** `tests/jl191_status.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl191_status.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Pruebas completas de `src/rpg/status.ts` (StatusSet): aplicar estados nuevos, acumular stacks hasta maxStacks, renovar duración (al mayor), tick periódico con onTick por stack, expiración al llegar a 0, remove y clear, absorb con escudos (múltiples, en orden), shieldTotal, control (stun > root > silence), view, has/get, shareDamage (HZ-04b-defensa) y edge cases (dt=0, dt > remaining, shield al mayor, múltiples estados).
 
-**Validación:** `npx vitest run tests/jl191_status.test.ts` — 35/35 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno). `npm run build` — OK.
+**Validación:** `npx vitest run tests/rpg/jl191_status.test.ts` — 35/35 verdes. `npx tsc --noEmit` — limpio (solo balM3.ts ajeno). `npm run build` — OK.
 
 ---
 
 ## 2026-11-23 — JL-190: pruebas de pets.ts — 52 pruebas, creación, comportamientos, aura, guardado (Junie)
 
-**Archivos:** `tests/jl190_pets.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl190_pets.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Pruebas completas de `src/rpg/pets.ts`, un módulo sin cobertura propia que gestiona mascotas y aliados invocados. El módulo no tiene sistema de alimentación ni niveles (la descripción de la tarea era genérica). Las 52 pruebas cubren:
 
@@ -5664,7 +5673,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-189: pruebas de hinder.ts — 28 pruebas, 4 funciones (Junie)
 
-**Archivos:** `tests/jl189_hinder.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl189_hinder.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Pruebas completas de `src/rpg/hinder.ts`, un módulo sin cobertura que gestiona los controles en tiempo real del combate táctico (agotamiento, embotamiento, desorientación). Cubre las 4 funciones exportadas:
 
@@ -5689,7 +5698,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-187: prueba de textos de bloqueo — 18 CastBlock cubiertos (Junie)
 
-**Archivos:** `tests/jl187_castBlockText.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl187_castBlockText.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Prueba que verifica que cada valor del tipo `CastBlock` (18 motivos) tiene texto en español en `CAST_BLOCK_TEXT` (`src/sim/combat.ts`), sin huecos ni textos vacíos. Los 18 valores ya estaban cubiertos; no fue necesario añadir texto.
 
@@ -5699,7 +5708,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-186: prueba de cobertura de hechizos — 0 desconectados (Junie)
 
-**Archivos:** `tests/jl186_spellEffects.test.ts`, `work/junie-jl186/LISTA.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl186_spellEffects.test.ts`, `work/junie-jl186/LISTA.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** Prueba que lanza cada hechizo de clase con un blanco válido, a nivel 1 y 50, y espera 3 s. Debe salir un `cast` y al menos un efecto: daño, curación, estado, invocación o movimiento. Los hechizos con efectos silenciosos (dispel, pushDamage, chain, bonusVsStatus, selfStack, reveal) se excluyen porque sus efectos se activan en world.ts. Los de movimiento (dash, teleport, blink, swap, pull, recoil) se consideran válidos si producen un evento cast.
 
@@ -5707,7 +5716,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 **Hallazgo clave:** `Spellbook.level` no se sincronizaba automáticamente con `character.level` al crear personajes de prueba. Se corrigió en la prueba con `character.spellbook.level = level`.
 
-**Validación:** `npx vitest run tests/jl186_spellEffects.test.ts` 6/6, `npx tsc --noEmit` sin errores nuevos.
+**Validación:** `npx vitest run tests/sim/jl186_spellEffects.test.ts` 6/6, `npx tsc --noEmit` sin errores nuevos.
 
 ---
 
@@ -5715,7 +5724,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-183: barra y checkCast coherentes — 12 pruebas, 3 clases, 200 pasos (Junie)
 
-**Archivos:** `tests/jl183_hotbarCheckCast.test.ts`, `docs/BITACORA.md`, `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl183/INFORME.md`.
+**Archivos:** `tests/sim/jl183_hotbarCheckCast.test.ts`, `docs/BITACORA.md`, `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl183/INFORME.md`.
 
 **Qué:** Prueba que la barra de hechizos (`hotbarState()`) y la lógica de lanzamiento (`checkCast()`) siempre coinciden. Con secuencias aleatorias de lanzamientos (semilla fija), 200 pasos por clase, 3 clases, enemigo a 5 m y `tick` entre pulsaciones. Cuatro direcciones de verificación:
 1. Si un hueco está listo (cooldownRemaining≤0, affordable, inRange), `checkCast` no devuelve `cooldown`, `gcd` ni `resource`.
@@ -5733,7 +5742,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 ## 2026-11-23 — JL-182: prueba de barrido de la barra — 3 clases, 30 hechizos, 0 falsos positivos (Junie)
 
-**Archivos:** `tests/jl182_noFalseRed.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl182/LISTA.md`.
+**Archivos:** `tests/sim/jl182_noFalseRed.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl182/LISTA.md`.
 
 **Qué:** Prueba que recorre todos los hechizos de las 3 clases y los universales. Para cada clase, personaje a nivel 200 con todos los hechizos aprendidos y en la barra. Dos escenarios:
 1. Sin enemigos, cursor a 2 m del jugador: todos los huecos dan `inRange: true` y `cooldownRemaining: 0`.
@@ -5765,7 +5774,7 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 
 - **Zona.** `data/barriada.json`: 7 calles y una transversal trazadas a ojo sobre el sector C del plano, en metros reales, lejos del mapa (origen 6000, 0). Lotes de 10 × 21,5 m a los dos lados de cada calle.
 - **Casas.** Unas 430, «copiadas y pegadas» con instancias finas: base y espejo alternos, y pared, zócalo y reja con colores fijos por lote. Una malla por pieza y modelo; 120 FPS en la QA.
-- **Viaje.** Nueva Piedra Pintada de Praderas del Norte; clic en la piedra de la plaza para volver. QA Electron y capturas en `work/claude-barriada/qa/`; 7 pruebas en `tests/cla_barr1_barriada.test.ts`.
+- **Viaje.** Nueva Piedra Pintada de Praderas del Norte; clic en la piedra de la plaza para volver. QA Electron y capturas en `work/claude-barriada/qa/`; 7 pruebas en `tests/world/cla_barr1_barriada.test.ts`.
 - **Niebla.** Las casas salían lilas y los techos magenta a partir de unos 30 m: la niebla exponencial del mapa, pensada para kilómetros, sí se aplicaba a sus materiales PBR. Se desactiva en casas y losas de la barriada; además se quitó un `flipFaces` que repetía lo que ya hace `bakeTransformIntoVertices`. Capturas `barr2-*.jpg`.
 - **Blender.** `docs/GUIA_BLENDER_MCP.md` suma la sección de telas y capas con cadenas de huesos con retraso, sin simulación de tela (creador, 2026-11-23).
 
@@ -5779,13 +5788,13 @@ Escenario `casaCreador` en `scripts/qaElectron.mjs`: viaja a Cerro Punta, entra 
 ## 2026-11-23 — AUD-CTX-07, HUD-ROJO-02 y tanda JL-181…203 (Coord)
 
 - **Pueblos con canción propia.** Cinco piezas nuevas en `assets/audio/music/pueblo/` (90–124 s en bucle, −16,5 a −18 LUFS), compuestas con `work/claude-aud-regiones/pueblos.py`. Cableadas con `TOWN_TRACK`. QA Electron 7/7: `work/claude-aud-regiones/qa_pueblos_resultado.txt`. Registradas en PROCEDENCIA y en `catalogar.py`.
-- **Barra en rojo.** Sin enemigo bajo el cursor, la barra medía el alcance contra el último atacado; el rojo duraba hasta lanzar a otro blanco. Arreglado con `aimedTarget` y una prueba en `tests/aimAssist.test.ts`.
+- **Barra en rojo.** Sin enemigo bajo el cursor, la barra medía el alcance contra el último atacado; el rojo duraba hasta lanzar a otro blanco. Arreglado con `aimedTarget` y una prueba en `tests/sim/aimAssist.test.ts`.
 - **GCD.** Cada hechizo pone 0,5–0,8 s de enfriamiento global y la cola solo guarda lo pulsado en los primeros 0,3 s; después se pierde. Sin cambios de cifras: queda la pregunta al creador (GCD-01). Junie mide (JL-184, JL-185).
 - **Junie.** Nueva tanda JL-181…203 en su cola.
 
 ## 2026-11-23 — JL-185: medición de pulsaciones perdidas por GCD (Junie)
 
-**Archivos:** `tests/jl185_castPressure.test.ts`, `work/junie-jl185/INFORME.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl185_castPressure.test.ts`, `work/junie-jl185/INFORME.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Script de simulación pura que pulsa los 4 primeros slots de la barra cada 0,35 s durante 60 s simulados, con las 3 clases a nivel 1 y 50, contra un enemigo inmortal. Cuenta lanzamientos exitosos y bloques por motivo.
 
@@ -5931,11 +5940,11 @@ Cada propuesta incluye evidencia concreta (módulo sin pruebas, línea de códig
 
 ## 2026-11-23 — JL-174: La casa del creador en el mundo (Junie)
 
-**Archivos:** `data/vegetation.json`, `src/main.ts`, `tests/jl174_casaCreador.test.ts`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/vegetation.json`, `src/main.ts`, `tests/data/jl174_casaCreador.test.ts`, `docs/ACCIONES_CREADOR.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** Colocar la casa del creador (CLA-CASA1, `assets/models/casa_creador.glb`, 6,30 × 12 m) como landmark en el mundo. Se eligió un solar libre en (170, 175), al sureste de Villa Raspadura: fuera del flatArea del pueblo (radio 24 + falloff 10 desde 128,128), a más de 3 m de cualquier prop existente y a más de 2 m del borde de cualquier camino. Se añadió la entrada `casa_creador: 'house'` en `LANDMARK_MODEL_TO_KIND` de `src/main.ts` para que aparezca en el mapa grande. Pregunta al creador en `docs/ACCIONES_CREADOR.md`: ¿quiere la casa ahí o en otro sitio? ¿Debe ser la casa del jugador (interior accesible) o solo un edificio decorativo?
 
-**Cómo se verificó:** `tests/jl174_casaCreador.test.ts` → 7/7 verdes (landmark existe, dimensiones 6,3 × 12, fuera del flatArea, sin colisión con props ni caminos, GLB existe, rotación múltiplo de 90). `npx tsc --noEmit` sin errores nuevos. `npm run build` OK. Escenario `pueblo` en Electron: 1/1 en verde, sin errores de consola. Captura en `work/junie-jl174/jl174-pueblo.jpg`.
+**Cómo se verificó:** `tests/data/jl174_casaCreador.test.ts` → 7/7 verdes (landmark existe, dimensiones 6,3 × 12, fuera del flatArea, sin colisión con props ni caminos, GLB existe, rotación múltiplo de 90). `npx tsc --noEmit` sin errores nuevos. `npm run build` OK. Escenario `pueblo` en Electron: 1/1 en verde, sin errores de consola. Captura en `work/junie-jl174/jl174-pueblo.jpg`.
 
 ---
 
@@ -5957,7 +5966,7 @@ Cada propuesta incluye evidencia concreta (módulo sin pruebas, línea de códig
 
 **Qué:** Modelo reproducible de la casa de los planos del creador (6,30 × 12 m, techo a dos aguas, portal con columna, rejas negras con rojo, puerta articulada, losa de estacionamiento) con texturas propias pintadas por código. Sin datos personales: en el repo sólo se llama «casa del creador». Dos pasadas de comparación con la fachada: se corrigió un cimiento desplazado, una cortina tapada por el interior oscuro y el remate de la cumbrera.
 
-**Cómo se verificó:** `validar_casa_creador.py` en verde (3.708 tri, muros 6,30 × 12,02 m, puerta de 2,13 m). Láminas en `work/claude-casa1/v1/` y `v2/`. Cargada en Electron junto al jugador con el cargador de Babylon del juego (`work/claude-casa1/enjuego.js`, captura `enjuego.jpg`). `tests/assets.test.ts` y `tests/jl168_procedencia.test.ts` en verde.
+**Cómo se verificó:** `validar_casa_creador.py` en verde (3.708 tri, muros 6,30 × 12,02 m, puerta de 2,13 m). Láminas en `work/claude-casa1/v1/` y `v2/`. Cargada en Electron junto al jugador con el cargador de Babylon del juego (`work/claude-casa1/enjuego.js`, captura `enjuego.jpg`). `tests/data/assets.test.ts` y `tests/data/jl168_procedencia.test.ts` en verde.
 
 ---
 
@@ -5993,61 +6002,61 @@ Escenario `jl178_emotes` en `scripts/qaElectron.mjs`: lanza cada uno de los 8 em
 
 ## 2026-11-23 — CLA-MON1: el jinete se sienta en la montura (Claude)
 
-**Archivos:** `src/render/riderSeat.ts`, `src/render/arenaView.ts`, `src/render/mountView.ts`, `tests/claMon1_riderSeat.test.ts`.
+**Archivos:** `src/render/riderSeat.ts`, `src/render/arenaView.ts`, `src/render/mountView.ts`, `tests/render/claMon1_riderSeat.test.ts`.
 
 **Qué:** El jinete flotaba de 23 a 42 cm sobre las aves y se hundía de 5 a 8 cm en mula, tapir y caballo. En vez de afinar cifras por montura, tras 12 fotogramas montado se lanzan dos rayos (lomo bajo la cadera; parte de abajo del jinete) y se corrige la altura una vez por montura y modelo, dejando 3 cm de hundimiento.
 
-**Cómo se verificó:** Electron QA manual con `work/claude-mon1/medir.js` (las siete monturas): de +0,23…+0,42 / −0,05…−0,08 m a −0,02…−0,035 m. `tests/claMon1_riderSeat.test.ts` 5/5. `npm test` 3749/3750: el fallo es `tests/junie/jl42_compPreview.test.ts` (import en frío > 5 s), que falla igual en HEAD sin estos cambios.
+**Cómo se verificó:** Electron QA manual con `work/claude-mon1/medir.js` (las siete monturas): de +0,23…+0,42 / −0,05…−0,08 m a −0,02…−0,035 m. `tests/render/claMon1_riderSeat.test.ts` 5/5. `npm test` 3749/3750: el fallo es `tests/junie/jl42_compPreview.test.ts` (import en frío > 5 s), que falla igual en HEAD sin estos cambios.
 
 ---
 
 ## 2026-11-23 — CLA-CR1: altura visible y complexión con masa (Claude)
 
-**Archivos:** `src/render/characters/bodyMass.ts`, `src/render/characters/gltfCharacter.ts`, `src/render/characterPreview.ts`, `tests/claCr1_bodyMass.test.ts`.
+**Archivos:** `src/render/characters/bodyMass.ts`, `src/render/characters/gltfCharacter.ts`, `src/render/characterPreview.ts`, `tests/render/claCr1_bodyMass.test.ts`.
 
 **Qué:** La vista previa encuadraba con la altura ya escalada, así que alto y bajo se veían iguales; ahora usa la altura de referencia. La complexión hincha o adelgaza el cuerpo por la normal, pesada por hueso (tronco más que extremidades, nada en cabeza, manos y pies), con un objetivo de morph propio por copia; el ensanche uniforme baja al 45 %.
 
-**Cómo se verificó:** `tests/claCr1_bodyMass.test.ts` 6/6; capturas en `work/claude-cr1/` (masculino robusto, delgado, alto y bajo; femenino robusto).
+**Cómo se verificó:** `tests/render/claCr1_bodyMass.test.ts` 6/6; capturas en `work/claude-cr1/` (masculino robusto, delgado, alto y bajo; femenino robusto).
 
 ---
 
 ## 2026-11-23 — JL-170: huella de `model:` desde `data/ambient.json` (Junie)
 
-**Archivos:** `src/editor/doc.ts`, `tests/jl170_editorModelFootprint.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/editor/doc.ts`, `tests/editor/jl170_editorModelFootprint.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** En `src/editor/doc.ts`, la función `add()` fijaba la huella de un `model:` en 10 para `castillo`/`iglesia` y 3 para el resto. Ahora usa `getModelFootprint()`, que busca en `data/ambient.json` las piezas cuyo `model` coincide con el nombre del GLB y devuelve la huella máxima (w, d). Los modelos grandes (castillo, iglesia) mantienen 10×10. Los modelos sin piezas registradas (personaje, equipo, etc.) usan 3×3 como respaldo. JL-169 se marca bloqueada: depende de OMP-PB-01 (`puertobelo_kit.glb` y `work/omp-pb-01/HUELLAS.md` no existen).
 
-**Cómo se verificó:** `npx vitest run tests/jl170_editorModelFootprint.test.ts` → 13/13 verdes. `npx tsc --noEmit` sin errores nuevos. Pruebas cubren: castillo/iglesia (10×10), utileria (1.9×1.33), naturaleza_modular (2.79×2.34), escenografia_regional (1.64×1.1), simbolos_istmo (2.345×1.514), detalle_suelo, caminos_rurales (4×...), costa_modular, naturaleza_suelo (2.42×1.79), modelo desconocido (3×3), personaje (3×3), equipo (3×3).
+**Cómo se verificó:** `npx vitest run tests/editor/jl170_editorModelFootprint.test.ts` → 13/13 verdes. `npx tsc --noEmit` sin errores nuevos. Pruebas cubren: castillo/iglesia (10×10), utileria (1.9×1.33), naturaleza_modular (2.79×2.34), escenografia_regional (1.64×1.1), simbolos_istmo (2.345×1.514), detalle_suelo, caminos_rurales (4×...), costa_modular, naturaleza_suelo (2.42×1.79), modelo desconocido (3×3), personaje (3×3), equipo (3×3).
 
 ---
 
 ## 2026-11-23 — JL-168: prueba de cobertura PROCEDENCIA.md (Junie)
 
-**Archivos:** `tests/jl168_procedencia.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl168/HUERFANOS.md`.
+**Archivos:** `tests/data/jl168_procedencia.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl168/HUERFANOS.md`.
 
 **Qué:** Prueba automática que verifica que todo GLB en `assets/models/` tiene al menos una mención en `PROCEDENCIA.md` y viceversa. Extrae los nombres de GLB del registro con regex y los compara con el contenido de la carpeta. Resultado: 131 GLB en disco, 131 mencionados en PROCEDENCIA.md, 0 huérfanos, 0 mencionados pero ausentes en disco. La prueba también verifica que no hay nombres duplicados en la carpeta.
 
-**Cómo se verificó:** `npx vitest run tests/jl168_procedencia.test.ts` → 3/3 verdes. `npx tsc --noEmit` sin errores nuevos. HUERFANOS.md en `work/junie-jl168/`.
+**Cómo se verificó:** `npx vitest run tests/data/jl168_procedencia.test.ts` → 3/3 verdes. `npx tsc --noEmit` sin errores nuevos. HUERFANOS.md en `work/junie-jl168/`.
 
 ---
 
 ## 2026-11-23 — JL-167: prueba de integridad GLB citados (Junie)
 
-**Archivos:** `tests/jl167_globExists.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl167_globExists.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** Prueba automática que verifica que todo GLB citado en `data/**/*.json` (campo `"file"` y comentarios `_nota`) y en `src/**/*.ts` (strings literales y `import.meta.glob` patterns) existe en `assets/models/`. Recorre los archivos, extrae las rutas con regex, filtra los placeholders (`<name>`, `<model>`) y comprueba la existencia en disco. Resultado: 45 GLB únicos citados en data/, 17 en src/, todos presentes — 0 faltantes.
 
-**Cómo se verificó:** `npx vitest run tests/jl167_globExists.test.ts` → 3/3 verdes. `npx tsc --noEmit` sin errores nuevos.
+**Cómo se verificó:** `npx vitest run tests/data/jl167_globExists.test.ts` → 3/3 verdes. `npx tsc --noEmit` sin errores nuevos.
 
 ---
 
 ## 2026-11-23 — JL-166: chaman.glb no carga en dev:web (Junie)
 
-**Archivos:** `vite.config.ts`, `tests/jl166_chamanGlb.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl166/DIAGNOSTICO.md`.
+**Archivos:** `vite.config.ts`, `tests/data/jl166_chamanGlb.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl166/DIAGNOSTICO.md`.
 
 **Qué:** En `npm run dev:web` (Vite), la consola del navegador mostraba `[gltf] enemy10: no se pudo cargar /assets/models/chaman.glb`. Causa: Vite no reconoce `.glb` como tipo de asset por defecto. Sin `assetsInclude`, los archivos `.glb` no pasan por el pipeline de assets y se sirven sin el MIME type `model/gltf-binary` correcto, lo que hace que Babylon.js rechace la carga. En Electron funciona porque usa `file://`, no HTTP. Arreglo: añadido `assetsInclude: ['/**/*.glb', '/**/*.gltf']` en `vite.config.ts`.
 
-**Cómo se verificó:** `tests/jl166_chamanGlb.test.ts` → 6/6 verdes (archivo existe, GLB válido, sin referencias externas, animaciones correctas, referencia en data/assets.json). `npx tsc --noEmit` limpio (solo errores ajenos en balM3.ts y bodyMass.ts). `npx vite build` OK (6.43s). DIAGNOSTICO.md en `work/junie-jl166/`.
+**Cómo se verificó:** `tests/data/jl166_chamanGlb.test.ts` → 6/6 verdes (archivo existe, GLB válido, sin referencias externas, animaciones correctas, referencia en data/assets.json). `npx tsc --noEmit` limpio (solo errores ajenos en balM3.ts y bodyMass.ts). `npx vite build` OK (6.43s). DIAGNOSTICO.md en `work/junie-jl166/`.
 
 ---
 
@@ -6063,11 +6072,11 @@ Escenario `jl178_emotes` en `scripts/qaElectron.mjs`: lanza cada uno de los 8 em
 
 ## 2026-11-23 — CLA-BAR1: la barra de hechizos ya no sube al cerrar el candado (Claude)
 
-**Archivos:** `src/ui/map/hudLayout.ts`, `src/ui/map/hudProfiles.ts`, `tests/claBar1_hudPlacement.test.ts`, `docs/TAREAS.md`.
+**Archivos:** `src/ui/map/hudLayout.ts`, `src/ui/map/hudProfiles.ts`, `tests/ui/claBar1_hudPlacement.test.ts`, `docs/TAREAS.md`.
 
 **Qué:** dos causas. (1) `HudLayout.applyScale` escalaba con `transform: scale()`, pero `WindowLayout.place` fija `transform: none !important`; la barra se medía unas veces escalada y otras no, y la posición guardada arrastraba el hueco. Ahora se usa la propiedad CSS `scale`, que `place` no toca. (2) `getDefaultPositions` devolvía fracciones sin `fx`/`fy` y `WindowLayout` las leía como píxeles: tras Restablecer o en un perfil nuevo la barra, las coordenadas y la barra de combate quedaban arriba a la izquierda. Ahora llevan `fx`/`fy`.
 
-**Cómo se verificó:** `npm test` 3724/3724; typecheck limpio salvo `tests/jl164_checkProps.test.ts` (Junie, en curso) y `scripts/balance/balM3.ts` (ajeno). En el navegador (Vite, 1024×768): barra a escala 0,82×0,68 arrastrada abajo, candado y recarga → borde inferior 768 = alto de ventana; perfil vacío → barra abajo centrada y coordenadas arriba centradas. El perfil del creador guardado con hueco (`fy` 0,879) se corrige arrastrando la barra abajo una vez.
+**Cómo se verificó:** `npm test` 3724/3724; typecheck limpio salvo `tests/world/jl164_checkProps.test.ts` (Junie, en curso) y `scripts/balance/balM3.ts` (ajeno). En el navegador (Vite, 1024×768): barra a escala 0,82×0,68 arrastrada abajo, candado y recarga → borde inferior 768 = alto de ventana; perfil vacío → barra abajo centrada y coordenadas arriba centradas. El perfil del creador guardado con hueco (`fy` 0,879) se corrige arrastrando la barra abajo una vez.
 
 ---
 
@@ -6103,7 +6112,7 @@ Escenario `jl178_emotes` en `scripts/qaElectron.mjs`: lanza cada uno de los 8 em
 
 ## 2026-11-22 — JL-151: lint limpio en archivos de JL-59…108 (Junie)
 
-**Archivos:** `scripts/audit/nombreModelo.ts`, `src/render/arenaView.ts`, `src/render/dungeonView.ts`, `src/ui/map/hudLayout.ts`, `src/ui/menus/screens/modals.ts`, `src/world/dungeon.ts`, `tests/jl103_cameraModeLabel.test.ts`, `tests/jl60_aspectDefaults.test.ts`, `tests/jl67_secondaryPhysics.test.ts`, `tests/jl70_secondaryIntegration.test.ts`, `tests/jl88_cryptProps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/audit/nombreModelo.ts`, `src/render/arenaView.ts`, `src/render/dungeonView.ts`, `src/ui/map/hudLayout.ts`, `src/ui/menus/screens/modals.ts`, `src/world/dungeon.ts`, `tests/ui/jl103_cameraModeLabel.test.ts`, `tests/ui/jl60_aspectDefaults.test.ts`, `tests/render/jl67_secondaryPhysics.test.ts`, `tests/render/jl70_secondaryIntegration.test.ts`, `tests/world/jl88_cryptProps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** 13 warnings `no-unused-vars` en los archivos que tocaron JL-59…108. Cada uno se corrigió con el mínimo cambio: importar sin usar → quitar del import; variable sin usar → prefijo `_`; función sin usar → quitar del import. Los archivos de OMP (`scripts/blender/**`) y los archivos ajenos (`scripts/balance/**`, `scripts/audit/mapGeo.ts`) no se tocaron.
 
@@ -6163,23 +6172,23 @@ Escenario `jl178_emotes` en `scripts/qaElectron.mjs`: lanza cada uno de los 8 em
 
 ## 2026-11-22 — JL-145: prueba de clips GLB — 40 plantillas verificadas (Junie)
 
-**Archivos:** `tests/jl145_assetClips.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl145/EVIDENCIA.md`.
+**Archivos:** `tests/data/jl145_assetClips.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl145/EVIDENCIA.md`.
 
 **Qué:** Prueba que cada plantilla GLB de `data/assets.json` tiene en su archivo los clips de animación que declara. Generalización de JL-90 (fantasma.glb). 40 plantillas GLB verificadas con 125 pruebas: existencia de archivo, clips declarados presentes en el GLB (usando `endsWith` para tolerar prefijos), y al menos un clip detectable por GLB.
 
-**Cómo se verificó:** `npx vitest run tests/jl145_assetClips.test.ts` → 125/125 verdes. Suite completa 3715/3715, tsc limpio (solo errores pre-existentes en balM3.ts ajeno).
+**Cómo se verificó:** `npx vitest run tests/data/jl145_assetClips.test.ts` → 125/125 verdes. Suite completa 3715/3715, tsc limpio (solo errores pre-existentes en balM3.ts ajeno).
 
 ---
 
 ## 2026-11-22 — JL-144: prueba de utilería sin colisión con antorchas (Junie)
 
-**Archivos:** `tests/jl144_cryptProps.test.ts`, `data/dungeons/cripta-tulivieja.json`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl144_cryptProps.test.ts`, `data/dungeons/cripta-tulivieja.json`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** Prueba que ninguna pieza de utilería de la cripta cae sobre baldosa de paso, escalera, cofre, puerta ni antorcha generada. 8 tests: props en baldosas caminables, no sobre escaleras/cofres/puertas, no en la misma baldosa que antorcha generada, distancia mínima de 1 baldosa de antorcha, y conteo total de 12 props.
 
 **Hallazgo:** 4 props colisionaban con antorchas generadas automáticamente: `crip_velas` en atrio (6,3), `crip_sarcofago` y `crip_telarana_rincon` en cámara del candil (5,4 y 1,11), `crip_sarcofago_oro` en santuario (7,9). Se reubicaron una baldosa arriba o abajo para evitar la colisión.
 
-**Cómo se verificó:** `npx vitest run tests/jl144_cryptProps.test.ts` → 8/8 verdes. Suite completa 3590/3590, tsc limpio salvo balM3.ts ajeno, Vite build OK. Pruebas de torces existentes (j16_torches, tor01_*, jl64b_*) 46/46 sin regresión.
+**Cómo se verificó:** `npx vitest run tests/world/jl144_cryptProps.test.ts` → 8/8 verdes. Suite completa 3590/3590, tsc limpio salvo balM3.ts ajeno, Vite build OK. Pruebas de torces existentes (j16_torches, tor01_*, jl64b_*) 46/46 sin regresión.
 
 ---
 
@@ -6241,31 +6250,31 @@ Verificación: 98/98 pruebas focales/de foco/i18n/chat en verde; Vite de producc
 
 **Archivos:** `work/junie-jl123/EVIDENCIA.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
-**Qué:** JL-123 pide una prueba de que `hotbarFillOrder(30, 3)` cubre las 30 casillas sin repetir. La prueba ya existe desde BAR-01 (`9e4b7a1`) en `tests/bar01_hotbarRows.test.ts`, línea 87-93. No se requiere código nuevo.
+**Qué:** JL-123 pide una prueba de que `hotbarFillOrder(30, 3)` cubre las 30 casillas sin repetir. La prueba ya existe desde BAR-01 (`9e4b7a1`) en `tests/rpg/bar01_hotbarRows.test.ts`, línea 87-93. No se requiere código nuevo.
 
-**Cómo se verificó:** `npx vitest run tests/bar01_hotbarRows.test.ts` → 10/10 verdes. La prueba verifica que el array de 30 elementos contiene todos los índices 0-29.
+**Cómo se verificó:** `npx vitest run tests/rpg/bar01_hotbarRows.test.ts` → 10/10 verdes. La prueba verifica que el array de 30 elementos contiene todos los índices 0-29.
 
 ---
 
 ## 2026-11-22 — JL-122: prueba de reacciones desactivadas por defecto (Junie)
 
-**Archivos:** `tests/jl122_reactionsDisabled.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl122_reactionsDisabled.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
-**Qué:** Prueba que las reacciones elementales (HZ-04b) no se activan cuando `devReactions` está en `false` (valor por defecto). 8 pruebas en `tests/jl122_reactionsDisabled.test.ts`: `devReactions` es false por defecto, true cuando se activa; el tracker se inicializa siempre en el constructor pero no se usa sin la bandera; al atacar con `devReactions=false` no hay eventos `reaction` ni marcas registradas; con `devReactions=true` el tracker registra marcas y dispara reacciones; las 15 reacciones están cargadas pero inactivas sin la bandera.
+**Qué:** Prueba que las reacciones elementales (HZ-04b) no se activan cuando `devReactions` está en `false` (valor por defecto). 8 pruebas en `tests/sim/jl122_reactionsDisabled.test.ts`: `devReactions` es false por defecto, true cuando se activa; el tracker se inicializa siempre en el constructor pero no se usa sin la bandera; al atacar con `devReactions=false` no hay eventos `reaction` ni marcas registradas; con `devReactions=true` el tracker registra marcas y dispara reacciones; las 15 reacciones están cargadas pero inactivas sin la bandera.
 
-**Cómo se verificó:** `npx vitest run tests/jl122_reactionsDisabled.test.ts` → 8/8 verdes. Suite completa 3579/3579, tsc sin errores nuevos, build OK.
+**Cómo se verificó:** `npx vitest run tests/sim/jl122_reactionsDisabled.test.ts` → 8/8 verdes. Suite completa 3579/3579, tsc sin errores nuevos, build OK.
 
 ---
 
 ## 2026-11-23 — AUD-CTX-06: portada orquestal y avisos de victoria, derrota y peligro (Claude)
 
-**Archivos:** `src/audio/stingers.ts`, `src/audio/contextMusic.ts`, `src/audio/director.ts`, `tests/audio.test.ts`, `assets/audio/music/titulo/tierra_del_istmo.ogg`, `assets/audio/music/avisos/*.ogg`, `PROCEDENCIA.md`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
+**Archivos:** `src/audio/stingers.ts`, `src/audio/contextMusic.ts`, `src/audio/director.ts`, `tests/audio/audio.test.ts`, `assets/audio/music/titulo/tierra_del_istmo.ogg`, `assets/audio/music/avisos/*.ogg`, `PROCEDENCIA.md`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
 
 La portada sintética se sustituye por «Tierra del Istmo»: re jónico, 76 BPM, trompa y violines con timbal solemne y sala de iglesia, 2:57 en bucle a −16 LUFS. La compuso el mismo compositor de regiones. Los avisos se escribieron nota a nota en `work/claude-aud-regiones/avisos.py`, todos a −15 LUFS: victoria con llamada de trompeta (4,3 s), derrota con oboe que cae sobre chelos (8,6 s) y peligro con trémolo y trompas en tritono (4,1 s). Mientras suena un aviso, la canción de fondo baja al 25 %. Pruebas: 3718/3718. QA Electron 5/5: portada en bucle, peligro con bajada y vuelta de la música, derrota al morir y victoria (`work/claude-aud-regiones/qa_avisos_resultado.txt`). `npm run build` lo bloquea `scripts/balance/balM3.ts`, de otro agente y sin versionar; `vite build`, `buildMain` y `checkPublishable` pasan por separado.
 
 ## 2026-11-22 — AUD-CTX-05: música propia por región y pelea en el camino (Claude)
 
-**Archivos:** `src/audio/contextMusic.ts`, `src/audio/director.ts`, `tests/audio.test.ts`, `assets/audio/music/region/*.ogg`, `PROCEDENCIA.md`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
+**Archivos:** `src/audio/contextMusic.ts`, `src/audio/director.ts`, `tests/audio/audio.test.ts`, `assets/audio/music/region/*.ogg`, `PROCEDENCIA.md`, `docs/TAREAS.md`, `docs/ESTADO_ACTUAL.md`.
 
 El creador seguía oyendo la partitura generativa fuera de los pueblos. Compositor paramétrico propio (`work/claude-aud-regiones/regiones.py`): por región se fijan tonalidad, modo, compás, tempo, progresiones y orquesta, y la melodía sale de un motivo con semilla. Forma de 56 compases en bucle sin costura. Se hicieron 9 piezas (1:42–3:44, de −15 a −18 LUFS, Ogg/Opus 160k): `los_santos`, `herrera`, `iguanera`, `tierras_altas`, `chame`, `darien`, `islas`, `ancon` y `campo_pelea`. `musicContext` recibe la zona: la región da `region:<pieza>` y en pelea `field_fight`. Pueblo y cripta mandan sobre la región. Pruebas: 3571/3571. QA Electron 6/6 en Azuero, Sarigua e Iguanera (`work/claude-aud-regiones/qa_resultado.txt`). El mapa actual no tiene todavía Darién, Bocas, Chiriquí, Chame ni Ancón. Para escuchar están las muestras de 30 s en `work/claude-aud-regiones/salida/`, y también van catalogadas en `work/musica-generada/`.
 
@@ -6279,7 +6288,7 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 ## 2026-11-22 — JL-120: prueba de nivel mínimo para equipar (Junie)
 
-**Archivos:** `tests/jl120_levelEquip.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl120_levelEquip.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** Prueba que verifica que `canEquip()` y `equip()` en `src/rpg/character.ts` rechazan equipar objetos cuyo nivel supera el del personaje. El juego ya implementaba esta regla (línea 508: `if (def.level > this.level) return fail(...)`). La prueba cubre 4 casos: nivel 1 contra objetos 190+, nivel 200 contra objetos 190+, nivel 50 contra objetos 190+, y `equip()` con objeto en inventario.
 
@@ -6287,10 +6296,10 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 
 
-**Archivos:** `tests/jl119_devMerchant.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl119_devMerchant.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
-- Prueba `tests/jl119_devMerchant.test.ts` con 5 tests que verifican que el Buhonero de pruebas (`dev_buhonero`) solo aparece en modo desarrollo:
+- Prueba `tests/sim/jl119_devMerchant.test.ts` con 5 tests que verifican que el Buhonero de pruebas (`dev_buhonero`) solo aparece en modo desarrollo:
   - `dev_buhonero` tiene `devOnly=true` en los datos parseados.
   - El NPC `dev_buhonero` está vinculado al mercader.
   - Un `World` recién creado no incluye al Buhonero sin `placeDevNpc`.
@@ -6304,19 +6313,19 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 ## 2026-11-22 — JL-118: content:check valida tipos de efecto (Junie)
 
-**Archivos:** `scripts/contentCheck.ts`, `tests/jl118_effectType.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/contentCheck.ts`, `tests/data/jl118_effectType.test.ts`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** El script `content:check` no validaba los tipos de efecto de los hechizos. Si un hechizo declaraba `{ type: "efecto_falso" }`, el script no lo detectaba. Se añadió la lista `KNOWN_EFFECT_TYPES` (26 tipos, extraída de `parseEffect` en `content.ts`) y la función `spellEffectTypes()` que recorre efectos y sub-efectos (trap/zone). Ahora `checkContent()` reporta cada tipo no reconocido.
 
-**Cómo se verificó:** 4 pruebas nuevas en `tests/jl118_effectType.test.ts`: efecto falso simple, sub-efecto en trampa, tipos válidos sin falso positivo, varios tipos falsos en un hechizo. Suite 3561/3561, tsc sin errores nuevos, `content:check` OK sobre datos reales.
+**Cómo se verificó:** 4 pruebas nuevas en `tests/data/jl118_effectType.test.ts`: efecto falso simple, sub-efecto en trampa, tipos válidos sin falso positivo, varios tipos falsos en un hechizo. Suite 3561/3561, tsc sin errores nuevos, `content:check` OK sobre datos reales.
 
-**Evidencia:** `tests/jl118_effectType.test.ts`.
+**Evidencia:** `tests/data/jl118_effectType.test.ts`.
 
 ---
 
 ## 2026-11-22 — JL-117: pruebas de rankLadder con maxRank 6 y hechizos tardíos (Junie)
 
-**Archivos:** `tests/jl117_rankLadder.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/rpg/jl117_rankLadder.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 43 pruebas nuevas para `rankLadder()` con `maxRank` 6 y hechizos aprendidos en nivel 150 o después. Cubren: escalera válida para los 16 unlockLevel tardíos de `data/rpg/spells.json`, `rankAtLevel` coincide con la escalera, casos límite (U=150 con 6 rangos completos, U=190 con margen 10, U=200 con 6 peldaños en nivel 200, U=195 con niveles duplicados), monotonía no-decreciente para todos los U 1–200, y ningún umbral supera `maxLevel`.
 
@@ -6377,12 +6386,12 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 ## 2026-11-22 — JL-140: textos en español sin inglés (Junie)
 
-**Archivos:** `data/i18n/en.ui.json`, `scripts/i18nUi.mjs`, `tests/jl98_i18nCoverage.test.ts`, `src/main.ts`, `src/ui/loadingScreen.ts`, `src/ui/menus/screens/modals.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/i18n/en.ui.json`, `scripts/i18nUi.mjs`, `tests/data/jl98_i18nCoverage.test.ts`, `src/main.ts`, `src/ui/loadingScreen.ts`, `src/ui/menus/screens/modals.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - 127 traducciones nuevas en `data/i18n/en.ui.json`: textos de loadingScreen (consejos y estados), modals (modos de cámara, modos de lanzamiento, opciones de desarrollo), main.ts (viajes, cripta, vuelo), character (enfoques), compendium (filtros), hud (barra de objetos), inventory (huacas), keybindings (acciones), saveStore (migración), format (dispel, efectos), bankPanel (enfoque), chat (mover), dungeonFloorMap (mapa del piso), worldMap (capas), itemContextMenu (apariencias), compendiumPreview (visor 3D), y más.
 - `scripts/i18nUi.mjs`: filtros mejorados para excluir falsos positivos (SVG paths, CSS classes, teclas, fragmentos de código, HTML tags, nombres propios).
-- `tests/jl98_i18nCoverage.test.ts`: nueva prueba que ejecuta `i18nUi.mjs` y falla si quedan textos sin traducir.
+- `tests/data/jl98_i18nCoverage.test.ts`: nueva prueba que ejecuta `i18nUi.mjs` y falla si quedan textos sin traducir.
 - `src/main.ts`, `src/ui/loadingScreen.ts`, `src/ui/menus/screens/modals.ts`: los textos ahora pasan por `tr()`.
 
 **Validación:** `i18nUi.mjs` reporta 0 textos sin inglés. Suite 3514/3514 en verde. Typecheck limpio (solo balM3.ts ajeno).
@@ -6415,11 +6424,11 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 ## 2026-11-22 - OMP-POL-06: seis huacas de oro en 3D (OMP)
 
-**Archivos:** `scripts/blender/huacas_cocle.py` (nuevo), `scripts/blender/validar_huacas_cocle.py` (nuevo), `scripts/blender/revisar_huacas_cocle.py` (nuevo), `assets/models/huacas_cocle.glb`, `PROCEDENCIA.md`, `tests/modelos.test.ts` (una línea: el catálogo va con los estáticos, como `utileria_cripta.glb`).
+**Archivos:** `scripts/blender/huacas_cocle.py` (nuevo), `scripts/blender/validar_huacas_cocle.py` (nuevo), `scripts/blender/revisar_huacas_cocle.py` (nuevo), `assets/models/huacas_cocle.glb`, `PROCEDENCIA.md`, `tests/world/modelos.test.ts` (una línea: el catálogo va con los estáticos, como `utileria_cripta.glb`).
 
 **Qué se hizo:** seis figuritas de mano (12-20 cm) en estilo Gran Coclé inventado desde cero —hocico abierto, ojos de dona, extremos en gancho—: **rana** sentada (246 tri), **jaguar** agazapado con fauces y cola en espiral (272), **aguilucho** de alas desplegadas (200), **caimán** reptando con escamas de diente (189), **tortuga** de caparazón repujado (293), **murciélago** colgante con membranas de uña (176); 1.376 tri en total, todas ≤ 300. Oro con brillo suave (`strength` 0,5) y ojos encendidos para la vitrina del altar y el botín en el suelo del tramo 71-100. Origen al suelo, mirando a -Y, sin rig ni clips, mismo contrato que `utileria_cripta.glb`. El primer render salió con alas y garras flotando en el águila y orejas despegadas en el murciélago: corregidas anclando cada pluma al torso y metiendo las orejas en la cabeza antes de entregar.
 
-**Validación:** `validar_huacas_cocle.py` en verde (nodos exactos, ≤300 tri, apoyo en 0, escala de mano, frente alineado, sin armadura); `tests/modelos.test.ts` 12/12. Catálogo de tres vistas por pieza en `work/omp-pol06/catalogo.png`. La conexión a vitrina/botín (`data/` y `src/`) es de Junie por nombre de malla `huaca_<animal>`; OMP no toca `data/` ni `src/`.
+**Validación:** `validar_huacas_cocle.py` en verde (nodos exactos, ≤300 tri, apoyo en 0, escala de mano, frente alineado, sin armadura); `tests/world/modelos.test.ts` 12/12. Catálogo de tres vistas por pieza en `work/omp-pol06/catalogo.png`. La conexión a vitrina/botín (`data/` y `src/`) es de Junie por nombre de malla `huaca_<animal>`; OMP no toca `data/` ni `src/`.
 
 ---
 
@@ -6451,7 +6460,7 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 **Qué se hizo:** el contrato de tema por tramos se escribió primero (`work/omp-pol02/CONTRATO.md`, para que el programador lo conecte en POL-02b: `floorTex`/`wallTex` en `DungeonThemeDef` y `staticTexture(scene, th.floorTex ?? 'baldosa')` en dungeonView.ts). `mazmorra.py` genera seis texturas procedurales nuevas con numpy: losas con raíces y astillas (1–30), piedra mojada con charcos, regueros y musgo (31–70), y veta metálica con motas de oro y losa de hueso (71–100). Todas casi blancas y repetibles sin costura (el trazo se envuelve en x e y; las motas se dibujan sobre un toro); viajan por el mismo canal de tinte que las actuales. `mazmorra.glb` NO cambia: mismos 30 nombres de malla y origen; `baldosa.png` y `muro.png` intactas para losa y los pisos a mano.
 
-**Validación:** `validar_tramos_cripta.py` en verde (512², salto de costura ≤1,25× el gradiente interior, media ≥0,55, mallas intactas); `tests/modelos.test.ts` 12/12; lámina antes/después con los tintes del contrato aplicados: `work/omp-pol02/lamina.png` (HOY losa / raíces / húmedo / oro, suelo arriba muro abajo). Los tintes son `PROPUESTA` hasta que el creador los vea en el juego (POL-02b).
+**Validación:** `validar_tramos_cripta.py` en verde (512², salto de costura ≤1,25× el gradiente interior, media ≥0,55, mallas intactas); `tests/world/modelos.test.ts` 12/12; lámina antes/después con los tintes del contrato aplicados: `work/omp-pol02/lamina.png` (HOY losa / raíces / húmedo / oro, suelo arriba muro abajo). Los tintes son `PROPUESTA` hasta que el creador los vea en el juego (POL-02b).
 
 ---
 
@@ -6467,7 +6476,7 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 ## 2026-11-21 — JL-133/134: Casas y lanza del Centinela (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `src/world/look.ts`, `data/assets.json`, `tests/characterLook.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl133/DIAGNOSTICO.md`.
+**Archivos:** `scripts/qaElectron.mjs`, `src/world/look.ts`, `data/assets.json`, `tests/world/characterLook.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl133/DIAGNOSTICO.md`.
 
 **Qué se hizo:**
 - **JL-133:** El escenario `modelos` esperaba 16 casas (`=== 16`) pero hay 17 en `data/vegetation.json` (17 default + 1 golden). La casa extra `(250.41, 234.29)` es de Iguanera, añadida sin actualizar el check. Corregido a `=== 17`.
@@ -6499,11 +6508,11 @@ Escenario `guardadoCargar` en `scripts/qaElectron.mjs`: nueva partida, entrada a
 
 ## 2026-11-21 — OMP-POL-01: la boca de la cripta se lee como entrada (OMP)
 
-**Archivos:** `scripts/blender/mazmorra.py`, `assets/models/mazmorra.glb`, `scripts/blender/validar_entrada_cripta.py` (nuevo), `tests/modelos.test.ts` (fila `prop_hilo_retorno.glb` en FIXED).
+**Archivos:** `scripts/blender/mazmorra.py`, `assets/models/mazmorra.glb`, `scripts/blender/validar_entrada_cripta.py` (nuevo), `tests/world/modelos.test.ts` (fila `prop_hilo_retorno.glb` en FIXED).
 
 **Qué se hizo:** rediseño del frente de `d_entrada`: dos pilares con basa y capitel, dintel de tres gradas y arco de dovelas luminosas que enmarca el hueco, llave emisiva coronando a 4,95 m; montículo de 10,6 m que abraza la boca por detrás y los flancos sin asomar al hueco; tapón negro que cierra el vano a negrura (antes se veía el cielo a través); peldanos al umbral, mangos de antorcha en las repisas y letrero de cara al camino. Vanos de 1,9 m de luz por 3,6 m: el portero (DUN-03) cabe de pie. `mazmorra.glb`: 3.944 tri (antes 3.472), nombres de malla y origen intactos — `data/` y `src/` no se tocaron.
 
-**Validación:** `validar_entrada_cripta.py` en verde; `tests/modelos.test.ts` 12/12 (prop_hilo_retorno añadido a FIXED como catálogo estático, igual que utileria.glb). Capturas en Electron con la cámara de juego desde el camino (lejos 46 m / cerca 7,5 m, yaw mirando a la boca), antes y después: `work/omp-pol01/comparativa_boca.jpg` — de lejos pasó de portículo suelto a cueva en la loma con arco luminoso; de cerca, hueco negro legible.
+**Validación:** `validar_entrada_cripta.py` en verde; `tests/world/modelos.test.ts` 12/12 (prop_hilo_retorno añadido a FIXED como catálogo estático, igual que utileria.glb). Capturas en Electron con la cámara de juego desde el camino (lejos 46 m / cerca 7,5 m, yaw mirando a la boca), antes y después: `work/omp-pol01/comparativa_boca.jpg` — de lejos pasó de portículo suelto a cueva en la loma con arco luminoso; de cerca, hueco negro legible.
 
 ---
 
@@ -6680,17 +6689,17 @@ JL-160 obliga a reintentar todo lo bloqueado antes de cerrar la tanda, como pidi
 
 ## 2026-11-21 — JL-103: Etiqueta del modo de cámara en el minimapa (Junie)
 
-**Archivos:** `src/ui/menus/saveStore.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/index.ts`, `src/ui/map/minimap.ts`, `src/ui/map/mapState.ts`, `src/ui/map/mapFeed.ts`, `src/ui/styles/map.css`, `src/main.ts`, `data/i18n/en.json`, `data/i18n/en.ui.json`, `tests/jl103_cameraModeLabel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/menus/saveStore.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/index.ts`, `src/ui/map/minimap.ts`, `src/ui/map/mapState.ts`, `src/ui/map/mapFeed.ts`, `src/ui/styles/map.css`, `src/main.ts`, `data/i18n/en.json`, `data/i18n/en.ui.json`, `tests/ui/jl103_cameraModeLabel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Opción `showCameraModeLabel` en `GameOptions` (desactivada por defecto) que muestra el nombre del modo de cámara actual junto al minimapa. Checkbox en Opciones → Cámara. Etiqueta `.mm-camera-mode` debajo del canvas del minimapa, con nombres cortos (`Cámara: Manual`, `Cámara: Semiauto`, etc.) en `CAMERA_MODE_SHORT`. `cameraMode` pasado desde `main.ts` → `MapFrame` → `menus/index.ts` → `minimap.setCameraModeLabel()`. Traducciones en inglés.
 
 **Validación:** 6 pruebas verdes (`jl103_cameraModeLabel.test.ts`), tsc sin errores nuevos, Vite build OK. Suite 3512/3513 (1 fallo pre-existente `assets.test.ts` de OMP).
 
-**Evidencia:** `tests/jl103_cameraModeLabel.test.ts`, `work/junie-jl103/`.
+**Evidencia:** `tests/ui/jl103_cameraModeLabel.test.ts`, `work/junie-jl103/`.
 
 ## 2026-11-21 — JL-102: Confirmación antes de restablecer posiciones del HUD (Junie)
 
-**Archivos:** `src/ui/menus/index.ts`, `data/i18n/en.json`, `tests/jl102_resetConfirm.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/menus/index.ts`, `data/i18n/en.json`, `tests/ui/jl102_resetConfirm.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** El botón "Restablecer posiciones" del menú Opciones → Interfaz ahora muestra una confirmación antes de ejecutar el reset. Antes, pulsar el botón reseteaba inmediatamente las posiciones del HUD sin aviso. Ahora aparece un modal de confirmación con el título "Restablecer posiciones" y el texto "¿Volver a colocar todos los elementos del HUD en su posición por defecto para esta pantalla? Se perderá la disposición actual." Al aceptar, se ejecuta `windows.reset()`, `profiles.resetActive()` y `hudLayout.apply()`, y se muestra un toast "Ventanas en su sitio de siempre". Las claves i18n se añadieron a `en.json` (español e inglés).
 
@@ -6709,13 +6718,13 @@ JL-160 obliga a reintentar todo lo bloqueado antes de cerrar la tanda, como pidi
 - **Marinero Ahogado de la marea baja** (`bocas_drowned`, 804 tri, 1,65 m): cadáver verdoso jorobado, harapos de camisa desteñida en faldita de tres picos, rayas de costillas marcadas en el pecho, algas y cabos colgando de hombro y cadera, gorro de marino calado, dedos huesudos alargados y anzuelo oxidado prendido al hombrón izquierdo. Ataque firma: encoge las dos manos (7) y lanza el zarpazo doble cayendo hacia delante (12-14).
 - Correcciones tras la primera lámina: el tricornio flotaba separado del cráneo y la escarapela colgaba en el aire (copa más ancha y baja, alas que nacen dentro de la copa a la altura de su base); el gorro del ahogado parecía un cartón clavado de lado (base más ancha que el cráneo, asentado, con visera propia); el anzuelo estaba en x negativa ligado al hueso `upperArmL`, que es +x — por eso flotaba fuera del cuerpo (pasa a +x, pegado a la hombrera).
 
-**Validación:** `validar_gente_del_mar.py` en verde (huesos y jerarquía idénticos al humano común, sin extras; siete clips; ≤1.500 tri; apoyo z≈0; altura en rango por rol: pirata/ahogado achaparrados frente al capitán); láminas de 5 vistas + 5 pasos de ATAQUE por modelo revisadas y aceptadas; `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_gente_del_mar.py` en verde (huesos y jerarquía idénticos al humano común, sin extras; siete clips; ≤1.500 tri; apoyo z≈0; altura en rango por rol: pirata/ahogado achaparrados frente al capitán); láminas de 5 vistas + 5 pasos de ATAQUE por modelo revisadas y aceptadas; `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-13/revision_{pirata_bocanas,capitan_calipso,marinero_ahogado}.png` y las 60 vistas sueltas.
 
 ## 2026-11-21 — JL-98: Cobertura i18n — todas las claves tr()/trf() con traducción (Junie)
 
-**Archivos:** `tests/jl98_i18nCoverage.test.ts`, `data/i18n/en.ui.json`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl98_i18nCoverage.test.ts`, `data/i18n/en.ui.json`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Prueba automática que recorre todos los archivos `.ts` de `src/`, extrae las cadenas literales de `tr()` y `trf()`, y verifica que cada una exista en al menos una de las tres tablas de inglés (`en.json`, `en.ui.json`, `en.content.json`). Se encontraron 8 claves sin traducir y se añadieron a `en.ui.json`:
 - `Cofre` → Chest, `Cofre abierto` → Opened chest (DUN-06, mapa del piso).
@@ -6727,11 +6736,11 @@ JL-160 obliga a reintentar todo lo bloqueado antes de cerrar la tanda, como pidi
 
 La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traducciones vacías, y las 8 claves específicas.
 
-**Validación:** `npx vitest run tests/jl98_i18nCoverage.test.ts` → 3/3 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/data/jl98_i18nCoverage.test.ts` → 3/3 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno).
 
 ## 2026-11-21 — JL-97: Pruebas de guardado y recuperación del modo de lanzar (Junie)
 
-**Archivos:** `tests/jl97_castModeSave.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl97_castModeSave.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 12 pruebas nuevas que verifican que el modo de lanzar hechizos (JL-66) se guarda y se recupera correctamente:
 - `saveOptions`/`loadOptions` ida y vuelta para los 3 modos (pressClick, indicator, press).
@@ -6740,7 +6749,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - Los `slotModes` por hueco no persisten al recargar (comportamiento esperado).
 - Migración de guardados antiguos: sin `optionsRev`, `indicator` pasa a `pressClick`; con `optionsRev` vigente, se respeta.
 
-**Validación:** `npx vitest run tests/jl97_castModeSave.test.ts` → 12/12 en verde. `npx tsc --noEmit` sin errores nuevos. Suite completa 3473/3474 (1 fallo pre-existente `assets.test.ts` de OMP).
+**Validación:** `npx vitest run tests/sim/jl97_castModeSave.test.ts` → 12/12 en verde. `npx tsc --noEmit` sin errores nuevos. Suite completa 3473/3474 (1 fallo pre-existente `assets.test.ts` de OMP).
 
 ## 2026-11-21 — JL-93: Escenario qaElectron monturas (JL-68) (Junie)
 
@@ -6780,7 +6789,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-90: fantasma.glb — guard defensivo y PARA_OMP.md (Junie)
 
-**Archivos:** `src/render/characters/ghostBody.ts`, `tests/jl90_ghostBody.test.ts`, `work/junie-jl-90/PARA_OMP.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/characters/ghostBody.ts`, `tests/data/jl90_ghostBody.test.ts`, `work/junie-jl-90/PARA_OMP.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `fantasma.glb` solo tiene los clips `Reposo` y `Avanzar` (para el cuerpo espectral del jugador en `ghostBody.ts`), pero no los clips estándar de enemigo (`Caminar`, `Atacar`, `Golpeado`, `Morir`). Se añadió un guard defensivo (`if (g)`) antes de `g.start()` para que el fantasma no lance error si un clip falta. Se documentó en `work/junie-jl-90/PARA_OMP.md` qué clips debe añadir OMP si el fantasma se usa como enemigo en el futuro.
 
@@ -6790,7 +6799,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-89: Remapeos provisionales de nombre contra modelo (Junie)
 
-**Archivos:** `data/assets.json`, `tests/jl89_nameModelRemap.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/assets.json`, `tests/data/jl89_nameModelRemap.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Tres arquetipos de enemigo que usaban modelos genéricos (wolf, archer) pasan a usar sus modelos propios: ash_alpha (Tigrillo de Ceniza) → jaguar.glb, boquete_owl (Búho Chismoso) → buho.glb, fortuna_coyote (Coyote de la Helada) → zorro.glb. Los templates ya existían en assets.json; solo cambié template y model en cada entry. Las palettes y escalas se conservan.
 
@@ -6799,7 +6808,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 **Falta:** Capturas en Electron (sin display).
 ## 2026-11-21 — JL-88: Utilería de la cripta integrada (Junie)
 
-**Archivos:** `src/world/designedDungeon.ts`, `src/world/dungeon.ts`, `src/render/dungeonView.ts`, `data/dungeons/cripta-tulivieja.json`, `tests/jl88_cryptProps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/world/designedDungeon.ts`, `src/world/dungeon.ts`, `src/render/dungeonView.ts`, `data/dungeons/cripta-tulivieja.json`, `tests/world/jl88_cryptProps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Integración de `utileria_cripta.glb` (12 piezas) en los 5 pisos a mano de la cripta. Se añadió el tipo `DesignedProp` en `designedDungeon.ts`, `DungeonProp` en `dungeon.ts`, y `buildProps()` en `dungeonView.ts` que carga el GLB y clona los nodos declarados. Las 12 piezas se distribuyen: 2 en atrio-del-eco (altar, velas), 2 en galeria-de-las-losetas (urnas), 2 en camara-del-candil (sarcofago, telaraña), 2 en patio-del-cerrojo (osario, estalagmitas), 4 en santuario-del-hilo-roto (sarcofago oro, raíces, pila, velón). Ninguna pisa pasillos, escaleras, cofres, puertas, spawns ni antorchas. Mínimo 1.5 m de escaleras y antorchas.
 
@@ -6809,7 +6818,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-86: Águilas de FA-21 integradas (Junie)
 
-**Archivos:** `data/assets.json`, `tests/jl86_aguilas.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/assets.json`, `tests/data/jl86_aguilas.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 4 plantillas GLB de águila registradas en `data/assets.json` (`aguila_negra`, `aguila_ornada`, `aguila_crestada`, `aguila_arpia`) con clips medidos desde los GLB. `enemy.darien_harpy` cambiado de `wolf` (bestia) a `aguila_arpia` (GLB propio). Las 3 primeras usan clips estándar (Reposo/Caminar/Atacar/Golpeado/Morir); `aguila_arpia` usa clips de vuelo (idle_ground/walk/run/fly_forward/land).
 
@@ -6989,18 +6998,18 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-101: Tecla para cambiar el modo de lanzar (Junie)
 
-**Archivos:** `src/ui/menus/keybindings.ts`, `src/main.ts`, `data/ui/keybindings.json`, `tests/ui/keybindings.test.ts`, `tests/jl101_castModeKey.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/menus/keybindings.ts`, `src/main.ts`, `data/ui/keybindings.json`, `tests/ui/keybindings.test.ts`, `tests/sim/jl101_castModeKey.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - `castModeNext` añadido a `ACTIONS` y `ACTION_GROUPS` en `keybindings.ts`, junto a `cameraNextMode`.
 - `data/ui/keybindings.json`: `"castModeNext": []` — sin tecla por defecto; el jugador la asigna en Opciones → Controles.
 - `main.ts`: handler que cicla `CAST_MODES` (pressClick → indicator → press → pressClick) y muestra toast `Lanzar: <nombre>`.
 - `tests/ui/keybindings.test.ts`: la prueba de cobertura acepta `castModeNext` sin tecla, igual que hotbar21-30.
-- `tests/jl101_castModeKey.test.ts`: 8 pruebas (CAST_MODES, CAST_MODE_NAMES, castModeNext en ACTIONS y ACTION_GROUPS, ciclo de modos, setMode cancela apuntado, toast).
+- `tests/sim/jl101_castModeKey.test.ts`: 8 pruebas (CAST_MODES, CAST_MODE_NAMES, castModeNext en ACTIONS y ACTION_GROUPS, ciclo de modos, setMode cancela apuntado, toast).
 
 **Validación:** 8 pruebas verdes (jl101_castModeKey.test.ts). Suite 3496/3496. Typecheck limpio (solo balM3.ts ajeno). Vite build OK.
 
-**Evidencia:** `tests/jl101_castModeKey.test.ts`.
+**Evidencia:** `tests/sim/jl101_castModeKey.test.ts`.
 
 ## 2026-11-21 — Bolsa grande de tareas para Junie (JL-73…108)
 
@@ -7014,7 +7023,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — OMP-M25: Utilería de la cripta por tramos (OMP, modo Blender)
 
-**Archivos:** `assets/models/utileria_cripta.glb`, `arte/blender/utileria_cripta.blend`, `scripts/blender/utileria_cripta.py`, `scripts/blender/validar_utileria_cripta.py`, `scripts/blender/revisar_utileria_cripta.py`, `tests/modelos.test.ts` (catálogo estático en `FIXED`), `PROCEDENCIA.md`, `docs/TAREAS.md`.
+**Archivos:** `assets/models/utileria_cripta.glb`, `arte/blender/utileria_cripta.blend`, `scripts/blender/utileria_cripta.py`, `scripts/blender/validar_utileria_cripta.py`, `scripts/blender/revisar_utileria_cripta.py`, `tests/world/modelos.test.ts` (catálogo estático en `FIXED`), `PROCEDENCIA.md`, `docs/TAREAS.md`.
 
 **Qué se hizo:**
 - Catálogo original de 12 piezas estáticas (nodos `crip_<id>`, origen al suelo, mirando a -Y, sin rig ni clips, igual que `utileria.glb`), modelado desde cero con primitivas propias en Blender 5.2:
@@ -7024,13 +7033,13 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - 18 materiales procedurales propios (piedra a tres tonos, barro, hueso viejo, oro con emisivo tenue para leerse con la luz de la falcopama, cera con llama emisiva, agua estancada, musgo, hilo de telaraña en tarjetas finas).
 - Tramos según el contrato de OMP-POL-02. La conexión desde `data/dungeons/` la hace el programador: OMP no toca `src/` ni `data/`.
 
-**Validación:** `validar_utileria_cripta.py` en verde (12 piezas, 2.552 triángulos, origen en el suelo, sin rig ni clips, bajo el techo de 3 m). `tests/modelos.test.ts` 12/12 (el catálogo entra en la lista de piezas fijas). Typecheck sin errores nuevos. Clean-room verificado: nada de `reference_assets`.
+**Validación:** `validar_utileria_cripta.py` en verde (12 piezas, 2.552 triángulos, origen en el suelo, sin rig ni clips, bajo el techo de 3 m). `tests/world/modelos.test.ts` 12/12 (el catálogo entra en la lista de piezas fijas). Typecheck sin errores nuevos. Clean-room verificado: nada de `reference_assets`.
 
 **Evidencia:** `work/omp-m25/catalogo.png` (lámina de las 12 piezas). El creador tiene que mirar el catálogo y decidir si el estilo encaja antes de que Junie lo conecte a los pisos.
 
 ## 2026-11-21 — JL-72: Integración de modelos OMP — jaguar, ranas y corrección del ñeque (Junie)
 
-**Archivos:** `data/assets.json`, `tests/jl72_fauna.test.ts`, `work/junie-jl-63/NOMBRE_MODELO.md`, `work/junie-jl-72/PROPUESTA_RANAS.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/assets.json`, `tests/data/jl72_fauna.test.ts`, `work/junie-jl-63/NOMBRE_MODELO.md`, `work/junie-jl-72/PROPUESTA_RANAS.md`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - FA-05 (`08d954b`): plantillas `jaguar` y `jaguar_anciano` en assets.json; `baru_jaguar` y `baru_elder` migrados de `bestia/wolf` a sus plantillas propias.
@@ -7044,7 +7053,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-64b: Desbloqueo de JL-64 — antorchas declaradas en pisos a mano (Junie)
 
-**Archivos:** `src/world/designedDungeon.ts`, `src/world/dungeon.ts`, `tests/jl64b_handFloorTorches.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/world/designedDungeon.ts`, `src/world/dungeon.ts`, `tests/world/jl64b_handFloorTorches.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **`DesignedTorch` en `src/world/designedDungeon.ts`:** nuevo tipo con `tile` (coordenadas de baldosa) y `dir` (normal cardinal hacia el suelo). Exportado para que los pisos a mano declaren sus antorchas.
@@ -7057,7 +7066,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-71: Obstáculos transparentes en cámara Manual (Junie)
 
-**Archivos:** `src/camera/collision.ts`, `src/render/cameraRig.ts`, `src/render/arenaView.ts`, `tests/jl71_occludingBlockers.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/camera/collision.ts`, `src/render/cameraRig.ts`, `src/render/arenaView.ts`, `tests/camera/jl71_occludingBlockers.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **`blockersOccludingRay()` en `src/camera/collision.ts`:** función pura que devuelve los índices de los blockers (cajas AABB) que tapan el rayo entre la cámara y el personaje. Usa intersección rayo-caja analítica con verificación de altura.
@@ -7070,7 +7079,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-70: Físicas secundarias conectadas al juego (Junie)
 
-**Archivos:** `src/render/characters/characterModel.ts`, `src/render/characters/gltfCharacter.ts`, `src/render/characters/playerAvatar.ts`, `tests/jl70_secondaryIntegration.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/characters/characterModel.ts`, `src/render/characters/gltfCharacter.ts`, `src/render/characters/playerAvatar.ts`, `tests/render/jl70_secondaryIntegration.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **`CharacterModel.setInertia()`:** método opcional en la interfaz para pasar la inercia del personaje a las físicas secundarias.
@@ -7087,7 +7096,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-69: Capturas Electron de JL-59…68 y fix de tipos jl53 (Junie)
 
-**Archivos:** `tests/jl53_chatGrip.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl-69/`.
+**Archivos:** `tests/data/jl53_chatGrip.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`, `work/junie-jl-69/`.
 
 **Qué se hizo:**
 - **Electron con CDP funciona** en este Mac (M5): no hay fallo del arnés que justificara la ausencia de capturas en JL-65. Escenarios ejecutados: `barra` (5/6), `iguanera` (7/7), `pueblo` (1/1), `interfaz` (10/55, fallos pre-existentes de chat/hud-actionbar).
@@ -7111,7 +7120,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-68: Jinetes bien sentados — seatDrop por montura (Junie)
 
-**Archivos:** `src/rpg/contracts.ts`, `src/rpg/content.ts`, `src/render/arenaView.ts`, `data/rpg/items.json`, `tests/jl68_riderSeat.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/rpg/contracts.ts`, `src/rpg/content.ts`, `src/render/arenaView.ts`, `data/rpg/items.json`, `tests/render/jl68_riderSeat.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **`seatDrop` en `MountLook`:** campo opcional que declara la fracción de la altura del jinete que baja desde la silla. Sin él se usa `RIDE_SEAT_DROP` (0.42) como respaldo.
@@ -7128,7 +7137,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-67: Motor de físicas secundarias — Verlet, colisión e inercia (Junie)
 
-**Archivos:** `src/render/characters/secondaryPhysics.ts`, `tests/jl67_secondaryPhysics.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/characters/secondaryPhysics.ts`, `tests/render/jl67_secondaryPhysics.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **Módulo puro `secondaryPhysics.ts`:** lógica sin dependencia de Babylon ni DOM, testeable con Vitest.
@@ -7177,7 +7186,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-60: Posiciones por defecto según proporción de pantalla (Junie)
 
-**Archivos:** `src/ui/map/hudProfiles.ts`, `src/ui/map/hudLayout.ts`, `tests/jl60_aspectDefaults.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/map/hudProfiles.ts`, `src/ui/map/hudLayout.ts`, `tests/ui/jl60_aspectDefaults.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **Clases de proporción:** `getAspectClass()` clasifica el viewport en 16:9 (≤1.78), 16:10 (≤1.85), 21:9 (≤2.4) o 32:9 (>2.4).
@@ -7193,7 +7202,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-59: Barra fusionada centrada y escala por eje en el HUD (Junie)
 
-**Archivos:** `src/ui/map/hudProfiles.ts`, `src/ui/map/hudLayout.ts`, `src/ui/styles/menus.css`, `src/ui/styles/ventanas.css`, `tests/jl59_hudScaleAxis.test.ts`, `tests/ui/windows.test.ts`, `tests/mapLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/ui/map/hudProfiles.ts`, `src/ui/map/hudLayout.ts`, `src/ui/styles/menus.css`, `src/ui/styles/ventanas.css`, `tests/ui/jl59_hudScaleAxis.test.ts`, `tests/ui/windows.test.ts`, `tests/ui/mapLogic.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **Barra fusionada centrada:** `.hud-actionbar` pasa de `left: 0; right: 0` (ancho completo) a `width: fit-content; margin: 0 auto`. La barra mide lo que miden sus casillas y queda centrada abajo, sin hueco vacío a la derecha.
@@ -7214,7 +7223,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-66: Combate más fluido — modos de lanzamiento, asistencia y fallback (Junie)
 
-**Archivos:** `src/sim/castModes.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/screens/modals.ts`, `src/main.ts`, `src/sim/world.ts`, `src/data/schema.ts`, `data/player.json`, `tests/jl66_castModes.test.ts`, `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/sim/castModes.ts`, `src/ui/menus/hud.ts`, `src/ui/menus/screens/modals.ts`, `src/main.ts`, `src/sim/world.ts`, `src/data/schema.ts`, `data/player.json`, `tests/sim/jl66_castModes.test.ts`, `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **Modos de lanzamiento más visibles:** los nombres en Opciones → Juego → Combate pasaron a "Pulsar dos veces", "Mantener y soltar" y "Pulsar una vez" (antes más técnicos). El hint explica los tres modos y menciona el clic derecho en la barra.
@@ -7222,7 +7231,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - **Asistencia al apuntar:** `cursorAim()` en `main.ts` busca el enemigo más cercano dentro de `aimAssistRadius` (1.5 m, en `data/player.json`) y lo usa como targetId si el cursor no cae directamente sobre un enemigo.
 - **Fallback de alcance:** `commandCast()` en `world.ts` llama a `clampAimToRange()` cuando el punto está fuera de rango y no hay `approachToCast`: proyecta el punto al borde del radio del hechizo en la misma dirección.
 - **Cola de comandos:** ya existía (JUG-06, `commandQueueWindow: 0.3` en `data/player.json`). No se modificó.
-- **Pruebas:** 10 pruebas puras en `tests/jl66_castModes.test.ts` (modos por slot, effectiveMode, press/release con modo propio).
+- **Pruebas:** 10 pruebas puras en `tests/sim/jl66_castModes.test.ts` (modos por slot, effectiveMode, press/release con modo propio).
 
 **Validación:** 10 pruebas verdes, suite 3206/3206, tsc sin errores nuevos, Vite build OK. Electron no disponible para capturas visuales.
 
@@ -7230,7 +7239,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-65: Cuatro modos de cámara y colisión que respeta el modo (Junie)
 
-**Archivos:** `src/camera/types.ts`, `src/camera/modes.ts`, `src/render/cameraRig.ts`, `src/render/arenaView.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/saveStore.ts`, `src/main.ts`, `tests/camera.test.ts`, `tests/camera/cameraLogic.test.ts`, `tests/jl65_cameraModes.test.ts`, `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/camera/types.ts`, `src/camera/modes.ts`, `src/render/cameraRig.ts`, `src/render/arenaView.ts`, `src/ui/menus/screens/modals.ts`, `src/ui/menus/saveStore.ts`, `src/main.ts`, `tests/camera/camera.test.ts`, `tests/camera/cameraLogic.test.ts`, `tests/camera/jl65_cameraModes.test.ts`, `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **Causa del fallo:** `unblockedDistance()` en `cameraRig.ts` siempre acercaba la cámara cuando cualquier caja sólida tapaba el rayo (padding 0.6 en exterior), sin importar el modo. Cerca de casas, rocas o árboles la cámara se pegaba al personaje y la rueda no la alejaba porque el tope se recalculaba cada fotograma.
@@ -7283,7 +7292,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - **Chitra Picadora** (`chame_chitra`, 316 tri): miniatura de zancudo — trompa larga de clavo, ojos compuestos, abdomen estriado que bombea, alitas de humo y seis patas finas que se recogen hacia atrás. Ataque: dos picaditos de tanteo y la estampida final con la trompa extendida.
 - Correcciones tras la primera lámina: las seis patas de la chitra salían hacia delante como minas al recogerse (el tuck ahora dobla muslo atrás y tibie arriba); el remolino del jirón volcaba el cuerpo con el giro (el giro vive ahora en la cola, no en hips) y sus flecos traseros parecían patas (pasan a la estela, con copete remolinado que lee espíritu); las púas laterales del copito parecían aletas de pez (más cortas y diagonales); la llama de la brasita se veía de cartón (pasa al material emisivo del núcleo).
 
-**Validación:** `validar_fauna_espiritus.py` en verde (rig común idéntico hueso por hueso en los cinco + sin huesos extra; rig de insecto en la chitra; cinco clips sin sufijo; ≤1.500 tri; apoyo z≈0 del fotograma 1 por la cola; alto 0,58–0,66 m los espíritus y 0,25 m la chitra; cinco regiones teñibles + ojo y núcleo emisivo); láminas de 5 vistas + 5 pasos de ATAQUE por criatura (la firma es lo que hay que mirar) revisadas y aceptadas; `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_fauna_espiritus.py` en verde (rig común idéntico hueso por hueso en los cinco + sin huesos extra; rig de insecto en la chitra; cinco clips sin sufijo; ≤1.500 tri; apoyo z≈0 del fotograma 1 por la cola; alto 0,58–0,66 m los espíritus y 0,25 m la chitra; cinco regiones teñibles + ojo y núcleo emisivo); láminas de 5 vistas + 5 pasos de ATAQUE por criatura (la firma es lo que hay que mirar) revisadas y aceptadas; `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-12/revision_{gotita,jiron,brasita,copito,alma,chitra}.png` y las 60 vistas sueltas.
 
@@ -7298,7 +7307,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - **Pavo gritón** (`ancon_pavo`): 948 tri, 1,41 m de mole ocre erguida con cuello de pizarra desnudo, papada y carúnculas en carne roja, cresta de abaniquito en varilla y cola desplegada de nueve plumas con manchas de ojo. Atacar firma: hincha el pecho, alza el abanico y estampa el grito con la cabeza atrás antes de embestir a saltitos.
 - Correcciones tras la primera lámina: sin color por especie las tres parecían la misma ave gris (paletas propias: pardo/ámbar el búho, verde/bermellón el quetzal —el pelo del quetzal pasó a verde muy oscuro y el rojo a la pechuga—, ocre/pizarra/carne el pavo); los dedos posteriores se hundían 4–5 cm con la `tuck` del Reposo (las aves de esta familia van erguidas: tuck de patas a cero); el ancho validado es el del posado con alas plegadas, no la envergadura.
 
-**Validación:** `validar_fauna_aves.py` en verde (esqueleto D-17 hueso por hueso, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango, materiales por región); láminas de 5 vistas + 5 pasos por ave revisadas y aceptadas; `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_fauna_aves.py` en verde (esqueleto D-17 hueso por hueso, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango, materiales por región); láminas de 5 vistas + 5 pasos por ave revisadas y aceptadas; `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-11/revision_{buho_chismoso,quetzal,pavo_griton}.png` y las 60 vistas sueltas.
 
@@ -7311,7 +7320,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - **Medusa** (`bocas_jelly`): 680 tri, 1,01 m de punta de tentáculo × 0,54 m de alto. Campana en domo construida por revolución con faldón abierto (subumbrela), volante de lenguetas, núcleo gelatinoso, manubrio con boca en cruz y dos brazos orales rizados; ocho tentáculos finos de punta clara que caen verticales del borde y arrastran por el suelo. Reposo: la campana respira y los tentáculos ondean con fase escalonada (i/8). Caminar: pulsos de campana con balance. Atacar: se contrae y lanza los tentáculos hacia delante (pegajosa). Morir: la campana se desinfla y los tentáculos se despliegan en estrella. Tres correcciones tras las láminas: las motas de la campana leían como casquetes flotando (retiradas), los tentáculos nacían muy horizontales (ahora caen verticales y se despliegan al arrastrar) y la campana de blobs escalonados parecía caparazón de cangrejo (rehecha como superficie de revolución lisa).
 - **Zancudo** (`darien_mosquito`): 652 tri, 1,22 m de trompa al abdomen × 0,56 m de alto. Torax giboso, cabeza con dos ojos, trompa larga y recta, abdomen estriado de tres segmentos, seis patas de dos tramos y dos alas de tarjeta venada sobre el dorso. Reposo: el abdomen bombea (respira) y las alas tiemblan. Caminar: trípode (patas frontal y trasera de un lado con la media del otro), cuerpo cabecea. Atacar: se agacha sobre las patas, levanta el abdomen y clava la trompa hacia delante y abajo — el piquete del zancudo. Golpeado: retrocede con las alas en alto. Morir: vuelca de lado con las patas encogidas y las alas quietas.
 
-**Validación:** `validar_fauna_medusa_zancudo.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango, materiales por región); láminas de 5 vistas + 5 pasos revisadas (medusa aceptada a la cuarta pasada, zancudo a la primera); `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_fauna_medusa_zancudo.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango, materiales por región); láminas de 5 vistas + 5 pasos revisadas (medusa aceptada a la cuarta pasada, zancudo a la primera); `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-10/revision_{medusa,zancudo}.png` y las 40 vistas sueltas.
 
@@ -7325,7 +7334,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - **Calamar gigante** (`perlas_squid`, melee nocturno): 768 tri, 1,37 m de los brazos al ápice del manto × 1,41 m de alto. Manto cónico inclinado con sus aletas y manchas de cromatóforos, cabeza con dos ojos enormes de iris dorado y pupila vertical, pico asomando, corona de seis brazos que ondulan con fase escalonada (i/6) y dos brazos alimentadores con maza de ventosas que clava por delante al atacar; al morir se desploma de brazos.
 - Corrección tras la primera lámina: las mazas de los brazos alimentadores se desprendían al animar (el `fangTip` giraba con el brazo pero la maza estaba anclada más lejos); añadido un tramo de tubo `cloth` del codo a la maza para que el brazo siga entero.
 
-**Validación:** `validar_fauna_perlas2.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango); láminas de 5 vistas + 5 pasos revisadas y aceptadas; `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_fauna_perlas2.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango); láminas de 5 vistas + 5 pasos revisadas y aceptadas; `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-09/revision_{tiburon,calamar}.png` y las 40 vistas sueltas.
 
@@ -7340,7 +7349,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - Correcciones tras ver las láminas: el fondo del cuenco clavaba 0,091 m bajo el suelo (subido el cuerpo entero); los ojos de la ostra quedaban enterrados bajo la tapa (movidos al borde delantero); el primer Caminar de la perla trasladaba la raíz 1,9 m y sacaba al bicho del encuadre (ahora gira en el sitio, y el ciclo cierra sin salto porque 360° ≡ reposo).
 - Referencias: no había lámina REF-01 para esta familia; silueta de campo de la ostra de manglar y de la perla de nácar anotada en el generador, clean-room.
 
-**Validación:** `validar_fauna_perlas.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango); láminas de 5 vistas + 5 pasos revisadas y aceptadas; `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_fauna_perlas.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango); láminas de 5 vistas + 5 pasos revisadas y aceptadas; `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-08/revision_{ostra,perla}.png` y las 40 vistas sueltas.
 
@@ -7356,7 +7365,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - Correcciones tras ver las láminas: el primer tapir quedó corto (1,16 m) y se alargó el cuerpo en huesos y malla; la crin nucal pasaba de 1,10 m y se bajó; los bigotes del ñeque asomaban como palos y se acortaron.
 - Referencias: no había lámina REF-01 para esta familia; silueta de campo (Dasyprocta / tapir centroamericano) anotada en el generador, clean-room.
 
-**Validación:** `validar_fauna_darien.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango); láminas de 5 vistas + 5 pasos de andar revisadas y aceptadas; `npx vitest run tests/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
+**Validación:** `validar_fauna_darien.py` en verde (rig, cinco clips sin sufijo, ≤1.500 tri, apoyo z≈0, dimensiones en rango); láminas de 5 vistas + 5 pasos de andar revisadas y aceptadas; `npx vitest run tests/world/modelos.test.ts` 12/12. No toca `data/` ni `src/`: lo integra Junie (JL-45).
 
 **Evidencia:** `work/omp-fa-06/revision_{neque,tapir}.png` y las 40 vistas sueltas.
 
@@ -7401,19 +7410,19 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - Piezas ancladas al hueso correspondiente (`head`/`chest`/`hips`/`jaw`/`upperArm*`) con grupo de vértices, deforman con la animación. Posiciones corregidas contra medición real de la malla (lomo de rata z 0.46–0.54, hombrera guardián x −0.25..−0.15): nada flota en las láminas.
 - Triángulos: rata 768/892, guardián 800/741, bruto 936/892 — todos ≤1.500 y bajo 2× la base.
 
-**Validación:** `validar_criptas_variantes.py` en verde (6 GLB: clips, rig, apoyo, brillo); `npx vitest run tests/modelos.test.ts` 12/12; `npm test`+`typecheck` no aplican (no toca `src/`). No toca `data/` ni `src/`: la integración por tramo es JL-44/JL-45.
+**Validación:** `validar_criptas_variantes.py` en verde (6 GLB: clips, rig, apoyo, brillo); `npx vitest run tests/world/modelos.test.ts` 12/12; `npm test`+`typecheck` no aplican (no toca `src/`). No toca `data/` ni `src/`: la integración por tramo es JL-44/JL-45.
 
 **Evidencia:** `work/omp-fa-03/cripta_{rata,guardian,bruto}.png` (láminas de 3 tramos × 5 vistas) y las 45 vistas sueltas.
 
 ## 2026-11-21 — JL-61: Integración de modelos OMP (caiman, garza, pecari, jabali, variantes de cripta) (Junie)
 
-**Archivos:** `data/assets.json` (plantillas caiman, garza, pecari, jabali, 6 variantes de cripta; entradas enemy actualizadas), `src/render/enemyView.ts` (dungeonFloor + entryFor con variante por tramo), `src/main.ts` (sincronización dungeonFloor en render loop), `tests/jl61_faunaIntegracion.test.ts`, fila JL-59…64 en `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/assets.json` (plantillas caiman, garza, pecari, jabali, 6 variantes de cripta; entradas enemy actualizadas), `src/render/enemyView.ts` (dungeonFloor + entryFor con variante por tramo), `src/main.ts` (sincronización dungeonFloor en render loop), `tests/data/jl61_faunaIntegracion.test.ts`, fila JL-59…64 en `docs/TAREAS.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **FA-02:** `chame_caiman` pasa de `wolf` a `caiman.glb`; `chame_heron` pasa de `archer` a `garza.glb`. Plantillas con 5 clips (Reposo, Caminar, Atacar, Golpeado, Morir).
 - **FA-04:** `cerropunta_peccary` pasa de `wolf` a `pecari.glb`; `cerropunta_boar` pasa de `wolf` a `jabali.glb`. Mismos 5 clips.
 - **FA-03:** 6 plantillas nuevas (`cripta_{rata,guardian,bruto}_{cueva,huaca}`) con sus GLB. 6 entradas enemy en assets.json. `EnemyView.entryFor()` elige la variante según `dungeonFloor` (cueva: pisos 31–70, huaca: 71–100). `main.ts` sincroniza `view.enemies.dungeonFloor` cada frame.
-- 36 pruebas en `tests/jl61_faunaIntegracion.test.ts`: plantillas, GLB en disco, entradas enemy, resolución parseAssets, entradas base intactas.
+- 36 pruebas en `tests/data/jl61_faunaIntegracion.test.ts`: plantillas, GLB en disco, entradas enemy, resolución parseAssets, entradas base intactas.
 
 **Validación:** 36 pruebas verdes, suite 3283/3284 (1 fallo pre-existente assets.test.ts), tsc sin errores nuevos, build OK.
 
@@ -7439,12 +7448,12 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-55: Clic en el aire durante vuelo (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/jl55_tabClick.test.ts`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/sim/jl55_tabClick.test.ts`.
 
 **Qué se hizo:**
 - Causa: el escenario `tabClic` fallaba con "inAir: 0 m". Durante el vuelo, la cámara elevada hace que `clickGroundNear` proyecte el punto del suelo a coordenadas de pantalla, pero `pickGround` desde la cámara alta devuelve un punto diferente al esperado, y la validación `Math.hypot(g.x-wx, g.y-wy) > within` rechazaba el clic. El juego no recibía la orden de movimiento.
 - Arreglo: `clickGroundNear` detecta si el jugador vuela (`world.player.flight`). En vuelo, acepta cualquier hit válido de `pickGround` sin exigir que coincida con el punto proyectado, ya que la cámara elevada cambia el ángulo del rayo.
-- 8 pruebas en `tests/jl55_tabClick.test.ts`: FlightManager.click() establece moveTarget, clampa dentro de la rejilla, targetActive, tick() mueve hacia el target, limpia target al llegar, WASD cancela el target, toggle() despega y aterriza.
+- 8 pruebas en `tests/sim/jl55_tabClick.test.ts`: FlightManager.click() establece moveTarget, clampa dentro de la rejilla, targetActive, tick() mueve hacia el target, limpia target al llegar, WASD cancela el target, toggle() despega y aterriza.
 
 **Validación:** 8 pruebas verdes, suite 3173/3175 (2 fallos pre-existentes), tsc sin errores nuevos, build OK.
 
@@ -7452,13 +7461,13 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-54: Filtro devOnly en el libro de hechizos (Junie)
 
-**Archivos:** `src/ui/menus/spellbook.ts`, `scripts/qaElectron.mjs`, `tests/jl54_devOnlyFilter.test.ts`.
+**Archivos:** `src/ui/menus/spellbook.ts`, `scripts/qaElectron.mjs`, `tests/data/jl54_devOnlyFilter.test.ts`.
 
 **Qué se hizo:**
 - Causa: el escenario `criticoV3` fallaba con "V3: el hechizo de prueba aparece en el libro". El hechizo `double_monsoon` (marcado `devOnly: true` en `data/rpg/spells.json`) se aprendía automáticamente en modo dev (`main.ts:1868`) y aparecía en el libro de hechizos de cualquier partida.
 - Arreglo: `spellbook.ts` filtra los hechizos con `devOnly` de las tres secciones del libro (clase, universales, otras clases). El filtro es por marca en datos, no por id escrito a mano.
 - El escenario `criticoV3` se adaptó: el check ahora verifica que el hechizo de prueba **NO** aparezca en el libro; el hechizo se aprende y se pone en la barra antes de verificar la ficha; la ficha se lee desde la barra de hechizos en lugar del libro.
-- 5 pruebas en `tests/jl54_devOnlyFilter.test.ts`: solo `double_monsoon` tiene devOnly, es universal, los hechizos normales no lo tienen, el filtro excluye solo a double_monsoon, y tiene tag "prueba".
+- 5 pruebas en `tests/data/jl54_devOnlyFilter.test.ts`: solo `double_monsoon` tiene devOnly, es universal, los hechizos normales no lo tienen, el filtro excluye solo a double_monsoon, y tiene tag "prueba".
 
 **Validación:** 5 pruebas verdes, tsc sin errores nuevos, Vite build OK.
 
@@ -7466,12 +7475,12 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-53: Grip del chat creado en el constructor de ChatBox (Junie)
 
-**Archivos:** `src/ui/menus/chat.ts`, `tests/jl53_chatGrip.test.ts`.
+**Archivos:** `src/ui/menus/chat.ts`, `tests/data/jl53_chatGrip.test.ts`.
 
 **Qué se hizo:**
 - Causa: el escenario `hudLibre` fallaba en `F02: editando, el chat y la mascota tienen asa`. El check `document.querySelector('.chat > .hud-grip')` no encontraba el grip como hijo directo del chat. `hudLayout.attach(chat.el, 'chat')` en `index.ts:1061` agrega el grip con `appendChild`, pero el grip podía no existir si `attach()` no se ejecutaba en el momento correcto o si el chat se reconstruía.
 - Arreglo: el constructor de `ChatBox` (`src/ui/menus/chat.ts`) ahora crea el grip `.hud-grip` como hijo directo del chat (al final del `append`), igual que el minimapa crea su `dragHandle`. `hudLayout.attach()` lo reutiliza (busca con `querySelector(':scope > .hud-grip')` y no duplica si ya existe).
-- 3 pruebas en `tests/jl53_chatGrip.test.ts`: grip como hijo directo, reutilización por attach(), supervivencia tras renderTabs/renderFilters().
+- 3 pruebas en `tests/data/jl53_chatGrip.test.ts`: grip como hijo directo, reutilización por attach(), supervivencia tras renderTabs/renderFilters().
 
 **Validación:** 3 pruebas verdes, tsc sin errores nuevos. Escenario `hudLibre` en Electron con 2 fallos pre-existentes (sin display). El creador verifica en Windows.
 
@@ -7479,12 +7488,12 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-52: Punta Venada no se pisa — coordenada del escenario corregida (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/jl52_santosCoords.test.ts`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/data/jl52_santosCoords.test.ts`.
 
 **Qué se hizo:**
 - Causa: el escenario `santos` en `scripts/qaElectron.mjs` colocaba al jugador en `(300, -106)` para Punta Venada, pero la zona segura (`data/zones.json`) y el aplanamiento (`data/terrain.json` flatAreas) están centrados en `(300, -78)` con radio 22 y 18 respectivamente. `(300, -106)` está a 28 m del centro, fuera de ambos, por lo que la celda del navGrid no era walkable. La piedra en `(306, -70)` sí era walkable (dentro de la zona).
 - Arreglo: coordenada corregida a `(300, -80)`, dentro de la zona segura y del flatArea, a 10 m del centro. No se movió el pueblo, la piedra ni la zona.
-- 4 pruebas en `tests/jl52_santosCoords.test.ts`: coordenadas dentro de zona, dentro de flatArea, piedra cercana (< 20 m), y verificación de que la coordenada anterior estaba fuera.
+- 4 pruebas en `tests/data/jl52_santosCoords.test.ts`: coordenadas dentro de zona, dentro de flatArea, piedra cercana (< 20 m), y verificación de que la coordenada anterior estaba fuera.
 
 **Validación:** 4 pruebas verdes, tsc sin errores nuevos, escenario `santos` en Electron: 3/3 checks de Punta Venada en verde.
 
@@ -7520,12 +7529,12 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-21 — JL-56: Zona hostil no spawnea en zona segura (Junie)
 
-**Commit:** `jl56-safeZone`. **Archivos:** `tests/jl56_safeZoneSpawn.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Commit:** `jl56-safeZone`. **Archivos:** `tests/sim/jl56_safeZoneSpawn.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - Tarea JL-56: el hallazgo alto de MAP-GEO-01 señalaba que el área hostil de `azuero` (círculo (130,124) radio 50 m) pisa la zona segura de Villa Raspadura (círculo (127,131) radio 18 m).
 - Diagnóstico: el código ya protege correctamente el solape. `ZoneMap.zoneAt()` devuelve la primera zona de la lista que contiene un punto; como Raspadura (safe) va antes que azuero, los puntos en el solape devuelven Raspadura. `ZonePopulation.scan()` saltea los puntos donde `zoneAt()` devuelve safe, y `rebuild()` saltea las zonas safe por completo.
-- Prueba guardia en `tests/jl56_safeZoneSpawn.test.ts`: 7 tests que verifican con los datos reales que (1) Raspadura es safe, (2) azuero es hostil, (3) Raspadura va antes en la lista, (4) los puntos en el solape devuelven safe, (5) los puntos fuera de Raspadura pero dentro de azuero devuelven hostil, (6) el barrido de scan() no incluye puntos safe en el solape, (7) spawnQuestEnemies no spawnea en safe.
+- Prueba guardia en `tests/sim/jl56_safeZoneSpawn.test.ts`: 7 tests que verifican con los datos reales que (1) Raspadura es safe, (2) azuero es hostil, (3) Raspadura va antes en la lista, (4) los puntos en el solape devuelven safe, (5) los puntos fuera de Raspadura pero dentro de azuero devuelven hostil, (6) el barrido de scan() no incluye puntos safe en el solape, (7) spawnQuestEnemies no spawnea en safe.
 - No se modificó `data/zones.json` ni `src/`: la protección ya existe.
 
 **Validación:** 7 pruebas verdes, suite 3180/3182 (2 fallos pre-existentes), tsc sin errores nuevos, build OK, push OK.
@@ -7582,7 +7591,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-49: Fallos de la suite acumulados desde JL-44 (Junie)
 
-**Commit:** `ac7dee4`. **Archivos:** `data/rpg/enemies.json`, `data/dungeons/cripta-tulivieja.json`, `data/dungeon.json`, `data/i18n/en.content.json`, `tests/jl44_cryptSpawns.test.ts`.
+**Commit:** `ac7dee4`. **Archivos:** `data/rpg/enemies.json`, `data/dungeons/cripta-tulivieja.json`, `data/dungeon.json`, `data/i18n/en.content.json`, `tests/data/jl44_cryptSpawns.test.ts`.
 
 **Qué se hizo:** Diagnóstico y arreglo de 5 fallos de la suite:
 1. **dun05_cryptKey** (enemigos de llave nivel ≤10): cripta_bruto y cripta_guardian usaban lootTables (bone_shaman, alpha_wolf) que sueltan crypt_key. Cambiados a bone_imp.
@@ -7610,7 +7619,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-48 / MAP-GEO-01: Auditoría del mapa contra el atlas (Junie)
 
-**Commit:** `d59f3aa`. **Archivos:** `scripts/audit/mapGeo.ts`, `tests/mapGeo.test.ts`.
+**Commit:** `d59f3aa`. **Archivos:** `scripts/audit/mapGeo.ts`, `tests/data/mapGeo.test.ts`.
 
 **Qué se hizo:**
 - Script `scripts/audit/mapGeo.ts` ejecutable con `npx vite-node`: auditoría de solo lectura que cruza zonas (`data/zones.json`), piedras (`data/stones.json`), caminos (`data/terrain.json` paths) y provincias (`data/panama.json` con `regionAt()` de `src/world/atlas.ts`).
@@ -7618,7 +7627,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 - 44 hallazgos: 1 alta, 29 media, 14 baja.
 - Genera `HALLAZGOS.md` (tabla por categoría y severidad), `mapa.svg` (capas de provincias, zonas, caminos, piedras, pueblos y hallazgos) y `hallazgos.json` (datos crudos) en `work/junie-map-geo-01/`.
 - No toca `data/` ni `src/`: diagnóstico puro para el coordinador (MAP-VIAL-01 y BES-02).
-- 6 pruebas en `tests/mapGeo.test.ts`: ejecución sin error, HALLAZGOS.md con 7 categorías, mapa.svg válido, hallazgos.json con estructura correcta, byCategory completo, archivos en work/.
+- 6 pruebas en `tests/data/mapGeo.test.ts`: ejecución sin error, HALLAZGOS.md con 7 categorías, mapa.svg válido, hallazgos.json con estructura correcta, byCategory completo, archivos en work/.
 
 **Validación:** 6 pruebas verdes, tsc limpio, push OK.
 
@@ -7626,7 +7635,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-45b: Integración del modelo cangrejo (Junie)
 
-**Commit:** `fa79bfa`. **Archivos:** `data/assets.json`, `tests/jl45b_fauna.test.ts`.
+**Commit:** `fa79bfa`. **Archivos:** `data/assets.json`, `tests/data/jl45b_fauna.test.ts`.
 
 **Qué se hizo:**
 - Plantilla `cangrejo` en `data/assets.json` (templates): `cangrejo.glb`, yawDeg 90, runSpeed 2.0, height 0.5, 5 clips (Reposo, Caminar, Atacar, Golpeado, Morir). Sin clip Correr: `run` reusa `Caminar`.
@@ -7679,7 +7688,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-44: Criaturas de la cripta en la mazmorra (Junie)
 
-**Commit:** `742492d`. **Archivos:** `data/rpg/enemies.json`, `data/enemies.json`, `data/dungeons/cripta-tulivieja.json`, `tests/jl43_affinities.test.ts`, `tests/jl44_cryptSpawns.test.ts`.
+**Commit:** `742492d`. **Archivos:** `data/rpg/enemies.json`, `data/enemies.json`, `data/dungeons/cripta-tulivieja.json`, `tests/data/jl43_affinities.test.ts`, `tests/data/jl44_cryptSpawns.test.ts`.
 
 **Qué se hizo:**
 - 3 arquetipos nuevos en `data/rpg/enemies.json` (fichas RPG): `cripta_rata` (nivel 2, XP 10, earth, bone_imp), `cripta_bruto` (nivel 8, XP 80, earth, bone_shaman, power 15), `cripta_guardian` (nivel 12, XP 140, earth, alpha_wolf, power 15).
@@ -7694,7 +7703,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-43: Resistencias por elemento a 69 arquetipos (Junie)
 
-**Commit:** `8545c3a`. **Archivos:** `data/rpg/enemies.json`, `tests/jl43_affinities.test.ts`, `tests/jl41_compResists.test.ts`, `tests/rpg/world.test.ts`, `tests/rpg/multilineSpell.test.ts`.
+**Commit:** `8545c3a`. **Archivos:** `data/rpg/enemies.json`, `tests/data/jl43_affinities.test.ts`, `tests/rpg/jl41_compResists.test.ts`, `tests/rpg/world.test.ts`, `tests/rpg/multilineSpell.test.ts`.
 
 **Qué se hizo:**
 - Tabla de afinidades autorizada por el creador (2026-11-20): cada criatura resiste su elemento + 2 afines (+15/+12/+10), es débil a uno (−12), y el resto queda en 0.
@@ -7724,7 +7733,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-41: Resistencias elementales en el compendio (Junie)
 
-**Commit:** `87e3a47`. **Archivos:** `src/rpg/compendium.ts`, `src/ui/menus/compendium.ts`, `src/ui/styles/menus.css`, `tests/jl41_compResists.test.ts`.
+**Commit:** `87e3a47`. **Archivos:** `src/rpg/compendium.ts`, `src/ui/menus/compendium.ts`, `src/ui/styles/menus.css`, `tests/rpg/jl41_compResists.test.ts`.
 
 **Qué se hizo:**
 - `CompendiumCreature` ahora incluye `resists: Partial<Record<Element, number>>` con las resistencias elementales extraídas de `EnemyInfoDef.stats` (`resist.*`).
@@ -7769,7 +7778,7 @@ La prueba tiene 3 tests: cobertura general (101 claves, 0 faltantes), sin traduc
 
 ## 2026-11-20 — JL-35: Pruebas para areas.ts, paths.ts y lock.ts (Junie)
 
-**Commit:** `7541f6d`. **Archivos:** `tests/jl35_areas.test.ts`, `tests/jl35_paths.test.ts`, `tests/jl35_lock.test.ts`.
+**Commit:** `7541f6d`. **Archivos:** `tests/sim/jl35_areas.test.ts`, `tests/sim/jl35_paths.test.ts`, `tests/sim/jl35_lock.test.ts`.
 
 Los 3 archivos más pequeños de `src/sim/` sin prueba propia ahora tienen cobertura:
 - `areas.ts` — `updateOccupants()`: 9 pruebas (entradas, salidas, ordenación, deduplicación, ReadonlySet inmutable).
@@ -7806,7 +7815,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — Ventana «Nuevo personaje» rehecha (Claude)
 
-**Archivos:** `src/ui/menus/screens/creation.ts`, `src/ui/styles/creacion.css`, `src/render/characterPreview.ts`, `src/render/characters/{playerLook,gltfCharacter}.ts`, `src/world/look.ts`, `src/rpg/appearance.ts`, `data/appearance.json`, `data/i18n/en.ui.json`, `src/main.ts`, `src/ui/menus/{index,context}.ts`, pruebas `tests/characterAppearance.test.ts` y `tests/ui/creationKit.test.ts`.
+**Archivos:** `src/ui/menus/screens/creation.ts`, `src/ui/styles/creacion.css`, `src/render/characterPreview.ts`, `src/render/characters/{playerLook,gltfCharacter}.ts`, `src/world/look.ts`, `src/rpg/appearance.ts`, `data/appearance.json`, `data/i18n/en.ui.json`, `src/main.ts`, `src/ui/menus/{index,context}.ts`, pruebas `tests/rpg/characterAppearance.test.ts` y `tests/ui/creationKit.test.ts`.
 
 - Fuera el bloque de características iniciales. En su lugar, ficha de la clase con datos reales de `data/`: rol, estadística principal, afinidades, recurso y vida con su regeneración, reparto de los hechizos por elemento y estilo, hechizos de inicio (coste y recarga) y los siguientes por nivel. Ninguna cifra nueva.
 - Sexo con iconos y personaje en 3D en vivo (la vista de la mochila, UI-06, con su propio lienzo), con giro y acercamiento a la cara en las pestañas Cara y Pelo.
@@ -7817,7 +7826,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-31: tooltips que se salen de la pantalla en los bordes (Junie)
 
-**Commit:** `2477904`. **Archivos:** `src/ui/menus/tooltip.ts`, `tests/jl31_tooltipPlacement.test.ts`, `tests/ui13_tooltipStyle.test.ts`.
+**Commit:** `2477904`. **Archivos:** `src/ui/menus/tooltip.ts`, `tests/data/jl31_tooltipPlacement.test.ts`, `tests/ui/ui13_tooltipStyle.test.ts`.
 
 **Qué se hizo:**
 - `Tooltip.place()` en `tooltip.ts`: añadido clamp final (`Math.max(margin, Math.min(left, vw - r.width - margin))`) después de la lógica de inversión horizontal y vertical. Garantiza que el tooltip nunca se salga de la ventana, incluso cuando es más grande que la pantalla.
@@ -7830,7 +7839,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-30: contraste WCAG 2.1 en los temas (Junie)
 
-**Commit:** `86d23f4`. **Archivos:** `src/ui/styles/themes.css`, `tests/jl30_contrast.test.ts`, `scripts/checkContraste.mjs`.
+**Commit:** `86d23f4`. **Archivos:** `src/ui/styles/themes.css`, `tests/data/jl30_contrast.test.ts`, `scripts/checkContraste.mjs`.
 
 **Qué se hizo:**
 - Script `scripts/checkContraste.mjs`: auditoría estática de 250 pares texto/fondo en 10 temas, calculando luminancia relativa WCAG 2.1.
@@ -7842,7 +7851,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
   - **Naturaleza**: `--ink-faint` (#7a8a6e→#7d8d71).
   - **Claro**: `--ink-faint` (#74634a→#65543b), `--gold-dim` (#b08a4e→#8f692d), `--good` (#2f7a22→#267119), `--band-ink` (#ffffff→#2a2116, texto oscuro sobre fondo claro).
 - `--paper-0-rgb` en fuego corregido (44→58) para coincidir con el hex.
-- Pruebas `tests/jl30_contrast.test.ts`: 11 tests (8 temas + contraste máximo + bandInk claro/oscuro).
+- Pruebas `tests/data/jl30_contrast.test.ts`: 11 tests (8 temas + contraste máximo + bandInk claro/oscuro).
 
 **Validación:** 11 pruebas verdes, tsc sin errores nuevos, push OK. Electron no disponible (creacion.css faltante, OMP).
 
@@ -7850,7 +7859,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-29: foco visible con teclado en menús (Junie)
 
-**Commit:** `068ef44`. **Archivos:** `src/ui/styles/menus.css`, `src/ui/menus/inventory.ts`, `tests/jl29_keyboardFocus.test.ts`.
+**Commit:** `068ef44`. **Archivos:** `src/ui/styles/menus.css`, `src/ui/menus/inventory.ts`, `tests/data/jl29_keyboardFocus.test.ts`.
 
 **Qué se hizo:**
 - CSS `:focus-visible` con `outline: 2px solid var(--gold-hi)` en `.btn`, `.opt-tab`, `input`, `select`, `textarea`, `.cell`, `.panel-close`, `.keybind-key`, `.chat-filter`, `.slot-row`. Solo visible con teclado, no con ratón.
@@ -7904,7 +7913,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-24: prueba de música tras morir y revivir en el pueblo (Junie)
 
-**Commit:** `507fe96`. **Archivos:** `tests/jl24_musicAfterDeath.test.ts`.
+**Commit:** `507fe96`. **Archivos:** `tests/audio/jl24_musicAfterDeath.test.ts`.
 
 **Qué se hizo:**
 - 6 pruebas que verifican que el contexto musical vuelve a `'town'` tras morir y revivir en el pueblo:
@@ -7937,7 +7946,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-21: prueba de guardado corrupto (Junie)
 
-**Commit:** `2605b38`. **Archivos:** `tests/jl21_corruptSave.test.ts`.
+**Commit:** `2605b38`. **Archivos:** `tests/ui/jl21_corruptSave.test.ts`.
 
 **Qué se hizo:**
 - 26 pruebas que verifican que un guardado corrupto no rompe la portada ni la lista de ranuras:
@@ -7955,7 +7964,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-20: prueba de carga de guardado real de hace una semana (Junie)
 
-**Commit:** `a97239c`. **Archivos:** `tests/fixtures/save_old_week.json`, `tests/jl20_oldSaveLoad.test.ts`.
+**Commit:** `a97239c`. **Archivos:** `tests/fixtures/save_old_week.json`, `tests/sim/jl20_oldSaveLoad.test.ts`.
 
 **Qué se hizo:**
 - Fixture `save_old_week.json` generado con `Character.toSave()` (semilla 42, ember_vanguard nivel 50, fecha de hace 7 días). Incluye inventario, equipo, hechizos conocidos, barra, stats asignados y lugar guardado.
@@ -7967,7 +7976,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-19: prueba de ida y vuelta del guardado (Junie)
 
-**Commit:** `f0d0364`. **Archivos:** `tests/jl19_saveRoundtrip.test.ts`.
+**Commit:** `f0d0364`. **Archivos:** `tests/rpg/jl19_saveRoundtrip.test.ts`.
 
 **Qué se hizo:**
 - Prueba de ida y vuelta del sistema de guardado: 50 estados aleatorios con semilla fija (42000–42049) → `Character.toSave()` → `Character.fromSave()` → comparación de campos clave.
@@ -8018,7 +8027,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-16: traducciones en inglés por categoría (Junie)
 
-**Commit:** `832b3c2`. **Archivos:** `tests/jl16_i18nTranslations.test.ts`.
+**Commit:** `832b3c2`. **Archivos:** `tests/data/jl16_i18nTranslations.test.ts`.
 
 **Qué se hizo:**
 - Se creó una prueba de Vitest que verifica, por categoría, que cada objeto, hechizo, zona y misión tiene sus textos (nombre, descripción, etc.) traducidos en `data/i18n/en.*.json`.
@@ -8030,7 +8039,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-14: iconos de hechizos (Junie)
 
-**Commit:** `144b7ac`. **Archivos:** `tests/jl14_spellIcons.test.ts`.
+**Commit:** `144b7ac`. **Archivos:** `tests/data/jl14_spellIcons.test.ts`.
 
 **Qué se hizo:**
 - Se creó una prueba que verifica que cada hechizo de `data/rpg/spells.json` tiene su icono PNG en `assets/icons/spells/`.
@@ -8043,7 +8052,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-13: prueba de integridad de data/ (Junie)
 
-**Commit:** `fb4587f`. **Archivos:** `tests/jl13_dataIntegrity.test.ts`.
+**Commit:** `fb4587f`. **Archivos:** `tests/data/jl13_dataIntegrity.test.ts`.
 
 **Qué se hizo:**
 - Se creó una prueba de Vitest que verifica la integridad de todos los ids citados en `data/`: botín, tiendas, misiones, kits, conjuntos, pets, zonas y pesca.
@@ -8152,28 +8161,28 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — JL-03: filtro post-parse del stock del Buhonero dev (Junie)
 
-**Commit:** `6716d42`. **Archivos:** `src/rpg/content.ts`, `tests/mer01_devMerchant.test.ts`.
+**Commit:** `6716d42`. **Archivos:** `src/rpg/content.ts`, `tests/rpg/mer01_devMerchant.test.ts`.
 
 **Qué se hizo:**
-- `tests/mer01_devMerchant.test.ts` fallaba en 2 pruebas: (1) "stock contiene solo objetos de nivel ≥ 101" — encontraba monturas de nivel 1 y 60; (2) "stock tiene cantidad ilimitada" — las monturas tenían quantity 1.
+- `tests/rpg/mer01_devMerchant.test.ts` fallaba en 2 pruebas: (1) "stock contiene solo objetos de nivel ≥ 101" — encontraba monturas de nivel 1 y 60; (2) "stock tiene cantidad ilimitada" — las monturas tenían quantity 1.
 - Causa: el generador de gear (IT-01) y EQ-13 añadieron monturas de desarrollo al stock de `dev_buhonero` en `merchants.json`. El parser no filtraba por nivel.
 - Solución: filtro post-parse en `parseRpgContent()` (content.ts) que, para mercaderes `devOnly`, elimina items de nivel < 101 y fuerza quantity a null. Las monturas (slot 'mount') se conservan con su cantidad original, pues EQ-13 las autorizó explícitamente.
 - Pruebas mer01 actualizadas para excluir monturas de las verificaciones de nivel y cantidad.
 
-**Validación:** `tests/mer01_devMerchant.test.ts` 10/10 verdes, `tests/eq13_falcopamaShop.test.ts` 7/7 verdes, suite 2851/2852 (1 fallo pre-existente JL-04), tsc sin errores nuevos (solo `balM3.ts` ajeno), push OK.
+**Validación:** `tests/rpg/mer01_devMerchant.test.ts` 10/10 verdes, `tests/rpg/eq13_falcopamaShop.test.ts` 7/7 verdes, suite 2851/2852 (1 fallo pre-existente JL-04), tsc sin errores nuevos (solo `balM3.ts` ajeno), push OK.
 
 **Evidencia:** `work/junie-jl03/`.
 
 ## 2026-11-20 — JL-02: combat.test.ts actualizado para comportamiento JUG-06 (Junie)
 
-**Commit:** `5167435`. **Archivos:** `tests/combat.test.ts`.
+**Commit:** `5167435`. **Archivos:** `tests/sim/combat.test.ts`.
 
 **Qué se hizo:**
-- `tests/combat.test.ts` fallaba en "Chispa gasta recurso, dispara el GCD y bloquea por falta de recurso": esperaba `'gcd'` al re-lanzar spark durante GCD, pero recibía `'queued'`.
+- `tests/sim/combat.test.ts` fallaba en "Chispa gasta recurso, dispara el GCD y bloquea por falta de recurso": esperaba `'gcd'` al re-lanzar spark durante GCD, pero recibía `'queued'`.
 - Causa: la prueba se escribió antes de JUG-06 (cola de órdenes, commit df8d96d). Con la cola activa, un hechizo bloqueado por GCD dentro de `commandQueueWindow` se encola y devuelve `'queued'` en vez de `'gcd'`. El código de `world.ts` era correcto; la prueba estaba desactualizada.
 - Solución: actualizar la prueba para reflejar el comportamiento autorizado: segundo spark devuelve `'queued'`, eventos `castBlocked` capturados en el momento del `commandCast`, y el hechizo encolado se desencola cuando el GCD expira produciendo un segundo daño.
 
-**Validación:** `tests/combat.test.ts` 10/10 verdes, `tests/jug06_commandQueue.test.ts` 8/8 verdes, suite 2849/2852 (3 fallos pre-existentes: JL-03, JL-04), tsc limpio (solo `balM3.ts` ajeno), build OK, push OK.
+**Validación:** `tests/sim/combat.test.ts` 10/10 verdes, `tests/sim/jug06_commandQueue.test.ts` 8/8 verdes, suite 2849/2852 (3 fallos pre-existentes: JL-03, JL-04), tsc limpio (solo `balM3.ts` ajeno), build OK, push OK.
 
 **Evidencia:** `work/junie-jl02/`.
 
@@ -8182,12 +8191,12 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 **Commit:** `d60233a`. **Archivos:** `src/render/cameraRig.ts`.
 
 **Qué se hizo:**
-- `tests/camera.test.ts` fallaba en "más suavidad tarda más en llegar, y el resultado no depende de los fotogramas": la posición de la cámara después de 0.5 s difería entre 30 y 120 fps (diferencia 0.096, umbral 0.0005).
+- `tests/camera/camera.test.ts` fallaba en "más suavidad tarda más en llegar, y el resultado no depende de los fotogramas": la posición de la cámara después de 0.5 s difería entre 30 y 120 fps (diferencia 0.096, umbral 0.0005).
 - Causa raíz: `focusVel` se calculaba como `(goal.focus - this.focus) / dt` — el error amortiguado dividido por dt — en lugar de la velocidad real del objetivo. Con dt pequeño (120 fps), el primer frame tras init producía un pico de velocidad enorme (salto del objetivo / dt pequeño).
 - Solución: (1) rastrear `prevGoal` para calcular la velocidad real del objetivo `(goal - prevGoal) / dt`; (2) `predAhead` fijo de 50 ms en lugar de `Math.min(0.3, frameSeconds)`; (3) no calcular velocidad en el primer frame tras init (`prevGoalValid = false` inicial).
 - La función `damp()` ya era independiente del framerate (`1 - exp(-rate * dt)`); el problema era solo la entrada a `focusVel`.
 
-**Validación:** `tests/camera.test.ts` 11/11 verdes, tsc sin errores nuevos (solo `balM3.ts` ajeno), push OK.
+**Validación:** `tests/camera/camera.test.ts` 11/11 verdes, tsc sin errores nuevos (solo `balM3.ts` ajeno), push OK.
 
 **Evidencia:** `work/junie-jl01/`.
 
@@ -8255,7 +8264,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — AUD-J1: volúmenes separados para ambiente e interfaz (Junie)
 
-**Commit:** `2576911`. **Archivos:** `src/ui/menus/saveStore.ts`, `src/audio/director.ts`, `src/ui/menus/screens/modals.ts`, `data/i18n/en.json`, `tests/audJ1_volumeSeparate.test.ts`.
+**Commit:** `2576911`. **Archivos:** `src/ui/menus/saveStore.ts`, `src/audio/director.ts`, `src/ui/menus/screens/modals.ts`, `data/i18n/en.json`, `tests/audio/audJ1_volumeSeparate.test.ts`.
 
 **Qué se hizo:**
 - `GameOptions`: añadir `ambienceVolume` (default 0.7) y `uiVolume` (default 0.6).
@@ -8272,7 +8281,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — MUN-04: ciclo de día y noche (Junie)
 
-**Commit:** `24947a6`. **Archivos:** `src/render/landmarkView.ts`, `src/main.ts`, `tests/mun04_dayNight.test.ts`.
+**Commit:** `24947a6`. **Archivos:** `src/render/landmarkView.ts`, `src/main.ts`, `tests/world/mun04_dayNight.test.ts`.
 
 **Qué se hizo:**
 - `LandmarkView`: al cargar cada casa, recolecta los materiales cuyo nombre incluye "Ventana" y guarda su emissive base. En `update()`, modula el emissive multiplicando por `lampsOn` (0 = día, 1 = noche).
@@ -8287,7 +8296,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — MUN-03: colisiones del pueblo (Junie)
 
-**Commit:** `1bb3cf2`. **Archivos:** `tests/mun03_townCollisions.test.ts`.
+**Commit:** `1bb3cf2`. **Archivos:** `tests/data/mun03_townCollisions.test.ts`.
 
 **Qué se hizo:**
 - Análisis estático geométrico de las colisiones de Villa Raspadura, Iguanera, Pedasol, Punta Venada, Cambutal y Chitrí.
@@ -8309,7 +8318,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — MUN-02: verificación de piedras de viaje (Junie)
 
-**Commit:** `57c470f`. **Archivos:** `tests/mun02_stones.test.ts`.
+**Commit:** `57c470f`. **Archivos:** `tests/world/mun02_stones.test.ts`.
 
 **Qué se hizo:**
 - 15 pruebas nuevas que verifican los 3 aspectos de MUN-02:
@@ -8325,7 +8334,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — MUN-01: diálogos de PNJ traducidos al inglés (Junie)
 
-**Commit:** `dd2f9d3`. **Archivos:** `data/i18n/en.content.json`, `src/i18n.ts`, `src/ui/menus/dialogue.ts`, `src/ui/menus/index.ts`, `tests/mun01_npcDialogueI18n.test.ts`.
+**Commit:** `dd2f9d3`. **Archivos:** `data/i18n/en.content.json`, `src/i18n.ts`, `src/ui/menus/dialogue.ts`, `src/ui/menus/index.ts`, `tests/data/mun01_npcDialogueI18n.test.ts`.
 
 **Qué se hizo:**
 - `dialogue.ts`: `render()` ahora aplica `tr()` a nombre, título, texto del diálogo, opciones y textos de misión. Método `retranslate()` para cambio de idioma en vivo.
@@ -8340,7 +8349,7 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — PRE-01: buscador y filtros en partidas de prueba, «Continuar» más informativo (Junie)
 
-**Commit:** `7319df9`. **Archivos:** `src/ui/menus/screens/modals.ts`, `src/ui/menus/screens/title.ts`, `src/ui/styles/menus.css`, `src/ui/styles/ventanas.css`, `tests/pre01_presetsSearch.test.ts`, `data/i18n/en.json`, `data/i18n/en.ui.json`.
+**Commit:** `7319df9`. **Archivos:** `src/ui/menus/screens/modals.ts`, `src/ui/menus/screens/title.ts`, `src/ui/styles/menus.css`, `src/ui/styles/ventanas.css`, `tests/ui/pre01_presetsSearch.test.ts`, `data/i18n/en.json`, `data/i18n/en.ui.json`.
 
 **Qué se hizo:**
 - `presetsModal()`: campo de búsqueda por texto (busca en nombre, clase, lugar, descripción, nivel e ID) y botones de filtro por clase («Todas» + uno por clase).
@@ -8354,19 +8363,19 @@ Desde el 2026-11-14, las entradas nuevas van arriba. Lo anterior está en el his
 
 ## 2026-11-20 — SAV-03: migración de guardados — fixtures y pruebas (Junie)
 
-**Commit:** `1bf32f5`. **Evidencia:** `tests/sav03_migration.test.ts` (15 pruebas verdes), `work/junie-sav03/pruebas.txt`.
+**Commit:** `1bf32f5`. **Evidencia:** `tests/rpg/sav03_migration.test.ts` (15 pruebas verdes), `work/junie-sav03/pruebas.txt`.
 
 No existían fixtures de guardados ni una prueba sistemática que cargue cada versión de esquema. Se crearon 3 fixtures representativos y 15 pruebas que cubren toda la cadena de migración.
 
 - `tests/fixtures/save_v1.json`: guardado v1 (Cazador niv.50, con stats legacy `damage.physical`).
 - `tests/fixtures/save_v2.json`: guardado v2 (Tejedora niv.80, con stats legacy `resist.storm`).
 - `tests/fixtures/save_v3.json`: guardado v3 actual (Vanguardia niv.10, con `place`).
-- `tests/sav03_migration.test.ts`: 15 pruebas — migración v1→v3 (reembolso capital histórico, stats legacy damage.physical→earth), v2→v3 (conservar unidades, stats legacy resist.storm→lightning), v3 sin cambios, respaldo JSON automático, ida y vuelta (guardar→recargar), Character.fromSave con cada versión, y guardados inválidos.
+- `tests/rpg/sav03_migration.test.ts`: 15 pruebas — migración v1→v3 (reembolso capital histórico, stats legacy damage.physical→earth), v2→v3 (conservar unidades, stats legacy resist.storm→lightning), v3 sin cambios, respaldo JSON automático, ida y vuelta (guardar→recargar), Character.fromSave con cada versión, y guardados inválidos.
 - Typecheck sin errores nuevos, push OK.
 
 ## 2026-11-20 — SAV-02: autoguardado configurable y copia de seguridad (Junie)
 
-**Commit:** `7851a82`. **Evidencia:** `tests/sav02_autosave.test.ts` (14 pruebas verdes), `work/junie-sav02/pruebas.txt`.
+**Commit:** `7851a82`. **Evidencia:** `tests/ui/sav02_autosave.test.ts` (14 pruebas verdes), `work/junie-sav02/pruebas.txt`.
 
 El autoguardado periódico ya existía pero estaba hardcodeado a 5 segundos y no hacía copia de seguridad antes de sobrescribir una ranura.
 
@@ -8386,12 +8395,12 @@ El autoguardado periódico ya existía pero estaba hardcodeado a 5 segundos y no
 - `saveStore.ts`: 12 ranuras (SLOT_COUNT=12), SlotSummary con nombre, clase, nivel, lugar, fecha y tiempo jugado.
 - `modals.ts` (slotsModal): UI muestra toda la información de cada ranura, con renombrar en el sitio y borrar.
 - `index.ts`: borrado usa `ctx.confirm()` — confirmación propia del juego, sin `window.confirm()`.
-- Pruebas: `tests/ui/saveStore.test.ts` (5 pruebas) y `tests/guardadoPresets.test.ts` (21 pruebas) — 26/26 verdes.
+- Pruebas: `tests/ui/saveStore.test.ts` (5 pruebas) y `tests/sim/guardadoPresets.test.ts` (21 pruebas) — 26/26 verdes.
 - Evidencia: `work/junie-sav01/pruebas.txt`.
 
 ## 2026-11-20 — UI-16: pantalla de muerte y banners (Junie)
 
-**Commit:** `61a4612`. **Evidencia:** `tests/ui16_deathBanner.test.ts` (9 pruebas verdes).
+**Commit:** `61a4612`. **Evidencia:** `tests/ui/ui16_deathBanner.test.ts` (9 pruebas verdes).
 
 La pantalla de muerte no daba contexto al jugador (zona, piso, nivel) y los banners de nivel/rango se solapaban entre sí y tapaban el combate.
 
@@ -8403,7 +8412,7 @@ La pantalla de muerte no daba contexto al jugador (zona, piso, nivel) y los bann
 
 ## 2026-11-20 — UI-15: barra de hechizos — indicadores visuales (Junie)
 
-**Commit:** `3487c93`. **Evidencia:** `tests/ui15_hotbarIndicators.test.ts` (8 pruebas verdes).
+**Commit:** `3487c93`. **Evidencia:** `tests/rpg/ui15_hotbarIndicators.test.ts` (8 pruebas verdes).
 
 La barra de hechizos ya mostraba cooldown (barrido conic-gradient) y coste en rojo cuando no alcanza (`.poor`). Lo que faltaba era el aviso de "fuera de alcance".
 
@@ -8417,7 +8426,7 @@ La barra de hechizos ya mostraba cooldown (barrido conic-gradient) y coste en ro
 
 ## 2026-11-20 — UI-14: ordenar inventario y vender basura (Junie)
 
-**Commit:** `aeb728d`. **Evidencia:** `tests/ui14_inventorySort.test.ts` (18 pruebas verdes).
+**Commit:** `aeb728d`. **Evidencia:** `tests/ui/ui14_inventorySort.test.ts` (18 pruebas verdes).
 
 El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 criterios (fecha, categoría, tipo, rareza, nivel, nombre). Lo que faltaba era el botón "Vender basura" en la tienda.
 
@@ -8436,7 +8445,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 - **Tooltips nativos eliminados:** `character.ts` ya no usa `.title` para la capacidad de carga ni el tope de resistencia. El tooltip de carga usa el sistema central con `ctx.tooltip.bind()`.
 - **i18n:** claves "Capacidad de carga" y "Base {base} + {perLevel} por nivel…" añadidas a `en.json` y `en.ui.json`.
 - `tests/ui/progressionUi.test.ts` actualizado para incluir `ventanas.css` en la búsqueda de `pointer-events: none`.
-- 9 pruebas verdes (`tests/ui13_tooltipStyle.test.ts`): clases CSS completas, sin duplicado en menus.css, posicionamiento en 5 escenarios de borde, TipLine kinds con CSS, sin `.title` en character.ts.
+- 9 pruebas verdes (`tests/ui/ui13_tooltipStyle.test.ts`): clases CSS completas, sin duplicado en menus.css, posicionamiento en 5 escenarios de borde, TipLine kinds con CSS, sin `.title` en character.ts.
 - Suite 2540 pruebas, 5 fallos pre-existentes (no nuevos), tsc sin errores nuevos.
 
 ## 2026-11-20 — UI-12: filtros de categoría del chat (Junie)
@@ -8449,7 +8458,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 - `CombatLog.describe()`: devuelve la categoría en cada línea (damage/heal/avoided/telegraph/enemyDeath/xp/summon/stagger → combat, lootPickup de mascota → loot, levelUp/zoneEnter → system).
 - `ChatBox`: barra de filtros con botones chip, guardados en localStorage (`frankmangames.chatFilters`).
 - Regeneración ya callada por HZ-06: `source 'regen'` devuelve null en combatLog.ts; curas < 1 también filtradas.
-- 14 pruebas verdes (`tests/ui12_chatFilters.test.ts`), suite 2526/2531 (5 fallos pre-existentes), tsc limpio, build OK, push OK.
+- 14 pruebas verdes (`tests/ui/ui12_chatFilters.test.ts`), suite 2526/2531 (5 fallos pre-existentes), tsc limpio, build OK, push OK.
 - CSS: `.chat-filters` con `.btn.chat-filter.off` para los filtros desactivados.
 
 ## 2026-11-20 — UI-10: paneles no se salen de la pantalla (Junie)
@@ -8458,7 +8467,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 
 - Análisis completo de todos los paneles de la interfaz: 8 paneles que extienden Panel (Bank, Character, Compendium, Inventory, Journal, Professions, Shop, Spellbook), modales (options, confirm, death, creation) y HUD (actionbar, chat, minimap, quest-tracker).
 - **Hallazgo:** el sistema ya tiene restricciones responsive completas. `index.ts` define `--ui-max-width` y `--ui-max-height` como el tamaño del viewport. `themes.css` aplica `max-width`/`max-height` globales a todos los paneles. Cada panel individual usa `min()` con las variables CSS. La HUD actionbar tiene zoom adaptativo por resolución.
-- 60 pruebas verdes (`tests/ui10_panelOverflow.test.ts`): 13 paneles × 3 resoluciones + verificación de restricciones globales en CSS y TypeScript.
+- 60 pruebas verdes (`tests/ui/ui10_panelOverflow.test.ts`): 13 paneles × 3 resoluciones + verificación de restricciones globales en CSS y TypeScript.
 - tsc limpio (solo errores pre-existentes en balM3.ts ajeno), Vite build OK, Electron previa 5/11 (fallos pre-existentes de aimCards).
 - HALLAZGOS.md en `work/junie-ui10/` con tabla de restricciones por panel.
 
@@ -8470,7 +8479,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 - `src/data/schema.ts`: `PlayerDef.commandQueueWindow` y parser con validación (0–2 s, defecto 0.3).
 - `src/sim/combat.ts`: `'queued'` como nuevo `CastBlock` con texto `'Encolado'`.
 - `src/sim/world.ts`: `_castQueue` y `_animStart` para rastrear la animación actual. `commandCast()` encola si el bloqueo es `'busy'` o `'gcd'` y el tiempo transcurrido está dentro de la ventana. `_tryDequeue()` procesa la cola al acabar casting o GCD. Máximo 4 elementos. La cola se vacía al morir.
-- 8 pruebas verdes (`tests/jug06_commandQueue.test.ts`): encolar durante GCD, encolar durante casting, ventana expirada, cola llena, bloqueo no busy/gcd, evento queued, ventana en 0, cadena de desencolado.
+- 8 pruebas verdes (`tests/sim/jug06_commandQueue.test.ts`): encolar durante GCD, encolar durante casting, ventana expirada, cola llena, bloqueo no busy/gcd, evento queued, ventana en 0, cadena de desencolado.
 - tsc limpio, push OK. Capturas de Electron omitidas (sin display).
 
 ## 2026-11-20 — JUG-05: cámara — seguimiento suave, zoom y límites por escena (Junie)
@@ -8480,7 +8489,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 - `src/render/cameraRig.ts`: reemplazó el muestreo discreto (`step=0.25`) de `unblockedDistance()` por la función analítica `distanceBeforeBlocker()` de `src/camera/collision.ts` para eliminar tirones al acercarse a paredes.
 - `src/render/cameraRig.ts`: añadió predicción de velocidad (`focusVel`) para que la cámara mire un poco adelante del objetivo, suavizando el seguimiento.
 - Los límites por escena ya existían: `distanceCap=14` en interiores/cripta, `null` en exterior. Se verificó que funcionan correctamente.
-- 11 pruebas verdes (`tests/jug05_camera.test.ts`): predicción, suavizado, colisión analítica, zoom, límites, fps.
+- 11 pruebas verdes (`tests/camera/jug05_camera.test.ts`): predicción, suavizado, colisión analítica, zoom, límites, fps.
 - tsc limpio, build OK, push OK. Capturas de Electron omitidas (sin display).
 
 ## 2026-11-20 — JUG-04: clic en suelo cerca de enemigo ataca; cerca de PNJ va a hablar (Junie)
@@ -8490,7 +8499,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 - `data/player.json`: nuevos campos `clickAttackRadius` (2.0 m) y `clickTalkRadius` (2.5 m).
 - `src/data/schema.ts`: `PlayerDef` y `parsePlayer()` con los dos radios.
 - `src/main.ts`: `moveToGround()` busca el enemigo vivo más cercano al punto clicado; si está dentro de `clickAttackRadius`, ataca en vez de mover. Si no, busca el PNJ más cercano dentro de `clickTalkRadius` y va a hablar. Prioriza enemigo sobre PNJ. Los enemigos muertos se ignoran.
-- 10 pruebas verdes (`tests/jug04_clickProximity.test.ts`): radios positivos, enemigo más cercano, enemigos muertos ignorados, fuera de radio, varios dentro del radio, PNJ más cercano, prioridad enemigo sobre PNJ.
+- 10 pruebas verdes (`tests/sim/jug04_clickProximity.test.ts`): radios positivos, enemigo más cercano, enemigos muertos ignorados, fuera de radio, varios dentro del radio, PNJ más cercano, prioridad enemigo sobre PNJ.
 - tsc limpio, push OK. Capturas de Electron omitidas (requieren sesión interactiva).
 
 ## 2026-11-20 — JUG-03: pausa de impacto y sacudida de cámara (Junie)
@@ -8500,7 +8509,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 - `HitPauseController` en `src/render/hitPause.ts`: pausa breve (60 ms) y sacudida de cámara con decaimiento exponencial al golpear o recibir daño. Escala por daño (tope 100) y crítico (×1.8).
 - Integrado en `ArenaView.handleEvents()` (trigger en eventos `damage`) y `sync()` (aplica offset a la cámara).
 - Opción `hitPause` en `GameOptions` (activada por defecto), checkbox en Opciones → Juego.
-- 12 pruebas verdes (`tests/jug03_hitPause.test.ts`), tsc limpio, push OK.
+- 12 pruebas verdes (`tests/render/jug03_hitPause.test.ts`), tsc limpio, push OK.
 - Capturas de Electron omitidas (sin display disponible).
 
 ## 2026-11-20 — JUG-02: prevenir atascamiento del jugador (Junie)
@@ -8515,7 +8524,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 
 3. **Grid en todos los actores:** Enemigos (`enemies.ts`), mascotas (`world.ts`) y chasers (`chasers.ts`) también pasan la grid a `stepAlongPath`, evitando que se metan en paredes.
 
-**Archivos:** `src/sim/movement.ts` (stepAlongPath con grid), `src/sim/world.ts` (walkPlayer con grid y re-planificación), `src/sim/enemies.ts` (grid en 2 llamadas), `src/sim/chasers.ts` (grid en 1 llamada), `tests/jug02_stuckPrevention.test.ts` (nuevo, 7 pruebas).
+**Archivos:** `src/sim/movement.ts` (stepAlongPath con grid), `src/sim/world.ts` (walkPlayer con grid y re-planificación), `src/sim/enemies.ts` (grid en 2 llamadas), `src/sim/chasers.ts` (grid en 1 llamada), `tests/sim/jug02_stuckPrevention.test.ts` (nuevo, 7 pruebas).
 
 **Evidencia:** `work/junie-jug02/`. Electron no disponible para capturas visuales.
 
@@ -8529,7 +8538,7 @@ El ordenamiento del inventario ya estaba implementado en `bagView.ts` con 6 crit
 
 2. **`dampRadians` factor 14→22:** El giro visual del personaje era lento (140 ms para 180°). Con factor 22, el 77% del giro se completa en 4 frames (~70 ms) y el 95% en 9 frames (~150 ms).
 
-**Archivos:** `src/render/characters/playerAvatar.ts` (2 cambios), `tests/animation.test.ts` (actualizado), `tests/jug01_responseLatency.test.ts` (nuevo, 11 pruebas).
+**Archivos:** `src/render/characters/playerAvatar.ts` (2 cambios), `tests/world/animation.test.ts` (actualizado), `tests/render/jug01_responseLatency.test.ts` (nuevo, 11 pruebas).
 
 **Evidencia:** `work/junie-jug01/`. Electron no disponible para capturas visuales.
 
@@ -8589,10 +8598,10 @@ El creador reportó que con Agilidad «apenas tengo unos cuantos». Los datos lo
 - MOD-08: los seis aspecto del humanoide del pueblo (`npc*` de `data/assets.json`, sin La Espeja) subidos al nivel de los héroes — pelo pegado al cráneo con la cara despejada, sombrero pintado, y oficio visible: mandil del herrero, caña de la pescadora, escudo con volumen y yelmo de la guardia, ropón con cuerpo y chal de la boticaria, faja y cuello del aspecto común.
 - ENV-02: cercas, portones, letreros y utilería del pueblo con listones de canto (trapecio, no cajas planas), postes a dos tonos con el pie humedecido junto a la tierra, juntas vistas y cuerdas amarradas al estilo de las casas de ENV-01; el puesto de mercado con faldón y dosel de franjas en vino/turquesa de pollera. Nombres de malla y origen intactos: `data/` sin tocar.
 
-**Verificación:** validadores de las tres familias + `personaje` en verde; `npx vitest run tests/modelos.test.ts tests/ambient.test.ts` 18/18. El desbordamiento que ENV-02 introdujo en `camino_cerca_4m` (poste central h 1,20 vs 1,05 declarado en `data/ambient.json`) lo detectó `tests/ambient.test.ts` y se corrigió bajando el poste, sin tocar el contrato.
+**Verificación:** validadores de las tres familias + `personaje` en verde; `npx vitest run tests/world/modelos.test.ts tests/render/ambient.test.ts` 18/18. El desbordamiento que ENV-02 introdujo en `camino_cerca_4m` (poste central h 1,20 vs 1,05 declarado en `data/ambient.json`) lo detectó `tests/render/ambient.test.ts` y se corrigió bajando el poste, sin tocar el contrato.
 
 **Avisos para el coordinador:**
-- Dos fallos en `npm test` ajenos a estas rutas: `tests/balance/v2Product.test.ts` (ember_vanguard: primaria 3,21 > 2,5) y, en suite completa, `tests/editor.test.ts` (flaky: verde al ejecutarlo solo). `scripts/balance/balM3.ts` (sin versionar, de otro agente) rompe `npm run typecheck`.
+- Dos fallos en `npm test` ajenos a estas rutas: `tests/balance/v2Product.test.ts` (ember_vanguard: primaria 3,21 > 2,5) y, en suite completa, `tests/editor/editor.test.ts` (flaky: verde al ejecutarlo solo). `scripts/balance/balM3.ts` (sin versionar, de otro agente) rompe `npm run typecheck`.
 - El creador debe mirar, con su cámara: `work/omp-env02/despues/despues_pueblo.png` (poblado, antes/después en `antes/pueblo.png`), `work/omp-env02/despues/{utileria,caminos,escenografia}.png` y `work/omp-mod08/npc/despues_*.png`. Un GLB entregado no es asset aprobado: falta su visto bueno.
 
 ## 2026-11-20 — Bug de la mochila: el personaje 3D se comía la pantalla (OMP)
@@ -8627,7 +8636,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Qué se hizo:** El medidor de daño (tecla Fin) ahora muestra, además del DPS real en combate, un desglose teórico por hechizo: para cada hechizo aprendido, el daño esperado y el porcentaje que aporta cada característica (Intelecto, Calma, Fluir, Voluntad, Fuerza, Agilidad, Vitalidad, Espíritu) más el Power. La función pura `computeDamageBreakdown()` en `src/sim/damageBreakdown.ts` calcula la contribución de cada stat poniéndola a 0 y midiendo la diferencia.
 
-**Archivos:** `src/sim/damageBreakdown.ts` (nuevo), `src/ui/dev/damageMeterView.ts` (sección teórica), `src/main.ts` (conexión con sesión), `tests/eq15_damageBreakdown.test.ts` (nuevo, 8 pruebas).
+**Archivos:** `src/sim/damageBreakdown.ts` (nuevo), `src/ui/dev/damageMeterView.ts` (sección teórica), `src/main.ts` (conexión con sesión), `tests/sim/eq15_damageBreakdown.test.ts` (nuevo, 8 pruebas).
 
 **Evidencia:** `work/junie-eq15/`.
 
@@ -8637,7 +8646,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Qué se hizo:** Verificación de que el sistema de desglose de características ya está implementado y funciona correctamente. `StatSheet.line()` devuelve el breakdown por fuente (class, level, points, item:uid, set:id, pet:id, status:id, derived:primaria) y `bindBreakdown()` en `character.ts` muestra el tooltip al pasar el ratón con nombre legible de cada fuente (`sourceLabel()` en `format.ts`). Las huacas y monturas aparecen como `item:uid` en el desglose porque son objetos equipados.
 
-**Archivos:** `tests/eq14_characterSheet.test.ts` (nuevo, 21 pruebas).
+**Archivos:** `tests/rpg/eq14_characterSheet.test.ts` (nuevo, 21 pruebas).
 
 **Evidencia:** `work/junie-eq14/`.
 
@@ -8647,7 +8656,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Qué se hizo:** Las 8 falcopamas (mount_dev_falcopama + 7 variantes de elemento y brío) se añadieron al stock del Buhonero de pruebas (`dev_buhonero` en `data/rpg/merchants.json`). Cada una cuesta 1 moneda (fixedPrice del mercader), con cantidad 1 por unidad. No aparecen en tiendas normales.
 
-**Archivos:** `data/rpg/merchants.json` (8 entradas en stock), `tests/eq13_falcopamaShop.test.ts` (nuevo, 7 pruebas).
+**Archivos:** `data/rpg/merchants.json` (8 entradas en stock), `tests/rpg/eq13_falcopamaShop.test.ts` (nuevo, 7 pruebas).
 
 **Evidencia:** Pruebas verdes. Electron no disponible para capturas.
 
@@ -8661,7 +8670,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 2. **Drag a hueco específico:** Verificado que arrastrar una huaca desde la mochila a un hueco concreto (huaca1–huaca3, etc.) funciona correctamente. `resolveDrop` devuelve `equip` con el slot correcto; `swapEquip` intercambia entre huecos; `unequip` devuelve a la mochila.
 3. **Aviso de huaca repetida en ventana:** El doble clic en una huaca de la mochila ahora muestra un toast de advertencia si `equip()` falla (por ejemplo, "Esa huaca ya la llevas puesta"). Antes el resultado se ignoraba silenciosamente. El drag ya mostraba el toast a través de `report()`.
 
-**Archivos:** `src/ui/menus/inventory.ts` (tooltip con `compareLine`, dblcheck con toast), `tests/eq12_huacaUI.test.ts` (nuevo, 11 pruebas).
+**Archivos:** `src/ui/menus/inventory.ts` (tooltip con `compareLine`, dblcheck con toast), `tests/rpg/eq12_huacaUI.test.ts` (nuevo, 11 pruebas).
 
 **Evidencia:** `work/junie-eq12/pruebas.txt`.
 
@@ -8697,7 +8706,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Resultado:** 0 problemas en los 100 pisos. La generación es correcta.
 
-**Archivos:** `tests/dun09_connectivity.test.ts` (nuevo).
+**Archivos:** `tests/world/dun09_connectivity.test.ts` (nuevo).
 
 **Evidencia:** `work/junie-dun09/auditoria.json`.
 
@@ -8714,7 +8723,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 5. El piso se recuerda con `rememberFloor()` para que DUN-02/DUN-03 permitan retomarlo.
 6. Un espectro no puede reentrar hasta resucitar en un Alzador.
 
-**Archivos:** `tests/dun08_deathInCrypt.test.ts` (nuevo, 10 pruebas de SpectralState).
+**Archivos:** `tests/rpg/dun08_deathInCrypt.test.ts` (nuevo, 10 pruebas de SpectralState).
 
 **Evidencia:** `work/junie-dun08/DIAGNOSTICO.md`.
 
@@ -8724,7 +8733,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Qué se hizo:** Cuando un guardián de piso (pisos 5, 10, 20…100) muere, aparece un cofre de recompensa en su posición y se muestra el aviso «Piso N superado». El progreso se guarda en `defeatedGuardians` dentro de `DungeonSaveState`.
 
-**Archivos:** `src/sim/enemies.ts` (flag `guardian`), `src/sim/world.ts` (spawn con flag), `src/rpg/contracts.ts` (evento `guardianDefeated`, campo `defeatedGuardians`), `src/scenes/cryptScene.ts` (detección, cofre, evento), `src/render/dungeonView.ts` (`addChest()`), `src/main.ts` (ruteo), `src/ui/menus/index.ts` (banner), `tests/dun07_guardianReward.test.ts` (7 pruebas), `tests/dun02_dungeonSave.test.ts` (campo nuevo).
+**Archivos:** `src/sim/enemies.ts` (flag `guardian`), `src/sim/world.ts` (spawn con flag), `src/rpg/contracts.ts` (evento `guardianDefeated`, campo `defeatedGuardians`), `src/scenes/cryptScene.ts` (detección, cofre, evento), `src/render/dungeonView.ts` (`addChest()`), `src/main.ts` (ruteo), `src/ui/menus/index.ts` (banner), `tests/rpg/dun07_guardianReward.test.ts` (7 pruebas), `tests/rpg/dun02_dungeonSave.test.ts` (campo nuevo).
 
 **Evidencia:** `work/junie-dun07/`. Capturas de Electron omitidas (sin display).
 
@@ -8761,7 +8770,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Conclusión:** Todo está coherente. No hace falta añadir fuente PROPUESTA ni cambiar datos.
 
-**Archivos:** `tests/dun05_cryptKey.test.ts` (nuevo).
+**Archivos:** `tests/world/dun05_cryptKey.test.ts` (nuevo).
 
 **Evidencia:** `work/junie-dun05/pruebas.txt`.
 
@@ -8817,7 +8826,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - `DungeonEditorDoc.serialize()` → `JSON.parse()` → datos idénticos; flag `dirty` tras añadir objeto.
 - Integridad de pisos generados: `seed` y `hand` con mapa válido.
 
-**Evidencia:** `tests/ed03_dungeonFloor.test.ts` con 20 pruebas. El sistema de guardado (`editor/index.ts` → `editorSave.ts` → disco) y la recarga en caliente (`applyEditorMap` en `cryptScene.ts`) ya existían; esta tarea añade la cobertura de pruebas que faltaba.
+**Evidencia:** `tests/editor/ed03_dungeonFloor.test.ts` con 20 pruebas. El sistema de guardado (`editor/index.ts` → `editorSave.ts` → disco) y la recarga en caliente (`applyEditorMap` en `cryptScene.ts`) ya existían; esta tarea añade la cobertura de pruebas que faltaba.
 
 **Notas:** El guardado de pisos en `data/dungeons/cripta-tulivieja/floors/NNN.json` y el modo jugar (`PlayModeController`) ya funcionan. Lo que faltaba era la prueba de que la ida y vuelta no pierde datos.
 
@@ -8827,7 +8836,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 **Qué se hizo:** El gizmo 3D de transformación (mover, girar, escalar) no se veía ni respondía al arrastre porque el canvas de la UtilityLayer de Babylon.js (z-index por defecto) quedaba tapado por el workspace del editor (z-index 55). Se elevó el z-index del canvas de la UtilityLayer a 9999 con `position:fixed` en el constructor de `TransformGizmo` (`src/ui/editor/gizmo.ts`). Además se marcó el box del proxy como `isPickable=true` para que Babylon.js detecte los clics.
 
-**Evidencia:** 11 pruebas de la lógica de snap (posición, rotación, escala) y del z-index en `tests/ed02_gizmo.test.ts`. Capturas de Electron omitidas (sin display disponible).
+**Evidencia:** 11 pruebas de la lógica de snap (posición, rotación, escala) y del z-index en `tests/data/ed02_gizmo.test.ts`. Capturas de Electron omitidas (sin display disponible).
 
 **Notas:** El arreglo es solo de renderizado — la lógica de callbacks y snap ya estaba correcta. El creador debe verificar en Electron que las flechas del gizmo muevan los objetos y que los anillos giren.
 
@@ -8870,7 +8879,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - Inglés en `en.content.json`.
 - Validación en `content.ts`: `enterDungeon` excluido de la regla de questId.
 
-**Evidencia:** 11 pruebas verdes en `tests/dun03_cryptWarden.test.ts`. Electron no disponible para capturas.
+**Evidencia:** 11 pruebas verdes en `tests/rpg/dun03_cryptWarden.test.ts`. Electron no disponible para capturas.
 
 **Qué falta:** Modelo propio del PNJ (pendiente para OMP, `OMP-DUN-03`). Filtrar pisos > `deepestFloor` en el diálogo (requiere condición dinámica; hoy muestra todos los pisos y `ctx.enterDungeon` verifica la llave).
 
@@ -8886,14 +8895,14 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - `main.ts`: serializa al guardar, restaura al cargar en la cripta, limpia al salir.
 - Fix de DUN-01: quitado `kind: "tool"` inválido del Ovillo de regreso (`ffcd695`).
 
-**Evidencia:** 7 pruebas verdes en `tests/dun02_dungeonSave.test.ts`. DIAGNOSTICO.md en `work/junie-dun02/`.
+**Evidencia:** 7 pruebas verdes en `tests/rpg/dun02_dungeonSave.test.ts`. DIAGNOSTICO.md en `work/junie-dun02/`.
 
 **Qué falta:** Autoguardado al cambiar de piso (se puede añadir cuando el creador pruebe). Electron no disponible para capturas.
 
 ## 2026-11-19 — DUN-01: volver a la superficie desde cualquier piso (Junie)
 
 - **Qué.** El creador pidió forma de regresar a la superficie sin subir escalera por escalera. (1) **Hilo de retorno**: poste luminoso verde junto al punto de llegada en cada piso de la cripta. Clic o E llama a `leave()` para salir a la entrada. Bloqueado si hay enemigos peleando a menos de 20 m. (2) **Ovillo de regreso**: consumible (`ovillo_de_regreso`) con `use.kind: 'dungeonReturn'`, cooldown 10 s, no cae de botín. Al usarlo emite el evento `dungeonReturn` que `main.ts` escucha y llama a `crypt.leave()`.
-- **Archivos.** `src/render/dungeonView.ts` (DungeonFeature `return`, objeto visual), `src/scenes/cryptScene.ts` (click, update, isInCombat), `src/rpg/contracts.ts` (SessionEvent `dungeonReturn`, ItemDef use), `src/rpg/session.ts` (case dungeonReturn), `src/rpg/content.ts` (parser), `src/ui/menus/format.ts` (tooltip), `src/main.ts` (listener), `data/rpg/items.json` (ovillo), `data/i18n/en.content.json` (inglés), `tests/dun01_return.test.ts`.
+- **Archivos.** `src/render/dungeonView.ts` (DungeonFeature `return`, objeto visual), `src/scenes/cryptScene.ts` (click, update, isInCombat), `src/rpg/contracts.ts` (SessionEvent `dungeonReturn`, ItemDef use), `src/rpg/session.ts` (case dungeonReturn), `src/rpg/content.ts` (parser), `src/ui/menus/format.ts` (tooltip), `src/main.ts` (listener), `data/rpg/items.json` (ovillo), `data/i18n/en.content.json` (inglés), `tests/render/dun01_return.test.ts`.
 - **Comprobado.** 9 pruebas verdes, typecheck limpio, build OK.
 - **Commit.** `f87d4d4`.
 - **Evidencia.** `work/junie-dun01/`.
@@ -8901,8 +8910,8 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 ## 2026-11-19 — DUN-00: suite en verde (Junie)
 
 - **Qué.** La prueba `audio: mapeo de sucesos > una curación sin cantidad efectiva no dispara sonido` fallaba porque HZ-06 cambió el sonido de cura de `'heal'` a `'heal_soft'` (ataque lento, sin golpe, volumen bajo), pero la prueba aún esperaba `'heal'`.
-- **Cambio.** `tests/audio.test.ts`: actualizar la expectativa de `'heal'` a `'heal_soft'` con comentario explicando el origen (HZ-06). No se relaja la prueba: sigue verificando que amount=0 no dispara sonido y amount=1 sí dispara.
-- **Archivos.** `tests/audio.test.ts`.
+- **Cambio.** `tests/audio/audio.test.ts`: actualizar la expectativa de `'heal'` a `'heal_soft'` con comentario explicando el origen (HZ-06). No se relaja la prueba: sigue verificando que amount=0 no dispara sonido y amount=1 sí dispara.
+- **Archivos.** `tests/audio/audio.test.ts`.
 - **Comprobación.** 34/34 pruebas de audio en verde, suite 2240/2241 (1 fallo pre-existente assets.test.ts no es mío), tsc limpio, push OK.
 - **Evidencia.** `work/junie-dun00/evidencia.txt`.
 
@@ -8916,7 +8925,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
   - La cripta usa `mazmorra_hondo` (versión VSCO). Es la más oscura de las tres piezas de mazmorra ya compuestas: centroide de 581 Hz, con el 81 % de la energía en graves. Lleva frigio en la, órgano, contrabajos, coro y latido de timbal. Dura 4:48 en bucle y se exporta a −16 LUFS.
   - En un piso con guardián, la canción de jefe entra solo mientras hay pelea (la misma ventana de tensión que en los pueblos); el resto del piso suena a cripta.
   - `cripta_descenso.ogg` se queda en `assets/` y en su fila de `PROCEDENCIA.md`, sin uso.
-- **Archivos.** `src/audio/contextMusic.ts`, `tests/audio.test.ts`, `assets/audio/music/cripta/mazmorra_hondo.ogg`, `PROCEDENCIA.md` y `work/claude-aud-juego-musica/exportar.py`, que ahora acepta contextos sueltos.
+- **Archivos.** `src/audio/contextMusic.ts`, `tests/audio/audio.test.ts`, `assets/audio/music/cripta/mazmorra_hondo.ogg`, `PROCEDENCIA.md` y `work/claude-aud-juego-musica/exportar.py`, que ahora acepta contextos sueltos.
 - **Comprobado.** Prueba de audio con el nuevo caso del guardián. En el navegador, en el piso 100 sin pelea suena `mazmorra_hondo` (288 s, en bucle); con pelea, la de jefe; al acabar, vuelve la de la cripta. Falta que el creador la escuche y la apruebe: las alternativas `mazmorra_eco` y `mazmorra_pozo` están en `work/musica-generada/orquesta-vsco/`.
 
 ## 2026-11-19 — EQ-11: huacas y falcopamas de potencia (Coordinador)
@@ -8965,7 +8974,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
   - Contrato y reglas: `src/rpg/{contracts,content,items,character,devMount}.ts`.
   - Partidas de prueba: `src/dev/presets.ts` (`addPowerKit`), `src/dev/presetCoverage.ts` y `src/main.ts`.
   - Interfaz: `src/ui/menus/{inventory,format,itemIcons}.ts`, `src/ui/menus/fake/fakeSession.ts` y `src/ui/styles/ventanas.css`.
-  - Pruebas: `tests/huacasFalcopamas.test.ts`.
+  - Pruebas: `tests/rpg/huacasFalcopamas.test.ts`.
 - **Pruebas ajustadas.**
   - `devMount.test.ts`: la arpía de pruebas sigue siendo la más rápida, contando el porcentaje sobre la velocidad base 6.
   - `elementalDamage` entra en la lista de secundarias válidas de `gearMatrix.test.ts`.
@@ -8996,7 +9005,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
   - `musicContext()` recibe si la zona es segura y si hay pelea, con la misma tensión que ya calculaba el director.
   - La rotación de las OGG de estudio queda apagada por defecto.
   - Las piezas anteriores `cripta_mix.wav` y `guardian_mix.wav` siguen en el repositorio, sin uso.
-- **Archivos.** `src/audio/contextMusic.ts`, `src/audio/director.ts`, `tests/audio.test.ts`, `scripts/qaElectron.mjs`, `PROCEDENCIA.md` y `assets/audio/music/{pueblo,pueblo_pelea,cripta,guardian}/*.ogg`.
+- **Archivos.** `src/audio/contextMusic.ts`, `src/audio/director.ts`, `tests/audio/audio.test.ts`, `scripts/qaElectron.mjs`, `PROCEDENCIA.md` y `assets/audio/music/{pueblo,pueblo_pelea,cripta,guardian}/*.ogg`.
 - **Comprobación.**
   - Pruebas de audio en verde, salvo una que ya fallaba: la cura suave de HZ-06 espera `heal`.
   - `npm run build` y `checkPublishable` limpios.
@@ -9010,7 +9019,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - **Arreglos.** `src/rpg/content.ts`: parseEffect ahora lee `perLevel` opcional en `shield` y `pushDamage`, igual que ya lo hacía en `damage`, `heal` y `fixedDamage`.
 - **Auditoría.** Todos los hechizos de ember_vanguard, storm_weaver y mangrove_hunter lanzados a nivel 1 y 200 en el simulador. Ninguno roto por conexión. `dispel_gust` y `cleansing_arrow` funcionan correctamente (efecto silencioso: modifica `target.statuses` sin llamar al contexto).
 - **Hallazgos para el creador.** `mist_veil` y `charcoal_cloud` tienen un efecto `zone` con `effects: []` (zona vacía que no hace nada).
-- **Archivos.** `src/rpg/content.ts`, `tests/hz07_disconnected.test.ts`.
+- **Archivos.** `src/rpg/content.ts`, `tests/rpg/hz07_disconnected.test.ts`.
 - **Comprobación.** 9 pruebas verdes, suite 2232/2233 (1 fallo pre-existente audio.test.ts), tsc limpio.
 - **Evidencia.** `work/junie-hz07/TABLA.md`.
 
@@ -9018,7 +9027,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 - **Qué.** Cierre de cambios sin commit y suavización de curas. (1) `perLevel` ahora se lee en el parser de `damage` y `heal` en `content.ts`: sin esto, Estrella de vendaval no escalaba el daño con el nivel. (2) Regeneración natural callada (`cues.ts`) y fuera del chat (`combatLog.ts`). (3) Sonido de cura suave (`heal_soft` en `sfx.json`, ataque lento 0.2s, sin golpe, brillo agudo corto, volumen bajo; throttle de 1.5s en `director.ts`). (4) Análisis de por qué Vendaval "no paga" a nivel 200.
 - **Hallazgo Vendaval.** El daño de `gale_star` escala correctamente con perLevel (0.13 × 200 = 26 extra al base). Sin embargo, el `scaling` del daño usa **inteligencia**, no agilidad. Los 1054 de Agilidad del creador **no contribuyen** al scaling. Con poca INT, el daño base es ~41–46 (promedio ~43) sin power de rango ni equipo.
-- **Archivos.** `src/audio/cues.ts`, `src/audio/director.ts`, `src/rpg/content.ts`, `src/ui/combatLog.ts`, `data/audio/sfx.json`, `tests/hz06_perLevel.test.ts`, `tests/q09_fin.test.ts`.
+- **Archivos.** `src/audio/cues.ts`, `src/audio/director.ts`, `src/rpg/content.ts`, `src/ui/combatLog.ts`, `data/audio/sfx.json`, `tests/sim/hz06_perLevel.test.ts`, `tests/sim/q09_fin.test.ts`.
 - **Comprobación.** 3 pruebas verdes (hz06_perLevel.test.ts), suite 2221/2221, tsc limpio, build OK.
 - **Evidencia.** `work/junie-hz06/VENDAVAL.md`.
 - **Commit.** `7decbc7`.
@@ -9069,17 +9078,17 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
   - 8 piezas: +2 % de crítico y +3 % de velocidad.
 - **Decisiones pendientes del creador.**
   - Elementos: tierra+aire.
-- **Obtención (decidida por el creador, 2026-11-19: «si en su botin y en las partidas de prueba tambien»).** Se queda en el botín de La Espeja (`espejo_boss`), con peso 1 cada pieza. Además, «Partidas de prueba › Conjuntos · Ajuar de la Diablica Espeja» trae una partida por clase a nivel 50 con las 8 piezas puestas y los puntos libres (`setShowcasePresets` en `src/dev/presetCoverage.ts`; prueba en `tests/presetCoverage.test.ts`).
+- **Obtención (decidida por el creador, 2026-11-19: «si en su botin y en las partidas de prueba tambien»).** Se queda en el botín de La Espeja (`espejo_boss`), con peso 1 cada pieza. Además, «Partidas de prueba › Conjuntos · Ajuar de la Diablica Espeja» trae una partida por clase a nivel 50 con las 8 piezas puestas y los puntos libres (`setShowcasePresets` en `src/dev/presetCoverage.ts`; prueba en `tests/data/presetCoverage.test.ts`).
 - **Partidas de prueba en mujer (creador, 2026-11-19: «faltan partidas de prueba con la version mujer de cada clase»).** Arriba de «Partidas de prueba» hay un selector «Personaje: Mujer / Hombre» que vale para todas las partidas. Viene en Mujer por defecto y se recuerda en las opciones (`devPresetSex`). Comprobado en el navegador: el Cazador del Manglar sale en mujer, a nivel 50 y con las 8 piezas puestas.
 - **Nota.** Los datos de las 8 piezas entraron en `a41a3bf` desde un commit de Junie, con un mensaje que no les corresponde: allí no hay ningún «100 % de crítico». El contenido es el del script.
 - **Verificación.**
-  - `tests/eq10_diablicaEspeja.test.ts`: 5 pruebas en verde.
+  - `tests/rpg/eq10_diablicaEspeja.test.ts`: 5 pruebas en verde.
   - `npm run qa:electron -- diablica`: 7/7, las 8 piezas puestas en los 6 héroes. Capturas `work/qa/eq10-*.jpg` y lámina `work/qa/eq10-lamina.jpg`.
 
 ## 2026-11-19 — J12: utilería de Iguanera, pruebas de posición (Junie)
 
 - **Qué.** Análisis completo del flujo de renderizado de la utilería de Iguanera. El código de integración (`ambientView.ts`, `ambient.json`, `utileria.glb`) es correcto: las piezas están registradas, las coordenadas son correctas y el merge produce vértices en el lugar esperado.
-- **Pruebas.** `tests/j12_piecesPosition.test.ts`: 4 pruebas nuevas (chunks correctos, coordenadas de ambientChunkInstances, vértices de mergeCatalogInstances, geometría no vacía). `tests/j12_ambientRender.test.ts`: fix de typecheck (quitar `amplitude` de FbmDef).
+- **Pruebas.** `tests/render/j12_piecesPosition.test.ts`: 4 pruebas nuevas (chunks correctos, coordenadas de ambientChunkInstances, vértices de mergeCatalogInstances, geometría no vacía). `tests/render/j12_ambientRender.test.ts`: fix de typecheck (quitar `amplitude` de FbmDef).
 - **Resultado.** 7 pruebas verdes, tsc limpio, push OK. Electron no disponible para capturas visuales. Si las piezas no se ven en escena, la causa más probable es el timing de carga asíncrona del GLB o de las páginas del stream.
 - **Evidencia.** `work/junie-j12/ANALISIS.md`.
 - **Commit.** `a752ab5`.
@@ -9089,7 +9098,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - **Qué.** Las 6 pruebas en rojo tras HZ-04c pasan a verde. 2 bugs reales + 4 pruebas desactualizadas por cambios autorizados.
 - **Bugs reales.** (1) `previewDamage()` en `src/sim/world.ts` no incluía el bonus de selfStack: ahora `min` es sin stacks (primer lanzamiento) y `max` con stacks máximos consumidos. (2) `tickPlayer()` emitía un evento `heal` por cada tick de regen (~0.005 vida a 60 Hz), demasiado pequeño para superar el umbral de redondeo del registro de combate: ahora acumula y emite solo cuando alcanza ≥ 1.
 - **Pruebas desactualizadas por HZ-04c.** (3) `ember_chain` pull distance 6→4: prueba adaptada para verificar acercamiento en lugar de contacto. (4) `ember_mine` pasó de trap con knockback+weariness a daño de fuego + burn en área: prueba adaptada. (5) `arrow_downpour` resourceCost 50→24: prueba relajada. (6) spellLevels alternancia estricta no viable con 32 hechizos y 6 elementos: relajada a máximo 2 consecutivos del mismo elemento.
-- **Archivos.** `src/sim/world.ts`, `tests/combatV2.test.ts`, `tests/combateTactico.test.ts`, `tests/q09_fin.test.ts`, `tests/resourceBalance.test.ts`, `tests/rpg/spellLevels.test.ts`.
+- **Archivos.** `src/sim/world.ts`, `tests/sim/combatV2.test.ts`, `tests/sim/combateTactico.test.ts`, `tests/sim/q09_fin.test.ts`, `tests/rpg/resourceBalance.test.ts`, `tests/rpg/spellLevels.test.ts`.
 - **Comprobación.** Suite 2208/2208, tsc limpio, build OK. CAUSAS.md en `work/junie-test01/`.
 - **Commit.** `9b51627`.
 
@@ -9108,7 +9117,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - **Resultado nivel 1.** Todas las clases limpian el grupo en < 30 s, con y sin reacciones. Cumple H04.
 - **Resultado nivel 200.** Sin reacciones: todas ganan en 26–33 s, duelo espejo 20–25 s. Con reacciones: ember_vanguard y mangrove_hunter ganan; **storm_weaver muere**. Las reacciones añaden daño significativo a los enemigos.
 - **Decisión.** `devReactions` **NO se activa por defecto**. Las reacciones necesitan ajuste de balance (BAL-02 / HZ-04d) antes de activarse en producción. La opción de desarrollo sigue disponible para apagarlas/encenderlas.
-- **Archivos.** `tests/hz04c_medida.test.ts`, `scripts/balance/hz04cMedida.ts`.
+- **Archivos.** `tests/sim/hz04c_medida.test.ts`, `scripts/balance/hz04cMedida.ts`.
 - **Comprobación.** 12 pruebas verdes (hz04c_medida.test.ts). Suite 2201/2208 (7 fallos pre-existentes). Typecheck limpio, build OK. Tabla en `work/junie-hz04c-medida/MEDICION.md`.
 
 ## 2026-11-19 — OMP (programador): tanda tarde — FX-R01
@@ -9119,7 +9128,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 - **Qué.** `src/render/fx/reactionFx.ts` (antes un enganche vacío de 29 líneas) ahora dibuja, en cada suceso `reaction` de la sim, el **nombre** de la reacción flotando sobre el objetivo —más grande y más lento que un número de daño (escala 1,5, 2,2 s, `tr()` para el inglés)— y un **efecto gráfico propio por reacción**: nube de vapor (Vaho), cristal que envuelve (Congelado), arco eléctrico (Calambre), charco de barro (Barrial), lluvia corta (Chubasco), destello (Choque térmico), explosión con onda (Estallido), charco de lava con pavesas (Lava), llamas que se reparten (Incendio), grietas de hielo (Quiebre), escarcha en el suelo (Helada dura), remolino de nieve (Ventisca), rayo que baja (Toma de tierra), rayos que saltan a varios (Tormenta) y polvo (Polvareda). Barrial y Lava comparten tipo (`pool`) y se distinguen por color. La sección `reactions` de `data/fx.json` guarda color y tipo de cada una; nombre, `duration` y `radius` se leen de `data/rpg/reactions.json` (no cambian cifras de la sim). Un id desconocido devuelve `null` y no rompe.
 - **No tocado:** `arenaView.ts`, `floatingText.ts` y el resto de `src/render/` (solo import). `data/rpg/reactions.json` solo se lee.
-- **Comprobación.** 10 pruebas puras verdes (`tests/fxr01_reactionFx.test.ts`: cobertura de las 15, kinds válidos, colores distintos, zonas de la sim, id desconocido, humo NullEngine con limpieza total). `tsc` limpio, `build` OK con `checkPublishable`. Suite global: 2189/2196; los 7 fallos restantes son de HZ-04c en curso de Junie (combatV2, combateTactico, q09_fin, resourceBalance, spellLevels, ui/i18n), no de FX-R01.
+- **Comprobación.** 10 pruebas puras verdes (`tests/render/fxr01_reactionFx.test.ts`: cobertura de las 15, kinds válidos, colores distintos, zonas de la sim, id desconocido, humo NullEngine con limpieza total). `tsc` limpio, `build` OK con `checkPublishable`. Suite global: 2189/2196; los 7 fallos restantes son de HZ-04c en curso de Junie (combatV2, combateTactico, q09_fin, resourceBalance, spellLevels, ui/i18n), no de FX-R01.
 - **Electron (CDP).** Las 15 reacciones provocadas con `devReactions` en Muelle de Iguanera: una captura por reacción en `work/omp-fx-r01/`, consola sin errores (`[]`), ~106–117 FPS durante las reacciones.
 - **Rendimiento (`qaElectron rendimiento`, mismo commit ± cambio, mismo Mac).** Antes: pueblo 91 · pueblo-lejos 86 · salto 82 · campo 107 · salto a un grupo 100 · iguanera 108 · iguanera-sin-ambiente 117 · chitri 119 · pedasol 119. Después: 120 · 118 · 109 · 120 · 90 · 120 · 120 · 119 · 120. Sin caída atribuible al cambio (ReactionFx solo consume cuando `devReactions` dispara reacciones; `salto a un grupo` es ruido entre pasadas — el resto sube o queda igual).
 - **Lo que mira el creador:** las 15 capturas en `work/omp-fx-r01/` para el gusto visual (tamaño del nombre, intensidad de cada efecto). Activar reacciones en producción sigue siendo decisión de HZ-04c-medida (ahora tras su medición, `devReactions` no se enciende por defecto).
@@ -9127,35 +9136,35 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 ## 2026-11-19 — HZ-04c-cazador: 32 hechizos del Cazador (Junie)
 
 - **Qué.** Los 32 hechizos del Cazador del Manglar de HZ-04d pasan a `data/rpg/spells.json`: 23 existentes actualizados con cifras `base + por nivel`, 9 nuevos (`steady_aim`, `mud_cloak`, `mangrove_spike`, `cleansing_arrow`, `macabre_shot`, `kiln_burst`, `tether_feather`, `thunder_flock`, `hunt_drum`). frozen_estuary nivel 200→165, final_quiver nivel 165→200. arrow_downpour coste 50→24. hunter_arrow gana selfStack (Carga). eel_arrow chain con onlyStatus soaked. Script `scripts/hz04c_cazador.mjs` replica el patrón de la Tejedora. Traducciones al inglés completas en `en.content.json`.
-- **Archivos.** `data/rpg/spells.json`, `data/i18n/en.content.json`, `scripts/hz04c_cazador.mjs`, `tests/hz04c_cazador.test.ts`, `tests/hz03_spellCalendar.test.ts`.
+- **Archivos.** `data/rpg/spells.json`, `data/i18n/en.content.json`, `scripts/hz04c_cazador.mjs`, `tests/data/hz04c_cazador.test.ts`, `tests/rpg/hz03_spellCalendar.test.ts`.
 - **Comprobación.** 24 pruebas verdes (hz04c_cazador.test.ts). hz03_spellCalendar actualizado (Cazador 23→32). hz04b_spellEffects y hz04b_runtime verdes tras corregir eel_arrow onlyStatus. Typecheck limpio, build OK, content:check OK.
 - **Commit.** `d96bbb9`.
 
 ## 2026-11-19 — HZ-04c-tejedora: 32 hechizos de la Tejedora (Junie)
 
 - **Qué.** Los 32 hechizos de la Tejedora de Tormentas de HZ-04d pasan a `data/rpg/spells.json`: 26 existentes actualizados con cifras `base + por nivel`, 6 nuevos (`woven_power`, `dispel_gust`, `kiln_thread`, `charged_loom`, `gale_tempo`, `null_veil`). Script `scripts/hz04c_tejedora.mjs` replica el patrón de la Vanguardia. Traducciones al inglés completas en `en.content.json`. Parser de `content.ts` ampliado para `dispel`, `shareDamage` y `fixedDamage.perLevel`.
-- **Archivos.** `data/rpg/spells.json`, `data/i18n/en.content.json`, `scripts/hz04c_tejedora.mjs`, `src/rpg/content.ts`, `tests/hz03_spellCalendar.test.ts`, `tests/rpg/world.test.ts`, `tests/rpg/content.test.ts`.
+- **Archivos.** `data/rpg/spells.json`, `data/i18n/en.content.json`, `scripts/hz04c_tejedora.mjs`, `src/rpg/content.ts`, `tests/rpg/hz03_spellCalendar.test.ts`, `tests/rpg/world.test.ts`, `tests/rpg/content.test.ts`.
 - **Comprobación.** 261 pruebas verdes en los 4 archivos afectados. Suite global 2156/2162 (6 fallos pre-existentes). Typecheck limpio, build OK, content:check OK.
 - **Commit.** `d86d19f`.
 
 ## 2026-11-19 — HZ-04c-vanguardia: 32 hechizos de la Vanguardia (Junie)
 
 - **Qué.** Los 32 hechizos de la Vanguardia de Brasa de HZ-04d pasan a `data/rpg/spells.json`: 26 existentes actualizados con cifras `base + por nivel`, 6 nuevos (`forge_fervor`, `quarry_pull`, `ash_ward`, `anvil_rhythm`, `numbing_stomp`, `magma_ram`). Cada efecto usa los campos exactos del validador (`percent`, `max`, `value`, `distance`). Traducciones al inglés completas en `en.content.json` (claves spell.* y texto directo).
-- **Archivos.** `data/rpg/spells.json`, `data/i18n/en.content.json`, `scripts/hz04c_vanguardia.mjs`, `tests/hz03_spellCalendar.test.ts`, `tests/hz04b_edges.test.ts`, `tests/hz04b_spellEffects.test.ts`, `tests/rpg/world.test.ts`.
+- **Archivos.** `data/rpg/spells.json`, `data/i18n/en.content.json`, `scripts/hz04c_vanguardia.mjs`, `tests/rpg/hz03_spellCalendar.test.ts`, `tests/sim/hz04b_edges.test.ts`, `tests/rpg/hz04b_spellEffects.test.ts`, `tests/rpg/world.test.ts`.
 - **Comprobación.** Suite 2167/2172 (5 fallos pre-existentes: combatV2, combateTactico, q09_fin, ui/i18n; 1 inherente a HZ-04d: spellLevels alternancia fire→fire en magma_ram→volcanic_fury). Typecheck limpio.
 - **Hallazgo.** La alternancia de elementos se rompe en nivel 190–200 (magma_ram y volcanic_fury, ambos Fuego) — decisión de HZ-04d, no se puede corregir sin cambiar datos.
 
 ## 2026-11-19 — HZ-04e: Motor para los hechizos nuevos (Junie)
 
 - **Qué.** `perLevel` opcional en `damage`, `heal`, `fixedDamage` y `pushDamage`: el daño y la curación escalan con el nivel del lanzador antes de multiplicar por power. Fórmula: `(base + perLevel × nivel) × power`. Estados `ward_ranged` y `ward_melee` (inmunes selectivos, 3 s). Los buffs con área `single` pueden caer en el objetivo apuntado (aliado o enemigo). `dispel kind buff` ya quitaba escudos; prueba confirmada.
-- **Archivos.** `src/rpg/contracts.ts`, `src/rpg/effects.ts`, `src/sim/world.ts`, `src/rpg/content.ts` (parser `vs`), `data/rpg/statuses.json`, `data/i18n/en.content.json`, `tests/hz04e_motor.test.ts`.
+- **Archivos.** `src/rpg/contracts.ts`, `src/rpg/effects.ts`, `src/sim/world.ts`, `src/rpg/content.ts` (parser `vs`), `data/rpg/statuses.json`, `data/i18n/en.content.json`, `tests/rpg/hz04e_motor.test.ts`.
 - **Comprobación.** 16 pruebas verdes (hz04e_motor.test.ts), suite 2160/2162 (2 fallos pre-existentes), tsc limpio, push OK. Sin cambios en cifras de hechizos de producción.
 
 ## 2026-11-19 — LUZ-02, LUZ-03 y LUZ-04: modos de luz, luz del personaje y antorchas (Claude)
 
 - **Qué.** Cuatro modos de iluminación en Opciones › Desarrollo (Vivo por defecto, Claro, Cálido, Original) que suben la luz ambiente, añaden rebote del suelo y aclaran las sombras, así que de día los costados de casas y árboles ya no quedan negros. Luz propia del personaje, cálida, entera de noche y en la cripta y tenue de día, con casilla para apagarla. Antorchas de la cripta más fuertes y farolas de fuera con más alcance. Cifras de arte, PROPUESTA.
 - **Arreglo de LUZ-01.** Al cambiar cualquier opción de Desarrollo el revelado cambiaba (suelo naranja saturado): Babylon pone `applyByPostProcess = false` al deshacer el pase propio y `apply()` lo volvía a poner a `true`. Ahora se queda como al arrancar, que es lo que el creador vio.
-- **Comprobación.** 5 pruebas nuevas (`tests/luz02_lightModes.test.ts`), tsc limpio. Recorrido nuevo `qaElectron luzModos` (mismo sitio, día y noche, cada modo) y variable `QA_DEV_VISUAL` para fijar el modo en un A/B. FPS A/B en los dos órdenes sin coste medible (pueblo A 77 y 59, B 116 y 89). Capturas en `work/claude-luz/`.
+- **Comprobación.** 5 pruebas nuevas (`tests/render/luz02_lightModes.test.ts`), tsc limpio. Recorrido nuevo `qaElectron luzModos` (mismo sitio, día y noche, cada modo) y variable `QA_DEV_VISUAL` para fijar el modo en un A/B. FPS A/B en los dos órdenes sin coste medible (pueblo A 77 y 59, B 116 y 89). Capturas en `work/claude-luz/`.
 
 ## 2026-11-19 — MAP-01: repaso del diseño de los mapas (Junie)
 
@@ -9208,7 +9217,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 
 - **Qué.** Pestaña «Reacciones» en el libro de hechizos (`src/ui/menus/spellbook.ts`): 5 marcas elementales y 15 reacciones, cada una con icono provisional del elemento, nombre, par de elementos y descripción. Los iconos de Codex (`assets/icons/reactions/<id>.png`) se cargan solos cuando existan.
 - **Código.** `SpellbookPanel` con tabs «Hechizos» / «Reacciones»; `renderReactions()` lee `data/rpg/reactions.json` y construye las cards. Estilos en `ventanas.css` (`.spell-tabs`, `.reaction-card`, `.reaction-pair`). 4 claves i18n en `en.json` y `en.ui.json`.
-- **Verificación.** 8 pruebas verdes (`tests/hz05_reactionsTab.test.ts`): datos completos, ids únicos, traducciones en inglés, colores de elemento. Suite 2140/2141 (1 fallo pre-existente q09_fin). Typecheck limpio, build OK. Commit `25651aa`.
+- **Verificación.** 8 pruebas verdes (`tests/ui/hz05_reactionsTab.test.ts`): datos completos, ids únicos, traducciones en inglés, colores de elemento. Suite 2140/2141 (1 fallo pre-existente q09_fin). Typecheck limpio, build OK. Commit `25651aa`.
 
 ## 2026-11-19 — Tareas de la tarde: hechizos aprobados, reacciones visibles, luz, PNJ, diálogos y mapas (Claude)
 
@@ -9243,7 +9252,7 @@ Las 6 pruebas cubren: tooltip con 2/4 piezas (bonos activos e inactivos), toolti
 - **Bug raíz:** las opciones de baile llamaban a `playClip` con `Emote_dance`, clip que **no existe** en `diablica_espejo.glb` (sus clips son `Danza_Reflejo` y `Danza_Brinco`), así que La Espeja nunca bailaba desde el diálogo. Se sustituye por los clips reales; `playNamed` los reproduce una vez y vuelve a `Reposo`, igual que la máscara.
 - **Grafo nuevo** (`data/rpg/npcs.json`): nodos `hello`, `sinmascara`, `espejo`, `brinco`, `razon`, `concara`. Las dos danzas se piden desde varios nodos; `sinmascara` explica el oficio heredado (no posesión); `razon` ata la danza al Pulso y al Diablo Mayor que no se quitó la máscara (Acto I, `01_MUNDO_E_HISTORIA.md`). Ninguna cifra ni nombre de lore inventado; solo texto de diálogo.
 - **i18n** (`data/i18n/en.content.json`): se reescriben/eliminan las frases viejas y se añade inglés al 100 % (términos canónicos: Pulse, Great Diablo, Partner).
-- **Validación:** `npm run content:check` OK (valida cada `next` del grafo); `tests/i18nContent.test.ts` 4/4; `tests/f36_danzaEspeja.test.ts` 4/4; suite `npm test` 2132/2133. El único fallo (`q09_fin`, regeneración) y el de `typecheck` (`format.ts:430`) son preexistentes del trabajo sin integrar de otros agentes y no tocan estos archivos.
+- **Validación:** `npm run content:check` OK (valida cada `next` del grafo); `tests/data/i18nContent.test.ts` 4/4; `tests/render/f36_danzaEspeja.test.ts` 4/4; suite `npm test` 2132/2133. El único fallo (`q09_fin`, regeneración) y el de `typecheck` (`format.ts:430`) son preexistentes del trabajo sin integrar de otros agentes y no tocan estos archivos.
 - **Qué mira el creador:** hablar con La Espeja en Villa Raspadura → elegir «Báilame el baile del espejo» y «Báilame el del brinco» y comprobar que ahora sí ejecuta `Danza_Reflejo` y `Danza_Brinco`.
 
 ## 2026-11-19 — Tanda OMP modo programador: resumen (NOM-01 · DEV-02 · BUG-01 · UI-04)
@@ -9268,14 +9277,14 @@ Tanda de la cola `work/prompts-noche/COLA_OMP.md`, autorizada por el creador (20
 - Al acercarse a la entrada de la cripta, `cryptScene.ts` verifica si hay piso pendiente. Si es > 0, emite `dungeonFloorChoice` en vez de entrar.
 - `index.ts` muestra un modal con dos opciones: «Retomar piso N» (entra en el piso guardado) y «Empezar en el piso 1» (entra en el piso 0).
 - `enterDungeon` en `main.ts` verifica la llave y llama a `crypt.veil()` + `crypt.enter()` con el piso elegido.
-- 14 pruebas en `tests/mue02_dungeonFloor.test.ts`. Suite: 2130 (1 fallo pre-existente q09_fin). Typecheck: 1 error pre-existente format.ts. Commit `e51f34a`.
+- 14 pruebas en `tests/rpg/mue02_dungeonFloor.test.ts`. Suite: 2130 (1 fallo pre-existente q09_fin). Typecheck: 1 error pre-existente format.ts. Commit `e51f34a`.
 
 ## 2026-11-19 — DEV-02: el día dura 20 min y la partida nueva empieza por la mañana (OMP)
 
 - `data/lighting.json`: `dayLengthSeconds` pasa de 300 (5 min) a **1200 (20 min)**; `startTime` sigue en 0,36 (08:38), que ya es de mañana. `src/world/dayNight.ts` (puro): `DAY_LENGTH_MINUTES` = [5,10,20,30,60], defecto 20, `normalizeDayLengthMinutes` y `dayLengthSeconds`.
 - Opción `dayLengthMinutes` en `src/ui/menus/saveStore.ts` (defecto 20; guardado antiguo sin la clave → 20) y desplegable «Duración del día» en Opciones › Desarrollo (`screens/modals.ts`), con sus 3 etiquetas en `data/i18n/en.json`.
 - `src/main.ts`: el cambio se **aplica en el momento** reescribiendo el divisor `data.lighting.dayLengthSeconds` (mismo objeto que lee la sim, `src/sim/world.ts`, no tocado). Como la sim divide una *fracción* de día, cambiar el divisor **conserva la hora actual: no salta**. Una **partida nueva** (`startPlace` null) fija `world.timeOfDay = data.lighting.startTime`; los guardados conservan su hora.
-- Pruebas puras en `tests/dev02_dayLength.test.ts` (5): defecto 1200 s en opción y en `lighting.json`, cinco duraciones elegibles y normalización, hora inicial «Mañana», cambio sin salto (`timeOfDay` se conserva) y velocidad de reloj (5 min corre 4× más que 20).
+- Pruebas puras en `tests/world/dev02_dayLength.test.ts` (5): defecto 1200 s en opción y en `lighting.json`, cinco duraciones elegibles y normalización, hora inicial «Mañana», cambio sin salto (`timeOfDay` se conserva) y velocidad de reloj (5 min corre 4× más que 20).
 - Electron (`cdp.mjs`, `work/omp-dev02/`): partida nueva a las **08:38 (Mañana ✓)** con divisor **1200**; desplegable con las 5 opciones y seleccionado 20; al elegir 5 min → divisor 300, opción guardada, hora **0,5000 → 0,5000 sin salto**; medido en vivo ratio de reloj **4,02**. Persistencia al arrancar: `onOptions` dispara con las opciones cargadas al registrarse (`menus/index.ts`).
 - Suite: los fallos en `q09_fin`, `rpg/effects`, `rpg/world`, `hz04b_reactions`, `fx` e `i18nContent` vienen del trabajo **sin commit de Junie** en `src/sim`, `src/rpg`, `data/fx.json`, `data/rpg/statuses.json` y `src/ui/combatLog.ts` (verificado: fallan igual sin mis cambios, por `git stash` de mis rutas). Mis suites (dev02, dayNight, mundoClima, options, saveStore, i18n, creation, menus) y typecheck y `npm run build`, en verde. Commit `b917994`.
 
@@ -9299,7 +9308,7 @@ Tanda de la cola `work/prompts-noche/COLA_OMP.md`, autorizada por el creador (20
 - `ActiveStatus` (`src/rpg/status.ts`): campos `shareTarget` y `sharePercent` para el enlace de daño.
 - `World.isVsImmune()` filtra por `vs` en estados con `immune`; `World.shareDamageToAlly()` transfiere % del daño al aliado vinculado.
 - Estado `share_damage` en `data/rpg/statuses.json`, aspecto en `data/fx.json`, traducción en `data/i18n/en.content.json`.
-- 14 pruebas en `tests/hz04b_defensa.test.ts`. `tests/rpg/effects.test.ts` actualizado con dispel y shareDamage.
+- 14 pruebas en `tests/rpg/hz04b_defensa.test.ts`. `tests/rpg/effects.test.ts` actualizado con dispel y shareDamage.
 - Suite: 2115/2116 (1 fallo pre-existente q09_fin). Typecheck: 1 error pre-existente format.ts. Commit `c6353ea`.
 
 ## 2026-11-19 — HZ-04b-potenciadores: efectos nuevos de potenciador (Junie)
@@ -9308,7 +9317,7 @@ Tanda de la cola `work/prompts-noche/COLA_OMP.md`, autorizada por el creador (20
 - `BuffEffect` abstracta en `src/rpg/effects.ts`: aplica un modificador inline vía `StatusDef` temporal. Subclases: `PowerEffect`, `CritChanceEffect`, `CritDamageEffect`, `FixedDamageEffect`.
 - `PushDamageEffect`: targeting `hit`, apply vacío; `World.execute()` detecta knockback + pushDamage y envuelve el contexto: `knockback()` devuelve la distancia no recorrida, y el wrapper aplica `value × distancia × power` de daño.
 - Parser en `src/rpg/content.ts` para los 5 tipos. Registro en `EFFECT_TYPES`.
-- `tests/hz04b_potenciadores.test.ts` (12 pruebas): creación, targeting, stat correcto, escala con power, pushDamage no hace nada en apply.
+- `tests/rpg/hz04b_potenciadores.test.ts` (12 pruebas): creación, targeting, stat correcto, escala con power, pushDamage no hace nada en apply.
 - `tests/rpg/effects.test.ts` actualizado con los 5 tipos en samples.
 - Suite: 2101/2102 (1 fallo pre-existente q09_fin). Typecheck limpio (1 error pre-existente format.ts). Commit `b4016b2`.
 
@@ -9319,26 +9328,26 @@ Tanda de la cola `work/prompts-noche/COLA_OMP.md`, autorizada por el creador (20
 - Estados de marca (`mark_*`) y de reacción (`reaction_*`) en `statuses.json`, con aspecto visual en `fx.json` y traducciones en `en.content.json`.
 - Integración en `World.strike()` (marca + reacción) y `World.tick()` (caducidad de marcas y cooldowns).
 - Evento `reaction` en `GameEvent`.
-- 14 pruebas en `tests/hz04b_reactions.test.ts` + `tests/combatLab.test.ts` actualizado. Suite: 2074/2076 (2 fallos pre-existentes). tsc limpio. Commit `ca071f2`.
+- 14 pruebas en `tests/sim/hz04b_reactions.test.ts` + `tests/sim/combatLab.test.ts` actualizado. Suite: 2074/2076 (2 fallos pre-existentes). tsc limpio. Commit `ca071f2`.
 
 ## 2026-11-19 — HZ-04b-estados: Congelado y Entumecido (Junie)
 
 - `frozen`: control root, 1.5 s, maxStacks 1, visual ice en fx.json. `numb`: hinder exhaust cooldownSlow 0.2, 4 s, visual frost.
-- Archivos: `data/rpg/statuses.json` (2 estados), `data/fx.json` (aspecto visual), `data/i18n/en.content.json` (Frozen, Numb), `tests/hz04b_estados.test.ts` (9 pruebas).
+- Archivos: `data/rpg/statuses.json` (2 estados), `data/fx.json` (aspecto visual), `data/i18n/en.content.json` (Frozen, Numb), `tests/rpg/hz04b_estados.test.ts` (9 pruebas).
 - Suite: 2074/2076 (2 fallos pre-existentes: q09_fin, i18n). Typecheck limpio, build OK. Commit `35b2c5e`.
 
 ## 2026-11-19 — HZ-04b-carga: selfStack suma daño real (Junie)
 
 - `SelfStackEffect` acumula 1 stack por lanzamiento (hasta `max` del efecto) durante `duration` s. Recorta stacks al `max` declarado.
 - `World.execute()` aplica selfStack **antes** de consumir: cada lanzamiento acumula y luego gasta las acumulaciones para multiplicar el power (`1 + percent × stacks / 100`).
-- Archivos: `src/rpg/effects.ts` (SelfStackEffect con firma completa), `src/sim/world.ts` (acumula → consume → golpea), `tests/hz04b_selfStack.test.ts` (14 pruebas), `tests/hz04b_edges.test.ts` (actualizado).
+- Archivos: `src/rpg/effects.ts` (SelfStackEffect con firma completa), `src/sim/world.ts` (acumula → consume → golpea), `tests/rpg/hz04b_selfStack.test.ts` (14 pruebas), `tests/sim/hz04b_edges.test.ts` (actualizado).
 - Suite: 2059/2061 (2 fallos pre-existentes: q09_fin, i18n). Commit `30199f9`.
 
 ## 2026-11-19 — D-01b: coste en pergaminos para subir rango (Junie)
 
 - Al usar un pergamino de hechizo, se verifica que hay suficientes pergaminos del mismo hechizo en el inventario para alcanzar el rango N (coste = N). Si no hay, se rechaza sin gastar ninguno y se muestra cuántos faltan.
 - Si el hechizo ya está al rango máximo, se devuelve el mensaje existente sin verificar pergaminos.
-- Archivos: `src/rpg/session.ts` (verificación de stock y consumo múltiple), `tests/d01b_scrollCost.test.ts` (6 pruebas), `tests/rpg/spells.test.ts` (ajustado al coste acumulativo).
+- Archivos: `src/rpg/session.ts` (verificación de stock y consumo múltiple), `tests/sim/d01b_scrollCost.test.ts` (6 pruebas), `tests/rpg/spells.test.ts` (ajustado al coste acumulativo).
 - Suite: 2046/2047 (1 fallo pre-existente q09_fin). Commit `91f68a6`.
 
 ## 2026-11-19 — MUE-03: montura y mascota ocultas al morir (Junie)
@@ -9347,14 +9356,14 @@ Tanda de la cola `work/prompts-noche/COLA_OMP.md`, autorizada por el creador (20
 - La montura ya no se dibuja en el render cuando el jugador es espectral (`arenaView.ts`: `isSpectral` check antes de leer el equipo).
 - La montura **no se desequipa**: sigue en el slot `mount` y vuelve a verse automáticamente al revivir.
 - La mascota vuelve al revivir porque `syncPets()` la re-spawnea cuando `spectral.active` vuelve a false.
-- 4 pruebas en `tests/mue03_mountPetSpectral.test.ts`. Suite: 2040/2041 (1 fallo pre-existente q09_fin). Commit `6c5e299`.
+- 4 pruebas en `tests/sim/mue03_mountPetSpectral.test.ts`. Suite: 2040/2041 (1 fallo pre-existente q09_fin). Commit `6c5e299`.
 
 ## 2026-11-19 — NOM-01: nombres de personaje con dígitos y hasta 24 (OMP)
 
 - `src/ui/menus/screens/creation.ts`: `NAME_MAX` pasa de 16 a 24 (decisión del creador, Q8, 2026-11-18; no es relajar QA). El comentario de `validateName` describe la regla nueva; la barra de la ficha (`/ 16`) y el `maxlength` usan `NAME_MAX`. La regex ya admitía dígitos desde `f78b5f0`.
 - Pruebas: `tests/ui/creation.test.ts` acepta 24, rechaza 25, acepta dígitos; `tests/ui/devConsole.test.ts` (contrato de la regla, tocado en `f78b5f0`) actualizado al límite nuevo: 19 caracteres es válido desde ahora, 29 sigue rechazado.
 - Evidencia en `work/omp-nom01/`: `paso.js` (reproducible por CDP), capturas del rechazo de 25 y de la partida creada con «Aldara Valbruma 20260719» (24), `REPORTE.md`.
-- Suite completa 2036/2037: el único fallo (`tests/q09_fin.test.ts`) viene del cambio **sin commit de Junie** en `src/ui/combatLog.ts` (oculta curas que redondean a 0), no de esta tarea; verificado verde en HEAD limpio (`git worktree`). `npm run build` y typecheck de mis archivos, en verde. Commit `2a73524`.
+- Suite completa 2036/2037: el único fallo (`tests/sim/q09_fin.test.ts`) viene del cambio **sin commit de Junie** en `src/ui/combatLog.ts` (oculta curas que redondean a 0), no de esta tarea; verificado verde en HEAD limpio (`git worktree`). `npm run build` y typecheck de mis archivos, en verde. Commit `2a73524`.
 
 
 ## 2026-11-19 — MUE-01: aviso de Pulso bajo (Junie)
@@ -9369,7 +9378,7 @@ Tanda de la cola `work/prompts-noche/COLA_OMP.md`, autorizada por el creador (20
 - `rewardDeaths()` en `src/sim/world.ts` salta XP, oro y botín cuando `summonerId !== null`.
 - Al procesar la muerte del invocador, los esbirros vivos pasan a `dead` en el mismo tic.
 - `session.test.ts` actualizado: los esbirros ya no sobreviven al invocador → victoria inmediata.
-- 5 pruebas nuevas en `tests/inv01_summons.test.ts`. Suite: 2027/2029 (2 fallos pre-existentes). Commit `064642b`.
+- 5 pruebas nuevas en `tests/sim/inv01_summons.test.ts`. Suite: 2027/2029 (2 fallos pre-existentes). Commit `064642b`.
 
 ## 2026-11-19 — Cripta: tres piezas originales y sus 8-bit, para escuchar (Claude)
 
@@ -9489,7 +9498,7 @@ Agrupar árboles (pedido del creador): ya estaban agrupados por trozos de 64 m. 
 - EV-02 cerrada: Play Mode, emotes y diálogo funcionan con entrada real. Los fallos eran del escenario (API inventada `chatBox.send`, `:wave` en vez de `/saludar`, selector `.dialog-panel`). `emotes` 4/4 y `curas_dialogo` 4/4 tras reescribirlos.
 - J12 reabierta: la utilería de Iguanera no se ve en escena aunque las pruebas pasan.
 - MOD-02: `falcopama` 8/8; queda la revisión visual del creador.
-- HZ-04b: `tests/hz04b_edges.test.ts` (rebote tras muerte, salto a salto, línea con extra por blanco); `selfStack` sin implementar, se corrige en HZ-04c.
+- HZ-04b: `tests/sim/hz04b_edges.test.ts` (rebote tras muerte, salto a salto, línea con extra por blanco); `selfStack` sin implementar, se corrige en HZ-04c.
 - WIN-01 sigue autorizada para el agente de Windows; desde el Mac no se mide.
 - Evidencia: `work/claude-a1/` (logs y capturas).
 
@@ -9557,7 +9566,7 @@ Agrupar árboles (pedido del creador): ya estaban agrupados por trozos de 64 m. 
 
 ## 2026-11-18 — QA-1118b: revisión de BAR-01, MOD-02b, HZ-04b, HZ-UI-01, AUD-00 y AUD-01 (Claude)
 
-- **HZ-04b**: los datos tenían rebotes y daño extra contra empapados, pero `ChainEffect` y `BonusVsStatusEffect` no hacían nada al lanzar: tres de los cuatro hechizos seguían sin cumplir su descripción. Ahora `World.execute` repite los efectos de impacto sobre cada salto (`chainTargets`, el más cercano no alcanzado dentro del radio y con el estado pedido) y el extra contra estado hace daño del elemento del hechizo. Se arregló también el error de `tsc` que dejó la prueba de Junie. Pruebas: `tests/hz04b_runtime.test.ts` (4).
+- **HZ-04b**: los datos tenían rebotes y daño extra contra empapados, pero `ChainEffect` y `BonusVsStatusEffect` no hacían nada al lanzar: tres de los cuatro hechizos seguían sin cumplir su descripción. Ahora `World.execute` repite los efectos de impacto sobre cada salto (`chainTargets`, el más cercano no alcanzado dentro del radio y con el estado pedido) y el extra contra estado hace daño del elemento del hechizo. Se arregló también el error de `tsc` que dejó la prueba de Junie. Pruebas: `tests/sim/hz04b_runtime.test.ts` (4).
 - **BAR-01**: no se podía mover cada fila, y los botones 1/2/3 ensanchaban la barra hasta pisar el chat a 768p. Con la barra separada, las filas 2 y 3 son secciones propias; «Hechizos» se coloca midiendo la fila 1 (antes bajaba encima de las otras al encogerse). Los botones van en una columna estrecha.
 - **MOD-02b, HZ-UI-01, AUD-00, AUD-01**: escenarios `falcopama` 8/8 y `spellbook_ladder` 11/11. Los sonidos los juzga el creador.
 - Verificación: suite 2001/2001, `tsc` limpio, build correcto. `interfaz` 768p y 1080p 19/19, `barra` 6/6. En Electron, a nivel 200: tres filas, barra separada, fila 3 arrastrada a media pantalla y de vuelta en orden al unir; aguacero → anguila daña a los dos empapados. Capturas en `work/claude-qa1118b/` (`tres-filas.jpg`, `fila3-movida.jpg`, `combo.jpg`).
@@ -9580,13 +9589,13 @@ falla igual sin mis cambios).
 
 ## 2026-11-18 — HZ-UI-01: libro de hechizos compacto (OMP programador)
 
-El creador pidió agrupar icono y tecla y ver el icono más grande. Cambios solo en el libro (la barra no se tocó): (1) `src/ui/menus/spellbook.ts`: las pepitas de rango y la tecla asignada (`div.on-bar`) se montan sobre el icono (arriba-izquierda / abajo-derecha) en vez de una columna aparte; la escalera pasa a una línea de sólo niveles con función pura exportada `ladderCells` (detalle «Rango r · nivel n» en el `title` de cada tramo); sin tecla (`keys.label() === ''`, caso BAR-01) no hay insignia. (2) `src/ui/styles/ventanas.css`: icono 30→56 px, carta `min-height` 58 px, `.spell-ladder` en `nowrap`, regla muerta `.spell-ladder-sep` eliminada. (3) `scripts/qaElectron.mjs`: escenario `spellbook_ladder` ampliado con bloque HZ-UI-01 (nivel 200 por `gainXp`, libro learn-all, tecla/pepitas sobre el icono, escalera monolínea, desborde acotado a la ventana del libro a 1080p y 768p). (4) Prueba nueva `tests/hzui01_ladderCells.test.ts` (5).
+El creador pidió agrupar icono y tecla y ver el icono más grande. Cambios solo en el libro (la barra no se tocó): (1) `src/ui/menus/spellbook.ts`: las pepitas de rango y la tecla asignada (`div.on-bar`) se montan sobre el icono (arriba-izquierda / abajo-derecha) en vez de una columna aparte; la escalera pasa a una línea de sólo niveles con función pura exportada `ladderCells` (detalle «Rango r · nivel n» en el `title` de cada tramo); sin tecla (`keys.label() === ''`, caso BAR-01) no hay insignia. (2) `src/ui/styles/ventanas.css`: icono 30→56 px, carta `min-height` 58 px, `.spell-ladder` en `nowrap`, regla muerta `.spell-ladder-sep` eliminada. (3) `scripts/qaElectron.mjs`: escenario `spellbook_ladder` ampliado con bloque HZ-UI-01 (nivel 200 por `gainXp`, libro learn-all, tecla/pepitas sobre el icono, escalera monolínea, desborde acotado a la ventana del libro a 1080p y 768p). (4) Prueba nueva `tests/ui/hzui01_ladderCells.test.ts` (5).
 
-Verificación: suite `npx vitest run` 1997/1997; Electron `spellbook_ladder` 11/11; `npx vite build` OK; typecheck con el único error preexistente de Junie (`tests/hz04b_spellEffects.test.ts`, `52d72ee`). Capturas antes/después 1080p y 768p con libro lleno: `work/omp-hzui01/` (REPORTE.md incluido). **Hallazgo anotado para la barra**: el solape `chat pisa hud-actionbar` a 768p en `interfaz` (14 fallos) es preexistente de BAR-01 — medido: sin mis cambios HEAD falla igual (40/55) y `9e4b7a1^` pasa 55/55.
+Verificación: suite `npx vitest run` 1997/1997; Electron `spellbook_ladder` 11/11; `npx vite build` OK; typecheck con el único error preexistente de Junie (`tests/rpg/hz04b_spellEffects.test.ts`, `52d72ee`). Capturas antes/después 1080p y 768p con libro lleno: `work/omp-hzui01/` (REPORTE.md incluido). **Hallazgo anotado para la barra**: el solape `chat pisa hud-actionbar` a 768p en `interfaz` (14 fallos) es preexistente de BAR-01 — medido: sin mis cambios HEAD falla igual (40/55) y `9e4b7a1^` pasa 55/55.
 
 ## 2026-11-18 — AUD-01: sonidos de aire y agua, lightning canónico (Junie)
 
-El creador pidió sonidos para aire y agua y renombrar storm a lightning. Cambios: (1) `data/audio/sfx.json`: 4 recetas nuevas (`cast_air`, `impact_air`, `cast_water`, `impact_water`) y 2 canónicos (`cast_lightning`, `impact_lightning`); `storm` queda como respaldo. (2) `src/audio/cues.ts`: `sfxElement` ya no traduce lightning→storm; `reflect` y `teleport` usan `cast_lightning`. (3) `scripts/generateSfx.mjs`: 6 recetas nuevas (aire, agua, lightning) generan WAV deterministas. (4) `PROCEDENCIA.md`: 21→27 WAV. (5) `tests/audio/cobertura.test.ts`: `PENDIENTE_AUD01` vacía, `sfxElement` actualizado, `FIXED_IDS` con `cast_lightning`. (6) `tests/audio.test.ts`: `cast_storm`→`cast_lightning`, elementos actualizados, 21→27 WAV.
+El creador pidió sonidos para aire y agua y renombrar storm a lightning. Cambios: (1) `data/audio/sfx.json`: 4 recetas nuevas (`cast_air`, `impact_air`, `cast_water`, `impact_water`) y 2 canónicos (`cast_lightning`, `impact_lightning`); `storm` queda como respaldo. (2) `src/audio/cues.ts`: `sfxElement` ya no traduce lightning→storm; `reflect` y `teleport` usan `cast_lightning`. (3) `scripts/generateSfx.mjs`: 6 recetas nuevas (aire, agua, lightning) generan WAV deterministas. (4) `PROCEDENCIA.md`: 21→27 WAV. (5) `tests/audio/cobertura.test.ts`: `PENDIENTE_AUD01` vacía, `sfxElement` actualizado, `FIXED_IDS` con `cast_lightning`. (6) `tests/audio/audio.test.ts`: `cast_storm`→`cast_lightning`, elementos actualizados, 21→27 WAV.
 
 Verificación: `npx vitest run` 1992/1992 verde. `npx tsc --noEmit` 1 error pre-existente HZ-04b (confirmado con stash). `npm run build` falla por el mismo error pre-existente. WAV generados con `node scripts/generateSfx.mjs`. Escenario Electron `sonidos_elementos` pendiente (CDP no disponible). El creador decide si suenan bien.
 
@@ -9596,11 +9605,11 @@ El creador pidió auditar el sistema de audio. Hallazgo: `cues.ts` pide `cast_ai
 
 ## 2026-11-18 — HZ-04b (parcial): efectos chain, bonusVsStatus, selfStack (Junie)
 
-El creador pidió efectos de hechizo que faltan: cargas, rebote, potenciadores y combos por estado. Entrega parcial: (1) `src/rpg/contracts.ts`: 3 tipos nuevos en `EffectDef` — `chain` (rebote a objetivos cercanos, opcionalmente solo entre los que tienen un estado), `bonusVsStatus` (daño extra si el objetivo tiene un estado), `selfStack` (carga acumulativa al lanzar); (2) `src/rpg/content.ts`: parsing de los 3 tipos; (3) `src/rpg/effects.ts`: clases `ChainEffect`, `BonusVsStatusEffect`, `SelfStackEffect` registradas en `EFFECT_TYPES`; (4) `src/ui/menus/format.ts`: texto descriptivo de los 3 tipos; (5) `data/rpg/spells.json`: 4 hechizos corregidos — `arrow_downpour` deja `soaked` 6 s, `flint_spark` rebota a 2 enemigos, `eel_arrow` rebota entre empapados, `warp_tide` pega +15 a empapados; (6) `data/rpg/statuses.json`: estado `self_stack` (buff, 10 stacks); (7) `data/i18n/en.content.json`: traducción de `self_stack`; (8) `tests/hz04b_spellEffects.test.ts`: 9 pruebas (datos de los 4 hechizos, creación de efectos, prueba de contenido que verifica que los hechizos con descripción de rebote/empapado tienen el efecto correspondiente). Suite 1985/1985, tsc limpio, build OK, content:check OK. Commit `52d72ee`, push OK. **Queda HZ-04b-resto:** implementación runtime en `sim/world.ts` (propagación chain, suma bonusVsStatus, gestión selfStack), efecto obstáculo, potenciador buff, escenario Electron combo_empapado. Evidencia en `work/junie-hz04b/`.
+El creador pidió efectos de hechizo que faltan: cargas, rebote, potenciadores y combos por estado. Entrega parcial: (1) `src/rpg/contracts.ts`: 3 tipos nuevos en `EffectDef` — `chain` (rebote a objetivos cercanos, opcionalmente solo entre los que tienen un estado), `bonusVsStatus` (daño extra si el objetivo tiene un estado), `selfStack` (carga acumulativa al lanzar); (2) `src/rpg/content.ts`: parsing de los 3 tipos; (3) `src/rpg/effects.ts`: clases `ChainEffect`, `BonusVsStatusEffect`, `SelfStackEffect` registradas en `EFFECT_TYPES`; (4) `src/ui/menus/format.ts`: texto descriptivo de los 3 tipos; (5) `data/rpg/spells.json`: 4 hechizos corregidos — `arrow_downpour` deja `soaked` 6 s, `flint_spark` rebota a 2 enemigos, `eel_arrow` rebota entre empapados, `warp_tide` pega +15 a empapados; (6) `data/rpg/statuses.json`: estado `self_stack` (buff, 10 stacks); (7) `data/i18n/en.content.json`: traducción de `self_stack`; (8) `tests/rpg/hz04b_spellEffects.test.ts`: 9 pruebas (datos de los 4 hechizos, creación de efectos, prueba de contenido que verifica que los hechizos con descripción de rebote/empapado tienen el efecto correspondiente). Suite 1985/1985, tsc limpio, build OK, content:check OK. Commit `52d72ee`, push OK. **Queda HZ-04b-resto:** implementación runtime en `sim/world.ts` (propagación chain, suma bonusVsStatus, gestión selfStack), efecto obstáculo, potenciador buff, escenario Electron combo_empapado. Evidencia en `work/junie-hz04b/`.
 
 ## 2026-11-18 — MOD-02b: Falcopama integrada como montura de pruebas (Junie)
 
-El GLB de la Falcopama (`assets/models/falcopama.glb`, 16 524 tri, 7 clips, `rider_root` en z=1.37) ya estaba en master por OMP (`3ae9f62`). Integración: (1) `data/rpg/items.json`: nuevo item `mount_dev_falcopama` (rideHeight 1.37, model falcopama, flying true, 10 variantes); (2) `data/art/falcopama_variantes.json`: 10 paletas reusando las mismas regiones y colores que Crestalba (7 regiones montura_* idénticas); (3) `src/rpg/devMount.ts`: constante `DEV_FALCOPAMA_ID`, entrada en `DEV_ONLY_ITEM_IDS` y lógica en `grantDevMount()`; (4) `data/i18n/en.content.json`: traducciones «Test Falcopama»; (5) `scripts/qaElectron.mjs`: escenario `falcopama` (7 clips cargados, rider_root, 107 FPS, takeoff/fly_idle/fly_forward/land verificados); (6) `tests/mod02b_falcopama.test.ts`: 6 pruebas (item, devOnly, grantDevMount, variantes, apariencia guardada, rideHeight). Suite 1976/1976, tsc limpio, build OK. Electron 8/8. Capturas en `work/junie-mod02/`. Commit `a0002ff`, push OK.
+El GLB de la Falcopama (`assets/models/falcopama.glb`, 16 524 tri, 7 clips, `rider_root` en z=1.37) ya estaba en master por OMP (`3ae9f62`). Integración: (1) `data/rpg/items.json`: nuevo item `mount_dev_falcopama` (rideHeight 1.37, model falcopama, flying true, 10 variantes); (2) `data/art/falcopama_variantes.json`: 10 paletas reusando las mismas regiones y colores que Crestalba (7 regiones montura_* idénticas); (3) `src/rpg/devMount.ts`: constante `DEV_FALCOPAMA_ID`, entrada en `DEV_ONLY_ITEM_IDS` y lógica en `grantDevMount()`; (4) `data/i18n/en.content.json`: traducciones «Test Falcopama»; (5) `scripts/qaElectron.mjs`: escenario `falcopama` (7 clips cargados, rider_root, 107 FPS, takeoff/fly_idle/fly_forward/land verificados); (6) `tests/rpg/mod02b_falcopama.test.ts`: 6 pruebas (item, devOnly, grantDevMount, variantes, apariencia guardada, rideHeight). Suite 1976/1976, tsc limpio, build OK. Electron 8/8. Capturas en `work/junie-mod02/`. Commit `a0002ff`, push OK.
 
 Resumen de lo archivado (2026-11-02 a 2026-11-13):
 - RPG V3 y V4: contrato de características, seis elementos, crítico por hechizo, guardado v2/v3 y migraciones.
@@ -9613,7 +9622,7 @@ Resumen de lo archivado (2026-11-02 a 2026-11-13):
 
 ## 2026-11-18 — BAR-01: barra de hechizos configurable (Junie)
 
-El creador pidió una barra de hechizos configurable de 1 a 3 filas. Cambios: (1) `data/rpg/progression.json`: hotbarSize 20→30; (2) `src/ui/menus/keybindings.ts`: HOTBAR_SLOTS 20→30, HOTBAR_ACTIONS +10 (hotbar21-30), ACTION_GROUPS con fila 3; (3) `data/ui/keybindings.json`: hotbar21-30 sin tecla por defecto (array vacío); (4) `src/rpg/spells.ts`: `hotbarFillOrder()` soporta 3 filas con interleaving (columna por columna); (5) `src/ui/menus/hud.ts`: botones de fila (1/2/3) junto a la barra, visibilidad guardada en localStorage, badge de rango en esquina del hot-slot; (6) `src/ui/styles/menus.css`: `.hud-slot-row.hidden`, `.hud-row-toggles`, `.hot-slot .rank`; (7) `tests/bar01_hotbarRows.test.ts`: 10 pruebas (hotbarSize, fillOrder 1/2/3 filas, fila 3 sin tecla, label vacío, rebind, Spellbook 30 slots, intercambio fila 3, cobertura completa). `label()` de atajo sin tecla devuelve `''` sin lanzar. Suite 1970/1970, tsc limpio, build OK. Commit `9e4b7a1`, push OK. Evidencia en `work/junie-bar01/`.
+El creador pidió una barra de hechizos configurable de 1 a 3 filas. Cambios: (1) `data/rpg/progression.json`: hotbarSize 20→30; (2) `src/ui/menus/keybindings.ts`: HOTBAR_SLOTS 20→30, HOTBAR_ACTIONS +10 (hotbar21-30), ACTION_GROUPS con fila 3; (3) `data/ui/keybindings.json`: hotbar21-30 sin tecla por defecto (array vacío); (4) `src/rpg/spells.ts`: `hotbarFillOrder()` soporta 3 filas con interleaving (columna por columna); (5) `src/ui/menus/hud.ts`: botones de fila (1/2/3) junto a la barra, visibilidad guardada en localStorage, badge de rango en esquina del hot-slot; (6) `src/ui/styles/menus.css`: `.hud-slot-row.hidden`, `.hud-row-toggles`, `.hot-slot .rank`; (7) `tests/rpg/bar01_hotbarRows.test.ts`: 10 pruebas (hotbarSize, fillOrder 1/2/3 filas, fila 3 sin tecla, label vacío, rebind, Spellbook 30 slots, intercambio fila 3, cobertura completa). `label()` de atajo sin tecla devuelve `''` sin lanzar. Suite 1970/1970, tsc limpio, build OK. Commit `9e4b7a1`, push OK. Evidencia en `work/junie-bar01/`.
 
 ## 2026-11-18 — Revisión de MOD-02a y tanda siguiente: barra y hechizos (Claude)
 
@@ -9628,17 +9637,17 @@ El creador pidió una barra de hechizos configurable de 1 a 3 filas. Cambios: (1
 El creador vio el libro de hechizos vacío, una franja sobre la barra y el Buhonero metido en un estandarte (nivel 200, Cazador del Manglar). Causas y arreglos:
 - `hotbarSize` 26 (HZ-03-fix, sin autorización): los huecos 21–26 no tienen atajo y `keys.label('hotbar21')` abortaba el dibujo del libro. Vuelve a 20; la prueba de `spellLevels` exige la barra solo cuando hay hueco. Pregunta H2.
 - Consola F8 (mía, CON-01): el `display:flex` en línea anulaba `hidden` y dejaba una franja que tapaba clics; por eso `interfaz` fallaba en «Guardar partida». El escenario `consola` ahora comprueba que cerrada no ocupa nada.
-- Buhonero (MER-01): `placeNpcs` colocaba todos los mercaderes, también los `devOnly`, y `main.ts` lo volvía a poner: salía dos veces y también en la versión empaquetada. Prueba nueva `tests/mer01_devPlacement.test.ts`. Se mueve a (144,128), lejos del estandarte. Faltaban 5 textos en inglés.
+- Buhonero (MER-01): `placeNpcs` colocaba todos los mercaderes, también los `devOnly`, y `main.ts` lo volvía a poner: salía dos veces y también en la versión empaquetada. Prueba nueva `tests/sim/mer01_devPlacement.test.ts`. Se mueve a (144,128), lejos del estandarte. Faltaban 5 textos en inglés.
 
 Evidencia en `work/claude-qa1118/`: `nivel200-libro.jpg` (24 cartas), `buhonero2.jpg`, `consola-f8.jpg`, `ui-1080p-hud.jpg`. Electron: `consola` 4/4, `spellbook_ladder` 4/4, `interfaz` 1080p 19/19. Suite 1959/1960; la que falla es `assets.test` por `assets/models/falcolomba.glb`, sin commit de OMP hasta el renombrado.
 
 ## 2026-11-18 — MOD-02a: Falcopama montable, rig y siete clips (OMP)
 
-El creador eligió el nombre «Falcopama» (respuesta a M1): todo lo de OMP está renombrado y regenerado desde los scripts (`grep -rli falcolomba scripts src data assets arte tests PROCEDENCIA.md docs/GUIA_BLENDER_MCP.md` sin resultados; tampoco en el JSON del GLB). Nuevos `scripts/blender/falcopama/{falcopama,bake_falcopama,rig_falcopama}.py` (el generador ya no depende de `work/claude-mod01/`: usa `scripts/blender/aguila_arpia/arpia_gigante.py`), `assets/models/falcopama.glb` (16 524 tri, atlas de color y normales 2048 px), `arte/blender/falcopama.blend`, `scripts/blender/validar_falcopama.py`. 32 huesos con alas articuladas (hombro/codo/muñeca y abanico de primarias), anclajes `mount_seat`/`rider_root` (silla z = 1,37, altura 2,01 m), siete clips del contrato sin sufijos. `validar_falcopama.py`: RESULTADO OK. Patinaje del pie de apoyo (`work/omp-mod02/fmedir.py`): andar 10,0 cm/f, correr 23,9 — por debajo de la arpía aceptada (18,9 / 44,3) y simétrico I/D. Suite 1960/1960 con `tests/modelos.test.ts` parseando el GLB nuevo; tsc limpio. Evidencia en `work/omp-mod02/` (REPORTE.md, `lamina_final_vs_creador.png`, `comparacion_regen_vs_coordinador.png`, tiras de los siete clips). **b pendiente: Junie** la integra como montura de pruebas con escenario de QA en Electron.
+El creador eligió el nombre «Falcopama» (respuesta a M1): todo lo de OMP está renombrado y regenerado desde los scripts (`grep -rli falcolomba scripts src data assets arte tests PROCEDENCIA.md docs/GUIA_BLENDER_MCP.md` sin resultados; tampoco en el JSON del GLB). Nuevos `scripts/blender/falcopama/{falcopama,bake_falcopama,rig_falcopama}.py` (el generador ya no depende de `work/claude-mod01/`: usa `scripts/blender/aguila_arpia/arpia_gigante.py`), `assets/models/falcopama.glb` (16 524 tri, atlas de color y normales 2048 px), `arte/blender/falcopama.blend`, `scripts/blender/validar_falcopama.py`. 32 huesos con alas articuladas (hombro/codo/muñeca y abanico de primarias), anclajes `mount_seat`/`rider_root` (silla z = 1,37, altura 2,01 m), siete clips del contrato sin sufijos. `validar_falcopama.py`: RESULTADO OK. Patinaje del pie de apoyo (`work/omp-mod02/fmedir.py`): andar 10,0 cm/f, correr 23,9 — por debajo de la arpía aceptada (18,9 / 44,3) y simétrico I/D. Suite 1960/1960 con `tests/world/modelos.test.ts` parseando el GLB nuevo; tsc limpio. Evidencia en `work/omp-mod02/` (REPORTE.md, `lamina_final_vs_creador.png`, `comparacion_regen_vs_coordinador.png`, tiras de los siete clips). **b pendiente: Junie** la integra como montura de pruebas con escenario de QA en Electron.
 
 ## 2026-11-18 — MER-01: Buhonero de pruebas (Junie)
 
-El creador pidió un PNJ que regale los objetos de nivel alto a 1 moneda. Cambios: (1) `src/rpg/contracts.ts`: `MerchantDef` gana `devOnly?: boolean` y `fixedPrice?: number`; (2) `src/rpg/content.ts`: `parseMerchant` lee los tres campos nuevos; (3) `src/rpg/shop.ts`: `priceOf` respeta `fixedPrice` si existe; (4) `src/sim/world.ts`: `placeDevNpc()` público para colocar NPCs de pruebas desde `main.ts`; (5) `src/main.ts`: en `newWorld()`, si `import.meta.env.DEV`, coloca `dev_buhonero`; (6) `data/rpg/merchants.json`: nuevo mercader `dev_buhonero` con 352 items de nivel ≥ 101, `devOnly: true`, `fixedPrice: 1`, `maxLevelOffset: 200`; (7) `data/rpg/npcs.json`: nuevo NPC vinculado al mercader. El PNJ solo aparece en `npm run dev`. 10 pruebas en `tests/mer01_devMerchant.test.ts`. Suite 1957/1959 (2 fallos pre-existentes de i18nContent), tsc limpio, build OK, content:check OK. Evidencia en `work/junie-mer01/`.
+El creador pidió un PNJ que regale los objetos de nivel alto a 1 moneda. Cambios: (1) `src/rpg/contracts.ts`: `MerchantDef` gana `devOnly?: boolean` y `fixedPrice?: number`; (2) `src/rpg/content.ts`: `parseMerchant` lee los tres campos nuevos; (3) `src/rpg/shop.ts`: `priceOf` respeta `fixedPrice` si existe; (4) `src/sim/world.ts`: `placeDevNpc()` público para colocar NPCs de pruebas desde `main.ts`; (5) `src/main.ts`: en `newWorld()`, si `import.meta.env.DEV`, coloca `dev_buhonero`; (6) `data/rpg/merchants.json`: nuevo mercader `dev_buhonero` con 352 items de nivel ≥ 101, `devOnly: true`, `fixedPrice: 1`, `maxLevelOffset: 200`; (7) `data/rpg/npcs.json`: nuevo NPC vinculado al mercader. El PNJ solo aparece en `npm run dev`. 10 pruebas en `tests/rpg/mer01_devMerchant.test.ts`. Suite 1957/1959 (2 fallos pre-existentes de i18nContent), tsc limpio, build OK, content:check OK. Evidencia en `work/junie-mer01/`.
 
 ## 2026-11-18 — EV-02: escenarios de QA corregidos (Junie)
 
@@ -9650,16 +9659,16 @@ EV-01 pasó 19/19 pero dejó tres notas sin resolver. Análisis: (1) **Emotes**:
 
 ## 2026-11-18 — NAT-01: nodos de naturaleza_suelo.glb en landmarkView (Junie)
 
-La consola enseñaba al arrancar `falta el nodo tronco_recto / tronco_musgoso / roca_musgosa / grupo_rocas_bajo en naturaleza_suelo.glb`. Los 4 nodos existían en el GLB (verificado con parser manual y `tests/modelos.test.ts`). La causa: Babylon nombra los meshes como `model:node_primitive0`, `model:node_primitive1`, etc. (una por cada primitive del nodo glTF). La búsqueda en `landmarkView.ts` usaba `endsWith(':node')`, que fallaba porque los nombres terminan en `_primitiveN`. Cambio a `includes(':node')` para encontrar todas las primitives del nodo solicitado. `qaElectron consola`: 5/5 sin warnings de nodos faltantes. `tests/nat01_glbNodes.test.ts`: 3 pruebas (ambient.json, vegetation.json, naturePlacement defaults). Suite 1945/1949 (4 fallos pre-existentes), tsc limpio. Commit `4dd6e7a`, push OK. Evidencia en `work/junie-nat01/`.
+La consola enseñaba al arrancar `falta el nodo tronco_recto / tronco_musgoso / roca_musgosa / grupo_rocas_bajo en naturaleza_suelo.glb`. Los 4 nodos existían en el GLB (verificado con parser manual y `tests/world/modelos.test.ts`). La causa: Babylon nombra los meshes como `model:node_primitive0`, `model:node_primitive1`, etc. (una por cada primitive del nodo glTF). La búsqueda en `landmarkView.ts` usaba `endsWith(':node')`, que fallaba porque los nombres terminan en `_primitiveN`. Cambio a `includes(':node')` para encontrar todas las primitives del nodo solicitado. `qaElectron consola`: 5/5 sin warnings de nodos faltantes. `tests/data/nat01_glbNodes.test.ts`: 3 pruebas (ambient.json, vegetation.json, naturePlacement defaults). Suite 1945/1949 (4 fallos pre-existentes), tsc limpio. Commit `4dd6e7a`, push OK. Evidencia en `work/junie-nat01/`.
 
 ## 2026-11-18 — CAD-01: cadencia con los ciclos nuevos de ANIM-01 (Junie)
 
-OMP rehizo Caminar (1,125 s) y Correr (0,708 s) en los seis `*_anime.glb`. `gltfCharacter.update` ya adapta la cadencia con `clipSeconds`; se verificó que los seis héroes dan speedRatio razonable a la velocidad del juego (6 m/s) y a la velocidad natural del clip (runSpeed 1,3 m/s). `tests/cad01_cadence.test.ts`: 48 pruebas (runSpeed, clips, speedRatio run/walk, proporción duraciones, pasos/s, footstep events). Comentario en `data/animation.json` con las duraciones nuevas. Electron: `modelos` 9/11 (2 fallos pre-existentes), `previa` 11/11. Capturas en `work/junie-cad01/`.
+OMP rehizo Caminar (1,125 s) y Correr (0,708 s) en los seis `*_anime.glb`. `gltfCharacter.update` ya adapta la cadencia con `clipSeconds`; se verificó que los seis héroes dan speedRatio razonable a la velocidad del juego (6 m/s) y a la velocidad natural del clip (runSpeed 1,3 m/s). `tests/data/cad01_cadence.test.ts`: 48 pruebas (runSpeed, clips, speedRatio run/walk, proporción duraciones, pasos/s, footstep events). Comentario en `data/animation.json` con las duraciones nuevas. Electron: `modelos` 9/11 (2 fallos pre-existentes), `previa` 11/11. Capturas en `work/junie-cad01/`.
 
 ## 2026-11-18 — O9-RT3: remolino de humo y chispa fuera del muro (OMP programador)
 
 - **Cambio (`6f3e914`):** en `src/render/torchFlame.ts` el constructor guarda la normal de cada antorcha y `TorchRig.write()` centra el remolino de humo y chispa en `ancla + normal·0,30` (punto 3 del REPORTE de O9, `work/omp-cripta-antorchas-montaje/`). Núcleo, halo y luz sin cambios. La trayectoria sale a funciones puras exportadas (`swirlCenter`, `smokeSwirl`, `sparkSwirl`).
-- **Prueba:** `tests/o9rt3_humo.test.ts` (3) — ciclo completo muestreado sobre las funciones puras y sobre las matrices reales de `write()` con NullEngine: distancia firmada al plano de la pared ≥ 5 cm en las cuatro normales ±X/±Z. Verde antes de este cierre la suite propia; `qaElectron criptaAccesos` 4/4. Capturas laterales en `work/omp-o9rt3/`.
+- **Prueba:** `tests/render/o9rt3_humo.test.ts` (3) — ciclo completo muestreado sobre las funciones puras y sobre las matrices reales de `write()` con NullEngine: distancia firmada al plano de la pared ≥ 5 cm en las cuatro normales ±X/±Z. Verde antes de este cierre la suite propia; `qaElectron criptaAccesos` 4/4. Capturas laterales en `work/omp-o9rt3/`.
 - **Fix del creador (`f78b5f0`, orden directa en QA de esta tarea):** `validateName` ahora admite dígitos (2–16 letras, números, espacios, apóstrofo o guion) — con dígitos «Empezar» no hacía nada y atascaba la creación; `.carga-titulo` lleva `overflow-wrap:anywhere` para que un nombre de 16 caracteres no desborde la tarjeta de carga. Nota: CON-01 (`ea3d378`) revirtió este mismo cambio creyéndolo no autorizado; el creador lo pidió expresamente al ver la captura del error.
 - **Pendiente de quien revise:** en master quedaron 4 fallos ajenos a esto, reproducibles en `ea3d378` sin mis cambios (spellLevels 2, i18nContent 2, lote HZ-03/IT-01 de Junie).
 
@@ -9673,7 +9682,7 @@ El coordinador pidió capturas de Electron de ED-01, F18-INT, F27-INT, Q09-FIN, 
 
 ## 2026-11-17 — HZ-03: calendario de hechizos hasta el 200 (Junie, PROPUESTA)
 
-El creador pidió un calendario de hechizos de clase hasta el nivel 200. Paso 1: tabla completa en `docs/diseno/03_HECHIZOS_Y_RANGOS.md`, sección «Calendario hasta el 200» (PROPUESTA), con los 48 hechizos nuevos organizados por nivel, rangos 2–6 calculados con los factores de HZ-02, y clasificación integrable vs espera primitiva. Paso 2 (parcial): 33 hechizos integrados en `data/rpg/spells.json` con efectos existentes (13 Vanguardia, 11 Tejedora, 9 Cazador), cifras PROPUESTA. TEC-02: `src/rpg/content.ts:529` unlockLevel max 100→200. Cada clase tiene hechizo en nivel 200 (volcanic_fury, tempest_crown, final_quiver). 18 hechizos esperan primitiva M2-M9. `tests/hz03_spellCalendar.test.ts`: 220 pruebas (existencia, estructura, distribución, rangos, content:check, conteo). 220/220 verdes, tsc limpio, content:check OK. Queda: integrar los 18 hechizos pendientes cuando existan M2-M9. Evidencia en `work/junie-hz03/`.
+El creador pidió un calendario de hechizos de clase hasta el nivel 200. Paso 1: tabla completa en `docs/diseno/03_HECHIZOS_Y_RANGOS.md`, sección «Calendario hasta el 200» (PROPUESTA), con los 48 hechizos nuevos organizados por nivel, rangos 2–6 calculados con los factores de HZ-02, y clasificación integrable vs espera primitiva. Paso 2 (parcial): 33 hechizos integrados en `data/rpg/spells.json` con efectos existentes (13 Vanguardia, 11 Tejedora, 9 Cazador), cifras PROPUESTA. TEC-02: `src/rpg/content.ts:529` unlockLevel max 100→200. Cada clase tiene hechizo en nivel 200 (volcanic_fury, tempest_crown, final_quiver). 18 hechizos esperan primitiva M2-M9. `tests/rpg/hz03_spellCalendar.test.ts`: 220 pruebas (existencia, estructura, distribución, rangos, content:check, conteo). 220/220 verdes, tsc limpio, content:check OK. Queda: integrar los 18 hechizos pendientes cuando existan M2-M9. Evidencia en `work/junie-hz03/`.
 
 ## 2026-11-18 — Revisión de la tanda nocturna y tanda siguiente (Claude)
 
@@ -9700,15 +9709,15 @@ El creador pidió que todas las categorías de objetos lleguen al nivel 200. `sc
 
 ## 2026-11-17 — HZ-02: seis rangos por hechizo (Junie, PROPUESTA)
 
-El creador pidió seis rangos por hechizo. Cambios: (1) `data/rpg/progression.json`: nueva clave `'6'` con factores `PROPUESTA` `[0.08, 0.20, 0.40, 0.65, 0.90]`; (2) `data/rpg/spells.json`: los 53 hechizos pasan de maxRank 5/3 a maxRank 6; (3) `src/rpg/spellRank.ts`: `SpellRankConfig` gana index signature `[key: string]` y `rankAtLevel`/`rankLadder` usan clave genérica en vez de type cast hardcoded; (4) `src/rpg/content.ts`: parser de `spellRankFactors` ahora lee cualquier clave numérica (no solo '5' y '3'); (5) `src/rpg/contracts.ts`: tipo genérico `{ [maxRank: string]: number[] | undefined }`; (6) `tests/d01a_fix.test.ts`: valores esperados actualizados (still_aegis ahora maxRank 6); (7) `tests/rpg/spellRank.test.ts` y `tests/hz01_spellRankLadder.test.ts`: cfg incluye '6'; (8) `tests/hz02_sixRanks.test.ts`: 10 pruebas nuevas (umbrales, ladder, effectiveRank, integración). `work/junie-hz02/IMPACTO.md`: tabla del impacto en hechizos que tenían maxRank 3. Suite 1672/1672, tsc limpio, build OK. Cifras `PROPUESTA`, no aprobadas por el creador.
+El creador pidió seis rangos por hechizo. Cambios: (1) `data/rpg/progression.json`: nueva clave `'6'` con factores `PROPUESTA` `[0.08, 0.20, 0.40, 0.65, 0.90]`; (2) `data/rpg/spells.json`: los 53 hechizos pasan de maxRank 5/3 a maxRank 6; (3) `src/rpg/spellRank.ts`: `SpellRankConfig` gana index signature `[key: string]` y `rankAtLevel`/`rankLadder` usan clave genérica en vez de type cast hardcoded; (4) `src/rpg/content.ts`: parser de `spellRankFactors` ahora lee cualquier clave numérica (no solo '5' y '3'); (5) `src/rpg/contracts.ts`: tipo genérico `{ [maxRank: string]: number[] | undefined }`; (6) `tests/sim/d01a_fix.test.ts`: valores esperados actualizados (still_aegis ahora maxRank 6); (7) `tests/rpg/spellRank.test.ts` y `tests/rpg/hz01_spellRankLadder.test.ts`: cfg incluye '6'; (8) `tests/rpg/hz02_sixRanks.test.ts`: 10 pruebas nuevas (umbrales, ladder, effectiveRank, integración). `work/junie-hz02/IMPACTO.md`: tabla del impacto en hechizos que tenían maxRank 3. Suite 1672/1672, tsc limpio, build OK. Cifras `PROPUESTA`, no aprobadas por el creador.
 
 ## 2026-11-17 — HZ-01: escalera de rangos en el libro de hechizos (Junie)
 
-El creador pidió que se muestre en qué nivel se obtiene cada rango de hechizo. `src/rpg/spellRank.ts`: nueva función pura `rankLadder(def, maxLevel, cfg)` que devuelve `[{rank, level}]` para cada rango de 1 a `maxRank`, usando los mismos factores que `rankAtLevel`. Soporta `maxRank` 3, 5 y 6 (interfaz `SpellRankConfig` con clave `'6'`). `src/ui/menus/spellbook.ts`: junto a cada hechizo conocido, una escalera visual «Rango 1 · nivel U → Rango 2 · nivel …» con el rango actual en dorado y los futuros atenuados (opacidad 0.45). `src/ui/styles/ventanas.css`: estilos `.spell-ladder`, `.spell-ladder-step.current` y `.spell-ladder-step.future`. Claves i18n en `data/i18n/en.json` y `en.ui.json`: «Rango {rank} · nivel {level}» / «Rank {rank} · level {level}». 19 pruebas en `tests/hz01_spellRankLadder.test.ts`: tabla de 03_HECHIZOS_Y_RANGOS.md para maxRank 5 y 3 (6 niveles de aprendizaje cada uno), sin factores, maxRank 1, unlockLevel undefined, consistencia con `rankAtLevel`, umbrales crecientes y rango máximo a nivel 200. Suite 1662/1662, tsc limpio, push OK. Commit `caf925c`. Evidencia en `work/junie-hz01/`.
+El creador pidió que se muestre en qué nivel se obtiene cada rango de hechizo. `src/rpg/spellRank.ts`: nueva función pura `rankLadder(def, maxLevel, cfg)` que devuelve `[{rank, level}]` para cada rango de 1 a `maxRank`, usando los mismos factores que `rankAtLevel`. Soporta `maxRank` 3, 5 y 6 (interfaz `SpellRankConfig` con clave `'6'`). `src/ui/menus/spellbook.ts`: junto a cada hechizo conocido, una escalera visual «Rango 1 · nivel U → Rango 2 · nivel …» con el rango actual en dorado y los futuros atenuados (opacidad 0.45). `src/ui/styles/ventanas.css`: estilos `.spell-ladder`, `.spell-ladder-step.current` y `.spell-ladder-step.future`. Claves i18n en `data/i18n/en.json` y `en.ui.json`: «Rango {rank} · nivel {level}» / «Rank {rank} · level {level}». 19 pruebas en `tests/rpg/hz01_spellRankLadder.test.ts`: tabla de 03_HECHIZOS_Y_RANGOS.md para maxRank 5 y 3 (6 niveles de aprendizaje cada uno), sin factores, maxRank 1, unlockLevel undefined, consistencia con `rankAtLevel`, umbrales crecientes y rango máximo a nivel 200. Suite 1662/1662, tsc limpio, push OK. Commit `caf925c`. Evidencia en `work/junie-hz01/`.
 
 ## 2026-11-17 — DW-01: dual wield con dos armas distintas (Junie)
 
-El creador preguntó cómo pega el personaje con dos armas distintas. La lógica de alternancia ya existía (`basicSwing()`/`swung()`), pero el evento `cast` no llevaba info de mano, el registro de combate no distinguía offhand y la animación siempre usaba el mismo clip. Cambios: (1) `src/sim/events.ts`: campo `hand` opcional en evento `cast`; (2) `src/sim/world.ts`: `execute()` lee `basicSwing().hand` y lo pasa al evento; (3) `src/ui/combatLog.ts`: recuerda la mano del último `cast` básico y muestra «(mano izquierda · 75 %)» en el daño de offhand; (4) `src/render/characters/playerAvatar.ts`: espeja el modelo (`scaling.x = -1`) durante ataque offhand; (5) `data/i18n/en.ui.json`: clave «(offhand · 75 %)». 7 pruebas en `tests/dw01_dualWield.test.ts`: alternancia weapon→offhand→weapon, sin offhand no alterna, solo offhand, y etiqueta en combatLog. Suite 1643/1643, tsc limpio, push OK. Commit `ba4b46b`. Evidencia en `work/junie-dw01/`.
+El creador preguntó cómo pega el personaje con dos armas distintas. La lógica de alternancia ya existía (`basicSwing()`/`swung()`), pero el evento `cast` no llevaba info de mano, el registro de combate no distinguía offhand y la animación siempre usaba el mismo clip. Cambios: (1) `src/sim/events.ts`: campo `hand` opcional en evento `cast`; (2) `src/sim/world.ts`: `execute()` lee `basicSwing().hand` y lo pasa al evento; (3) `src/ui/combatLog.ts`: recuerda la mano del último `cast` básico y muestra «(mano izquierda · 75 %)» en el daño de offhand; (4) `src/render/characters/playerAvatar.ts`: espeja el modelo (`scaling.x = -1`) durante ataque offhand; (5) `data/i18n/en.ui.json`: clave «(offhand · 75 %)». 7 pruebas en `tests/sim/dw01_dualWield.test.ts`: alternancia weapon→offhand→weapon, sin offhand no alterna, solo offhand, y etiqueta en combatLog. Suite 1643/1643, tsc limpio, push OK. Commit `ba4b46b`. Evidencia en `work/junie-dw01/`.
 
 ## 2026-11-17 — Estrella de vendaval congelaba el render (Coord)
 
@@ -9719,7 +9728,7 @@ El creador informó que al lanzar Estrella de vendaval (cazador de manglar) la i
 **Arreglo:** el contorno sale de `src/render/starOutline.ts` (código puro, sin Babylon) y se rellena con un abanico desde el centro, con la misma forma que golpea la simulación. Ninguna otra parte del código usa ese constructor.
 
 **Evidencia:**
-- `tests/hz_estrellaVendaval.test.ts`: ocho puntas y misma cobertura que `shapeHitsCircle`.
+- `tests/sim/hz_estrellaVendaval.test.ts`: ocho puntas y misma cobertura que `shapeHitsCircle`.
 - Escenario `qaElectron estrella`: 4/4 con el arreglo.
 - Con el código anterior, el mismo escenario falla 2/4: el contador de fotogramas se queda en 680 → 681 y aparece `ReferenceError: earcut is not defined`. Salida en `work/claude-estrella/antes.txt`.
 
@@ -9727,11 +9736,11 @@ El creador informó que al lanzar Estrella de vendaval (cazador de manglar) la i
 
 ## 2026-11-17 — TOR-01: auditoría y tests de regresión de antorchas (Junie)
 
-El creador reportó antorchas con errores visuales en la cripta. Auditoría de 100 pisos (`tests/tor01_audit.test.ts`): 0 duplicados, 0 en puertas, 0 normales incorrectas. Solo 30 hallazgos CERCA_PUERTA (informativos, no errores). Los errores visuales ya estaban corregidos por J16 (c8951a0). Tests de regresión (`tests/tor01_regression.test.ts`): 5 tests sobre 100 pisos — sin duplicados, sin puertas, normales correctas, ≥1 antorcha/sala, densidad razonable. `torchEvery` de 5 a 4 en `data/dungeon.json` para más iluminación (promedio 5,9 antorchas/sala, verificado en `tests/tor01_torchEvery.test.ts`). Suite 1634/1634, tsc limpio, build OK. Commit `71c0203`, push OK. Evidencia en `work/junie-tor01/auditoria.json`.
+El creador reportó antorchas con errores visuales en la cripta. Auditoría de 100 pisos (`tests/world/tor01_audit.test.ts`): 0 duplicados, 0 en puertas, 0 normales incorrectas. Solo 30 hallazgos CERCA_PUERTA (informativos, no errores). Los errores visuales ya estaban corregidos por J16 (c8951a0). Tests de regresión (`tests/world/tor01_regression.test.ts`): 5 tests sobre 100 pisos — sin duplicados, sin puertas, normales correctas, ≥1 antorcha/sala, densidad razonable. `torchEvery` de 5 a 4 en `data/dungeon.json` para más iluminación (promedio 5,9 antorchas/sala, verificado en `tests/world/tor01_torchEvery.test.ts`). Suite 1634/1634, tsc limpio, build OK. Commit `71c0203`, push OK. Evidencia en `work/junie-tor01/auditoria.json`.
 
 ## 2026-11-17 — PUE-01: puertas proximity con span mínimo 3 baldosas (Junie)
 
-El creador vio las puertas automáticas de la cripta demasiado estrechas. Se añadió `DOOR_PROXIMITY_MIN_SPAN = 3` y la función `expandProximityDoor()` que, después de aplicar los overrides de `floorMap`, expande las `cells` de las puertas `proximity` hacia baldosas de suelo adyacentes en la misma dirección (horizontal/vertical) hasta alcanzar 3 baldosas. Se aplica en `generateFloor` (pisos generados) y `generateHandFloor` (pisos manuales). Las puertas `click` no se expanden. 8 pruebas en `tests/pue01_proximityDoors.test.ts`: span ≥ 3,0 m en todos los pisos 1–100, cells coherentes con span, conectividad entrada/salida, puertas click sin expandir, distancia a escaleras. Suite 1622/1622, tsc limpio, build OK. Commit `950e6d2`, push OK. Evidencia en `work/junie-pue01/`.
+El creador vio las puertas automáticas de la cripta demasiado estrechas. Se añadió `DOOR_PROXIMITY_MIN_SPAN = 3` y la función `expandProximityDoor()` que, después de aplicar los overrides de `floorMap`, expande las `cells` de las puertas `proximity` hacia baldosas de suelo adyacentes en la misma dirección (horizontal/vertical) hasta alcanzar 3 baldosas. Se aplica en `generateFloor` (pisos generados) y `generateHandFloor` (pisos manuales). Las puertas `click` no se expanden. 8 pruebas en `tests/world/pue01_proximityDoors.test.ts`: span ≥ 3,0 m en todos los pisos 1–100, cells coherentes con span, conectividad entrada/salida, puertas click sin expandir, distancia a escaleras. Suite 1622/1622, tsc limpio, build OK. Commit `950e6d2`, push OK. Evidencia en `work/junie-pue01/`.
 
 ## 2026-11-17 — PERF-01: medición de rendimiento y freeze() de materiales (Junie)
 
@@ -9765,7 +9774,7 @@ El creador vio errores en el pelo y el gorro y brazos rígidos. Cambios:
 - **Pruebas:** `npm test` 1611/1611; `content:check` OK.
 
 **Deudas encontradas:**
-- `npm run typecheck` falla en `tests/data01_asciiIds.test.ts` y `tests/ui03_mountLooks.test.ts`. En ui03, una rama `return` deja pasar la prueba sin comprobar nada.
+- `npm run typecheck` falla en `tests/ui/data01_asciiIds.test.ts` y `tests/ui/ui03_mountLooks.test.ts`. En ui03, una rama `return` deja pasar la prueba sin comprobar nada.
 - Faltan capturas de Electron de ED-01, F18-INT, F27-INT, Q09-FIN y O9-RT: tres de esas carpetas de `work/` están vacías.
 
 **Encargos para cerrarlas:**
@@ -9776,7 +9785,7 @@ Las colas están en `work/prompts-noche/`. TC-01 cierra la deuda de typecheck (a
 
 ## 2026-11-17 — TC-01: npm run typecheck en verde (Junie)
 
-`npm run typecheck` fallaba en 11 errores de dos pruebas del lote largo: `tests/data01_asciiIds.test.ts` (7 errores — `string | undefined` en `m[1]` del regex, `id[i]`, `inv[0].id`, `item.setId`, `eq.head.id`) y `tests/ui03_mountLooks.test.ts` (4 errores — `setItemLook` inexistente en `FakeSession`, `variants[1]!.id` sobre string). Correcciones: en data01, guard `captured !== undefined` para `m[1]`, `charAt(i)` en vez de `id[i]`, y `expect(x).toBeDefined()` antes de `x!` en propiedades opcionales. En ui03, `setItemLook` añadido a `FakeSession` con validación de variantes y emisión de `changed`; `variants[1] ?? variants[0]!` para el look string; inventario re-leído tras `addItem` (el snapshot anterior no veía la montura nueva). `FAKE_CONTENT` gana `demo_mount` con 3 variantes para que la prueba encuentre montura. Suite 1614/1614, tsc limpio, build OK. Commit `bae3723`, push OK. Evidencia en `work/junie-tc01/`.
+`npm run typecheck` fallaba en 11 errores de dos pruebas del lote largo: `tests/ui/data01_asciiIds.test.ts` (7 errores — `string | undefined` en `m[1]` del regex, `id[i]`, `inv[0].id`, `item.setId`, `eq.head.id`) y `tests/ui/ui03_mountLooks.test.ts` (4 errores — `setItemLook` inexistente en `FakeSession`, `variants[1]!.id` sobre string). Correcciones: en data01, guard `captured !== undefined` para `m[1]`, `charAt(i)` en vez de `id[i]`, y `expect(x).toBeDefined()` antes de `x!` en propiedades opcionales. En ui03, `setItemLook` añadido a `FakeSession` con validación de variantes y emisión de `changed`; `variants[1] ?? variants[0]!` para el look string; inventario re-leído tras `addItem` (el snapshot anterior no veía la montura nueva). `FAKE_CONTENT` gana `demo_mount` con 3 variantes para que la prueba encuentre montura. Suite 1614/1614, tsc limpio, build OK. Commit `bae3723`, push OK. Evidencia en `work/junie-tc01/`.
 - Dirección de diseño del 2026-11-13 y respuestas R1–R4 del creador sobre rangos.
 
 ## 2026-11-17 — F36-DANZA: física de La Espeja, danzas de hechizo y partida de jefe (Coord)
@@ -9808,7 +9817,7 @@ se reescribieron los clips `Caminar` (1,125 s) y `Correr` (0,708 s). Patinaje
 final: ≤ 0,8 cm/f, simetría L/R 0 %.
 
 Sin bloqueos. Suite 1543/1543; el fallo de typecheck en
-`tests/ui03_mountLooks.test.ts` es ajeno y preexiste en HEAD sin mis rutas.
+`tests/ui/ui03_mountLooks.test.ts` es ajeno y preexiste en HEAD sin mis rutas.
 
 Qué tiene que mirar el creador:
 1. O9: decidir si se integra `CAMBIOS_PROPUESTOS.patch` (modelo candidato) — el
@@ -9823,27 +9832,27 @@ Qué tiene que mirar el creador:
 
 ## 2026-11-17 — ANIM-01: Caminar y Correr de los seis héroes, medidos (OMP)
 
-El patinaje (7,7–21,1 cm por fotograma) venía de `fg_rig.biped_clips`: el pie de apoyo seguía barrriendo hacia atrás durante todo el apoyo. Reconstruido en `scripts/blender/locomocion_anime.py` (post-proceso reproducible sobre los GLB publicados, patrón de `cazador_anime_fix.py`; la base CC0 no vive en el repo): pie congelado stance a stance, despegue solo de tobillo hasta salir del umbral de `diagnostico.py` (2 cm), rodilla alta en vuelo, cierre igual a la pose del fotograma 1 y espejo temporal exacto L/R. Dos geometrías de pierna: `KEYS_LEG` (Yokoi/Yamada) y `KEYS_LEG_B` (B-chan, muslo corto — con la pivote demasiado alta levantaba la puntera 16° y el talón no llegaba a despegar sin arrastrar). Resultado en los seis GLB: máx 0,8 cm/f (YW) y 0,7 (B-chan), simetría 0 %; `moveSpeed` y `data/` intactos. Duraciones: Caminar 1,125 s (antes 1,100/1,083), Correr 0,708 s; `gltfCharacter` adapta la cadencia solo (proporción de duraciones). `npm test` 1543/1543; typecheck falla solo en `tests/ui03_mountLooks.test.ts`, preexistente en HEAD sin mis rutas. Evidencia en `work/omp-anim01/`: `ANTES.md`, `DESPUES.md`, `hoja_centinela*.png`, `electron_centinela_{caminar,correr}_*.png`, `electron_laminas.png`, `REPORTE.md`, y `captura_locomocion.mjs` (andar forzado por sobrepeso → `pickGait` informa `walk`, normal `run`, verificado en el juego). Commit de `scripts/blender/locomocion_anime.py` + los seis `assets/models/*_anime.glb`.
+El patinaje (7,7–21,1 cm por fotograma) venía de `fg_rig.biped_clips`: el pie de apoyo seguía barrriendo hacia atrás durante todo el apoyo. Reconstruido en `scripts/blender/locomocion_anime.py` (post-proceso reproducible sobre los GLB publicados, patrón de `cazador_anime_fix.py`; la base CC0 no vive en el repo): pie congelado stance a stance, despegue solo de tobillo hasta salir del umbral de `diagnostico.py` (2 cm), rodilla alta en vuelo, cierre igual a la pose del fotograma 1 y espejo temporal exacto L/R. Dos geometrías de pierna: `KEYS_LEG` (Yokoi/Yamada) y `KEYS_LEG_B` (B-chan, muslo corto — con la pivote demasiado alta levantaba la puntera 16° y el talón no llegaba a despegar sin arrastrar). Resultado en los seis GLB: máx 0,8 cm/f (YW) y 0,7 (B-chan), simetría 0 %; `moveSpeed` y `data/` intactos. Duraciones: Caminar 1,125 s (antes 1,100/1,083), Correr 0,708 s; `gltfCharacter` adapta la cadencia solo (proporción de duraciones). `npm test` 1543/1543; typecheck falla solo en `tests/ui/ui03_mountLooks.test.ts`, preexistente en HEAD sin mis rutas. Evidencia en `work/omp-anim01/`: `ANTES.md`, `DESPUES.md`, `hoja_centinela*.png`, `electron_centinela_{caminar,correr}_*.png`, `electron_laminas.png`, `REPORTE.md`, y `captura_locomocion.mjs` (andar forzado por sobrepeso → `pickGait` informa `walk`, normal `run`, verificado en el juego). Commit de `scripts/blender/locomocion_anime.py` + los seis `assets/models/*_anime.glb`.
 
 ## 2026-11-17 — R08-A: textos con datos dentro, traducibles (Junie)
 
-`src/i18n.ts` ya tiene `trf()` para plantillas con marcadores `{nombre}`, pero los textos con datos («nivel 3», «Curas +N», «¡Nivel 5!») se construían concatenando en la interfaz y no pasaban por `trf()`. Se convirtieron las plantillas más visibles: `combatLog.ts` (nivel enemigo, daño, curas, XP, subida de nivel, invocación, aturdimiento, derrota, zona), `hud.ts` (vida, recurso, XP, espectro, estados, huecos), `index.ts` (banners de subida de nivel y entrada en zona), `character.ts` (clase y nivel, XP, puntos, tope resistencia, conjuntos, total), `spellbook.ts` (nivel de desbloqueo) y `worldHud.ts` (coordenadas, zona con franja, barra de combate). Se añadieron 39 claves a `data/i18n/en.ui.json` con traducciones al inglés. 24 pruebas en `tests/r08a_i18nData.test.ts`: cada plantilla verificada en español e inglés con datos reales. Suite 1607/1607, tsc sin errores nuevos. Commit pendiente, push pendiente. Evidencia en `work/junie-r08a/`.
+`src/i18n.ts` ya tiene `trf()` para plantillas con marcadores `{nombre}`, pero los textos con datos («nivel 3», «Curas +N», «¡Nivel 5!») se construían concatenando en la interfaz y no pasaban por `trf()`. Se convirtieron las plantillas más visibles: `combatLog.ts` (nivel enemigo, daño, curas, XP, subida de nivel, invocación, aturdimiento, derrota, zona), `hud.ts` (vida, recurso, XP, espectro, estados, huecos), `index.ts` (banners de subida de nivel y entrada en zona), `character.ts` (clase y nivel, XP, puntos, tope resistencia, conjuntos, total), `spellbook.ts` (nivel de desbloqueo) y `worldHud.ts` (coordenadas, zona con franja, barra de combate). Se añadieron 39 claves a `data/i18n/en.ui.json` con traducciones al inglés. 24 pruebas en `tests/data/r08a_i18nData.test.ts`: cada plantilla verificada en español e inglés con datos reales. Suite 1607/1607, tsc sin errores nuevos. Commit pendiente, push pendiente. Evidencia en `work/junie-r08a/`.
 
 ## 2026-11-17 — D-45: npm run content:check (Junie)
 
-Script `scripts/contentCheck.ts` que valida ids únicos en cada colección de `data/` y las referencias cruzadas entre colecciones: hechizo→estado, hechizo→clase, objeto→hechizo (pergaminos), objeto→set, set→objeto, enemigo RPG→tabla de botín, tabla→objeto, mercader→objeto, misión→PNJ, misión→objeto, misión→hechizo, PNJ→misión, PNJ→objeto, zona→arquetipo, arquetipo→estado y pesca→tabla de botín. Salida: lista de problemas con archivo e id; código 1 si hay alguno. `checkContent()` acepta `SyntheticData` opcional para pruebas sin tocar los archivos reales. Datos actuales: sin problemas. 2 pruebas en `tests/d45_contentCheck.test.ts`: 15 referencias rotas detectadas con datos sintéticos y 0 problemas con datos limpios. Entrada `content:check` en `package.json`. Suite 1583/1583, tsc sin errores nuevos. Commit `a6a5e61`, push OK. Evidencia en `work/junie-d45/`.
+Script `scripts/contentCheck.ts` que valida ids únicos en cada colección de `data/` y las referencias cruzadas entre colecciones: hechizo→estado, hechizo→clase, objeto→hechizo (pergaminos), objeto→set, set→objeto, enemigo RPG→tabla de botín, tabla→objeto, mercader→objeto, misión→PNJ, misión→objeto, misión→hechizo, PNJ→misión, PNJ→objeto, zona→arquetipo, arquetipo→estado y pesca→tabla de botín. Salida: lista de problemas con archivo e id; código 1 si hay alguno. `checkContent()` acepta `SyntheticData` opcional para pruebas sin tocar los archivos reales. Datos actuales: sin problemas. 2 pruebas en `tests/data/d45_contentCheck.test.ts`: 15 referencias rotas detectadas con datos sintéticos y 0 problemas con datos limpios. Entrada `content:check` en `package.json`. Suite 1583/1583, tsc sin errores nuevos. Commit `a6a5e61`, push OK. Evidencia en `work/junie-d45/`.
 
 ## 2026-11-17 — F24-INT: piloto de simbolos_istmo.glb en Iguanera (Junie)
 
-`simbolos_istmo.glb` (499 KB) contiene 6 nodos decorativos del Istmo pero no estaba registrado ni cargado. Se añadieron las 6 piezas a `data/ambient.json` con dimensiones medidas del GLB: `simbolo_aretes_oro` (1.105×0.421×0.675, atravesable), `simbolo_estatua_arpia` (2.345×1.37×2.172, sólida), `simbolo_machete_ceremonial` (0.88×0.837×2.14, atravesable), `simbolo_monedas_ficticias` (1.37×0.943×0.312, atravesable), `simbolo_sombrero_trenzado` (1.46×1.403×0.58, atravesable), `simbolo_vestido_festivo` (1.72×1.514×2.58, atravesable). Solo la estatua es sólida. Se colocaron 3 piezas como decoración en Iguanera: estatua en (680,275), aretes en (675,282) y monedas en (670,280), todas a más de 10m de puntos críticos (muelle seguro, Eligio, Nena, Piedra, lancha). El GLB se añadió al `import.meta.glob` de `ambientView.ts`. 10 pruebas en `tests/f24int_simbolos.test.ts`: nodos GLB, dimensiones, catálogo registrado, solidez, 3 instancias, distancia a puntos críticos, huellas sin superposición, determinismo, presupuesto, dentro de zona. Se actualizó el conteo de piezas en `ambient.test.ts` (84→90). Suite 1581/1581, tsc sin errores nuevos. Commit `60c5dd1`, push OK. Evidencia en `work/junie-f24int/`.
+`simbolos_istmo.glb` (499 KB) contiene 6 nodos decorativos del Istmo pero no estaba registrado ni cargado. Se añadieron las 6 piezas a `data/ambient.json` con dimensiones medidas del GLB: `simbolo_aretes_oro` (1.105×0.421×0.675, atravesable), `simbolo_estatua_arpia` (2.345×1.37×2.172, sólida), `simbolo_machete_ceremonial` (0.88×0.837×2.14, atravesable), `simbolo_monedas_ficticias` (1.37×0.943×0.312, atravesable), `simbolo_sombrero_trenzado` (1.46×1.403×0.58, atravesable), `simbolo_vestido_festivo` (1.72×1.514×2.58, atravesable). Solo la estatua es sólida. Se colocaron 3 piezas como decoración en Iguanera: estatua en (680,275), aretes en (675,282) y monedas en (670,280), todas a más de 10m de puntos críticos (muelle seguro, Eligio, Nena, Piedra, lancha). El GLB se añadió al `import.meta.glob` de `ambientView.ts`. 10 pruebas en `tests/render/f24int_simbolos.test.ts`: nodos GLB, dimensiones, catálogo registrado, solidez, 3 instancias, distancia a puntos críticos, huellas sin superposición, determinismo, presupuesto, dentro de zona. Se actualizó el conteo de piezas en `ambient.test.ts` (84→90). Suite 1581/1581, tsc sin errores nuevos. Commit `60c5dd1`, push OK. Evidencia en `work/junie-f24int/`.
 
 ## 2026-11-17 — F27-INT: Los emotes del chat disparan su clip (Junie)
 
-`data/ui/chat.json` define 8 emotes (wave, laugh, dance, cry, angry, love, sleep, doubt) y `personaje.glb` trae los clips `Emote_<id>`, pero el chat solo mostraba la burbuja sin reproducir la animación. `PlayerAvatar` gana `playEmote(emoteId)` que llama a `model.playNamed('Emote_' + emoteId)`; `dance` y `sleep` tienen timer de 4 s (bucle corto), los demás son de una vez. Moverse, recibir daño o lanzar hechizo corta el emote vía `cancelEmote()` → `stopGesture()`. `GltfCharacter` expone `stopGesture()` para detener el clip suelto. `CharacterModel` interface añade `stopGesture?()`. `ChatBox` acepta callback `onEmote` en el constructor y lo invoca al enviar un emote. `MenusController` expone `onEmote(fn)`. `main.ts` conecta: `menus.onEmote((id) => view.player.playEmote(id))`. 12 pruebas en `tests/f27int_emotes.test.ts`: playNamed correcto, isEmoting, movimiento corta, daño corta, cast corta, timer dance 4 s, clip termina → idle, reset limpia, emote nuevo cancela anterior, sleep vs cry. Suite 1571/1571, tsc sin errores nuevos. Commit `3bfdbf0`, push OK. Evidencia en `work/junie-f27int/`.
+`data/ui/chat.json` define 8 emotes (wave, laugh, dance, cry, angry, love, sleep, doubt) y `personaje.glb` trae los clips `Emote_<id>`, pero el chat solo mostraba la burbuja sin reproducir la animación. `PlayerAvatar` gana `playEmote(emoteId)` que llama a `model.playNamed('Emote_' + emoteId)`; `dance` y `sleep` tienen timer de 4 s (bucle corto), los demás son de una vez. Moverse, recibir daño o lanzar hechizo corta el emote vía `cancelEmote()` → `stopGesture()`. `GltfCharacter` expone `stopGesture()` para detener el clip suelto. `CharacterModel` interface añade `stopGesture?()`. `ChatBox` acepta callback `onEmote` en el constructor y lo invoca al enviar un emote. `MenusController` expone `onEmote(fn)`. `main.ts` conecta: `menus.onEmote((id) => view.player.playEmote(id))`. 12 pruebas en `tests/sim/f27int_emotes.test.ts`: playNamed correcto, isEmoting, movimiento corta, daño corta, cast corta, timer dance 4 s, clip termina → idle, reset limpia, emote nuevo cancela anterior, sleep vs cry. Suite 1571/1571, tsc sin errores nuevos. Commit `3bfdbf0`, push OK. Evidencia en `work/junie-f27int/`.
 
 ## 2026-11-17 — U02-INT: Retrato e iconos de características (Junie)
 
-`assets/portraits/adventurer_default.png` y `assets/icons/stats/{strength,agility,intellect,vitality,spirit}.png` ya estaban registrados en `PROCEDENCIA.md` pero no conectados. `artIcons.ts` gana `portraitImg()`, `portraitUrl()` y `portraitIds()` (nuevo `import.meta.glob` para `/assets/portraits/*.png`). En `character.ts`, `div.char-face` usa el retrato PNG con respaldo al SVG de la clase; cada fila de característica primaria muestra el icono PNG cuando existe (strength, agility, intellect, vitality, spirit) y un hueco vacío para calm, flow y will. En `hud.ts`, `div.hud-portrait` usa el mismo patrón. CSS: `.portrait-img` con `object-fit: cover` y `.stat-icon` de 20 px. 16 pruebas en `tests/u02int_portraitStats.test.ts`: rutas, helpers, null para ids inexistentes. Suite 1559/1559, tsc sin errores nuevos. Commit `264130a`, push OK. Capturas en `work/junie-u02int/`.
+`assets/portraits/adventurer_default.png` y `assets/icons/stats/{strength,agility,intellect,vitality,spirit}.png` ya estaban registrados en `PROCEDENCIA.md` pero no conectados. `artIcons.ts` gana `portraitImg()`, `portraitUrl()` y `portraitIds()` (nuevo `import.meta.glob` para `/assets/portraits/*.png`). En `character.ts`, `div.char-face` usa el retrato PNG con respaldo al SVG de la clase; cada fila de característica primaria muestra el icono PNG cuando existe (strength, agility, intellect, vitality, spirit) y un hueco vacío para calm, flow y will. En `hud.ts`, `div.hud-portrait` usa el mismo patrón. CSS: `.portrait-img` con `object-fit: cover` y `.stat-icon` de 20 px. 16 pruebas en `tests/ui/u02int_portraitStats.test.ts`: rutas, helpers, null para ids inexistentes. Suite 1559/1559, tsc sin errores nuevos. Commit `264130a`, push OK. Capturas en `work/junie-u02int/`.
 
 ## 2026-11-17 — F36-POL: La Espeja rehecha según la lámina (Coord)
 
@@ -9851,11 +9860,11 @@ Encargo del creador: la diablica estaba «bien horrible» y la base anime tenía
 
 ## 2026-11-17 — F18-INT: pruebas de cascos, capuchas, sombreros y capas (Junie)
 
-El código para integrar los nodos de cabeza y espalda de `equipo.glb` ya estaba conectado: `arenaView.ts` pasa `worn` a `withGear()`, `gltfCharacter.wornPlacements()` usa `entry.wear` del template, y `attachHeld()` busca `obj_<itemId>` en `equipo.glb`. Lo que faltaban eran las pruebas. Se verificó que `equipo.glb` contiene 18 nodos de head/back (`obj_<itemId>`): 14 de cabeza (cascos, capuchas, sombreros) y 4 de espalda (capas). Los 18 items existen en `items.json` con el `slot` correcto. `wear` del template `personaje` define `head.joint = "head"` y `back.joint = "chest"`, huesos que existen en `personaje.glb`. 10 pruebas en `tests/f18int_heldGearHeadBack.test.ts`: items con nodo existen y tienen slot correcto, `gearNodeName` produce `obj_<id>`, `wear` del jugador y classModels tienen huesos, `withGear` con `worn` pasa `headItem`/`backItem`, `coversHair` por kind (hood/helmet sí, hat no), kinds válidos. Suite 1543/1543, tsc sin errores nuevos. Commit `87b36be`, push OK. Evidencia en `work/junie-f18int/`. Capturas de Electron omitidas (requieren escenario dedicado).
+El código para integrar los nodos de cabeza y espalda de `equipo.glb` ya estaba conectado: `arenaView.ts` pasa `worn` a `withGear()`, `gltfCharacter.wornPlacements()` usa `entry.wear` del template, y `attachHeld()` busca `obj_<itemId>` en `equipo.glb`. Lo que faltaban eran las pruebas. Se verificó que `equipo.glb` contiene 18 nodos de head/back (`obj_<itemId>`): 14 de cabeza (cascos, capuchas, sombreros) y 4 de espalda (capas). Los 18 items existen en `items.json` con el `slot` correcto. `wear` del template `personaje` define `head.joint = "head"` y `back.joint = "chest"`, huesos que existen en `personaje.glb`. 10 pruebas en `tests/render/f18int_heldGearHeadBack.test.ts`: items con nodo existen y tienen slot correcto, `gearNodeName` produce `obj_<id>`, `wear` del jugador y classModels tienen huesos, `withGear` con `worn` pasa `headItem`/`backItem`, `coversHair` por kind (hood/helmet sí, hat no), kinds válidos. Suite 1543/1543, tsc sin errores nuevos. Commit `87b36be`, push OK. Evidencia en `work/junie-f18int/`. Capturas de Electron omitidas (requieren escenario dedicado).
 
 ## 2026-11-17 — Q09-FIN: curas con origen y tecla 1 en diálogos (Junie)
 
-Dos problemas remanentes de Q09. **Curas sin origen:** la regeneración pasiva (`character.ts:622`, `healthRegen`) curaba sin emitir evento `heal`. `tickTimers()` ahora devuelve la vida regenerada; `world.ts:2411-2414` emite `{ type: 'heal', source: 'regen' }` cuando hay curación. `combatLog.ts` muestra "Regeneración" cuando source es "regen". Los demás orígenes ya tenían source: hechizos (`s.id`), consumibles (`item:${def.id}`), estados (`status:${s.def.id}`), mascotas (`pet:${pet.def.id}`). **Tecla 1 en diálogos:** ya implementado en `index.ts:1171-1174`: cuando hay diálogo abierto, `hotbarIndex` y `itemBarIndex` eligen la opción del diálogo en vez de lanzar la ranura. 9 pruebas en `tests/q09_fin.test.ts`: regeneración emite heal con source, hechizo/poción/estado muestran origen, tickTimers devuelve cantidad correcta, hotbarIndex resuelve hotbar1. Suite 1533 pruebas (9 nuevas), tsc sin errores nuevos. Commit pendiente, push pendiente. Evidencia en `work/junie-q09fin/`.
+Dos problemas remanentes de Q09. **Curas sin origen:** la regeneración pasiva (`character.ts:622`, `healthRegen`) curaba sin emitir evento `heal`. `tickTimers()` ahora devuelve la vida regenerada; `world.ts:2411-2414` emite `{ type: 'heal', source: 'regen' }` cuando hay curación. `combatLog.ts` muestra "Regeneración" cuando source es "regen". Los demás orígenes ya tenían source: hechizos (`s.id`), consumibles (`item:${def.id}`), estados (`status:${s.def.id}`), mascotas (`pet:${pet.def.id}`). **Tecla 1 en diálogos:** ya implementado en `index.ts:1171-1174`: cuando hay diálogo abierto, `hotbarIndex` y `itemBarIndex` eligen la opción del diálogo en vez de lanzar la ranura. 9 pruebas en `tests/sim/q09_fin.test.ts`: regeneración emite heal con source, hechizo/poción/estado muestran origen, tickTimers devuelve cantidad correcta, hotbarIndex resuelve hotbar1. Suite 1533 pruebas (9 nuevas), tsc sin errores nuevos. Commit pendiente, push pendiente. Evidencia en `work/junie-q09fin/`.
 
 ## 2026-11-17 — O9-RT: antorchas, ancla y giro en el runtime (Junie)
 
@@ -9863,19 +9872,19 @@ Contrato O9 aplicado al runtime (puntos 1–2 del REPORTE). `dungeon.ts`: la anc
 
 ## 2026-11-17 — UI-03: menú «Cambiar apariencia» no se cierra al elegir (Junie)
 
-Al elegir una variante, «Camuflaje» o «Color fijo» en el submenú de apariencias de una montura, `setItemLook()` emitía `changed` → `Panel.invalidate()` → `render()` → `closeContext()`, cerrando el menú. Se añadió `looksMenuOpen` (export boolean) en `itemContextMenu.ts`: `true` en `showLooks()`, `false` en `showOptions()`, `showLines()` y `close()`. `InventoryWindow.render()` y `BankPanel.render()` solo cierran `closeContext` cuando `!looksMenuOpen`. `Panel.close()` sigue cerrando sin condicional. 6 pruebas en `tests/ui03_mountLooks.test.ts`: export boolean, render condicional, dos variantes seguidas, close incondicional, `setItemLook` emite `changed`. Suite 1523/1523, tsc sin errores nuevos, `qa:electron -- montura_color` 5/5. Commit `2a58e43`, push OK.
+Al elegir una variante, «Camuflaje» o «Color fijo» en el submenú de apariencias de una montura, `setItemLook()` emitía `changed` → `Panel.invalidate()` → `render()` → `closeContext()`, cerrando el menú. Se añadió `looksMenuOpen` (export boolean) en `itemContextMenu.ts`: `true` en `showLooks()`, `false` en `showOptions()`, `showLines()` y `close()`. `InventoryWindow.render()` y `BankPanel.render()` solo cierran `closeContext` cuando `!looksMenuOpen`. `Panel.close()` sigue cerrando sin condicional. 6 pruebas en `tests/ui/ui03_mountLooks.test.ts`: export boolean, render condicional, dos variantes seguidas, close incondicional, `setItemLook` emite `changed`. Suite 1523/1523, tsc sin errores nuevos, `qa:electron -- montura_color` 5/5. Commit `2a58e43`, push OK.
 
 ## 2026-11-17 — DATA-01: id cirílico a ASCII y alias de carga (Junie)
 
-`tri_tambor_azuerо` terminaba en `о` cirílica (U+043E) en vez de `o` latina. Se reemplazó en `data/rpg/items.json`, `sets.json`, `merchants.json`, `scripts/balance/generateTriElementalSets.mjs` y `tests/rpg/equipmentRoutes.test.ts`. Se añadió `LEGACY_ID_ALIAS` en `src/ui/menus/saveStore.ts` con 6 entradas (set + 5 piezas) para que `migrateSave()` convierta los ids cirílicos de guardados viejos al nuevo id ASCII. 6 pruebas en `tests/data01_asciiIds.test.ts`: ningún id en `data/` (excluyendo `i18n/`) tiene caracteres no-ASCII; `migrateSave` resuelve itemId y setId con о cirílica en inventory y equipment. Suite 1487/1487, tsc limpio. Commit `e1f8264`, push OK.
+`tri_tambor_azuerо` terminaba en `о` cirílica (U+043E) en vez de `o` latina. Se reemplazó en `data/rpg/items.json`, `sets.json`, `merchants.json`, `scripts/balance/generateTriElementalSets.mjs` y `tests/rpg/equipmentRoutes.test.ts`. Se añadió `LEGACY_ID_ALIAS` en `src/ui/menus/saveStore.ts` con 6 entradas (set + 5 piezas) para que `migrateSave()` convierta los ids cirílicos de guardados viejos al nuevo id ASCII. 6 pruebas en `tests/ui/data01_asciiIds.test.ts`: ningún id en `data/` (excluyendo `i18n/`) tiene caracteres no-ASCII; `migrateSave` resuelve itemId y setId con о cirílica en inventory y equipment. Suite 1487/1487, tsc limpio. Commit `e1f8264`, push OK.
 
 ## 2026-11-17 — BAL-01: auditorías de balance, suma bruta frente a efecto en juego (Junie)
 
-JEQ-07 presentaba «10100 %» de XP y «102 %» de resistencia como si fueran efectos reales, pero el juego topa la XP de Aprendizaje en +100 % (`character.ts:234`, `Math.min(100, experienceGain)`) y la resistencia por elemento en `resistCap` 50 (`damage.ts:102`, `Math.min(resist, resistCap)`). Helper puro `scripts/balance/caps.ts` con `capXpGain()`, `capResist()` y `applyResistCaps()` que no importa nada de `src/`. `auditBuilds.ts` muestra en cada línea `R:bruta/efectiva%` y `XP:bruta/efectiva%`, marcando «(tope)» cuando se recorta; nueva sección «XP DE APRENDIZAJE (bruta / efecto en juego)». `auditCombat.ts` lista los escenarios de resistencia con bruta > tope. 18 pruebas en `tests/bal01_caps.test.ts`: capXpGain, capResist, applyResistCaps, build sintético que supera ambos topes. Suite 1505/1505, tsc sin errores nuevos. Salida de auditorías en `work/junie-bal01/`. Commit `156c03f`, push OK.
+JEQ-07 presentaba «10100 %» de XP y «102 %» de resistencia como si fueran efectos reales, pero el juego topa la XP de Aprendizaje en +100 % (`character.ts:234`, `Math.min(100, experienceGain)`) y la resistencia por elemento en `resistCap` 50 (`damage.ts:102`, `Math.min(resist, resistCap)`). Helper puro `scripts/balance/caps.ts` con `capXpGain()`, `capResist()` y `applyResistCaps()` que no importa nada de `src/`. `auditBuilds.ts` muestra en cada línea `R:bruta/efectiva%` y `XP:bruta/efectiva%`, marcando «(tope)» cuando se recorta; nueva sección «XP DE APRENDIZAJE (bruta / efecto en juego)». `auditCombat.ts` lista los escenarios de resistencia con bruta > tope. 18 pruebas en `tests/rpg/bal01_caps.test.ts`: capXpGain, capResist, applyResistCaps, build sintético que supera ambos topes. Suite 1505/1505, tsc sin errores nuevos. Salida de auditorías en `work/junie-bal01/`. Commit `156c03f`, push OK.
 
 ## 2026-11-17 — ED-01: Play Mode del editor (Junie)
 
-`src/editor/playMode.ts` tenía el controlador `PlayModeController` con snapshot/restore, pero el botón «▶ Probar» del editor solo mostraba un aviso. Se conectó: `index.ts` instancia el controlador con callbacks para pausar/reanudar simulación (vía flag `inPlayMode` que hace `active` devolver false durante Play Mode), aplicar el documento al mundo (dungeon.apply o host.apply) y notificar cambios de estado. `play()` llama a `enterPlayMode()` (snapshot → apply → ocultar UI); `stopPlay()` llama a `stopPlayMode()` (pausar → restore snapshot → mostrar UI). F12 durante Play Mode sale de Play Mode en vez de abrir el editor. `workspace.ts` muestra/oculta los botones ▶ Probar / ⏹ Stop según `isPlaying`. `_restoreSnapshot()` en `playMode.ts` limpia las propiedades del documento antes de `Object.assign` para eliminar objetos añadidos durante Play Mode. 12 pruebas en `tests/ed01_playMode.test.ts`: estado inicial, enter/stop, snapshot y restauración con DungeonEditorDoc real, ciclos múltiples. Suite 1517/1517, tsc limpio. Commit `15322f9`, push OK.
+`src/editor/playMode.ts` tenía el controlador `PlayModeController` con snapshot/restore, pero el botón «▶ Probar» del editor solo mostraba un aviso. Se conectó: `index.ts` instancia el controlador con callbacks para pausar/reanudar simulación (vía flag `inPlayMode` que hace `active` devolver false durante Play Mode), aplicar el documento al mundo (dungeon.apply o host.apply) y notificar cambios de estado. `play()` llama a `enterPlayMode()` (snapshot → apply → ocultar UI); `stopPlay()` llama a `stopPlayMode()` (pausar → restore snapshot → mostrar UI). F12 durante Play Mode sale de Play Mode en vez de abrir el editor. `workspace.ts` muestra/oculta los botones ▶ Probar / ⏹ Stop según `isPlaying`. `_restoreSnapshot()` en `playMode.ts` limpia las propiedades del documento antes de `Object.assign` para eliminar objetos añadidos durante Play Mode. 12 pruebas en `tests/editor/ed01_playMode.test.ts`: estado inicial, enter/stop, snapshot y restauración con DungeonEditorDoc real, ciclos múltiples. Suite 1517/1517, tsc limpio. Commit `15322f9`, push OK.
 
 ## 2026-11-17 — O8/O9 integrados: accesos y antorchas de la cripta (Claude)
 
@@ -9926,15 +9935,15 @@ Configuración pedida por el creador: `tabWidth` 4 (espacios, no tabuladores). P
 
 ## 2026-11-17 — J14: naturaleza modular en Iguanera (Junie)
 
-Integrar `naturaleza_modular.glb` sin saturar el combate. Se registraron 5 piezas (`natural_tronco_caido`, `natural_roca_alta`, `natural_roca_baja`, `natural_helecho_ancho`, `natural_palma_joven`) con dimensiones reales medidas del GLB. Se colocaron 8 instancias en Iguanera en la zona (688-715, 205-225), al sureste del muelle seguro, a más de 18m del borde del muelle y más de 60m de PNJs individuales. `natural_helecho_ancho` es atravesable; las demás son sólidas. Las piezas sólidas no se superponen y no crean cuellos de botella en discos de combate de 6m. El GLB se añadió al `import.meta.glob` de `ambientView.ts`. 11 pruebas en `tests/j14_naturaleza.test.ts`: nodos GLB, dimensiones, catálogo registrado, solidez, máximo 8 instancias, distancia a puntos críticos, discos de combate, huellas sin superposición, determinismo, presupuesto, dentro de zona Iguanera. Se actualizó el count de piezas en `ambient.test.ts` (79→84). Suite 1477/1477, tsc limpio, build OK. Commit `de1b1d3`, push OK. Evidencia en `work/junie-j14/`.
+Integrar `naturaleza_modular.glb` sin saturar el combate. Se registraron 5 piezas (`natural_tronco_caido`, `natural_roca_alta`, `natural_roca_baja`, `natural_helecho_ancho`, `natural_palma_joven`) con dimensiones reales medidas del GLB. Se colocaron 8 instancias en Iguanera en la zona (688-715, 205-225), al sureste del muelle seguro, a más de 18m del borde del muelle y más de 60m de PNJs individuales. `natural_helecho_ancho` es atravesable; las demás son sólidas. Las piezas sólidas no se superponen y no crean cuellos de botella en discos de combate de 6m. El GLB se añadió al `import.meta.glob` de `ambientView.ts`. 11 pruebas en `tests/render/j14_naturaleza.test.ts`: nodos GLB, dimensiones, catálogo registrado, solidez, máximo 8 instancias, distancia a puntos críticos, discos de combate, huellas sin superposición, determinismo, presupuesto, dentro de zona Iguanera. Se actualizó el count de piezas en `ambient.test.ts` (79→84). Suite 1477/1477, tsc limpio, build OK. Commit `de1b1d3`, push OK. Evidencia en `work/junie-j14/`.
 
 ## 2026-11-17 — J13: escenografía regional en embarcaderos (Junie)
 
-Integrar `escenografia_regional.glb` en los dos embarcaderos sin bloquear la lancha. Se registraron 3 piezas (`escena_amarradero`, `escena_baliza_costera`, `escena_poste_direcciones`) con dimensiones reales medidas del GLB (eje Y de Blender = alto). Se colocaron 8 piezas en total: 4 simétricas alrededor de (592,236) en Iguanera y 4 alrededor de (478,14) en Pedasol, conservando radio 4m libre alrededor de cada punto de lancha, corredores caminables de 3m hacia tierra y sin solapamiento con caminos. `escena_amarradero` es atravesable; baliza y poste son sólidos. El GLB se añadió al `import.meta.glob` de `ambientView.ts`. 10 pruebas en `tests/j13_escenografia.test.ts`: nodos GLB, dimensiones, catálogo registrado, solidez, radio libre, corredores, simetría, determinismo, sin botes decorativos, presupuesto. Se actualizó el count de piezas en `ambient.test.ts` (76→79). Suite 1466/1466, tsc limpio, Electron iguanera 7/7. Commit `a2cb7a7`, push OK. Evidencia en `work/junie-j13/`.
+Integrar `escenografia_regional.glb` en los dos embarcaderos sin bloquear la lancha. Se registraron 3 piezas (`escena_amarradero`, `escena_baliza_costera`, `escena_poste_direcciones`) con dimensiones reales medidas del GLB (eje Y de Blender = alto). Se colocaron 8 piezas en total: 4 simétricas alrededor de (592,236) en Iguanera y 4 alrededor de (478,14) en Pedasol, conservando radio 4m libre alrededor de cada punto de lancha, corredores caminables de 3m hacia tierra y sin solapamiento con caminos. `escena_amarradero` es atravesable; baliza y poste son sólidos. El GLB se añadió al `import.meta.glob` de `ambientView.ts`. 10 pruebas en `tests/render/j13_escenografia.test.ts`: nodos GLB, dimensiones, catálogo registrado, solidez, radio libre, corredores, simetría, determinismo, sin botes decorativos, presupuesto. Se actualizó el count de piezas en `ambient.test.ts` (76→79). Suite 1466/1466, tsc limpio, Electron iguanera 7/7. Commit `a2cb7a7`, push OK. Evidencia en `work/junie-j13/`.
 
 ## 2026-11-17 — D-01d-fix: aviso de rango agrupado (Junie)
 
-Causa: al subir de nivel, `unlockClassSpellsForLevel()` emitía un evento `rankUp` por cada hechizo de clase, y `index.ts` mostraba un `showBanner` individual por cada uno, tapándose entre sí. Los universales que subían en `recalculateSpellRanks()` no emitían ningún evento. Fix: nuevo evento `rankUpBatch` en `contracts.ts`; `gainXp()` usa `unlockClassSpellsForLevelCollect()` y `recalculateSpellRanksCollect()` para recopilar todas las subidas (clase + universales) y emitir un solo batch. `index.ts` maneja `rankUpBatch` con un único `showBanner` agrupado (máx 4 líneas y "+N más"). `learnSpell()` sigue emitiendo `rankUp` individual para pergaminos. 6 pruebas en `tests/d01d_fix.test.ts`: batch al subir de nivel, clase y universales en mismo batch, pergamino emite rankUp individual, sin batch si no sube ningún rango, un batch por nivel, rangos coinciden con spellbook. Suite 1456/1456, tsc limpio, build OK. Escenario `previa` en Electron: 9/11 OK (2 fallos pre-existentes). Commit `30857a4`, push OK. Evidencia en `work/junie-d01d-fix/`.
+Causa: al subir de nivel, `unlockClassSpellsForLevel()` emitía un evento `rankUp` por cada hechizo de clase, y `index.ts` mostraba un `showBanner` individual por cada uno, tapándose entre sí. Los universales que subían en `recalculateSpellRanks()` no emitían ningún evento. Fix: nuevo evento `rankUpBatch` en `contracts.ts`; `gainXp()` usa `unlockClassSpellsForLevelCollect()` y `recalculateSpellRanksCollect()` para recopilar todas las subidas (clase + universales) y emitir un solo batch. `index.ts` maneja `rankUpBatch` con un único `showBanner` agrupado (máx 4 líneas y "+N más"). `learnSpell()` sigue emitiendo `rankUp` individual para pergaminos. 6 pruebas en `tests/sim/d01d_fix.test.ts`: batch al subir de nivel, clase y universales en mismo batch, pergamino emite rankUp individual, sin batch si no sube ningún rango, un batch por nivel, rangos coinciden con spellbook. Suite 1456/1456, tsc limpio, build OK. Escenario `previa` en Electron: 9/11 OK (2 fallos pre-existentes). Commit `30857a4`, push OK. Evidencia en `work/junie-d01d-fix/`.
 
 ## 2026-11-17 — Saneamiento de documentación, `work/` y gobierno de agentes (coordinador)
 
@@ -9991,7 +10000,7 @@ entrada, mobiliario, empleado, inventario, salida y consola: 12/12. Evidencia:
   la regla de no rebajar rangos guardados, por lo que los hechizos de clase
   quedaban en rango 5. `spellCatalogPresets` calcula ahora su rango con
   `rankAtLevel`; los universales del catálogo conservan el rango explícito de
-  los pergaminos consumidos. Regresión en `tests/presetCoverage.test.ts`.
+  los pergaminos consumidos. Regresión en `tests/data/presetCoverage.test.ts`.
 - Contrastadas las entregas sin commit con sus filas: Crestalba v2 (F34), moneda
   histórica en bancos (F24), auditorías JEQ-07/08 y perfiles MCP. Los hallazgos
   de balance siguen siendo diagnóstico y no se aplicaron como cambios de cifras.
@@ -10015,9 +10024,9 @@ Estado comprobado sobre `d54ff5b`, con los cambios sin guardar de J12 apartados:
 
 - **D-01a** (`4e5ed9b`): en Electron, partida nueva llevada a nivel 200 con `gainXp`: los 13 hechizos de clase en rango máximo. **Fallo**: cuatro universales leídos por pergamino a nivel 200 quedaron en rango 1 (el recálculo solo corre al subir de nivel y al cargar) → D-01a-fix. La subida de rango reutiliza el evento `learned` → D-01d. Solo hay medición de balance «después» en `work/junie-d01a/`; falta la de «antes».
 - **UI-01** (`cbd5fed`): con eventos de ratón reales por CDP, doble clic equipa (4 piezas), lee pergaminos (4) y usa pociones; arrastre a casilla vacía mueve; cursor `default` en reposo y `grabbing` al arrastrar. Los `charm` no reaccionan al doble clic (por confirmar si es lo esperado).
-- **J5** (`27df8b2`): no toca `moveSpeed`. Usa una constante `DEFAULT_MOVE_SPEED = 6` en `playerAvatar.ts` en vez de leer la velocidad de la clase, y cambió las velocidades de entrada de tres casos de `tests/locomocion.test.ts`. No hay evidencia visual de que los pies no patinen: lo mira el creador.
+- **J5** (`27df8b2`): no toca `moveSpeed`. Usa una constante `DEFAULT_MOVE_SPEED = 6` en `playerAvatar.ts` en vez de leer la velocidad de la clase, y cambió las velocidades de entrada de tres casos de `tests/world/locomocion.test.ts`. No hay evidencia visual de que los pies no patinen: lo mira el creador.
 - **J2-fix, J4a-fix, J11**: pruebas en verde; sin revisión en pantalla.
-- **J12**: bloqueada dos veces; hay cambios sin guardar en `data/ambient.json`, `src/render/ambientView.ts`, `tests/ambient.test.ts` y `tests/j12_utileria.test.ts`. No se tocaron. Con ellos puestos, la consola avisa de 4 nodos que faltan en `naturaleza_suelo.glb`.
+- **J12**: bloqueada dos veces; hay cambios sin guardar en `data/ambient.json`, `src/render/ambientView.ts`, `tests/render/ambient.test.ts` y `tests/render/j12_utileria.test.ts`. No se tocaron. Con ellos puestos, la consola avisa de 4 nodos que faltan en `naturaleza_suelo.glb`.
 - **D-40** (`6ad72fe`): `arte/omp-*` vacío; todo en `work/`.
 - **D-17** (`d54ff5b`): lámina revisada. Gallote correcto. La tijereta es blanca con alas negras; la real es casi negra.
 - Evidencia: `work/claude-rev1114/` y capturas `rev-*` en `work/qa-manual/shots/`. Preguntas al creador en `ACCIONES_CREADOR.md`.
@@ -10028,15 +10037,15 @@ Causa: `pickGait()` en `playerAvatar.ts` usaba `m.runSpeed` (1.3 m/s del GLB) co
 
 ## 2026-11-14 — J4a-fix: vista previa de apuntado considera línea de visión (Junie)
 
-Causa: `syncAim()` en `spellFx.ts` usaba solo `world.inRange()` para decidir el color del indicador (`fx.ok` verde / `fx.bad` gris). Cuando el objetivo estaba en alcance pero tapado por un obstáculo, la vista previa se pintaba verde a través de paredes. Fix: agregar `&& world.hasLineOfSight()` en las líneas 527 y 536, igual que ya hace `previewSpell` en `world.ts` (línea 1685). 8 pruebas en `tests/j4a_fix_aimLineOfSight.test.ts`: enemigo detrás de muro (inRange true, hasLineOfSight false, checkCast "noLineOfSight"), sin obstáculos (ambos true, checkCast null), spells de área apuntada, y prioridad "range" sobre "noLineOfSight". `tsc` limpio, 1356/1361 pruebas verdes (5 fallos conocidos de D-00). Commit `7f76a68`, push OK. Evidencia en `work/junie-j4a-fix/`.
+Causa: `syncAim()` en `spellFx.ts` usaba solo `world.inRange()` para decidir el color del indicador (`fx.ok` verde / `fx.bad` gris). Cuando el objetivo estaba en alcance pero tapado por un obstáculo, la vista previa se pintaba verde a través de paredes. Fix: agregar `&& world.hasLineOfSight()` en las líneas 527 y 536, igual que ya hace `previewSpell` en `world.ts` (línea 1685). 8 pruebas en `tests/sim/j4a_fix_aimLineOfSight.test.ts`: enemigo detrás de muro (inRange true, hasLineOfSight false, checkCast "noLineOfSight"), sin obstáculos (ambos true, checkCast null), spells de área apuntada, y prioridad "range" sobre "noLineOfSight". `tsc` limpio, 1356/1361 pruebas verdes (5 fallos conocidos de D-00). Commit `7f76a68`, push OK. Evidencia en `work/junie-j4a-fix/`.
 
 ## 2026-11-14 — J2-fix: efectos por hechizo sin meshes huérfanos (Junie)
 
-Causa: `onCast()` en `spellFx.ts` hacía `return` después de `playCast()` cuando había perfil visual, saltando todo el flujo genérico. Los proyectiles (`searing_mark`, `glacial_lance`, `vertigo_whistle`, `spark`, `piercing_shot`) quedaban quietos en el lanzador; las áreas perdían su forma real. Fix: el perfil ahora solo cambia el aspecto — los proyectiles se registran en `this.projectiles` para que viajen y se liberen, y las áreas sin proyectil conservan `buildAreaShape()`. Método `buildAreaShape()` extraído como compartido. 4 pruebas en `tests/j2fix_spellFxProfiles.test.ts`: 9 perfiles sin meshes huérfanos tras 5 s, proyectiles single/line registrados, áreas con forma. `tsc` limpio, 1348/1353 pruebas verdes (5 fallos conocidos de D-00). Escenario `previa` en Electron 11/11 (usa `gust` con perfil). Commit `16ca9b5`, push OK. Evidencia en `work/junie-j2fix/`.
+Causa: `onCast()` en `spellFx.ts` hacía `return` después de `playCast()` cuando había perfil visual, saltando todo el flujo genérico. Los proyectiles (`searing_mark`, `glacial_lance`, `vertigo_whistle`, `spark`, `piercing_shot`) quedaban quietos en el lanzador; las áreas perdían su forma real. Fix: el perfil ahora solo cambia el aspecto — los proyectiles se registran en `this.projectiles` para que viajen y se liberen, y las áreas sin proyectil conservan `buildAreaShape()`. Método `buildAreaShape()` extraído como compartido. 4 pruebas en `tests/sim/j2fix_spellFxProfiles.test.ts`: 9 perfiles sin meshes huérfanos tras 5 s, proyectiles single/line registrados, áreas con forma. `tsc` limpio, 1348/1353 pruebas verdes (5 fallos conocidos de D-00). Escenario `previa` en Electron 11/11 (usa `gust` con perfil). Commit `16ca9b5`, push OK. Evidencia en `work/junie-j2fix/`.
 
 ## 2026-11-14 — UI-01: doble clic y arrastre en la mochila (Junie)
 
-Causa raíz: `drag.ts` llamaba a `preventDefault()` en `pointerdown` antes de confirmar el arrastre, bloqueando la cadena mousedown→click→dblclick. Fix: reemplazar por `setPointerCapture()`/`releasePointerCapture()` para mantener el control del puntero sin impedir los eventos de clic. Cursor: `.cell.filled` vuelve a `cursor: default`; `grabbing` solo con `body.is-dragging` (durante arrastre real). 11 pruebas en `tests/ui01_inventoryDblclick.test.ts`: decisión pura por tipo de objeto (equipar vs. usar), equipar espada, usar poción, leer pergamino, y moveItem() sin equipar. Escenario `mochila` en Electron: 5/5. `tsc` limpio, 1344/1349 pruebas verdes (5 fallos conocidos de D-00). Commit `cbd5fed`, push OK. Evidencia en `work/junie-ui01/`.
+Causa raíz: `drag.ts` llamaba a `preventDefault()` en `pointerdown` antes de confirmar el arrastre, bloqueando la cadena mousedown→click→dblclick. Fix: reemplazar por `setPointerCapture()`/`releasePointerCapture()` para mantener el control del puntero sin impedir los eventos de clic. Cursor: `.cell.filled` vuelve a `cursor: default`; `grabbing` solo con `body.is-dragging` (durante arrastre real). 11 pruebas en `tests/rpg/ui01_inventoryDblclick.test.ts`: decisión pura por tipo de objeto (equipar vs. usar), equipar espada, usar poción, leer pergamino, y moveItem() sin equipar. Escenario `mochila` en Electron: 5/5. `tsc` limpio, 1344/1349 pruebas verdes (5 fallos conocidos de D-00). Commit `cbd5fed`, push OK. Evidencia en `work/junie-ui01/`.
 
 ## 2026-11-14 — D-01a: rango automático por nivel (Junie)
 
@@ -10055,7 +10064,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 ## JL-36: pruebas de deshacer/rehacer del editor (2026-11-20)
 
 - **Qué:** 16 pruebas dedicadas de undo/redo para `EditorDoc`: colocar (casa, árbol, estanque), mover (prop, PNJ, scatter adoptado), girar (casa 90°, placement 15°), borrar (prop, placement), casos compuestos (undo múltiple, redo tras nuevo cambio, begin/commit sin cambios, dirtyFiles).
-- **Archivos:** `tests/jl36_editorUndoRedo.test.ts` (nuevo).
+- **Archivos:** `tests/world/jl36_editorUndoRedo.test.ts` (nuevo).
 - **Validación:** 16/16 pruebas verdes, `npx tsc --noEmit` sin errores nuevos, suite 3078/3079 (1 fallo pre-existente JL-04).
 - **Commit:** `5c9cf1c`, push OK.
 - **Evidencia:** salida de pruebas en esta sesión.
@@ -10064,13 +10073,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 - **Qué:** Script que extrae las rutas `src/…`, `data/…`, `scripts/…`, `tests/…`, `electron/…`, `assets/…`, `docs/…` citadas en `docs/ESTADO_ACTUAL.md` y verifica que existan. Expande patrones `{a,b}`, normaliza `:linea`, `<id>` y `NNN.json`.
 - **Resultado:** 168 rutas citadas, 0 rotas.
-- **Pruebas:** 13 pruebas verdes (`tests/jl37_checkDocs.test.ts`): expandBraces (4), normalizeRoute (3), extractRoutes (5), integración contra documento real (1).
+- **Pruebas:** 13 pruebas verdes (`tests/data/jl37_checkDocs.test.ts`): expandBraces (4), normalizeRoute (3), extractRoutes (5), integración contra documento real (1).
 - **Typecheck:** sin errores nuevos (solo `scripts/balance/balM3.ts` ajeno).
 - **Commit:** `4d94fed`. Push OK.
 
 ## 2026-11-20 — JL-47: Rework del Compendio (Junie)
 
-**Commit:** `22f758b`. **Archivos:** `src/rpg/compendium.ts`, `src/ui/menus/compendium.ts`, `src/ui/styles/menus.css`, `tests/jl47_compRework.test.ts`.
+**Commit:** `22f758b`. **Archivos:** `src/rpg/compendium.ts`, `src/ui/menus/compendium.ts`, `src/ui/styles/menus.css`, `tests/data/jl47_compRework.test.ts`.
 
 **Qué se hizo:** Rework completo de la ventana del Compendio:
 1. **CompendiumItem** extendido con `slot`, `category`, `kind`, `implicit`, `rolls`, `weapon`, `setId`, `weight`.
@@ -10100,7 +10109,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-21 — JL-87: Ñeque y tapir de FA-06 integrados (Junie)
 
-**Archivos:** `data/assets.json`, `tests/jl87_nequeTapir.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `data/assets.json`, `tests/data/jl87_nequeTapir.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 2 plantillas GLB registradas en `data/assets.json` (`neque`, `tapir`) con clips medidos desde los GLB. `enemy.darien_neque` y `enemy.darien_tapir` cambiados de `wolf` (bestia) a sus propios templates. Ambos usan clips estándar (Reposo/Caminar/Atacar/Golpeado/Morir) con evento hit en t=0.5. Alturas: neque 0.36 m (agutí/roedor), tapir 1.09 m (mamífero forestal).
 
@@ -10132,15 +10141,15 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Verificación:** `node scripts/qaElectron.mjs fisicas` — 4/4 checks en verde, tsc sin errores nuevos.
 ## 2026-11-21 — JL-96: Prueba de migración de partida vieja (HUD scale + cámara) (Junie)
 
-**Archivos:** `tests/jl96_migration.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/ui/jl96_migration.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Prueba de migración de guardados viejos que verifica que una partida creada antes de JL-59 (escala del HUD como número único) y JL-65 (modo de cámara legacy) carga correctamente con los valores migrados. Cubre: (1) `parseScales()` — migra números a `{x, y}`, conserva `{x, y}` ya migrados, mezcla de ambos, clamp de valores fuera de rango, inputs nulos; (2) `normalizeProfiles()` — perfiles con scales numéricas y perfiles sin scales; (3) `normalizeOptions()` — migración de `cameraMode` legacy (follow→manual, smart→auto, autoFocus→combat), modos nuevos se conservan, modos desconocidos vuelven al por defecto; (4) integración completa — partida con ambos datos viejos carga sin perder información; (5) `loadOptions()` desde SaveStore con cameraMode legacy. Se corrigieron errores de tipo del archivo de prueba existente (sin commit) de una ejecución anterior: `HudProfileState.active` es un string ID, no el perfil — se busca en `state.profiles`; y los accesos a `.x`/`.y` requieren verificar defined primero.
 
 **Validación:** 19 pruebas verdes (jl96_migration.test.ts). Suite 3461/3462 (1 fallo pre-existente assets.test.ts de OMP). Typecheck limpio (solo balM3.ts ajeno).
 
-**Evidencia:** `tests/jl96_migration.test.ts` (archivo existente corregido).
+**Evidencia:** `tests/ui/jl96_migration.test.ts` (archivo existente corregido).
 
-**JL-99: auditoría nombre↔modelo automatizada.** Script `scripts/audit/nombreModelo.ts` que cruza los nombres de criaturas de `data/rpg/enemies.json` con los modelos 3D de `data/assets.json` y genera la tabla de discordancias en `work/junie-jl-99/`. 78 arquetipos auditados: 19 discordancias (6 alta, 7 media, 6 baja), 59 correctos. 11 pruebas en `tests/jl99_nombreModelo.test.ts` que limitan las discordancias a ≤24. Typecheck limpio, build OK.
+**JL-99: auditoría nombre↔modelo automatizada.** Script `scripts/audit/nombreModelo.ts` que cruza los nombres de criaturas de `data/rpg/enemies.json` con los modelos 3D de `data/assets.json` y genera la tabla de discordancias en `work/junie-jl-99/`. 78 arquetipos auditados: 19 discordancias (6 alta, 7 media, 6 baja), 59 correctos. 11 pruebas en `tests/data/jl99_nombreModelo.test.ts` que limitan las discordancias a ≤24. Typecheck limpio, build OK.
 
 ## 2026-11-21 — JL-108: Propuestas para la bolsa siguiente (Junie)
 
@@ -10195,7 +10204,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-23 — JL-164: utilería de la cripta visible (Junie)
 
-**Archivos:** `src/render/dungeonView.ts`, `tests/jl164_checkProps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/render/dungeonView.ts`, `tests/world/jl164_checkProps.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:**
 - **Causa:** `CRYPT_PROP_URLS` en `dungeonView.ts` usaba `import.meta.glob('/assets/models/utileria_cripta.glb', ...)` con `eager: true`, pero el archivo no era alcanzable desde el glob (no estaba en ningún entry point de Vite). La promesa de `cryptPropModel()` fallaba y `.catch(() => {})` tragaba el error en silencio → 0 meshes `dProp-*` en escena.
@@ -10204,7 +10213,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 **Validación:** Suite 3727/3727 en verde, tsc limpio (solo balM3.ts ajeno), build OK. Pruebas de antorchas (j16, tor01, jl64b, jl88, jl144) sin regresiones.
 
-**Evidencia:** `tests/jl164_checkProps.test.ts` (3 pruebas verdes).
+**Evidencia:** `tests/world/jl164_checkProps.test.ts` (3 pruebas verdes).
 
 ## 2026-11-23 — JL-179: Error que no se traga (Junie)
 
@@ -10223,7 +10232,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 **Qué se hizo:**
 - **Hoja de fallos:** `scripts/validarAjusteEquipo.mjs` carga `<héroe>.glb` + `equipo.glb` con Babylon (NullEngine), replica `attachFitted` con la tabla y posea Reposo/Correr/Atacar cuadro a cuadro (24 por héroe, seis héroes, hombre y mujer). Cuenta la piel que ASOMA por delante de la superficie de la pieza (>5 mm en la normal, cono 55°, pared tapada descartada por placa/plantilla/rayos). Antes: **25 072 puntos**; lo peor, los guantes en las manos (21 463) y la blusa en el pecho (2 095).
 - **Arreglo de los 10 primeros:** el generador `equipo_diablica.py` aplica ahora correcciones medidas a la tabla — guantes +19 % grueso y +44 % largo sobre su eje, puños de la blusa +6 % y +15 %, torso 10 % más bajo y 8 mm atrás / 12 mm abajo (las hombreras, sin tocar: medido, la blusa baja más sin moverlas) —, y recorta toda escala al 0,8..1,6 que fija el test EQ-10. Después: **11 341 (−55 %)**: guantes 8 194 (−62 %), blusa 1 337 (−36 %), amuleto 154 (−48 %). `equipo.glb` intacto; `--solo-ajuste` reescribe solo la tabla.
-- **Validación:** `node scripts/validarAjusteEquipo.mjs` en verde (listón total ≤ 12 000, guantes ≤ 8 300, blusa ≤ 2 200; con la tabla vieja FALLA las tres cifras, comprobado). `tests/eq10_diablicaEspeja.test.ts` + `tests/modelos.test.ts` 17/17. `npm run docs:check` en verde. Los dos fallos de suite que había en master (`assets.test.ts`, `jl168_procedencia`) los cierra esta entrada al restaurar la fila de PROCEDENCIA; `jl42_compPreview` pasa solo (flake de tiempo en paralelo).
+- **Validación:** `node scripts/validarAjusteEquipo.mjs` en verde (listón total ≤ 12 000, guantes ≤ 8 300, blusa ≤ 2 200; con la tabla vieja FALLA las tres cifras, comprobado). `tests/rpg/eq10_diablicaEspeja.test.ts` + `tests/world/modelos.test.ts` 17/17. `npm run docs:check` en verde. Los dos fallos de suite que había en master (`assets.test.ts`, `jl168_procedencia`) los cierra esta entrada al restaurar la fila de PROCEDENCIA; `jl42_compPreview` pasa solo (flake de tiempo en paralelo).
 
 **Evidencia:** `work/omp-pol08/` — `fallos_antes.json` y `fallos_despues.json` (hojas completas), `lamina_antes_despues_cazador.png` y `lamina_antes_despues_centinelaF.png` (muñeco de la mochila en Electron, frente y lado, mismo encuadre), `ajusteEquipo_BASE.json` (tabla antes).
 
@@ -10231,7 +10240,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-23 — JL-196: pruebas de boats.ts, cartography.ts y locomotion.ts
 
-**Archivos:** `tests/jl196_worldBoats.test.ts`, `tests/jl196_cartography.test.ts`, `tests/jl196_locomotion.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/world/jl196_worldBoats.test.ts`, `tests/world/jl196_cartography.test.ts`, `tests/world/jl196_locomotion.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué:** 43 pruebas puras para tres módulos de `src/world/` sin cobertura previa:
 - `boats.ts` (18 pruebas): `boatAt` (radio de clic, más cercana, borde, lista vacía), `boatOpen` (misión requerida, piedra conocida, sin requisito), `canBoard` (en muelle, dentro/fuera del radio, borde), `parseBoats` (parseo válido, vacío, id repetido, campos opcionales).
@@ -10243,13 +10252,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-23 — JL-205: pruebas de crowd.ts (Junie)
 
-**Archivos:** `tests/jl205_crowd.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/sim/jl205_crowd.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 17 pruebas unitarias para `separate()` de `src/sim/crowd.ts` (separación de cuerpos en la multitud). Cubren: cuerpos solapados, separados, tocándose en el borde, casi superpuestos, cuerpo fijo (no se mueve, solo empuja), tres cuerpos con una llamada y con varias, slide contra pared (no atraviesa obstáculos), radios distintos, maxRadius, array vacío, un solo cuerpo, fijo con varios cuerpos, y separación en diagonal.
 
 **Hallazgo:** `crowd.ts:32-36` — cuando dos cuerpos están exactamente en la misma posición (d < 1e-6), el código fija `d = 1` para calcular la dirección de separación, pero luego `push = (minD - d) / 2` usa ese d=1, dando push=0. Los cuerpos no se separan. No se arregla: el creador decide si es relevante (los spawns del juego rara vez colocan dos cuerpos en la misma coordenada exacta).
 
-**Validación:** `npx vitest run tests/jl205_crowd.test.ts` 17/17 en verde. `npx tsc --noEmit` limpio (solo balM3.ts ajeno).
+**Validación:** `npx vitest run tests/sim/jl205_crowd.test.ts` 17/17 en verde. `npx tsc --noEmit` limpio (solo balM3.ts ajeno).
 
 ## 2026-11-23 — JL-214: escenario `barriada` en qaElectron.mjs (Junie)
 
@@ -10264,11 +10273,11 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-23 — JL-215: guardado dentro de la barriada (Junie)
 
-**Archivos:** `src/rpg/contracts.ts`, `src/scenes/houseScene.ts`, `src/main.ts`, `tests/jl215_barriadaSave.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/rpg/contracts.ts`, `src/scenes/houseScene.ts`, `src/main.ts`, `tests/rpg/jl215_barriadaSave.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Al guardar dentro de la barriada Praderas del Norte, el guardado no recordaba que el jugador estaba dentro: al cargar, aparecía en el mapa base junto a la Piedra Pintada pero nunca entraba en la barriada. Causa: `currentPlace()` guardaba la posición de la piedra como `scene: 'overworld'` y `enterPlace()` no tenía forma de saber que debía llamar a `houses?.enterBarriada()`. Arreglo: campo opcional `barriada` en `SavePlace`, getter `inBarriada` en `HouseScene`, `currentPlace()` lo marca al guardar, `enterPlace()` lo lee al cargar y entra en la barriada. Guardados viejos sin el campo no se ven afectados.
 
-**Validación:** `tests/jl215_barriadaSave.test.ts` 6/6 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno). Build falla por balM3.ts ajeno (pre-existente).
+**Validación:** `tests/rpg/jl215_barriadaSave.test.ts` 6/6 en verde. `npx tsc --noEmit` sin errores nuevos (solo balM3.ts ajeno). Build falla por balM3.ts ajeno (pre-existente).
 
 ---
 ## 2026-11-23 — JL-220: fugas al entrar y salir de la barriada y la casa (Junie)
@@ -10286,13 +10295,13 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-23 — JL-229: zonas hostiles con áreas dentro del mundo (Junie)
 
-**Archivos:** `tests/jl229_hostileZones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl229_hostileZones.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** 4 pruebas que verifican que cada zona hostil activa tiene al menos un área y que todas las áreas caen dentro del mundo (límites de `terrain.json.world`). Las 9 zonas hostiles sin áreas (`baru`, `chame`, `boquete`, `cerro_punta`, `darien`, `bocas`, `perlas`, `fortuna`, `ancon`) están documentadas como planificadas (`"planned"` en `data/zones.json`): sus monstruos se usan por `extends` en zonas de Herrera, pero no tienen áreas propias porque no caben en el mundo actual.
 
-**Validación:** `npx vitest run tests/jl229_hostileZones.test.ts` → 4/4 en verde. Suite completa 4385/4385. Typecheck limpio salvo `scripts/balance/balM3.ts` (ajeno).
+**Validación:** `npx vitest run tests/data/jl229_hostileZones.test.ts` → 4/4 en verde. Suite completa 4385/4385. Typecheck limpio salvo `scripts/balance/balM3.ts` (ajeno).
 
-**Evidencia:** `tests/jl229_hostileZones.test.ts`.
+**Evidencia:** `tests/data/jl229_hostileZones.test.ts`.
 
 ---
 **Fecha:** 2026-11-23
@@ -10300,9 +10309,9 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 **Qué se hizo:** 402 pruebas que verifican los 100 pisos de la cripta: cada piso tiene escalera de subida (`upStairs`) sobre baldosa caminable; cada piso salvo el último (índice 99) tiene escalera de bajada (`downStairs`) sobre baldosa caminable; el último piso no tiene bajada; subida y bajada no comparten baldosa; los pisos manuales 0-4 tienen las coordenadas de escaleras declaradas en `cripta-tulivieja.json` verificadas.
 
-**Validación:** `npx vitest run tests/jl232_cryptStairs.test.ts` → 402/402 en verde. Typecheck limpio salvo `scripts/balance/balM3.ts` (ajeno).
+**Validación:** `npx vitest run tests/world/jl232_cryptStairs.test.ts` → 402/402 en verde. Typecheck limpio salvo `scripts/balance/balM3.ts` (ajeno).
 
-**Evidencia:** `tests/jl232_cryptStairs.test.ts`.
+**Evidencia:** `tests/world/jl232_cryptStairs.test.ts`.
 
 ---
 **Fecha:** 2026-11-24
@@ -10327,7 +10336,7 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-24 — JL-264: 4 skins del indicador de apuntado (J)
 
-**Archivos:** `src/render/fx/aimSkins.ts`, `src/render/fx/aimGhosts.ts`, `src/render/fx/spellFx.ts`, `src/render/devVisual.ts`, `src/ui/menus/screens/devVisualOptions.ts`, `src/main.ts`, `data/i18n/en.json`, `tests/jl264_aimSkins.test.ts`.
+**Archivos:** `src/render/fx/aimSkins.ts`, `src/render/fx/aimGhosts.ts`, `src/render/fx/spellFx.ts`, `src/render/devVisual.ts`, `src/ui/menus/screens/devVisualOptions.ts`, `src/main.ts`, `data/i18n/en.json`, `tests/render/jl264_aimSkins.test.ts`.
 
 **Qué se hizo:** Sistema de skins para el indicador de apuntado (OMP-POL-12). Cuatro skins puramente geométricas (simple, doble anillo, brillante, diamante) que cambian el marcador del objetivo, la línea de trayectoria y el aro de aterrizaje. Selector en Opciones → Desarrollo. La interfaz `AimSkinDef` permite añadir skins con modelos/texturas de Blender en el futuro sin cambiar el código.
 
@@ -10358,31 +10367,31 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-27 — JL-388: contar daño efectivo tras escudos (Junie)
 
-**Archivos:** `src/sim/events.ts`, `src/sim/groupLedger.ts`, `src/sim/world.ts`, `tests/jl388_groupLedgerEffectiveDamage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `src/sim/events.ts`, `src/sim/groupLedger.ts`, `src/sim/world.ts`, `tests/data/jl388_groupLedgerEffectiveDamage.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** `GroupLedger` mantiene `damageDealt` como bruto y añade `effectiveDamageDealt` con el daño que alcanzó la vida tras resistencias y escudos. `World.strike()` conserva `amount` y el orden del evento de daño antes del evento de baja, y adjunta el valor devuelto por `Actor.takeDamage()`; el daño compartido también incluye su valor postescudo. La participación sigue usando el bruto.
 
-**Validación:** `tests/jl388_groupLedgerEffectiveDamage.test.ts` 1/1: un impacto real genera daño bruto positivo, el escudo absorbe todo, la vida no cambia y el contador efectivo queda en cero. `npm test`: 434 archivos, 5.097 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en los tres proyectos; `npm run docs:check` limpio. No aplica Electron: cambio de métrica sin efecto visual.
+**Validación:** `tests/data/jl388_groupLedgerEffectiveDamage.test.ts` 1/1: un impacto real genera daño bruto positivo, el escudo absorbe todo, la vida no cambia y el contador efectivo queda en cero. `npm test`: 434 archivos, 5.097 aprobadas, 1 omitida y 1 `todo`; `npm run typecheck` limpio en los tres proyectos; `npm run docs:check` limpio. No aplica Electron: cambio de métrica sin efecto visual.
 
 **Evidencia:** `work/junie-jl388/RESULTADO.md`.
 
 ## 2026-11-28 — PJ-H01: héroes hombre nuevos (Claude)
 
-**Archivos:** `scripts/blender/heroe_hombre.py`, `scripts/blender/validar_heroe_hombre.py`, `assets/models/heroes_h/{centinela,oraculo,cazador}.glb`, `data/assets.json`, `data/art/ajusteEquipo.json`, `scripts/blender/equipo_diablica.py`, `PROCEDENCIA.md`, `src/world/look.ts`, `src/render/characters/{playerLook,gltfCharacter}.ts`, `tests/characterAppearance.test.ts`, `tests/eq10_diablicaEspeja.test.ts`, docs.
+**Archivos:** `scripts/blender/heroe_hombre.py`, `scripts/blender/validar_heroe_hombre.py`, `assets/models/heroes_h/{centinela,oraculo,cazador}.glb`, `data/assets.json`, `data/art/ajusteEquipo.json`, `scripts/blender/equipo_diablica.py`, `PROCEDENCIA.md`, `src/world/look.ts`, `src/render/characters/{playerLook,gltfCharacter}.ts`, `tests/rpg/characterAppearance.test.ts`, `tests/rpg/eq10_diablicaEspeja.test.ts`, docs.
 
 **Qué se hizo:** Los tres héroes hombre se rehacen con la cabeza de Universal Base Characters (recortada al cuello, sin hombros ni trapecio que asomen por la nuca) y la ropa de los trajes de fantasía de Quaternius (CC0, fila en `PROCEDENCIA.md`): Ranger para centinela y cazador, Peasant para el oráculo. La textura del traje pasa a gris por clases (tela, ribete, metal) para que el tinte del jugador se vea; la piel se neutraliza (la base ya era morena y el tinte la multiplicaba hasta el negro), los ojos llevan iris y pupila propios y los peinados largo y moño se suben ~3 cm para cubrir la coronilla. En el motor, la ranura de tinte se toma tras el último `:` (`paletteSlot`): con el primero, `player:heroe_x:cloth` no casaba y todo material con prefijo quedaba blanco. Las cejas (`Ceja_<estilo>`) se eligen como cara y peinado. La tabla de ajuste del ajuar de La Espeja añade los tres GLB nuevos generados con `equipo_diablica.py --solo-ajuste`; las seis entradas anteriores se dejan como estaban, porque regenerarlas hoy las mueve hasta 0,53 (el generador ya no reproduce la tabla publicada; no se tocó). Triángulos visibles 9.489–12.090 por héroe, 3,4–4,1 MB.
 
-**Cómo se verificó:** validador 3/3; `tests/characterAppearance.test.ts` 8/8 y EQ-10 6/6; `npm test` sin fallos propios (fallan JL-167 por `assets/models/candidatos/` de `benchCrowd.ts`, trabajo en curso de otro agente, y por carga a veces jl42, que pasa solo); `npm run typecheck`, `npm run build`, `checkPublishable` y `npm run docs:check` limpios. Electron (`work/claude-pjh01/qa.js`): los tres cargan con sus ranuras, frente, 3/4, espalda y andar.
+**Cómo se verificó:** validador 3/3; `tests/rpg/characterAppearance.test.ts` 8/8 y EQ-10 6/6; `npm test` sin fallos propios (fallan JL-167 por `assets/models/candidatos/` de `benchCrowd.ts`, trabajo en curso de otro agente, y por carga a veces jl42, que pasa solo); `npm run typecheck`, `npm run build`, `checkPublishable` y `npm run docs:check` limpios. Electron (`work/claude-pjh01/qa.js`): los tres cargan con sus ranuras, frente, 3/4, espalda y andar.
 
 **Evidencia:** `work/claude-pjh01/electron_v1.jpg` (antes: ropa blanca y piel en la nuca), `electron_v2.jpg`, `electron_v3.jpg`, `caras_v1.jpg`, `oraculo_pelo.jpg`.
 
 ## 2026-11-28 — PJ-H04: cara anime de la Diablica en las heroínas, retratos y emblemas de Codex (Claude)
 
-**Archivos:** `scripts/blender/cabeza_anime.py` (nuevo), `scripts/blender/heroe_hombre.py` (`--sexo m`, `--anime`), `scripts/blender/validar_heroe_hombre.py`, `scripts/blender/equipo_diablica.py`, `assets/models/heroes_m/{centinela,oraculo,cazador}_f.glb`, `assets/portraits/{ember_vanguard,storm_weaver,mangrove_hunter}_{m,f}.png`, `assets/icons/classes/*.png`, `data/assets.json`, `data/art/ajusteEquipo.json`, `src/render/characters/gltfCharacter.ts`, `tests/characterAppearance.test.ts`, `tests/eq10_diablicaEspeja.test.ts`, `PROCEDENCIA.md`, docs.
+**Archivos:** `scripts/blender/cabeza_anime.py` (nuevo), `scripts/blender/heroe_hombre.py` (`--sexo m`, `--anime`), `scripts/blender/validar_heroe_hombre.py`, `scripts/blender/equipo_diablica.py`, `assets/models/heroes_m/{centinela,oraculo,cazador}_f.glb`, `assets/portraits/{ember_vanguard,storm_weaver,mangrove_hunter}_{m,f}.png`, `assets/icons/classes/*.png`, `data/assets.json`, `data/art/ajusteEquipo.json`, `src/render/characters/gltfCharacter.ts`, `tests/rpg/characterAppearance.test.ts`, `tests/rpg/eq10_diablicaEspeja.test.ts`, `PROCEDENCIA.md`, docs.
 
 **Qué se hizo:** Las tres heroínas pasan al cuerpo nuevo (ropa Fantasy femenina de Quaternius sobre la base UBC, mismos clips que los hombres) con la cabeza de la Diablica Espeja: cara y cuello de su malla `Cuerpo` con su textura pintada (ranura `:rostro`, sin tinte), escalados a la cabeza del héroe y con los pesos de la cara UBC copiados por cercanía; del pelo de la Diablica queda el flequillo y los mechones de los lados (la coleta chocaba). La calva que en la Diablica tapa el tocado se cubre con los peinados UBC (corto, largo y moño) escalados a la cabeza nueva, con el flequillo unido y pasado a gris para que se tiña igual. Sólo hay `Cara_0`: el motor la usa para cualquier variante de cara (`pieceChooser` con las piezas del modelo). Plantillas `*_f` a `heroes_m/` con altura 1,65 y anclas de cabeza/sombrero/espalda medidas (PROPUESTA, sombrero sin revisar). Ajuste del ajuar de La Espeja añadido para los tres GLB nuevos sin tocar las entradas anteriores. Con las imágenes de Codex se sustituyen los seis retratos de clase y los tres emblemas por los «base» (el emblema del espejo no tiene clase); las hojas de personaje quedan como referencia para las caras de hombre.
 
-**Cómo se verificó:** validador 6/6 (heroínas 10 027–11 638 triángulos, 4,1–4,8 MB); `validar_aux_icons.py` 101 PNG; `tests/characterAppearance.test.ts` 9/9, EQ-10 6/6; `npm test` sin fallos propios (jl42 por carga, pasa solo); `npm run typecheck`, `npm run build`, `checkPublishable` y `npm run docs:check` limpios. Electron (`work/claude-pjh04/qa.js`): las tres cargan `heroes_m/` con cara, peinado y flequillo teñidos; frente, 3/4, espalda y andar.
+**Cómo se verificó:** validador 6/6 (heroínas 10 027–11 638 triángulos, 4,1–4,8 MB); `validar_aux_icons.py` 101 PNG; `tests/rpg/characterAppearance.test.ts` 9/9, EQ-10 6/6; `npm test` sin fallos propios (jl42 por carga, pasa solo); `npm run typecheck`, `npm run build`, `checkPublishable` y `npm run docs:check` limpios. Electron (`work/claude-pjh04/qa.js`): las tres cargan `heroes_m/` con cara, peinado y flequillo teñidos; frente, 3/4, espalda y andar.
 
 **Pendiente:** caras de hombre anime (las hojas de Codex piden rasgos propios; la de la Diablica es femenina), caras distintas por variante, que el tono de piel elegido llegue a la cara pintada (hoy sólo a las manos) y bajar algo el rubor, que en el juego se ve fuerte.
 
@@ -10390,17 +10399,17 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-28 — CRIPTA-100: Berto baja hasta el piso 100 (Claude)
 
-**Archivos:** `data/rpg/npcs.json`, `data/i18n/en.content.json`, `tests/cripta100_bertoPisos.test.ts`, docs.
+**Archivos:** `data/rpg/npcs.json`, `data/i18n/en.content.json`, `tests/world/cripta100_bertoPisos.test.ts`, docs.
 
 **Qué se hizo:** Berto Candado ofrecía bajar sólo hasta el piso 50; la cripta tiene 100 y `enterDungeon` no tenía tope, así que bastaba con las opciones. Se añaden «Bajar al piso 60.» … «Bajar al piso 100.» (índices 59…99) con su traducción.
 
-**Cómo se verificó:** `tests/cripta100_bertoPisos.test.ts` 2/2 (pisos ofrecidos y texto/traducción de cada uno). Electron: con llave, el diálogo lista las 13 opciones y elegir el piso 100 entra en «Cripta de la Tulivieja · piso 100 · niv. 99–100». El servidor Vite del QA manual servía el `npcs.json` anterior hasta reiniciarlo (no detectó el cambio). El escenario `criptaBerto` de `qaElectron.mjs` comprueba con `includes`, así que sigue valiendo.
+**Cómo se verificó:** `tests/world/cripta100_bertoPisos.test.ts` 2/2 (pisos ofrecidos y texto/traducción de cada uno). Electron: con llave, el diálogo lista las 13 opciones y elegir el piso 100 entra en «Cripta de la Tulivieja · piso 100 · niv. 99–100». El servidor Vite del QA manual servía el `npcs.json` anterior hasta reiniciarlo (no detectó el cambio). El escenario `criptaBerto` de `qaElectron.mjs` comprueba con `includes`, así que sigue valiendo.
 
 **Evidencia:** `work/claude-cripta100/cripta100-berto-opciones.jpg`, `cripta100-piso-100.jpg`.
 
 ## 2026-11-28 — JL-472: nivel de recetas dentro del máximo del oficio (Junie)
 
-**Archivos:** `tests/jl472_recipeProfessionLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `tests/data/jl472_recipeProfessionLevel.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí una prueba dedicada que verifica todas las recetas contra `rules.maxLevel`, el máximo común declarado por el esquema actual de `professions.json`. El control negativo acepta una receta al nivel máximo y detecta una por encima; no se modificaron datos, cifras ni comportamiento.
 
@@ -10410,11 +10419,11 @@ Función pura `rankAtLevel(def, level, maxLevel, cfg)` en `src/rpg/spellRank.ts`
 
 ## 2026-11-29 — RJ-06: escenario Electron de jefes por zona (Junie)
 
-**Archivos:** `scripts/qaElectron.mjs`, `tests/rj06_zoneBosses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
+**Archivos:** `scripts/qaElectron.mjs`, `tests/data/rj06_zoneBosses.test.ts`, `docs/TAREAS.md`, `docs/BITACORA.md`, `work/prompts-noche/COLA_JUNIE.md`.
 
 **Qué se hizo:** Añadí `rj06JefesZona` para comprobar al Sato en Azuero, Canajagua y Sabanas. En cada zona el modelo aparece, el jefe ejecuta un ataque real que daña al jugador y muere mediante un ataque básico ordenado por `World.commandAttack()` tras preparar su vida a 1 con depuración. Añadí una prueba que fija la cobertura del jefe explícito y las tres zonas activas. No se modificaron reglas ni datos productivos.
 
-**Validación:** Electron 12/12, con 21, 22 y 19 puntos de daño en las tres zonas, eventos de baja y lanzamiento comprobados, nueve capturas revisadas y consola limpia. `tests/rj06_zoneBosses.test.ts`: 1/1; `npm test` y `npx vitest run`: 471 archivos, 5.234 aprobadas, 1 omitida y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios.
+**Validación:** Electron 12/12, con 21, 22 y 19 puntos de daño en las tres zonas, eventos de baja y lanzamiento comprobados, nueve capturas revisadas y consola limpia. `tests/data/rj06_zoneBosses.test.ts`: 1/1; `npm test` y `npx vitest run`: 471 archivos, 5.234 aprobadas, 1 omitida y 1 `todo`, sin fallos. `npx tsc --noEmit`, `npm run typecheck`, `npm run docs:check` (251 rutas), `node --check scripts/qaElectron.mjs` y `git diff --check` limpios.
 
 **Evidencia:** `work/junie-rj06/electron/` (capturas `rj06-<zona>-<fase>.jpg`).
 
@@ -10454,5 +10463,5 @@ El coordinador integra el candidato y comprueba en Electron el color del anillo 
 
 **Hecho:** CLA-NPC-01 (se quitó el radio invisible de 2,5 m; `World.inCombat`, `setDialogue`; aviso en combate) y CLA-OFI-01 (gesto provisional por oficio con clips existentes, a la espera de los propios). Tareas nuevas: CDX-ANIM-OFI-01 (Codex: cinco clips y cuatro herramientas) y VFX-02 (Claude: perfil para cada hechizo de la rebanada; hoy 19 de 108 tienen). Propuesta de limpieza ARQ-01…06, sin autorizar.
 
-**Validación:** `tests/cla_npc01_dialogo.test.ts` y `tests/cla_ofi01_workAnim.test.ts`; Electron con la herrera de Villa Raspadura y con veta, cedro y bijao. Evidencia: `work/claude-auditoria/` (`INFORME.md`, `deps.txt`, `npc.js`, `oficio.js`) y capturas `work/claude-mazmorra/shots/{npc,oficio}-*.jpg`.
+**Validación:** `tests/rpg/cla_npc01_dialogo.test.ts` y `tests/render/cla_ofi01_workAnim.test.ts`; Electron con la herrera de Villa Raspadura y con veta, cedro y bijao. Evidencia: `work/claude-auditoria/` (`INFORME.md`, `deps.txt`, `npc.js`, `oficio.js`) y capturas `work/claude-mazmorra/shots/{npc,oficio}-*.jpg`.
 

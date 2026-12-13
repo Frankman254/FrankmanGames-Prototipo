@@ -20,7 +20,7 @@
 // se cuenta.
 //
 // Aprobación (medida POL-08, 2026-11-23): antes del arreglo 25 072 puntos; después
-// 11 341 (−55 %) con la escala recortada al 1,6 que exige `tests/eq10_diablicaEspeja.test.ts`
+// 11 341 (−55 %) con la escala recortada al 1,6 que exige `tests/rpg/eq10_diablicaEspeja.test.ts`
 // (en los hombrones el guante largo pediría 1,79). Listón con margen: total ≤ 12 000,
 // guantes ≤ 8 300, blusa en el pecho ≤ 2 200.
 //

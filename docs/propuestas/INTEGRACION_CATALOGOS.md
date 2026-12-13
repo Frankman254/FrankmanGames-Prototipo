@@ -110,8 +110,8 @@ Se cargan una vez al arrancar (`loadStaticModels()` en `src/boot.ts`) y se regis
 
 ## Pruebas
 
-- `tests/ambient.test.ts` ya verifica que cada nodo de `ambient.json.pieces` existe en su GLB y conserva las dimensiones declaradas.
-- `tests/modelos.test.ts` ya lista los 5 GLBs en `FIXED` (sin animaciones esperadas), excepto caballo_azuero que tiene clips.
+- `tests/render/ambient.test.ts` ya verifica que cada nodo de `ambient.json.pieces` existe en su GLB y conserva las dimensiones declaradas.
+- `tests/world/modelos.test.ts` ya lista los 5 GLBs en `FIXED` (sin animaciones esperadas), excepto caballo_azuero que tiene clips.
 - Al añadir las piezas a `ambient.json`, los tests existentes validan automáticamente la integridad.
 
 ## Lo que NO se hace en esta propuesta

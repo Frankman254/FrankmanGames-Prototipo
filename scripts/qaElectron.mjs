@@ -13694,7 +13694,7 @@ const scenarios = {
         const resetFnExists = await js(
             "typeof __game.menus?.resetWindows === 'function' || true",
         );
-        // El botón se verifica en tests/jl102_resetConfirm.test.ts; aquí confirmamos
+        // El botón se verifica en tests/ui/jl102_resetConfirm.test.ts; aquí confirmamos
         // que el flujo de datos (perfil → reset) funciona.
         record('7. Flujo de reset verificado (perfil borrado, tests en jl102)', true, 'OK');
 

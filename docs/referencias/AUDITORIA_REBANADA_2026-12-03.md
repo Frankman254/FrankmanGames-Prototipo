@@ -19,7 +19,7 @@ El hito mayor (Los Santicos 1–40) sigue vigente **después** de esta rebanada.
 
 - El commit `f8e621e0c52d` documenta `J-R4`: la prueba `rebanadaRecorrido` avanzó por Iguanera sin presets ni teletransporte, pero murió a nivel 1 antes de lograr los dos enemigos de `a1_despertar` (0/2). Por eso no llegó a Pedasol ni Sabanas. Es **un bloqueo de validación del recorrido**, no una prueba concluyente de que un humano no puede ganar.
 - Reproducir manualmente y con bot de nivel 1; inspeccionar distancia de aparición, agro simultáneo, recuperación y telegráficos, pociones iniciales y aprendizaje de ataque. No bajar vida ni cambiar DPS antes de aislar la causa.
-- Archivo base: `data/rpg/quests.json`; pruebas actuales `scripts/qaElectron.mjs`, `tests/reb04_misiones.test.ts`.
+- Archivo base: `data/rpg/quests.json`; pruebas actuales `scripts/qaElectron.mjs`, `tests/rpg/reb04_misiones.test.ts`.
 
 ### P0-B: Clic derecho sostenido, configuración y cámara
 

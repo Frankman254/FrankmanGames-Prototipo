@@ -87,6 +87,6 @@ de objetos o hechizos que pueda perder contenido.
 ## Implementación disponible
 
 `scripts/balance/v3/migration.ts` conserva la comparación reproducible de políticas.
-`SaveStore` ejecuta la migración real y `tests/guardadoPresets.test.ts` comprueba conservación de
+`SaveStore` ejecuta la migración real y `tests/sim/guardadoPresets.test.ts` comprueba conservación de
 nivel/XP, respaldo exacto, capital y repetición idempotente. Los casos elementales futuros siguen
 requiriendo una tabla explícita antes de una versión posterior.

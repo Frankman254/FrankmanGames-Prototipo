@@ -1,6 +1,6 @@
 // Núcleo puro de la aplicación en caliente del modo edición (2026-11-11): qué
 // cambió entre dos textos JSON, y qué rectángulo del mundo hay que regenerar.
-// Sin Babylon ni DOM: se prueba en Node (tests/editor.test.ts). Las vistas y el
+// Sin Babylon ni DOM: se prueba en Node (tests/editor/editor.test.ts). Las vistas y el
 // mundo se enteran desde `hotApply.ts`.
 import type { FileId } from './doc';
 

@@ -25,7 +25,7 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
 
 **Justificación.** Antes, el máximo no llegaba para una ráfaga de cinco hechizos: al nivel 1 la Vanguardia tenía 68 y una ráfaga costaba 72. La regeneración del Vigor (1,5/s) tardaba unos 10 s en pagar un solo hechizo.
 
-**Criterio, comprobado en `tests/resourceBalance.test.ts` a los niveles 1, 10, 50, 100 y 200 y sin el Espíritu ni el equipo:**
+**Criterio, comprobado en `tests/rpg/resourceBalance.test.ts` a los niveles 1, 10, 50, 100 y 200 y sin el Espíritu ni el equipo:**
 - el máximo es al menos 5 veces el coste medio más 10;
 - el máximo cubre los cinco hechizos más caros;
 - la regeneración paga el coste medio en 3,5 s como mucho.

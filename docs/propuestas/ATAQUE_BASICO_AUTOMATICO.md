@@ -31,7 +31,7 @@ las cargas, luego el recurso, el enfriamiento del arma y el alcance. Con `autoRe
 - Sin cargas pero con el objetivo a tiro, espera la siguiente carga (≤ 1,4 s). Si el objetivo se aleja, lo sigue,
   igual que hoy. No es una espera indefinida: las cargas siempre vuelven.
 
-Pruebas en `tests/basicAutoAttack.test.ts`, con 11 casos: los datos apagados, A, B, la parada al morir sin nuevo
+Pruebas en `tests/sim/basicAutoAttack.test.ts`, con 11 casos: los datos apagados, A, B, la parada al morir sin nuevo
 objetivo, la interrupción por hechizo y por movimiento, el cambio de objetivo, C sin recurso (sin golpe gratis ni
 persecución) y `classCost`.
 

@@ -262,7 +262,7 @@ y lectura, no como conos repetidos sin dirección.
 | Pruebas, láminas, vídeos, variantes y reportes del agente | `work/<agente>-<tarea>/` (ignorado; nunca `arte/omp-*`) |
 | Validador sin interfaz | `scripts/blender/validar_<modelo>.py` |
 | Foto rápida de un GLB | `scripts/blender/revisar.py -- <glb> <png>` |
-| Registro obligatorio antes de añadirlo | `PROCEDENCIA.md` (si falta, `tests/assets.test.ts` falla) |
+| Registro obligatorio antes de añadirlo | `PROCEDENCIA.md` (si falta, `tests/data/assets.test.ts` falla) |
 
 - **Ejes:** el modelo mira a −Y, con +Z arriba y los pies en z=0. Babylon lo recibe mirando a +Z y `MountView`/`characterModel` lo giran.
 - **Animación:** cada modelo lleva sus clips dentro del GLB (memoria del proyecto). Usa una acción por clip y una pista NLA por acción (`fg.to_tracks`).

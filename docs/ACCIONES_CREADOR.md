@@ -8,7 +8,7 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 ## Respondida (BAL-RECURSO: duelo espejo de la Vanguardia a nivel 200)
 
-Subir el recurso, como pidió el creador el 2026-12-09, choca con una prueba de balance anterior. `tests/hz04c_medida.test.ts` exige que el «duelo espejo» de la Vanguardia a nivel 200 (vida ÷ daño por segundo) dure más de 10 s.
+Subir el recurso, como pidió el creador el 2026-12-09, choca con una prueba de balance anterior. `tests/sim/hz04c_medida.test.ts` exige que el «duelo espejo» de la Vanguardia a nivel 200 (vida ÷ daño por segundo) dure más de 10 s.
 
 Medido en una copia limpia de 63cc3abb, que incluye el arreglo del enemigo a 0 de vida:
 - Semilla 1: de 11,4 s pasa a 8,0 s. Basta subir la regeneración de 1,5 a 2 para que baje a ~8 s. La Vanguardia deja de quedarse sin vigor y pega más.
@@ -46,11 +46,11 @@ Decide el creador:
 
 Entendido:
 - 1: menos monstruos solo alrededor del faro; el resto de la isla queda igual. Hecho en REB-14: subzona `iguanera_faro` de 40 m con densidad 2 en vez de 6 (`PROPUESTA`). En la simulación, a menos de 40 m del faro nacen de media 1 monstruo en vez de 2,7.
-- 2: corrección: la pregunta describía mal la misión. En Iguanera, `a1_piedra` no tiene lobo alfa: hace aparecer tres Satos Cimarrones de nivel 1–3, y el que mata es uno de nivel 3 contra un jugador de nivel 2. Con eso a la vista, el creador eligió «Satos a nivel 1–2». Hecho: el objetivo de caza de `a1_piedra` en `data/rpg/quests.json` lleva `levelMax: 2` (tope de nivel por objetivo, `PROPUESTA`); los tres satos salen con el nivel de la zona y nunca por encima de 2. El resto de Iguanera sigue en 1–3. Prueba: `tests/reb14_piedraNivel.test.ts`.
+- 2: corrección: la pregunta describía mal la misión. En Iguanera, `a1_piedra` no tiene lobo alfa: hace aparecer tres Satos Cimarrones de nivel 1–3, y el que mata es uno de nivel 3 contra un jugador de nivel 2. Con eso a la vista, el creador eligió «Satos a nivel 1–2». Hecho: el objetivo de caza de `a1_piedra` en `data/rpg/quests.json` lleva `levelMax: 2` (tope de nivel por objetivo, `PROPUESTA`); los tres satos salen con el nivel de la zona y nunca por encima de 2. El resto de Iguanera sigue en 1–3. Prueba: `tests/sim/reb14_piedraNivel.test.ts`.
 
 **Nivel de los enemigos de misión en Iguanera (2026-12-06, en el chat del coordinador):** el creador eligió «Ambas cosas»: un tope fijo por misión (`a1_despertar` nivel 1, `a1_piedra` nivel 2) y, además, esos enemigos nunca tienen más nivel que el jugador.
 
-Hecho en REB-14: `spawn.levelMax` en `data/rpg/quests.json` (1 en `a1_despertar`, 2 en `a1_piedra`, `PROPUESTA`). Al aparecer, el tope que se usa es el menor entre el de la misión y el nivel del jugador (`QuestLog`); el mundo solo recorta el nivel que da la zona. Pruebas: `tests/reb14_nivelMision.test.ts` y `tests/reb14_piedraNivel.test.ts`.
+Hecho en REB-14: `spawn.levelMax` en `data/rpg/quests.json` (1 en `a1_despertar`, 2 en `a1_piedra`, `PROPUESTA`). Al aparecer, el tope que se usa es el menor entre el de la misión y el nivel del jugador (`QuestLog`); el mundo solo recorta el nivel que da la zona. Pruebas: `tests/rpg/reb14_nivelMision.test.ts` y `tests/sim/reb14_piedraNivel.test.ts`.
 
 ## Respondida (REB-10: por qué muere el nivel 1 en `a1_despertar`)
 
@@ -165,7 +165,7 @@ La batería fiel compara el bot `malo` y `bueno` con 10 semillas; el TTK es la m
 | Páramo de Fortuna (80–90) | 14,0 / 24,3 |
 | Cerro Ancón Embrujado (90–100) | 15,7 / 23,4 |
 
-- `data/zones.json` declara `scaling.flatPerLevel.armor: 0.15`, pero `parseZones()` descarta la clave: el enemigo de nivel 10 no cambia al comparar `armor` 0,15 y 100,15. ¿Se quita la clave heredada o quieres definir que tenga efecto en los enemigos? Evidencia: `tests/zones.test.ts` y `work/junie-jl389/RESULTADO.md`.
+- `data/zones.json` declara `scaling.flatPerLevel.armor: 0.15`, pero `parseZones()` descarta la clave: el enemigo de nivel 10 no cambia al comparar `armor` 0,15 y 100,15. ¿Se quita la clave heredada o quieres definir que tenga efecto en los enemigos? Evidencia: `tests/sim/zones.test.ts` y `work/junie-jl389/RESULTADO.md`.
 - `data/rpg/spoils.json` marca `minXpShare: 0.25` como `PROPUESTA`. Con un pool de 100 XP y cinco jugadores con aporte igual, se asignan 25 XP a cada uno (125 en total). ¿Es intencional que el mínimo supere el pool o debe limitarse la suma? Evidencia: `tests/rpg/energySpoils.test.ts` y `work/junie-jl390/RESULTADO.md`.
 
 Son preguntas, no decisiones: no se cambiaron reglas ni cifras productivas. Fuente del TTK: `work/junie-jl392/COMPARADA.md` (5.940 corridas por habilidad; detalle y método en el informe).
@@ -183,7 +183,7 @@ Son preguntas, no decisiones: no se cambiaron reglas ni cifras productivas. Fuen
 
 ## Pregunta pendiente (JL-389)
 
-- `data/zones.json` declara `scaling.flatPerLevel.armor: 0.15`, pero `parseZones()` acepta y descarta esa clave. La prueba compara el enemigo de nivel 10 con `armor` 0,15 y 100,15: sus estadísticas no cambian. ¿Quitamos la clave heredada o quieres que tenga efecto en los enemigos? No se modificó el juego ni se decidió una regla de armadura. Evidencia: `tests/zones.test.ts` y `work/junie-jl389/RESULTADO.md`.
+- `data/zones.json` declara `scaling.flatPerLevel.armor: 0.15`, pero `parseZones()` acepta y descarta esa clave. La prueba compara el enemigo de nivel 10 con `armor` 0,15 y 100,15: sus estadísticas no cambian. ¿Quitamos la clave heredada o quieres que tenga efecto en los enemigos? No se modificó el juego ni se decidió una regla de armadura. Evidencia: `tests/sim/zones.test.ts` y `work/junie-jl389/RESULTADO.md`.
 
 ## Respuestas del 2026-11-24
 

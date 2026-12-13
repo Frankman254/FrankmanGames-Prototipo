@@ -1,5 +1,5 @@
 // Textos de `data/` que se enseñan al jugador (F07): nombres, descripciones, diálogos y avisos.
-// La prueba `tests/i18nContent.test.ts` exige que cada uno tenga su inglés en `data/i18n/`.
+// La prueba `tests/data/i18nContent.test.ts` exige que cada uno tenga su inglés en `data/i18n/`.
 // Puro: sin DOM.
 
 /** Campos de los datos que llevan texto para el jugador. */

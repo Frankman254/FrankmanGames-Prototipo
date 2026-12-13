@@ -19,7 +19,7 @@ Decisión del creador (2026-11-06): Codex se limita a la producción visual y mu
 |---|---|
 | `scripts/blender/**`, `scripts/audio/**`, `assets/models/**`, `assets/textures/**`, `assets/audio/**`, `arte/**`, `assets/emotes/**`, `assets/icons/**` | Codex |
 | `reference_assets/**` | Codex, sólo local e ignorado por Git; no se integra ni publica |
-| `src/audio/**`, `data/audio/**`, `scripts/generateSfx.mjs`, `scripts/checkMusic.ts`, `tests/audio.test.ts` | Otro agente: integra y prueba las entregas musicales de Codex |
+| `src/audio/**`, `data/audio/**`, `scripts/generateSfx.mjs`, `scripts/checkMusic.ts`, `tests/audio/audio.test.ts` | Otro agente: integra y prueba las entregas musicales de Codex |
 | `src/ui/menus/icons.ts`, `src/ui/map/mapDraw.ts` y demás código consumidor | Otro agente: carga los PNG/GLB/WAV entregados por Codex |
 | `data/vegetation.json` | Otro agente; Codex entrega modelos, texturas y ficha de uso |
 | En `data/vegetation.json`: `props` (casas, castillo, estandartes y lanchas: dónde va cada edificio) | Claude |
@@ -75,7 +75,7 @@ El creador pide terminar los personajes, que se puedan elegir con su sexo al cre
 3. **Nada de colas, cabezas ni geometría que no estén en la lámina o el contrato.**
 4. **Un generador por modelo, sin envoltorios.** No se crean `run_*.py` ni informes en `docs/historico/`; la nota va a `docs/BITACORA.md`.
 5. **Sin parecidos.** Nada se parece a criaturas, personajes o equipo de DOFUS ni de FATE: solo se toman ideas de función, nunca la forma ni el nombre.
-6. **Siempre con prueba.** Cada entrega lleva su captura y pasa `node scripts/checkModels.mjs`, si existe, o `npx vitest run tests/modelos.test.ts`.
+6. **Siempre con prueba.** Cada entrega lleva su captura y pasa `node scripts/checkModels.mjs`, si existe, o `npx vitest run tests/world/modelos.test.ts`.
 
 ## Lo que sigue haciendo Claude
 
