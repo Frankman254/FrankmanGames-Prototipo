@@ -10406,3 +10406,12 @@ El coordinador integra el candidato y comprueba en Electron el color del anillo 
 **Revisión pedida por el creador el 2026-12-09.** La plataforma pasó de 3,09 × 2,98 m a 5,32 × 5,26 m. Se esculpieron cuatro pilares de distinto remate, de hasta 3,68 m, con la entrada alineada entre los pilares delanteros desde la cámara inicial. El cristal ganó anchura y altura y mantiene el pivote y los 7 cm de margen vertical durante su oscilación. El candidato actualizado tiene 4.844 triángulos. El GLB de entrega, las vistas de Blender y la prueba del cargador están en `work/codex-cdxblender02/monumental/`. Queda por comprobar la aproximación a la piedra y el punto de llegada con la huella ampliada en Electron.
 
 **Relieve y escala, 2026-12-09.** Se retiraron las placas. Los canales del pavimento y los surcos biselados de los cuatro pilares forman parte de la piedra. Huella de 8,91 × 8,91 m, altura máxima de 4,35 m y diámetro interior de 6,16 m alrededor del altar. La escena de revisión coloca seis héroes jugables a escala sobre el suelo de la plataforma. El cristal conserva el pivote y el margen de oscilación de 7 cm. Candidato de 4.986 triángulos, render de arcilla, vistas con personajes y validación en `work/codex-cdxblender02/tallada/`. La integración debe comprobar la cota del piso y el ajuste de la llegada a la casilla caminable en terrenos reales.
+
+## 2026-12-13 · Auditoría, PNJ y gesto de oficio (Claude)
+
+**Pedido del creador:** arquitectura, carencias de MMORPG, zona de clic de PNJ, no hablar en combate, quieto durante el diálogo, animaciones de oficios y VFX de hechizos.
+
+**Hecho:** CLA-NPC-01 (se quitó el radio invisible de 2,5 m; `World.inCombat`, `setDialogue`; aviso en combate) y CLA-OFI-01 (gesto provisional por oficio con clips existentes, a la espera de los propios). Tareas nuevas: CDX-ANIM-OFI-01 (Codex: cinco clips y cuatro herramientas) y VFX-02 (Claude: perfil para cada hechizo de la rebanada; hoy 19 de 108 tienen). Propuesta de limpieza ARQ-01…06, sin autorizar.
+
+**Validación:** `tests/cla_npc01_dialogo.test.ts` y `tests/cla_ofi01_workAnim.test.ts`; Electron con la herrera de Villa Raspadura y con veta, cedro y bijao. Evidencia: `work/claude-auditoria/` (`INFORME.md`, `deps.txt`, `npc.js`, `oficio.js`) y capturas `work/claude-mazmorra/shots/{npc,oficio}-*.jpg`.
+

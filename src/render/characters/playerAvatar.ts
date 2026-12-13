@@ -12,6 +12,7 @@ import type { AnimState } from '../../world/rigs';
 import type { HeightField } from '../../world/terrain';
 import type { CharacterModel } from './characterModel';
 import { GhostBody } from './ghostBody';
+import { workAnim, type WorkKind } from './workAnim';
 
 /** Velocidad base típica del jugador (moveSpeed de data/rpg/classes.json).
  *  Se usa como referencia para los umbrales walk/run de pickGait(), de modo
@@ -100,6 +101,10 @@ export class PlayerAvatar {
     private readonly ghost: GhostBody;
     private readonly foot = new Vector3();
     private visualYaw: number | null = null;
+    /** CLA-OFI-01: el clip propio del oficio está sonando (para cortarlo al dejar de trabajar). */
+    private workGesture = false;
+    /** Clips de oficio que el modelo actual no tiene (no se reintentan en cada fotograma). */
+    private missingWorkClips = new Set<string>();
 
     constructor(
         scene: Scene,
@@ -125,6 +130,8 @@ export class PlayerAvatar {
         this.visualYaw = old.root.rotation.y;
         m.play(old.state ?? 'idle');
         this.current = m;
+        this.missingWorkClips = new Set();
+        this.workGesture = false;
         return old;
     }
 
@@ -194,6 +201,7 @@ export class PlayerAvatar {
         dt: number,
         simulationRunning = true,
         riding = false,
+        work: WorkKind | null = null,
     ): AnimEvent[] {
         const m = this.model;
         m.root.position.set(x, y, z);
@@ -242,8 +250,12 @@ export class PlayerAvatar {
             // El clip del emote terminó (no era bucle y ya se soltó): limpiar.
             this.emoteActive = null;
             m.play('idle');
+        } else if (work !== null && !moving) {
+            this.oneShot = null;
+            this.playWork(work);
         } else {
             this.oneShot = null;
+            this.stopWork();
             if (!moving) {
                 m.play('idle');
             } else {
@@ -286,6 +298,34 @@ export class PlayerAvatar {
         }
         this.puffs.update(dt);
         return events;
+    }
+
+    /**
+     * CLA-OFI-01: gesto de trabajo en bucle. Si el GLB trae el clip del oficio (`Minar`…), ese;
+     * si no, el estado de reserva (golpe o lanzar) reiniciado al terminar cada ciclo.
+     */
+    private playWork(kind: WorkKind): void {
+        const m = this.model;
+        const w = workAnim(kind);
+        if (!this.missingWorkClips.has(w.clip)) {
+            if (this.workGesture && m.gesturing) return;
+            const ok = m.playNamed?.(w.clip, undefined, w.speed) ?? false;
+            if (ok) {
+                this.workGesture = true;
+                return;
+            }
+            this.missingWorkClips.add(w.clip);
+        }
+        this.workGesture = false;
+        const restart = w.loop && m.state === w.fallback && m.finished;
+        if (m.state !== w.fallback || restart) m.play(w.fallback, { speed: w.speed, restart });
+    }
+
+    /** Deja de trabajar: corta el clip propio del oficio si sonaba. */
+    private stopWork(): void {
+        if (!this.workGesture) return;
+        this.workGesture = false;
+        this.model.stopGesture?.();
     }
 
     /** Reinicio de partida: vuelve a reposo aunque estuviera muerto. */

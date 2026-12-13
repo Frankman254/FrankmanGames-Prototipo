@@ -87,7 +87,7 @@ export class NpcView {
         const hit = this.scene.pick(
             screenX,
             screenY,
-            (m) => m.isPickable && m.isEnabled() && NpcView.npcIdOf(m) !== null,
+            (m) => m.isPickable && m.isVisible && m.isEnabled() && NpcView.npcIdOf(m) !== null,
         );
         return hit?.hit ? NpcView.npcIdOf(hit.pickedMesh) : null;
     }

@@ -991,10 +991,10 @@ input.onPointerDown((e) => {
     stoneTarget = null;
     stationTarget = null;
     // Clic sobre un PNJ o mercader = ir a hablarle (al llegar, diálogo o tienda).
+    // CLA-NPC-01: solo la malla visible del PNJ abre el diálogo (ya no hay radio invisible en el suelo).
     const npcId = npcView.pick(e.offsetX, e.offsetY);
     if (npcId !== null) {
-        if (world.character.spectral.active) menus?.toast('Los vivos no te oyen: busca un Alzador', 'warn');
-        world.commandTalk(npcId);
+        talkTo(npcId);
         clickConsumed = true;
         pendingClickStamp = null;
         return;
@@ -1044,6 +1044,13 @@ input.onPointerDown((e) => {
     moveToGround(e.offsetX, e.offsetY, e.timeStamp);
 });
 
+/** Ir a hablar con un PNJ, con el aviso de por qué no se puede (fantasma o combate). */
+function talkTo(npcId: string): void {
+    const why = world.commandTalk(npcId);
+    if (why === 'spectral') menus?.toast('Los vivos no te oyen: busca un Alzador', 'warn');
+    else if (why === 'combat') menus?.toast('No puedes hablar en pleno combate', 'warn');
+}
+
 /** Andar hasta el suelo bajo el cursor (o subir a la lancha si se pulsó su muelle). */
 function moveToGround(sx: number, sy: number, stamp: number): void {
     const p = view.pickGround(sx, sy);
@@ -1064,26 +1071,6 @@ function moveToGround(sx: number, sy: number, stamp: number): void {
         if (bestId !== null) {
             holdEnemy = bestId;
             world.commandAttack(bestId);
-            pendingClickStamp = null;
-            return;
-        }
-    }
-    // JUG-04: si el clic cae cerca de un PNJ, ir a hablar en vez de mover.
-    {
-        const radius = world.data.player.clickTalkRadius;
-        let bestNpc: { npcId: string } | null = null;
-        let bestDist = radius;
-        for (const n of world.npcs) {
-            const d = Math.hypot(n.pos.x - p.x, n.pos.y - p.y);
-            if (d < bestDist) {
-                bestDist = d;
-                bestNpc = n;
-            }
-        }
-        if (bestNpc !== null) {
-            if (world.character.spectral.active) menus?.toast('Los vivos no te oyen: busca un Alzador', 'warn');
-            world.commandTalk(bestNpc.npcId);
-            clickConsumed = true;
             pendingClickStamp = null;
             return;
         }
@@ -2458,6 +2445,9 @@ view.engine.runRenderLoop(() => {
     }
 
     const t0 = performance.now();
+    // CLA-NPC-01: con el diálogo abierto el mundo para al jugador; si empieza un combate, se cierra.
+    if (menus?.dialogueOpen && world.inCombat) menus.closeDialogue();
+    world.setDialogue(menus?.dialogueOpen ?? null);
     const { steps, alpha } = simulationPaused ? { steps: 0, alpha: 1 } : clock.advance(frameSeconds);
     for (let i = 0; i < steps; i++) world.tick(clock.dt);
     // FA-03: sincronizar el piso de la cripta para que EnemyView elija la variante correcta.

@@ -918,6 +918,8 @@ export class World implements SessionWorld {
      * va al punto alcanzable más cercano. Gira hacia el destino en el mismo tick.
      */
     commandMove(target: Vec2): void {
+        // CLA-NPC-01: con un diálogo abierto el jugador se queda quieto y no acepta órdenes de andar.
+        if (this.dialogueNpc !== null) return;
         this.pendingCast = null;
         // En vuelo, el clic también vale (creador, 2026-11-07): vuela en línea recta hasta allí;
         // WASD manda sobre el clic y lo cancela.
@@ -958,6 +960,7 @@ export class World implements SessionWorld {
 
     /** Clic sobre un enemigo: ataque básico con el arma, acercándose primero si hace falta. */
     commandAttack(enemyId: number): void {
+        if (this.dialogueNpc !== null) return;
         this.pendingCast = null;
         // En vuelo se mueve con WASD y no se pelea.
         if (this.player.flight) return;
@@ -978,27 +981,65 @@ export class World implements SessionWorld {
     readonly npcs: Npc[] = [];
     /** PNJ al que va a hablar (clic). */
     talkTarget: string | null = null;
+    /**
+     * CLA-NPC-01: PNJ con el que hay un diálogo abierto (lo fija la interfaz con `setDialogue`).
+     * Mientras no es null, el jugador no anda, no ataca ni recoge.
+     */
+    dialogueNpc: string | null = null;
+
+    /**
+     * CLA-NPC-01: el jugador está en combate si algún enemigo vivo y visible lo persigue,
+     * le avisa o le pega (cualquier estado que no sea reposo, y sin estar volviendo a casa).
+     */
+    get inCombat(): boolean {
+        if (!this.player.alive) return false;
+        for (const e of this.enemies.list) {
+            if (e.state === 'idle' || e.state === 'dead' || e.returning || e.hidden) continue;
+            return true;
+        }
+        return false;
+    }
+
+    /** CLA-NPC-01: abre (id) o cierra (null) el diálogo; al abrirlo, el jugador se detiene. */
+    setDialogue(npcId: string | null): void {
+        if (npcId === this.dialogueNpc) return;
+        this.dialogueNpc = npcId;
+        if (npcId === null) return;
+        const p = this.player;
+        p.path = [];
+        p.moveTarget = null;
+        p.attackTarget = null;
+        p.pickupTarget = null;
+        this.talkTarget = null;
+        this.pendingCast = null;
+    }
 
     /**
      * Clic sobre un PNJ: acercarse y, al llegar, hablarle (suceso de la sesión):
      * `talkNpc` si tiene diálogo; si es un mercader sin diálogo, `openMerchant`.
+     * Devuelve por qué no se pudo (`combat`, `spectral`, `dialogue`, `none`) o null si va.
      */
-    commandTalk(npcId: string): void {
+    commandTalk(npcId: string): 'combat' | 'spectral' | 'dialogue' | 'none' | null {
+        if (this.dialogueNpc !== null) return 'dialogue';
         this.pendingCast = null;
-        if (this.character.spectral.active) return;
+        if (this.character.spectral.active) return 'spectral';
         const p = this.player;
         const n = this.npcs.find((x) => x.npcId === npcId);
-        if (!p.alive || !n) return;
+        if (!p.alive || !n) return 'none';
+        // CLA-NPC-01: en combate no se habla con nadie.
+        if (this.inCombat) return 'combat';
         p.attackTarget = null;
         p.pickupTarget = null;
         p.casting = null;
         this.talkTarget = npcId;
         this.stopFishing();
         if (dist(p.pos, n.pos) > TALK_REACH) this.walkTo(n.pos);
+        return null;
     }
 
     /** Clic sobre un botín: ir a por él y recogerlo. */
     commandPickup(lootId: number): void {
+        if (this.dialogueNpc !== null) return;
         this.pendingCast = null;
         if (this.character.spectral.active) return;
         const p = this.player;
@@ -2816,7 +2857,10 @@ export class World implements SessionWorld {
         if (this.talkTarget !== null) {
             const n = this.npcs.find((x) => x.npcId === this.talkTarget);
             if (!n) this.talkTarget = null;
-            else if (dist(p.pos, n.pos) <= TALK_REACH) {
+            else if (this.inCombat) {
+                // Si el combate empieza mientras se acerca, no se abre la conversación.
+                this.talkTarget = null;
+            } else if (dist(p.pos, n.pos) <= TALK_REACH) {
                 this.talkTarget = null;
                 p.path = [];
                 p.moveTarget = null;
@@ -3518,6 +3562,8 @@ export class World implements SessionWorld {
      * Devuelve true si la orden era de pesca.
      */
     commandFish(point: Vec2 | null): boolean {
+        // CLA-NPC-01: hablando no se pesca (true: la orden era de pesca, sin aviso de «no hay agua»).
+        if (this.dialogueNpc !== null) return true;
         return this.fishingManager.command(point);
     }
 
@@ -3620,6 +3666,7 @@ export class World implements SessionWorld {
 
     /** Ir a un recurso del mapa y recogerlo. false si no se puede recoger ahora. */
     commandGather(nodeId: number): boolean {
+        if (this.dialogueNpc !== null) return false;
         return this.gatherManager.command(nodeId);
     }
 

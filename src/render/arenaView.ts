@@ -45,6 +45,7 @@ import { PaintStyle } from './paintStyle';
 import { SceneLook } from './sceneLook';
 import { RIDE_SEAT_DROP } from './characters/gltfCharacter';
 import { PlayerAvatar } from './characters/playerAvatar';
+import { currentWork } from './characters/workAnim';
 import type { AnimEvent } from '../world/anim';
 import type { Character } from '../rpg/character';
 import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
@@ -537,7 +538,21 @@ export class ArenaView {
         const seat = look ? this.player.model.height * (look.seatDrop ?? RIDE_SEAT_DROP) : 0;
         // CLA-MON1: corrección medida (lomo contra la parte de abajo del jinete), una vez por montura y modelo.
         const seatFix = look && rideKey ? this.riderSeat.update(`${rideKey}|${this.player.model.height}`, () => this.measureSeat()) : 0;
-        this.animEvents = this.player.sync(p, x, y + ride - seat + seatFix, z, frameSeconds, simulationRunning, look !== null);
+        // CLA-OFI-01: recolectando o pescando, el avatar hace el gesto del oficio.
+        const g = world.gathering;
+        const gKind = g ? world.gatherField?.byId(g.nodeId)?.kind : undefined;
+        const gProf = gKind ? (world.content.professions.nodes[gKind]?.profession ?? null) : null;
+        const work = currentWork(g ? (gProf ?? 'farmer') : null, world.fishing?.state ?? null);
+        this.animEvents = this.player.sync(
+            p,
+            x,
+            y + ride - seat + seatFix,
+            z,
+            frameSeconds,
+            simulationRunning,
+            look !== null,
+            work,
+        );
         this.spellFx.sync(world, frameSeconds);
         this.pets.sync(world, alpha, frameSeconds);
         this.statusFx.sync(world, frameSeconds);

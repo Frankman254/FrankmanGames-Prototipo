@@ -58,7 +58,9 @@ Cada punto es una tarea de [TAREAS](TAREAS.md), sección «Dirección de diseño
 
 | Problema | Medida | Tarea |
 |---|---|---|
-| Archivos que hacen demasiado | `src/sim/world.ts` 2.516 líneas, `src/main.ts` 1.714, `src/rpg/content.ts` 1.408, `src/ui/editor/index.ts` 1.223, `src/ui/menus/index.ts` 1.175 | D-43 (una extracción por entrega) |
+| Archivos que hacen demasiado | Medido el 2026-12-13: `src/sim/world.ts` 3.754 líneas (2.516 el 2026-11-17), `src/main.ts` 2.812 (1.714), `src/rpg/content.ts` 2.032, `src/ui/menus/index.ts` 1.893, `src/ui/editor/index.ts` 1.479. `main.ts` importa 93 módulos y su `pointerdown` decide entre ~15 objetivos con `if` encadenados | D-43; propuesta ARQ-01…06 en `work/claude-auditoria/INFORME.md` |
+| Dependencias en ciclo o al revés | `sim` importa 31 veces de `rpg` y `rpg` 17 de `sim`; `src/data/spellFxSchema.ts` importa un tipo de `src/render/fx/spellProfile.ts`; `ui` toca `rpg` 58 veces | ARQ-02, ARQ-03 (sin autorizar) |
+| Pruebas sin orden | 530 archivos en `tests/`, 415 sueltos en la raíz con prefijo de agente o tarea; algunas copian la lógica en vez de probar el juego (`jug04_clickProximity`) | ARQ-04, ARQ-05 (sin autorizar) |
 | Datos con pareja vieja | `data/zone.json` y `zones.json`; `data/dungeon.json` y `data/dungeons/`; `data/enemies.json` y `data/rpg/enemies.json` | D-42 |
 | Un solo archivo por tipo de contenido: dos agentes chocan al editarlo | `spells.json`, `enemies.json`, `quests.json` | D-44 (solo si hay choques reales) |
 | No hay comprobación de referencias entre datos | Una misión puede citar un monstruo que no existe | D-45 |
