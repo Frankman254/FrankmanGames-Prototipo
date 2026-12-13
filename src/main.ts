@@ -1,3 +1,4 @@
+import { createFrameLoop } from './app/frameLoop';
 import { loadGameData } from './data';
 import { routeClick, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
 import { tr, trf } from './i18n';
@@ -2388,15 +2389,8 @@ function clockText(t: number): string {
     return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
-let last = performance.now();
-view.engine.runRenderLoop(() => {
-    const now = performance.now();
-    // Límite de FPS: se salta el fotograma si aún no toca (1 ms de margen por el redondeo del vsync).
-    if (fpsCap > 0 && now - last < 1000 / fpsCap - 1) return;
-    const frameSeconds = Math.min(0.25, (now - last) / 1000);
-    perf.frame.push(now - last);
-    last = now;
-
+/** ARQ-06, fase 1 del fotograma: teclado, cámara, depuración y pulsación mantenida. Devuelve la pausa. */
+function frameControls(frameSeconds: number): boolean {
     const simulationPaused = (menus?.simulationPaused ?? false) || (editor?.active ?? false) || loadingPause;
     const keyboardCaptured = (menus?.keyboardCaptured ?? false) || (editor?.active ?? false) || loadingPause;
     // F21: en vuelo, WASD mueve respecto a la cámara y Espacio sube (sin Espacio baja despacio).
@@ -2494,7 +2488,11 @@ view.engine.runRenderLoop(() => {
         }
     }
 
-    const t0 = performance.now();
+    return simulationPaused;
+}
+
+/** ARQ-06, fase 2: pasos fijos de la simulación y escenas interiores. */
+function frameSimulate(frameSeconds: number, simulationPaused: boolean): { steps: number; alpha: number } {
     // CLA-NPC-01: con el diálogo abierto el mundo para al jugador; si empieza un combate, se cierra.
     if (menus?.dialogueOpen && world.inCombat) menus.closeDialogue();
     world.setDialogue(menus?.dialogueOpen ?? null);
@@ -2509,7 +2507,11 @@ view.engine.runRenderLoop(() => {
     }
     bank?.exterior.setEnabled(!world.interior);
     houses?.exterior.setEnabled(!world.interior);
-    const t1 = performance.now();
+    return { steps, alpha };
+}
+
+/** ARQ-06, fase 3: eventos de la simulación hacia la interfaz, el audio y la telemetría. */
+function frameEvents(frameSeconds: number, steps: number, simulationPaused: boolean): void {
     const events = world.drainEvents();
     telemetry.record(events, world.endTime ?? world.time);
     if (meterView) {
@@ -2562,6 +2564,10 @@ view.engine.runRenderLoop(() => {
         });
         if (resting) session.restEnergy(frameSeconds);
     }
+}
+
+/** ARQ-06, fase 4: vistas interpoladas, rótulos y dibujo. */
+function framePresent(frameSeconds: number, alpha: number, simulationPaused: boolean): void {
     // UI-04: enemigo bajo el cursor para mostrar vida al hover.
     view.enemies.hoveredId = view.pickEnemy(input.x, input.y);
     view.sync(world, alpha, frameSeconds, !simulationPaused);
@@ -2684,19 +2690,37 @@ view.engine.runRenderLoop(() => {
     // de momento se cuentan y se ven en el panel de medición.
     for (const ev of view.animEvents) animEventCounts[ev.type] = (animEventCounts[ev.type] ?? 0) + 1;
     view.render();
-    const t2 = performance.now();
+}
 
+/** ARQ-06, fase 5: latencia del clic, medida desde que se pulsó hasta que el jugador se mueve en pantalla. */
+function frameAfterRender(steps: number, t2: number): void {
     const pl = world.player;
     if (pendingClickStamp !== null && steps > 0 && (pl.pos.x !== pl.prevPos.x || pl.pos.y !== pl.prevPos.y)) {
         clickLatency.push(t2 - pendingClickStamp);
         pendingClickStamp = null;
     }
+}
 
-    perf.sim.push(t1 - t0);
-    perf.render.push(t2 - t1);
-    perf.paint(now);
-    input.endFrame();
-});
+view.engine.runRenderLoop(
+    createFrameLoop(
+        {
+            fpsCap: () => fpsCap,
+            controls: frameControls,
+            simulate: frameSimulate,
+            events: frameEvents,
+            present: framePresent,
+            afterRender: frameAfterRender,
+            endFrame: () => input.endFrame(),
+        },
+        {
+            frame: (ms) => perf.frame.push(ms),
+            sim: (ms) => perf.sim.push(ms),
+            render: (ms) => perf.render.push(ms),
+            paint: (t) => perf.paint(t),
+        },
+        () => performance.now(),
+    ),
+);
 
 /** Arriba: mapa [x, y], zona y franja (como DOFUS). */
 function worldInfo(): {

@@ -6,6 +6,7 @@ Mapa de implementación inspeccionado2026-11-02, no propuesta de refactor.
 |---|---|---|
 | `electron/` | Ventana de escritorio y proceso principal | Destino Windows; juego en renderer, sin cargar URLs remotas en producción |
 | `src/main.ts` | Composición de sesión, mundo, entrada, vistas e interiores | Coordina CryptScene/BankScene y enlaza sesión al mundo; no constituye servidor |
+| `src/app/frameLoop.ts` | Esqueleto del fotograma: límite de FPS, tope del paso, orden de fases y mediciones (ARQ-06) | Las fases (`frameControls`, `frameSimulate`, `frameEvents`, `framePresent`) siguen en `main.ts` |
 | `src/data/index.ts`, `src/rpg/content.ts` | Carga y validación de datos | JSON→RpgContent; campos no parseados como configInicial no llegan al juego |
 | `src/rpg/contracts.ts` | Definiciones de contenido, vistas, comandos y guardado | Contrato usado por lógica y menús |
 | `src/rpg/character.ts` | Personaje, stats, equipo, inventario, banco y reconstrucción de guardado | Comparte el mismo personaje con GameSession y World; no son dos estados independientes |

@@ -1,3 +1,8 @@
+## 2026-12-13 · ARQ-06, el bucle de frame sale de main.ts (Claude)
+
+- `src/app/frameLoop.ts` guarda el esqueleto del fotograma: límite de FPS, tope de 0,25 s, orden de las fases y mediciones. `main.ts` pasa a tener cinco funciones de fase con nombre. El código de cada fase se movió sin cambios.
+- Validación: 4 pruebas nuevas (`tests/app/arq06_frameLoop.test.ts`), `npm test` (5881), typecheck y build en verde. En Electron (`work/claude-arq06/qa.log`, `pausa.log`, `arq06-juego.jpg`), el mundo corre, el clic de andar mueve al jugador, el editor pausa el mundo y las mediciones siguen llenándose.
+
 ## 2026-12-13 · ARQ-02, la interacción sale del World (Claude)
 
 - Hablar con PNJ, recoger botín y el diálogo abierto pasan de `src/sim/world.ts` a `src/sim/interaction.ts`, con el patrón de anfitrión de `fishing.ts` y `gathering.ts`. Sin cambio de comportamiento.
