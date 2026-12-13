@@ -11,7 +11,7 @@
 - Pasos: 36 WAV sintetizados por `scripts/audio/render_pasos.py` (seis superficies × seis variaciones). `src/audio/surface.ts` elige la superficie bajo el jugador y una variación distinta de la anterior. La receta `footstep_<superficie>` queda de respaldo.
 - Efectos: `scripts/generateSfx.mjs` rehace por capas los diez más oídos, añade una sala propia y los iguala a −13 LUFS. Regenerados, son idénticos byte a byte a los escuchados (`work/claude-audpul01/efectos_v1/`).
 - Electron (`work/claude-audpul01/qa_pasos_electron.mjs`, `qa/pasos.json`) 4/4: cargan 6×6 variaciones; a pie suenan 14 pasos de hierba con cinco variaciones, todos de muestra. El preset de prueba empieza montado y montado no hay pasos del jinete, como corresponde.
-- La música de título sigue pendiente: hay que elegir A, B o C en `work/claude-audpul01/titulo/pruebas_v1/`.
+- Música de título: el creador elige la A («usa la A»). `work/claude-audpul01/titulo/titulo_A_completo.py` la alarga a 105 s en bucle con el mismo tema, instrumentos y sala: saloma, tema dos veces, una parte central nueva en mi menor, la saloma en violín y el tema dos veces más. Sale a −16 LUFS en Ogg/Opus. Va como `assets/audio/music/titulo/portada_saloma_y_mejorana.ogg`. Electron (`qa_portada_electron.mjs`, `qa/portada.json`) 2/2: la portada pide la pista nueva y no la anterior. `tests/audio.test.ts` fija la pista nueva por decisión del creador.
 
 ## 2026-12-13 · CDX-BLENDER-03, Piedra de viaje (Codex)
 

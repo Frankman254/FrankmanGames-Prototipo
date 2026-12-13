@@ -568,9 +568,9 @@ describe('audio: música por zona', () => {
         expect(localMusicOverrides('town', true)).toBe(false);
     });
 
-    it('la portada es la pieza orquestal propia y los tres avisos son Ogg/Opus registrados', () => {
+    it('la portada es la pieza propia elegida por el creador (A «Saloma y mejorana», 2026-12-13) y los tres avisos son Ogg/Opus registrados', () => {
         for (const path of [
-            'assets/audio/music/titulo/tierra_del_istmo.ogg',
+            'assets/audio/music/titulo/portada_saloma_y_mejorana.ogg',
             'assets/audio/music/avisos/victoria.ogg',
             'assets/audio/music/avisos/derrota.ogg',
             'assets/audio/music/avisos/peligro.ogg',
@@ -580,7 +580,7 @@ describe('audio: música por zona', () => {
             expect(bytes.subarray(0, 64).includes(Buffer.from('OpusHead')), path).toBe(true);
             expect(readFileSync('PROCEDENCIA.md', 'utf8'), path).toContain(path);
         }
-        expect(readFileSync('src/audio/contextMusic.ts', 'utf8')).toContain('titulo/tierra_del_istmo.ogg');
+        expect(readFileSync('src/audio/contextMusic.ts', 'utf8')).toContain('titulo/portada_saloma_y_mejorana.ogg');
     });
 
     it('el aviso de peligro suena solo al cruzar el umbral de vida en pelea', () => {

@@ -87,8 +87,8 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     // No incrustar estos archivos largos en el JS: Vite los copia con hash y Electron
     // los carga como los GLB. Los efectos cortos sí siguen inline (vite.config).
     // Las canciones de orquesta van en Ogg/Opus (work/claude-aud-juego-musica/exportar.py).
-    // Creador (2026-11-22): portada orquestal propia en vez de la mezcla sintética titulo_mix.wav.
-    title: new URL('../../assets/audio/music/titulo/tierra_del_istmo.ogg?no-inline', import.meta.url).href,
+    // Creador (2026-12-13, AUD-PUL-01): «usa la A», portada «Saloma y mejorana» en vez de tierra_del_istmo.ogg.
+    title: new URL('../../assets/audio/music/titulo/portada_saloma_y_mejorana.ogg?no-inline', import.meta.url).href,
     town: new URL('../../assets/audio/music/pueblo/fiesta_en_el_atrio.ogg?no-inline', import.meta.url).href,
     'town:chitri': new URL('../../assets/audio/music/pueblo/chitri.ogg?no-inline', import.meta.url).href,
     'town:iguanera_muelle': new URL('../../assets/audio/music/pueblo/iguanera_muelle.ogg?no-inline', import.meta.url)
