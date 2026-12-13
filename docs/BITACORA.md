@@ -1,3 +1,9 @@
+## 2026-12-13 · CDX-BLENDER-03, Piedra de viaje (Codex)
+
+- Los cuatro pilares del GLB vigente tenían volumen firmado negativo. El candidato tiene envolventes cerradas y orientadas hacia fuera. La captura `work/codex-cdxblender03/comparativa-electron.jpg` enfrenta ambas versiones con descarte de caras posteriores desde cuatro ángulos.
+- El pavimento usa ladrillos grises escalonados con juntas, cantos erosionados y fisuras. El concreto tiene poros y vetas suaves. El cristal turquesa tiene facetas pulidas, reflejo y emisión. Se conservan los dos nodos y el pivote de giro. La lámina `work/codex-cdxblender03/materiales.jpg` reúne las vistas de detalle.
+- El GLB trae color, normales y rugosidad embebidos, y el editable tiene los mapas empacados. Electron cargó los tres mapas en el visor de arte. El cargador estático del juego y `stoneView.ts` aún usan el color por vértice y materiales propios. La revisión del creador y la integración por Claude quedan pendientes.
+
 ## 2026-12-12 · CDX-PJ-09 devuelta y CDX-PJ-11 (Claude)
 
 - CDX-PJ-09 no se integra: la falda pasó de campana a plato plano a la altura de la cadera (1,25 m frente a 0,95 m), también en reposo (`work/codex-cdxpj09/falda-reposo.jpg`).

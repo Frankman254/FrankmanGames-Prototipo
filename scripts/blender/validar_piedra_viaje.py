@@ -8,9 +8,9 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_GLB = ROOT / "work/codex-cdxblender02/relieve/piedra_viaje.glb"
+DEFAULT_GLB = ROOT / "work/codex-cdxblender03/piedra_viaje.glb"
 FORMATS = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
-COMPONENTS = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}
+COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 
 
 def shell_volumes(positions, flat_indices):
@@ -53,7 +53,7 @@ def shell_volumes(positions, flat_indices):
     return [(heights[root],volume) for root,volume in volumes.items()]
 
 
-def validate(path):
+def validate(path, legacy=False):
     data = path.read_bytes()
     magic, version, size, json_size, json_type = struct.unpack_from("<4sIII4s", data)
     assert (magic, version, size, json_type) == (b"glTF", 2, len(data), b"JSON")
@@ -62,9 +62,11 @@ def validate(path):
     assert bin_type == b"BIN\0" and bin_offset + bin_size == size
     doc = json.loads(data[20:bin_offset - 8])
     names = [node["name"] for node in doc["nodes"]]
-    assert names in (["p_base", "p_cristal"], ["pv_base", "pv_cristal"])
+    assert names == ["pv_base", "pv_cristal"] or legacy and names == ["p_base", "p_cristal"]
     assert len(doc["meshes"]) == len(doc["materials"]) == 2
-    assert not any(doc.get(key) for key in ("animations", "skins", "images"))
+    assert not any(doc.get(key) for key in ("animations", "skins"))
+    if legacy:
+        assert not doc.get("images")
 
     def read(accessor_id):
         accessor = doc["accessors"][accessor_id]
@@ -92,6 +94,22 @@ def validate(path):
         assert len(indices) % 3 == 0 and max(indices)[0] < len(positions)
         triangles += len(indices) // 3
         name=node["name"]
+        if not legacy:
+            material = doc["materials"][primitive["material"]]
+            assert not material.get("doubleSided"), f"{name}: material a dos caras"
+            assert material.get("alphaMode", "OPAQUE") == "OPAQUE"
+            pbr = material["pbrMetallicRoughness"]
+            if name == "pv_base":
+                uv = read(attributes["TEXCOORD_0"])
+                assert len(uv) == len(positions)
+                assert all(0 < value < 1 for pair in uv for value in pair)
+                assert min(u for u, _ in uv) < .05 and max(u for u, _ in uv) > .95
+                slots = (pbr["baseColorTexture"], material["normalTexture"], pbr["metallicRoughnessTexture"])
+                sources = {doc["textures"][slot["index"]]["source"] for slot in slots}
+                assert len(sources) == len(doc["images"]) == 3
+                assert all("bufferView" in doc["images"][source] for source in sources)
+            else:
+                assert pbr["roughnessFactor"] < .18 and max(material["emissiveFactor"]) > .10
         meshes[name] = positions
         shells[name]=shell_volumes(positions,[v[0] for v in indices])
         inward=[(round(h,3),round(v,4)) for h,v in shells[name] if v<=0]
@@ -139,9 +157,13 @@ def validate(path):
     print(f"Monumento: {width:.2f} × {depth:.2f} × {top:.2f} m, cuatro pilares")
     print(f"Diámetro despejado entre pilares: {2 * min(feet):.2f} m en torno al altar")
     print("Todas las envolventes son cerradas y tienen normales hacia fuera.")
+    print(f"Volúmenes de los cuatro pilares: {[round(v, 4) for h, v in shells[names[0]] if h > 3.1]} m³")
+    if not legacy:
+        print("Materiales opacos a una cara, tres mapas PBR embebidos y cristal pulido emisivo.")
     print(f"Relieve presente en el anillo exterior: {max(rim) - min(rim):.3f} m")
     print(f"Luz mínima del cristal al oscilar: {clearance:.3f} m. Radio de giro: {sweep_radius:.3f} m")
 
 
 if __name__ == "__main__":
-    validate(Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_GLB)
+    args = [arg for arg in sys.argv[1:] if arg != "--sin-texturas"]
+    validate(Path(args[0]) if args else DEFAULT_GLB, legacy="--sin-texturas" in sys.argv)

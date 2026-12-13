@@ -6,12 +6,14 @@ import sys
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'work/codex-cdxblender02/relieve'
+OUT = ROOT / 'work/codex-cdxblender03'
 sys.path.insert(0, str(ROOT / 'scripts/blender'))
-from corotu import Piece, color_material, export, point, tone
+from corotu import Piece, color_material, point, tone
+from texturas_piedra_viaje import INSET, stone_material
 
 SLATE = ((.105,.114,.111),(.214,.233,.225),(.346,.368,.340),(.473,.488,.435))
 CUT = ((.074,.086,.083),(.132,.148,.134),(.217,.234,.198),(.332,.335,.281))
@@ -137,7 +139,7 @@ def pillar(piece, index, blockout):
             local_u = u*width*edge_factors[i%len(edge_factors)] + .023*math.sin(z*2+index)
             local_v = v*(depth-inset+break_edge) - lean
             xy = center+tangent*local_u+radial*local_v
-            crown = -.07*(abs(u)-.12) + .035*math.sin(i*2.3+index) if row_index>=22 else .010*math.sin(i+row_index*.44)
+            crown = -.07*(abs(u)-.12) + .035*math.sin(i*2.3+index) if row_index==len(z_rows)-1 else .010*math.sin(i+row_index*.44)
             tint = (1.40 + .31*math.sin(i*.76+index*.23) +
                     .24*math.sin(row_index*.91+i*.51) + .09*z)
             pal=SLATE
@@ -195,6 +197,42 @@ def crystal(piece, blockout=False):
                 piece.faces.extend(((rim[i],rim[j],top),(rim[j],rim[i],bottom)))
 
 
+def atlas_uv(u, v, tile):
+    return ((tile + INSET + u * (1 - 2 * INSET)) / 2,
+            INSET + v * (1 - 2 * INSET))
+
+
+def map_surface(piece, tile, center=None, height=1):
+    for index, face in enumerate(piece.faces):
+        points = [piece.vertices[i] for i in face]
+        if tile == 0:
+            uv = [(p.x / 9.4 + .5, p.y / 9.4 + .5) for p in points]
+        elif center is None or len(face) > 4:
+            origin = center if center is not None else Vector((0, 0, 0))
+            uv = [((p.x - origin.x) / 2.1 + .5, (p.y - origin.y) / 2.1 + .5) for p in points]
+        else:
+            # La columna 0 tiene dos coordenadas UV para cerrar el atlas sin cruzar la junta.
+            columns = [i % 18 for i in face]
+            if 17 in columns:
+                columns = [18 if column == 0 else column for column in columns]
+            uv = [(column / 18, max(0, min(1, p.z / height))) for column, p in zip(columns, points)]
+        piece.uvs[index] = [atlas_uv(u, v, tile) for u, v in uv]
+    for index, color in enumerate(piece.colors):
+        tint = .88 + min(.12, sum(color[:3]) * .27)
+        piece.colors[index] = (tint, tint, tint, 1)
+
+
+def orient_shells(obj):
+    mesh = bmesh.new()
+    try:
+        mesh.from_mesh(obj.data)
+        assert all(edge.is_manifold for edge in mesh.edges), f'Envolvente abierta: {obj.name}'
+        bmesh.ops.recalc_face_normals(mesh, faces=list(mesh.faces))
+        mesh.to_mesh(obj.data)
+    finally:
+        mesh.free()
+
+
 def main():
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
@@ -208,23 +246,29 @@ def main():
     scene=bpy.context.scene
     collection=bpy.data.collections.new('Piedra Pintada')
     scene.collection.children.link(collection)
-    stone=color_material('Piedra gris verdosa · talla')
-    blue=color_material('Cristal de viaje · color por faceta')
+    stone=stone_material(destination)
+    blue=color_material('Cristal de viaje · facetas pulidas')
+    blue.use_backface_culling=True
     shader=blue.node_tree.nodes.get('Principled BSDF')
-    shader.inputs['Roughness'].default_value=.30
-    shader.inputs['Metallic'].default_value=.17
-    shader.inputs['Emission Color'].default_value=(.014,.17,.20,1)
-    shader.inputs['Emission Strength'].default_value=.26
+    shader.inputs['Roughness'].default_value=.105
+    shader.inputs['Metallic'].default_value=.14
+    shader.inputs['Coat Weight'].default_value=.32
+    shader.inputs['Emission Color'].default_value=(.014,.17,.25,1)
+    shader.inputs['Emission Strength'].default_value=.65
 
     deck=Piece()
     plaza(deck,args.bloque)
+    map_surface(deck,0)
     pedestal=Piece()
     altar(pedestal)
+    map_surface(pedestal,1)
     components=[deck.object('Pavimento',stone,collection,False),
                 pedestal.object('Altar',stone,collection,False)]
     for i,name in enumerate(('este','norte','oeste','sur')):
         single=Piece()
         pillar(single,i,args.bloque)
+        angle = i * math.pi / 2 + (.009 if i%2 else -.013)
+        map_surface(single,1,point(angle,PILLAR_RADIUS,0),PILLAR_HEIGHTS[i])
         components.append(single.object(f'Pilar · {name}',stone,collection,False))
     gem=Piece()
     crystal(gem,args.bloque)
@@ -233,7 +277,9 @@ def main():
         vertex.y *= 1.34
         if vertex.z > 0:
             vertex.z *= 1.45
-    gem_node=gem.object('p_cristal',blue,collection,False)
+    gem_node=gem.object('pv_cristal',blue,collection,False)
+    for obj in [*components, gem_node]:
+        orient_shells(obj)
     if not args.bloque:
         gem_node.location.z=CRYSTAL_OFFSET
         gem_node['offset_juego_m']=CRYSTAL_OFFSET
@@ -246,14 +292,19 @@ def main():
     bpy.context.view_layer.objects.active=components[0]
     bpy.ops.object.join()
     base_node=bpy.context.object
-    base_node.name='p_base'
-    base_node.data.name='p_base'
+    base_node.name='pv_base'
+    base_node.data.name='pv_base'
     # El runtime estático exige una sola primitiva con COLOR_0 por nodo.
     base_node.data.materials.clear()
     base_node.data.materials.append(stone)
     for face in base_node.data.polygons:
         face.material_index=0
-    export([base_node,gem_node],destination/('bloque.glb' if args.bloque else 'piedra_viaje.glb'))
+    gem_node.select_set(True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(destination/('bloque.glb' if args.bloque else 'piedra_viaje.glb')),
+        export_format='GLB', use_selection=True, export_texcoords=True,
+        export_image_format='AUTO', export_vertex_color='ACTIVE',
+    )
 
 
 if __name__=='__main__':
