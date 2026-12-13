@@ -38,6 +38,10 @@
   - se actualizan las rutas citadas en los documentos vigentes; el histórico no se toca.
 - **Observación**, sin tocar: al salir del banco el mundo exterior se rehace sin enemigos hasta reiniciar la partida.
 
+## 2026-12-13 · CDX-MASC-01, revisión anatómica (Codex)
+
+Revisión del creador (2026-12-13). Ambas arpías remodeladas con referencias anatómicas de ejemplares reales. Tarsos más cortos y robustos, alas de perfil fino y mayor envergadura, con pico, gorguera y garras rehechos en la montura pequeña. En vuelo, 6,83 m y 4,29 m de ancho en las fases medidas. El asiento acompaña al lomo y baja 23,5 cm y 20,5 cm respectivamente en la escala de los GLB. Editables, GLB, referencias y comparativas en `work/codex-cdxmasc01-proporciones/`. Claude integra tras revisión visual. Validación en `validacion.log` y en el visor de Electron. Autoría de los cambios de FrankmanGames y Codex con licencia propia del proyecto.
+
 ## 2026-12-13 · CDX-MASC-01, águila arpía y montura (Codex)
 
 Entrega Blender en `work/codex-cdxmasc01/`. Águila de 2,96 m y montura de 1,73 m en reposo, con pecho más ancho, alas con coberteras modeladas y movimiento secundario de plumas y cola. Asientos de 2,170 m y 1,404 m. Once clips verificados en Blender y Electron. Comparativa junto al caballo en `comparacion.jpg`, hojas por modelo y bucles en `movimiento.webp`. Pendiente de revisión e integración por Claude. Los dos GLB y sus editables se entregan con el generador, el validador y las medidas por fase en `medidas.json`. Ajustes de FrankmanGames y Codex, licencia propia del proyecto.
