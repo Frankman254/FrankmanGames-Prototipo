@@ -44,6 +44,10 @@
   - se actualizan las rutas citadas en los documentos vigentes; el histórico no se toca.
 - **Observación**, sin tocar: al salir del banco el mundo exterior se rehace sin enemigos hasta reiniciar la partida.
 
+## 2026-12-13 · CDX-MASC-01 y CDX-MASC-02, revisión anime de las monturas (Codex)
+
+Revisión anime del creador (2026-12-13). Nuevos cráneos, ojos, pico, gorguera y timoneras. El águila conserva las alas y remodela el pecho. La montura pequeña lleva un torso nuevo con pintura por vértice y contornos propios. Entrega Blender (2026-12-13). Cráneo de 0,81 a 0,62 m de ancho, arco de la nuca ajustado y retoques de alas y tarsos. Se conserva el antifaz simétrico y las regiones de tinte. Editables, GLB, comparativas y `validacion.log` en `work/codex-monturas-anime/`. Pendiente de revisión e integración por Claude. Se comprobaron en Blender y Electron los 18 clips de las tres monturas. Autoría de FrankmanGames y Codex con licencia propia del proyecto.
+
 ## 2026-12-13 · CDX-MASC-01, revisión anatómica (Codex)
 
 Revisión del creador (2026-12-13). Ambas arpías remodeladas con referencias anatómicas de ejemplares reales. Tarsos más cortos y robustos, alas de perfil fino y mayor envergadura, con pico, gorguera y garras rehechos en la montura pequeña. En vuelo, 6,83 m y 4,29 m de ancho en las fases medidas. El asiento acompaña al lomo y baja 23,5 cm y 20,5 cm respectivamente en la escala de los GLB. Editables, GLB, referencias y comparativas en `work/codex-cdxmasc01-proporciones/`. Claude integra tras revisión visual. Validación en `validacion.log` y en el visor de Electron. Autoría de los cambios de FrankmanGames y Codex con licencia propia del proyecto.
