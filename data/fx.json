@@ -114,6 +114,17 @@
   "lineProjectiles": [
     "glacial_lance"
   ],
+  "arcShot": {
+    "_nota": "VFX-04: hechizos de área a distancia que se dibujan como un proyectil en arco hasta el punto apuntado; al caer estallan al tamaño real del área. Solo aspecto: el daño entra al lanzar. Altura de la cima = heightBase + heightPerMeter · distancia, con tope heightMax.",
+    "spells": [
+      "powder_arrow"
+    ],
+    "speed": 16,
+    "minSeconds": 0.3,
+    "heightBase": 0.5,
+    "heightPerMeter": 0.3,
+    "heightMax": 3.5
+  },
   "statuses": {
     "burn": {
       "visual": "flames",

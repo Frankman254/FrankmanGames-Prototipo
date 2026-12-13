@@ -5,6 +5,7 @@
 import {
     Color3,
     MeshBuilder,
+    Quaternion,
     Vector3,
     type LinesMesh,
     type Mesh,
@@ -23,6 +24,7 @@ import type { World } from '../../sim/world';
 import type { HeightField } from '../../world/terrain';
 import { shapeMesh } from '../enemyView';
 import { devVisual } from '../devVisual';
+import { arcApex, arcPoint, arcSeconds, arcTangent, groundDistance } from './arcShot';
 import { getAimSkin } from './aimSkins';
 import { BurstPool, glowMaterial, retire, trail } from './particles';
 import { ProfileFxManager, StaticSpellProfileRegistry } from './spellProfile';
@@ -47,6 +49,8 @@ interface Projectile {
     jitter: number;
     /** Línea: va de `from` a `to` en `total` segundos sin buscar objetivo. */
     line?: { from: Vector3; to: Vector3; t: number; total: number };
+    /** VFX-04: arco hasta un punto del suelo; al caer llama a `land`. */
+    arc?: { from: Vector3; to: Vector3; apex: number; t: number; total: number; land: () => void };
 }
 
 /** Combate v2: lo que se está apuntando (modos con indicador), lo da `main.ts`. */
@@ -111,6 +115,7 @@ export class SpellFx {
     private readonly traps = new Map<number, { ring: Mesh; mat: StandardMaterial; own: boolean }>();
     private readonly mats = new Map<string, StandardMaterial>();
     private readonly tmp = new Vector3();
+    private readonly arcDir = new Vector3();
     /** Punto apuntado del último lanzamiento con tiempo de carga (la sim lo guarda en `casting`). */
     private castingAim: Vec2 | null = null;
     private time = 0;
@@ -188,7 +193,7 @@ export class SpellFx {
 
     handleEvents(world: World, events: readonly GameEvent[]): void {
         for (const e of events) {
-            if (e.type === 'cast') this.onCast(world, e.ability, e.targetId);
+            if (e.type === 'cast') this.onCast(world, e.ability, e.targetId, e.aim);
             else if (e.type === 'homing') {
                 // Proyectiles teledirigidos que no salen de un lanzamiento del jugador: reenvíos y flechas rastreadoras.
                 if (this.entityPos(world, e.sourceId, this.tmp, 1.2))
@@ -232,14 +237,16 @@ export class SpellFx {
         }
     }
 
-    private onCast(world: World, ability: string, targetId?: number | null): void {
+    private onCast(world: World, ability: string, targetId?: number | null, castAim?: Vec2): void {
         const s = world.spell(ability);
         const p = world.player;
         const el = elementOf(world, ability);
         const col = this.fx.elements[el];
         const hand = this.hand(new Vector3());
 
-        const aim = (s.castTime > 0 ? this.castingAim : null) ??
+        // VFX-04: el suceso trae el punto ya recortado al alcance; el cursor queda de respaldo.
+        const aim = castAim ??
+            (s.castTime > 0 ? this.castingAim : null) ??
             this.cursor() ?? { x: p.pos.x + Math.cos(p.facing), y: p.pos.y + Math.sin(p.facing) };
         const a = s.area;
 
@@ -326,6 +333,19 @@ export class SpellFx {
                     line: { from, to, t: 0, total: this.fx.lineSweepSeconds },
                 });
             }
+            // VFX-04: hechizos de área a distancia que caen en arco; la explosión espera a la caída.
+            if (this.fx.arcShot.spells.includes(ability) && hasAreaShape(a.type) && a.type !== 'line') {
+                const mesh = castResult.mesh ?? this.projectileMesh(el, false);
+                const tr = castResult.trail ?? this.projectileTrail(mesh, el);
+                const land = this.areaOrigin(a, aim, p);
+                const landAt = new Vector3(land.x, this.ground.sample(land.x, land.y) + 0.1, land.y);
+                this.launchArc(mesh, tr, hand.clone(), landAt, el, () => {
+                    this.profileManager?.playImpact(profile, landAt.clone());
+                    this.profileManager?.playDissipation(profile, landAt.clone());
+                    this.buildAreaShape(s, ability, el, col, aim, p);
+                });
+                return;
+            }
             // Un proyectil de perfil sólo viaja en áreas single y line. En las demás (self, circle,
             // cone) nadie lo movería ni lo borraría: se quedaba quieto en el suelo con su estela
             // (las «manchas» que veía el creador en la mazmorra). Se libera aquí.
@@ -391,8 +411,79 @@ export class SpellFx {
             this.flash(ring, this.mat(`ring:${el}`, col.color, 0.8), this.fx.areaFlashSeconds, 0.6, 0.8);
             return;
         }
+        // VFX-04: sin perfil, el arco usa la bola genérica y la forma real al caer.
+        if (this.fx.arcShot.spells.includes(ability) && a.type !== 'line') {
+            const mesh = this.projectileMesh(el, false);
+            const land = this.areaOrigin(a, aim, p);
+            const landAt = new Vector3(land.x, this.ground.sample(land.x, land.y) + 0.1, land.y);
+            this.launchArc(mesh, this.projectileTrail(mesh, el), hand.clone(), landAt, el, () =>
+                this.buildAreaShape(s, ability, el, col, aim, p),
+            );
+            return;
+        }
         // Áreas con su forma real y su origen real.
         this.buildAreaShape(s, ability, el, col, aim, p);
+    }
+
+    /** Centro del área: el punto apuntado en las áreas «en el objetivo», el lanzador en las demás. */
+    private areaOrigin(
+        a: any,
+        aim: { x: number; y: number },
+        p: { pos: { x: number; y: number } },
+    ): { x: number; y: number } {
+        return (a.type === 'circle' && a.atTarget) ||
+            a.type === 'cross' ||
+            a.type === 'star' ||
+            (a.type === 'square' && a.atTarget)
+            ? aim
+            : p.pos;
+    }
+
+    private projectileTrail(mesh: Mesh, el: Element): ParticleSystem {
+        const col = this.fx.elements[el];
+        return trail(this.scene, 'fxTrail', mesh, {
+            rate: 90,
+            count: 0,
+            color: col.color,
+            core: col.core,
+            radius: 0.05,
+            speed: [0.05, 0.3],
+            size: [0.08, 0.2],
+            life: [0.15, 0.35],
+            gravity: 0,
+        });
+    }
+
+    /** VFX-04: proyectil en parábola de `from` a `to`, altura y duración según la distancia. */
+    private launchArc(mesh: Mesh, tr: ParticleSystem, from: Vector3, to: Vector3, el: Element, land: () => void): void {
+        const dist = groundDistance(from, to);
+        mesh.position.copyFrom(from);
+        this.projectiles.push({
+            mesh,
+            trail: tr,
+            targetId: -1,
+            speed: 0,
+            element: el,
+            jitter: 0,
+            arc: {
+                from,
+                to,
+                apex: arcApex(dist, this.fx.arcShot),
+                t: 0,
+                total: arcSeconds(dist, this.fx.arcShot),
+                land,
+            },
+        });
+        this.orientArc(mesh, from, to, arcApex(dist, this.fx.arcShot), 0);
+    }
+
+    /** Apunta el eje Y de la malla (el de los conos y cilindros) a lo largo del vuelo. */
+    private orientArc(mesh: Mesh, from: Vector3, to: Vector3, apex: number, k: number): void {
+        const d = arcTangent(from, to, apex, k, this.arcDir);
+        this.arcDir.normalize();
+        if (!Number.isFinite(d.x + d.y + d.z) || this.arcDir.lengthSquared() < 1e-6) return;
+        mesh.rotationQuaternion ??= new Quaternion();
+        Quaternion.FromUnitVectorsToRef(Vector3.UpReadOnly, this.arcDir, mesh.rotationQuaternion);
     }
 
     /** Construye la forma visual del área (genérico o perfil sin proyectil). */
@@ -417,13 +508,7 @@ export class SpellFx {
                       : a.type === 'star'
                         ? { type: 'star', arm: a.arm, width: a.width }
                         : { type: 'line', length: a.length, width: a.width };
-        const origin =
-            (a.type === 'circle' && a.atTarget) ||
-            a.type === 'cross' ||
-            a.type === 'star' ||
-            (a.type === 'square' && a.atTarget)
-                ? aim
-                : p.pos;
+        const origin = this.areaOrigin(a, aim, p);
         const dir = p.facing;
         const m = shapeMesh(this.scene, 'fxArea', shape);
         const node = new Node('fxAreaNode', this.scene);
@@ -526,6 +611,8 @@ export class SpellFx {
 
     private onImpact(world: World, targetId: number, ability: string | null, crit: boolean, toPlayer: boolean): void {
         if (!this.entityPos(world, targetId, this.tmp, 1)) return;
+        // VFX-04: el daño entra al lanzar, pero la explosión se pinta al caer el proyectil en arco.
+        if (ability && this.fx.arcShot.spells.includes(ability)) return;
 
         // ¿Hay perfil para este hechizo?
         if (ability && this.profileRegistry?.has(ability) && this.profileManager) {
@@ -571,7 +658,15 @@ export class SpellFx {
 
         this.projectiles = this.projectiles.filter((pr) => {
             let done = false;
-            if (pr.line) {
+            if (pr.arc) {
+                const arc = pr.arc;
+                arc.t += frameSeconds;
+                const k = Math.min(1, arc.t / arc.total);
+                arcPoint(arc.from, arc.to, arc.apex, k, pr.mesh.position);
+                this.orientArc(pr.mesh, arc.from, arc.to, arc.apex, k);
+                done = k >= 1;
+                if (done) arc.land();
+            } else if (pr.line) {
                 pr.line.t += frameSeconds;
                 const k = Math.min(1, pr.line.t / pr.line.total);
                 Vector3.LerpToRef(pr.line.from, pr.line.to, k, pr.mesh.position);

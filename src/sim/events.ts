@@ -1,6 +1,7 @@
 // Sucesos de la simulación para el render, el HUD y la telemetría. `World`
 // los acumula y quien dibuja los recoge con `drainEvents()`.
 import type { CastBlock } from './combat';
+import type { Vec2 } from './vec2';
 
 export type GameEvent =
     | {
@@ -20,7 +21,14 @@ export type GameEvent =
     | { type: 'stagger'; enemyId: number }
     | { type: 'enemyDeath'; enemyId: number; archetype: string }
     /** Objetivo de ese lanzamiento; opcional para consumidores/sucesos antiguos. `hand` indica la mano en ataques básicos. */
-    | { type: 'cast'; ability: string; targetId?: number | null; hand?: 'weapon' | 'offhand' }
+    | {
+          type: 'cast';
+          ability: string;
+          targetId?: number | null;
+          hand?: 'weapon' | 'offhand';
+          /** VFX-04: punto del suelo donde cae un área apuntada (ya recortado al alcance). */
+          aim?: Vec2;
+      }
     | { type: 'castBlocked'; ability: string; reason: CastBlock }
     | { type: 'playerDeath' }
     | { type: 'outcome'; outcome: 'victory' | 'defeat' }

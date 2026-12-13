@@ -8,6 +8,20 @@ import { readColor } from './worldSchema';
 export const STATUS_VISUALS = ['flames', 'frost', 'ice', 'stars', 'bubble', 'aura', 'sparks'] as const;
 export type StatusVisual = (typeof STATUS_VISUALS)[number];
 
+/** VFX-04: proyectil en arco de los hechizos de área a distancia (solo aspecto). */
+export interface ArcShotDef {
+  /** Hechizos que vuelan en arco hasta el punto apuntado. */
+  spells: string[];
+  /** Metros por segundo sobre el suelo. */
+  speed: number;
+  /** Duración mínima del vuelo, para que un tiro corto se vea. */
+  minSeconds: number;
+  /** Altura de la cima sobre la recta: base + porMetro · distancia, con tope. */
+  heightBase: number;
+  heightPerMeter: number;
+  heightMax: number;
+}
+
 export interface FxDef {
   elements: Record<Element, { color: Rgb; core: Rgb; particles: number }>;
   castFlashSeconds: number;
@@ -15,6 +29,8 @@ export interface FxDef {
   projectileSize: number;
   lineSweepSeconds: number;
   lineProjectiles: string[];
+  /** VFX-04: proyectil en arco de los hechizos de área a distancia. */
+  arcShot: ArcShotDef;
   statuses: Record<string, { visual: StatusVisual; color: Rgb }>;
   damageNumbers: { seconds: number; rise: number; size: number; critScale: number; toEnemy: Rgb; crit: Rgb; toPlayer: Rgb; heal: Rgb; critPop: number; critMark: Rgb };
   loot: { beamFromRarity: Rarity; beamHeight: number; glow: number };
@@ -49,6 +65,8 @@ export function parseFx(raw: unknown): FxDef {
   const u = ur.obj(o['levelUp']);
   const or = r.child('occlusion');
   const oc = or.obj(o['occlusion']);
+  const cr = r.child('arcShot');
+  const co = o['arcShot'] === undefined ? {} : cr.obj(o['arcShot']);
   const ar = r.child('arrow');
   const aw = ar.obj(o['arrow']);
   return {
@@ -61,6 +79,17 @@ export function parseFx(raw: unknown): FxDef {
       if (typeof v !== 'string') r.fail(`lineProjectiles[${i}]`, 'se esperaba un id de hechizo');
       return v as string;
     }),
+    arcShot: {
+      spells: (co['spells'] === undefined ? [] : cr.arr(co, 'spells')).map((v, i) => {
+        if (typeof v !== 'string') cr.fail(`spells[${i}]`, 'se esperaba un id de hechizo');
+        return v as string;
+      }),
+      speed: cr.num(co, 'speed', { min: 1, max: 100, def: 16 }),
+      minSeconds: cr.num(co, 'minSeconds', { min: 0.05, max: 5, def: 0.3 }),
+      heightBase: cr.num(co, 'heightBase', { min: 0, max: 20, def: 0.5 }),
+      heightPerMeter: cr.num(co, 'heightPerMeter', { min: 0, max: 5, def: 0.3 }),
+      heightMax: cr.num(co, 'heightMax', { min: 0, max: 30, def: 3.5 }),
+    },
     statuses,
     damageNumbers: {
       seconds: dr.num(d, 'seconds', { min: 0.1, max: 5 }),

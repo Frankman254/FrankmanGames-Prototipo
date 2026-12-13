@@ -1577,7 +1577,13 @@ export class World implements SessionWorld {
             p.gcd = Math.max(p.gcd, s.globalCooldown);
             p.gcdTotal = p.gcd;
         }
-        this.events.push({ type: 'cast', ability: s.id, ...(s.area.type === 'single' ? { targetId } : {}), hand });
+        this.events.push({
+            type: 'cast',
+            ability: s.id,
+            ...(s.area.type === 'single' ? { targetId } : {}),
+            ...(s.area.type !== 'single' && s.area.type !== 'self' ? { aim: copy(aim) } : {}),
+            hand,
+        });
         // Crítico compartido por lanzamiento (creador 2026-11-20: «un solo dado para el propio
         // hechizo y replicar el efecto a los enemigos en el área»): se tira UNA vez, al primer
         // impacto, y todos los blancos y todas las líneas de daño siguen ese veredicto.

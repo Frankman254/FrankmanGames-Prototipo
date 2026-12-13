@@ -1,3 +1,9 @@
+## 2026-12-13 · VFX-04, la Flecha de pólvora cae en arco (Claude)
+
+- La flecha sale de la mano y sube en parábola hasta el punto apuntado. La altura crece con la distancia (0,5 m + 0,3 m por metro, tope 3,5 m) y vuela a 16 m/s, como mínimo 0,3 s; cifras visuales en el bloque `arcShot` de `data/fx.json`. Al caer estalla con el área a su tamaño real (radio 2,4 m) y el impacto del perfil. El proyectil del perfil pasa de bola a punta de flecha orientada en el vuelo.
+- El daño sigue entrando al lanzar, como pidió el creador; los números salen antes de la caída. El suceso `cast` lleva ahora el punto del área ya recortado al alcance, así la flecha cae donde la simulación aplicó el daño también con el cursor fuera de alcance.
+- Validación: `tests/render/vfx04_arcShot.test.ts` (8 pruebas: parábola, cima según distancia, datos y punto recortado), `npm test` (5890) y typecheck en verde. En Electron, a 3, 7 y 11 m la cima llega a 2,2, 3,4 y 4,2 m y cae en el punto apuntado (`work/claude-vfx04/arco.log`); capturas de vuelo e impacto en cámara lenta en `work/claude-vfx04/hoja.jpg`.
+
 ## 2026-12-13 · ENG-01, Babylon sube de 7.54.3 a 9.39.0 (Claude)
 
 - `@babylonjs/core`, `loaders` y `materials` pasan a 9.39.0. No hubo roturas de tipos ni de pruebas.
