@@ -104,6 +104,7 @@ class WindDepthMaterial extends ShaderMaterial {
             maxSimultaneousLights: number;
         }>,
         private readonly wind: WindSetting | null,
+        private readonly depth: DepthRenderer,
     ) {
         super(name, scene, shaders, options, false);
     }
@@ -111,7 +112,9 @@ class WindDepthMaterial extends ShaderMaterial {
     override isReadyForSubMesh(mesh: Mesh, subMesh: SubMesh, useInstances = false): boolean {
         if (!this.isReady(mesh, useInstances)) return false;
         const effect = this.getEffect();
-        subMesh._getDrawWrapper(undefined, true)?.setEffect(effect, effect?.defines ?? null);
+        subMesh
+            ._getDrawWrapper(depthPassId(this.depth, this.getScene()), true)
+            ?.setEffect(effect, effect?.defines ?? null);
         return effect?.isReady() ?? false;
     }
 
@@ -126,6 +129,19 @@ class WindDepthMaterial extends ShaderMaterial {
             effect.setFloat4(OCCLUSION_UNIFORM_NAMES[i]!, c.x, c.y, c.z, c.w);
         }
     }
+}
+
+/**
+ * ENG-01: pase en el que se guarda el efecto de profundidad. Babylon 9 pregunta si el
+ * material está listo también fuera del pase de profundidad (comprobación de la escena):
+ * con el pase actual, el efecto de profundidad pisaba el del pase de color y la hierba
+ * salía negra. Misma regla que el `DepthRenderer` de Babylon 9: el pase actual si es
+ * del mapa de profundidad; si no, el pase principal de ese mapa.
+ */
+function depthPassId(depth: DepthRenderer, scene: Scene): number {
+    const map = depth.getDepthMap();
+    const current = scene.getEngine().currentRenderPassId;
+    return map.renderPassIds.includes(current) ? current : map.renderPassId;
 }
 
 /**
@@ -165,6 +181,7 @@ function materialFor(
             samplers: [],
         },
         wind,
+        depth,
     );
     cache.set(key, mat);
     return mat;
@@ -202,6 +219,7 @@ export function bindWindDepthMaterials(depth: DepthRenderer, scene: Scene): Wind
                 samplers: [],
             },
             null,
+            depth,
         );
         return staticOccMat;
     };

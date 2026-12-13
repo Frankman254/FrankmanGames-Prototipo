@@ -59,9 +59,9 @@
         "ws": "^8.18.0"
     },
     "dependencies": {
-        "@babylonjs/core": "^7.54.3",
-        "@babylonjs/loaders": "^7.54.3",
-        "@babylonjs/materials": "^7.54.3"
+        "@babylonjs/core": "^9.39.0",
+        "@babylonjs/loaders": "^9.39.0",
+        "@babylonjs/materials": "^9.39.0"
     },
     "main": "dist-electron/main.cjs",
     "description": "Prototipo Slice 01 de FrankmanGames",

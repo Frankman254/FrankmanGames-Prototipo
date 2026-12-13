@@ -1,3 +1,9 @@
+## 2026-12-13 · ENG-01, Babylon sube de 7.54.3 a 9.39.0 (Claude)
+
+- `@babylonjs/core`, `loaders` y `materials` pasan a 9.39.0. No hubo roturas de tipos ni de pruebas.
+- Regresión encontrada en Electron: hierba y flores salían negras. Babylon 9 comprueba los materiales también fuera del pase de profundidad, y el material de profundidad con viento (`windDepthMaterials.ts`) guardaba su efecto en el pase actual, pisando el del color. Ahora usa el pase del mapa de profundidad, la misma regla que el `DepthRenderer` de Babylon 9. Prueba nueva en `tests/render/windDepthMaterials.test.ts`, que falla sin el arreglo.
+- Validación: `npm test` (5882), typecheck y build en verde. En Electron (`work/claude-eng01/fps-9d.log`, captura `eng01-9.39.0-arreglado.jpg`), el pueblo va a 103 FPS y tras andar a 100 (p95 14,7–16,5 ms), contra 107/103 (p95 12,6–13,1 ms) en 7.54.3 (`fps-7.log`). Sin errores de consola.
+
 ## 2026-12-13 · ARQ-06, el bucle de frame sale de main.ts (Claude)
 
 - `src/app/frameLoop.ts` guarda el esqueleto del fotograma: límite de FPS, tope de 0,25 s, orden de las fases y mediciones. `main.ts` pasa a tener cinco funciones de fase con nombre. El código de cada fase se movió sin cambios.

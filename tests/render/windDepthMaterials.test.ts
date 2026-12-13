@@ -102,6 +102,21 @@ describe('enganche de materiales de profundidad con viento', () => {
         sync.dispose();
     });
 
+    it('ENG-01: comprobar el material fuera del pase de profundidad no pisa el efecto de color', () => {
+        const { scene, depth } = setup();
+        const grass = windMesh(scene, 'grass', 0.8);
+        const sync = bindWindDepthMaterials(depth, scene);
+        const sub = grass.subMeshes[0]!;
+        const mainPass = scene.getEngine().currentRenderPassId;
+        const before = sub._getDrawWrapper(mainPass)?.effect ?? null;
+        const depthMat = depthOverride(scene, depth, 'grass') as ShaderMaterial;
+        depthMat.isReadyForSubMesh(grass, sub, false);
+        // El pase principal conserva su efecto; el de profundidad recibe el suyo.
+        expect(sub._getDrawWrapper(mainPass)?.effect ?? null).toBe(before);
+        expect(sub._getDrawWrapper(depth.getDepthMap().renderPassId)?.effect).toBe(depthMat.getEffect());
+        sync.dispose();
+    });
+
     it('engancha las mallas que llegan después (streaming)', async () => {
         const { scene, depth } = setup();
         const sync = bindWindDepthMaterials(depth, scene);
