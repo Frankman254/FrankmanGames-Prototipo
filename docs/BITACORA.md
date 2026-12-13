@@ -22,6 +22,10 @@
   - se actualizan las rutas citadas en los documentos vigentes; el histórico no se toca.
 - **Observación**, sin tocar: al salir del banco el mundo exterior se rehace sin enemigos hasta reiniciar la partida.
 
+## 2026-12-13 · CDX-PJ-03, equipo de los seis héroes (Codex)
+
+Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisión e integración por Claude. 136 conjuntos revisados en los seis cuerpos. Se ajustaron las 135 piezas de cabeza y las 88 de espalda. `conjuntos.md` identifica por conjunto las piezas sin malla propia. 28 láminas de perfil en `laminas/`, comparativa inicial en `niveles-1-10.jpg` y seis bibliotecas GLB con sus editables. Las mirillas quedaron libres en las muestras frontales y las capas pasaron la comprobación contra la cadera. En Electron se capturaron 1.632 perfiles de caminar y correr. Blender muestreó ocho fases por clip y cuerpo. Autoría de los ajustes: FrankmanGames + Codex, licencia propia del proyecto.
+
 ## 2026-12-13 · CDX-PJ-11, ajuste de la Diablica Espeja (Codex)
 
 - Falda de campana de 0,975–0,981 m en reposo, con un máximo de 1,32 % de diferencia entre diámetros en 450 poses. Se suavizaron los hombros de las tres heroínas, se ajustó el cuello al tono de la cara muestreado bajo la mandíbula y se sujetaron las cintas del tocado a la banda, detrás de las orejas.
