@@ -74,6 +74,7 @@ import { Rng } from './rng';
 import { shapeHitsCircle, type PlacedShape } from './shapes';
 import { SpatialHash } from './spatialHash';
 import { clamp, copy, dist, distSq, type Vec2 } from './vec2';
+import { Interaction, TALK_REACH, type InteractionHost } from './interaction';
 import type { LevelZoneDef, ZonesDef } from '../data/zonesSchema';
 import { levelRangeOf, sizeForLevel, type LevelRange } from './levelRange';
 import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, ZoneMap, ZonePopulation } from './zones';
@@ -130,7 +131,6 @@ export interface Npc {
 }
 
 /** Distancia (m) a la que el jugador habla con un PNJ. */
-const TALK_REACH = 2.6;
 
 /** 1 cm en unidades del mundo: misma tolerancia histórica de `walkTo`. */
 export const MOVE_COMMAND_TOLERANCE = 0.01;
@@ -1038,13 +1038,24 @@ export class World implements SessionWorld {
 
     /** Mercaderes y PNJ presentes en esta zona. */
     readonly npcs: Npc[] = [];
+    /** ARQ-02: hablar, recoger y diálogo, en `sim/interaction.ts`. */
+    private readonly interaction = new Interaction(this.makeInteractionHost());
+
     /** PNJ al que va a hablar (clic). */
-    talkTarget: string | null = null;
+    get talkTarget(): string | null {
+        return this.interaction.talkTarget;
+    }
+    set talkTarget(id: string | null) {
+        this.interaction.talkTarget = id;
+    }
+
     /**
      * CLA-NPC-01: PNJ con el que hay un diálogo abierto (lo fija la interfaz con `setDialogue`).
      * Mientras no es null, el jugador no anda, no ataca ni recoge.
      */
-    dialogueNpc: string | null = null;
+    get dialogueNpc(): string | null {
+        return this.interaction.dialogueNpc;
+    }
 
     /**
      * CLA-NPC-01: el jugador está en combate si algún enemigo vivo y visible lo persigue,
@@ -1061,16 +1072,7 @@ export class World implements SessionWorld {
 
     /** CLA-NPC-01: abre (id) o cierra (null) el diálogo; al abrirlo, el jugador se detiene. */
     setDialogue(npcId: string | null): void {
-        if (npcId === this.dialogueNpc) return;
-        this.dialogueNpc = npcId;
-        if (npcId === null) return;
-        const p = this.player;
-        p.path = [];
-        p.moveTarget = null;
-        p.attackTarget = null;
-        p.pickupTarget = null;
-        this.talkTarget = null;
-        this.pendingCast = null;
+        this.interaction.setDialogue(npcId);
     }
 
     /**
@@ -1079,37 +1081,46 @@ export class World implements SessionWorld {
      * Devuelve por qué no se pudo (`combat`, `spectral`, `dialogue`, `none`) o null si va.
      */
     commandTalk(npcId: string): 'combat' | 'spectral' | 'dialogue' | 'none' | null {
-        if (this.dialogueNpc !== null) return 'dialogue';
-        this.pendingCast = null;
-        if (this.character.spectral.active) return 'spectral';
-        const p = this.player;
-        const n = this.npcs.find((x) => x.npcId === npcId);
-        if (!p.alive || !n) return 'none';
-        // CLA-NPC-01: en combate no se habla con nadie.
-        if (this.inCombat) return 'combat';
-        p.attackTarget = null;
-        p.pickupTarget = null;
-        p.casting = null;
-        this.talkTarget = npcId;
-        this.stopFishing();
-        if (dist(p.pos, n.pos) > TALK_REACH) this.walkTo(n.pos);
-        return null;
+        return this.interaction.commandTalk(npcId);
     }
 
     /** Clic sobre un botín: ir a por él y recogerlo. */
     commandPickup(lootId: number): void {
-        if (this.dialogueNpc !== null) return;
-        this.pendingCast = null;
-        if (this.character.spectral.active) return;
-        const p = this.player;
-        const l = this.loot.find((x) => x.id === lootId);
-        if (!p.alive || !l) return;
-        p.attackTarget = null;
-        p.casting = null;
-        p.pickupTarget = lootId;
-        this.talkTarget = null;
-        this.stopFishing();
-        if (dist(p.pos, l.pos) > this.content.rules.pickupReach) this.walkTo(l.pos);
+        this.interaction.commandPickup(lootId);
+    }
+
+    /** Adaptador de `World` al puerto de interacción (mismo patrón que `makeFishingHost`). */
+    private makeInteractionHost(): InteractionHost {
+        const w = this;
+        return {
+            get player() {
+                return w.player;
+            },
+            get character() {
+                return w.character;
+            },
+            get npcs() {
+                return w.npcs;
+            },
+            get loot() {
+                return w.loot;
+            },
+            get inCombat() {
+                return w.inCombat;
+            },
+            get pickupReach() {
+                return w.content.rules.pickupReach;
+            },
+            hasDialogue: (npcId) => w.content.npcs[npcId] !== undefined,
+            walkTo: (to) => w.walkTo(to),
+            stopFishing: () => w.stopFishing(),
+            cancelPendingCast: () => {
+                w.pendingCast = null;
+            },
+            collect: (lootId) => {
+                w.collect(lootId);
+            },
+        };
     }
 
     /** Hechizo compilado con el rango que conoce el personaje (o el básico del arma). */
@@ -2903,31 +2914,7 @@ export class World implements SessionWorld {
         for (const l of [...this.loot]) {
             if (dist(p.pos, l.pos) <= r && this.canCollect(l)) this.collect(l.id);
         }
-        if (p.pickupTarget !== null) {
-            const l = this.loot.find((x) => x.id === p.pickupTarget);
-            if (!l) p.pickupTarget = null;
-            else if (dist(p.pos, l.pos) <= Math.max(r, this.content.rules.pickupReach)) {
-                p.pickupTarget = null;
-                p.path = [];
-                p.moveTarget = null;
-                this.collect(l.id);
-            }
-        }
-        if (this.talkTarget !== null) {
-            const n = this.npcs.find((x) => x.npcId === this.talkTarget);
-            if (!n) this.talkTarget = null;
-            else if (this.inCombat) {
-                // Si el combate empieza mientras se acerca, no se abre la conversación.
-                this.talkTarget = null;
-            } else if (dist(p.pos, n.pos) <= TALK_REACH) {
-                this.talkTarget = null;
-                p.path = [];
-                p.moveTarget = null;
-                p.facing = Math.atan2(n.pos.y - p.pos.y, n.pos.x - p.pos.x);
-                if (this.content.npcs[n.npcId]) this.character.emit({ type: 'talkNpc', npcId: n.npcId });
-                else if (n.merchantId !== null) this.character.emit({ type: 'openMerchant', merchantId: n.merchantId });
-            }
-        }
+        this.interaction.tickArrivals(r);
     }
 
     /** Grupo efectivo de combate para la recompensa de XP (manada de spawn o enemigos que atacan a la vez). */

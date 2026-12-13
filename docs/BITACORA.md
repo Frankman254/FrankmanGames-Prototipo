@@ -1,3 +1,8 @@
+## 2026-12-13 · ARQ-02, la interacción sale del World (Claude)
+
+- Hablar con PNJ, recoger botín y el diálogo abierto pasan de `src/sim/world.ts` a `src/sim/interaction.ts`, con el patrón de anfitrión de `fishing.ts` y `gathering.ts`. Sin cambio de comportamiento.
+- Validación: 4 pruebas nuevas (`tests/sim/arq02_interaction.test.ts`), `npm test` (5877) y typecheck en verde. En Electron, el clic en el botín lejos de los PNJ dispara `commandPickup` y lo recoge 3 de 3 (`work/claude-arq02/botin.log`). Los dos fallos de `casos.log` eran del guion: la bolsa quedaba detrás del herrero y la veta pedía minero 5.
+
 ## 2026-12-13 · MUN-PERSIST-01, el mundo de fuera no se reinicia (Claude)
 
 - El creador (2026-12-13) fijó la regla: entrar y salir de un interior no reinicia nada; los bichos siguen con su reloj de reaparición, también en la mazmorra. Queda escrita en `diseno/00_DECISIONES.md`.
