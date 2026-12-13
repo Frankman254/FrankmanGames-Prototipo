@@ -142,7 +142,7 @@ def chain_weights(family, parent, distance, onset):
     return {groups[index]: 1-blend, groups[index+1]: blend}
 
 
-def skirt(arm, fitted_shirt, material, waist, center_y, height):
+def skirt(arm, fitted_shirt, material, waist, center_y, height, campana=False):
     mesh = Malla()
     rays = surface(fitted_shirt)
     sections = 48
@@ -161,6 +161,19 @@ def skirt(arm, fitted_shirt, material, waist, center_y, height):
         i = int(ix)
         first = radii[i]*(1-ix+i)+radii[(i+1) % sections]*(ix-i)
         a, b = math.cos(angle), math.sin(angle)
+        if campana:
+            # Desarrollo de gajos desde una cintura entallada hasta un bajo de 0,96 m.
+            t = max(0, t)
+            front = abs(b)**3
+            fall = t**1.47*(1-front) + (t+.17*t*(1-t))*front
+            # Los laterales de los gajos pasan por dentro de las manos y el bastón.
+            opening = ease(t/.08)*(1-ease((t-.38)/.30))
+            pleat = (.008*math.cos(angle*8) + .003*math.sin(angle*16))*ease(t/.32)
+            radius = first + (.452-first)*fall + pleat + offset - .067*abs(a)**3*opening
+            back = .093*max(0, b)**2*ease((t-.64)/.33)
+            front_clearance = .019*max(0,-b)**4*ease((t-.62)/.38)
+            return Vector((a*radius, center_y+b*radius,
+                           waist-height*t+back+front_clearance+zshift))
         side = .122+.220*ease((t-.365)/.30)
         depth = .424+.026*ease((t-.45)/.26)
         peak = 1 / math.hypot(a/side, b/depth)
@@ -174,6 +187,18 @@ def skirt(arm, fitted_shirt, material, waist, center_y, height):
         return Vector((a*r, center_y+b*r, waist-height*t+zshift))
 
     def weights(p):
+        if campana:
+            distance = math.hypot(p.x,p.y-center_y)
+            rear = max(0,p.y-center_y)/max(.01,distance)
+            front = max(0,center_y-p.y)/max(.01,distance)
+            lift_shape = (.093*rear**2+.019*front**4)*ease((distance-.29)/.16)
+            t = (waist-p.z+lift_shape)/height
+            chains = chain_weights('de_falda','hips',t,.025)
+            lift = .89*front**1.42*ease((t-.16)/.15)*(1-ease((t-.72)/.23))
+            side = ease((p.x+.042)/.084)
+            return {**{name: value*(1-lift) for name,value in chains.items()},
+                    'de_alza_delanteraL_1': lift*side,
+                    'de_alza_delanteraR_1': lift*(1-side)}
         t = (waist-p.z)/height
         level = float(np.interp(t, (.018,.163,.53,.89), (0,1,2,3)))
         chains = chain_weights('de_falda', 'hips', level/3.25, 0)

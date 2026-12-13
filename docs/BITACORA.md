@@ -1,3 +1,9 @@
+## 2026-12-13 · CDX-PJ-11, ajuste de la Diablica Espeja (Codex)
+
+- Falda de campana de 0,975–0,981 m en reposo, con un máximo de 1,32 % de diferencia entre diámetros en 450 poses. Se suavizaron los hombros de las tres heroínas, se ajustó el cuello al tono de la cara muestreado bajo la mandíbula y se sujetaron las cintas del tocado a la banda, detrás de las orejas.
+- El creador señaló a La Espeja como referencia de diseño. Se ajustó la careta de su GLB a los ojos de los seis héroes, con sus UV y material, como variante del mismo tocado. La vista de Electron conserva como referencia al PNJ original con sus gestos de quitarse y ponerse la careta. Para CDX-PNJ-01 queda el criterio de personalidad e indumentaria según el oficio.
+- Entrega en `work/codex-cdxpj11/`, con editables, GLB de cuerpos y de piezas, vista vestida y variante en `con-careta/`. `referencia-centinela.jpg` y `careta-pnj-y-heroes.jpg` reúnen la revisión visual. Las medias tuvieron cruces en 13 de las 150 muestras de carrera, concentrados en los héroes hombres. Pendiente de Claude la revisión en el juego y la integración.
+
 ## 2026-12-13 · Integración de CDX-BLENDER-03: Piedra de viaje (Claude)
 
 - La geometría revisada de Codex entra en `assets/models/piedra_viaje.glb` sin materiales (426 KB en lugar de 7,7 MB). El color y el relieve del atlas pasan a `assets/textures/piedra_viaje_{albedo,normal}.png`. `scripts/integrar_piedra_viaje.py` lo regenera.

@@ -28,7 +28,7 @@ HEROES = ('centinela', 'centinela_f', 'oraculo', 'oraculo_f', 'cazador', 'cazado
 COLORS = ('pom_fucsia','pom_azul','pom_rojo','pom_rosa','pom_amarillo','pom_magenta','pom_crema')
 
 
-def crown(arm, original):
+def crown(arm, original, fitted=False):
     """Build the crown above the brow line, with the hanging details behind the ears."""
     rnd.seed(42)
     mesh = Malla()
@@ -77,7 +77,8 @@ def crown(arm, original):
             height=band_bottom(angle)+lift
             if lift>.065:
                 height=max(height,scalp+.013)
-            radius=max(r+depth+wrinkle,hair_envelope(angle,height)+.016)
+            clearance = (.005 if lift <= .006 else .017) if fitted else .016
+            radius=max(r+depth+wrinkle,hair_envelope(angle,height)+clearance)
             row.append(Vector((math.cos(angle)*radius,
                                center_y+math.sin(angle)*radius,
                                height)))
@@ -112,17 +113,36 @@ def crown(arm, original):
     def swing(p):
         return chain_weights('de_cinta_tocado','head',(cluster_z+.006-p.z)/.44,.15)
 
+    if fitted:
+        mesh.tube(arc,.006,6,'turbante_osc',swing)
     for i,p in enumerate(arc):
         pompon(mesh,p,.032-.0010*i,COLORS[(2+i*3)%len(COLORS)],swing)
-    tails = ((arc[-1]+Vector((0,0,-.012)),1,5), (Vector((-.098,center_y+.090,base+.035)),-1,3))
     ribbons=('cinta_rosa','cinta_amarilla','cinta_azul','cinta_lavanda','menta')
-    for anchor,side,count in tails:
-        for j in range(count):
-            length=.195+j*.025
-            points=[anchor+Vector((side*(.010*j+.034*t)+.008*math.sin(t*6+j),
-                                   .074*t+(j-1)*.004,-length*t))
-                    for t in np.linspace(0,1,10)]
-            cinta(mesh,points,.017,ribbons[j],swing,twist=.33+j*.09)
+    if fitted:
+        shell = surface(bpy.data.objects['Pelo_short'])
+        for side, anchor in ((1,4),(-1,20)):
+            for j in range(3):
+                start = rows[4][anchor+j*side].lerp(rows[3][anchor+j*side],.5)
+                points = []
+                for t in np.linspace(0,1,17):
+                    z = start.z-(.19+j*.019)*t
+                    x = start.x*(1-.38*t)+side*.009*math.sin(t*3.6+j)*t
+                    hit, _, _, _ = shell.ray_cast(Vector((x,.38,z)),Vector((0,-1,0)),.29)
+                    y = hit.y+.014+j*.002 if hit is not None else center_y+.086+.028*t
+                    y = start.y+(y-start.y)*min(1,t*6)
+                    points.append(Vector((x,y,z)))
+                cinta(mesh,points,.014,ribbons[j+int(side>0)],
+                      lambda p: chain_weights('de_cinta_tocado','head',
+                                              (start.z-p.z)/.40,.18),twist=.085)
+    else:
+        tails = ((arc[-1]+Vector((0,0,-.012)),1,5), (Vector((-.098,center_y+.090,base+.035)),-1,3))
+        for anchor,side,count in tails:
+            for j in range(count):
+                length=.195+j*.025
+                points=[anchor+Vector((side*(.010*j+.034*t)+.008*math.sin(t*6+j),
+                                       .074*t+(j-1)*.004,-length*t))
+                        for t in np.linspace(0,1,10)]
+                cinta(mesh,points,.017,ribbons[j],swing,twist=.33+j*.09)
 
     result=mesh.object(NODE,arm)
     result.data.materials.append(original.data.materials[0])
