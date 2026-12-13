@@ -1,3 +1,8 @@
+## 2026-12-13 · Integración de CDX-BLENDER-03: Piedra de viaje (Claude)
+
+- La geometría revisada de Codex entra en `assets/models/piedra_viaje.glb` sin materiales (426 KB en lugar de 7,7 MB). El color y el relieve del atlas pasan a `assets/textures/piedra_viaje_{albedo,normal}.png`. `scripts/integrar_piedra_viaje.py` lo regenera.
+- `stoneView` vuelve a descartar las caras ocultas (se quita el apaño a dos caras del 2026-12-12) y pinta la piedra con el atlas. Comprobado en Electron desde cuatro ángulos y de cerca: pilares enteros y texturas cargadas (`work/claude-pj04/piedra4.jpg`).
+
 ## 2026-12-13 · ARQ-01, enrutador de clics, e investigación VFX-03/04 (Claude)
 - **ARQ-01**, autorizada por el creador («tambien no te olvides de la tarea de la arquitectura del juego»):
   - el clic de andar de `main.ts` deja de ser una cadena de `if`: `src/input/clickRouter.ts` recorre la lista ordenada `CLICK_PRIORITY` (vuelo, edificios, enemigo, pez picado, piedra, PNJ, botín, recurso, taller, agua, suelo);

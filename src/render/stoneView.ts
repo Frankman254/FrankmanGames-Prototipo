@@ -1,8 +1,8 @@
 // Piedras Pintadas en el mundo: la Piedra tallada de Codex (plataforma, cuatro pilares y altar,
-// CDX-BLENDER-02) con un cristal que flota y gira. Brilla más cuando el jugador ya la conoce.
+// CDX-BLENDER-02, revisada en CDX-BLENDER-03) con un cristal que flota y gira. Brilla más cuando el jugador ya la conoce.
 // Clic = elegir destino.
 import { Color3, StandardMaterial, TransformNode, type Mesh, type Scene } from '@babylonjs/core';
-import { staticMesh } from './staticModels';
+import { staticMesh, staticTexture } from './staticModels';
 import type { StoneDef } from '../world/stones';
 import { stoneIdFromMesh, stoneVisualState } from './stoneVisualLogic';
 
@@ -24,13 +24,11 @@ export class StoneView {
         private readonly ground: { sample(x: number, z: number): number },
     ) {
         this.stone = new StandardMaterial('stoneStone', scene);
-        // Blanco: el color lo pone el de los vértices del modelo.
+        // Ladrillo y concreto del atlas de Codex (CDX-BLENDER-03); el color de vértice es casi blanco.
+        this.stone.diffuseTexture = staticTexture(scene, 'piedra_viaje_albedo');
+        this.stone.bumpTexture = staticTexture(scene, 'piedra_viaje_normal');
         this.stone.diffuseColor = new Color3(1, 1, 1);
         this.stone.specularColor = new Color3(0.05, 0.05, 0.05);
-        // Media cara exterior de cada pilar viene con las normales hacia dentro (CDX-BLENDER-03):
-        // sin esto los pilares se veían cortados por la mitad. Dos caras, con luz en ambas.
-        this.stone.backFaceCulling = false;
-        this.stone.twoSidedLighting = true;
         this.lit = new StandardMaterial('stoneLit', scene);
         this.lit.diffuseColor = new Color3(0.3, 0.8, 0.9);
         this.lit.emissiveColor = new Color3(0.25, 0.75, 0.85);
