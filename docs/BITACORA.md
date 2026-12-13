@@ -1,3 +1,11 @@
+## 2026-12-13 · AUD-PUL-01, muestras de la música de región nueva (Claude)
+
+- El creador pide reemplazar la música vieja: las 9 pistas de región (`regiones.py`, motivo automático) siguen sonando.
+- Temática por zona, con melodía escrita a mano: Mejorana de la sabana (Los Santos), Diablos del cañaveral (Herrera), Brisa de Iguanera, Neblina del Barú (tierras altas), Raíces del manglar (Chame), Darién profundo, Mar de las Perlas (islas), Lamento de la Tulivieja (Ancón) y Tambor de pelea (pelea de campo).
+- Muestras de 24–55 s a −16 LUFS con stems y comparativa antes/después en `work/claude-audpul01/regiones_v1/` (`COMPARAR_regiones.mp3`, índice `.txt`).
+- El creador las aprobó todas («Todas, dale go»). `regiones_completo.py` arma bucles sin costura de 1:22–1:56: intro, pasadas que suben de nivel y una pasada de solo ritmo. Exportados en Ogg/Opus sobre los mismos archivos de `assets/audio/music/region/`, con fila nueva en PROCEDENCIA.
+- Validación: `npm test`, typecheck y build en verde. En Electron (`work/claude-audpul01/qa/regiones.json`, 4/4), Azuero, Darién y Bocas piden y hacen sonar su pista, y las 9 se decodifican con la duración nueva.
+
 ## 2026-12-13 · ARQ-01 comprobada y ARQ-04, tests por sistema (Claude)
 - **ARQ-01**: el clic se probó en Electron con un clic de ratón real en los 12 casos (banco, casa, cripta, enemigo, pez picado, piedra, PNJ, botín, recurso, taller, agua y suelo). Pasan 12 de 12; guion y registro en `work/claude-arq01/casos.{js,log}`.
 - **ARQ-04**:
