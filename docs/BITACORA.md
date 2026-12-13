@@ -1,3 +1,10 @@
+## 2026-12-13 · VFX-02, efectos de los hechizos de la rebanada 1–10 (Claude)
+
+- `data/spell-fx.json` pasa de 19 a 36 perfiles. Los 17 nuevos cubren lo que faltaba hasta el nivel 10: ember_mine, fiery_slash, stunning_pommel, bulwark y ember_chain (Vanguardia); voltaic_arc y frost_recoil (Tejedora); hawk_eye, vine_arrow y heron_leap (Cazador); y los pergaminos stone_skin, wolf_spirit, time_echo, still_aegis, bramble_snare, seer_dust y double_monsoon. Los 19 perfiles anteriores no cambian y `spells.json` no se toca. Generador: `work/claude-vfx02/gen.py`.
+- `src/render/fx/spellFx.ts`: un hechizo con perfil de área «self» o «single» ya no crea una malla de área sin longitud en NaN (`hasAreaShape`). Los hechizos sobre uno mismo pintan su impacto y su disipación sobre el pecho del lanzador, porque no emiten suceso de daño y esas fases nunca se veían.
+- Electron (`work/claude-vfx02/vfx.js`): los 17 hechizos se lanzaron ante un Sato Cimarrón, con cuatro capturas por hechizo en `work/claude-vfx02/capturas/` y resúmenes `hojas/` y `resumen_{1,2}.jpg`. No quedaron mallas en NaN y la escena se mantuvo a 126 FPS. Los colores tierra y piedra no se distinguían del suelo de tierra, así que se aclararon. Piel de piedra y Ojo de halcón siguen siendo discretos de noche.
+- Validación: typecheck, 5 862 pruebas, build y docs:check.
+
 ## 2026-12-13 · AUD-PUL-01, pasos por superficie y efectos rehechos (Claude)
 
 - El creador escuchó las comparativas y aprueba integrar pasos y efectos como primeras versiones: «aun suenan sinteticos pero como primeras versiones me parecen bien para integrarlos».

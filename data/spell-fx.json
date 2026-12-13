@@ -350,6 +350,319 @@
       "dissipation": {
         "frostMist": {"count": 6, "color": [0.5, 0.8, 1], "core": [0.85, 0.95, 1], "radius": 0.4, "upward": true, "speed": [0.2, 0.6], "gravity": 0.5, "life": [0.4, 0.8], "size": [0.06, 0.14]}
       }
+    },
+    "ember_mine": {
+      "element": "fire",
+      "anticipation": {
+        "handBurst": {"count": 6, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.9, "thickness": 0.05, "color": [1, 0.38, 0.06], "alpha": 0.6, "growTo": 0.4, "duration": 0.35}
+      },
+      "cast": {
+        "emberParticles": {"count": 10, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35], "radius": 0.4, "upward": true, "speed": [0.3, 1], "gravity": 2, "life": [0.4, 0.7], "size": [0.05, 0.12]},
+        "decal": {"type": "disc", "radius": 0.7, "color": [0.55, 0.3, 0.18], "alpha": 0.45, "fadeSeconds": 1.2}
+      },
+      "impact": {
+        "burst": {"count": 26, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35], "radius": 0.3, "speed": [2, 5], "gravity": -5, "life": [0.25, 0.5], "size": [0.1, 0.25]},
+        "ring": {"type": "ring", "diameter": 2, "thickness": 0.1, "color": [1, 0.5, 0.1], "alpha": 0.8, "growTo": 0.6, "duration": 0.4},
+        "decal": {"type": "disc", "radius": 1, "color": [0.25, 0.12, 0.05], "alpha": 0.55, "fadeSeconds": 2.5}
+      },
+      "dissipation": {
+        "embers": {"count": 12, "color": [0.55, 0.3, 0.18], "core": [1, 0.38, 0.06], "radius": 0.8, "upward": true, "speed": [0.3, 1], "gravity": 2, "life": [0.6, 1.1], "size": [0.04, 0.1]}
+      }
+    },
+    "fiery_slash": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 6, "color": [0.72, 0.5, 0.28], "core": [0.95, 0.82, 0.6], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.7, "thickness": 0.04, "color": [0.72, 0.5, 0.28], "alpha": 0.55, "growTo": 0.3, "duration": 0.25}
+      },
+      "cast": {
+        "upwardParticles": {"count": 8, "color": [0.6, 0.55, 0.48], "core": [0.95, 0.82, 0.6], "radius": 0.5, "upward": true, "speed": [0.8, 2], "gravity": -3, "life": [0.3, 0.5], "size": [0.06, 0.14]}
+      },
+      "impact": {
+        "burst": {"count": 16, "color": [0.72, 0.5, 0.28], "core": [0.95, 0.82, 0.6], "radius": 0.25, "speed": [1.5, 3.5], "gravity": -6, "life": [0.25, 0.5], "size": [0.08, 0.2]},
+        "slashLines": {"count": 3, "type": "lines", "length": 1.4, "color": [1, 0.84, 0.55], "alpha": 0.85, "fadeSeconds": 0.3},
+        "crystals": {"count": 10, "color": [1, 0.84, 0.55], "core": [1, 0.96, 0.82], "radius": 0.3, "speed": [1, 2.5], "gravity": -7, "life": [0.3, 0.6], "size": [0.08, 0.18]}
+      },
+      "dissipation": {
+        "mist": {"count": 6, "color": [0.6, 0.5, 0.4], "core": [0.8, 0.72, 0.6], "radius": 0.5, "speed": [0.2, 0.5], "gravity": 0, "life": [0.5, 0.9], "size": [0.1, 0.22]}
+      }
+    },
+    "stunning_pommel": {
+      "element": "lightning",
+      "anticipation": {
+        "handBurst": {"count": 7, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.6, "thickness": 0.03, "color": [0.95, 0.92, 0.35], "alpha": 0.5, "growTo": 0.3, "duration": 0.2}
+      },
+      "cast": {
+        "upwardParticles": {"count": 6, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 0.3, "upward": true, "speed": [1, 2.5], "gravity": 0, "life": [0.12, 0.25], "size": [0.04, 0.1]}
+      },
+      "impact": {
+        "burst": {"count": 14, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 0.2, "speed": [2, 4.5], "gravity": -3, "life": [0.15, 0.3]},
+        "ring": {"type": "ring", "diameter": 1, "thickness": 0.05, "color": [0.95, 0.92, 0.35], "alpha": 0.85, "growTo": 0.5, "duration": 0.25},
+        "glow": {"count": 8, "color": [1, 1, 0.6], "core": [1, 1, 0.85], "radius": 0.35, "upward": true, "speed": [0.5, 1.2], "gravity": 0, "life": [0.4, 0.8], "size": [0.05, 0.12]}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 5, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 0.4, "upward": true, "speed": [0.3, 0.8], "gravity": 0.5, "life": [0.3, 0.6], "size": [0.03, 0.08]}
+      }
+    },
+    "bulwark": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 10, "color": [1, 0.84, 0.55], "core": [1, 0.96, 0.82], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1.4, "thickness": 0.08, "color": [1, 0.84, 0.55], "alpha": 0.8, "growTo": 0.3, "duration": 0.4}
+      },
+      "cast": {
+        "ring": {"type": "ring", "diameter": 1.8, "thickness": 0.16, "color": [1, 0.84, 0.55], "alpha": 0.85, "growTo": 0.15, "duration": 0.8, "rotateSpeed": 1.5},
+        "crystalParticles": {"count": 22, "color": [1, 0.84, 0.55], "core": [1, 0.96, 0.82], "radius": 0.9, "upward": true, "speed": [0.6, 1.6], "gravity": -1, "life": [0.6, 1], "size": [0.1, 0.24]},
+        "decal": {"type": "disc", "radius": 1.1, "color": [0.95, 0.8, 0.5], "alpha": 0.45, "fadeSeconds": 1.5}
+      },
+      "impact": {
+        "burst": {"count": 10, "color": [1, 0.84, 0.55], "core": [1, 0.96, 0.82], "radius": 0.3, "speed": [1, 2.5], "gravity": -5, "life": [0.2, 0.4], "size": [0.08, 0.18]},
+        "glow": {"count": 12, "color": [1, 0.84, 0.55], "core": [1, 0.96, 0.82], "radius": 0.5, "upward": true, "speed": [0.3, 0.9], "gravity": 0.6, "life": [0.6, 1], "size": [0.08, 0.18]}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 8, "color": [0.6, 0.55, 0.48], "core": [0.95, 0.82, 0.6], "radius": 0.7, "speed": [0.2, 0.6], "gravity": -2, "life": [0.4, 0.8], "size": [0.06, 0.14]}
+      }
+    },
+    "ember_chain": {
+      "element": "fire",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.8, "thickness": 0.04, "color": [1, 0.38, 0.06], "alpha": 0.6, "growTo": 0.35, "duration": 0.3}
+      },
+      "cast": {
+        "projectile": {"type": "cylinder", "height": 0.5, "diameterTop": 0.06, "diameterBottom": 0.06, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35]},
+        "trail": {"count": 0, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35], "radius": 0.06, "speed": [0.05, 0.3], "size": [0.08, 0.2], "life": [0.15, 0.35], "gravity": 0, "rate": 160}
+      },
+      "impact": {
+        "burst": {"count": 18, "color": [1, 0.38, 0.06], "core": [1, 0.85, 0.35], "radius": 0.2, "speed": [1.5, 3.5], "gravity": -4, "life": [0.2, 0.45]},
+        "ring": {"type": "ring", "diameter": 1.2, "thickness": 0.07, "color": [1, 0.55, 0.12], "alpha": 0.8, "growTo": 0.4, "duration": 0.45, "rotateSpeed": 4},
+        "slashLines": {"count": 4, "type": "lines", "length": 1.2, "color": [1, 0.6, 0.15], "alpha": 0.7, "fadeSeconds": 0.35}
+      },
+      "dissipation": {
+        "embers": {"count": 8, "color": [0.55, 0.3, 0.18], "core": [1, 0.85, 0.35], "radius": 0.4, "upward": true, "speed": [0.2, 0.8], "gravity": 2, "life": [0.3, 0.7], "size": [0.04, 0.1]}
+      }
+    },
+    "voltaic_arc": {
+      "element": "lightning",
+      "anticipation": {
+        "handBurst": {"count": 10, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.8, "thickness": 0.04, "color": [0.7, 0.6, 1], "alpha": 0.6, "growTo": 0.4, "duration": 0.3}
+      },
+      "cast": {
+        "cone": {"type": "cone_mesh", "height": 6, "diameter": 4.2, "color": [0.85, 0.82, 1], "alpha": 0.32, "fadeSeconds": 0.35},
+        "swirlParticles": {"count": 22, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 3, "speed": [2, 4.5], "gravity": 0, "life": [0.12, 0.3], "size": [0.04, 0.12]}
+      },
+      "impact": {
+        "burst": {"count": 14, "color": [0.95, 0.92, 0.35], "core": [1, 1, 0.85], "radius": 0.2, "speed": [2, 4.5], "gravity": -3, "life": [0.15, 0.3]},
+        "slashLines": {"count": 4, "type": "lines", "length": 1.1, "color": [0.7, 0.6, 1], "alpha": 0.8, "fadeSeconds": 0.25}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 6, "color": [0.7, 0.6, 1], "core": [1, 1, 0.85], "radius": 0.5, "upward": true, "speed": [0.3, 0.8], "gravity": 0.5, "life": [0.3, 0.6], "size": [0.03, 0.08]}
+      }
+    },
+    "frost_recoil": {
+      "element": "frost",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [0.55, 0.85, 1], "core": [0.92, 0.98, 1], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1, "thickness": 0.05, "color": [0.55, 0.85, 1], "alpha": 0.6, "growTo": 0.4, "duration": 0.3}
+      },
+      "cast": {
+        "cone": {"type": "cone_mesh", "height": 3.5, "diameter": 3.5, "color": [0.55, 0.85, 1], "alpha": 0.35, "fadeSeconds": 0.5},
+        "frostParticles": {"count": 18, "color": [0.55, 0.85, 1], "core": [0.92, 0.98, 1], "radius": 1.8, "speed": [0.4, 1.4], "gravity": -1, "life": [0.4, 0.8], "size": [0.06, 0.16]},
+        "decal": {"type": "disc", "radius": 1.6, "color": [0.75, 0.9, 1], "alpha": 0.35, "fadeSeconds": 2.2}
+      },
+      "impact": {
+        "burst": {"count": 14, "color": [0.55, 0.85, 1], "core": [0.92, 0.98, 1], "radius": 0.2, "speed": [1.5, 3.5], "gravity": -4, "life": [0.2, 0.45]},
+        "iceShards": {"count": 10, "color": [0.7, 0.92, 1], "core": [0.92, 0.98, 1], "radius": 0.4, "speed": [0.6, 2], "gravity": -3, "life": [0.3, 0.6], "size": [0.06, 0.15]}
+      },
+      "dissipation": {
+        "frostMist": {"count": 10, "color": [0.55, 0.85, 1], "core": [0.92, 0.98, 1], "radius": 0.8, "upward": true, "speed": [0.2, 0.6], "gravity": 0.4, "life": [0.6, 1.1], "size": [0.08, 0.18]}
+      }
+    },
+    "hawk_eye": {
+      "element": "air",
+      "anticipation": {
+        "handBurst": {"count": 6, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.9, "thickness": 0.04, "color": [1, 0.82, 0.4], "alpha": 0.55, "growTo": 0.4, "duration": 0.35}
+      },
+      "cast": {
+        "ring": {"type": "ring", "diameter": 1.6, "thickness": 0.09, "color": [1, 0.82, 0.4], "alpha": 0.85, "growTo": 0.3, "duration": 0.7, "rotateSpeed": -2.5},
+        "windParticles": {"count": 14, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 0.8, "upward": true, "speed": [0.6, 1.6], "gravity": 0.6, "life": [0.4, 0.8], "size": [0.05, 0.12]}
+      },
+      "impact": {
+        "burst": {"count": 8, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 0.2, "speed": [1, 2.5], "gravity": -2, "life": [0.2, 0.4]},
+        "glow": {"count": 8, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 0.3, "upward": true, "speed": [0.3, 0.9], "gravity": 1, "life": [0.4, 0.7], "size": [0.05, 0.12]}
+      },
+      "dissipation": {
+        "windMist": {"count": 6, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 0.5, "speed": [0.2, 0.6], "gravity": 0.3, "life": [0.3, 0.6], "size": [0.04, 0.1]}
+      }
+    },
+    "vine_arrow": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 5, "color": [0.4, 0.75, 0.3], "core": [0.8, 0.95, 0.6], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.5, "thickness": 0.03, "color": [0.4, 0.75, 0.3], "alpha": 0.45, "growTo": 0.3, "duration": 0.2}
+      },
+      "cast": {
+        "projectile": {"type": "cylinder", "height": 0.42, "diameterTop": 0, "diameterBottom": 0.05, "color": [0.4, 0.75, 0.3], "core": [0.8, 0.95, 0.6]},
+        "trail": {"count": 0, "color": [0.4, 0.75, 0.3], "core": [0.8, 0.95, 0.6], "radius": 0.04, "speed": [0.05, 0.3], "size": [0.08, 0.2], "life": [0.15, 0.35], "gravity": 0, "rate": 120}
+      },
+      "impact": {
+        "burst": {"count": 12, "color": [0.4, 0.75, 0.3], "core": [0.8, 0.95, 0.6], "radius": 0.2, "speed": [1.2, 3], "gravity": -5, "life": [0.25, 0.5], "size": [0.06, 0.16]},
+        "ring": {"type": "ring", "diameter": 1.1, "thickness": 0.08, "color": [0.3, 0.55, 0.2], "alpha": 0.75, "growTo": 0.2, "duration": 0.9, "rotateSpeed": 3},
+        "decal": {"type": "disc", "radius": 0.8, "color": [0.25, 0.45, 0.15], "alpha": 0.45, "fadeSeconds": 2.5}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 8, "color": [0.4, 0.75, 0.3], "core": [0.8, 0.95, 0.6], "radius": 0.5, "speed": [0.2, 0.6], "gravity": -1, "life": [0.5, 0.9], "size": [0.05, 0.12]}
+      }
+    },
+    "heron_leap": {
+      "element": "air",
+      "anticipation": {
+        "handBurst": {"count": 6, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1, "thickness": 0.05, "color": [0.72, 0.9, 0.85], "alpha": 0.55, "growTo": 0.5, "duration": 0.3}
+      },
+      "cast": {
+        "cone": {"type": "cone_mesh", "height": 3, "diameter": 2.6, "color": [0.72, 0.9, 0.85], "alpha": 0.3, "fadeSeconds": 0.35},
+        "windParticles": {"count": 20, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 1.4, "speed": [1.5, 3.5], "gravity": -0.5, "life": [0.25, 0.5], "size": [0.05, 0.14]},
+        "upwardParticles": {"count": 10, "color": [0.95, 0.97, 1], "core": [0.95, 1, 0.97], "radius": 0.5, "upward": true, "speed": [1, 2.2], "gravity": 1, "life": [0.4, 0.8], "size": [0.08, 0.18]}
+      },
+      "impact": {
+        "burst": {"count": 12, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 0.2, "speed": [1.5, 3.5], "gravity": -4, "life": [0.2, 0.45]},
+        "slashLines": {"count": 4, "type": "lines", "length": 1.3, "color": [0.72, 0.9, 0.85], "alpha": 0.65, "fadeSeconds": 0.35}
+      },
+      "dissipation": {
+        "windMist": {"count": 8, "color": [0.72, 0.9, 0.85], "core": [0.95, 1, 0.97], "radius": 0.6, "speed": [0.3, 1], "gravity": 0, "life": [0.3, 0.6], "size": [0.04, 0.12]}
+      }
+    },
+    "stone_skin": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [0.85, 0.8, 0.7], "core": [1, 0.96, 0.82], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1.1, "thickness": 0.07, "color": [0.85, 0.8, 0.7], "alpha": 0.75, "growTo": 0.3, "duration": 0.35}
+      },
+      "cast": {
+        "crystalParticles": {"count": 22, "color": [0.85, 0.8, 0.7], "core": [1, 0.96, 0.82], "radius": 0.6, "upward": true, "speed": [0.5, 1.4], "gravity": -0.5, "life": [0.6, 1], "size": [0.08, 0.2]},
+        "ring": {"type": "ring", "diameter": 1.3, "thickness": 0.12, "color": [0.85, 0.8, 0.7], "alpha": 0.8, "growTo": 0.1, "duration": 0.7}
+      },
+      "impact": {
+        "burst": {"count": 8, "color": [0.85, 0.8, 0.7], "core": [1, 0.96, 0.82], "radius": 0.2, "speed": [1, 2], "gravity": -5, "life": [0.2, 0.4]},
+        "crystals": {"count": 10, "color": [0.8, 0.76, 0.68], "core": [1, 0.96, 0.82], "radius": 0.45, "speed": [0.3, 0.9], "gravity": -2, "life": [0.5, 0.9], "size": [0.08, 0.16]}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 6, "color": [0.6, 0.55, 0.48], "core": [0.95, 0.82, 0.6], "radius": 0.5, "speed": [0.2, 0.5], "gravity": -2, "life": [0.4, 0.8], "size": [0.05, 0.12]}
+      }
+    },
+    "wolf_spirit": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [0.65, 0.8, 0.95], "core": [0.92, 0.96, 1], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1.2, "thickness": 0.05, "color": [0.65, 0.8, 0.95], "alpha": 0.6, "growTo": 0.4, "duration": 0.45}
+      },
+      "cast": {
+        "waveRing": {"type": "ring", "diameter": 2.2, "thickness": 0.06, "color": [0.65, 0.8, 0.95], "alpha": 0.6, "growTo": 0.5, "duration": 0.7, "rotateSpeed": 2},
+        "swirlParticles": {"count": 22, "color": [0.65, 0.8, 0.95], "core": [0.92, 0.96, 1], "radius": 1, "upward": true, "speed": [0.5, 1.5], "gravity": 0.8, "life": [0.6, 1.1], "size": [0.08, 0.2]},
+        "decal": {"type": "disc", "radius": 1, "color": [0.5, 0.65, 0.85], "alpha": 0.35, "fadeSeconds": 1.5}
+      },
+      "impact": {
+        "burst": {"count": 10, "color": [0.65, 0.8, 0.95], "core": [0.92, 0.96, 1], "radius": 0.2, "speed": [1.5, 3.5], "gravity": -4, "life": [0.2, 0.45]},
+        "glow": {"count": 8, "color": [0.65, 0.8, 0.95], "core": [0.92, 0.96, 1], "radius": 0.3, "upward": true, "speed": [0.3, 0.9], "gravity": 1, "life": [0.4, 0.8], "size": [0.05, 0.12]}
+      },
+      "dissipation": {
+        "mist": {"count": 10, "color": [0.65, 0.8, 0.95], "core": [0.92, 0.96, 1], "radius": 0.8, "upward": true, "speed": [0.2, 0.5], "gravity": 0.6, "life": [0.7, 1.2], "size": [0.1, 0.24]}
+      }
+    },
+    "time_echo": {
+      "element": "lightning",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [0.7, 0.6, 1], "core": [1, 1, 0.85], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1, "thickness": 0.04, "color": [0.7, 0.6, 1], "alpha": 0.6, "growTo": 0.2, "duration": 0.5, "rotateSpeed": -3}
+      },
+      "cast": {
+        "ring": {"type": "ring", "diameter": 1.6, "thickness": 0.05, "color": [0.7, 0.6, 1], "alpha": 0.7, "growTo": 0, "duration": 0.9, "rotateSpeed": 3},
+        "waveRing": {"type": "ring", "diameter": 0.8, "thickness": 0.04, "color": [0.95, 0.92, 0.35], "alpha": 0.6, "growTo": 1.2, "duration": 0.6, "rotateSpeed": -4},
+        "upwardParticles": {"count": 14, "color": [0.7, 0.6, 1], "core": [1, 1, 0.85], "radius": 0.7, "upward": true, "speed": [0.2, 0.7], "gravity": 0.3, "life": [0.8, 1.3], "size": [0.05, 0.12]},
+        "decal": {"type": "disc", "radius": 0.9, "color": [0.55, 0.45, 0.9], "alpha": 0.35, "fadeSeconds": 2}
+      },
+      "impact": {
+        "burst": {"count": 10, "color": [0.7, 0.6, 1], "core": [1, 1, 0.85], "radius": 0.2, "speed": [1, 2.5], "gravity": 0, "life": [0.2, 0.4]}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 8, "color": [0.7, 0.6, 1], "core": [1, 1, 0.85], "radius": 0.6, "speed": [0.1, 0.4], "gravity": 0, "life": [0.6, 1], "size": [0.04, 0.1]}
+      }
+    },
+    "still_aegis": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 1.2, "thickness": 0.06, "color": [1, 0.82, 0.4], "alpha": 0.65, "growTo": 0.2, "duration": 0.4}
+      },
+      "cast": {
+        "ring": {"type": "ring", "diameter": 1.5, "thickness": 0.16, "color": [0.75, 0.68, 0.55], "alpha": 0.8, "growTo": 0.05, "duration": 0.9},
+        "crystalParticles": {"count": 20, "color": [0.8, 0.72, 0.55], "core": [1, 0.97, 0.8], "radius": 0.7, "upward": true, "speed": [0.2, 0.7], "gravity": -0.3, "life": [0.8, 1.3], "size": [0.1, 0.22]},
+        "decal": {"type": "disc", "radius": 1.2, "color": [0.7, 0.6, 0.4], "alpha": 0.45, "fadeSeconds": 2}
+      },
+      "impact": {
+        "burst": {"count": 8, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 0.2, "speed": [1, 2], "gravity": -3, "life": [0.2, 0.4]}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 10, "color": [0.8, 0.72, 0.55], "core": [1, 0.97, 0.8], "radius": 0.7, "speed": [0.2, 0.6], "gravity": -2, "life": [0.4, 0.8], "size": [0.06, 0.14]}
+      }
+    },
+    "bramble_snare": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 6, "color": [0.4, 0.75, 0.3], "core": [0.8, 0.95, 0.6], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.7, "thickness": 0.04, "color": [0.4, 0.75, 0.3], "alpha": 0.5, "growTo": 0.3, "duration": 0.3}
+      },
+      "cast": {
+        "upwardParticles": {"count": 8, "color": [0.35, 0.5, 0.22], "core": [0.8, 0.95, 0.6], "radius": 0.4, "upward": true, "speed": [0.3, 1], "gravity": -1, "life": [0.4, 0.7], "size": [0.05, 0.12]}
+      },
+      "impact": {
+        "burst": {"count": 14, "color": [0.35, 0.55, 0.22], "core": [0.8, 0.95, 0.6], "radius": 0.3, "speed": [1, 2.5], "gravity": -5, "life": [0.25, 0.5], "size": [0.06, 0.16]},
+        "ring": {"type": "ring", "diameter": 1.2, "thickness": 0.09, "color": [0.3, 0.45, 0.18], "alpha": 0.8, "growTo": 0.1, "duration": 1, "rotateSpeed": 2.5}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 8, "color": [0.35, 0.5, 0.22], "core": [0.8, 0.95, 0.6], "radius": 0.5, "speed": [0.2, 0.5], "gravity": -1, "life": [0.5, 0.9], "size": [0.05, 0.12]}
+      }
+    },
+    "seer_dust": {
+      "element": "earth",
+      "anticipation": {
+        "handBurst": {"count": 10, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.8, "thickness": 0.03, "color": [1, 0.82, 0.4], "alpha": 0.5, "growTo": 0.4, "duration": 0.3}
+      },
+      "cast": {
+        "waveRing": {"type": "ring", "diameter": 3, "thickness": 0.04, "color": [1, 0.82, 0.4], "alpha": 0.55, "growTo": 1.5, "duration": 0.8},
+        "swirlParticles": {"count": 26, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 1.6, "upward": true, "speed": [0.3, 1], "gravity": 0.4, "life": [0.8, 1.4], "size": [0.03, 0.09]}
+      },
+      "impact": {
+        "burst": {"count": 8, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 0.2, "speed": [0.8, 2], "gravity": -1, "life": [0.3, 0.6], "size": [0.03, 0.08]}
+      },
+      "dissipation": {
+        "fadeParticles": {"count": 10, "color": [1, 0.82, 0.4], "core": [1, 0.97, 0.8], "radius": 1, "speed": [0.1, 0.3], "gravity": -0.3, "life": [0.8, 1.4], "size": [0.02, 0.06]}
+      }
+    },
+    "double_monsoon": {
+      "element": "water",
+      "anticipation": {
+        "handBurst": {"count": 8, "color": [0.25, 0.55, 0.95], "core": [0.75, 0.9, 1], "radius": 0.08, "speed": [0.5, 2], "gravity": 0, "life": [0.15, 0.35], "size": [0.06, 0.16]},
+        "groundRing": {"type": "ring", "diameter": 0.8, "thickness": 0.04, "color": [0.25, 0.55, 0.95], "alpha": 0.55, "growTo": 0.4, "duration": 0.3}
+      },
+      "cast": {
+        "projectile": {"type": "sphere", "diameter": 0.22, "color": [0.25, 0.55, 0.95], "core": [1, 1, 0.85]},
+        "trail": {"count": 0, "color": [0.25, 0.55, 0.95], "core": [0.75, 0.9, 1], "radius": 0.06, "speed": [0.05, 0.3], "size": [0.08, 0.2], "life": [0.15, 0.35], "gravity": 0, "rate": 110}
+      },
+      "impact": {
+        "burst": {"count": 14, "color": [0.25, 0.55, 0.95], "core": [0.75, 0.9, 1], "radius": 0.2, "speed": [1.5, 3.5], "gravity": -4, "life": [0.2, 0.45]},
+        "splash": {"count": 10, "color": [0.25, 0.55, 0.95], "core": [0.75, 0.9, 1], "radius": 0.3, "speed": [1, 2.5], "gravity": -6, "life": [0.3, 0.6], "size": [0.06, 0.16]},
+        "slashLines": {"count": 3, "type": "lines", "length": 1, "color": [0.95, 0.92, 0.35], "alpha": 0.75, "fadeSeconds": 0.25}
+      },
+      "dissipation": {
+        "mist": {"count": 8, "color": [0.25, 0.55, 0.95], "core": [0.75, 0.9, 1], "radius": 0.6, "upward": true, "speed": [0.2, 0.5], "gravity": 0.3, "life": [0.5, 0.9], "size": [0.08, 0.18]}
+      }
     }
   }
 }

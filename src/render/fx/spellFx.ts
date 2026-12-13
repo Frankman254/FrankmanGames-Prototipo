@@ -75,6 +75,11 @@ interface ZoneFx {
     emitter: Vector3;
 }
 
+/** Áreas con forma dibujable en el suelo; «self» y «single» no la tienen (VFX-02). */
+export function hasAreaShape(type: string): boolean {
+    return type !== 'self' && type !== 'single';
+}
+
 /** Elemento de un suceso de daño o de un lanzamiento, a partir de su etiqueta. */
 export function elementOf(world: World, tag: string | null): Element {
     if (!tag) return 'earth';
@@ -245,6 +250,13 @@ export class SpellFx {
             this.profileManager.playAnticipation(profile, hand, new Vector3(p.pos.x, 0, p.pos.y));
             const at = this.tmp.set(p.pos.x, this.ground.sample(p.pos.x, p.pos.y) + 0.1, p.pos.y);
             const castResult = this.profileManager.playCast(profile, at, p.facing);
+            // VFX-02: un hechizo sobre uno mismo no produce suceso de daño, así que su impacto y su
+            // disipación nunca se veían. Se pintan sobre el pecho del lanzador.
+            if (a.type === 'self') {
+                const chest = new Vector3(p.pos.x, this.ground.sample(p.pos.x, p.pos.y) + 1, p.pos.y);
+                this.profileManager.playImpact(profile, chest);
+                this.profileManager.playDissipation(profile, chest.clone());
+            }
 
             // Si el perfil creó un proyectil, registrarlo para que viaje hasta el objetivo.
             if (castResult.mesh && a.type === 'single') {
@@ -324,7 +336,9 @@ export class SpellFx {
             }
             // Para áreas sin proyectil (self, circle, cone), el perfil ya pintó los efectos visuales.
             // Pero la forma real del área sigue siendo útil como referencia visual.
-            if (!castResult.mesh) {
+            // VFX-02: «self» y «single» no tienen forma de área; buildAreaShape los tomaba por una
+            // línea sin longitud (malla 1×1 en NaN y ráfagas perdidas).
+            if (!castResult.mesh && hasAreaShape(a.type)) {
                 this.buildAreaShape(s, ability, el, col, aim, p);
             }
             return;
