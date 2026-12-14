@@ -1,47 +1,9 @@
 // JL-31: Tooltips que se salen de la pantalla en los bordes — recolocarlos dentro.
-// Prueba la lógica de place() con el clamp final que garantiza que el tooltip
-// nunca se salga de la ventana, incluso cuando es más grande que la pantalla.
+// Prueba la función real que usa Tooltip.place() (ARQ-05: antes la prueba copiaba
+// la lógica). El clamp final garantiza que el tooltip nunca se salga de la
+// ventana, incluso cuando es más grande que la pantalla.
 import { describe, it, expect } from 'vitest';
-
-/**
- * Replica la lógica de Tooltip.place() para verificar que el resultado
- * siempre mantiene el tooltip dentro de los márgenes de la ventana.
- */
-function placeTooltip(
-    cursorX: number,
-    cursorY: number,
-    tooltipW: number,
-    tooltipH: number,
-    vw: number,
-    vh: number,
-) {
-    const margin = 6;
-    const pad = 14;
-
-    // ── Eje horizontal: derecha del cursor → izquierda → centrado ──
-    let left = cursorX + pad;
-    if (left + tooltipW > vw - margin) {
-        left = cursorX - pad - tooltipW;
-    }
-    if (left < margin) {
-        left = Math.max(margin, (vw - tooltipW) / 2);
-    }
-
-    // ── Eje vertical: abajo del cursor → arriba → forzado dentro ──
-    let top = cursorY + pad;
-    if (top + tooltipH > vh - margin) {
-        top = cursorY - pad - tooltipH;
-    }
-    if (top < margin) {
-        top = Math.max(margin, vh - tooltipH - margin);
-    }
-
-    // ── Clamp final: garantiza que nunca se salga ──
-    left = Math.max(margin, Math.min(left, vw - tooltipW - margin));
-    top = Math.max(margin, Math.min(top, vh - tooltipH - margin));
-
-    return { left, top };
-}
+import { placeTooltip } from '../../src/ui/menus/tooltipPlace';
 
 describe('JL-31 — Tooltip.place() nunca sale de la pantalla', () => {
     const vw = 1920;

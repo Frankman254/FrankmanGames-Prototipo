@@ -5,6 +5,7 @@ import { h, clear } from './dom';
 import type { TipLine } from './format';
 import { RARITY_COLOR } from './icons';
 import { UI_LAYER_Z } from './windows';
+import { placeTooltip } from './tooltipPlace';
 
 export class Tooltip {
     readonly el: HTMLElement;
@@ -107,34 +108,7 @@ export class Tooltip {
         // Forzar lectura del tamaño real antes de posicionar.
         void this.el.offsetWidth;
         const r = this.el.getBoundingClientRect();
-        const margin = 6;
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const pad = 14;
-
-        // ── Eje horizontal: derecha del cursor → izquierda → centrado ──
-        let left = x + pad;
-        if (left + r.width > vw - margin) {
-            left = x - pad - r.width;
-        }
-        if (left < margin) {
-            left = Math.max(margin, (vw - r.width) / 2);
-        }
-
-        // ── Eje vertical: abajo del cursor → arriba → forzado dentro ──
-        let top = y + pad;
-        if (top + r.height > vh - margin) {
-            top = y - pad - r.height;
-        }
-        if (top < margin) {
-            // Si el tooltip cabe completo en la ventana, colócalo en la parte superior.
-            // Si es más alto que la ventana, prioriza mostrar la parte superior (margin).
-            top = Math.max(margin, vh - r.height - margin);
-        }
-
-        // ── Clamp final: garantiza que nunca se salga, incluso en pantallas muy pequeñas ──
-        left = Math.max(margin, Math.min(left, vw - r.width - margin));
-        top = Math.max(margin, Math.min(top, vh - r.height - margin));
+        const { left, top } = placeTooltip(x, y, r.width, r.height, window.innerWidth, window.innerHeight);
 
         // Crece con la escala de la interfaz: sus medidas CSS van antes del zoom.
         const zoom = (this.el as unknown as { currentCSSZoom?: number }).currentCSSZoom ?? 1;

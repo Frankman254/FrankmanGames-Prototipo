@@ -26,6 +26,7 @@ import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
 import { inDetailRange, type DetailDef } from '../world/detail';
 import { starOutline } from './starOutline';
+import { plateSize, type PlateSize } from './plateSize';
 
 interface EnemyVisual {
     model: CharacterModel;
@@ -62,53 +63,15 @@ const BAR_WIDTH = 1;
 const HEALTH_TEXT_W = 256;
 const HEALTH_TEXT_H = 48;
 const HEALTH_FONT_SIZE = 28;
-const PLATE_W_MIN = 256;
-const PLATE_W_MAX = 2048;
 const PLATE_H = 80;
-const FONT_SIZE_MIN = 20;
-const FONT_SIZE_DEFAULT = 40;
-const PLANE_WIDTH_DEFAULT = 2.4;
-const PLANE_WIDTH_MAX = 8;
 
-/** Mide el texto y devuelve el tamaño de textura, fuente y plano que lo contienen completo. */
-function measurePlate(text: string): { width: number; fontSize: number; planeWidth: number } {
-    // Medir con el canvas para obtener el ancho real del texto.
-    const offscreen = document.createElement('canvas');
-    const ctx = offscreen.getContext('2d')!;
-
-    // Intentar con la fuente por defecto y el ancho mínimo.
-    let fontSize = FONT_SIZE_DEFAULT;
-    ctx.font = `bold ${fontSize}px "Trebuchet MS", "Segoe UI", sans-serif`;
-    const measured = ctx.measureText(text);
-    // Margen para el trazo (lineWidth/2 a cada lado) + padding visual.
-    const margin = 14; // 7 de lineWidth + 7 de padding
-    const textWidth = measured.width + margin * 2;
-
-    if (textWidth <= PLATE_W_MIN) {
-        return { width: PLATE_W_MIN, fontSize, planeWidth: PLANE_WIDTH_DEFAULT };
-    }
-
-    // Ampliar la textura para que quepa con la fuente por defecto.
-    let width = Math.min(PLATE_W_MAX, Math.ceil(textWidth / 64) * 64); // múltiplo de 64 para GPU
-    if (width >= textWidth) {
-        const planeW = Math.min(PLANE_WIDTH_MAX, PLANE_WIDTH_DEFAULT * (width / PLATE_W_MIN));
-        return { width, fontSize, planeWidth: planeW };
-    }
-
-    // Si ya estamos en el máximo de textura, reducir la fuente hasta que quepa.
-    width = PLATE_W_MAX;
-    while (fontSize > FONT_SIZE_MIN) {
-        fontSize--;
+/** Mide el texto con el canvas real y devuelve textura, fuente y plano (J15, `plateSize.ts`). */
+function measurePlate(text: string): PlateSize {
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    return plateSize(text, (t, fontSize) => {
         ctx.font = `bold ${fontSize}px "Trebuchet MS", "Segoe UI", sans-serif`;
-        const m = ctx.measureText(text).width + margin * 2;
-        if (m <= width) {
-            const planeW = Math.min(PLANE_WIDTH_MAX, PLANE_WIDTH_DEFAULT * (width / PLATE_W_MIN));
-            return { width, fontSize, planeWidth: planeW };
-        }
-    }
-
-    // Último recurso: fuente mínima, textura máxima.
-    return { width: PLATE_W_MAX, fontSize: FONT_SIZE_MIN, planeWidth: PLANE_WIDTH_MAX };
+        return ctx.measureText(t).width;
+    });
 }
 
 export class EnemyView {

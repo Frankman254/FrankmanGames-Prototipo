@@ -1,67 +1,75 @@
-// J15: Nombres completos de monstruos sin recorte — pruebas de los límites de measurePlate.
-// measurePlate usa canvas (DOM), así que probamos los invariantes matemáticos
-// y verificamos que enemyView.ts exporta la lógica correcta.
+// J15: nombres completos de monstruos sin recorte — tamaño de la placa de nombre.
+// ARQ-05: antes la prueba estimaba anchos a mano y comparaba constantes copiadas;
+// ahora llama a `plateSize`, la función que usa enemyView.ts, con una medida de
+// texto fija (cada carácter mide 0,6 × tamaño de fuente, como una fuente sans).
 import { describe, it, expect } from 'vitest';
+import {
+    FONT_SIZE_DEFAULT,
+    FONT_SIZE_MIN,
+    PLANE_WIDTH_DEFAULT,
+    PLANE_WIDTH_MAX,
+    PLATE_MARGIN,
+    PLATE_W_MAX,
+    PLATE_W_MIN,
+    plateSize,
+} from '../../src/render/plateSize';
 
-describe('J15: measurePlate — invariantes de tamaño', () => {
-    // Los valores de medida son constantes en enemyView.ts.
-    const PLATE_W_MIN = 256;
-    const PLATE_W_MAX = 2048;
-    const FONT_SIZE_MIN = 20;
-    const FONT_SIZE_DEFAULT = 40;
-    const PLANE_WIDTH_DEFAULT = 2.4;
-    const PLANE_WIDTH_MAX = 8;
-    const margin = 14;
+const measure = (text: string, fontSize: number) => text.length * fontSize * 0.6;
 
-    it('nombres cortos usan el tamaño mínimo (256px)', () => {
-        // Un nombre de 4 caracteres con fuente 40px mide ~80px + 28 = ~108px.
-        // 108 < 256, así que measurePlate devuelve 256.
-        const estimatedWidth = 4 * 20 + margin * 2; // ~108px estimado
-        expect(estimatedWidth).toBeLessThan(PLATE_W_MIN);
+describe('J15: plateSize — el nombre siempre cabe entero', () => {
+    it('nombres cortos usan la textura mínima, la fuente por defecto y el plano por defecto', () => {
+        expect(plateSize('Rata', measure)).toEqual({
+            width: PLATE_W_MIN,
+            fontSize: FONT_SIZE_DEFAULT,
+            planeWidth: PLANE_WIDTH_DEFAULT,
+        });
     });
 
-    it('nombres largos caben en la textura máxima', () => {
-        // "Duende Tirapiedras Veterano · niv. 50" = 34 caracteres.
-        // Con fuente 40px, ~34 * 24 = ~816px + 28 = ~844px.
-        // 844 < 2048, así que cabe sin reducir fuente.
-        const longName = 'Duende Tirapiedras Veterano · niv. 50';
-        const estimatedWidth = longName.length * 24 + margin * 2;
-        expect(estimatedWidth).toBeLessThan(PLATE_W_MAX);
-        expect(estimatedWidth).toBeGreaterThan(PLATE_W_MIN);
+    it('nombres largos amplían la textura a un múltiplo de 64 sin reducir la fuente', () => {
+        const name = 'Duende Tirapiedras Veterano · niv. 50';
+        const s = plateSize(name, measure);
+        expect(s.fontSize).toBe(FONT_SIZE_DEFAULT);
+        expect(s.width % 64).toBe(0);
+        expect(s.width).toBeGreaterThan(PLATE_W_MIN);
+        expect(s.width).toBeGreaterThanOrEqual(measure(name, s.fontSize) + PLATE_MARGIN * 2);
     });
 
-    it('el plano se escala proporcionalmente con la textura', () => {
-        // Si la textura es 512px (2× mínimo), el plano debe ser 2× el default.
-        const width = 512;
-        const planeW = PLANE_WIDTH_DEFAULT * (width / PLATE_W_MIN);
-        expect(planeW).toBeCloseTo(4.8); // 2.4 * (512/256) = 4.8
-        expect(planeW).toBeLessThanOrEqual(PLANE_WIDTH_MAX);
+    it('el plano crece en proporción a la textura', () => {
+        // 20 caracteres × 24 px + 28 = 508 → textura de 512 (2× la mínima) → plano 2×.
+        const s = plateSize('x'.repeat(20), measure);
+        expect(s.width).toBe(512);
+        expect(s.planeWidth).toBeCloseTo(PLANE_WIDTH_DEFAULT * 2);
     });
 
     it('el plano no supera el ancho máximo', () => {
-        // Con textura máxima 2048px, el plano sería 2.4 * (2048/256) = 19.2.
-        // Pero se limita a PLANE_WIDTH_MAX = 8.
-        const width = PLATE_W_MAX;
-        const rawPlaneW = PLANE_WIDTH_DEFAULT * (width / PLATE_W_MIN);
-        const clampedPlaneW = Math.min(PLANE_WIDTH_MAX, rawPlaneW);
-        expect(clampedPlaneW).toBe(PLANE_WIDTH_MAX);
+        // 84 × 24 + 28 = 2044 → textura de 2048; 2,4 × 8 = 19,2 m se recorta a 8.
+        const s = plateSize('x'.repeat(84), measure);
+        expect(s.width).toBe(PLATE_W_MAX);
+        expect(s.planeWidth).toBe(PLANE_WIDTH_MAX);
     });
 
-    it('la fuente mínima es legible (20px)', () => {
-        expect(FONT_SIZE_MIN).toBeGreaterThanOrEqual(16); // legible en pantalla
-        expect(FONT_SIZE_MIN).toBeLessThan(FONT_SIZE_DEFAULT);
+    it('en la textura máxima reduce la fuente hasta que el texto cabe', () => {
+        // A 40 px no cabe (100 × 24 + 28 > 2048); a 33 px sí (100 × 19,8 + 28 ≤ 2048).
+        const text = 'x'.repeat(100);
+        const s = plateSize(text, measure);
+        expect(s.width).toBe(PLATE_W_MAX);
+        expect(s.fontSize).toBeLessThan(FONT_SIZE_DEFAULT);
+        expect(s.fontSize).toBeGreaterThanOrEqual(FONT_SIZE_MIN);
+        expect(measure(text, s.fontSize) + PLATE_MARGIN * 2).toBeLessThanOrEqual(PLATE_W_MAX);
+        expect(measure(text, s.fontSize + 1) + PLATE_MARGIN * 2).toBeGreaterThan(PLATE_W_MAX);
     });
 
-    it('margen para trazo (lineWidth) a ambos lados', () => {
-        // El trazo de 7px necesita 3.5px a cada lado visibles.
-        // Con margin = 14 (7 lineWidth + 7 padding), el texto nunca toca el borde.
-        expect(margin).toBeGreaterThanOrEqual(7);
+    it('el margen deja sitio al trazo de 7 px a ambos lados', () => {
+        // Un texto que mide justo la textura mínima sin margen ya necesita textura mayor.
+        const s = plateSize('m', () => PLATE_W_MIN - PLATE_MARGIN);
+        expect(s.width).toBeGreaterThan(PLATE_W_MIN);
     });
 
-    it('nombres con niveles de 1 a 100 no exceden la textura máxima', () => {
-        // El nombre más largo posible: ~40 chars + " · niv. 100" = ~52 chars.
-        const maxEstimatedChars = 52;
-        const estimatedWidth = maxEstimatedChars * 24 + margin * 2;
-        expect(estimatedWidth).toBeLessThan(PLATE_W_MAX);
+    it('si ni con la fuente mínima cabe, usa fuente mínima, textura y plano máximos', () => {
+        expect(plateSize('x'.repeat(500), measure)).toEqual({
+            width: PLATE_W_MAX,
+            fontSize: FONT_SIZE_MIN,
+            planeWidth: PLANE_WIDTH_MAX,
+        });
     });
 });

@@ -64,7 +64,7 @@ import { forceDeath, exhaustPulse, forceDeathAndExhaust } from './rpg/devDeath';
 import { SceneInspector } from './ui/dev/inspector';
 import { levelRangeOf } from './sim/levelRange';
 import { CAMERA_MODES, wheelNotches, type CameraMode, type FramingId } from './camera';
-import { clickMovesPlayer, holdShouldRepath } from './ui/clickMove';
+import { clickMovesPlayer, enemyNearClick, holdShouldRepath } from './ui/clickMove';
 import { CAMERA_MODE_NAMES } from './ui/menus/screens/modals';
 import { buildOverworld, withOverworldZone } from './world/overworld';
 import { CharacterPreview } from './render/characterPreview';
@@ -1081,24 +1081,12 @@ function moveToGround(sx: number, sy: number, stamp: number): void {
     const p = view.pickGround(sx, sy);
     if (!p) return;
     // JUG-04: si el clic cae cerca de un enemigo, atacar en vez de mover.
-    {
-        const radius = world.data.player.clickAttackRadius;
-        let bestId: number | null = null;
-        let bestDist = radius;
-        for (const e of world.enemies.list) {
-            if (e.state === 'dead') continue;
-            const d = Math.hypot(e.pos.x - p.x, e.pos.y - p.y);
-            if (d < bestDist) {
-                bestDist = d;
-                bestId = e.id;
-            }
-        }
-        if (bestId !== null) {
-            holdEnemy = bestId;
-            world.commandAttack(bestId);
-            pendingClickStamp = null;
-            return;
-        }
+    const nearEnemy = enemyNearClick(world.enemies.list, p, world.data.player.clickAttackRadius);
+    if (nearEnemy !== null) {
+        holdEnemy = nearEnemy;
+        world.commandAttack(nearEnemy);
+        pendingClickStamp = null;
+        return;
     }
     boatTarget = world.interior ? null : boatAt(boats, p);
     if (boatTarget) {

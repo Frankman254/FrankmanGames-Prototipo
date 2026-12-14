@@ -5,6 +5,17 @@
 - La consola muestra `Cannot read properties of null (reading 'program')` también sin monturas. Sale de Babylon 9 (ENG-01), no de estos modelos.
 - Validación: `npm test` (5890 pruebas) y `npm run typecheck` en verde.
 
+## 2026-12-13 · ARQ-05, pruebas que copiaban la lógica (Claude)
+
+- Sustituidas por pruebas de la función real, extrayendo esa función del código que la usa (sin cambiar comportamiento):
+  - `jug04_clickProximity`: copiaba el bucle de `moveToGround()`; ahora `enemyNearClick` (`src/ui/clickMove.ts`) con enemigos de un `World` real. Sus tres pruebas de PNJ probaban una búsqueda por proximidad que el juego ya no hace (CLA-NPC-01) y pasan a probar el borde del radio y el orden.
+  - `jl31_tooltipPlacement`: replicaba `Tooltip.place()`; ahora `placeTooltip` (`src/ui/menus/tooltipPlace.ts`).
+  - `ed02_gizmo`: copiaba las fórmulas y comprobaba un z-index que el código ya no usa; ahora `gizmoSnap.ts` (mover, girar, escala uniforme por el eje que más cambió).
+  - `j15_enemyPlate`: estimaba anchos a mano; ahora `plateSize` (`src/render/plateSize.ts`) con una medida fija.
+  - `ui16_deathBanner`: copiaba la cola y el texto; ahora `BannerQueue` y `deathContextText` (`src/ui/menus/banners.ts`), con temporizadores falsos. Las llamadas de `menus/index.ts` usan `BANNER_PRIORITY` en vez de números sueltos.
+- Queda `jl53_chatGrip` (mini DOM falso): probar `ChatBox` de verdad pide un entorno DOM en Vitest, que no está instalado.
+- Validación: 5894 pruebas, las mismas que antes, más typecheck y build.
+
 ## 2026-12-13 · ARQ-03, los datos ya no dependen del render (Claude)
 
 - Los tipos de los perfiles visuales de `data/spell-fx.json` (`SpellFxProfile`, sus fases y `BurstOptions`) pasan de `src/render/fx/` a `src/data/spellFxTypes.ts`. `spellFxSchema.ts` los toma de ahí; `spellProfile.ts` y `particles.ts` los reexportan, así nada más cambia.

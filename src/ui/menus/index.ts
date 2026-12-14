@@ -104,6 +104,7 @@ import { Tooltip } from './tooltip';
 import { onUiSound as subscribeUiSound, type UiSoundEvent } from './uiSound';
 import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
+import { BANNER_PRIORITY, BannerQueue, deathContextText } from './banners';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -585,69 +586,35 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         setTimeout(() => el.remove(), 4200);
     }
 
-    // UI-16: cola de banners para evitar solapamiento.
-    const bannerQueue: Array<{ text: string; sub: string; zoneId?: string; priority: number }> = [];
-    let bannerVisible = false;
-    let bannerTimer: ReturnType<typeof setTimeout> | null = null;
-    const BANNER_DURATION = 3200;
-    const BANNER_DURATION_COMBAT = 1800;
-    // Prioridades: levelUp=100, guardianDefeated=90, rankUpBatch=80, rankUp=70, zoneEnter=60, pulseLow=50, questCompleted=40.
-    // Un banner de mayor prioridad interrumpe al de menor.
-    let currentBannerPriority = 0;
-
-    function showBanner(text: string, sub: string, zoneId?: string, priority = 50): void {
-        const entry = { text, sub, zoneId, priority };
-        // Si el banner actual tiene menor prioridad, lo reemplazamos.
-        if (bannerVisible && entry.priority <= currentBannerPriority) {
-            // Encolar: se mostrará cuando termine el actual.
-            bannerQueue.push(entry);
-            return;
-        }
-        // Si hay banner visible, lo interrumpimos.
-        if (bannerVisible) {
-            clearBannerTimer();
-        }
-        bannerQueue.length = 0; // limpiamos la cola al interrumpir.
-        renderBanner(entry);
-    }
-
-    function renderBanner(entry: { text: string; sub: string; zoneId?: string; priority: number }): void {
-        clear(banner);
-        banner.append(h('div.big', { text: entry.text }), h('div.sub', { text: entry.sub }));
-        // Cada zona firma con su lenguaje geométrico.
-        const pattern = entry.zoneId ? zonePattern(entry.zoneId) : null;
-        if (pattern) {
-            const band = h('div.zone-band');
-            band.style.backgroundImage = patternCssUrl(pattern.family, pattern.palette);
-            banner.append(band);
-        }
-        // UI-16: durante combate, banner más discreto.
-        const inCombat = (combatBar?.el.querySelectorAll('.combatant').length ?? 0) > 0;
-        banner.classList.toggle('combat', inCombat);
-        banner.classList.remove('on');
-        void banner.offsetWidth;
-        banner.classList.add('on');
-        bannerVisible = true;
-        currentBannerPriority = entry.priority;
-        const duration = inCombat ? BANNER_DURATION_COMBAT : BANNER_DURATION;
-        clearBannerTimer();
-        bannerTimer = setTimeout(() => {
-            bannerVisible = false;
-            currentBannerPriority = 0;
+    // UI-16: cola de banners para evitar solapamiento (lógica en banners.ts).
+    type BannerEntry = { text: string; sub: string; zoneId?: string; priority: number };
+    const banners = new BannerQueue<BannerEntry>(
+        (entry) => {
+            clear(banner);
+            banner.append(h('div.big', { text: entry.text }), h('div.sub', { text: entry.sub }));
+            // Cada zona firma con su lenguaje geométrico.
+            const pattern = entry.zoneId ? zonePattern(entry.zoneId) : null;
+            if (pattern) {
+                const band = h('div.zone-band');
+                band.style.backgroundImage = patternCssUrl(pattern.family, pattern.palette);
+                banner.append(band);
+            }
+            // UI-16: durante combate, banner más discreto.
+            const inCombat = (combatBar?.el.querySelectorAll('.combatant').length ?? 0) > 0;
+            banner.classList.toggle('combat', inCombat);
+            banner.classList.remove('on');
+            void banner.offsetWidth;
+            banner.classList.add('on');
+            return { inCombat };
+        },
+        () => {
             banner.classList.remove('on', 'combat');
             clear(banner);
-            bannerTimer = null;
-            // Mostrar el siguiente en cola.
-            const next = bannerQueue.shift();
-            if (next) renderBanner(next);
-        }, duration);
-    }
+        },
+    );
 
-    function clearBannerTimer(): void {
-        if (bannerTimer !== null) {
-            clearTimeout(bannerTimer);
-            bannerTimer = null;
-        }
+    function showBanner(text: string, sub: string, zoneId?: string, priority: number = BANNER_PRIORITY.pulseLow): void {
+        banners.push({ text, sub, zoneId, priority });
     }
 
     // ─── Modales ──────────────────────────────────────────────────────────────
@@ -963,7 +930,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                         key: keys.label('character'),
                     }),
                     undefined,
-                    100, // UI-16: prioridad más alta
+                    BANNER_PRIORITY.levelUp, // UI-16: prioridad más alta
                 );
                 if (currentSlot !== null) {
                     saveTo(currentSlot, true);
@@ -988,7 +955,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 // Un solo hechizo sube de rango (p. ej. al leer un pergamino).
                 const spell = s.content.spells[e.spellId];
                 const name = spell?.name ?? e.spellId;
-                showBanner(`${name}`, `sube a rango ${e.rank}`, undefined, 70);
+                showBanner(`${name}`, `sube a rango ${e.rank}`, undefined, BANNER_PRIORITY.rankUp);
                 toast(`${name} sube a rango ${e.rank}`, 'level');
                 break;
             }
@@ -1001,7 +968,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     return `${name} → rango ${item.rank}`;
                 });
                 if (e.items.length > maxShow) lines.push(`+${e.items.length - maxShow} más`);
-                showBanner('Rangos actualizados', lines.join(' · '), undefined, 80);
+                showBanner('Rangos actualizados', lines.join(' · '), undefined, BANNER_PRIORITY.rankUpBatch);
                 // En el chat, un mensaje por hechizo.
                 for (const item of e.items) {
                     const name = s.content.spells[item.spellId]?.name ?? item.spellId;
@@ -1016,13 +983,13 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             case 'guardianDefeated': {
                 // DUN-07: aviso de piso superado.
                 const floorNum = e.floor + 1;
-                showBanner(`¡Piso ${floorNum} superado!`, 'Guardián derrotado · cofre de recompensa', undefined, 90);
+                showBanner(`¡Piso ${floorNum} superado!`, 'Guardián derrotado · cofre de recompensa', undefined, BANNER_PRIORITY.guardianDefeated);
                 chat?.system(`¡Piso ${floorNum} superado!`);
                 break;
             }
             case 'pulseLow': {
                 // MUE-01: aviso de Pulso bajo en el banner y en el chat.
-                showBanner(tr('⚠ Pulso bajo'), tr('Si vuelves a caer, te convertirás en fantasma'), undefined, 50);
+                showBanner(tr('⚠ Pulso bajo'), tr('Si vuelves a caer, te convertirás en fantasma'), undefined, BANNER_PRIORITY.pulseLow);
                 chat?.system(tr('Si vuelves a caer, te convertirás en fantasma'));
                 break;
             }
@@ -1064,7 +1031,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     e.name,
                     e.safe ? 'zona segura' : trf('niv. {min}–{max}', { min: e.levelMin, max: e.levelMax }),
                     e.zoneId,
-                    60,
+                    BANNER_PRIORITY.zoneEnter,
                 );
                 if (!e.safe && e.levelMin >= s.player().level + zonesJson.dangerLevelGap)
                     dangerFlash(e.name, e.levelMin - s.player().level);
@@ -1088,7 +1055,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 break;
             }
             case 'questCompleted':
-                showBanner('Misión completada', s.content.quests?.[e.questId]?.name ?? e.questId, undefined, 40);
+                showBanner('Misión completada', s.content.quests?.[e.questId]?.name ?? e.questId, undefined, BANNER_PRIORITY.questCompleted);
                 break;
             case 'questAbandoned':
                 toast(`Misión abandonada: ${s.content.quests?.[e.questId]?.name ?? e.questId}`, 'warn');
@@ -1743,13 +1710,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             const spectral = session?.player().spectral?.active === true;
             const playerLevel = session?.player().level;
             // UI-16: contexto adicional en la pantalla de muerte.
-            const contextLines: string[] = [];
-            if (ctx?.zone) contextLines.push(ctx.zone);
-            if (ctx?.floor !== undefined) contextLines.push(`piso ${ctx.floor + 1}`);
-            if (ctx?.level !== undefined && playerLevel !== undefined) {
-                contextLines.push(`nivel ${playerLevel}`);
-            }
-            const contextText = contextLines.length ? ` — ${contextLines.join(', ')}` : '';
+            const contextText = deathContextText(ctx, playerLevel);
             const deathTitle = (spectral ? tr('Has muerto') : tr('Has caído')) + contextText;
             const deathMessage = spectral
                 ? tr(

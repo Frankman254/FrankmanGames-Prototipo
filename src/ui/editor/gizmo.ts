@@ -13,6 +13,7 @@ import {
     type AbstractMesh,
 } from '@babylonjs/core';
 import type { EditorObject } from '../../editor/doc';
+import { snapMove, snapRotate, snapUniformScale } from './gizmoSnap';
 
 const DEG = Math.PI / 180;
 
@@ -210,30 +211,18 @@ export class TransformGizmo {
 
     private _applyPositionChange(): void {
         if (!this._proxy || !this._currentKey) return;
-        const pos = this._proxy.node.position;
-        // Snap a la rejilla
-        const snappedX = Math.round(pos.x / this.snapDistance) * this.snapDistance;
-        const snappedY = Math.round(pos.z / this.snapDistance) * this.snapDistance;
-        // Un clic sin arrastre no puede reescribir coordenadas: comparar con la posición inicial
-        if (this._dragStartPos) {
-            const startSnappedX = Math.round(this._dragStartPos.x / this.snapDistance) * this.snapDistance;
-            const startSnappedY = Math.round(this._dragStartPos.z / this.snapDistance) * this.snapDistance;
-            if (Math.abs(snappedX - startSnappedX) < 1e-6 && Math.abs(snappedY - startSnappedY) < 1e-6) return;
-        }
-        // Actualizar posición del proxy
-        this._proxy.node.position.x = snappedX;
-        this._proxy.node.position.z = snappedY;
-        // Notificar al callback
-        this._callbacks.onMove(this._currentKey, snappedX, snappedY);
+        // Snap a la rejilla; un clic sin arrastre (misma celda) no reescribe coordenadas.
+        const snapped = snapMove(this._dragStartPos, this._proxy.node.position, this.snapDistance);
+        if (!snapped) return;
+        this._proxy.node.position.x = snapped.x;
+        this._proxy.node.position.z = snapped.y;
+        this._callbacks.onMove(this._currentKey, snapped.x, snapped.y);
     }
 
     private _applyRotationChange(): void {
         if (!this._proxy || !this._currentKey) return;
-        const currentRot = this._proxy.node.rotation.y;
         // Snap a 15°
-        const rotDeg = (currentRot / DEG) % 360;
-        const snappedDeg = Math.round(rotDeg / 15) * 15;
-        const steps = Math.round((snappedDeg - this._dragStartRot / DEG) / 15);
+        const { deg: snappedDeg, steps } = snapRotate(this._dragStartRot, this._proxy.node.rotation.y);
         this._proxy.node.rotation.y = snappedDeg * DEG;
         this._callbacks.onRotate(this._currentKey, steps);
     }
@@ -241,15 +230,16 @@ export class TransformGizmo {
     private _applyScaleChange(): void {
         if (!this._proxy || !this._currentKey) return;
         const current = this._proxy.node.scaling;
-        const ratios = [
-            current.x / this._dragStartScale.x,
-            current.y / this._dragStartScale.y,
-            current.z / this._dragStartScale.z,
-        ].filter((v) => Number.isFinite(v) && v > 0);
         // El documento sólo admite escala uniforme. Cualquier asa de eje se
         // convierte en el factor que más se alejó de 1 y se ajusta a décimas.
-        const changed = ratios.reduce((best, value) => (Math.abs(value - 1) > Math.abs(best - 1) ? value : best), 1);
-        const factor = Math.max(this.snapScale, Math.round(changed / this.snapScale) * this.snapScale);
+        const factor = snapUniformScale(
+            [
+                current.x / this._dragStartScale.x,
+                current.y / this._dragStartScale.y,
+                current.z / this._dragStartScale.z,
+            ],
+            this.snapScale,
+        );
         this._proxy.node.scaling.copyFrom(this._dragStartScale).scaleInPlace(factor);
         this._callbacks.onScale(this._currentKey, factor);
     }

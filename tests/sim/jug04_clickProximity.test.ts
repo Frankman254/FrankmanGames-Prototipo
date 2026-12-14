@@ -1,200 +1,89 @@
 import { describe, it, expect } from 'vitest';
 import { loadGameData } from '../../src/data';
-import type { Vec2 } from '../../src/sim/vec2';
 import { World } from '../../src/sim/world';
+import { enemyNearClick } from '../../src/ui/clickMove';
 
-/** JUG-04: clic en el suelo cerca de un enemigo ataca; cerca de un PNJ va a hablar.
+/** JUG-04: clic en el suelo cerca de un enemigo ataca en vez de mover.
  *
- * Las pruebas verifican que los radios clickAttackRadius y clickTalkRadius
- * se leen correctamente de data/player.json y que la lógica de proximidad
- * en moveToGround() (src/main.ts) funciona con los valores esperados.
- *
- * Como moveToGround vive en main.ts (renderer), las pruebas aquí verifican
- * los datos y la lógica de proximidad pura; el comportamiento en Electron
- * se verifica con el escenario jugabilidad.
+ * ARQ-05: antes la prueba copiaba el bucle de proximidad de `moveToGround()`
+ * (main.ts) y probaba también una búsqueda de PNJ por proximidad que el juego
+ * ya no hace (CLA-NPC-01: a un PNJ se le habla clicando su malla). Ahora
+ * `moveToGround()` llama a `enemyNearClick`, y la prueba la usa con enemigos
+ * reales de un `World` y el radio de data/player.json.
  */
+const data = loadGameData();
+const RADIUS = data.player.clickAttackRadius;
+
+function arena() {
+    const w = new World(data, { encounter: false });
+    const spawn = (x: number, y: number) => w.spawnEnemy('melee', { x, y });
+    return { w, spawn, near: (x: number, y: number) => enemyNearClick(w.enemies.list, { x, y }, RADIUS) };
+}
 
 describe('JUG-04: clic por proximidad', () => {
-    function createWorld() {
-        const data = loadGameData();
-        return new World(data, { zones: false });
-    }
-
     describe('radios en data/player.json', () => {
         it('clickAttackRadius es un número positivo', () => {
-            const w = createWorld();
-            expect(w.data.player.clickAttackRadius).toBeGreaterThan(0);
+            expect(RADIUS).toBeGreaterThan(0);
         });
 
-        it('clickTalkRadius es un número positivo', () => {
-            const w = createWorld();
-            expect(w.data.player.clickTalkRadius).toBeGreaterThan(0);
+        it('clickTalkRadius sigue validándose aunque ya no decide nada', () => {
+            expect(data.player.clickTalkRadius).toBeGreaterThan(0);
         });
 
-        it('los radios son distintos (ataque más ajustado que diálogo)', () => {
-            const w = createWorld();
-            // clickAttackRadius=2.0, clickTalkRadius=2.5 en la propuesta
-            expect(w.data.player.clickAttackRadius).toBeLessThanOrEqual(w.data.player.clickTalkRadius);
+        it('el radio de ataque no es mayor que el antiguo de diálogo', () => {
+            expect(RADIUS).toBeLessThanOrEqual(data.player.clickTalkRadius);
         });
     });
 
     describe('enemigo más cercano al punto clicado', () => {
-        type FakeEnemy = { id: number; pos: Vec2; state: string; radius: number };
-
         it('encuentra el enemigo vivo más cercano dentro del radio', () => {
-            const w = createWorld();
-            const radius = w.data.player.clickAttackRadius;
-
-            // Simulamos enemigos a distintas distancias del punto clicado.
-            const clickPoint: Vec2 = { x: 0, y: 0 };
-            const enemies: FakeEnemy[] = [
-                { id: 1, pos: { x: 1, y: 0 }, state: 'idle', radius: 0.4 },
-                { id: 2, pos: { x: radius + 1, y: 0 }, state: 'idle', radius: 0.4 },
-                { id: 3, pos: { x: 0, y: radius + 2 }, state: 'dead', radius: 0.4 },
-            ];
-
-            // Lógica pura: encontrar el enemigo más cercano dentro del radio.
-            let bestId: number | null = null;
-            let bestDist = radius;
-            for (const e of enemies) {
-                if (e.state === 'dead') continue;
-                const d = Math.hypot(e.pos.x - clickPoint.x, e.pos.y - clickPoint.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestId = e.id;
-                }
-            }
-
-            expect(bestId).toBe(1); // el más cercano dentro del radio
-            expect(bestDist).toBe(1);
+            const { spawn, near } = arena();
+            const a = spawn(31, 30);
+            spawn(30 + RADIUS + 1, 30);
+            expect(near(30, 30)).toBe(a.id);
         });
 
         it('ignora los enemigos muertos', () => {
-            const w = createWorld();
-            const radius = w.data.player.clickAttackRadius;
-            const clickPoint: Vec2 = { x: 0, y: 0 };
-            const enemies: FakeEnemy[] = [
-                { id: 1, pos: { x: 0.5, y: 0 }, state: 'dead', radius: 0.4 },
-            ];
-
-            let bestId: number | null = null;
-            let bestDist = radius;
-            for (const e of enemies) {
-                if (e.state === 'dead') continue;
-                const d = Math.hypot(e.pos.x - clickPoint.x, e.pos.y - clickPoint.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestId = e.id;
-                }
-            }
-
-            expect(bestId).toBeNull(); // el único está muerto
+            const { spawn, near } = arena();
+            spawn(30.5, 30).state = 'dead';
+            expect(near(30, 30)).toBeNull();
         });
 
         it('no selecciona si todos están fuera del radio', () => {
-            const w = createWorld();
-            const radius = w.data.player.clickAttackRadius;
-            const clickPoint: Vec2 = { x: 0, y: 0 };
-            const enemies: FakeEnemy[] = [
-                { id: 1, pos: { x: radius + 5, y: 0 }, state: 'idle', radius: 0.4 },
-                { id: 2, pos: { x: 0, y: radius + 10 }, state: 'idle', radius: 0.4 },
-            ];
-
-            let bestId: number | null = null;
-            let bestDist = radius;
-            for (const e of enemies) {
-                if (e.state === 'dead') continue;
-                const d = Math.hypot(e.pos.x - clickPoint.x, e.pos.y - clickPoint.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestId = e.id;
-                }
-            }
-
-            expect(bestId).toBeNull();
+            const { spawn, near } = arena();
+            spawn(30 + RADIUS + 5, 30);
+            spawn(30, 30 + RADIUS + 10);
+            expect(near(30, 30)).toBeNull();
         });
 
         it('elige el más cercano cuando hay varios dentro del radio', () => {
-            const w = createWorld();
-            const radius = w.data.player.clickAttackRadius;
-            const clickPoint: Vec2 = { x: 0, y: 0 };
-            const enemies: FakeEnemy[] = [
-                { id: 1, pos: { x: 1.5, y: 0 }, state: 'idle', radius: 0.4 },
-                { id: 2, pos: { x: 0.3, y: 0 }, state: 'idle', radius: 0.4 },
-                { id: 3, pos: { x: 0, y: 1.0 }, state: 'idle', radius: 0.4 },
-            ];
-
-            let bestId: number | null = null;
-            let bestDist = radius;
-            for (const e of enemies) {
-                if (e.state === 'dead') continue;
-                const d = Math.hypot(e.pos.x - clickPoint.x, e.pos.y - clickPoint.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestId = e.id;
-                }
-            }
-
-            expect(bestId).toBe(2); // 0.3 m de distancia, el más cercano
-            expect(bestDist).toBe(0.3);
+            const { spawn, near } = arena();
+            spawn(31.5, 30);
+            const b = spawn(30.3, 30);
+            spawn(30, 31);
+            expect(near(30, 30)).toBe(b.id);
         });
     });
 
-    describe('PNJ más cercano al punto clicado', () => {
-        it('encuentra el PNJ más cercano dentro del radio', () => {
-            const w = createWorld();
-            const radius = w.data.player.clickTalkRadius;
-            const clickPoint: Vec2 = { x: 0, y: 0 };
-            const npcs = [
-                { npcId: 'farmer', pos: { x: 1, y: 0 } },
-                { npcId: 'blacksmith', pos: { x: radius + 1, y: 0 } },
-            ];
-
-            let bestNpc: { npcId: string } | null = null;
-            let bestDist = radius;
-            for (const n of npcs) {
-                const d = Math.hypot(n.pos.x - clickPoint.x, n.pos.y - clickPoint.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestNpc = n;
-                }
-            }
-
-            expect(bestNpc?.npcId).toBe('farmer');
-            expect(bestDist).toBe(1);
+    describe('borde del radio y orden', () => {
+        it('un enemigo justo en el borde del radio no cuenta (estrictamente menor)', () => {
+            const { spawn, near } = arena();
+            spawn(30 + RADIUS, 30);
+            expect(near(30, 30)).toBeNull();
+            expect(
+                enemyNearClick([{ id: 7, pos: { x: RADIUS - 1e-6, y: 0 }, state: 'idle' }], { x: 0, y: 0 }, RADIUS),
+            ).toBe(7);
         });
 
-        it('no selecciona si todos están fuera del radio', () => {
-            const w = createWorld();
-            const radius = w.data.player.clickTalkRadius;
-            const clickPoint: Vec2 = { x: 0, y: 0 };
-            const npcs = [
-                { npcId: 'farmer', pos: { x: radius + 5, y: 0 } },
-            ];
-
-            let bestNpc: { npcId: string } | null = null;
-            let bestDist = radius;
-            for (const n of npcs) {
-                const d = Math.hypot(n.pos.x - clickPoint.x, n.pos.y - clickPoint.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestNpc = n;
-                }
-            }
-
-            expect(bestNpc).toBeNull();
+        it('el muerto más cercano no tapa al vivo de detrás', () => {
+            const { spawn, near } = arena();
+            spawn(30.2, 30).state = 'dead';
+            const alive = spawn(31, 30);
+            expect(near(30, 30)).toBe(alive.id);
         });
 
-        it('prioriza enemigo sobre PNJ si ambos están cerca (enemigo se verifica primero)', () => {
-            // En moveToGround(), la búsqueda de enemigos va antes que la de PNJ.
-            // Si un enemigo está dentro de clickAttackRadius, se ataca y no se llega a buscar PNJ.
-            const w = createWorld();
-            const attackRadius = w.data.player.clickAttackRadius;
-            const talkRadius = w.data.player.clickTalkRadius;
-
-            // Verificamos que el radio de ataque es menor o igual al de diálogo,
-            // por lo que un enemigo dentro del radio de ataque siempre se prioriza.
-            expect(attackRadius).toBeLessThanOrEqual(talkRadius);
+        it('sin enemigos el clic mueve (null)', () => {
+            expect(enemyNearClick([], { x: 0, y: 0 }, RADIUS)).toBeNull();
         });
     });
 });
