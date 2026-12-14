@@ -5,6 +5,15 @@
 - La consola muestra `Cannot read properties of null (reading 'program')` también sin monturas. Sale de Babylon 9 (ENG-01), no de estos modelos.
 - Validación: `npm test` (5890 pruebas) y `npm run typecheck` en verde.
 
+## 2026-12-13 · Cierre del refactor ARQ-01…06: mapa real y propuesta ARQ-07 (Claude)
+
+- `docs/ARQUITECTURA.md`, sección nueva «Mapa tras ARQ-01…06».
+  - Líneas: `main.ts` 2.864 (2.876 antes de ARQ-05), `world.ts` 3.853, `menus/index.ts` 1.854, `content.ts` 2.032.
+  - Lo que salió de cada archivo y lo que queda dentro.
+  - Dependencias: `sim→rpg` 32, `rpg→sim` 17 (13 son `rng`/`vec2`), `ui→rpg` 53 (36 de tipos), `ui→sim` 23.
+  - Seis focos de espagueti y una propuesta ARQ-07…14, sin empezar: la autoriza el creador.
+- Validación: docs:check.
+
 ## 2026-12-13 · ENG-01, error de consola «reading 'program'» en cada partida nueva (Claude)
 
 - Causa (Babylon 9.39): la creación de personaje cierra su vista previa 3D al pulsar «Empezar». El modelo de la vista previa termina de cargar después, crea su material PBR sobre la escena cerrada y ese material pide la textura BRDF. Babylon la prepara con el motor ya destruido: `Effect.isReady()` responde `true` en un motor destruido y el pase `rgbdDecode` lanza el error. Instrumentado en Electron: el efecto era de otro motor, destruido, y al cerrar aún no existía la BRDF.

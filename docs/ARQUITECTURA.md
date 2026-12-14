@@ -5,14 +5,14 @@ Mapa de implementación inspeccionado2026-11-02, no propuesta de refactor.
 | Lugar | Responsabilidad | Relación verificable |
 |---|---|---|
 | `electron/` | Ventana de escritorio y proceso principal | Destino Windows; juego en renderer, sin cargar URLs remotas en producción |
-| `src/main.ts` | Composición de sesión, mundo, entrada, vistas e interiores | Coordina CryptScene/BankScene y enlaza sesión al mundo; no constituye servidor |
+| `src/main.ts` | Composición de sesión, mundo, entrada, vistas e interiores | Coordina CryptScene/BankScene y enlaza sesión al mundo; no constituye servidor. El clic de andar declara sus objetivos y los ordena `src/input/clickRouter.ts` (ARQ-01) |
 | `src/app/frameLoop.ts` | Esqueleto del fotograma: límite de FPS, tope del paso, orden de fases y mediciones (ARQ-06) | Las fases (`frameControls`, `frameSimulate`, `frameEvents`, `framePresent`) siguen en `main.ts` |
-| `src/data/index.ts`, `src/rpg/content.ts` | Carga y validación de datos | JSON→RpgContent; campos no parseados como configInicial no llegan al juego |
+| `src/data/index.ts`, `src/rpg/content.ts` | Carga y validación de datos | JSON→RpgContent; campos no parseados como configInicial no llegan al juego. `src/data/`, `src/sim/` y `src/rpg/` no importan `render/`, `ui/`, `scenes/` ni Babylon (`tests/data/arq03_capas.test.ts`, ARQ-03) |
 | `src/rpg/contracts.ts` | Definiciones de contenido, vistas, comandos y guardado | Contrato usado por lógica y menús |
 | `src/rpg/character.ts` | Personaje, stats, equipo, inventario, banco y reconstrucción de guardado | Comparte el mismo personaje con GameSession y World; no son dos estados independientes |
 | `src/rpg/items.ts`, `bank.ts` | Creación de copias, mochila por peso, equipo/sets y almacén personal | Identidad por UID; las reglas de fusión/restauración requieren C01/C02 |
 | `src/rpg/session.ts` | Comandos de interfaz, misiones, comercio, Pulso y botín pendiente | Delega movimiento/efectos al mundo enlazado y expone vistas para menús |
-| `src/sim/` | Paso fijo, navegación, encuentros, combate y entidades | Lógica independiente del DOM/Babylon; World usa Character compartido |
+| `src/sim/` | Paso fijo, navegación, encuentros, combate y entidades | Lógica independiente del DOM/Babylon; World usa Character compartido. Pesca, recolección, vuelo, trampas e interacción con PNJ y botín (`interaction.ts`, ARQ-02) son módulos con «anfitrión»: reciben una interfaz estrecha del `World` |
 | `src/scenes/` | Transiciones de cripta y banco | Construyen mundos de interior conservando personaje; main coordina vistas/guardado |
 | `src/render/`, `src/camera/` | Babylon, representación e interacción de cámara | Consumen simulación; no confundir presencia visual con reglas RPG |
 | `src/ui/menus/`, `src/ui/map/` | DOM/CSS, mochila/comercio/banco, mapa y minimapa | Mapas con canvas HTML real; no se migraron a mallas Babylon |
@@ -53,15 +53,63 @@ Dónde **no** va nada:
 - Ideas sin aprobar: `docs/propuestas/`. Dirección de diseño vigente: [docs/diseno](diseno/README.md).
 - Documentos vencidos: `docs/historico/`.
 
+## Mapa tras ARQ-01…06 (2026-12-13)
+
+Medido con `wc -l` y `grep` sobre `master` después de ENG-01. Entre paréntesis, la auditoría de la mañana del mismo día (`work/claude-auditoria/INFORME.md`).
+
+| Archivo | Líneas | Imports | Qué salió | Qué queda dentro |
+|---|---|---|---|---|
+| `src/main.ts` | 2.864 (2.812; 2.876 antes de ARQ-05) | 96 | El orden del clic a `src/input/clickRouter.ts` (ARQ-01), el esqueleto del fotograma a `src/app/frameLoop.ts` (ARQ-06) y la búsqueda del enemigo junto al clic a `src/ui/clickMove.ts` (ARQ-05) | 63 funciones sueltas: cambio de lugar (`enterPlace`, `switchInterior`, `newWorld`, `placeWorld`, `installWorld`, `resumeOutdoor`), piedras de viaje, guardado, cámara, las fases del fotograma y los menús de depuración (`devPresetsMenu`, `tierGroup`, `cryptGroup`…) |
+| `src/sim/world.ts` | 3.853 (3.754) | 44 | Hablar, recoger y diálogo a `src/sim/interaction.ts` (ARQ-02) | 166 métodos: lanzamiento y validación de hechizos, daño y estados, desplazamientos (empujar, atraer, saltar, teletransporte, intercambio), invocaciones, botín y recompensas, mascotas, bloqueo y placaje, encuentros, vuelo y montura |
+| `src/ui/menus/index.ts` | 1.854 (1.893) | 66 | La cola de avisos y el texto de muerte a `src/ui/menus/banners.ts` (ARQ-05) | Construcción de todos los paneles y un enrutado de menús con 20 `case` |
+| `src/rpg/content.ts` | 2.032 (2.032) | — | Nada | Parser y validación de todo el contenido RPG |
+
+Por carpeta: `src/ui/` 105 archivos y 26.676 líneas, `src/render/` 98 y 20.424, `src/rpg/` 30 y 9.841, `src/sim/` 39 y 9.275, `src/world/` 35 y 8.818. Las pruebas viven en `tests/<sistema>/`, sin archivos sueltos en la raíz (ARQ-04).
+
+Dependencias, contadas por línea `import … from`:
+
+| De → a | Veces | Detalle |
+|---|---|---|
+| `sim` → `rpg` | 32 | `contracts` 9, `character` 5, `content` 4, `progression` 3. Es lo esperable: la simulación aplica las reglas RPG |
+| `rpg` → `sim` | 17 | `rng` 7, `vec2` 6, `damage` 2, `shoals` 1, `combat` 1. Este es el ciclo: 13 de las 17 son utilidades puras que no son de la simulación |
+| `ui` → `rpg` | 53 | 36 son `contracts` (tipos y vistas); el resto, `items` 5, `compendium` 2 y sueltas |
+| `ui` → `sim` | 23 | Hay 14 archivos de `ui/` y `render/` que importan `sim/world` directamente |
+| `render` → `sim` | 29 | Lectura de estado para dibujar |
+| `data`, `sim`, `rpg` → `render`, `ui`, `scenes`, Babylon | 0 | Vigilado por `tests/data/arq03_capas.test.ts` |
+
+### Lo que sigue siendo espagueti
+
+1. **`World` hace el combate entero.** Lanzar un hechizo recorre `checkCast` → `precheckCast` → `startCast` → `execute` → `targetsOf` → `dealDamage` → `applyStatus` dentro de la misma clase. Una mecánica nueva toca `world.ts` sí o sí, y es el archivo que más crece (+99 líneas hoy).
+2. **`main.ts` sigue siendo el sitio de todo lo que no tiene sitio.** Cambiar de lugar (exterior, cripta, banco, casa) son seis funciones que se llaman entre sí y comparten variables de módulo, y los menús de depuración viven al lado del juego.
+3. **`ui` y `render` leen el `World` entero.** 14 archivos importan `sim/world`, así que cualquier campo público es contrato sin querer.
+4. **Ciclo `rpg` ↔ `sim` por utilidades.** `rng` y `vec2` están en `sim/` pero las usa `rpg/`.
+5. **`menus/index.ts` monta todos los paneles.** Añadir un panel obliga a tocar el constructor común y el `switch` de 20 casos.
+6. **Una prueba sin entorno.** `jl53_chatGrip` sigue copiando la lógica porque Vitest corre sin DOM.
+
+### Propuesta ARQ-07 en adelante (sin empezar; la autoriza el creador)
+
+Mismo método que ARQ-01…06: una extracción por entrega con el patrón de anfitrión, sin cambio de comportamiento ni de cifras, con el mismo número de pruebas o más y con Electron cuando toque la entrada o el combate.
+
+| Id | Qué | Por qué primero o después |
+|---|---|---|
+| ARQ-07 | `rng.ts` y `vec2.ts` pasan a `src/core/`, que no importa nada del juego; `sim` y `rpg` los importan de ahí | Rompe 13 de las 17 flechas `rpg→sim` moviendo archivos. Es la más barata y no toca lógica |
+| ARQ-08 | Lanzamiento de hechizos de `world.ts` a `src/sim/casting.ts` (`checkCast`…`execute`, `targetsOf`, alcance y línea de visión) | El trozo más grande y el que más crece. Necesita las pruebas de combate que ya existen como red |
+| ARQ-09 | Desplazamientos (`push`, `pull`, `dash`, `blink`, `swap`, `teleport`, `summon`) a `src/sim/displacement.ts` | Depende de ARQ-08 solo por el anfitrión |
+| ARQ-10 | Botín y recompensas (`dropLoot`, `collect`, `tickLoot`, `rewardDeaths`) y mascotas (`spawnPet`, `syncPets`, `tickPets`) a módulos propios | Independiente de ARQ-08 |
+| ARQ-11 | Cambio de lugar de `main.ts` a `src/app/places.ts`, y los menús de depuración a `src/dev/` | La más arriesgada: toca guardado y escenas. Se prueba en Electron con las cuatro transiciones |
+| ARQ-12 | Una vista de solo lectura del `World` para `ui` y `render`, empezando por los 14 archivos que lo importan | Grande y gradual. Tiene más sentido cuando se decida el servidor (MUN-PERSIST-01) |
+| ARQ-13 | Entorno DOM para Vitest (happy-dom o jsdom, como dependencia de desarrollo registrada en `PROCEDENCIA.md`), y `jl53_chatGrip` prueba el componente real | Pequeña. Necesita que el creador apruebe la dependencia |
+| ARQ-14 | Cada panel de `menus/index.ts` se registra solo, y desaparece el `switch` | Cuando se añada el siguiente panel |
+
 ## Desorden conocido
 
 Cada punto es una tarea de [TAREAS](TAREAS.md), sección «Dirección de diseño». Ninguna cambia el comportamiento del juego.
 
 | Problema | Medida | Tarea |
 |---|---|---|
-| Archivos que hacen demasiado | Medido el 2026-12-13: `src/sim/world.ts` 3.754 líneas (2.516 el 2026-11-17), `src/main.ts` 2.812 (1.714), `src/rpg/content.ts` 2.032, `src/ui/menus/index.ts` 1.893, `src/ui/editor/index.ts` 1.479. `main.ts` importa 93 módulos y su `pointerdown` decide entre ~15 objetivos con `if` encadenados | D-43; propuesta ARQ-01…06 en `work/claude-auditoria/INFORME.md` |
-| Dependencias en ciclo o al revés | `sim` importa 31 veces de `rpg` y `rpg` 17 de `sim`; `src/data/spellFxSchema.ts` importa un tipo de `src/render/fx/spellProfile.ts`; `ui` toca `rpg` 58 veces | ARQ-02 (hecha 2026-12-13: `src/sim/interaction.ts`), ARQ-03 |
-| Pruebas sin orden | 530 archivos en `tests/`, 415 sueltos en la raíz con prefijo de agente o tarea; algunas copian la lógica en vez de probar el juego (`jug04_clickProximity`) | ARQ-04, ARQ-05 (sin autorizar) |
+| Archivos que hacen demasiado | Ver «Mapa tras ARQ-01…06». `src/sim/world.ts` 3.853 líneas, `src/main.ts` 2.864, `src/rpg/content.ts` 2.032, `src/ui/menus/index.ts` 1.854 | D-43; propuesta ARQ-07 en adelante, abajo |
+| Dependencias en ciclo o al revés | `sim` importa 32 veces de `rpg` y `rpg` 17 de `sim` (13 son `rng` y `vec2`). `data→render` cortado (ARQ-03, hecha 2026-12-13) | ARQ-07 (propuesta) |
+| ~~Pruebas sin orden~~ resuelto (2026-12-13) | Las sueltas pasaron a `tests/<sistema>/` (ARQ-04) y las que copiaban la lógica prueban ahora la función real (ARQ-05). Queda `jl53_chatGrip`, que necesita un entorno DOM | ARQ-04, ARQ-05; ARQ-13 (propuesta) |
 | Datos con pareja vieja | `data/zone.json` y `zones.json`; `data/dungeon.json` y `data/dungeons/`; `data/enemies.json` y `data/rpg/enemies.json` | D-42 |
 | Un solo archivo por tipo de contenido: dos agentes chocan al editarlo | `spells.json`, `enemies.json`, `quests.json` | D-44 (solo si hay choques reales) |
 | No hay comprobación de referencias entre datos | Una misión puede citar un monstruo que no existe | D-45 |
