@@ -5,6 +5,14 @@
 - La consola muestra `Cannot read properties of null (reading 'program')` también sin monturas. Sale de Babylon 9 (ENG-01), no de estos modelos.
 - Validación: `npm test` (5890 pruebas) y `npm run typecheck` en verde.
 
+## 2026-12-13 · ENG-01, error de consola «reading 'program'» en cada partida nueva (Claude)
+
+- Causa (Babylon 9.39): la creación de personaje cierra su vista previa 3D al pulsar «Empezar». El modelo de la vista previa termina de cargar después, crea su material PBR sobre la escena cerrada y ese material pide la textura BRDF. Babylon la prepara con el motor ya destruido: `Effect.isReady()` responde `true` en un motor destruido y el pase `rgbdDecode` lanza el error. Instrumentado en Electron: el efecto era de otro motor, destruido, y al cerrar aún no existía la BRDF.
+- Arreglo: `src/render/disposeWhenSettled.ts` crea la BRDF antes de cerrar y espera a que esté lista; el material tardío la reutiliza. Vale también para la vista previa del compendio.
+- Prueba nueva `tests/render/eng01_disposeWhenSettled.test.ts` (NullEngine): falla con el código anterior.
+- Electron: antes, 3 de 4 partidas nuevas daban el error; después, 0 de 4. En la misma sesión se comprobaron los cambios de ARQ-05: banner de zona, tooltip dentro de la ventana y clic junto a un enemigo que lo ataca. Evidencia en `work/claude-eng01b/`.
+- Validación: 5896 pruebas, typecheck.
+
 ## 2026-12-13 · ARQ-05, pruebas que copiaban la lógica (Claude)
 
 - Sustituidas por pruebas de la función real, extrayendo esa función del código que la usa (sin cambiar comportamiento):
