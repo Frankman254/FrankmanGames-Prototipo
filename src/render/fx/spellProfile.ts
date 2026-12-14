@@ -11,117 +11,18 @@ import {
     type ParticleSystem,
     type Scene,
 } from '@babylonjs/core';
-import type { Element } from '../../rpg/contracts';
 import type { FxDef } from '../../data/fxSchema';
-import type { Rgb } from '../../world/dayNight';
-import { BurstPool, glowMaterial, retire, trail, type BurstOptions } from './particles';
+import { BurstPool, glowMaterial, retire, trail } from './particles';
+import type {
+    ConeMeshDef,
+    DecalDef,
+    ProjectileDef,
+    RingDef,
+    SlashLinesDef,
+    SpellFxProfile,
+} from '../../data/spellFxTypes';
 
-/** Opciones de un anillo que crece y se desvanece. */
-interface RingDef {
-    type: 'ring';
-    diameter: number;
-    thickness: number;
-    color: Rgb;
-    alpha: number;
-    growTo: number;
-    duration: number;
-    rotateSpeed?: number;
-}
-
-/** Opciones de un decal en el suelo. */
-interface DecalDef {
-    type: 'disc' | 'cone_decal' | 'line_decal';
-    radius?: number;
-    width?: number;
-    color: Rgb;
-    alpha: number;
-    fadeSeconds: number;
-}
-
-/** Opciones de un cono mesh. */
-interface ConeMeshDef {
-    type: 'cone_mesh';
-    height: number;
-    diameter: number;
-    color: Rgb;
-    alpha: number;
-    fadeSeconds: number;
-}
-
-/** Opciones de líneas de slash. */
-interface SlashLinesDef {
-    count: number;
-    type: 'lines';
-    length: number;
-    color: Rgb;
-    alpha: number;
-    fadeSeconds: number;
-}
-
-/** Proyectil personalizado. */
-interface ProjectileDef {
-    type: 'sphere' | 'cylinder';
-    diameter?: number;
-    height?: number;
-    diameterTop?: number;
-    diameterBottom?: number;
-    color: Rgb;
-    core: Rgb;
-}
-
-/** Fase de anticipación. */
-interface AnticipationPhase {
-    handBurst: BurstOptions;
-    groundRing: RingDef;
-}
-
-/** Fase de lanzamiento. */
-interface CastPhase {
-    projectile?: ProjectileDef;
-    trail?: BurstOptions & { rate: number };
-    ring?: RingDef;
-    waveRing?: RingDef;
-    cone?: ConeMeshDef;
-    upwardParticles?: BurstOptions;
-    frostParticles?: BurstOptions;
-    swirlParticles?: BurstOptions;
-    emberParticles?: BurstOptions;
-    crystalParticles?: BurstOptions;
-    windParticles?: BurstOptions;
-    waterParticles?: BurstOptions;
-    decal?: DecalDef;
-}
-
-/** Fase de impacto. */
-interface ImpactPhase {
-    burst: BurstOptions;
-    ring?: RingDef;
-    decal?: DecalDef;
-    splash?: BurstOptions;
-    crystals?: BurstOptions;
-    iceShards?: BurstOptions;
-    glow?: BurstOptions;
-    slashLines?: SlashLinesDef;
-    frostLine?: { type: 'line_decal'; width: number; color: Rgb; alpha: number; fadeSeconds: number };
-}
-
-/** Fase de disipación. */
-interface DissipationPhase {
-    embers?: BurstOptions;
-    frostMist?: BurstOptions;
-    windMist?: BurstOptions;
-    mist?: BurstOptions;
-    fadeParticles?: BurstOptions;
-}
-
-/** Perfil visual completo de un hechizo. */
-export interface SpellFxProfile {
-    element: Element;
-    anticipation: AnticipationPhase;
-    cast: CastPhase;
-    impact: ImpactPhase;
-    dissipation: DissipationPhase;
-}
+export type { SpellFxProfile } from '../../data/spellFxTypes';
 
 /** Registro de perfiles por spell ID. */
 export interface SpellProfileRegistry {

@@ -5,6 +5,12 @@
 - La consola muestra `Cannot read properties of null (reading 'program')` también sin monturas. Sale de Babylon 9 (ENG-01), no de estos modelos.
 - Validación: `npm test` (5890 pruebas) y `npm run typecheck` en verde.
 
+## 2026-12-13 · ARQ-03, los datos ya no dependen del render (Claude)
+
+- Los tipos de los perfiles visuales de `data/spell-fx.json` (`SpellFxProfile`, sus fases y `BurstOptions`) pasan de `src/render/fx/` a `src/data/spellFxTypes.ts`. `spellFxSchema.ts` los toma de ahí; `spellProfile.ts` y `particles.ts` los reexportan, así nada más cambia.
+- Prueba nueva `tests/data/arq03_capas.test.ts`: lee los imports reales de `src/data`, `src/sim` y `src/rpg` y falla si alguno importa render, UI, escenas o Babylon (comprobado que falla con el import viejo). `src/data/schema.ts` sigue tomando dos tipos de `src/camera/` (lógica pura, sin Babylon).
+- Validación: typecheck y suite en verde.
+
 ## 2026-12-13 · VFX-04, la Flecha de pólvora cae en arco (Claude)
 
 - La flecha sale de la mano y sube en parábola hasta el punto apuntado. La altura crece con la distancia (0,5 m + 0,3 m por metro, tope 3,5 m) y vuela a 16 m/s, como mínimo 0,3 s; cifras visuales en el bloque `arcShot` de `data/fx.json`. Al caer estalla con el área a su tamaño real (radio 2,4 m) y el impacto del perfil. El proyectil del perfil pasa de bola a punta de flecha orientada en el vuelo.

@@ -1,7 +1,7 @@
 // Validación de perfiles visuales por hechizo (data/spell-fx.json).
 import spellFxJson from '../../data/spell-fx.json';
 import { ELEMENTS, type Element } from '../rpg/contracts';
-import type { SpellFxProfile } from '../render/fx/spellProfile';
+import type { SpellFxProfile } from './spellFxTypes';
 import { Reader } from './validate';
 
 export function parseSpellFx(raw: unknown): Record<string, SpellFxProfile> {

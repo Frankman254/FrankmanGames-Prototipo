@@ -14,6 +14,7 @@ import {
     type TransformNode,
 } from '@babylonjs/core';
 import type { Rgb } from '../../world/dayNight';
+import type { BurstOptions } from '../../data/spellFxTypes';
 
 let softTexture: Texture | null = null;
 
@@ -63,20 +64,8 @@ export function glowMaterial(scene: Scene, name: string, rgb: Rgb, alpha = 1, ad
     return m;
 }
 
-export interface BurstOptions {
-    count: number;
-    color: Rgb;
-    core: Rgb;
-    /** Radio de la esfera de salida. */
-    radius?: number;
-    speed?: [number, number];
-    size?: [number, number];
-    life?: [number, number];
-    /** Gravedad vertical (negativa = caen; positiva = suben como chispas). */
-    gravity?: number;
-    /** Dirección dominante (cono hacia arriba si no se da). */
-    upward?: boolean;
-}
+// ARQ-03: el tipo vive en data/ (lo validan los perfiles de spell-fx.json).
+export type { BurstOptions } from '../../data/spellFxTypes';
 
 function configure(ps: ParticleSystem, o: BurstOptions): void {
     ps.color1 = new Color4(o.core[0], o.core[1], o.core[2], 1);
