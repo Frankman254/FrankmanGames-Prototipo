@@ -15,7 +15,14 @@ import { loadAudioData, parseMusic, parseSfx } from '../../src/audio/data';
 import { auditMusic } from '../../src/audio/musicCheck';
 import { bundledSamples, dataUrlBytes, loadSamples } from '../../src/audio/samples';
 import { AudioEngine } from '../../src/audio/engine';
-import { ContextMusicPlayer, DungeonPlaylist, musicContext, REGION_TRACK, TOWN_TRACK } from '../../src/audio/contextMusic';
+import {
+    ContextMusicPlayer,
+    DUNGEON_TRACKS,
+    DungeonPlaylist,
+    musicContext,
+    REGION_TRACK,
+    TOWN_TRACK,
+} from '../../src/audio/contextMusic';
 import { localMusicOverrides } from '../../src/audio/director';
 import { DANGER_HEALTH, StingerPlayer, dangerCrossed } from '../../src/audio/stingers';
 import {
@@ -168,7 +175,9 @@ describe('audio: mapeo de sucesos', () => {
         for (const f of ['aviso_te_vieron.wav', 'aviso_golpe.wav', 'aviso_hechizo.wav']) {
             const b = readFileSync(join('src/audio/sfx/avisos', f));
             expect(b.toString('ascii', 0, 4), f).toBe('RIFF');
-            expect([b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)], f).toEqual([1, 1, 44100, 16]);
+            expect([b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)], f).toEqual([
+                1, 1, 44100, 16,
+            ]);
             expect(b.length, f).toBeLessThan(200_000);
             expect(bundled[f], f).toBeTruthy();
         }
@@ -639,11 +648,20 @@ describe('audio: música por zona', () => {
         expect(engine.musicIn.gain.value).toBe(1);
     });
 
-    it('la mazmorra baraja tres pistas sin repetir hasta completar cada ciclo', () => {
+    it('la mazmorra baraja sus seis canciones sin repetir hasta completar cada ciclo', () => {
         const playlist = new DungeonPlaylist(() => 0);
-        const played = Array.from({ length: 9 }, () => playlist.next());
-        for (let i = 0; i < played.length; i += 3) expect(new Set(played.slice(i, i + 3)).size).toBe(3);
+        const played = Array.from({ length: 18 }, () => playlist.next());
+        for (let i = 0; i < played.length; i += 6) expect(new Set(played.slice(i, i + 6)).size).toBe(6);
         for (let i = 1; i < played.length; i++) expect(played[i]).not.toBe(played[i - 1]);
+    });
+
+    it('las seis canciones propias de la mazmorra son Ogg/Opus empaquetados', () => {
+        expect(DUNGEON_TRACKS).toHaveLength(6);
+        for (const name of DUNGEON_TRACKS) {
+            const bytes = readFileSync(`assets/audio/music/cripta/${name}.ogg`);
+            expect(bytes.subarray(0, 4).toString('ascii'), name).toBe('OggS');
+            expect(bytes.subarray(0, 64).includes(Buffer.from('OpusHead')), name).toBe(true);
+        }
     });
 
     it('las tres pistas de mazmorra son contenedores Ogg/Vorbis que Electron puede decodificar', () => {
@@ -661,31 +679,7 @@ describe('audio: música por zona', () => {
         expect(localMusicOverrides(null, true)).toBe(true);
     });
 
-    it('en desarrollo, al terminar una canción de cripta empieza otra de las que faltan', async () => {
-        const ctx = new FakeCtx();
-        const urls: string[] = [];
-        const engine = new AudioEngine(ctx as unknown as BaseAudioContext, data.mix, 1);
-        const player = new ContextMusicPlayer(
-            engine,
-            async (url) => {
-                urls.push(String(url));
-                return new Response(new ArrayBuffer(8));
-            },
-            () => 0,
-            true,
-        );
-        player.update('crypt', false);
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        const first = ctx.nodes.filter((node) => node.kind === 'buffer').at(-1)!;
-        expect(first.loop).toBe(false);
-        first.onended?.();
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        expect(ctx.started).toBe(2);
-        expect(urls).toHaveLength(2);
-        expect(urls[1]).not.toBe(urls[0]);
-    });
-
-    it('por defecto la cripta suena con su pieza original en bucle, nunca con los OGG de estudio', async () => {
+    const dungeonPlayer = () => {
         const ctx = new FakeCtx();
         const urls: string[] = [];
         const engine = new AudioEngine(ctx as unknown as BaseAudioContext, data.mix, 1);
@@ -693,13 +687,56 @@ describe('audio: música por zona', () => {
             urls.push(String(url));
             return new Response(new ArrayBuffer(8));
         });
-        player.update('crypt', false);
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        expect(player.activeTrack).toBe('crypt');
+        const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+        return { ctx, urls, player, settle };
+    };
+
+    it('cada piso de la mazmorra sortea una canción propia en bucle, nunca un OGG de estudio', async () => {
+        const { ctx, urls, player, settle } = dungeonPlayer();
+        player.update('crypt', false, 0);
+        await settle();
+        const first = player.activeTrack;
+        expect(first).toMatch(/^mazmorra:/);
         expect(ctx.nodes.filter((node) => node.kind === 'buffer').at(-1)!.loop).toBe(true);
-        expect(urls).toHaveLength(1);
-        expect(urls[0]).toContain('mazmorra_hondo.ogg');
+        expect(urls[0]).toContain('/assets/audio/music/cripta/');
         expect(urls[0]).not.toContain('dev_dungeon');
+        // Mismo piso: no se vuelve a sortear.
+        player.update('crypt', false, 0);
+        await settle();
+        expect(player.activeTrack).toBe(first);
+        expect(urls).toHaveLength(1);
+        // Piso nuevo: otra canción.
+        player.update('crypt', false, 1);
+        await settle();
+        expect(player.activeTrack).toMatch(/^mazmorra:/);
+        expect(player.activeTrack).not.toBe(first);
+        expect(ctx.nodes.filter((node) => node.kind === 'buffer').at(-1)!.loop).toBe(true);
+    });
+
+    it('la pelea del guardián no cambia la canción del piso', async () => {
+        const { player, settle } = dungeonPlayer();
+        player.update('crypt', false, 4);
+        await settle();
+        const floorSong = player.activeTrack;
+        player.update('guardian', false, 4);
+        await settle();
+        expect(player.activeTrack).toBe('guardian');
+        player.update('crypt', false, 4);
+        await settle();
+        expect(player.activeTrack).toBe(floorSong);
+    });
+
+    it('salir de la mazmorra y volver a entrar sortea otra canción', async () => {
+        const { player, settle } = dungeonPlayer();
+        player.update('crypt', false, 0);
+        await settle();
+        const before = player.activeTrack;
+        player.update('region:los_santos', false, null);
+        await settle();
+        player.update('crypt', false, 0);
+        await settle();
+        expect(player.activeTrack).toMatch(/^mazmorra:/);
+        expect(player.activeTrack).not.toBe(before);
     });
 
     it('ningún import ni `new URL` del código del juego apunta a material no publicable', () => {

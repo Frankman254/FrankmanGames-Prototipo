@@ -3,23 +3,16 @@
 // suena en bucle: portada, pueblo (zonas `safe`), pelea en pueblo, cripta y
 // guardián. Desde 2026-11-22 las regiones del mundo abierto también tienen pieza propia
 // (REGION_TRACK) y una de pelea en el camino; la partitura generativa queda de respaldo.
-// Los tres OGG de `assets/dev_dungeon/` son de otro juego (PROCEDENCIA.md: no
-// aptos para publicación). Su rotación solo existe con `npm run dev` y solo si se
-// pide (`devDungeon`), y se piden por una ruta de texto que Vite no procesa, así
-// que nunca entran en `dist/` (lo vigila `scripts/checkPublishable.mjs`).
+// Mazmorra (creador, 2026-12-13, AUD-PUL-01): «cada que entramos a algun piso se elije al
+// azar la cancion», entre seis piezas propias («Las seis»). Los tres OGG de estudio de
+// `assets/dev_dungeon/` (otro juego, no publicables) ya no los pide ningún código; siguen
+// vigilados por `scripts/checkPublishable.mjs`.
 import type { MenuScreen } from '../ui/menus';
 import type { AudioEngine } from './engine';
 
 /** Piezas propias del mundo abierto (creador, 2026-11-22): work/claude-aud-regiones/regiones.py. */
 export type RegionTrack =
-    | 'los_santos'
-    | 'herrera'
-    | 'iguanera'
-    | 'tierras_altas'
-    | 'chame'
-    | 'darien'
-    | 'islas'
-    | 'ancon';
+    'los_santos' | 'herrera' | 'iguanera' | 'tierras_altas' | 'chame' | 'darien' | 'islas' | 'ancon';
 /** Canción propia de cada pueblo (creador, 2026-11-23): work/claude-aud-regiones/pueblos.py. */
 export type TownTrack = 'chitri' | 'iguanera_muelle' | 'pedasol' | 'punta_venada' | 'cambutal' | 'fonda_sabanas';
 export type MusicContext =
@@ -31,7 +24,17 @@ export type MusicContext =
     | 'guardian'
     | 'field_fight'
     | `region:${RegionTrack}`;
-type TrackId = MusicContext | 'dungeon1' | 'dungeon2' | 'dungeon3';
+/** Canciones propias de la mazmorra: misterio, desesperanza y combate, normal y rápida (work/claude-audpul01/mazmorra_v1/). */
+export const DUNGEON_TRACKS = [
+    'raices_de_la_cripta',
+    'raices_de_la_cripta_rapida',
+    'donde_no_llega_la_luz',
+    'donde_no_llega_la_luz_rapida',
+    'oro_de_los_hondos',
+    'oro_de_los_hondos_rapida',
+] as const;
+export type DungeonTrack = (typeof DUNGEON_TRACKS)[number];
+type TrackId = MusicContext | `mazmorra:${DungeonTrack}`;
 
 /** Zona no segura → pieza de su región. Las zonas que no estén aquí siguen con la partitura generativa. */
 export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
@@ -72,17 +75,6 @@ export function isOpenWorldContext(context: MusicContext | null): boolean {
     return context === null || context === 'field_fight' || context.startsWith('region:');
 }
 
-// Experimento de desarrollo: rutas del servidor de Vite, sin `new URL(...)` para
-// que el build no copie los archivos, y tras `import.meta.env.DEV` para que el
-// texto tampoco quede en el JS publicado.
-const DEV_DUNGEON_URL: Partial<Record<TrackId, string>> = import.meta.env.DEV
-    ? {
-          dungeon1: '/assets/dev_dungeon/dungeon1.ogg',
-          dungeon2: '/assets/dev_dungeon/dungeon2.ogg',
-          dungeon3: '/assets/dev_dungeon/dungeon3.ogg',
-      }
-    : {};
-
 const TRACK_URL: Partial<Record<TrackId, string>> = {
     // No incrustar estos archivos largos en el JS: Vite los copia con hash y Electron
     // los carga como los GLB. Los efectos cortos sí siguen inline (vite.config).
@@ -96,11 +88,32 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     'town:pedasol': new URL('../../assets/audio/music/pueblo/pedasol.ogg?no-inline', import.meta.url).href,
     'town:punta_venada': new URL('../../assets/audio/music/pueblo/punta_venada.ogg?no-inline', import.meta.url).href,
     'town:cambutal': new URL('../../assets/audio/music/pueblo/cambutal.ogg?no-inline', import.meta.url).href,
-    'town:fonda_sabanas': new URL('../../assets/audio/music/pueblo/fonda_sabanas.ogg?no-inline', import.meta.url)
-        .href,
-    town_fight: new URL('../../assets/audio/music/pueblo_pelea/choque_en_la_plaza.ogg?no-inline', import.meta.url)
-        .href,
-    crypt: new URL('../../assets/audio/music/cripta/mazmorra_hondo.ogg?no-inline', import.meta.url).href,
+    'town:fonda_sabanas': new URL('../../assets/audio/music/pueblo/fonda_sabanas.ogg?no-inline', import.meta.url).href,
+    town_fight: new URL('../../assets/audio/music/pueblo_pelea/choque_en_la_plaza.ogg?no-inline', import.meta.url).href,
+    'mazmorra:raices_de_la_cripta': new URL(
+        '../../assets/audio/music/cripta/raices_de_la_cripta.ogg?no-inline',
+        import.meta.url,
+    ).href,
+    'mazmorra:raices_de_la_cripta_rapida': new URL(
+        '../../assets/audio/music/cripta/raices_de_la_cripta_rapida.ogg?no-inline',
+        import.meta.url,
+    ).href,
+    'mazmorra:donde_no_llega_la_luz': new URL(
+        '../../assets/audio/music/cripta/donde_no_llega_la_luz.ogg?no-inline',
+        import.meta.url,
+    ).href,
+    'mazmorra:donde_no_llega_la_luz_rapida': new URL(
+        '../../assets/audio/music/cripta/donde_no_llega_la_luz_rapida.ogg?no-inline',
+        import.meta.url,
+    ).href,
+    'mazmorra:oro_de_los_hondos': new URL(
+        '../../assets/audio/music/cripta/oro_de_los_hondos.ogg?no-inline',
+        import.meta.url,
+    ).href,
+    'mazmorra:oro_de_los_hondos_rapida': new URL(
+        '../../assets/audio/music/cripta/oro_de_los_hondos_rapida.ogg?no-inline',
+        import.meta.url,
+    ).href,
     guardian: new URL('../../assets/audio/music/guardian/musica1_propia.ogg?no-inline', import.meta.url).href,
     field_fight: new URL('../../assets/audio/music/region/campo_pelea.ogg?no-inline', import.meta.url).href,
     'region:los_santos': new URL('../../assets/audio/music/region/los_santos.ogg?no-inline', import.meta.url).href,
@@ -112,10 +125,7 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     'region:darien': new URL('../../assets/audio/music/region/darien.ogg?no-inline', import.meta.url).href,
     'region:islas': new URL('../../assets/audio/music/region/islas.ogg?no-inline', import.meta.url).href,
     'region:ancon': new URL('../../assets/audio/music/region/ancon.ogg?no-inline', import.meta.url).href,
-    ...DEV_DUNGEON_URL,
 };
-
-const DUNGEON_TRACKS = ['dungeon1', 'dungeon2', 'dungeon3'] as const;
 
 /** Bolsa aleatoria: cada pista sale una vez por ciclo y no se repite en el borde. */
 export class DungeonPlaylist {
@@ -131,7 +141,7 @@ export class DungeonPlaylist {
 
     next(): TrackId {
         if (this.bag.length === 0) {
-            this.bag = [...DUNGEON_TRACKS];
+            this.bag = DUNGEON_TRACKS.map((name) => `mazmorra:${name}` as const);
             for (let i = this.bag.length - 1; i > 0; i--) {
                 const j = Math.min(i, Math.floor(this.random() * (i + 1)));
                 [this.bag[i], this.bag[j]] = [this.bag[j]!, this.bag[i]!];
@@ -195,13 +205,15 @@ export class ContextMusicPlayer {
     private wanted: MusicContext | null = null;
     private overridden = false;
     private duckUntil = 0;
+    /** Piso cuya canción se sorteó (`undefined` fuera de la mazmorra) y la canción que le tocó. */
+    private cryptFloor: number | null | undefined = undefined;
+    private cryptTrack: TrackId | null = null;
+    private switchSeq = 0;
 
-    /** `devDungeon`: rotación de los OGG de estudio en vez de la cripta propia (solo en `npm run dev`, apagada por defecto). */
     constructor(
         private readonly engine: AudioEngine,
         private readonly fetchFn: typeof fetch = fetch.bind(globalThis),
         random: () => number = Math.random,
-        private readonly devDungeon: boolean = false,
     ) {
         this.dungeon = new DungeonPlaylist(random);
     }
@@ -225,12 +237,21 @@ export class ContextMusicPlayer {
         this.current?.gain.gain.setTargetAtTime(this.overridden ? 0 : DUCK_LEVEL, ctx.currentTime, 0.05);
     }
 
-    /** Cambia de contexto con fundido; `overridden` deja el bus a la música local. */
-    update(id: MusicContext | null, overridden: boolean): void {
+    /**
+     * Cambia de contexto con fundido; `overridden` deja el bus a la música local. En la mazmorra, cada piso
+     * nuevo sortea su canción; la pelea del guardián no la cambia: al acabar vuelve la misma del piso.
+     */
+    update(id: MusicContext | null, overridden: boolean, floor: number | null = null): void {
         this.overridden = overridden;
-        if (id !== this.wanted) {
+        if (id !== 'crypt' && id !== 'guardian') this.cryptFloor = undefined;
+        let newSong = false;
+        if (id === 'crypt' && (this.cryptTrack === null || floor !== this.cryptFloor)) {
+            this.cryptFloor = floor;
+            this.cryptTrack = this.dungeon.next();
+            newSong = this.wanted === 'crypt';
+        }
+        if (id !== this.wanted || newSong) {
             this.wanted = id;
-            if (id === 'crypt') this.dungeon.reset();
             void this.switchTo(id);
         }
         const packaged = this.current?.id === id && !overridden;
@@ -261,10 +282,10 @@ export class ContextMusicPlayer {
     }
 
     private async switchTo(id: MusicContext | null): Promise<void> {
-        const rotating = id === 'crypt' && this.devDungeon;
-        const track = rotating ? this.dungeon.next() : id;
+        const seq = ++this.switchSeq;
+        const track = id === 'crypt' ? this.cryptTrack : id;
         const buffer = track ? await this.buffer(track) : null;
-        if (this.wanted !== id) return;
+        if (this.wanted !== id || seq !== this.switchSeq) return;
         const ctx = this.engine.ctx;
         const now = ctx.currentTime;
         const old = this.current;
@@ -277,19 +298,13 @@ export class ContextMusicPlayer {
         if (!buffer || !id || !track) return;
         const source = ctx.createBufferSource();
         source.buffer = buffer;
-        source.loop = !rotating;
+        source.loop = true;
         const gain = ctx.createGain();
         gain.gain.value = 0;
         source.connect(gain);
         gain.connect(this.engine.buses.music);
         source.start();
         this.current = { id, track, source, gain };
-        if (rotating)
-            source.onended = () => {
-                if (this.wanted !== 'crypt' || this.current?.source !== source) return;
-                this.current = null;
-                void this.switchTo('crypt');
-            };
         // Aplica enseguida el estado actual sin esperar al próximo fotograma.
         const audible = !this.overridden;
         this.engine.musicIn.gain.setTargetAtTime(audible || this.overridden ? 0 : 1, now, CROSSFADE_TC);

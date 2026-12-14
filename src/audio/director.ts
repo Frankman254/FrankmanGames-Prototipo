@@ -443,7 +443,7 @@ export class AudioDirector {
             if (screen === 'game' && isOpenWorldContext(context)) this.localMusic.updatePlace(null, here.zone);
             else this.localMusic.update(['__contexto_empaquetado__']);
         }
-        this.contextMusic?.update(context, localMusicOverrides(context, this.localMusic?.active ?? false));
+        this.contextMusic?.update(context, localMusicOverrides(context, this.localMusic?.active ?? false), here.floor);
         this.ambience?.update(mix, dt);
     }
 

@@ -3418,6 +3418,8 @@ const scenarios = {
         check('Audio pueblo: una pelea cambia a su canción', true);
         await until(`__audio.contextMusic?.active==='town'`, 20000, 'vuelta a la música de pueblo');
         check('Audio pueblo: al acabar la pelea vuelve la del pueblo', true);
+        // Creador (2026-12-13): cada entrada a un piso sortea una de las seis canciones propias de la mazmorra.
+        let previousSong = null;
         for (let visit = 1; visit <= 3; visit++) {
             await js(`${S}.energy.value=100`);
             const entered = await js(`__game.crypt.enter(0,'above')`);
@@ -3427,14 +3429,20 @@ const scenarios = {
                 `({track:__audio.contextMusic.activeTrack,loop:__audio.contextMusic.current.source.loop,secs:__audio.contextMusic.current.source.buffer.duration})`,
             );
             check(
-                `JL-442: entrada ${visit}/3 activa la música de cripta`,
-                entered && crypt.track === 'crypt' && crypt.loop,
+                `JL-442: entrada ${visit}/3 activa una canción propia de la mazmorra, en bucle`,
+                entered && String(crypt.track).startsWith('mazmorra:') && crypt.loop,
                 JSON.stringify(crypt),
             );
+            check(
+                `AUD-PUL-01: entrada ${visit}/3 sortea una canción distinta de la anterior`,
+                crypt.track !== previousSong,
+                JSON.stringify({ previousSong, now: crypt.track }),
+            );
+            previousSong = crypt.track;
             if (visit === 1) {
                 check(
                     'Audio mazmorra: la pista propia está decodificada y en bucle',
-                    crypt.secs > 280,
+                    crypt.secs > 90,
                     JSON.stringify(crypt),
                 );
                 const local = await js(

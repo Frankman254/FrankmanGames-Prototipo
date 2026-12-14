@@ -151,7 +151,7 @@ Motor Web Audio puro; sin dependencias externas. Los assets y sus límites de di
 | `src/audio/players.ts` | Reproductores auxiliares |
 | `src/audio/musicCheck.ts` | Verificación de que los archivos de música existen y son válidos |
 
-Los OGG de `assets/dev_dungeon/` son de otro juego (no aptos para publicación). Solo rotan en `npm run dev` con `devDungeon` activado y nunca entran en `dist/` (lo vigila `scripts/checkPublishable.mjs`).
+Los OGG de `assets/dev_dungeon/` son de otro juego (no aptos para publicación). Desde 2026-12-13 ningún código los pide: la mazmorra sortea por piso sus seis canciones propias (`DUNGEON_TRACKS`, `DungeonPlaylist`). Nunca entran en `dist/` (lo vigila `scripts/checkPublishable.mjs`).
 
 ## Pruebas (2026-11-20)
 
