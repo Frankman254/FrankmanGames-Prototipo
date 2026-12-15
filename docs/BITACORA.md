@@ -1,3 +1,9 @@
+## 2026-12-15 · La fonda de las Sabanas: Cuca Saavedra pasa a Toña Saavedra (Claude)
+
+- El creador pidió cambiar el nombre «Cuca» porque esa palabra tiene un sentido malo. «Toña» es provisional y puede cambiarse por otro.
+- Cambiado en `data/rpg/npcs.json`, `data/rpg/quests.json` y `data/i18n/en.content.json`: el nombre del PNJ y las cinco menciones de «Doña Cuca». Los ids no cambian, así que los guardados siguen valiendo.
+- Validación: `npm test` y `npm run typecheck`.
+
 ## 2026-12-15 · Prueba del creador desde nivel 1: PN1-01…PN1-27 (Claude)
 
 - El creador jugó Iguanera desde cero con el Cazador del Manglar y dejó en el chat fallos y pedidos. Se ordenan en `docs/TAREAS.md`, sección «Prueba del creador desde nivel 1», en 27 filas por prioridad:

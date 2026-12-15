@@ -599,7 +599,7 @@
             ]
           },
           "after": {
-            "text": "Desde que les dejaste las pociones, los duendes saludan. De lejos, pero saludan. Por el camino del oeste se va a las Sabanas; para en la fonda de Doña Cuca, que allí se come bien.",
+            "text": "Desde que les dejaste las pociones, los duendes saludan. De lejos, pero saludan. Por el camino del oeste se va a las Sabanas; para en la fonda de Doña Toña, que allí se come bien.",
             "options": [
               {
                 "text": "Hasta luego.",
@@ -649,7 +649,7 @@
       }
     },
     "fonda_sab": {
-      "name": "Cuca Saavedra",
+      "name": "Toña Saavedra",
       "title": "Fondera del camino",
       "_estado": "PROPUESTA (REB-04): nombre, sitio y texto en borrador pendientes del creador.",
       "position": {

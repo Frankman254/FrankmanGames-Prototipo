@@ -216,7 +216,7 @@
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "La Compañía compra lo que no tiene dueño en papel; las Piedras Pintadas no tienen papel.",
       "_familia": "Satos jefe (alpha_wolf) mientras no haya Gallotes (gallote_pelon, REB-02); sus picadas sobre el herido encajarían aquí.",
-      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Cuca quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los satos que se las roban y habla con el ingeniero al final de la línea.",
+      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los satos que se las roban y habla con el ingeniero al final de la línea.",
       "giver": "fonda_sab",
       "turnIn": "topo_sab",
       "minLevel": 8,
@@ -276,7 +276,7 @@
       ],
       "offerText": "Siéntate, que el sancocho no se come de pie. Desde la semana pasada pasan unos señores de camisa planchada con un trípode, clavan estacas y se van sin comer. Eso en mi fonda es sospechoso. Las estacas salen de aquí hacia el norte, una detrás de otra. Síguelas y dime qué están midiendo. Y ojo, que los satos les tienen el ojo puesto: se llevan las estacas para roerlas.",
       "progressText": "Las estacas salen de la fonda hacia el norte. Una detrás de otra, como hormigas.",
-      "completeText": "¿Usted viene de parte de Doña Cuca? Dígale que el sancocho estaba buenísimo. Sí, medimos la Piedra: la Compañía va a comprar todo lo que no tenga dueño en papel, y esa Piedra no tiene escritura. No le voy a mentir, a mí también me da cosa. Pero con lo que pagan, en este campo va a haber luz y carretera. Si alguien en Villa Raspadura dice que la Piedra es suya, que lo demuestre antes de que llegue el notario.",
+      "completeText": "¿Usted viene de parte de Doña Toña? Dígale que el sancocho estaba buenísimo. Sí, medimos la Piedra: la Compañía va a comprar todo lo que no tenga dueño en papel, y esa Piedra no tiene escritura. No le voy a mentir, a mí también me da cosa. Pero con lo que pagan, en este campo va a haber luz y carretera. Si alguien en Villa Raspadura dice que la Piedra es suya, que lo demuestre antes de que llegue el notario.",
       "rewards": {
         "xp": 6800,
         "gold": 120,
@@ -627,7 +627,7 @@
       "name": "Las luces del potrero",
       "chain": "Fonda del camino",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
-      "summary": "Doña Cuca ve luces en el potrero del este casi todas las noches. Nadie vive allí. Ve a ver qué hay y vuelve a contárselo, aunque no lo entiendas.",
+      "summary": "Doña Toña ve luces en el potrero del este casi todas las noches. Nadie vive allí. Ve a ver qué hay y vuelve a contárselo, aunque no lo entiendas.",
       "giver": "fonda_sab",
       "minLevel": 6,
       "requires": [
@@ -665,7 +665,7 @@
         {
           "type": "talk",
           "npcId": "fonda_sab",
-          "text": "Cuéntale a Doña Cuca lo que viste"
+          "text": "Cuéntale a Doña Toña lo que viste"
         }
       ],
       "offerText": "Hay luces en el potrero del este casi todas las noches. No son de linterna, que esas se mueven; estas se quedan quietas y luego se apagan todas a la vez. Mi marido dice que son luciérnagas. Mi marido también dice que va a arreglar el techo. Ve a ver, y si no hay nada, me lo dices igual.",
