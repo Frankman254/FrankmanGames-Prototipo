@@ -136,6 +136,39 @@ Actualización del creador (2026-12-13, persistencia de enemigos; en el chat de 
   - en la mazmorra, un piso ya limpio no se repuebla al volver «sin haber cumplido el tiempo».
 - Los tiempos concretos siguen siendo `PROPUESTA`.
 
+Actualización del creador (2026-12-15, prueba de la rebanada desde nivel 1 con el Cazador del Manglar). Las tareas están en [TAREAS · Prueba desde nivel 1](../TAREAS.md#prueba-del-creador-desde-nivel-1-2026-12-15):
+- **Inicio de partida**: sin equipo puesto ni monturas de prueba. El primer equipo se gana con las misiones de Iguanera. Esto sustituye el «kit puesto» de REB-10.
+- **Hada**: no aparece al nivel 1. Se gana con las misiones de una zona con luciérnagas y su mazmorra. Cuando acompaña, va a la velocidad del personaje y orbita a su alrededor, sin quedarse atrás.
+- **Iconos sobre los PNJ**:
+  - «!» significa que el PNJ tiene una misión preparada para ti.
+  - «?» se enciende solo cuando has cumplido el objetivo y debes volver a hablarle, para la recompensa o la fase siguiente.
+  - Los iconos son propios del juego, no letras de una fuente del sistema, y se ven también en el mapa.
+- **Misiones como grafo**:
+  - Cada misión tiene sus fases en orden, sus ramas y sus salidas. Un objetivo no se marca antes de que se cumpla lo que va antes (caso de la anguila).
+  - Cada PNJ tiene diálogos para cada estado: mientras falta algo, al cumplir y, cuando ya no tiene nada, uno genérico.
+  - Un PNJ con varias misiones, o que participa en la de otro, muestra los diálogos de cada misión sin que choquen.
+- **Chat**: muestra cada fase cumplida, «Misión cumplida» con el nombre de la misión y las acciones de sistema que hoy solo salen fuera del chat.
+- **Palabras clave en los diálogos**:
+  - Se definen en un JSON reutilizable, con su color y en negrita. Ejemplo: Puntería en verde caña.
+  - El texto sigue la clase del jugador: a un Cazador no se le habla de vigor.
+  - Ningún diálogo afirma reglas falsas, como que el vigor se gasta al caminar.
+- **Objetos de misión**: van en un apartado propio del inventario. Unos se entregan; otros quedan como recuerdo. También sirven para que una misión repetible no se repita hasta su tiempo programado.
+- **Salida de Iguanera**:
+  - Hay un muelle visible con la lancha atracada.
+  - Tras la última misión, al hacer clic en la lancha, Nena camina, sube y pone rumbo al muelle de tierra firme. La lancha va sola a velocidad constante y el jugador no se mueve hasta llegar. Al llegar, deja al jugador en el borde del muelle.
+  - Hablar con Nena allí cierra la misión. Nena se queda en ese muelle.
+  - Volver a la isla cuesta **10 monedas**. Su diálogo: ya no quiere pescado, ahora necesita dinero para la gasolina.
+- **Sato grande de misión**: modelo más grande, **5 veces** la vida y **3 veces** el daño de un sato normal.
+- **XP de oficio**: un recurso o receta que está **60 niveles o más** por debajo del nivel del oficio da 0 XP. Por ejemplo, un cedro de nivel 1 no da nada a partir del nivel 60; uno de nivel 10 deja de dar a partir del 70.
+- **Pescados**: son recursos, no consumibles, y cada uno sale a su nivel. La ventana de oficios lista todo lo que se puede conseguir al nivel actual.
+- **Iguanera hasta nivel 10**:
+  - Un PNJ y un taller para cada oficio, con misiones que enseñan a recolectar y fabricar. Forjatodo y Confeccionatodo usan recursos de los otros oficios, con recetas de nivel 1 a 10.
+  - Los talleres se modelan en Blender, con exterior, letrero original, icono en el mapa e interior con sus mesas de trabajo.
+  - Al salir de la isla, el jugador lleva un primer set ganado con las misiones: el **set Iguanera**, de tema iguana. Da un poco de todos los elementos, con estadísticas modestas para su franja.
+- **Propósito**: cada casa, PNJ o pieza grande de la isla tiene un propósito. Las piedras y árboles decorativos no lo necesitan.
+- **Franjas**: faltan zonas de nivel 4–7 y 7–10. El máximo de la rebanada es 10.
+- **Más adelante**: ríos con caudal visible y puentes elaborados. Sus orillas llevan piedras, rocas y plantas acuáticas, igual que los estanques.
+
 Reglas:
 - **Aprobado** = el creador lo dijo con palabras. **Provisional** = sirve para trabajar, puede cambiar y no se da por cerrado. **Bloqueado** = no se ejecuta hasta nueva orden.
 - **El silencio no autoriza nada.**

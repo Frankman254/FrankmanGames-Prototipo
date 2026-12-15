@@ -1,3 +1,21 @@
+## 2026-12-15 · Prueba del creador desde nivel 1: PN1-01…PN1-27 (Claude)
+
+- El creador jugó Iguanera desde cero con el Cazador del Manglar y dejó en el chat fallos y pedidos. Se ordenan en `docs/TAREAS.md`, sección «Prueba del creador desde nivel 1», en 27 filas por prioridad:
+  1. el recorrido;
+  2. misiones, diálogos y chat;
+  3. interfaz y mapa;
+  4. oficios y contenido;
+  5. mundo.
+- Las reglas de juego que fijó ese día quedan en `docs/diseno/00_DECISIONES.md`:
+  - el «!» y el «?» sobre los PNJ;
+  - el hada como recompensa;
+  - la lancha, a 10 monedas de vuelta;
+  - el sato grande, con 5 veces la vida y 3 veces el daño;
+  - el corte de XP de oficio a 60 niveles;
+  - los pescados como recursos.
+- REB-06 pasa a «En curso». No hay cambios de código.
+- Validación: docs:check.
+
 ## 2026-12-13 · Integración de CDX-MASC-01 y CDX-MASC-02: arpías y Falcopama con revisión anime (Claude)
 
 - Se copian al juego `aguila_arpia.glb`, `montura_arpia.glb` y `falcopama_v3.glb` de `work/codex-monturas-anime/`, con sus editables en `arte/blender/`. Tienen los mismos clips y nodos que antes; Codex añade mallas de coberteras, rostro y huesos de plumas. El código no cambia.
