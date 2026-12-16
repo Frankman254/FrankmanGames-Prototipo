@@ -157,3 +157,48 @@ describe('PN1-04: los objetivos cuentan en orden', () => {
         });
     }
 });
+
+describe('PN1-05: «!» y «?» sobre los PNJ', () => {
+    it('«saluda a Nena»: «?» apagado mientras falta el mirador y encendido cuando toca hablarle', () => {
+        const { log } = session('mangrove_hunter', ['a1_despertar']);
+        expect(log.markerState('warden_igu')).toBe('available');
+        expect(log.accept('q_igu_ronda').ok).toBe(true);
+        expect(log.markerState('boat_igu')).toBe('active');
+        expect(log.markerFor('boat_igu')).toBeNull();
+        const reach = rpg.quests['q_igu_ronda']!.objectives[0]!;
+        if (reach.type !== 'reach') throw new Error('q_igu_ronda empieza por el mirador');
+        log.signal({ type: 'position', x: reach.x, y: reach.y });
+        // Lo que falta es hablar con Nena: «?» encendido antes de hablarle.
+        expect(log.state('q_igu_ronda')).toBe('active');
+        expect(log.markerState('boat_igu')).toBe('ready');
+        expect(log.markerFor('boat_igu')).toBe('ready');
+        log.signal({ type: 'talk', npcId: 'boat_igu' });
+        expect(log.markerState('boat_igu')).toBe('ready');
+        expect(log.turnIn('q_igu_ronda', 'boat_igu').ok).toBe(true);
+        // Ahora Nena tiene la siguiente para ti.
+        expect(log.markerState('boat_igu')).toBe('available');
+    });
+
+    it('la anguila: Nena enciende el «?» sólo con la anguila pescada y encima', () => {
+        const { h, log } = session('mangrove_hunter', ['a1_despertar', 'q_igu_ronda', 'q_igu_satos', 'q_igu_pesca']);
+        h.gainXp(h.xpToNext);
+        log.accept('s_igu_anguila');
+        expect(log.markerState('boat_igu')).toBe('active');
+        log.signal({ type: 'fish', itemId: 'fish_storm_eel' }); // pescada, pero vendida o soltada
+        expect(log.markerState('boat_igu')).toBe('active');
+        h.give('fish_storm_eel', 1);
+        expect(log.markerState('boat_igu')).toBe('ready');
+    });
+
+    it('el «?» encendido manda sobre el «!» y el «!» sobre el apagado', () => {
+        const { log } = session('mangrove_hunter', ['a1_despertar', 'q_igu_ronda']);
+        // Nena: «Satos en el muelle» disponible.
+        expect(log.markerState('boat_igu')).toBe('available');
+        log.accept('q_igu_satos');
+        expect(log.markerState('boat_igu')).toBe('active');
+        for (let i = 0; i < 3; i++) log.signal({ type: 'kill', archetype: 'melee' });
+        expect(log.markerState('boat_igu')).toBe('ready');
+        // Un PNJ sin nada que ver con tus misiones no lleva signo.
+        expect(log.markerState('tienda_ped')).toBeNull();
+    });
+});

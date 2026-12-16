@@ -12,7 +12,8 @@ import {
     type AbstractMesh,
     type Scene,
 } from '@babylonjs/core';
-import type { NpcMarker } from '../rpg/contracts';
+import type { NpcMarkerState } from '../rpg/contracts';
+import { drawQuestMarker } from './questMarkerArt';
 import type { World } from '../sim/world';
 import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import type { HeightField } from '../world/terrain';
@@ -55,7 +56,7 @@ const SIGN_LIFT = 1.15;
 export class NpcView {
     private readonly npcs = new Map<string, NpcEls>();
     private readonly coinMat: StandardMaterial;
-    private readonly markerMats: Record<NpcMarker, StandardMaterial>;
+    private readonly markerMats: Record<NpcMarkerState, StandardMaterial>;
     private time = 0;
 
     constructor(
@@ -71,8 +72,9 @@ export class NpcView {
         this.coinMat.diffuseColor = new Color3(1, 0.82, 0.25);
         this.coinMat.emissiveColor = new Color3(0.55, 0.42, 0.1);
         this.markerMats = {
-            available: this.markerMaterial('available', '!', '#ffd34d'),
-            ready: this.markerMaterial('ready', '?', '#ffe98a'),
+            available: this.markerMaterial('available'),
+            ready: this.markerMaterial('ready'),
+            active: this.markerMaterial('active'),
         };
     }
 
@@ -103,7 +105,7 @@ export class NpcView {
     }
 
     /** `marker` dice qué signo lleva encima cada PNJ (sin él, ninguno). */
-    sync(world: World, dt: number, marker?: (npcId: string) => NpcMarker | null): void {
+    sync(world: World, dt: number, marker?: (npcId: string) => NpcMarkerState | null): void {
         this.time += dt;
         for (const n of world.npcs) {
             let els = this.npcs.get(n.npcId);
@@ -206,23 +208,15 @@ export class NpcView {
         return { model, sign, coin, marker, x: 0, z: 0, signKey: `${def.name}|${def.title}` };
     }
 
-    /** Signo de misión («!» o «?»): letra dorada con borde oscuro y halo, sin luz de escena (se ve de noche). */
-    private markerMaterial(kind: NpcMarker, glyph: string, color: string): StandardMaterial {
+    /**
+     * Signo de misión («!», «?» o «?» apagado), sin luz de escena (se ve de noche). PN1-05: a
+     * trazos, provisional hasta el arte de CDX-PN1-01 (`questMarkerArt.ts`).
+     */
+    private markerMaterial(kind: NpcMarkerState): StandardMaterial {
         const size = 128;
         const tex = new DynamicTexture(`npc-marker-tex-${kind}`, { width: size, height: size }, this.scene, true);
         tex.hasAlpha = true;
-        const ctx = tex.getContext() as CanvasRenderingContext2D;
-        ctx.clearRect(0, 0, size, size);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = 'bold 112px "Trebuchet MS", "Segoe UI", sans-serif';
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 18;
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = 'rgba(40, 24, 6, 0.95)';
-        ctx.strokeText(glyph, size / 2, size / 2 + 6);
-        ctx.fillStyle = color;
-        ctx.fillText(glyph, size / 2, size / 2 + 6);
+        drawQuestMarker(tex.getContext() as CanvasRenderingContext2D, kind, size);
         tex.update();
         const mat = new StandardMaterial(`npc-marker-mat-${kind}`, this.scene);
         mat.diffuseTexture = tex;

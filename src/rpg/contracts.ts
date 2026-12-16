@@ -1230,6 +1230,8 @@ export interface NpcDef {
 }
 
 export type NpcMarker = 'available' | 'ready';
+/** PN1-05: además, `active` = «?» apagado (misión en curso que acabará con ese PNJ). */
+export type NpcMarkerState = NpcMarker | 'active';
 
 export interface QuestObjectiveView {
     text: string;

@@ -21,6 +21,7 @@ import type {
     ItemInstance,
     NpcDef,
     NpcMarker,
+    NpcMarkerState,
     QuestDef,
     QuestObjectiveDef,
     QuestSaveData,
@@ -375,15 +376,40 @@ export class QuestLog {
         }
     }
 
-    /** «!» si el PNJ tiene una misión que ofrecer, «?» si hay una que entregarle (manda «?»). */
-    markerFor(npcId: string): NpcMarker | null {
-        let marker: NpcMarker | null = null;
+    /**
+     * PN1-05 (creador, 2026-12-15). Signo sobre un PNJ, de más a menos importante:
+     * - `ready` («?» encendido): cumpliste lo que tocaba y debes hablarle, para entregar
+     *   o porque el objetivo abierto es hablar con él («saluda a Nena»).
+     * - `available` («!»): tiene una misión para ti.
+     * - `active` («?» apagado): una misión tuya acabará con él, pero aún falta algo.
+     */
+    markerState(npcId: string): NpcMarkerState | null {
+        const c = this.character;
+        let marker: NpcMarkerState | null = null;
         for (const d of Object.values(this.content.quests)) {
-            const st = this.state(d.id);
-            if (st === 'ready' && d.turnIn === npcId) return 'ready';
-            if (st === 'available' && d.giver === npcId) marker = 'available';
+            const a = this.active.get(d.id);
+            if (a) {
+                if (a.ready(c)) {
+                    if (d.turnIn === npcId) return 'ready';
+                    continue;
+                }
+                const i = a.step(c);
+                const o = i === null ? null : a.objectives[i]!.def;
+                if (o?.type === 'talk' && o.npcId === npcId) {
+                    if (o.itemId === undefined || c.inventory.count(o.itemId) > 0) return 'ready';
+                    marker ??= 'active';
+                } else if (d.turnIn === npcId) marker ??= 'active';
+                continue;
+            }
+            if (d.giver === npcId && this.state(d.id) === 'available') marker = 'available';
         }
         return marker;
+    }
+
+    /** «!» o «?» encendido (el mapa todavía no pinta el «?» apagado). */
+    markerFor(npcId: string): NpcMarker | null {
+        const m = this.markerState(npcId);
+        return m === 'active' ? null : m;
     }
 
     get tracked(): string | null {
