@@ -1103,7 +1103,7 @@ export const QUEST_STATES = ['locked', 'available', 'active', 'ready', 'complete
 export type QuestState = (typeof QUEST_STATES)[number];
 
 export type QuestObjectiveDef =
-    /** Matar `count` enemigos de cualquiera de esos arquetipos. `spawn` los pone en el mundo al aceptar (y al cargar) para que existan. */
+    /** Matar `count` enemigos de cualquiera de esos arquetipos. `spawn` los pone en el mundo cuando el objetivo se abre (PN1-04) y al cargar, para que existan. */
     | {
           type: 'kill';
           archetypes: string[];
@@ -1116,8 +1116,8 @@ export type QuestObjectiveDef =
     | { type: 'collect'; itemId: string; count: number; consume: boolean; text: string }
     /** Sacar `count` capturas del agua; `itemIds` vacío = cualquier objeto pescado. */
     | { type: 'fish'; itemIds: string[]; count: number; text: string }
-    /** Hablar con un PNJ. */
-    | { type: 'talk'; npcId: string; text: string }
+    /** Hablar con un PNJ. PN1-04: con `itemId`, sólo cuenta si lo llevas encima («enséñale la anguila»). */
+    | { type: 'talk'; npcId: string; text: string; itemId?: string }
     /** Llegar a menos de `radius` m de un punto. */
     | { type: 'reach'; x: number; y: number; radius: number; text: string }
     /**

@@ -495,16 +495,11 @@
           "text": "Una anguila de tormenta de la poza"
         },
         {
-          "type": "collect",
-          "itemId": "fish_storm_eel",
-          "count": 1,
-          "consume": false,
-          "text": "Enséñasela a Nena (no hace falta dársela)"
-        },
-        {
           "type": "talk",
           "npcId": "boat_igu",
-          "text": "Llévasela a Nena"
+          "itemId": "fish_storm_eel",
+          "_nota": "PN1-04 (creador, 2026-12-15): antes había un «collect» que se marcaba con sólo tener la anguila en la mochila, aunque fuera de antes. Ahora cuenta al hablar con Nena, después de pescarla y llevándola encima.",
+          "text": "Enséñale la anguila a Nena (no hace falta dársela)"
         }
       ],
       "offerText": "Nena y yo tenemos una apuesta desde el 2006. Yo digo que en la poza hay anguilas de tormenta, de esas que pican como un enchufe. Ella dice que me lo inventé para no pagarle un almuerzo. Sácame una y enséñasela. No hace falta que se la regales: con verla me basta. A ella no le basta, pero a mí sí.",

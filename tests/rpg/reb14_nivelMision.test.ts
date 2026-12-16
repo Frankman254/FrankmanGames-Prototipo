@@ -14,7 +14,11 @@ function tope(id: string): number | undefined {
     return k?.type === 'kill' ? k.spawn?.levelMax : undefined;
 }
 
-/** Tope que la misión pide al mundo al aceptarla con un jugador de ese nivel. */
+/**
+ * Tope que la misión pide al mundo cuando se abre su objetivo de matar, con un jugador de ese
+ * nivel. PN1-04: los enemigos salen cuando le toca a su objetivo, no al aceptar; aquí se cumple
+ * antes lo que va delante (llegar a la orilla en a1_despertar).
+ */
 function capAt(questId: string, playerLevel: number): number | undefined {
     // Sin requisitos de cadena ni de nivel: aquí solo se prueba el tope de los que aparecen.
     const c: RpgContent = {
@@ -26,6 +30,10 @@ function capAt(questId: string, playerLevel: number): number | undefined {
     const caps: Array<number | undefined> = [];
     const log = new QuestLog(c, h, { spawn: (_a, _n, _at, _r, levelMax) => void caps.push(levelMax) });
     expect(log.accept(questId).ok).toBe(true);
+    for (const o of c.quests[questId]!.objectives) {
+        if (o.type === 'kill') break;
+        if (o.type === 'reach') log.signal({ type: 'position', x: o.x, y: o.y });
+    }
     expect(caps.length).toBe(1);
     return caps[0];
 }

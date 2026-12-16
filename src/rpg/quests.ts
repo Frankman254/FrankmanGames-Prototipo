@@ -47,10 +47,10 @@ export abstract class QuestObjective<D extends QuestObjectiveDef = QuestObjectiv
     abstract get required(): number;
 
     /**
-     * Cuánto avanza con esta señal (0 = no le afecta). `othersDone` dice si el
-     * resto de objetivos de la misión ya está cumplido.
+     * Cuánto avanza con esta señal (0 = no le afecta). El diario sólo pregunta a
+     * los objetivos abiertos: los de antes ya están cumplidos (PN1-04).
      */
-    progressFrom(_s: QuestSignal, _othersDone: boolean, _c?: Character): number {
+    progressFrom(_s: QuestSignal, _c?: Character): number {
         return 0;
     }
 
@@ -98,13 +98,18 @@ export class FishObjective extends QuestObjective<Def<'fish'>> {
     }
 }
 
-/** Hablar con un PNJ. Cuenta cuando el resto ya está hecho ("ve y cuéntaselo"). */
+/**
+ * Hablar con un PNJ. Como cualquier objetivo, cuenta sólo cuando lo de antes está
+ * hecho ("ve y cuéntaselo"). Con `itemId`, además hay que llevarlo encima.
+ */
 export class TalkObjective extends QuestObjective<Def<'talk'>> {
     get required(): number {
         return 1;
     }
-    override progressFrom(s: QuestSignal, othersDone: boolean): number {
-        return s.type === 'talk' && s.npcId === this.def.npcId && othersDone ? 1 : 0;
+    override progressFrom(s: QuestSignal, c?: Character): number {
+        if (s.type !== 'talk' || s.npcId !== this.def.npcId) return 0;
+        const item = this.def.itemId;
+        return item === undefined || (c !== undefined && c.inventory.count(item) > 0) ? 1 : 0;
     }
 }
 
@@ -131,7 +136,7 @@ export class LeaveObjective extends QuestObjective<Def<'leave'>> {
     get required(): number {
         return 1;
     }
-    override progressFrom(s: QuestSignal, _othersDone: boolean, c?: Character): number {
+    override progressFrom(s: QuestSignal, c?: Character): number {
         if (s.type !== 'position' || !c) return 0;
         if (c.inventory.count(this.def.itemId) < this.def.count) return 0;
         return within(s, this.def, this.def.radius) ? 1 : 0;
@@ -181,6 +186,8 @@ class ActiveQuest {
     readonly progress: number[];
     /** Último progreso avisado de cada objetivo (para avisar sólo de cambios). */
     readonly seen: number[];
+    /** Objetivos de matar cuyos enemigos ya se pidieron al mundo (no se guarda). */
+    readonly spawned: boolean[];
     wasReady = false;
 
     constructor(
@@ -192,14 +199,36 @@ class ActiveQuest {
             o.live ? 0 : Math.max(0, Math.min(o.required, Math.floor(progress[i] ?? 0))),
         );
         this.seen = this.progress.slice();
+        this.spawned = this.objectives.map(() => false);
     }
 
-    current(i: number, c: Character): number {
+    /** Lo que marca el objetivo por sí solo, sin mirar el orden. */
+    private raw(i: number, c: Character): number {
         return this.objectives[i]!.current(this.progress[i]!, c);
     }
 
+    /**
+     * PN1-04 (creador, 2026-12-15): los objetivos van en orden. Uno está abierto
+     * cuando todos los de antes están cumplidos; hasta entonces no cuenta nada
+     * (caso de la anguila: «enséñasela a Nena» no vale antes de pescarla).
+     */
+    open(i: number, c: Character): boolean {
+        for (let j = 0; j < i; j++) if (this.raw(j, c) < this.objectives[j]!.required) return false;
+        return true;
+    }
+
+    current(i: number, c: Character): number {
+        return this.open(i, c) ? this.raw(i, c) : this.objectives[i]!.live ? 0 : this.progress[i]!;
+    }
+
     done(i: number, c: Character): boolean {
-        return this.current(i, c) >= this.objectives[i]!.required;
+        return this.open(i, c) && this.raw(i, c) >= this.objectives[i]!.required;
+    }
+
+    /** El objetivo abierto que falta (null = todos cumplidos). */
+    step(c: Character): number | null {
+        const i = this.objectives.findIndex((o, j) => this.raw(j, c) < o.required);
+        return i < 0 ? null : i;
     }
 
     ready(c: Character): boolean {
@@ -248,9 +277,9 @@ export class QuestLog {
         const a = new ActiveQuest(d);
         this.active.set(questId, a);
         this.trackedId ??= questId;
-        this.spawnFor(a);
         this.character.emit({ type: 'questAccepted', questId });
-        // Lo que ya llevas en la mochila cuenta desde el principio.
+        // Lo que ya llevas en la mochila cuenta desde el principio; los enemigos del
+        // primer objetivo abierto se piden aquí (refresh → spawnFor).
         this.refresh();
         this.character.emit({ type: 'changed' });
         return OK;
@@ -301,9 +330,9 @@ export class QuestLog {
         for (const a of this.active.values()) {
             a.objectives.forEach((o, i) => {
                 if (o.live || a.progress[i]! >= o.required) return;
-                const othersDone = a.objectives.every((_, j) => j === i || a.done(j, c));
-                const add =
-                    o instanceof RouteObjective ? o.stepFrom(s, a.progress[i]!) : o.progressFrom(s, othersDone, c);
+                // PN1-04: sólo avanza el objetivo abierto; lo de después espera.
+                if (!a.open(i, c)) return;
+                const add = o instanceof RouteObjective ? o.stepFrom(s, a.progress[i]!) : o.progressFrom(s, c);
                 if (add > 0) {
                     a.progress[i] = Math.min(o.required, a.progress[i]! + add);
                     // Lo que se deja a cambio se queda en el sitio.
@@ -338,6 +367,8 @@ export class QuestLog {
                 const ready = a.ready(c);
                 if (ready && !a.wasReady) c.emit({ type: 'questReady', questId: a.def.id });
                 a.wasReady = ready;
+                // Un objetivo de matar que se acaba de abrir pide sus enemigos.
+                this.spawnFor(a);
             }
         } finally {
             this.refreshing = false;
@@ -412,7 +443,10 @@ export class QuestLog {
 
     /** Vuelve a poner los enemigos que faltan (al enlazar un mundo nuevo o cargar). */
     respawnTargets(): void {
-        for (const a of this.active.values()) this.spawnFor(a);
+        for (const a of this.active.values()) {
+            a.spawned.fill(false);
+            this.spawnFor(a);
+        }
     }
 
     toSave(): QuestSaveData {
@@ -471,13 +505,16 @@ export class QuestLog {
         return this.active.keys().next().value ?? null;
     }
 
+    /** PN1-04: pide los enemigos de los objetivos de matar abiertos, una vez por mundo. */
     private spawnFor(a: ActiveQuest): void {
         const spawn = this.hooks.spawn;
         if (!spawn) return;
         a.objectives.forEach((o, i) => {
-            if (o.def.type !== 'kill' || !o.def.spawn) return;
+            if (o.def.type !== 'kill' || !o.def.spawn || a.spawned[i]) return;
+            if (!a.open(i, this.character)) return;
             const missing = o.required - a.progress[i]!;
             if (missing <= 0) return;
+            a.spawned[i] = true;
             const { x, y, radius, levelMax } = o.def.spawn;
             if (levelMax === undefined) spawn(o.def.archetypes[0]!, missing, { x, y }, radius);
             // REB-14 (creador, 2026-12-06: «Ambas cosas»): con tope de misión, tampoco pasan del nivel del jugador.

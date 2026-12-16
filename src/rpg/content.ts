@@ -1437,8 +1437,12 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
                 count: r.num(o, 'count', { int: true, min: 1, max: 999 }),
                 text,
             };
-        case 'talk':
-            return { type, npcId: r.str(o, 'npcId'), text };
+        case 'talk': {
+            // PN1-04: `itemId` = hay que llevarlo encima al hablar («enséñale la anguila»).
+            const def: QuestObjectiveDef = { type, npcId: r.str(o, 'npcId'), text };
+            if (o['itemId'] !== undefined) def.itemId = r.str(o, 'itemId');
+            return def;
+        }
         case 'leave':
             return {
                 type,
@@ -2013,6 +2017,7 @@ function checkQuestReferences(
             if (o.type === 'fish') o.itemIds.forEach((id) => needItem('quests.json', `${op}.itemIds`, id));
             if (o.type === 'talk' && !c.npcs[o.npcId])
                 fail('quests.json', `${op}.npcId`, `PNJ desconocido "${o.npcId}"`);
+            if (o.type === 'talk' && o.itemId !== undefined) needItem('quests.json', `${op}.itemId`, o.itemId);
         });
         q.rewards.items.forEach((it, i) => needItem('quests.json', `${p}.rewards.items[${i}]`, it.itemId));
         if (q.rewards.learnSpell !== null && !c.spells[q.rewards.learnSpell])
