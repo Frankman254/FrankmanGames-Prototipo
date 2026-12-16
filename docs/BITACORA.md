@@ -1,3 +1,8 @@
+## 2026-12-16 · PN1-17, propuesta del ritmo de los hechizos (Claude)
+
+- Propuesta sin aplicar, en espera del creador: dos hechizos sencillos a nivel 1 y uno nuevo a los niveles 3, 5, 7, 9 y 10 para Vanguardia, Tejedora y Cazador; los fuertes pasan a los niveles 5–10. Tabla del antes y el después en `work/claude-pn1-oficios/PN1-17.md`, pregunta en ACCIONES_CREADOR.
+- No cambia ninguna cifra de `data/`.
+
 ## 2026-12-16 · PN1-15, mover el seguimiento de misión y la mascota en «Editar interfaz» (Claude)
 
 - Causa, vista en Electron: el seguimiento de misión (su rótulo dice «Diario de misiones») y la ventanita de la mascota rehacen su contenido al cambiar y borraban el asa del modo edición. La mascota, además, vivía en la franja de encima de la barra, que encoge al sacarla y la arrastraba lejos del puntero.

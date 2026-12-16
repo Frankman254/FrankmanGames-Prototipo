@@ -6,6 +6,13 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
+## Pregunta pendiente (PN1-17: ritmo de los hechizos)
+
+Propuesta de la sesión «PN1 · Oficios y pesca» (2026-12-16), sin aplicar: las cifras no cambian hasta que el creador la apruebe (regla 4). Tabla del antes y el después, por clase y nivel 1–10, en `work/claude-pn1-oficios/PN1-17.md`.
+- Hoy cada clase empieza con tres hechizos, uno de ellos fuerte (Embestida, Nova de escarcha, Flecha de pólvora).
+- Propuesta: dos hechizos sencillos a nivel 1 y uno nuevo a los niveles 3, 5, 7, 9 y 10. Los fuertes pasan a los niveles 5–10; siete hechizos al llegar al 10.
+- ¿Se aprueba el orden y los niveles, o el creador cambia alguno?
+
 ## Pregunta pendiente (PN1-18: corte de XP de oficio)
 
 Dos dudas de la sesión «PN1 · Oficios y pesca» (2026-12-16). El informe completo está en `work/claude-pn1-oficios/PN1-18.md`.
