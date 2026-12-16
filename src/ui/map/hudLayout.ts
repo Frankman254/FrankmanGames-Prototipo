@@ -30,6 +30,14 @@ const isBarKey = (key: string): boolean => key === 'hud-bar' || key.startsWith('
 /** Elementos que, sin posición guardada, van donde los pone la hoja de estilos (JL-73). */
 const CSS_DEFAULT = new Set(['chat', 'minimap', 'combat-log']);
 
+/** Asas del modo edición que este archivo pone en cada elemento (mover y cambiar tamaño). */
+const EDIT_CHROME = ['.hud-grip', '.hud-scale', '.hud-scale-w', '.hud-scale-h'] as const;
+
+/** PN1-15: las asas que el contenido del elemento quitó al repintarse y hay que volver a poner. */
+export function missingChrome<T>(nodes: readonly T[], isChild: (n: T) => boolean): T[] {
+    return nodes.filter((n) => !isChild(n));
+}
+
 export class HudLayout {
     readonly toolbar: HTMLElement;
     private readonly select: HTMLSelectElement;
@@ -121,6 +129,8 @@ export class HudLayout {
         let grip = el.querySelector<HTMLElement>(':scope > .hud-grip');
         if (!grip) {
             grip = h('div.hud-grip', { title: `Mover: ${label}` }, h('span', { text: label }));
+            // PN1-15: el clic del asa no llega al elemento (el seguimiento abría el diario al soltar).
+            grip.addEventListener('click', (e) => e.stopPropagation());
             el.appendChild(grip);
         }
         // Tamaño: asas por eje (JL-59); el minimapa trae las suyas y el chat cambia de tamaño por su esquina.
@@ -135,6 +145,7 @@ export class HudLayout {
             handle('hud-scale-w', `Ancho: ${label} (arrastra; doble clic, el de siempre)`, '↔', 'x');
             handle('hud-scale-h', `Alto: ${label} (arrastra; doble clic, el de siempre)`, '↕', 'y');
         }
+        this.keepChrome(el);
         this.applyScale(el, key);
         const old = this.els.get(key);
         if (old && old !== el) this.windows.detach(old);
@@ -143,6 +154,40 @@ export class HudLayout {
         this.bindDrag(el, grip);
         this.watch(el);
         this.place(key);
+    }
+
+    /**
+     * PN1-15 (creador, 2026-12-15): el seguimiento de misión y la ventanita de la mascota rehacen
+     * su contenido al cambiar (`replaceChildren`, `clear`) y se llevaban por delante el asa y las
+     * de tamaño, así que en «Editar interfaz» no había por dónde moverlos. Las asas del modo
+     * edición son de este archivo: si el contenido las quita, se vuelven a poner (los mismos nodos,
+     * con sus escuchas).
+     */
+    private readonly chrome = new Map<HTMLElement, { nodes: HTMLElement[]; observer: MutationObserver | null }>();
+    private keepChrome(el: HTMLElement): void {
+        const nodes = EDIT_CHROME.map((sel) => el.querySelector<HTMLElement>(`:scope > ${sel}`)).filter(
+            (n): n is HTMLElement => n !== null,
+        );
+        const known = this.chrome.get(el);
+        if (known) {
+            known.nodes = nodes;
+            return;
+        }
+        const entry = { nodes, observer: null as MutationObserver | null };
+        if (typeof MutationObserver !== 'undefined') {
+            entry.observer = new MutationObserver(() => {
+                for (const n of missingChrome(entry.nodes, (c) => c.parentElement === el)) el.appendChild(n);
+            });
+            entry.observer.observe(el, { childList: true });
+        }
+        this.chrome.set(el, entry);
+    }
+
+    /** Quita las asas de un elemento que deja de moverse por su cuenta (sección de la barra al unirla). */
+    private dropChrome(el: HTMLElement): void {
+        this.chrome.get(el)?.observer?.disconnect();
+        this.chrome.delete(el);
+        for (const sel of EDIT_CHROME) el.querySelector(`:scope > ${sel}`)?.remove();
     }
 
     /** Otra asa por la que se arrastra un elemento ya registrado (la cabecera del minimapa). */
@@ -433,8 +478,7 @@ export class HudLayout {
                 if (s.el.parentElement !== b.root) b.root.appendChild(s.el);
                 this.attach(s.el, s.key);
             } else if (s.home.nextSibling !== s.el) {
-                for (const sel of ['.hud-grip', '.hud-scale', '.hud-scale-w', '.hud-scale-h'])
-                    s.el.querySelector(`:scope > ${sel}`)?.remove();
+                this.dropChrome(s.el);
                 s.el.classList.remove('hud-editable');
                 this.els.delete(s.key);
                 s.home.after(s.el);

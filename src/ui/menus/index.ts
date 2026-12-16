@@ -1233,8 +1233,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         }
         if (tracker) hudLayout.attach(tracker.el, 'quest-tracker');
         if (chat) hudLayout.attach(chat.el, 'chat');
-        const pet = hud?.el.querySelector<HTMLElement>('.hud-pet');
-        if (pet) hudLayout.attach(pet, 'hud-pet');
+        attachPet();
         if (minimap) {
             hudLayout.attach(minimap.el, 'minimap');
             // El minimapa también se arrastra por su cabecera fuera del modo edición.
@@ -1253,6 +1252,18 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             }
             hudLayout.attach(wrap, 'combat-log');
         }
+    }
+
+    /**
+     * PN1-15 (creador, 2026-12-15): la ventanita de la mascota no se podía mover. Nace dentro de la
+     * franja de encima de la barra, que encoge al sacarla de su sitio y la arrastraba consigo: se
+     * pasa a la capa del HUD, como las secciones sueltas de la barra, y se coloca por su ancla.
+     */
+    function attachPet(): void {
+        const pet = hud?.el.querySelector<HTMLElement>('.hud-pet');
+        if (!hud || !pet) return;
+        if (pet.parentElement !== hud.el) hud.el.appendChild(pet);
+        hudLayout.attach(pet, 'hud-pet');
     }
 
     function applyFullscreen(on: boolean): void {
@@ -1282,6 +1293,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const bar = hud.el.querySelector<HTMLElement>('.hud-actionbar');
         if (bar) hudLayout.attach(bar, 'hud-bar');
         hudLayout.bindBar(hud.el);
+        // PN1-15: la mascota vive dentro del HUD rehecho; sin esto perdía su sitio y su asa.
+        attachPet();
         for (const p of panels()) p.invalidate();
     }
 

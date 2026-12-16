@@ -1,3 +1,10 @@
+## 2026-12-16 · PN1-15, mover el seguimiento de misión y la mascota en «Editar interfaz» (Claude)
+
+- Causa, vista en Electron: el seguimiento de misión (su rótulo dice «Diario de misiones») y la ventanita de la mascota rehacen su contenido al cambiar y borraban el asa del modo edición. La mascota, además, vivía en la franja de encima de la barra, que encoge al sacarla y la arrastraba lejos del puntero.
+- `src/ui/map/hudLayout.ts` repone las asas que el contenido quita (los mismos nodos, con sus escuchas) y el clic del asa ya no abre el diario. `src/ui/menus/index.ts` pasa la mascota a la capa del HUD y la vuelve a enganchar al rehacer el HUD. La ventana del diario (J) ya se movía.
+- Electron: los dos se arrastran, quedan en su sitio tras «Listo», con la mascota activa y tras recargar (`work/claude-pn1-mapa/qa/shots/pn115-*.jpg`).
+- Validación: `tests/ui/pn1_15_editarMascotaSeguimiento.test.ts` y `uiedit01_anclas`, `typecheck` de mis archivos. `npm test` tiene 13 fallos de trabajo sin commit de otras sesiones (pesca, i18n, terreno, montura), ninguno en estos archivos.
+
 ## 2026-12-16 · PN1-18, XP de oficio con corte a 60 niveles (Claude)
 
 - `professionRewardXp()` (`src/rpg/professions.ts`) da 0 XP cuando el oficio está 60 niveles o más por encima del recurso o la receta (`rules.noXpGap`, cifra del creador). Por debajo del corte manda la cercanía de nivel de siempre. Lo usan recoger, fabricar y pescar. La pesca deja los 10 XP planos y mira el nivel del pez.
