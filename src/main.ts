@@ -58,7 +58,7 @@ import type { FileId } from './editor/doc';
 import { PerfOverlay } from './ui/perfOverlay';
 import { DevConsolePanel, devLog, notice } from './ui/devConsole';
 import { buildCompendium } from './rpg/compendium';
-import { grantDevMount } from './rpg/devMount';
+import { DEV_KIT_KEY, grantDevMount } from './rpg/devMount';
 import { grantAllItems } from './rpg/devItems';
 import { forceDeath, exhaustPulse, forceDeathAndExhaust } from './rpg/devDeath';
 import { SceneInspector } from './ui/dev/inspector';
@@ -1503,13 +1503,29 @@ function coveragePlace(profile: BalanceProfile, world: PresetWorld): SavePlace {
     };
 }
 
-/** F21: la montura de pruebas se puede quitar con `frankmangames.devMount` = "0" (el QA lo hace). */
+/**
+ * F21 y PN1-01: la montura y el catálogo de pruebas ya no se dan solos (creador, 2026-12-15).
+ * Se piden a mano: Opciones › Desarrollo, o `frankmangames.devMount` = "1" (el QA lo hace).
+ */
 function devMountWanted(): boolean {
     try {
-        return localStorage.getItem('frankmangames.devMount') !== '0';
+        return localStorage.getItem(DEV_KIT_KEY) === '1';
     } catch {
-        return true;
+        return false;
     }
+}
+
+/** PN1-01: da a mano la montura y el catálogo de pruebas al personaje de la sesión. */
+function grantDevKit(s: GameSession): void {
+    if (grantDevMount(s.character)) menus?.toast('Montura de pruebas puesta (solo en desarrollo)', 'info');
+    // Catálogo de pruebas: una unidad de cada objeto de su nivel o menor (creador, 2026-11-28),
+    // en la mochila dejando huecos para el botín y el resto en el banco.
+    const got = grantAllItems(s.character, s.character.level, LEVEL_CATALOG_FREE_SLOTS);
+    if (got.bag + got.bank > 0)
+        menus?.toast(`Catálogo de pruebas: ${got.bag} objetos en la mochila y ${got.bank} en el banco`, 'info');
+    // V3: hechizos de prueba (devOnly, multilínea): no se aprenden de ninguna otra forma.
+    for (const sp of Object.values(s.content.spells))
+        if (sp.devOnly && s.character.spellbook.rank(sp.id) === 0) s.character.spellbook.learn(sp.id);
 }
 
 function readDevFlag(): boolean {
@@ -1775,6 +1791,10 @@ async function bench(
 if (import.meta.env.DEV) {
     Object.assign(window, {
         __game: {
+            /** PN1-01: dar a mano la montura y el catálogo de pruebas a la partida abierta. */
+            devKit: () => {
+                if (session) grantDevKit(session);
+            },
             /** Pruebas: ir al muelle de una lancha y subir, como con un clic. */
             board: (id: string) => {
                 boatTarget = boats.find((b) => b.id === id) ?? null;
@@ -2119,19 +2139,8 @@ menus?.onSession((s) => {
     });
     if (!(s instanceof GameSession)) throw new Error('la interfaz debe usar la sesión real');
     session = s;
-    // F21: en desarrollo, la montura rápida va puesta desde el nivel 1.
-    if (import.meta.env.DEV && devMountWanted() && grantDevMount(s.character))
-        menus?.toast('Montura de pruebas puesta (solo en desarrollo)', 'info');
-    // Catálogo de pruebas: una unidad de cada objeto de su nivel o menor (creador, 2026-11-28),
-    // en la mochila dejando huecos para el botín y el resto en el banco.
-    if (import.meta.env.DEV && devMountWanted()) {
-        const got = grantAllItems(s.character, s.character.level, LEVEL_CATALOG_FREE_SLOTS);
-        if (got.bag + got.bank > 0)
-            menus?.toast(`Catálogo de pruebas: ${got.bag} objetos en la mochila y ${got.bank} en el banco`, 'info');
-        // V3: hechizos de prueba (devOnly, multilínea): no se aprenden de ninguna otra forma.
-        for (const sp of Object.values(s.content.spells))
-            if (sp.devOnly && s.character.spellbook.rank(sp.id) === 0) s.character.spellbook.learn(sp.id);
-    }
+    // PN1-01: en desarrollo, la montura y el catálogo de pruebas solo si se pidieron a mano.
+    if (import.meta.env.DEV && devMountWanted()) grantDevKit(s);
     const place = s.startPlace;
     // DUN-02: estado de la mazmorra a restaurar después de enterPlace.
     const loadedDungeonState = place?.scene === 'dungeon' ? (s.loadedDungeonState ?? null) : null;

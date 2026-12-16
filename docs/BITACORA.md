@@ -1,7 +1,10 @@
-## 2026-12-16 · PN1-17, propuesta del ritmo de los hechizos (Claude)
+## 2026-12-16 · PN1-01, la partida nueva empieza vacía (Claude)
 
-- Propuesta sin aplicar, en espera del creador: dos hechizos sencillos a nivel 1 y uno nuevo a los niveles 3, 5, 7, 9 y 10 para Vanguardia, Tejedora y Cazador; los fuertes pasan a los niveles 5–10. Tabla del antes y el después en `work/claude-pn1-oficios/PN1-17.md`, pregunta en ACCIONES_CREADOR.
-- No cambia ninguna cifra de `data/`.
+- Regla del creador (2026-12-15): sin equipo puesto, sin monturas de prueba ni objetos de desarrollo. Sustituye al kit puesto de REB-10 (causa en `work/claude-reb10/CAUSA.md`).
+- `RpgSessionFactory.newGame` ya no pone el kit ni invoca la mascota: el kit de la clase va entero a la mochila. Se quita `Character.wearStartingKit`, que nadie más usaba. Los hechizos de inicio siguen en las filas visibles (REB-10, causa 4).
+- En `npm run dev` la montura y el catálogo de pruebas ya no se dan solos. Se piden a mano con la casilla «Montura y catálogo de pruebas» de Opciones › Desarrollo (clave `frankmangames.devMount` = "1", la misma que usa el QA) o con `__game.devKit()` en la consola. Las partidas de prueba siguen trayendo lo suyo.
+- Electron, Cazador del Manglar nuevo en Iguanera: equipo vacío, ninguna mascota, mochila con las 11 pilas del kit y banco vacío (`work/claude-pn1-inicio/shots/pn1-01-mochila.jpg`).
+- Validación: `tests/rpg/pn1_01_partidaNueva.test.ts` (sustituye a `reb10_kitInicio`), `session` y `devMount` ajustadas a la regla nueva; `typecheck`. No se corrió el escenario J-R4 de `qaElectron.mjs`, que se escribió con el kit puesto.
 
 ## 2026-12-16 · PN1-15, mover el seguimiento de misión y la mascota en «Editar interfaz» (Claude)
 

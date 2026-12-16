@@ -715,8 +715,8 @@ export class Character extends Actor {
     }
 
     /**
-     * Personaje nuevo: conoce su kit, pero llega sin nada equipado. La partida
-     * nueva (`RpgSessionFactory.newGame`) se lo pone con `wearStartingKit`.
+     * Personaje nuevo: conoce su kit y lo lleva en la mochila, sin nada equipado ni mascota
+     * invocada (PN1-01, creador 2026-12-15; sustituye al kit puesto de REB-10).
      */
     static create(content: RpgContent, classId: string, name: string, rng: Rng): Character {
         const c = new Character(content, classId, name, rng);
@@ -727,27 +727,6 @@ export class Character extends Actor {
         for (const si of c.classDef.startingItems) c.give(si.itemId, si.quantity);
         c.restore();
         return c;
-    }
-
-    /**
-     * REB-10 (creador, 2026-12-04): en una partida nueva el kit de inicio sale puesto
-     * (sin pisar un hueco ya ocupado) y su mascota, invocada: la primera luchadora
-     * o, si no hay, la primera que tenga.
-     */
-    wearStartingKit(): void {
-        let pet: { uid: string; fighter: boolean } | null = null;
-        for (const inst of [...this.inventory.slots]) {
-            if (!inst) continue;
-            const def = this.content.items[inst.itemId]!;
-            if (def.use?.kind === 'summonPet') {
-                const fighter = this.content.pets[def.use.petId]?.behavior === 'fighter';
-                if (!pet || (fighter && !pet.fighter)) pet = { uid: inst.uid, fighter };
-                continue;
-            }
-            const slot = this.equipment.defaultSlot(def);
-            if (slot && !this.equipment.get(slot) && this.canEquip(def, slot).ok) this.equip(inst.uid, slot);
-        }
-        if (pet && !this.activePetItemUid) this.setActivePet(pet.uid);
     }
 
     /** Reconstruye desde un guardado. Los objetos o hechizos que ya no existan se descartan. */

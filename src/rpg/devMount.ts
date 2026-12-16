@@ -1,5 +1,5 @@
-// Montura de desarrollador (F21): solo en `npm run dev` (o con la marca de pruebas). Va puesta
-// desde el nivel 1 y corre mucho, para recorrer el mapa al probar. No se vende, no cae y
+// Montura de desarrollador (F21): solo en `npm run dev` y, desde PN1-01, solo si se pide a mano
+// (`DEV_KIT_KEY`). Al darse va puesta desde el nivel 1 y corre mucho, para recorrer el mapa al probar. No se vende, no cae y
 // ninguna misión la da: `tests/rpg/devMount.test.ts` lo vigila. Su modelo es el águila arpía esculpida
 // de MOD-01 (`assets/models/aguila_arpia.glb`); sin él usa la montura de siempre. La arpía anterior
 // (`montura_arpia.glb`) queda desactivada sin borrar.
@@ -8,6 +8,11 @@ import type { Character } from './character';
 import type { ItemDef } from './contracts';
 
 export const DEV_MOUNT_ID = 'mount_dev_harpy';
+/**
+ * PN1-01 (creador, 2026-12-15): la partida nueva no trae nada de desarrollo. La montura y el
+ * catálogo de pruebas se dan solo si esta clave de `localStorage` vale "1" (Opciones › Desarrollo).
+ */
+export const DEV_KIT_KEY = 'frankmangames.devMount';
 /** Diostedé de pruebas: va a la mochila para probar el modelo, sus clips de vuelo y sus variantes. */
 export const DEV_DIOSTEDE_ID = 'mount_dev_diostede';
 /** Crestalba: ave original de cresta bifurcada, siete clips y diez apariencias. */

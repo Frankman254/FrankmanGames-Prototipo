@@ -870,8 +870,9 @@ export class RpgSessionFactory implements GameSessionFactory {
         appearance?: Appearance,
     ): GameSession {
         const rng = new Rng(seed);
+        // PN1-01 (creador, 2026-12-15): la partida nueva no se pone el kit ni invoca mascota;
+        // el primer equipo se gana con las misiones. Sustituye al kit puesto de REB-10.
         const c = Character.create(this.content, classId, name, rng);
-        c.wearStartingKit();
         c.restore();
         c.sex = sex;
         c.appearance = appearance ? { ...appearance } : null;

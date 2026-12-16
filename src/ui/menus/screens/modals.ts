@@ -7,6 +7,7 @@ import { systemIcon, type SystemIconId } from '../systemIcons';
 import { presetDescription, presetName, presetRole } from '../presetText';
 import { devSpellAccessOptions } from './devSpellAccessOptions';
 import { devVisualOptions } from './devVisualOptions';
+import { DEV_KIT_KEY } from '../../../rpg/devMount';
 import { ACTION_GROUPS, type Action, type KeyMap, type Keybindings } from '../keybindings';
 import {
     ANTIALIAS_MODES,
@@ -487,6 +488,7 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 h('p.hint', {
                     text: 'Sólo se aplica al crear una partida desde «Partidas de prueba». Cada partida conserva su propia configuración; producción no cambia.',
                 }),
+                ...devKitOption(),
                 ...devSpellAccessOptions(),
                 ...devVisualOptions(),
             ],
@@ -950,4 +952,34 @@ export function keybindsModal(
             button('Volver', back, 'primary'),
         ),
     );
+}
+
+/**
+ * PN1-01 (creador, 2026-12-15): la partida nueva no trae nada de desarrollo. Esta casilla pide a
+ * mano la montura y el catálogo de pruebas; se dan al empezar o cargar la próxima partida.
+ */
+function devKitOption(): HTMLElement[] {
+    const read = (): boolean => {
+        try {
+            return localStorage.getItem(DEV_KIT_KEY) === '1';
+        } catch {
+            return false;
+        }
+    };
+    const box = h('input', { type: 'checkbox', 'data-opt': 'dev.kit' }) as HTMLInputElement;
+    box.checked = read();
+    box.addEventListener('change', () => {
+        try {
+            localStorage.setItem(DEV_KIT_KEY, box.checked ? '1' : '0');
+        } catch {
+            box.checked = read();
+        }
+    });
+    return [
+        h('h4', { text: 'Objetos de prueba' }),
+        h('label.opt-row', null, h('span', { text: 'Montura y catálogo de pruebas' }), box),
+        h('p.hint', {
+            text: 'Apagado por defecto: una partida nueva empieza sin nada de desarrollo. Encendido, se dan al empezar o cargar una partida.',
+        }),
+    ];
 }

@@ -46,12 +46,14 @@ describe('F21: montura de desarrollador', () => {
         expect(c.inventory.count(DEV_MOUNT_ID)).toBe(1);
     });
 
-    it('ninguna tienda, tabla de botín ni misión la da, y solo main.ts la pone bajo DEV', () => {
+    it('ninguna tienda, tabla de botín ni misión la da, y solo main.ts la pone bajo DEV y a petición', () => {
         expect(data.rpg.items[DEV_MOUNT_ID]!.dropWeight).toBe(0);
         for (const f of ['merchants', 'loot', 'quests', 'spoils', 'npcs']) {
             expect(readFileSync(`data/rpg/${f}.json`, 'utf8'), f).not.toContain(DEV_MOUNT_ID);
         }
         const main = readFileSync('src/main.ts', 'utf8');
-        expect(main).toMatch(/if \(import\.meta\.env\.DEV && devMountWanted\(\) && grantDevMount\(/);
+        // PN1-01: solo con DEV y pedida a mano (`devMountWanted`); grantDevMount vive en grantDevKit.
+        expect(main).toMatch(/if \(import\.meta\.env\.DEV && devMountWanted\(\)\) grantDevKit\(s\)/);
+        expect(main).toMatch(/function grantDevKit\([^)]*\): void \{\n\s+if \(grantDevMount\(/);
     });
 });
