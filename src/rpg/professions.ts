@@ -2,6 +2,7 @@
 // sin DOM. El minijuego sólo puede mejorar las tiradas; fallarlo da el resultado
 // normal y nunca destruye materiales. Las cifras son PROPUESTA (professions.json).
 import type { ItemDef, ItemInstance } from './contracts';
+import { rewardXp, type RewardProximity } from './progression';
 
 export interface ProfessionDef {
     id: string;
@@ -51,6 +52,8 @@ export interface ProfessionRules {
     gatherRange: number;
     stationRange: number;
     fishingXp: number;
+    /** PN1-18 (creador, 2026-12-15): un recurso o receta tantos niveles o más por debajo del oficio da 0 XP. */
+    noXpGap: number;
     minigame: { rounds: number; needleSpeed: number; bandHalfWidth: number; maxRollShift: number };
 }
 
@@ -79,6 +82,22 @@ export interface ProfessionView {
 export function professionXpToNext(rules: ProfessionRules, level: number): number {
     if (level >= rules.maxLevel) return 0;
     return Math.round(rules.xp.base * Math.pow(level, rules.xp.exponent));
+}
+
+/**
+ * XP de oficio por recoger, pescar o fabricar algo de `targetLevel` con el oficio
+ * a `professionLevel`. Aplica la cercanía de nivel de siempre y el corte del
+ * creador (PN1-18): a `noXpGap` niveles o más por debajo, 0 XP.
+ */
+export function professionRewardXp(
+    rules: ProfessionRules,
+    proximity: RewardProximity,
+    baseXp: number,
+    professionLevel: number,
+    targetLevel: number,
+): number {
+    if (professionLevel - targetLevel >= rules.noXpGap) return 0;
+    return rewardXp(baseXp, professionLevel, targetLevel, proximity);
 }
 
 export class ProfessionLog {

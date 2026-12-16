@@ -1,3 +1,9 @@
+## 2026-12-16 · PN1-18, XP de oficio con corte a 60 niveles (Claude)
+
+- `professionRewardXp()` (`src/rpg/professions.ts`) da 0 XP cuando el oficio está 60 niveles o más por encima del recurso o la receta (`rules.noXpGap`, cifra del creador). Por debajo del corte manda la cercanía de nivel de siempre. Lo usan recoger, fabricar y pescar. La pesca deja los 10 XP planos y mira el nivel del pez.
+- Informe de balance de los seis oficios en `work/claude-pn1-oficios/PN1-18.md`: huecos de los recolectores en los niveles 2–4 y desde el 10; nivel máximo de oficio 20, así que el corte aún no actúa. Sin cifras cambiadas salvo la del creador. Dudas en ACCIONES_CREADOR.
+- Validación: `tests/rpg/pn1_18_oficioXp.test.ts`, `npm test`, `typecheck` y `docs:check`.
+
 ## 2026-12-15 · La fonda de las Sabanas: Cuca Saavedra pasa a Toña Saavedra (Claude)
 
 - El creador pidió cambiar el nombre «Cuca» porque esa palabra tiene un sentido malo. «Toña» es provisional y puede cambiarse por otro.

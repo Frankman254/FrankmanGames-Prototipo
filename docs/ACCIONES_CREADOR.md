@@ -6,6 +6,12 @@ Actualizado: 2026-11-27. Revisión completa: lo anterior está íntegro en [hist
 
 **Cómo funcionaba hasta ahora** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí. El coordinador copia aquí sus palabras sin cambios, junto con lo que entendió y la tarea que sale de cada respuesta. Las decisiones que mandan quedan en [00_DECISIONES](diseno/00_DECISIONES.md).
 
+## Pregunta pendiente (PN1-18: corte de XP de oficio)
+
+Dos dudas de la sesión «PN1 · Oficios y pesca» (2026-12-16). El informe completo está en `work/claude-pn1-oficios/PN1-18.md`.
+1. **59 o 60 niveles.** Los dos ejemplos del creador no cuadran. El cedro de nivel 1 que deja de dar «a partir del 60» está 59 niveles por debajo; el recurso de nivel 10 que deja de dar «a partir del 70» está 60 por debajo. Se aplicó la regla escrita, 60 o más, así que el cedro deja de dar en el 61. Si el creador quiere 59, se cambia una cifra.
+2. **Nivel máximo de oficio.** Hoy es 20, así que el corte no actúa todavía. ¿Hasta qué nivel llegan los oficios?
+
 ## Respondida (BAL-RECURSO: duelo espejo de la Vanguardia a nivel 200)
 
 Subir el recurso, como pidió el creador el 2026-12-09, choca con una prueba de balance anterior. `tests/sim/hz04c_medida.test.ts` exige que el «duelo espejo» de la Vanguardia a nivel 200 (vida ÷ daño por segundo) dure más de 10 s.

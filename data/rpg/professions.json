@@ -6,6 +6,7 @@
     "gatherRange": 2,
     "stationRange": 5,
     "fishingXp": 10,
+    "noXpGap": 60,
     "minigame": { "rounds": 3, "needleSpeed": 0.9, "bandHalfWidth": 0.12, "maxRollShift": 0.7 }
   },
   "professions": {

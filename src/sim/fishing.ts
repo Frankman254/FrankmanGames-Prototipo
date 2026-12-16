@@ -12,6 +12,7 @@ import type { Character } from '../rpg/character';
 import type { ItemInstance } from '../rpg/contracts';
 import type { FishingSpotDef, RpgContent } from '../rpg/content';
 import { rollLoot } from '../rpg/progression';
+import { professionRewardXp } from '../rpg/professions';
 import type { ShoalField } from './shoals';
 
 /** Pesca en curso (Slice 05). */
@@ -211,7 +212,18 @@ export class FishingManager {
             if (left > 0) h.dropLoot(h.player.pos, inst);
         }
         if (f.shoalId !== null) h.shoals?.consume(f.shoalId);
-        h.character.gainProfessionXp('fisher', h.content.professions.rules.fishingXp);
+        const jobs = h.content.professions;
+        const fishLevel = itemId ? (h.content.items[itemId]?.level ?? 1) : 1;
+        h.character.gainProfessionXp(
+            'fisher',
+            professionRewardXp(
+                jobs.rules,
+                h.content.progression.rewardProximity,
+                jobs.rules.fishingXp,
+                h.character.professions.level('fisher'),
+                fishLevel,
+            ),
+        );
         h.pushEvent({ type: 'fishCatch', itemId, gold: drop.gold });
         h.character.emit({ type: 'fished', itemId });
     }

@@ -1022,6 +1022,7 @@ const EMPTY_PROFESSIONS: ProfessionsDef = {
         gatherRange: 2,
         stationRange: 5,
         fishingXp: 0,
+        noXpGap: 60,
         minigame: { rounds: 3, needleSpeed: 1, bandHalfWidth: 0.1, maxRollShift: 0 },
     },
     professions: {},
@@ -1120,6 +1121,7 @@ function parseProfessions(raw: unknown): ProfessionsDef {
             gatherRange: rr.num(ro, 'gatherRange', { min: 0.5, max: 30 }),
             stationRange: rr.num(ro, 'stationRange', { min: 0.5, max: 30 }),
             fishingXp: rr.num(ro, 'fishingXp', { min: 0 }),
+            noXpGap: ro['noXpGap'] === undefined ? 60 : rr.num(ro, 'noXpGap', { int: true, min: 1 }),
             minigame: {
                 rounds: mr.num(mo, 'rounds', { int: true, min: 1, max: 12 }),
                 needleSpeed: mr.num(mo, 'needleSpeed', { min: 0.05, max: 10 }),

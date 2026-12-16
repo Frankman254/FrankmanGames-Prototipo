@@ -81,7 +81,9 @@ function makeHost(
             pez_comun: { id: 'pez_comun', name: 'Pez común', slot: null, level: 1, icon: '🐟', dropWeight: 100 } as any,
             pez_nocturno: { id: 'pez_nocturno', name: 'Pez nocturno', slot: null, level: 1, icon: '🐟', dropWeight: 100 } as any,
         },
-        professions: { rules: { fishingXp: 10 } } as any,
+        // PN1-18: la XP de pesca pasa por la cercanía de nivel y el corte de 60 niveles.
+        professions: { rules: { fishingXp: 10, noXpGap: 60 } } as any,
+        progression: { rewardProximity: { maxPenalty: 0.85, maxBonus: 0.6, belowSensitivity: 1.5, aboveSensitivity: 1 } } as any,
     } as unknown as RpgContent;
 
     const character: Partial<Character> = {
@@ -100,6 +102,7 @@ function makeHost(
             return 0; // todo cabe
         },
         gainProfessionXp: () => {},
+        professions: { level: () => 1 } as any,
         emit: () => {},
     };
 

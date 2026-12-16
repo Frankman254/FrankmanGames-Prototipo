@@ -7,7 +7,6 @@ import { normalizeFairyLookSave, type CharacterSex, type FairyLookSave } from '.
 import { Actor } from './actor';
 import { Character, fail, OK } from './character';
 import { mountLookAllowed } from './mountColor';
-import { rewardXp } from './progression';
 import type {
     DungeonSaveState,
     SavePlace,
@@ -42,7 +41,7 @@ import { Energy, ENERGY_SOURCE, type EnergyDeathReport } from './energy';
 import { rollQuality } from './items';
 import { Conversation, QuestLog } from './quests';
 import { Shop } from './shop';
-import { applyCraftQuality, type ProfessionView } from './professions';
+import { applyCraftQuality, professionRewardXp, type ProfessionView } from './professions';
 import { CAST_BLOCK_TEXT, type CastBlock } from '../sim/combat';
 import type { HitSpec } from '../sim/damage';
 import type { Vec2 } from '../sim/vec2';
@@ -110,7 +109,7 @@ export class GameSession implements GameSessionApi {
         const professionLevel = c.professions.level(r.profession);
         c.gainProfessionXp(
             r.profession,
-            rewardXp(r.xp, professionLevel, r.level, this.content.progression.rewardProximity),
+            professionRewardXp(def.rules, this.content.progression.rewardProximity, r.xp, professionLevel, r.level),
         );
         return this.done(OK);
     }

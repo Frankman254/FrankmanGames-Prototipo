@@ -7,7 +7,7 @@
 import type { Character } from '../rpg/character';
 import type { RpgContent } from '../rpg/content';
 import type { ItemInstance } from '../rpg/contracts';
-import { rewardXp } from '../rpg/progression';
+import { professionRewardXp } from '../rpg/professions';
 import type { GameEvent } from './events';
 import { Rng } from './rng';
 import type { Player } from './world';
@@ -191,7 +191,7 @@ export class GatherManager {
         const professionLevel = h.character.professions.level(nodeDef.profession);
         h.character.gainProfessionXp(
             nodeDef.profession,
-            rewardXp(nodeDef.xp, professionLevel, nodeDef.level, h.content.progression.rewardProximity),
+            professionRewardXp(jobs.rules, h.content.progression.rewardProximity, nodeDef.xp, professionLevel, nodeDef.level),
         );
         h.pushEvent({ type: 'gatherDone', nodeId: g.nodeId, itemId: got.itemId, quantity: got.quantity });
     }
