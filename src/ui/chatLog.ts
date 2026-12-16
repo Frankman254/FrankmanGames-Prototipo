@@ -112,6 +112,8 @@ export type ChatPartKind =
     | 'item'
     | 'player'
     | 'npc'
+    /** PN1-10: nombres de misión y de sus fases. */
+    | 'quest'
     | 'level'
     | 'spell'
     | 'xp'

@@ -2789,6 +2789,11 @@ img.art-icon-ui-professions {
 .chat-line .cp-npc {
     color: #c7a6ff;
 }
+/* PN1-10: misiones y sus fases en el chat. */
+.chat-line .cp-quest {
+    color: #ffd34d;
+    font-weight: 600;
+}
 .chat-line .cp-spell {
     color: #f3e3a2;
 }

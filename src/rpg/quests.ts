@@ -307,8 +307,10 @@ export class QuestLog {
         this.completed.add(questId);
         if (this.trackedId === questId) this.trackedId = this.firstActive();
         a.objectives.forEach((o) => {
-            if (o.def.type === 'collect' && o.def.consume) this.removeItems(o.def.itemId, o.def.count);
+            if (o.def.type === 'collect' && o.def.consume) this.removeItems(o.def.itemId, o.def.count, questId);
         });
+        // PN1-10: «Misión cumplida» antes que lo que da, para que el chat se lea en orden.
+        c.emit({ type: 'questCompleted', questId });
         const r = d.rewards;
         if (r.gold > 0) c.addGold(r.gold);
         for (const it of r.items) {
@@ -317,7 +319,6 @@ export class QuestLog {
             if (left > 0) this.hooks.drop?.(inst);
         }
         if (r.learnSpell) c.learnSpell(r.learnSpell);
-        c.emit({ type: 'questCompleted', questId });
         // La XP al final: un nivel nuevo puede desbloquear la siguiente misión.
         if (r.xp > 0) c.gainXp(r.xp);
         c.emit({ type: 'changed' });
@@ -337,7 +338,7 @@ export class QuestLog {
                 if (add > 0) {
                     a.progress[i] = Math.min(o.required, a.progress[i]! + add);
                     // Lo que se deja a cambio se queda en el sitio.
-                    if (o.def.type === 'leave') this.removeItems(o.def.itemId, o.def.count);
+                    if (o.def.type === 'leave') this.removeItems(o.def.itemId, o.def.count, a.def.id);
                     any = true;
                 }
             });
@@ -548,8 +549,8 @@ export class QuestLog {
         });
     }
 
-    /** Quita `count` unidades de un objeto, de las pilas que haga falta. */
-    private removeItems(itemId: string, count: number): void {
+    /** Quita `count` unidades de un objeto, de las pilas que haga falta, y avisa (PN1-10). */
+    private removeItems(itemId: string, count: number, questId: string): void {
         const inv = this.character.inventory;
         let left = count;
         for (const s of [...inv.slots]) {
@@ -559,6 +560,7 @@ export class QuestLog {
             inv.remove(s.uid, q);
             left -= q;
         }
+        if (left < count) this.character.emit({ type: 'questItemsTaken', questId, itemId, quantity: count - left });
         this.character.checkPetCharm();
     }
 }

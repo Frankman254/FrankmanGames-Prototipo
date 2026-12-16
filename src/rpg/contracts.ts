@@ -710,6 +710,8 @@ export type SessionEvent =
     | { type: 'questReady'; questId: string }
     | { type: 'questCompleted'; questId: string }
     | { type: 'questAbandoned'; questId: string }
+    /** PN1-10: la misión se quedó con objetos tuyos (se entregaron o se dejaron en un sitio). */
+    | { type: 'questItemsTaken'; questId: string; itemId: string; quantity: number }
     /** Zonas con franja de niveles: el jugador entró en otra zona (la interfaz enseña el aviso). */
     | { type: 'zoneEnter'; zoneId: string; name: string; levelMin: number; levelMax: number; safe: boolean }
     /** Añadido en `muerte-botin`: acabó un combate con botín (la interfaz abre la ventana de botín). */

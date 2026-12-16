@@ -525,5 +525,8 @@
  "Todas las filas": "All rows",
  "{label}: color libre": "{label}: custom colour",
  "{label} en hexadecimal": "{label} in hexadecimal",
- "Color libre": "Custom colour"
+ "Color libre": "Custom colour",
+ "Objetos de prueba": "Test items",
+ "Montura y catálogo de pruebas": "Test mount and catalogue",
+ "Apagado por defecto: una partida nueva empieza sin nada de desarrollo. Encendido, se dan al empezar o cargar una partida.": "Off by default: a new game starts with nothing from development. On, they are given when a game starts or loads."
 }

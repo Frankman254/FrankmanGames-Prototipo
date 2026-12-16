@@ -533,5 +533,16 @@
   "Alejar la cámara (mantener)": "Zoom camera out (hold)",
   "Cámara libre": "Free camera",
   "Vista de apuntado": "Aiming view",
-  "Fijado: {name}": "Locked: {name}"
+  "Fijado: {name}": "Locked: {name}",
+  "Nueva misión: ": "New quest: ",
+  "Fase cumplida: ": "Step done: ",
+  ": vuelve con ": ": return to ",
+  ": lista para entregar": ": ready to hand in",
+  "Misión cumplida: ": "Quest complete: ",
+  "Misión abandonada: ": "Quest abandoned: ",
+  "Entregas: ": "You hand over: ",
+  "Recibes: ": "You receive: ",
+  "+{amount} monedas": "+{amount} coins",
+  "Hechizo aprendido: ": "Spell learned: ",
+  " sube a rango {rank}": " rises to rank {rank}"
 }

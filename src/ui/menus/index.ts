@@ -53,6 +53,7 @@ import { ProfessionsPanel, type ProfessionsPanelData } from './professions';
 import { ChatBox } from './chat';
 import { setLanguage, tr, trf } from '../../i18n';
 import chatJson from '../../../data/ui/chat.json';
+import { sessionChatLines } from '../sessionChat';
 import { parseChatDef } from '../chatLog';
 import type { Compendium } from '../../rpg/compendium';
 import {
@@ -1066,6 +1067,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             default:
                 break;
         }
+        // PN1-10: el chat como registro de misiones, objetos, monedas y hechizos.
+        for (const line of sessionChatLines(e, s.content))
+            chat?.feed(line.category === 'loot' ? 'combat' : 'system', line.parts, line.category);
         if (e.type === 'changed') dialogue?.refresh();
     }
 
