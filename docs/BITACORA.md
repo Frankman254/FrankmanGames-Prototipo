@@ -1,3 +1,12 @@
+## 2026-12-16 · PN1-04, PN1-05 y PN1-10: misiones en orden, «?» y chat de misiones (Claude)
+
+- PN1-04: un objetivo solo cuenta cuando están cumplidos los anteriores (`ActiveQuest.open` en `src/rpg/quests.ts`), y los enemigos de una fase aparecen al abrirse esa fase, no al aceptar. En «La anguila» basta con enseñarle la anguila a Nena (`talk` con `itemId`). El guardado no cambia.
+- PN1-05: `QuestLog.markerState` da «?» dorado si toca hablar con el PNJ o entregarle la misión, «!» si tiene una para ti y «?» apagado si la misión que le entregas sigue en curso. Marcas dibujadas con trazos (`src/render/questMarkerArt.ts`), provisionales hasta CDX-PN1-01.
+- PN1-10: el chat anota misión nueva, fase cumplida, «vuelve con…», misión cumplida, entregas, monedas, objetos y hechizos aprendidos (`src/ui/sessionChat.ts`); no anota los avances parciales.
+- Electron, Vanguardia nuevo en Iguanera: ningún sato al aceptar «Lo que trajo la marea» y 2 al llegar a la orilla; Nena con «?» dorado y apagado; chat tras «Misión cumplida» (`work/claude-pn1-misiones/`).
+- Visto de paso: el Vanguardia de nivel 1 murió contra los dos satos de esa misión (daño de 1 o 2 contra 60 de vida), y Nena y el jugador quedan sobre el agua en el muelle nuevo.
+- Validación: `pn1_misiones`, `pn1_10_chatRegistro`, `quests`, `questChain`, `reb14_nivelMision`, i18n; `npm run build` y `npm test` en una copia limpia de HEAD (los fallos que quedaban eran trabajo sin commit de otras sesiones).
+
 ## 2026-12-16 · PN1-21, recetas de Forjatodo y Confeccionatodo de nivel 1 a 10 (Claude)
 
 - 16 recetas nuevas en `data/rpg/professions.json`, todas `PROPUESTA` y con objetos que ya existían: arco, varita y bastón de nivel 1 para Forjatodo hasta el arco de caña de nivel 9; el casco de hierro de nivel 2 para Confeccionatodo hasta el chaleco de cuero de nivel 10. Usan madera, mineral, fibra, cuero, colmillos, algodón y peces de los otros oficios. XP de receta 12 + 3 por nivel.
