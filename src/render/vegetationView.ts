@@ -113,7 +113,14 @@ const BLADE_CROWNS = new Set([
     'palma_real',
     'palma_abanico',
 ]);
-const DETAILED_TREES = new Set(['corotu', 'guayacan', ...BLADE_CROWNS]);
+/**
+ * PN1-22: el segundo lote de Codex (CDX-VEG-02) en vegetacion_codex.glb, con los tres portes.
+ * Sustituye las piezas genéricas de vegetacion.glb.
+ */
+const CODEX_FLORA = ['roble', 'cipres', 'platano', 'cafeto', 'cana', 'arbusto', 'flor', 'cuipo', 'heliconia'];
+const DETAILED_TREES = new Set(['corotu', 'guayacan', ...BLADE_CROWNS, ...CODEX_FLORA]);
+/** Piezas con corteza propia además de los troncos: el tallo del plátano. */
+const BARK_PIECES = /_(tronco|raices)$|^v_platano_tallo$/;
 /** Corteza propia cuando el modelo no se llama como el tipo: la palma del dispersor es el cocotero. */
 const BARK_NAME: Readonly<Record<string, string>> = { palma: 'cocotero' };
 const TREE_SIZES = ['_detalle', '_pequeno', '_grande'] as const;
@@ -135,7 +142,7 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
             windFlexFor(kind.shape, id, p.piece),
         );
         if (bark) m.diffuseTexture = repeatTexture(scene, bark);
-        if (detailed && /_(tronco|raices)$/.test(p.piece)) {
+        if (detailed && BARK_PIECES.test(p.piece)) {
             const barkName = BARK_NAME[id] ?? id;
             m.diffuseTexture = staticTexture(scene, `${barkName}_corteza`);
             const normal = staticTexture(scene, `${barkName}_corteza_normal`);

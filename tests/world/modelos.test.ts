@@ -32,6 +32,7 @@ describe('assets/models', () => {
             'guayacan.glb',
             'arboles_bosque.glb',
             'arboles_costa.glb',
+            'vegetacion_codex.glb',
             'interiores.glb',
             'objetos.glb',
             'equipo.glb',

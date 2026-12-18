@@ -1,3 +1,9 @@
+## 2026-12-18 · PN1-22, Iguanera con propósito y flora de Codex (Claude)
+
+- Roble, ciprés, plátano, cafeto, caña, arbusto, flor, cuipo y heliconia usaban aún las piezas genéricas de `vegetacion.glb`. Ahora salen de `assets/models/vegetacion_codex.glb`: los GLB de Codex en `work/codex-cdxveg02/`, unidos sin tocar geometría por `scripts/integrar_arboles_codex.py interior`, con tres portes y corteza propia en roble, ciprés, cuipo y tallo del plátano. Registrado en `PROCEDENCIA.md`.
+- Plano en `work/claude-pn122/PLANO.md`: para qué sirve cada pieza grande y cada PNJ de la isla, y cinco zonas cosechables propuestas a Oficios (`professions.json` no es de esta sesión). Lista de modelos viejos: CDX-VEG-02 y CDX-VIEJO-01…04 a cero; CDX-VIEJO-06 (interiores) sigue sin entrega de Codex.
+- Validación: `tests/world/pn1_22_flora.test.ts` (piezas, portes, color, presupuesto de 5000 triángulos y UV de las cortezas). Electron en `work/claude-pn122/shots/` (`flora.log` sin errores).
+
 ## 2026-12-18 · PN1-25, franjas 4–10 (Claude)
 
 - Causa: las subzonas de RD-02 estaban y se llegaba a ellas, pero las tres se llamaban «Sabanas de Los Santos», así que al entrar no se veía el cambio. Además, a la salida de Pedasol el gradiente de Sabanas daba monstruos 7–9, en contra de «Pedasol y loma 3–6» (creador, 2026-12-04).
