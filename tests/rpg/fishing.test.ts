@@ -97,7 +97,11 @@ describe('bancos de peces', () => {
         }
         expect(s.respawn).toBeGreaterThan(0);
         expect(w.shoals!.at(start)?.id).not.toBe(s.id);
-        for (let i = 0; i < (rules.respawnSeconds + 1) / DT; i++) w.tick(DT);
+        // PN1-20: la presión de pesca alarga la espera a respawnSeconds × (1 + presión), con tope.
+        expect(s.respawn).toBeGreaterThan(rules.respawnSeconds);
+        expect(s.respawn).toBeLessThanOrEqual(rules.respawnSeconds * rules.fish!.maxRespawnFactor);
+        const wait = s.respawn;
+        for (let i = 0; i < (wait + 1) / DT; i++) w.tick(DT);
         expect(s.respawn).toBe(0);
         expect(s.charges).toBe(rules.charges);
         expect(w.shoals!.at({ x: s.x, y: s.y })).not.toBeNull();

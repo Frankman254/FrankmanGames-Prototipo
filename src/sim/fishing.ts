@@ -20,6 +20,8 @@ export interface FishingState {
     spotId: string;
     /** Banco de peces en el que cayó el corcho (null si los datos no definen bancos). */
     shoalId: number | null;
+    /** PN1-20: el pez que nada hacia el corcho (null sin peces o si todos huyeron). */
+    fishId: number | null;
     /** Dónde flota el corcho. */
     bobber: Vec2;
     state: 'waiting' | 'bite';
@@ -174,9 +176,11 @@ export class FishingManager {
         const wait = h.rng.range(r.biteSeconds.min, r.biteSeconds.max);
         const nibble = wait > 1.6 && h.rng.chance(r.nibbleChance) ? h.time + h.rng.range(0.8, wait - 0.8) : null;
         this.pending = null;
+        const shoalId = h.shoals?.at(bobber)?.id ?? null;
         this.fishing = {
             spotId: spot.id,
-            shoalId: h.shoals?.at(bobber)?.id ?? null,
+            shoalId,
+            fishId: shoalId !== null && h.shoals ? h.shoals.lure(shoalId, bobber) : null,
             bobber,
             state: 'waiting',
             biteAt: h.time + wait,
@@ -193,6 +197,7 @@ export class FishingManager {
         if (!f) return;
         this.fishing = null;
         if (f.state !== 'bite') {
+            h.shoals?.escape(f.fishId);
             h.pushEvent({ type: 'fishEscape', reason: 'early' });
             h.character.emit({ type: 'message', text: 'Tiraste demasiado pronto: el pez se asustó' });
             return;
@@ -211,7 +216,7 @@ export class FishingManager {
             const left = h.character.pickUp(inst);
             if (left > 0) h.dropLoot(h.player.pos, inst);
         }
-        if (f.shoalId !== null) h.shoals?.consume(f.shoalId);
+        if (f.shoalId !== null) h.shoals?.consume(f.shoalId, f.fishId);
         const jobs = h.content.professions;
         const fishLevel = itemId ? (h.content.items[itemId]?.level ?? 1) : 1;
         h.character.gainProfessionXp(
@@ -233,8 +238,18 @@ export class FishingManager {
         this.host.stopGathering();
         this.pending = null;
         if (!this.fishing) return;
+        this.host.shoals?.release(this.fishing.fishId);
         this.fishing = null;
         this.host.pushEvent({ type: 'fishStop' });
+    }
+
+    /** PN1-20: pica sólo si hay un pez en el corcho; si no lo había, prueba a atraer otro. */
+    private fishReady(f: FishingState): boolean {
+        const s = this.host.shoals;
+        if (!s || f.shoalId === null) return true;
+        if (f.fishId === null) f.fishId = s.lure(f.shoalId, f.bobber);
+        if (f.fishId === null) return !s.fish.length;
+        return s.hook(f.fishId);
     }
 
     tick(dt: number): void {
@@ -254,13 +269,17 @@ export class FishingManager {
                 f.nibbleAt = null;
                 h.pushEvent({ type: 'fishNibble' });
             }
-            if (h.time >= f.biteAt) {
+            if (h.time >= f.biteAt && !this.fishReady(f)) {
+                // PN1-20: ningún pez libre (huyeron o los pescaste): el corcho sigue quieto.
+                f.biteAt = h.time + 1;
+            } else if (h.time >= f.biteAt) {
                 f.state = 'bite';
                 f.windowEnd = h.time + h.content.fishing.rules.reactSeconds;
                 h.pushEvent({ type: 'fishBite' });
                 h.character.emit({ type: 'message', text: '¡Pica! Haz clic' });
             }
         } else if (h.time > f.windowEnd) {
+            h.shoals?.escape(f.fishId);
             this.fishing = null;
             h.pushEvent({ type: 'fishEscape', reason: 'late' });
             h.character.emit({ type: 'message', text: 'Se escapó…' });

@@ -38,6 +38,7 @@ describe('World (esqueleto)', () => {
         w.talkTarget = 'npc';
         w.fishing = {
             shoalId: null,
+            fishId: null,
             spotId: 'pond',
             bobber: { ...p.pos },
             state: 'waiting',

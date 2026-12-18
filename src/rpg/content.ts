@@ -3,7 +3,7 @@
 // cruzan las referencias (hechizo → estado, objeto → set, tabla → objeto…).
 // Todo número es PROPUESTA y vive en los JSON.
 import { Reader } from '../data/validate';
-import type { ShoalRules } from '../sim/shoals';
+import type { FishRules, ShoalRules } from '../sim/shoals';
 import { DEFAULT_POINT_COSTS, type PointCost } from './statCapital';
 import type { GatherNodeDef, ProfessionsDef, RecipeDef } from './professions';
 import {
@@ -1178,6 +1178,20 @@ function parseShoals(rr: Reader, ro: Record<string, unknown>): ShoalRules | null
         radius: c.num(o, 'radius', { min: 0.5, max: 10 }),
         charges: c.num(o, 'charges', { int: true, min: 1, max: 50 }),
         respawnSeconds: c.num(o, 'respawnSeconds', { min: 0, max: 3600 }),
+        ...(o['fish'] === undefined ? {} : { fish: parseFishRules(c, o) }),
+    };
+}
+
+/** PN1-20: peces con IA propia dentro de los bancos. */
+function parseFishRules(rr: Reader, ro: Record<string, unknown>): FishRules {
+    const c = rr.child('fish');
+    const o = c.obj(ro['fish']);
+    return {
+        speed: c.num(o, 'speed', { min: 0.1, max: 10 }),
+        returnSeconds: c.num(o, 'returnSeconds', { min: 0, max: 600 }),
+        pressurePerCatch: c.num(o, 'pressurePerCatch', { min: 0, max: 10 }),
+        pressureDecay: c.num(o, 'pressureDecay', { min: 0, max: 10 }),
+        maxRespawnFactor: c.num(o, 'maxRespawnFactor', { min: 1, max: 20 }),
     };
 }
 

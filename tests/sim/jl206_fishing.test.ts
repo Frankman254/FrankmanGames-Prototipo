@@ -400,6 +400,12 @@ describe('FishingManager — shoals', () => {
             nearest: (_spotId: string, p: Vec2) => fakeShoal,
             consume: () => {},
             tick: () => {},
+            // PN1-20: bancos sin peces (sin bloque fish): siempre pica.
+            fish: [],
+            lure: () => null,
+            hook: () => true,
+            escape: () => {},
+            release: () => {},
         } as any as ShoalField;
         const { host } = makeHost({
             playerPos: { x: 0, y: 6 },

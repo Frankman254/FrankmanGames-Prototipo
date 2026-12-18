@@ -1,3 +1,10 @@
+## 2026-12-17 · PN1-20, peces con IA propia y reaparición contra el abuso (Claude)
+
+- `ShoalField` (`src/sim/shoals.ts`) lleva en cada banco tantos peces como capturas aguanta. Nadan dentro del círculo. Al lanzar, el más cercano nada hasta el corcho y pica. Si tiras pronto o tarde, huye y vuelve tras `returnSeconds`. Si todos huyeron, el corcho no pica hasta que vuelve uno.
+- Contra el abuso, cada captura suma presión al estanque, la presión baja con el tiempo y el banco agotado tarda `respawnSeconds × (1 + presión)` en volver, con tope `maxRespawnFactor`. Las cifras nuevas están en `data/rpg/fishing.json` como `PROPUESTA` (`shoals.fish`).
+- `WaterView` pinta las siluetas en la posición de cada pez y esconde las de los que huyeron o pescaste. Los modelos de CDX-PN1-02 y la forma del estanque (REB-14) siguen pendientes.
+- Validación: `tests/sim/pn1_20_peces.test.ts` (12 pruebas), `jl206_fishing`, `world` y `typecheck`.
+
 ## 2026-12-16 · PN1-04, PN1-05 y PN1-10: misiones en orden, «?» y chat de misiones (Claude)
 
 - PN1-04: un objetivo solo cuenta cuando están cumplidos los anteriores (`ActiveQuest.open` en `src/rpg/quests.ts`), y los enemigos de una fase aparecen al abrirse esa fase, no al aceptar. En «La anguila» basta con enseñarle la anguila a Nena (`talk` con `itemId`). El guardado no cambia.

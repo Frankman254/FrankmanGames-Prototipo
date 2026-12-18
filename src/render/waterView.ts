@@ -170,6 +170,19 @@ export class WaterView {
             const k = (t * 0.45) % 1;
             m.ripple.scaling.setAll(0.25 + k * 0.75);
             m.ripple.visibility = 1 - k;
+            // PN1-20: con peces en la simulación, cada silueta es un pez y se esconde si huyó o lo pescaste.
+            const live = world.shoals?.fish.filter((f) => f.shoalId === s.id) ?? [];
+            if (live.length) {
+                m.fish.forEach((mesh, i) => {
+                    const f = live[i];
+                    const shown = !!f && (f.state === 'swim' || f.state === 'lured' || f.state === 'hooked');
+                    mesh.setEnabled(shown);
+                    if (!f || !shown) return;
+                    mesh.position.set(f.x - s.x, 0, f.y - s.y);
+                    mesh.rotation.y = -f.heading;
+                });
+                continue;
+            }
             m.fish.forEach((f, i) => {
                 const a = t * (0.55 + i * 0.12) + (i * Math.PI * 2) / m!.fish.length;
                 const r = s.radius * (0.35 + 0.3 * Math.sin(t * 0.3 + i));

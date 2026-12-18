@@ -6,7 +6,8 @@
     "biteSeconds": { "min": 3, "max": 9 },
     "reactSeconds": 1.1,
     "nibbleChance": 0.35,
-    "shoals": { "perSpot": 3, "radius": 1.6, "charges": 3, "respawnSeconds": 45 }
+    "shoals": { "perSpot": 3, "radius": 1.6, "charges": 3, "respawnSeconds": 45,
+      "fish": { "_nota": "PN1-20 PROPUESTA: cada banco lleva tantos peces como capturas (charges). Uno nada al corcho y pica; si tiras pronto o tarde huye y vuelve tras returnSeconds. Cada captura suma pressurePerCatch al estanque, que pierde pressureDecay por segundo; el banco agotado tarda respawnSeconds × (1 + presión), hasta maxRespawnFactor.", "speed": 1.2, "returnSeconds": 20, "pressurePerCatch": 0.15, "pressureDecay": 0.005, "maxRespawnFactor": 4 } }
   },
   "spots": {
     "meadow_pond": {
