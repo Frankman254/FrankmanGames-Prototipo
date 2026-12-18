@@ -1,5 +1,5 @@
 {
-  "_comment": "Oficios. Todas las cifras son PROPUESTA (niveles, tiempos, recetas, experiencia).",
+  "_comment": "Oficios. Todas las cifras son PROPUESTA (niveles, tiempos, recetas, experiencia). PN1-21 (2026-12-16): recetas de Forjatodo y Confeccionatodo de nivel 1 a 10, con recursos de los otros oficios (madera, mineral, fibras y peces) y botín de monstruos (hide); XP de receta nueva = 12 + 3·(nivel − 1).",
   "rules": {
     "maxLevel": 20,
     "xp": { "base": 20, "exponent": 1.5 },
@@ -52,6 +52,22 @@
     "copper_ring": { "profession": "tailor", "level": 2, "station": "loom", "xp": 14, "output": "copper_ring", "inputs": { "ore": 2, "fang": 1 } },
     "cabuya_belt": { "profession": "tailor", "level": 3, "station": "loom", "xp": 18, "output": "cabuya_belt", "inputs": { "fiber_bijao": 5 } },
     "reed_hat": { "profession": "tailor", "level": 5, "station": "loom", "xp": 24, "output": "reed_hat", "inputs": { "fiber_bijao": 4, "cotton_boll": 2 } },
-    "straw_cape": { "profession": "tailor", "level": 7, "station": "loom", "xp": 30, "output": "straw_cape", "inputs": { "cotton_boll": 4, "fiber_bijao": 3 } }
+    "straw_cape": { "profession": "tailor", "level": 7, "station": "loom", "xp": 30, "output": "straw_cape", "inputs": { "cotton_boll": 4, "fiber_bijao": 3 } },
+    "reed_bow": { "profession": "smith", "level": 1, "station": "forge", "xp": 12, "output": "reed_bow", "inputs": { "wood_cedar": 2, "fiber_bijao": 2 } },
+    "copper_wand": { "profession": "smith", "level": 1, "station": "forge", "xp": 12, "output": "copper_wand", "inputs": { "ore": 2, "wood_cedar": 1 } },
+    "oak_staff": { "profession": "smith", "level": 1, "station": "forge", "xp": 12, "output": "oak_staff", "inputs": { "wood_cedar": 3 } },
+    "peeling_knife": { "profession": "smith", "level": 2, "station": "forge", "xp": 15, "output": "peeling_knife", "inputs": { "ore": 2, "wood_cedar": 1 } },
+    "smith_mace": { "profession": "smith", "level": 3, "station": "forge", "xp": 18, "output": "smith_mace", "inputs": { "ore": 4, "wood_cedar": 2 } },
+    "gourd_buckler": { "profession": "smith", "level": 4, "station": "forge", "xp": 21, "output": "gourd_buckler", "inputs": { "wood_cedar": 2, "fiber_bijao": 2, "hide": 1 } },
+    "storm_orb": { "profession": "smith", "level": 5, "station": "forge", "xp": 24, "output": "storm_orb", "inputs": { "ore": 3, "wood_cedar": 1, "fish_storm_eel": 2 } },
+    "cane_crossbow": { "profession": "smith", "level": 6, "station": "forge", "xp": 27, "output": "cane_crossbow", "inputs": { "wood_guayacan": 2, "fiber_bijao": 3, "iron_nugget": 1 } },
+    "cane_bow": { "profession": "smith", "level": 9, "station": "forge", "xp": 36, "output": "cane_bow", "inputs": { "wood_guayacan": 3, "cotton_boll": 2, "fish_moss_carp": 1 } },
+    "iron_helm": { "profession": "tailor", "level": 2, "station": "loom", "xp": 15, "output": "iron_helm", "inputs": { "ore": 4, "hide": 1 } },
+    "palm_cap": { "profession": "tailor", "level": 3, "station": "loom", "xp": 18, "output": "palm_cap", "inputs": { "fiber_bijao": 4 } },
+    "reed_anklets": { "profession": "tailor", "level": 4, "station": "loom", "xp": 21, "output": "reed_anklets", "inputs": { "fiber_bijao": 5, "hide": 1 } },
+    "work_gloves": { "profession": "tailor", "level": 6, "station": "loom", "xp": 27, "output": "work_gloves", "inputs": { "cotton_boll": 2, "hide": 2 } },
+    "worker_shirt": { "profession": "tailor", "level": 6, "station": "loom", "xp": 27, "output": "worker_shirt", "inputs": { "cotton_boll": 4, "fiber_bijao": 2 } },
+    "cotton_bandana": { "profession": "tailor", "level": 8, "station": "loom", "xp": 33, "output": "cotton_bandana", "inputs": { "cotton_boll": 3, "fish_night_snapper": 1 } },
+    "hide_vest": { "profession": "tailor", "level": 10, "station": "loom", "xp": 39, "output": "hide_vest", "inputs": { "hide": 4, "cotton_boll": 2, "iron_nugget": 1 } }
   }
 }

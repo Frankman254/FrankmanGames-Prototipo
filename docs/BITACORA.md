@@ -1,3 +1,10 @@
+## 2026-12-16 · PN1-21, recetas de Forjatodo y Confeccionatodo de nivel 1 a 10 (Claude)
+
+- 16 recetas nuevas en `data/rpg/professions.json`, todas `PROPUESTA` y con objetos que ya existían: arco, varita y bastón de nivel 1 para Forjatodo hasta el arco de caña de nivel 9; el casco de hierro de nivel 2 para Confeccionatodo hasta el chaleco de cuero de nivel 10. Usan madera, mineral, fibra, cuero, colmillos, algodón y peces de los otros oficios. XP de receta 12 + 3 por nivel.
+- Medición con el medidor de PN1-18: del 1 al 10, unas 110 fabricaciones en Forjatodo y 105 en Confeccionatodo (`work/claude-pn1-oficios/balance_xp_pn1-21.out.md`).
+- Falta: las misiones tutorial con un PNJ por oficio (sesión «PN1 · Misiones y diálogos») y recursos de nivel 3, 7 y 9 para los recolectores (PN1-22).
+- Validación: `tests/rpg/pn1_21_recetas.test.ts`, `professions`, `pn1_18_oficioXp`.
+
 ## 2026-12-16 · PN1-01, la partida nueva empieza vacía (Claude)
 
 - Regla del creador (2026-12-15): sin equipo puesto, sin monturas de prueba ni objetos de desarrollo. Sustituye al kit puesto de REB-10 (causa en `work/claude-reb10/CAUSA.md`).
