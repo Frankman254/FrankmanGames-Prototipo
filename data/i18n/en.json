@@ -528,5 +528,9 @@
  "Color libre": "Custom colour",
  "Objetos de prueba": "Test items",
  "Montura y catálogo de pruebas": "Test mount and catalogue",
- "Apagado por defecto: una partida nueva empieza sin nada de desarrollo. Encendido, se dan al empezar o cargar una partida.": "Off by default: a new game starts with nothing from development. On, they are given when a game starts or loads."
+ "Apagado por defecto: una partida nueva empieza sin nada de desarrollo. Encendido, se dan al empezar o cargar una partida.": "Off by default: a new game starts with nothing from development. On, they are given when a game starts or loads.",
+ "A nivel {level} consigues: {items}.": "At level {level} you can get: {items}.",
+ "A nivel {level} aún no hay nada que conseguir con este oficio.": "At level {level} there is nothing to get with this profession yet.",
+ "Peces": "Fish",
+ "Lanza el sedal a los círculos del agua; los peces de más nivel aún no pican.": "Cast your line into the ripples; higher-level fish won't bite yet."
 }

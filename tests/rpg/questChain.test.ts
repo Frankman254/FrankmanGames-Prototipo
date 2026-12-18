@@ -146,7 +146,8 @@ describe('cadena de misiones con la simulación', () => {
         acceptFrom('guard', 'q_watchstone');
         w.commandMove({ x: 180, y: 132 });
         expect(run(() => s.questLog.view('q_watchstone')!.objectives[0]!.done, 60)).toBe(true);
-        expect(s.npcMarker('elder')).toBeNull(); // aún falta hablarle
+        // PN1-05 (creador, 2026-12-15): el paso pide hablarle, así que ya muestra «?».
+        expect(s.npcMarker('elder')).toBe('ready');
         talkTo('elder');
         // Hablarle cuenta el objetivo antes de abrir el diálogo, así que ya se puede entregar.
         pick('turnIn', 'La piedra del vigía');
