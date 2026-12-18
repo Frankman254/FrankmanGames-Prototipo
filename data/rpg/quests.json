@@ -150,6 +150,33 @@
         "items": []
       }
     },
+    "a1_llegada": {
+      "name": "Tierra firme",
+      "chain": "Acto I · La máscara que no se quitó",
+      "_estado": "PROPUESTA (PN1-06, REB-14): texto provisional pendiente del visto del creador; sin recompensa propia.",
+      "summary": "Nena te cruza a Pedasol. Sube a la lancha junto al muelle de Iguanera y, al llegar, habla con ella en el muelle de Pedasol.",
+      "giver": "boat_igu",
+      "requires": [
+        "a1_cruce"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "x": 525,
+          "y": 14.6,
+          "radius": 8,
+          "text": "Cruza a Pedasol en la lancha de Nena"
+        },
+        {
+          "type": "talk",
+          "npcId": "boat_igu",
+          "text": "Habla con Nena en el muelle de Pedasol"
+        }
+      ],
+      "offerText": "Pasaje pagado. Súbete por el lado del muelle, que por la popa te mojas. Allá en Pedasol me dices qué te pareció el viaje.",
+      "progressText": "Haz clic junto al muelle y subes. La lancha no espera, pero yo sí.",
+      "completeText": "Bienvenido a tierra firme. Este viaje fue por las percas; el próximo son 10 monedas, que la gasolina no se pesca."
+    },
     "a1_duendes": {
       "name": "Piedras de día",
       "chain": "Acto I · La máscara que no se quitó",

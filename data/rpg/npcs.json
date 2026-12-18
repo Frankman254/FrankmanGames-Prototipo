@@ -505,6 +505,18 @@
       "dialogue": {
         "entry": [
           {
+            "node": "fare",
+            "conditions": [
+              {
+                "type": "quest",
+                "questId": "a1_llegada",
+                "states": [
+                  "completed"
+                ]
+              }
+            ]
+          },
+          {
             "node": "ready",
             "conditions": [
               {
@@ -535,6 +547,29 @@
             "options": [
               {
                 "text": "Gracias.",
+                "next": null
+              }
+            ]
+          },
+          "fare": {
+            "_estado": "PROPUESTA (PN1-06): tras el primer cruce el pasaje cuesta 10 monedas (cifra del creador, stones.json boats[].fare).",
+            "text": "Ya no quiero pescado, que de eso tengo la nevera llena. El pasaje ahora son 10 monedas, para la gasolina. Haz clic junto al muelle cuando quieras cruzar.",
+            "options": [
+              {
+                "text": "¿Por qué el primero fue gratis?",
+                "next": "fare_why"
+              },
+              {
+                "text": "Entendido.",
+                "next": null
+              }
+            ]
+          },
+          "fare_why": {
+            "text": "No fue gratis: me lo pagaste en percas. Pero las percas no mueven el motor.",
+            "options": [
+              {
+                "text": "Me parece justo.",
                 "next": null
               }
             ]
