@@ -133,6 +133,19 @@ export function springStep(
 }
 
 /**
+ * PN1-03: el hada viaja con el personaje. Suma a su posición lo que el personaje se movió
+ * desde el fotograma anterior, así el resorte sólo se ocupa del revoloteo alrededor de él y
+ * nunca se queda atrás, corra o vaya montado. Devuelve el desplazamiento sumado. Muta `m`.
+ */
+export function carryWithPlayer(m: FairyMotion, prev: Vec3, player: Vec3): Vec3 {
+    const d = { x: player.x - prev.x, y: player.y - prev.y, z: player.z - prev.z };
+    m.pos.x += d.x;
+    m.pos.y += d.y;
+    m.pos.z += d.z;
+    return d;
+}
+
+/**
  * Si el personaje se aleja de golpe (teletransporte, cambio de piso), el hada aparece a su
  * lado en lugar de cruzar el mapa volando.
  */

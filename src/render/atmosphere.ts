@@ -162,7 +162,13 @@ export class Atmosphere {
         this.fairyLight = new PointLight('fairyLight', Vector3.Zero(), scene);
         this.fairyLight.specular = Color3.Black();
         this.fairyLight.range = FAIRY.light.range;
-        lightOn(this.fairyLight, false);
+        // PN1-03: la luz del hada no se apaga nunca; sin hada se queda a intensidad 0. Los
+        // materiales congelados (vegetación, ambiente, casas) compilan su shader una sola vez con
+        // las luces encendidas en ese momento: encenderla tarde la dejaba fuera de los trozos ya
+        // compilados y de noche iluminaba unas páginas del mundo y otras no, «como por cuadrantes».
+        // Encendida desde aquí, todos los shaders la cuentan. Recompilarlos al cambiar las luces
+        // costaba 100–500 ms por cambio (medido en Electron).
+        this.fairyLight.intensity = 0;
         for (let i = 0; i < FAIRY.enemyLight.count; i++) {
             const l = new PointLight(`enemyLight${i}`, Vector3.Zero(), scene);
             l.diffuse = new Color3(...FAIRY.enemyLight.color);
@@ -374,12 +380,11 @@ export class Atmosphere {
         const dv = devVisual();
         const f = this.fairyAt;
         const fOn = dv.fairyLight && f !== null && level > 0.01;
-        lightOn(this.fairyLight, fOn);
         if (fOn && f) {
             this.fairyLight.position.set(f.x, f.y, f.z);
             this.fairyLight.diffuse.set(...f.color);
             this.fairyLight.intensity = FAIRY.light.intensity * level;
-        }
+        } else this.fairyLight.intensity = 0;
         const e = FAIRY.enemyLight;
         this.enemyLights.forEach((l, i) => {
             const p = this.enemiesAt[i];

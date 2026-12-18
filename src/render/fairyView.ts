@@ -15,6 +15,7 @@ import { FAIRY } from './fairyData';
 import {
     blendToward,
     fairyColor,
+    carryWithPlayer,
     fairyGoal,
     needsSnap,
     springStep,
@@ -42,6 +43,8 @@ export class FairyView {
     private lockClip: AnimationGroup | null = null;
     private readonly motion: FairyMotion = { pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 } };
     private placed = false;
+    /** PN1-03: pies del personaje en el fotograma anterior, para arrastrar el hada con él. */
+    private lastPlayer: Vec3 | null = null;
     private blend = 0;
     /** Arranca en un punto al azar del ruido: cada partida deambula distinto. */
     private time = Math.random() * 1000;
@@ -147,6 +150,7 @@ export class FairyView {
             this.root.setEnabled(false);
             this.lightAt = null;
             this.placed = false;
+            this.lastPlayer = null;
         }
     }
 
@@ -158,6 +162,14 @@ export class FairyView {
         this.time += dt;
         const goal = fairyGoal(this.def, player, playerHeight, target, this.time);
         const m = this.motion;
+        const prev = this.lastPlayer;
+        this.lastPlayer = { x: player.x, y: player.y, z: player.z };
+        // PN1-03: siguiendo, el hada se mueve con el personaje y el resorte sólo la hace revolotear.
+        // Un salto grande (teletransporte, cambio de piso) lo resuelve el reposicionado de abajo.
+        const carried =
+            this.placed && prev && !target && !needsSnap(prev, player, 12)
+                ? carryWithPlayer(m, prev, player)
+                : { x: 0, y: 0, z: 0 };
         if (!this.placed || (!target && needsSnap(m.pos, player, 12))) {
             m.pos.x = goal.x;
             m.pos.y = goal.y;
@@ -170,8 +182,11 @@ export class FairyView {
         springStep(m, goal, sp.stiffness, sp.damping, target ? this.def.target.maxSpeed : sp.maxSpeed, dt);
         this.root.position.set(m.pos.x, m.pos.y, m.pos.z);
         // Mira hacia donde vuela, girando con suavidad.
-        if (Math.hypot(m.vel.x, m.vel.z) > 0.15) {
-            const want = Math.atan2(-m.vel.z, m.vel.x);
+        const step = Math.max(dt, 1e-3);
+        const vx = m.vel.x + carried.x / step;
+        const vz = m.vel.z + carried.z / step;
+        if (Math.hypot(vx, vz) > 0.15) {
+            const want = Math.atan2(-vz, vx);
             let d = want - this.root.rotation.y;
             d = Math.atan2(Math.sin(d), Math.cos(d));
             this.root.rotation.y += d * (1 - Math.exp(-6 * dt));
