@@ -12,6 +12,7 @@
 import type { Character } from './character';
 import { fail, OK } from './character';
 import type { RpgContent } from './content';
+import { linearPhases, walkQuest, type QuestPhaseDef, type QuestWalk } from './questGraph';
 import type {
     CommandResult,
     DialogueAction,
@@ -191,11 +192,17 @@ class ActiveQuest {
     readonly spawned: boolean[];
     wasReady = false;
 
+    /** PN1-08: fases de la misión (sin `phases` en los datos, una por objetivo, en orden). */
+    readonly phases: QuestPhaseDef[];
+
     constructor(
         readonly def: QuestDef,
         progress: number[] = [],
+        /** Condiciones de las salidas de fase (las mismas que las de los diálogos). */
+        private readonly holds: (list: readonly DialogueCondition[]) => boolean = () => true,
     ) {
         this.objectives = def.objectives.map(createObjective);
+        this.phases = def.phases ?? linearPhases(this.objectives.length);
         this.progress = this.objectives.map((o, i) =>
             o.live ? 0 : Math.max(0, Math.min(o.required, Math.floor(progress[i] ?? 0))),
         );
@@ -208,14 +215,23 @@ class ActiveQuest {
         return this.objectives[i]!.current(this.progress[i]!, c);
     }
 
+    /** PN1-08: el camino por las fases con lo que ya está cumplido. */
+    walk(c: Character): QuestWalk {
+        return walkQuest(
+            this.phases,
+            this.objectives.length,
+            (i) => this.raw(i, c) >= this.objectives[i]!.required,
+            this.holds,
+        );
+    }
+
     /**
      * PN1-04 (creador, 2026-12-15): los objetivos van en orden. Uno está abierto
-     * cuando todos los de antes están cumplidos; hasta entonces no cuenta nada
-     * (caso de la anguila: «enséñasela a Nena» no vale antes de pescarla).
+     * cuando su fase es la que toca (o ya lo cumpliste en el camino); hasta entonces no
+     * cuenta nada (caso de la anguila: «enséñasela a Nena» no vale antes de pescarla).
      */
     open(i: number, c: Character): boolean {
-        for (let j = 0; j < i; j++) if (this.raw(j, c) < this.objectives[j]!.required) return false;
-        return true;
+        return this.walk(c).open[i] === true;
     }
 
     current(i: number, c: Character): number {
@@ -226,14 +242,19 @@ class ActiveQuest {
         return this.open(i, c) && this.raw(i, c) >= this.objectives[i]!.required;
     }
 
-    /** El objetivo abierto que falta (null = todos cumplidos). */
+    /** Objetivos de la fase en curso que faltan (vacío = lista para entregar). */
+    pending(c: Character): number[] {
+        const p = this.walk(c).current;
+        return p ? p.objectives.filter((i) => this.raw(i, c) < this.objectives[i]!.required) : [];
+    }
+
+    /** El primer objetivo abierto que falta (null = todos cumplidos). */
     step(c: Character): number | null {
-        const i = this.objectives.findIndex((o, j) => this.raw(j, c) < o.required);
-        return i < 0 ? null : i;
+        return this.pending(c)[0] ?? null;
     }
 
     ready(c: Character): boolean {
-        return this.objectives.every((_, i) => this.done(i, c));
+        return this.walk(c).current === null;
     }
 }
 
@@ -275,7 +296,7 @@ export class QuestLog {
                 return fail('No es un encargo para tu clase');
             return fail(this.character.level < d.minLevel ? `Necesitas nivel ${d.minLevel}` : 'Todavía no');
         }
-        const a = new ActiveQuest(d);
+        const a = new ActiveQuest(d, [], (list) => this.holdsAll(list));
         this.active.set(questId, a);
         this.trackedId ??= questId;
         this.character.emit({ type: 'questAccepted', questId });
@@ -394,12 +415,14 @@ export class QuestLog {
                     if (d.turnIn === npcId) return 'ready';
                     continue;
                 }
-                const i = a.step(c);
-                const o = i === null ? null : a.objectives[i]!.def;
-                if (o?.type === 'talk' && o.npcId === npcId) {
+                let talks = false;
+                for (const i of a.pending(c)) {
+                    const o = a.objectives[i]!.def;
+                    if (o.type !== 'talk' || o.npcId !== npcId) continue;
                     if (o.itemId === undefined || c.inventory.count(o.itemId) > 0) return 'ready';
-                    marker ??= 'active';
-                } else if (d.turnIn === npcId) marker ??= 'active';
+                    talks = true;
+                }
+                if (talks || d.turnIn === npcId) marker ??= 'active';
                 continue;
             }
             if (d.giver === npcId && this.state(d.id) === 'available') marker = 'available';
@@ -430,10 +453,17 @@ export class QuestLog {
         const c = this.character;
         const a = this.active.get(questId);
         const st = this.state(questId);
-        const objectives = (a?.objectives ?? d.objectives.map(createObjective)).map((o, i) => {
-            const current = a ? a.current(i, c) : st === 'completed' ? o.required : 0;
-            return { text: o.text, current, required: o.required, done: current >= o.required };
-        });
+        const list = a?.objectives ?? d.objectives.map(createObjective);
+        // PN1-08: el camino tomado, la fase en curso y lo que sigue sin ramas; sin las ramas no elegidas.
+        const visible = a
+            ? a.walk(c).visible
+            : walkQuest(d.phases ?? linearPhases(list.length), list.length, () => st === 'completed').visible;
+        const objectives = list
+            .map((o, i) => {
+                const current = a ? a.current(i, c) : st === 'completed' ? o.required : 0;
+                return { text: o.text, current, required: o.required, done: current >= o.required };
+            })
+            .filter((_, i) => visible[i]);
         const npc = (id: string): { id: string; name: string } => ({ id, name: this.content.npcs[id]?.name ?? id });
         return {
             id: d.id,
@@ -494,7 +524,7 @@ export class QuestLog {
         for (const q of data.active ?? []) {
             const d = this.def(q.questId);
             if (!d || this.completed.has(d.id)) continue;
-            const a = new ActiveQuest(d, Array.isArray(q.progress) ? q.progress : []);
+            const a = new ActiveQuest(d, Array.isArray(q.progress) ? q.progress : [], (list) => this.holdsAll(list));
             a.objectives.forEach((_, i) => (a.seen[i] = a.current(i, this.character)));
             a.wasReady = a.ready(this.character);
             this.active.set(d.id, a);

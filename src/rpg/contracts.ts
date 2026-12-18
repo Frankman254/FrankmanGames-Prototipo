@@ -14,6 +14,7 @@
 
 import type { Appearance } from './appearance';
 import type { SpectralSaveData } from './spectral';
+import type { QuestPhaseDef } from './questGraph';
 import type { ProfessionSave, ProfessionView } from './professions';
 import type { FishCatalogEntry } from './fishCatalog';
 
@@ -1164,6 +1165,8 @@ export interface QuestDef {
     progressText: string;
     completeText: string;
     objectives: QuestObjectiveDef[];
+    /** PN1-08: grafo de fases sobre `objectives` (sin él, una fase por objetivo, en orden). */
+    phases?: QuestPhaseDef[];
     rewards: QuestRewardDef;
 }
 

@@ -45,6 +45,7 @@ import {
 } from './contracts';
 import type { EnergyDef } from './energy';
 import { parseSpectralDef, type SpectralDef } from './spectral';
+import { phaseErrors, type QuestExitDef, type QuestPhaseDef } from './questGraph';
 import type { SpoilsRules } from './spoils';
 import { inferKind, kindFitsSlot, slotForKind } from './items';
 import type { DerivedRule, Mod } from './stats';
@@ -1489,13 +1490,42 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
     }
 }
 
+/** PN1-08: `phases` de una misión (grafo de fases sobre sus objetivos). */
+function parsePhases(r: Reader, o: Obj, count: number): QuestPhaseDef[] | undefined {
+    if (o['phases'] === undefined) return undefined;
+    const phases = r.arr(o, 'phases').map((v, k): QuestPhaseDef => {
+        const pr = r.child(`phases[${k}]`);
+        const po = pr.obj(v);
+        return {
+            id: pr.str(po, 'id'),
+            objectives: pr.arr(po, 'objectives').map((x, j): number => {
+                if (typeof x !== 'number' || !Number.isInteger(x)) pr.fail(`objectives[${j}]`, 'debe ser un índice entero');
+                return x as number;
+            }),
+            mode: po['mode'] === undefined ? 'all' : (pr.str(po, 'mode', ['all', 'any']) as 'all' | 'any'),
+            exits: optList(pr, po, 'exits', (er, ev) => {
+                const eo = er.obj(ev);
+                const exit: QuestExitDef = { to: er.str(eo, 'to') };
+                if (eo['ifObjective'] !== undefined) exit.ifObjective = er.num(eo, 'ifObjective', { int: true, min: 0 });
+                if (eo['if'] !== undefined) exit.if = er.arr(eo, 'if').map((c, i) => parseCondition(er.child(`if[${i}]`), c));
+                return exit;
+            }),
+        };
+    });
+    const errors = phaseErrors(phases, count);
+    if (errors.length > 0) r.fail('phases', errors.join('; '));
+    return phases;
+}
+
 function parseQuest(id: string, o: Obj, r: Reader): QuestDef {
     const giver = r.str(o, 'giver');
     const rr = r.child('rewards');
     const ro = o['rewards'] === undefined ? {} : rr.obj(o['rewards']);
     const objectives = r.arr(o, 'objectives').map((v, i) => parseObjective(r.child(`objectives[${i}]`), v));
     if (objectives.length === 0) r.fail('objectives', 'hace falta al menos un objetivo');
+    const phases = parsePhases(r, o, objectives.length);
     return {
+        ...(phases ? { phases } : {}),
         id,
         name: r.str(o, 'name'),
         summary: r.str(o, 'summary'),
