@@ -544,5 +544,7 @@
   "Añadir una fila de hechizos": "Add a spell row",
   "Quitar la última fila de hechizos": "Remove the last spell row",
   "Quitar la fila {n} de hechizos": "Remove spell row {n}",
-  "Arrastra cada elemento por su asa. Fuera de este modo, Alt + arrastrar.": "Drag each element by its handle. Outside this mode, Alt + drag."
+  "Arrastra cada elemento por su asa. Fuera de este modo, Alt + arrastrar.": "Drag each element by its handle. Outside this mode, Alt + drag.",
+  "Aún no te acompaña ningún hada.": "No fairy is with you yet.",
+  "Al usar: un hada guía te acompaña desde ahora": "On use: a guide fairy stays with you from now on"
 }

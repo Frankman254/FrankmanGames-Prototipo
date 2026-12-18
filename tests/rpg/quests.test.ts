@@ -381,10 +381,12 @@ describe('diálogos', () => {
         expect(offer.quest!.rewards.gold).toBe(25);
         pick('accept');
         expect(log.state('q_wolf_cull')).toBe('active');
-        // De vuelta al saludo: ahora sale «Sobre…» en vez de ofrecerla.
-        expect(kinds()).toContain('progress');
+        // De vuelta al saludo: ya no la ofrece. PN1-09 (creador, 2026-12-15): el PNJ dice
+        // al saludar lo que falta, así que no repite la misma misión en un «Sobre…».
         expect(kinds()).not.toContain('offer');
-        expect(pick('progress')!.text).toMatch(/Se les oye/);
+        expect(kinds()).not.toContain('progress');
+        expect(s.dialogue()!.text).toMatch(/Se les oye/);
+        expect(s.dialogue()!.quest!.id).toBe('q_wolf_cull');
         for (let i = 0; i < 3; i++) h.emit({ type: 'enemyKilled', archetype: 'melee' });
         h.give('fang', 2);
         s.talk('guard');
