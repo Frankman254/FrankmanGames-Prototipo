@@ -1,3 +1,9 @@
+## 2026-12-18 · PN1-25, franjas 4–10 (Claude)
+
+- Causa: las subzonas de RD-02 estaban y se llegaba a ellas, pero las tres se llamaban «Sabanas de Los Santos», así que al entrar no se veía el cambio. Además, a la salida de Pedasol el gradiente de Sabanas daba monstruos 7–9, en contra de «Pedasol y loma 3–6» (creador, 2026-12-04).
+- Arreglo en `data/zones.json`: `pedasol_loma` también cubre las afueras del pueblo (radio 70 desde la plaza). Nombres provisionales: Monte de Pedasol, Sabana de los Gallotes y El Comejenal, con inglés y patrón propio en `data/art/patterns.json`. No cambia ninguna franja ni ninguna cifra.
+- Validación: `tests/sim/pn1_25_franjas.test.ts`. Electron en `work/claude-pn125/` (`franjas.log`, `shots/`).
+
 ## 2026-12-18 · PN1-11, palabras clave en los diálogos (Claude)
 
 - `data/rpg/keywords.json` define cada palabra clave (recursos, Pulso, características y algunos estados) con su etiqueta, su color y su tipo. Un texto de diálogo escribe `[[id]]` y la ventana lo dibuja en negrita con ese color. `[[resource]]` y `[[mainStat]]` dependen de la clase: el Cazador oye «Puntería» (verde caña, `#a4c639`, propuesto), la Vanguardia «Vigor» y la Tejedora «Maná». Lógica pura en `src/rpg/keywords.ts`; dibujo en `src/ui/menus/dialogue.ts`.

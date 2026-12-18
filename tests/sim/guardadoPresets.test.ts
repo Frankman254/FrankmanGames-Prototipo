@@ -367,7 +367,7 @@ describe('partidas de prueba (data/dev/presets.json)', () => {
         expect(save).toMatchObject({
             classId: preset.classId,
             level: 6,
-            place: { scene: 'overworld', x: 380, y: 92, name: 'Sabanas de Los Santos' },
+            place: { scene: 'overworld', x: 380, y: 92, name: 'El Comejenal' },
         });
     });
 

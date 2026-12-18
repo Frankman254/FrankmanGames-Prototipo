@@ -126,6 +126,18 @@
       "family": "escalones",
       "palette": "dorado"
     },
+    "pedasol_loma": {
+      "family": "laberinto",
+      "palette": "tierra"
+    },
+    "sabanas_comejenal": {
+      "family": "anidados",
+      "palette": "tierra"
+    },
+    "sabanas_gallotes": {
+      "family": "laberinto",
+      "palette": "dorado"
+    },
     "pedasol": {
       "family": "estrella",
       "palette": "mar"
