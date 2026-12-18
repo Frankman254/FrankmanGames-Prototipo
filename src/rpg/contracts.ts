@@ -1173,6 +1173,10 @@ export interface QuestDef {
     offerText: string;
     progressText: string;
     completeText: string;
+    /** PN1-09: lo que dice quien la recibe cuando ya está cumplida, antes de entregarla. */
+    readyText?: string;
+    /** PN1-09: lo que dice quien la recibe mientras falta algo, si no es quien la dio. */
+    waitText?: string;
     objectives: QuestObjectiveDef[];
     /** PN1-08: grafo de fases sobre `objectives` (sin él, una fase por objetivo, en orden). */
     phases?: QuestPhaseDef[];

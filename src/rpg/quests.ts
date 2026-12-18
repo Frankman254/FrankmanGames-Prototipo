@@ -430,6 +430,39 @@ export class QuestLog {
         return marker;
     }
 
+    /**
+     * PN1-09: lo que dice un PNJ de una misión en curso. Quien la dio repite el encargo
+     * (`progressText`); quien la recibe, si es otro, su propia línea (`waitText`). Al
+     * cumplirla, quien la recibe dice `readyText`. null = no tiene nada que decir de ella.
+     */
+    lineFor(questId: string, npcId: string): string | null {
+        const d = this.def(questId);
+        if (!d) return null;
+        const st = this.state(questId);
+        if (st === 'ready') return d.turnIn === npcId ? (d.readyText ?? null) : null;
+        if (st !== 'active') return null;
+        if (d.giver === npcId) return d.progressText;
+        return d.turnIn === npcId ? (d.waitText ?? null) : null;
+    }
+
+    /**
+     * PN1-09: el saludo de un PNJ según tus misiones. Primero lo que ya puedes entregarle,
+     * luego lo que aún falta; dentro de cada grupo, la misión seguida va antes. Las demás
+     * misiones del PNJ siguen en las opciones, cada una con su texto (no chocan).
+     */
+    greetingFor(npcId: string): { questId: string; text: string } | null {
+        const ids = [...this.active.keys()];
+        if (this.trackedId !== null && ids.includes(this.trackedId))
+            ids.sort((a, b) => Number(b === this.trackedId) - Number(a === this.trackedId));
+        for (const want of ['ready', 'active'] as const)
+            for (const id of ids) {
+                if (this.state(id) !== want) continue;
+                const text = this.lineFor(id, npcId);
+                if (text !== null) return { questId: id, text };
+            }
+        return null;
+    }
+
     /** «!» o «?» encendido (el mapa todavía no pinta el «?» apagado). */
     markerFor(npcId: string): NpcMarker | null {
         const m = this.markerState(npcId);
@@ -654,14 +687,19 @@ export class Conversation {
         const opts = this.options();
         let text: string;
         let questId: string | null = null;
+        const greeting = this.node === this.entry ? this.log.greetingFor(n.id) : null;
         if (this.node.startsWith('@')) {
             questId = this.node.slice(this.node.indexOf(':') + 1);
             const q = this.content.quests[questId]!;
             text = this.node.startsWith(OFFER)
                 ? q.offerText
                 : this.node.startsWith(PROGRESS)
-                  ? q.progressText
+                  ? (this.log.lineFor(questId, n.id) ?? q.progressText)
                   : q.completeText;
+        } else if (greeting) {
+            // PN1-09: al llegar, el PNJ habla de lo que toca; sus opciones de siempre siguen ahí.
+            questId = greeting.questId;
+            text = greeting.text;
         } else text = n.dialogue.nodes[this.node]!.text;
         return {
             npcId: n.id,
@@ -717,6 +755,7 @@ export class Conversation {
             out.push({ text: op.text, kind: kindOf(op.actions), run: () => this.runActions(op.actions, op.next) });
         }
         if (node === this.entry) {
+            const greeted = log.greetingFor(this.npc.id)?.questId ?? null;
             for (const q of log.questsFor(this.npc.id)) {
                 const d = this.content.quests[q.questId]!;
                 if (q.state === 'ready' && q.role === 'turnIn') {
@@ -727,7 +766,8 @@ export class Conversation {
                     });
                 } else if (q.state === 'available') {
                     out.push({ text: d.name, kind: 'offer', run: () => OFFER + d.id });
-                } else {
+                } else if (d.id !== greeted && log.lineFor(d.id, this.npc.id) !== null) {
+                    // PN1-09: sólo si este PNJ tiene algo propio que decir de ella, y no lo dijo ya al saludar.
                     out.push({ text: `Sobre «${d.name}»…`, kind: 'progress', run: () => PROGRESS + d.id });
                 }
             }

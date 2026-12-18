@@ -1540,6 +1540,8 @@ function parseQuest(id: string, o: Obj, r: Reader): QuestDef {
         offerText: r.str(o, 'offerText'),
         progressText: r.str(o, 'progressText'),
         completeText: r.str(o, 'completeText'),
+        ...(o['readyText'] === undefined ? {} : { readyText: r.str(o, 'readyText') }),
+        ...(o['waitText'] === undefined ? {} : { waitText: r.str(o, 'waitText') }),
         objectives,
         rewards: {
             xp: rr.num(ro, 'xp', { int: true, min: 0, def: 0 }),
