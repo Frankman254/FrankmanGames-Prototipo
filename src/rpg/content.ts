@@ -1543,6 +1543,22 @@ function parseQuest(id: string, o: Obj, r: Reader): QuestDef {
         ...(o['readyText'] === undefined ? {} : { readyText: r.str(o, 'readyText') }),
         ...(o['waitText'] === undefined ? {} : { waitText: r.str(o, 'waitText') }),
         objectives,
+        ...(o['grants'] === undefined
+            ? {}
+            : {
+                  grants: r.arr(o, 'grants').map((v, i) => {
+                      const g = r.child(`grants[${i}]`);
+                      const go = g.obj(v);
+                      const after = go['after'] === undefined ? undefined : g.num(go, 'after', { int: true, min: 0 });
+                      if (after !== undefined && after >= objectives.length) g.fail('after', 'no hay ese objetivo');
+                      return {
+                          itemId: g.str(go, 'itemId'),
+                          quantity: g.num(go, 'quantity', { int: true, min: 1, max: 999, def: 1 }),
+                          ...(after === undefined ? {} : { after }),
+                          keep: go['keep'] === true,
+                      };
+                  }),
+              }),
         rewards: {
             xp: rr.num(ro, 'xp', { int: true, min: 0, def: 0 }),
             gold: rr.num(ro, 'gold', { int: true, min: 0, def: 0 }),
@@ -2070,6 +2086,7 @@ function checkQuestReferences(
             if (o.type === 'talk' && o.itemId !== undefined) needItem('quests.json', `${op}.itemId`, o.itemId);
         });
         q.rewards.items.forEach((it, i) => needItem('quests.json', `${p}.rewards.items[${i}]`, it.itemId));
+        q.grants?.forEach((g, i) => needItem('quests.json', `${p}.grants[${i}].itemId`, g.itemId));
         if (q.rewards.learnSpell !== null && !c.spells[q.rewards.learnSpell])
             fail('quests.json', `${p}.rewards.learnSpell`, `hechizo desconocido "${q.rewards.learnSpell}"`);
     }

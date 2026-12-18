@@ -4,6 +4,14 @@
 - Plano en `work/claude-pn122/PLANO.md`: para qué sirve cada pieza grande y cada PNJ de la isla, y cinco zonas cosechables propuestas a Oficios (`professions.json` no es de esta sesión). Lista de modelos viejos: CDX-VEG-02 y CDX-VIEJO-01…04 a cero; CDX-VIEJO-06 (interiores) sigue sin entrega de Codex.
 - Validación: `tests/world/pn1_22_flora.test.ts` (piezas, portes, color, presupuesto de 5000 triángulos y UV de las cortezas). Electron en `work/claude-pn122/shots/` (`flora.log` sin errores).
 
+## 2026-12-18 · PN1-12, objetos de misión (Claude)
+
+- Categoría `quest` con su apartado «Misión» en la mochila (`src/ui/menus/bagView.ts`).
+- `grants` en `data/rpg/quests.json`: la misión da objetos al aceptarla o al cumplirse un objetivo (monstruo, PNJ o fase). Al entregarla se quitan, salvo los que llevan `keep`. Se guarda qué se dio; los guardados anteriores no duplican.
+- «Piedras de día»: al dejar las pociones, los duendes devuelven la pesa, la campanita y la dentadura (se entregan a Chabela) y el dibujo en carbón, que se queda de recuerdo. Nombres y textos provisionales.
+- Falta la espera de las misiones repetibles: necesita del creador cuánto dura y qué la mide.
+- Evidencia: `tests/rpg/pn1_12_objetosMision.test.ts` (4 pruebas) y `work/claude-pn1-misiones/pn1-12-mochila-mision.jpg` (Electron, puerto 9377).
+
 ## 2026-12-18 · PN1-25, franjas 4–10 (Claude)
 
 - Causa: las subzonas de RD-02 estaban y se llegaba a ellas, pero las tres se llamaban «Sabanas de Los Santos», así que al entrar no se veía el cambio. Además, a la salida de Pedasol el gradiente de Sabanas daba monstruos 7–9, en contra de «Pedasol y loma 3–6» (creador, 2026-12-04).

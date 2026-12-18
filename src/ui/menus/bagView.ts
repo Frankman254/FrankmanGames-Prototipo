@@ -1,6 +1,6 @@
 // Vista de la mochila (creador, 2026-11-08, U15–U18). Solo cambia cómo se enseña; las casillas
 // guardadas no se tocan:
-//  - categorías Equipo, Armas, Consumibles y Materiales;
+//  - categorías Equipo, Armas, Consumibles y Materiales (y Misión, PN1-12);
 //  - lo filtrado no aparece (no se sombrea) y lo que queda se junta como una pila, sin huecos;
 //  - objetos idénticos (mismo objeto y mismas tiradas) en una sola casilla con la cantidad;
 //  - orden automático, por fecha de llegada de fábrica (el uid crece al crear cada objeto).
@@ -18,6 +18,8 @@ export const BAG_GROUPS = [
     { id: 'weapon', label: 'Armas' },
     { id: 'use', label: 'Consumibles' },
     { id: 'material', label: 'Materiales' },
+    // PN1-12: los objetos de misión van en su propio apartado.
+    { id: 'quest', label: 'Misión' },
 ] as const;
 export type BagGroupId = (typeof BAG_GROUPS)[number]['id'];
 
@@ -49,6 +51,7 @@ export const BAG_FILTER_DEFAULT: BagFilter = {
 };
 
 export function bagGroupOf(def: ItemDef): Exclude<BagGroupId, 'all'> {
+    if (def.category === 'quest') return 'quest';
     const g = ITEM_KIND_GROUP[kindOf(def)];
     if (g === 'weapon1h' || g === 'weapon2h') return 'weapon';
     if (g === 'armor' || g === 'offhand' || g === 'jewel') return 'gear';

@@ -402,6 +402,8 @@ describe('contenido nuevo', () => {
         for (const m of Object.values(c.merchants)) for (const e of m.stock) sources.add(e.itemId);
         for (const cl of Object.values(c.classes)) for (const e of cl.startingItems) sources.add(e.itemId);
         for (const q of Object.values(c.quests)) for (const e of q.rewards.items) sources.add(e.itemId);
+        // PN1-12: los objetos de misión los da la propia misión mientras se hace.
+        for (const q of Object.values(c.quests)) for (const g of q.grants ?? []) sources.add(g.itemId);
         for (const n of Object.values(c.professions.nodes)) sources.add(n.itemId);
         // F21: las monturas de desarrollador no salen del juego normal (las pone `npm run dev`).
         for (const id of DEV_ONLY_ITEM_IDS) sources.add(id);

@@ -190,6 +190,8 @@ class ActiveQuest {
     readonly seen: number[];
     /** Objetivos de matar cuyos enemigos ya se pidieron al mundo (no se guarda). */
     readonly spawned: boolean[];
+    /** PN1-12: qué objetos de misión (`def.grants`) ya se dieron (se guarda). */
+    readonly granted: boolean[];
     wasReady = false;
 
     /** PN1-08: fases de la misión (sin `phases` en los datos, una por objetivo, en orden). */
@@ -208,6 +210,13 @@ class ActiveQuest {
         );
         this.seen = this.progress.slice();
         this.spawned = this.objectives.map(() => false);
+        this.granted = (def.grants ?? []).map(() => false);
+    }
+
+    /** PN1-12: ¿toca ya dar el objeto `g`? Al aceptar, o cuando se cumple su objetivo. */
+    grantDue(g: number, c: Character): boolean {
+        const after = this.def.grants![g]!.after;
+        return after === undefined || this.current(after, c) >= this.objectives[after]!.required;
     }
 
     /** Lo que marca el objetivo por sí solo, sin mirar el orden. */
@@ -330,6 +339,10 @@ export class QuestLog {
         a.objectives.forEach((o) => {
             if (o.def.type === 'collect' && o.def.consume) this.removeItems(o.def.itemId, o.def.count, questId);
         });
+        // PN1-12: los objetos de misión se entregan con ella; los de recuerdo se quedan.
+        d.grants?.forEach((g, i) => {
+            if (a.granted[i] && !g.keep) this.removeItems(g.itemId, g.quantity, questId);
+        });
         // PN1-10: «Misión cumplida» antes que lo que da, para que el chat se lea en orden.
         c.emit({ type: 'questCompleted', questId });
         const r = d.rewards;
@@ -387,6 +400,7 @@ export class QuestLog {
                         required: o.required,
                     });
                 });
+                this.grantFor(a);
                 const ready = a.ready(c);
                 if (ready && !a.wasReady) c.emit({ type: 'questReady', questId: a.def.id });
                 a.wasReady = ready;
@@ -541,7 +555,11 @@ export class QuestLog {
 
     toSave(): QuestSaveData {
         return {
-            active: [...this.active.values()].map((a) => ({ questId: a.def.id, progress: a.progress.slice() })),
+            active: [...this.active.values()].map((a) => ({
+                questId: a.def.id,
+                progress: a.progress.slice(),
+                ...(a.def.grants ? { granted: a.granted.slice() } : {}),
+            })),
             completed: [...this.completed],
             tracked: this.trackedId,
         };
@@ -559,6 +577,10 @@ export class QuestLog {
             if (!d || this.completed.has(d.id)) continue;
             const a = new ActiveQuest(d, Array.isArray(q.progress) ? q.progress : [], (list) => this.holdsAll(list));
             a.objectives.forEach((_, i) => (a.seen[i] = a.current(i, this.character)));
+            // PN1-12: un guardado sin `granted` da por dados los que ya tocaban (no se duplican).
+            a.granted.forEach((_, i) => {
+                a.granted[i] = Array.isArray(q.granted) ? q.granted[i] === true : a.grantDue(i, this.character);
+            });
             a.wasReady = a.ready(this.character);
             this.active.set(d.id, a);
         }
@@ -609,6 +631,18 @@ export class QuestLog {
             if (levelMax === undefined) spawn(o.def.archetypes[0]!, missing, { x, y }, radius);
             // REB-14 (creador, 2026-12-06: «Ambas cosas»): con tope de misión, tampoco pasan del nivel del jugador.
             else spawn(o.def.archetypes[0]!, missing, { x, y }, radius, Math.min(levelMax, this.character.level));
+        });
+    }
+
+    /** PN1-12: da los objetos de misión que ya tocan (lo que no cabe cae al suelo). */
+    private grantFor(a: ActiveQuest): void {
+        const c = this.character;
+        a.def.grants?.forEach((g, i) => {
+            if (a.granted[i] || !a.grantDue(i, c)) return;
+            a.granted[i] = true;
+            const inst = c.items.create(g.itemId, g.quantity);
+            const left = c.pickUp(inst, true);
+            if (left > 0) this.hooks.drop?.(inst);
         });
     }
 

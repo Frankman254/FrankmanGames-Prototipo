@@ -1181,6 +1181,22 @@ export interface QuestDef {
     /** PN1-08: grafo de fases sobre `objectives` (sin él, una fase por objetivo, en orden). */
     phases?: QuestPhaseDef[];
     rewards: QuestRewardDef;
+    /**
+     * PN1-12 · Objetos de misión que da la propia misión: al aceptarla (sin `after`) o al
+     * cumplirse el objetivo `after` (lo suelta un monstruo, lo da un PNJ, sale de una fase).
+     * Al entregarla se quitan, salvo los que tienen `keep` (recuerdo de la misión o la zona).
+     */
+    grants?: QuestGrantDef[];
+}
+
+/** PN1-12: un objeto que da la misión mientras se hace. */
+export interface QuestGrantDef {
+    itemId: string;
+    quantity: number;
+    /** Índice del objetivo que lo da al cumplirse; sin él, se da al aceptar. */
+    after?: number;
+    /** Se queda en la mochila al entregar la misión. */
+    keep: boolean;
 }
 
 /** Condición de una entrada o una opción de diálogo. Todas las de una lista deben cumplirse. */
@@ -1288,7 +1304,7 @@ export interface DialogueView {
 
 export interface QuestSaveData {
     /** Misiones en curso con el progreso de cada objetivo (los de recoger se cuentan en la mochila). */
-    active: { questId: string; progress: number[] }[];
+    active: { questId: string; progress: number[]; granted?: boolean[] }[];
     completed: string[];
     tracked: string | null;
 }

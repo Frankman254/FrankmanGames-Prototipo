@@ -244,6 +244,12 @@
       "offerText": "¿Tú eres la persona que cruzó Nena? Ay, qué bueno, porque aquí estamos fritos. Los duendes antes salían de noche y molestaban a los perros; ahora tiran piedras a mediodía y se llevan lo que les da la gana. Me robaron la pesa de la tienda, al cura le robaron la campanita y a Tito la dentadura, que todavía no sabemos cómo. Aquí no basta con pelear: el duende devuelve solo si le dejas algo a cambio. Dicen que le gusta lo dulce, y las pociones menores saben a raspadura.",
       "progressText": "El escondite está en la loma, al suroeste del pueblo. Ahuyenta a los que tiran piedras y deja las pociones en la piedra plana. No les dejes nada más, que se malacostumbran.",
       "completeText": "¡Mi pesa! Y la campanita, y... sí, la dentadura de Tito, envuelta en una hoja de plátano. Qué duendes tan finos. Les dejaste lo suyo y ellos devolvieron lo nuestro: esa cuenta queda saldada. Toma, esto es de la tienda.",
+      "grants": [
+        { "itemId": "q_pesa_chabela", "after": 1 },
+        { "itemId": "q_campanita_cura", "after": 1 },
+        { "itemId": "q_dentadura_tito", "after": 1 },
+        { "itemId": "q_dibujo_duendes", "after": 1, "keep": true }
+      ],
       "rewards": {
         "xp": 2600,
         "gold": 60,
