@@ -1,0 +1,25 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "PN1-11 (creador, 2026-12-15): palabras clave de los diálogos. En un texto de PNJ o de misión, [[id]] se dibuja con la etiqueta y el color de su entrada, en negrita. [[resource]] y [[mainStat]] cambian según la clase del personaje: su recurso (Vigor, Maná, Puntería) o su característica principal. Las etiquetas coinciden con el nombre de la fuente (classes.json, characteristics.json, energy.json, statuses.json); la prueba tests/rpg/pn1_11_palabrasClave.test.ts lo vigila. Colores propuestos; Puntería en verde caña por pedido del creador.",
+  "schemaVersion": 1,
+  "classTokens": ["resource", "mainStat"],
+  "keywords": {
+    "vigor": { "label": "Vigor", "color": "#e8823a", "kind": "resource" },
+    "mana": { "label": "Maná", "color": "#4aa3ff", "kind": "resource" },
+    "aim": { "label": "Puntería", "color": "#a4c639", "kind": "resource" },
+    "pulse": { "label": "Pulso", "color": "#e0465a", "kind": "energy" },
+    "strength": { "label": "Fuerza", "color": "#d0703c", "kind": "characteristic" },
+    "agility": { "label": "Agilidad", "color": "#7bc96f", "kind": "characteristic" },
+    "intellect": { "label": "Intelecto", "color": "#4aa3ff", "kind": "characteristic" },
+    "calm": { "label": "Calma", "color": "#9fd8e8", "kind": "characteristic" },
+    "flow": { "label": "Caudal", "color": "#3fa9c9", "kind": "characteristic" },
+    "will": { "label": "Voluntad", "color": "#f5a623", "kind": "characteristic" },
+    "vitality": { "label": "Vitalidad", "color": "#e05c5c", "kind": "characteristic" },
+    "spirit": { "label": "Espíritu", "color": "#b45cf0", "kind": "characteristic" },
+    "burn": { "label": "Quemadura", "color": "#ff7a3d", "kind": "status" },
+    "soaked": { "label": "Empapado", "color": "#5cb8e6", "kind": "status" },
+    "chilled": { "label": "Ralentizado", "color": "#9fc9e8", "kind": "status" },
+    "rooted": { "label": "Inmovilizado", "color": "#8a9a4a", "kind": "status" },
+    "stunned": { "label": "Aturdido", "color": "#e8d25c", "kind": "status" }
+  }
+}

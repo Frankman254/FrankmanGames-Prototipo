@@ -1,3 +1,10 @@
+## 2026-12-18 · PN1-11, palabras clave en los diálogos (Claude)
+
+- `data/rpg/keywords.json` define cada palabra clave (recursos, Pulso, características y algunos estados) con su etiqueta, su color y su tipo. Un texto de diálogo escribe `[[id]]` y la ventana lo dibuja en negrita con ese color. `[[resource]]` y `[[mainStat]]` dependen de la clase: el Cazador oye «Puntería» (verde caña, `#a4c639`, propuesto), la Vanguardia «Vigor» y la Tejedora «Maná». Lógica pura en `src/rpg/keywords.ts`; dibujo en `src/ui/menus/dialogue.ts`.
+- Revisión de los diálogos: «Piedras desde el monte» ya no dice que el vigor se gasta al correr (es falso) ni manda acercarse a golpear: «Cada hechizo gasta [[resource]], y vuelve poco a poco». En «Satos en el muelle», «gira y golpea» pasa a «gira y atácalo», que vale para las tres clases. El resto de textos no habla de recursos ni da por hecha una clase.
+- Electron: `work/claude-pn1-misiones/pn1-11-eligio-cazador.jpg` (Eligio a un Cazador: «Puntería» en verde caña y negrita).
+- Validación: `tests/rpg/pn1_11_palabrasClave.test.ts` (5: cada etiqueta coincide con su fuente, cada `[[ficha]]` existe, las fichas solo van en textos de diálogo, la variante por clase y el texto llano), `tests/rpg`, `tests/data`, `tests/ui`, typecheck y build sobre HEAD con el cambio.
+
 ## 2026-12-18 · PN1-16, mapa grande (Claude)
 
 - La M abre el mapa a pantalla completa y opaco, con relieve de todo el mundo, viñeta, escala y marco del tema como el minimapa. No se mueve con Alt (`win-fixed`).

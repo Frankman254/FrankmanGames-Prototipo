@@ -8,6 +8,11 @@ import { clear, h, retranslate } from './dom';
 import { dialogueChoiceIndex, dialogueOptionsPage, dialoguePortraitId, dialogueTransition } from './dialogueLogic';
 import { objectiveText, rewardText } from './questFormat';
 import { portraitImg } from './artIcons';
+import keywordsJson from '../../../data/rpg/keywords.json';
+import { keywordSegments, parseKeywords, type KeywordClass } from '../../rpg/keywords';
+
+/** PN1-11: palabras clave de los diálogos, con su color y en negrita. */
+const KEYWORDS = parseKeywords(keywordsJson);
 
 const KIND_MARK: Record<DialogueOptionKind, string> = {
     talk: '',
@@ -151,7 +156,7 @@ export class DialogueWindow {
         this.portraitEl.innerHTML = portrait ?? '';
         this.nameEl.textContent = tr(v.name);
         this.titleEl.textContent = tr(v.title);
-        this.textEl.textContent = `«${tr(v.text)}»`;
+        this.renderText(tr(v.text));
         clear(this.questEl);
         this.questEl.hidden = v.quest === null;
         if (v.quest) {
@@ -167,6 +172,24 @@ export class DialogueWindow {
             );
         }
         this.renderOptions();
+    }
+
+    /** El texto del PNJ con sus [[palabras clave]] resueltas para la clase del personaje. */
+    private renderText(text: string): void {
+        const s = this.ctx.session();
+        const def = s.content.classes[s.player().classId];
+        const cls: KeywordClass | null = def ? { resourceId: def.resource.id, mainStat: def.mainStat ?? 'strength' } : null;
+        clear(this.textEl);
+        this.textEl.append('«');
+        for (const seg of keywordSegments(text, KEYWORDS, cls, tr)) {
+            if ('keyword' in seg) {
+                const b = h('b.dlg-kw', { text: seg.text });
+                b.style.color = seg.keyword.color;
+                b.dataset['keyword'] = seg.keyword.id;
+                this.textEl.append(b);
+            } else this.textEl.append(seg.text);
+        }
+        this.textEl.append('»');
     }
 
     private renderOptions(focusSelected = false): void {
@@ -236,6 +259,8 @@ export class DialogueWindow {
 
     /** Vuelve a traducir el diálogo abierto cuando cambia el idioma. */
     retranslate(): void {
-        if (!this.el.hidden) retranslate(this.el);
+        if (this.el.hidden) return;
+        this.render();
+        retranslate(this.el);
     }
 }
