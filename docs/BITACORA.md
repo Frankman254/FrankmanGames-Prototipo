@@ -37,6 +37,14 @@
 - Electron: `work/claude-pn1-misiones/pn1-08-diario-pasaje.jpg` (pesca cumplida y las dos partes del pago abiertas a la vez).
 - Validación: `tests/rpg/pn1_08_grafo.test.ts` (9), `tests/rpg`, `tests/data`, `tests/ui` y `typecheck` sobre HEAD con el cambio. Fallan aparte `i18nContent` por `fairy_jar` (PN1-02, de otra sesión) y `ui03_mountLooks`, que también falla en HEAD.
 
+## 2026-12-18 · PN1-03, el hada no se queda atrás y su luz no salta (Claude)
+
+- Seguimiento: el hada se acercaba con un resorte de tope 4,5 m/s y a galope se quedaba atrás. Ahora se le suma cada fotograma lo que se movió el personaje (`carryWithPlayer` en `src/render/fairyFollow.ts`) y el resorte solo la hace revolotear; el teletransporte sigue reposicionándola. `data/fairy.json` no cambia.
+- Luz «por cuadrantes»: el tope de 6 luces no era la causa (los materiales ya estaban en 13). La vegetación, el ambiente y las casas usan materiales congelados que compilan su shader una vez, con las luces encendidas entonces. La luz del hada se encendía tarde y quedaba fuera de 60 de las 108 mallas que alcanzaba. Ahora la luz del hada está siempre encendida y se queda a intensidad 0 sin hada (`src/render/atmosphere.ts`). Recompilar los materiales congelados al cambiar las luces también lo arreglaba, pero costaba 100–500 ms por cambio.
+- Electron de noche (`work/claude-pn1-inicio/`, `sigue.js`, `luces2.js`, `coste2.js` y `shots/pn1-03-*.jpg`): a pie (hasta 14,8 m/s) y en la montura de pruebas (hasta 54,7 m/s), el hada a 1,24 m como mucho; solo quedan sin su luz el halo, el letrero y la marca del PNJ, que no usan luces; apagar y encender el hada ya no da tirones (antes 30–86 ms).
+- Sin tocar: las farolas se encienden y apagan igual y pueden tener el mismo problema con los materiales congelados.
+- Validación: `tests/render/pn1_03_hadaSigue.test.ts` (4), `tests/render`, `npm run typecheck`, `npm run build`, `npm run docs:check`.
+
 ## 2026-12-18 · PN1-02, el hada se gana (Claude)
 
 - La partida nueva empieza sin hada: `Character.fairyUnlocked` es `false` al crear y solo se guarda ese `false`; los guardados anteriores, sin el campo, conservan el hada.
