@@ -126,7 +126,7 @@ export class ProfessionsPanel extends Panel {
         if (rows.length === 0) return;
         into.appendChild(h('h4', { text: 'Peces' }));
         for (const f of rows) {
-            const where = `${f.time === 'night' ? 'de noche · ' : ''}${f.spots.join(', ')}`;
+            const where = `${f.time === 'night' ? `${tr('de noche')} · ` : ''}${f.spots.join(', ')}`;
             const row = h(
                 'div.job-line',
                 null,
