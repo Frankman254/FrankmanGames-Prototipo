@@ -488,7 +488,9 @@ export interface ItemDef {
         | { kind: 'learnSpell'; spellId: string }
         | { kind: 'summonPet'; petId: string }
         | { kind: 'recall'; cooldown: number }
-        | { kind: 'dungeonReturn'; cooldown: number };
+        | { kind: 'dungeonReturn'; cooldown: number }
+        /** PN1-02: el hada guía empieza a acompañar al personaje (recompensa de la zona de luciérnagas). */
+        | { kind: 'unlockFairy' };
     setId?: string;
     /** Peso relativo en el botín (idea: peso = base − rareza). */
     dropWeight: number;
@@ -743,6 +745,8 @@ export interface GameSessionApi {
     /** HADA-02: aspecto del hada guía de este personaje (null = por defecto). Opcional. */
     fairyLook?(): FairyLookSave | null;
     setFairyLook?(look: FairyLookSave): CommandResult;
+    /** PN1-02: ¿ya acompaña el hada a este personaje? Falta = sí (sesiones de prueba). */
+    fairyUnlocked?(): boolean;
     useItem(uid: string): CommandResult;
     dropItem(uid: string, quantity: number): CommandResult;
     moveItem(fromIndex: number, toIndex: number): CommandResult;
@@ -914,6 +918,11 @@ export interface SaveData {
     deepestFloor?: number;
     /** HADA-02: skin y color del brillo del hada guía de este personaje. Falta = cocuyo blanco. */
     fairy?: FairyLookSave;
+    /**
+     * PN1-02 (creador, 2026-12-15): el hada no aparece al nivel 1; se gana en la zona de luciérnagas.
+     * Solo se guarda `false`. Falta = ya la tiene (guardados anteriores y partidas de prueba).
+     */
+    fairyUnlocked?: boolean;
 }
 
 /** HADA-02: aspecto del hada guía (id de `data/fairy.json` y color `#rrggbb`). */

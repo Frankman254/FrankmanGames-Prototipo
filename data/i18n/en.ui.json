@@ -544,5 +544,7 @@
   "Recibes: ": "You receive: ",
   "+{amount} monedas": "+{amount} coins",
   "Hechizo aprendido: ": "Spell learned: ",
-  " sube a rango {rank}": " rises to rank {rank}"
+  " sube a rango {rank}": " rises to rank {rank}",
+  "Aún no te acompaña ningún hada.": "No fairy is with you yet.",
+  "Al usar: un hada guía te acompaña desde ahora": "On use: a guide fairy stays with you from now on"
 }

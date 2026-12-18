@@ -6,6 +6,14 @@
 - Electron: `work/claude-pn1-misiones/pn1-08-diario-pasaje.jpg` (pesca cumplida y las dos partes del pago abiertas a la vez).
 - Validación: `tests/rpg/pn1_08_grafo.test.ts` (9), `tests/rpg`, `tests/data`, `tests/ui` y `typecheck` sobre HEAD con el cambio. Fallan aparte `i18nContent` por `fairy_jar` (PN1-02, de otra sesión) y `ui03_mountLooks`, que también falla en HEAD.
 
+## 2026-12-18 · PN1-02, el hada se gana (Claude)
+
+- La partida nueva empieza sin hada: `Character.fairyUnlocked` es `false` al crear y solo se guarda ese `false`; los guardados anteriores, sin el campo, conservan el hada.
+- Recompensa preparada: el uso de objeto `unlockFairy`, que suelta el hada una vez y gasta el objeto. El objeto que lo lleve no entra todavía en `data/rpg/items.json`: necesita icono PNG, inglés y una fuente, y su única fuente será la cadena de la zona de luciérnagas (PN1-26, `data/rpg/quests.json`, que no se tocó). Por eso se quita el inglés de «Frasco de cocuyos» que ya estaba publicado sin objeto y que hacía fallar `tests/data/i18nContent.test.ts`.
+- El amuleto de mascota no invoca el hada. La mochila dice «Aún no te acompaña ningún hada» hasta ganarla; la opción de Opciones › Juego sigue apagándola.
+- Electron en `work/claude-pn1-inicio/shots/`: `pn1-02-sin-hada.jpg` (partida nueva, sin hada ni luz) y `pn1-02-con-hada.jpg` (tras usar un frasco de prueba con `unlockFairy`).
+- Validación: `tests/rpg/pn1_02_hadaGanada.test.ts` (8), `npm run typecheck`, `npm run build`, `npm run docs:check`.
+
 ## 2026-12-18 · PN1-06, salida de Iguanera en lancha (Claude)
 
 - Muelles de tablas en Iguanera y Pedasol con la pieza `escena_muelle_tramo` de Codex (CDX-VIEJO-02, nunca integrada): el tablado se pisa aunque haya agua debajo (`src/world/piers.ts`, `SwitchableHeightField`, máscara de `pages.ts`). Los tramos no salían porque `LandmarkView` borraba el `__root__` del glTF al quedarse con un nodo.
