@@ -10,7 +10,7 @@ import { ANIM_EVENT_TYPES, ANIM_STATES, PROCEDURAL_MODELS, type AnimState, type 
 import type { FbmDef } from '../world/noise';
 import { PROP_KINDS, PROP_STYLES, SCATTER_SHAPES, flattenProps, type BiomeArea, type PropDef, type PropKind, type PropStyle, type ScatterKindDef, type ScatterShape, type VegetationDef } from '../world/scatter';
 import type { WorldBounds } from '../world/shape';
-import type { GroundLayerDef, TerrainDef } from '../world/terrain';
+import type { GroundLayerDef, PondDef, TerrainDef } from '../world/terrain';
 import type { StructureRules } from '../world/structures';
 import { BODY_TYPES, DEFAULT_LOOK, HAIR_STYLES, HEADGEAR, OFFHAND_LOOKS, OUTFITS, WEAPON_LOOKS, type CharacterLook, type GearLook } from '../world/look';
 import { Reader } from './validate';
@@ -137,7 +137,16 @@ export function parseTerrain(raw: unknown): OverworldDef {
     ponds: o['ponds'] === undefined ? [] : r.arr(o, 'ponds').map((v, i) => {
       const c = r.child(`ponds[${i}]`);
       const p = c.obj(v);
-      return { x: c.num(p, 'x'), y: c.num(p, 'y'), radius: c.num(p, 'radius', { min: 1 }), depth: c.num(p, 'depth', { min: 0.2 }), shore: c.num(p, 'shore', { min: 0.5 }) };
+      const pond: PondDef = { x: c.num(p, 'x'), y: c.num(p, 'y'), radius: c.num(p, 'radius', { min: 1 }), depth: c.num(p, 'depth', { min: 0.2 }), shore: c.num(p, 'shore', { min: 0.5 }) };
+      // PN1-20: lóbulos del estanque irregular; cada uno debe tocar el agua del principal o de otro lóbulo.
+      if (p['lobes'] !== undefined)
+        pond.lobes = c.arr(p, 'lobes').map((w, j) => {
+          const cl = c.child(`lobes[${j}]`);
+          const l = cl.obj(w);
+          return { x: cl.num(l, 'x'), y: cl.num(l, 'y'), radius: cl.num(l, 'radius', { min: 1 }) };
+        });
+      if (p['clear'] !== undefined) pond.clear = c.num(p, 'clear', { min: 0 });
+      return pond;
     }),
     piers: o['piers'] === undefined ? [] : r.arr(o, 'piers').map((v, i) => {
       const c = r.child(`piers[${i}]`);

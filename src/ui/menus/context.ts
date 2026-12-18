@@ -43,8 +43,7 @@ export interface UiContext {
     enterDungeon(floor: number | null): void;
     /** HADA-02: skin y color del hada guía, que se cambian desde la mochila. */
     fairyLook?: {
-        /** `unlocked`: PN1-02, el personaje ya se ganó el hada. */
-        get(): { skin: string; color: string; enabled: boolean; unlocked: boolean };
+        get(): { skin: string; color: string; enabled: boolean };
         set(patch: { skin?: string; color?: string }): void;
     };
     /** UI-06: vista 3D del personaje para el muñeco de la mochila; sin ella, la silueta. */

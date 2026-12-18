@@ -301,10 +301,6 @@ export class GameSession implements GameSessionApi {
         return this.character.fairy ? { ...this.character.fairy } : null;
     }
 
-    fairyUnlocked(): boolean {
-        return this.character.fairyUnlocked;
-    }
-
     setFairyLook(look: FairyLookSave): CommandResult {
         const next = normalizeFairyLookSave(look);
         if (!next) return fail('Ese aspecto del hada no vale');
@@ -402,13 +398,6 @@ export class GameSession implements GameSessionApi {
                 return this.done(OK);
             case 'summonPet':
                 c.setActivePet(c.activePetItemUid === uid ? null : uid);
-                return this.done(OK);
-            case 'unlockFairy':
-                // PN1-02: el hada se gana una vez; el objeto se gasta al soltarla.
-                if (c.fairyUnlocked) return fail('El hada ya te acompaña');
-                c.inventory.remove(uid, 1);
-                c.fairyUnlocked = true;
-                c.emit({ type: 'message', text: 'Un hada guía te acompaña desde ahora.' });
                 return this.done(OK);
         }
     }

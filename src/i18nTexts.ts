@@ -27,8 +27,6 @@ export const TEXT_KEYS: ReadonlySet<string> = new Set([
     'completeText',
     'offerText',
     'progressText',
-    'readyText',
-    'waitText',
     'flavor',
     'lore',
     'action',

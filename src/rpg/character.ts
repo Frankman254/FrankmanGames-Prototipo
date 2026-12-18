@@ -105,8 +105,6 @@ export class Character extends Actor {
     appearance: Appearance | null = null;
     /** HADA-02: aspecto del hada guía (null = cocuyo blanco). */
     fairy: FairyLookSave | null = null;
-    /** PN1-02: ¿le acompaña ya el hada? Un personaje nuevo empieza sin ella (`Character.create`). */
-    fairyUnlocked = true;
 
     constructor(
         readonly content: RpgContent,
@@ -713,7 +711,6 @@ export class Character extends Actor {
             spectral: this.spectral.toSave(),
             professions: this.professions.toSave(),
             ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
-            ...(this.fairyUnlocked ? {} : { fairyUnlocked: false }),
         };
     }
 
@@ -723,8 +720,6 @@ export class Character extends Actor {
      */
     static create(content: RpgContent, classId: string, name: string, rng: Rng): Character {
         const c = new Character(content, classId, name, rng);
-        // PN1-02 (creador, 2026-12-15): el hada se gana más adelante, no viene con el nivel 1.
-        c.fairyUnlocked = false;
         for (const s of c.classDef.startingSpells) c.spellbook.known.set(s, 1);
         c.classDef.startingHotbar.forEach(
             (s, i) => (c.spellbook.hotbar[hotbarFillOrder(c.spellbook.hotbar.length)[i]!] = s),
@@ -836,7 +831,6 @@ export class Character extends Actor {
         }
         c.setActivePet(save.activePetItemUid);
         c.fairy = normalizeFairyLookSave(save.fairy);
-        c.fairyUnlocked = save.fairyUnlocked !== false;
         c.restore();
         return c;
     }

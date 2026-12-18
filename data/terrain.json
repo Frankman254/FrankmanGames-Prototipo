@@ -94,6 +94,7 @@
   "ponds": [
     { "x": 84, "y": 184, "radius": 9, "depth": 1.8, "shore": 4 },
     { "x": 800, "y": 240, "radius": 7, "depth": 1.8, "shore": 4 },
+    { "_nota": "PN1-20: estanque de agua dulce de Iguanera (id estanque_iguanera), en el monte del norte, a más de 70 m del mar con toda su orilla (fuera de la caída de la costa, que dejaría un lado de la orilla bajo el agua), a 27 m del camino y 40 m de la estructura más cercana. Irregular: círculo principal y tres lóbulos. El agua se ve hasta unos 3,5 m más allá de cada círculo (radius + 0,6 × shore); de ahí a +8 m la orilla es llana y seca, y sin árboles hasta +10 m (`clear`): 6 m pisables para lanzar y para la cabaña de pescadores (PN1-23).", "x": 752, "y": 214, "radius": 8, "depth": 1.8, "shore": 6, "clear": 10, "lobes": [ { "x": 742, "y": 208, "radius": 5 }, { "x": 762, "y": 221, "radius": 5.5 }, { "x": 749, "y": 224, "radius": 4 } ] },
     { "_nota": "REB-03: poza de orilla de Pedasol, al sur del muelle (sitio de pesca costa_pedasol).", "x": 498, "y": 40, "radius": 7, "depth": 1.8, "shore": 4 }
   ],
   "_piers": "PN1-06: muelles de tablas sobre el agua (src/world/piers.ts). Se pisan aunque haya agua debajo; el tablado queda a `deck` m sobre el mar en reposo. Las lanchas atracan al lado (data/stones.json → boats).",

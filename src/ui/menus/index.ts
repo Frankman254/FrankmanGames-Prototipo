@@ -457,7 +457,6 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     skin: look?.skin ?? FAIRY.skins[0]?.id ?? 'cocuyo',
                     color: look?.color ?? FAIRY_DEFAULT_COLOR,
                     enabled: options.guideFairy,
-                    unlocked: session?.fairyUnlocked?.() ?? true,
                 };
             },
             set: (p) => {

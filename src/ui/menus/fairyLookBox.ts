@@ -12,11 +12,6 @@ export function renderFairyLookBox(ctx: UiContext, box: HTMLElement): void {
     if (!look) return;
     const cur = look.get();
     box.append(h('h4', { text: 'Hada guía' }));
-    // PN1-02: hasta ganarla, el apartado solo lo dice.
-    if (!cur.unlocked) {
-        box.append(h('p.hint', { text: 'Aún no te acompaña ningún hada.' }));
-        return;
-    }
     if (!cur.enabled) box.append(h('p.hint', { text: 'Apagada en Opciones › Juego.' }));
 
     const skins = h('div.fairy-skins', { role: 'group', 'aria-label': 'Skin del hada' });

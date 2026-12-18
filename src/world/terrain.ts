@@ -5,6 +5,7 @@ import { pathEdgeDistance, type PathDef } from '../sim/paths';
 import { fbm, type FbmDef } from './noise';
 import type { WorldBounds, WorldShape } from './shape';
 import type { PierDef } from './piers';
+import { pondReach, type PondLobe } from './pondShape';
 
 const COAST_WOBBLE: FbmDef = { scale: 70, octaves: 3, persistence: 0.5 };
 /** Metros tierra adentro en los que el suelo baja hacia el mar. */
@@ -36,6 +37,10 @@ export interface PondDef {
     depth: number;
     /** Ancho de la orilla que baja hasta el agua (m). */
     shore: number;
+    /** PN1-20: círculos que se suman al principal para un estanque irregular (`pondShape.ts`). */
+    lobes?: PondLobe[];
+    /** PN1-20: metros sin vegetación desde el círculo del agua (por defecto `shore + 1`). */
+    clear?: number;
 }
 
 export interface TerrainDef {
@@ -94,7 +99,7 @@ function flatWeight(def: TerrainDef, x: number, z: number): number {
     }
     // Alrededor de un estanque el terreno se aplana para que el agua quede a nivel.
     for (const p of def.ponds) {
-        w = Math.max(w, smoothstep(p.radius + p.shore + 6, p.radius + p.shore, Math.hypot(x - p.x, z - p.y)));
+        w = Math.max(w, smoothstep(p.radius + p.shore + 6, p.radius + p.shore, pondReach(p, x, z)));
     }
     return w;
 }
@@ -374,11 +379,17 @@ export function naturalHeight(def: TerrainDef, x: number, z: number, shape?: Wor
     const lowNoise: FbmDef = { scale: n.scale * 2, octaves: 1, persistence: 1 };
     const base = (fbm(x, z, n, def.seed) - 0.5) * 2 * n.amplitude;
     // Las zonas planas tienden a una versión suave del relieve, no a y = 0.
-    const flatTarget = (fbm(x, z, lowNoise, def.seed + 77) - 0.5) * n.amplitude;
+    let flatTarget = (fbm(x, z, lowNoise, def.seed + 77) - 0.5) * n.amplitude;
+    // PN1-20: el llano alrededor de un estanque queda a la altura de su centro, donde se mide el agua
+    // (`pondWaterLevel`). Si siguiera al relieve suave, un lado de la orilla quedaría bajo el agua.
+    for (const p of def.ponds) {
+        const wp = smoothstep(p.radius + p.shore + 6, p.radius + p.shore, pondReach(p, x, z));
+        if (wp > 0) flatTarget += (flatTargetAt(def, p.x, p.y) - flatTarget) * wp;
+    }
     const w = flatWeight(def, x, z);
     let y = base * (1 - w) + flatTarget * w;
     for (const p of def.ponds)
-        y -= p.depth * smoothstep(p.radius + p.shore, p.radius * 0.55, Math.hypot(x - p.x, z - p.y));
+        y -= p.depth * smoothstep(p.radius + p.shore, p.radius * 0.55, pondReach(p, x, z));
     if (shape) {
         y += shape.macro(x, z);
         // La costa ondula: el contorno del atlas es de líneas rectas.
@@ -444,7 +455,7 @@ export function computeSplatRegion(
                 );
             }
             for (const p of def.ponds)
-                dirt = Math.max(dirt, 0.85 * smoothstep(p.radius + p.shore, p.radius, Math.hypot(x - p.x, z - p.y)));
+                dirt = Math.max(dirt, 0.85 * smoothstep(p.radius + p.shore, p.radius, pondReach(p, x, z)));
             dirt *= 1 - path;
             const grass = Math.max(0, 1 - path - dirt);
             const o = (j * res + i) * 4;

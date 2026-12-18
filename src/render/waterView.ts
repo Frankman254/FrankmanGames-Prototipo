@@ -10,6 +10,7 @@ import {
     TransformNode,
     Vector3,
     VertexBuffer,
+    VertexData,
     type LinesMesh,
     type Scene,
     type Texture,
@@ -27,11 +28,12 @@ export function pondColor(t: number): [number, number, number, number] {
     const k = Math.min(1, Math.max(0, t)) ** 0.8;
     return [0, 1, 2, 3].map((i) => DEEP[i]! + (SHALLOW[i]! - DEEP[i]!) * k) as [number, number, number, number];
 }
-import { pondWaterLevel, type HeightField, type TerrainDef } from '../world/terrain';
+import { pondWaterLevel, type HeightField, type PondDef, type TerrainDef } from '../world/terrain';
+import { pondBounds, pondReach, type PondShape } from '../world/pondShape';
 
 /** Corte de un rayo con la superficie del primer estanque que atraviesa (mira hacia abajo). */
 export function waterPointAlongRay(
-    ponds: ReadonlyArray<{ x: number; y: number; radius: number; level: number }>,
+    ponds: ReadonlyArray<PondShape & { level: number }>,
     o: { x: number; y: number; z: number },
     d: { x: number; y: number; z: number },
 ): { x: number; y: number } | null {
@@ -43,7 +45,7 @@ export function waterPointAlongRay(
         if (t <= 0 || t >= bestT) continue;
         const x = o.x + d.x * t;
         const z = o.z + d.z * t;
-        if (Math.hypot(x - p.x, z - p.y) > p.radius) continue;
+        if (pondReach(p, x, z) > p.radius) continue;
         best = { x, y: z };
         bestT = t;
     }
@@ -134,6 +136,10 @@ export class WaterView {
         this.surfaces.length = 0;
         for (const p of this.terrain.ponds) {
             const radius = p.radius + p.shore * 0.6;
+            if (p.lobes?.length) {
+                this.surfaces.push(this.lobedSurface(p, radius));
+                continue;
+            }
             const disc = MeshBuilder.CreateDisc(`pond-${p.x}-${p.y}`, { radius, tessellation: 64 }, this.scene);
             const pos = disc.getVerticesData(VertexBuffer.PositionKind)!;
             const colors: number[] = [];
@@ -147,6 +153,52 @@ export class WaterView {
             disc.isPickable = false;
             this.surfaces.push(disc);
         }
+    }
+
+    /**
+     * PN1-20: estanque con lóbulos. Una rejilla de medio metro sobre la caja del agua, con el mismo
+     * degradado que el disco (`pondColor`) medido con `pondReach`; los triángulos que quedan del todo
+     * fuera de la orilla no se crean. El agua es una sola malla: los lóbulos no se pisan entre sí.
+     */
+    private lobedSurface(p: PondDef, radius: number): Mesh {
+        const STEP = 0.5;
+        const b = pondBounds(p, radius - p.radius + STEP);
+        const nx = Math.ceil((b.x1 - b.x0) / STEP);
+        const nz = Math.ceil((b.y1 - b.y0) / STEP);
+        const positions: number[] = [];
+        const colors: number[] = [];
+        const t: number[] = [];
+        for (let j = 0; j <= nz; j++)
+            for (let i = 0; i <= nx; i++) {
+                const x = b.x0 + i * STEP;
+                const z = b.y0 + j * STEP;
+                positions.push(x - p.x, 0, z - p.y);
+                const k = pondReach(p, x, z) / radius;
+                t.push(k);
+                colors.push(...pondColor(k));
+            }
+        const indices: number[] = [];
+        const row = nx + 1;
+        const tri = (a: number, c: number, d: number): void => {
+            if (t[a]! <= 1 || t[c]! <= 1 || t[d]! <= 1) indices.push(a, c, d);
+        };
+        for (let j = 0; j < nz; j++)
+            for (let i = 0; i < nx; i++) {
+                const v = j * row + i;
+                tri(v, v + 1, v + 1 + row);
+                tri(v, v + 1 + row, v + row);
+            }
+        const normals: number[] = [];
+        VertexData.ComputeNormals(positions, indices, normals);
+        const data = new VertexData();
+        Object.assign(data, { positions, indices, normals, colors });
+        const mesh = new Mesh(`pond-${p.x}-${p.y}`, this.scene);
+        data.applyToMesh(mesh);
+        mesh.hasVertexAlpha = true;
+        mesh.position.set(p.x, pondWaterLevel(this.terrain, p), p.y);
+        mesh.material = this.waterMat;
+        mesh.isPickable = false;
+        return mesh;
     }
 
     /** Círculos de los bancos de peces: aparecen, nadan y se quitan al agotarse. */
@@ -239,6 +291,7 @@ export class WaterView {
                 x: p.x,
                 y: p.y,
                 radius: p.radius,
+                lobes: p.lobes,
                 level: pondWaterLevel(this.terrain, p),
             })),
             ray.origin,

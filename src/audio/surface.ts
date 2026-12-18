@@ -4,6 +4,7 @@
 import type { PathDef } from '../sim/paths';
 import { pathEdgeDistance } from '../sim/paths';
 import type { Rng } from '../sim/rng';
+import { pondReach, type PondShape } from '../world/pondShape';
 
 export const SURFACES = ['grass', 'path', 'sand', 'wood', 'stone', 'water'] as const;
 export type Surface = (typeof SURFACES)[number];
@@ -12,7 +13,7 @@ export interface SurfaceProbe {
     /** Piso de mazmorra: losas de piedra. */
     interior: boolean;
     paths: readonly PathDef[];
-    ponds: ReadonlyArray<{ x: number; y: number; radius: number }>;
+    ponds: ReadonlyArray<PondShape>;
     /** Muelles (donde se sube a la lancha): tablas de madera. */
     docks: ReadonlyArray<{ x: number; y: number }>;
     seaLevel: number;
@@ -41,7 +42,7 @@ export function stepAllowed(now: number, last: number): boolean {
 export function footstepSurface(s: SurfaceProbe, x: number, y: number): Surface {
     if (s.interior) return 'stone';
     for (const d of s.docks) if (Math.hypot(x - d.x, y - d.y) <= DOCK_RADIUS) return 'wood';
-    for (const p of s.ponds) if (Math.hypot(x - p.x, y - p.y) <= p.radius) return 'water';
+    for (const p of s.ponds) if (pondReach(p, x, y) <= p.radius) return 'water';
     if (pathEdgeDistance(s.paths, x, y) < PATH_EDGE) return 'path';
     if (s.height(x, y) < s.seaLevel + SAND_ABOVE_SEA) return 'sand';
     return 'grass';

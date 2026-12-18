@@ -11,6 +11,7 @@ import { fbm, type FbmDef } from './noise';
 import { biomeAt, type BiomeDef, type PropDef } from './scatter';
 import type { FlatAreaDef, PondDef } from './terrain';
 import { URBANIZACION, insideLot, insideStreet } from './urbanizacion';
+import { pondReach } from './pondShape';
 
 export const AMBIENT_RINGS = ['detail', 'prop'] as const;
 export type AmbientRing = (typeof AMBIENT_RINGS)[number];
@@ -312,7 +313,7 @@ export function scatterAmbient(
                 if (layer.pathBand && (edge < layer.pathBand[0] || edge > layer.pathBand[1])) continue;
                 if (!layer.inFlatAreas && site.flatAreas.some((a) => Math.hypot(x - a.x, z - a.y) < a.radius + 2))
                     continue;
-                if (site.ponds.some((p) => Math.hypot(x - p.x, z - p.y) < p.radius + 1)) continue;
+                if (site.ponds.some((p) => pondReach(p, x, z) < p.radius + 1)) continue;
                 if (site.props.some((p) => Math.abs(x - p.x) < p.w / 2 + 0.4 && Math.abs(z - p.y) < p.d / 2 + 0.4))
                     continue;
                 if (blockers.some((b) => Math.hypot(x - b.x, z - b.y) < b.r)) continue;

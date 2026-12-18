@@ -208,12 +208,6 @@ let world = new World(data, {
 /** Rejilla del mundo abierto (no cambia): para decidir si un sitio guardado se puede pisar. */
 const outdoorGrid = world.grid;
 let session: GameSession | null = null;
-/** PN1-02: el hada se ve si la opción está encendida y el personaje ya la ganó. */
-let guideFairyOn = true;
-let fairyOwned = false;
-function applyFairyEnabled(): void {
-    view.fairy.setEnabled(guideFairyOn && fairyOwned);
-}
 /** Herramientas de prueba (partidas de prueba, medidor de daño): en `npm run dev` o con la marca `frankmangames.dev` = "1". */
 const devTools = !benchMode && (import.meta.env.DEV || readDevFlag());
 /** Segundos jugados con el personaje en curso (van en el guardado). */
@@ -2287,14 +2281,9 @@ function recallToStone(stone = stones.respawn): void {
 }
 
 /** HADA-02: el hada de cada personaje lleva la skin y el color que eligió en la mochila. */
-const applyFairyLook = (s: {
-    fairyLook?(): { skin: string; color: string } | null;
-    fairyUnlocked?(): boolean;
-}): void => {
+const applyFairyLook = (s: { fairyLook?(): { skin: string; color: string } | null }): void => {
     const look = s.fairyLook?.() ?? null;
     view.fairy.setLook(look?.skin ?? FAIRY.skins[0]?.id ?? 'cocuyo', look?.color ?? FAIRY_DEFAULT_COLOR);
-    fairyOwned = s.fairyUnlocked?.() ?? true;
-    applyFairyEnabled();
 };
 
 menus?.onSession((s) => {
@@ -2409,8 +2398,7 @@ menus?.onOptions((o) => {
     view.applyGraphics(o);
     view.showDamageNumbers = o.damageNumbers;
     view.showEnemyLabels = o.enemyLabels;
-    guideFairyOn = o.guideFairy;
-    applyFairyEnabled();
+    view.fairy.setEnabled(o.guideFairy);
     view.enemies.barMode = o.enemyBars;
     view.spellFx.showRange = o.showSpellRange;
     // JUG-03: activar/desactivar pausa de impacto y sacudida.

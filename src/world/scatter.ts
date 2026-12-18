@@ -13,6 +13,7 @@ import { fbm, type FbmDef } from './noise';
 import { type HeightField, type TerrainDef } from './terrain';
 import { pathEdgeDistance } from '../sim/paths';
 import { URBANIZACION, insideLot, insideStreet } from './urbanizacion';
+import { pondReach } from './pondShape';
 
 /** Tamaño de página: el mismo reparto en la parcela y en el mundo (data/terrain.json). */
 const SCATTER_PAGE = 128;
@@ -405,7 +406,7 @@ export function scatterRegion(
                 if (!k.inFlatAreas && terrain.flatAreas.some((a) => Math.hypot(x - a.x, z - a.y) < a.radius + 2))
                     continue;
                 if (start && Math.hypot(x - start.x, z - start.y) < veg.clearRadiusAroundStart) continue;
-                if (terrain.ponds.some((p) => Math.hypot(x - p.x, z - p.y) < p.radius + p.shore + 1)) continue;
+                if (terrain.ponds.some((p) => pondReach(p, x, z) < p.radius + (p.clear ?? p.shore + 1))) continue;
                 if (veg.props.some((p) => insideRect({ x, y: z }, p, 0.8))) continue;
                 // CLA-CASA2: en los lotes de la urbanización sólo hierba; en la calle, nada.
                 // Árboles y arbustos más lejos, para que la copa no tape la calzada ni el lote.

@@ -6,6 +6,7 @@
 import type { PathDef } from '../sim/paths';
 import { fbm } from './noise';
 import { smoothstep, type HeightField, type TerrainDef } from './terrain';
+import { pondReach } from './pondShape';
 
 /** Familias de suelo, en el orden de los canales: mapa A = 0–3, mapa B = 4–6. */
 export const GROUND_FAMILIES = [
@@ -147,7 +148,7 @@ export function groundAt(inp: GroundInputs, x: number, z: number): GroundSample 
         dirt = Math.max(dirt, a.dirt * smoothstep(a.radius + a.falloff * 0.5, a.radius * 0.6, Math.hypot(x - a.x, z - a.y)));
     }
     for (const p of def.ponds)
-        dirt = Math.max(dirt, 0.85 * smoothstep(p.radius + p.shore, p.radius, Math.hypot(x - p.x, z - p.y)));
+        dirt = Math.max(dirt, 0.85 * smoothstep(p.radius + p.shore, p.radius, pondReach(p, x, z)));
 
     // Precedencia: sendero > arena húmeda > arena seca > roca > hojarasca > baldío > pasto.
     let left = 1;
