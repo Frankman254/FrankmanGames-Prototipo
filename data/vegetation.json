@@ -4,8 +4,8 @@
   "seed": 9001,
   "chunkMeters": 64,
   "clearRadiusAroundStart": 6,
-  "_treeClearance": "ISLA-01 (creador, 2026-12-07: «evitar mucha densidad de arboles, arboles que esten muy a esturturas»): ningún árbol a menos de `structures` m de la plataforma de una estructura (casas, Piedras, talleres, el faro…; la plataforma ya lleva 1 m de margen) ni a menos de `paths` m del borde de un camino. Ninguna mata ni roca sobre una plataforma. PROPUESTA.",
-  "treeClearance": { "structures": 3, "paths": 3 },
+  "_treeClearance": "ISLA-01 (creador, 2026-12-07: «evitar mucha densidad de arboles, arboles que esten muy a esturturas»): ningún árbol a menos de `structures` m de la plataforma de una estructura (casas, Piedras, talleres, el faro…; la plataforma ya lleva 1 m de margen) ni a menos de `paths` m del borde de un camino. Junto a un estanque, el tronco queda `ponds` m más allá de su `clear`: es la copa más ancha (ceiba, 5,8 m) a la escala mayor de un árbol (1,4), para que ninguna copa tape la orilla de pesca (PN1-22). Ninguna mata ni roca sobre una plataforma. PROPUESTA.",
+  "treeClearance": { "structures": 3, "paths": 3, "ponds": 8.2 },
   "forestNoise": { "scale": 46, "octaves": 3, "persistence": 0.5 },
   "wind": { "speed": 1.4, "strength": 1.0 },
   "kinds": {

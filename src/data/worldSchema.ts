@@ -280,7 +280,11 @@ export function parseVegetation(raw: unknown): VegetationDef {
     treeClearance: (() => {
       const tr = r.child('treeClearance');
       const t = tr.obj(o['treeClearance']);
-      return { structures: tr.num(t, 'structures', { min: 0 }), paths: tr.num(t, 'paths', { min: 0 }) };
+      return {
+        structures: tr.num(t, 'structures', { min: 0 }),
+        paths: tr.num(t, 'paths', { min: 0 }),
+        ponds: tr.num(t, 'ponds', { min: 0 }),
+      };
     })(),
     forestNoise: readFbm(r.child('forestNoise'), o['forestNoise']),
     wind: { speed: windR.num(windO, 'speed', { min: 0 }), strength: windR.num(windO, 'strength', { min: 0, max: 5 }) },

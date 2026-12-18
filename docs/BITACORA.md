@@ -3,6 +3,7 @@
 - Roble, ciprés, plátano, cafeto, caña, arbusto, flor, cuipo y heliconia usaban aún las piezas genéricas de `vegetacion.glb`. Ahora salen de `assets/models/vegetacion_codex.glb`: los GLB de Codex en `work/codex-cdxveg02/`, unidos sin tocar geometría por `scripts/integrar_arboles_codex.py interior`, con tres portes y corteza propia en roble, ciprés, cuipo y tallo del plátano. Registrado en `PROCEDENCIA.md`.
 - Plano en `work/claude-pn122/PLANO.md`: para qué sirve cada pieza grande y cada PNJ de la isla, y cinco zonas cosechables propuestas a Oficios (`professions.json` no es de esta sesión). Lista de modelos viejos: CDX-VEG-02 y CDX-VIEJO-01…04 a cero; CDX-VIEJO-06 (interiores) sigue sin entrega de Codex.
 - Validación: `tests/world/pn1_22_flora.test.ts` (piezas, portes, color, presupuesto de 5000 triángulos y UV de las cortezas). Electron en `work/claude-pn122/shots/` (`flora.log` sin errores).
+- Aviso de Oficios: un corotú con el tronco a 11 m del estanque tapaba la orilla con la copa. Junto a un estanque, los árboles se apartan ahora `treeClearance.ponds` (8,2 m, la copa más ancha a la escala mayor) además del `clear`. Prueba `tests/world/pn1_22_estanqueCopas.test.ts`; captura `work/claude-pn122/shots/pn122-estanque-alto.jpg`.
 
 ## 2026-12-18 · PN1-12, objetos de misión (Claude)
 

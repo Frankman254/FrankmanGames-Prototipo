@@ -229,7 +229,8 @@ export interface VegetationDef {
      * borde de un camino, aunque el tipo pida menos. Ninguna planta que no sea hierba o flor
      * crece sobre una plataforma.
      */
-    treeClearance: { structures: number; paths: number };
+    /** `ponds`: copa que se suma al `clear` de un estanque para los árboles (PN1-22). */
+    treeClearance: { structures: number; paths: number; ponds: number };
     forestNoise: FbmDef;
     wind: { speed: number; strength: number };
     kinds: Record<string, ScatterKindDef>;
@@ -406,7 +407,10 @@ export function scatterRegion(
                 if (!k.inFlatAreas && terrain.flatAreas.some((a) => Math.hypot(x - a.x, z - a.y) < a.radius + 2))
                     continue;
                 if (start && Math.hypot(x - start.x, z - start.y) < veg.clearRadiusAroundStart) continue;
-                if (terrain.ponds.some((p) => pondReach(p, x, z) < p.radius + (p.clear ?? p.shore + 1))) continue;
+                // Los árboles cuentan además su copa: el tronco fuera de `clear` no basta si la copa
+                // cubre la orilla donde se lanza (PN1-22, aviso de Oficios en el estanque de Iguanera).
+                const crown = tree ? veg.treeClearance.ponds : 0;
+                if (terrain.ponds.some((p) => pondReach(p, x, z) < p.radius + (p.clear ?? p.shore + 1) + crown)) continue;
                 if (veg.props.some((p) => insideRect({ x, y: z }, p, 0.8))) continue;
                 // CLA-CASA2: en los lotes de la urbanización sólo hierba; en la calle, nada.
                 // Árboles y arbustos más lejos, para que la copa no tape la calzada ni el lote.
