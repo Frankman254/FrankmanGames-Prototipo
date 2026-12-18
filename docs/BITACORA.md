@@ -1,3 +1,11 @@
+## 2026-12-18 · PN1-08, misiones como grafo de fases (Claude)
+
+- Una misión puede declarar `phases` en `data/rpg/quests.json`: fases con sus objetivos (`mode` `all`, todos en cualquier orden, o `any`, basta uno) y salidas (`exits`) que eligen la fase siguiente según el objetivo cumplido (`ifObjective`) o condiciones de diálogo (`if`), hasta `end`. Sin `phases`, una fase por objetivo en orden, como en PN1-04. Lógica en `src/rpg/questGraph.ts`; la carga rechaza fases repetidas, objetivos sin fase y salidas hacia atrás (sin ciclos).
+- El camino no se guarda: se rehace desde el progreso plano, así que los guardados de antes cargan igual. El diario enseña el camino tomado y lo que sigue hasta la próxima rama; las ramas no elegidas no salen ni cuentan.
+- Las misiones de Iguanera llevan ya sus fases, con el mismo orden de antes salvo el pasaje de Nena: percas y carpa van en una sola fase y se reúnen en cualquier orden. No se han inventado ramas de historia: quedan para cuando el creador las escriba.
+- Electron: `work/claude-pn1-misiones/pn1-08-diario-pasaje.jpg` (pesca cumplida y las dos partes del pago abiertas a la vez).
+- Validación: `tests/rpg/pn1_08_grafo.test.ts` (9), `tests/rpg`, `tests/data`, `tests/ui` y `typecheck` sobre HEAD con el cambio. Fallan aparte `i18nContent` por `fairy_jar` (PN1-02, de otra sesión) y `ui03_mountLooks`, que también falla en HEAD.
+
 ## 2026-12-18 · PN1-06, salida de Iguanera en lancha (Claude)
 
 - Muelles de tablas en Iguanera y Pedasol con la pieza `escena_muelle_tramo` de Codex (CDX-VIEJO-02, nunca integrada): el tablado se pisa aunque haya agua debajo (`src/world/piers.ts`, `SwitchableHeightField`, máscara de `pages.ts`). Los tramos no salían porque `LandmarkView` borraba el `__root__` del glTF al quedarse con un nodo.
