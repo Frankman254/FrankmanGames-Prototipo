@@ -1,3 +1,11 @@
+## 2026-12-18 · PN1-09, diálogos según el estado de las misiones (Claude)
+
+- Al saludar, el PNJ dice lo que toca: primero lo que ya puedes entregarle (`readyText`, campo nuevo), luego lo que falta (`progressText` si la misión es suya; `waitText`, nuevo, si sólo la recibe). La misión seguida va delante. Sin nada en curso, su diálogo de siempre (genérico o según la historia). Lógica en `QuestLog.greetingFor` y `lineFor` (`src/rpg/quests.ts`).
+- Con varias misiones sobre el mismo PNJ no chocan: el saludo es de una y las demás quedan en «Sobre…», cada una con la voz de ese PNJ (Nena ya no repite el encargo de Eligio). No se repite en opción la que ya dijo al saludar; `tests/rpg/quests.test.ts` se ajustó a eso.
+- Las 13 misiones de Iguanera llevan su `readyText` y, las que se entregan a Nena sin ser suyas, su `waitText`; texto provisional y su inglés. `waitText` pasa a ser texto traducible, así que la espera de la lancha (`data/stones.json`) también tiene inglés.
+- Electron: `work/claude-pn1-misiones/pn1-09-nena-dos-misiones.jpg` (pasaje y anguila a la vez) y `pn1-09-nena-anguila.jpg`.
+- Validación: `tests/rpg/pn1_09_dialogos.test.ts` (4), `tests/rpg`, `tests/data`, `tests/ui` y `typecheck` sobre HEAD con el cambio. Falla aparte `ui03_mountLooks`, que también falla en HEAD.
+
 ## 2026-12-18 · PN1-08, misiones como grafo de fases (Claude)
 
 - Una misión puede declarar `phases` en `data/rpg/quests.json`: fases con sus objetivos (`mode` `all`, todos en cualquier orden, o `any`, basta uno) y salidas (`exits`) que eligen la fase siguiente según el objetivo cumplido (`ifObjective`) o condiciones de diálogo (`if`), hasta `end`. Sin `phases`, una fase por objetivo en orden, como en PN1-04. Lógica en `src/rpg/questGraph.ts`; la carga rechaza fases repetidas, objetivos sin fase y salidas hacia atrás (sin ciclos).
