@@ -54,10 +54,14 @@ describe('JL-407: accesibilidad por teclado de barra y menús principales', () =
     });
 
     it('los controles de fila y plegado anuncian su estado actual', () => {
-        expect(hud).toContain("'aria-pressed'");
+        // PN1-28: los botones de fila ya no son interruptores (1, 2, 3 con aria-pressed) sino acciones
+        // («+» y «−»): anuncian lo que hacen con su aria-label y se apagan si no hay nada que hacer.
+        expect(hud).toContain('b.remove.disabled = !canRemoveRow(');
         expect(hud).toContain("'aria-expanded'");
         expect(hud).toContain("'aria-label'");
-        expect(hud).toContain("tr(r < this.visibleRows ? 'Visible' : 'Oculta').toLowerCase()");
+        // PN1-28 (creador, 2026-12-16): los botones 1, 2 y 3 pasaron a «+» y «−»; dicen qué hacen.
+        expect(hud).toContain("tr('Añadir una fila de hechizos')");
+        expect(hud).toContain("b.remove.setAttribute('aria-label', removeLabel)");
     });
 
     it('la barra y el menú del sistema muestran foco visible', () => {

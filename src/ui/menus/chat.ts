@@ -142,12 +142,11 @@ export class ChatBox {
         openEmotes.innerHTML = systemIcon('emotes');
         openEmotes.setAttribute('aria-label', tr('Gestos'));
         openEmotes.setAttribute('aria-expanded', 'false');
-        // Grip para el modo «Editar interfaz» (F02). Se crea aquí para que siempre exista,
-        // incluso si hudLayout.attach() se llama antes o después de este constructor.
-        const grip = h('div.hud-grip', { title: 'Mover: Chat' }, h('span', { text: 'Chat' }));
         const send = button('Enviar', () => this.submit(), 'small', 'Enviar');
         const row = h('div.chat-row', null, openEmotes, this.input, send);
-        this.el.append(this.tabs, this.filtersBar, this.lines, row, grip);
+        // PN1-28: el chat ya no trae su propio botón de mover; se mueve como todo (Alt + arrastrar o
+        // «Editar interfaz»), con el asa que le pone `HudLayout.attach`.
+        this.el.append(this.tabs, this.filtersBar, this.lines, row);
         document.body.appendChild(this.emoteWindow);
         this.bubble.hidden = true;
         bubbleParent.appendChild(this.bubble);

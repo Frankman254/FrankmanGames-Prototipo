@@ -15,7 +15,6 @@
  "Golpe evitado": "Hit avoided",
  "La mascota recoge botín": "Your pet picks up loot",
  "Nombre del perfil": "Profile name",
- "Arrastra cada elemento por su asa.": "Drag each element by its handle.",
  "Perfil": "Profile",
  "Nuevo": "New",
  "Restablecer": "Reset",
@@ -360,8 +359,6 @@
  "Cofre abierto": "Opened chest",
  "Escalera de bajada": "Stairs down",
  "Escalera de subida": "Stairs up",
- "Fila {n}: {state}": "Row {n}: {state}",
- "Visible": "Visible",
  "Pulsar dos veces": "Press twice",
  "Mantener y soltar": "Hold and release",
  "Pulsar una vez": "Press once",
@@ -426,7 +423,6 @@
  "Recurso máximo y regeneración": "Max resource and regeneration",
  "Movimiento y Táctica": "Movement and Tactics",
  "Puntos que gasta cada «+»": "Points each «+» costs",
- "Mover: Chat": "Move: Chat",
  "Pecho": "Chest",
  "Huaca": "Huaca",
  "Tipo:": "Type:",
@@ -544,5 +540,9 @@
   "Recibes: ": "You receive: ",
   "+{amount} monedas": "+{amount} coins",
   "Hechizo aprendido: ": "Spell learned: ",
-  " sube a rango {rank}": " rises to rank {rank}"
+  " sube a rango {rank}": " rises to rank {rank}",
+  "Añadir una fila de hechizos": "Add a spell row",
+  "Quitar la última fila de hechizos": "Remove the last spell row",
+  "Quitar la fila {n} de hechizos": "Remove spell row {n}",
+  "Arrastra cada elemento por su asa. Fuera de este modo, Alt + arrastrar.": "Drag each element by its handle. Outside this mode, Alt + drag."
 }

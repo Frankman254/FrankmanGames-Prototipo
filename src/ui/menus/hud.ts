@@ -15,6 +15,16 @@ import { pulseText, spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
 import { unusedHotbarRows } from './hotbarRows';
+import {
+    addRow,
+    canAddRow,
+    canRemoveRow,
+    parseRowStates,
+    removeRow,
+    rowVisible,
+    serializeRowStates,
+    type RowState,
+} from './hotbarRowControls';
 
 interface HotSlot {
     root: HTMLElement;
@@ -84,10 +94,19 @@ export class GameHud {
     private statusKey = '';
     private petKey = '';
     private classKey = '';
-    /** BAR-01: filas visibles de la barra (1–3). Se guarda en localStorage. */
-    private visibleRows = 2;
+    /** PN1-28: estado de cada fila de la barra (quitada, de serie o añadida). Se guarda en localStorage. */
+    private rowStates: RowState[] = [1, 1, 0];
+    /** UI-PUL-04: filas vacías sin nada debajo (de serie no se ven). */
+    private unusedRows: boolean[] = [];
     private readonly rowsContainer: HTMLElement;
+    /**
+     * PN1-28: las filas por número. Con la barra separada las filas 2 y 3 salen del contenedor, y
+     * buscarlas por su posición en él dejaba sin tocar justo esas (sus botones no hacían nada).
+     */
+    private readonly rowEls: HTMLElement[] = [];
+    /** PN1-28: «−» y «+» de la barra unida (con la barra separada, cada fila lleva los suyos). */
     private readonly rowToggles: HTMLElement;
+    private readonly rowButtons: { add: HTMLButtonElement; remove: HTMLButtonElement | null; row: number | null }[] = [];
     /** Posiciones absolutas guardadas para cada fila cuando está separada (modo split). */
     private readonly rowPositions: Map<number, number> = new Map();
 
@@ -168,7 +187,7 @@ export class GameHud {
         const keys = this.ctx.keys;
         // BAR-01: hasta 3 filas de 10 huecos, con control de visibilidad.
         this.rowsContainer = h('div.hud-slot-rows');
-        const rowEls: HTMLElement[] = [];
+        const rowEls = this.rowEls;
         for (let r = 0; r * HOTBAR_ROW < HOTBAR_SLOTS; r++) {
             const line = h('div.hud-slot-row', { 'data-row': String(r) });
             for (let i = r * HOTBAR_ROW; i < Math.min(HOTBAR_SLOTS, (r + 1) * HOTBAR_ROW); i++)
@@ -178,29 +197,33 @@ export class GameHud {
         }
         row.appendChild(this.rowsContainer);
 
-        // BAR-01: control de filas visibles (pequeño, junto a la barra).
-        this.visibleRows = this.loadVisibleRows();
-        this.rowToggles = h('div.hud-row-toggles');
-        const toggleBtn = (r: number) => {
-            const label = trf('Fila {n}: {state}', {
-                n: r + 1,
-                state: tr(r < this.visibleRows ? 'Visible' : 'Oculta').toLowerCase(),
-            });
-            const b = h('button.hud-row-toggle', {
-                type: 'button',
-                title: label,
-                'aria-label': label,
-                'aria-pressed': r < this.visibleRows ? 'true' : 'false',
-            });
-            b.textContent = String(r + 1);
-            b.classList.toggle('on', r < this.visibleRows);
-            b.addEventListener('click', (e) => {
+        // PN1-28: «−» y «+» quitan y añaden filas. Un juego para la barra unida y otro en cada fila,
+        // que solo se ve con la barra separada (cada barra suelta lleva sus controles).
+        this.rowStates = this.loadRowStates();
+        this.unusedRows = rowEls.map(() => false);
+        const rowControls = (cls: string, row: number | null): HTMLElement => {
+            const box = h(`div.${cls}`);
+            const remove =
+                row === 0
+                    ? null
+                    : h('button.hud-row-toggle.hud-row-remove', { type: 'button', text: '−' });
+            const add = h('button.hud-row-toggle.hud-row-add', { type: 'button', text: '+' });
+            remove?.addEventListener('click', (e) => {
                 e.stopPropagation();
-                this.toggleRow(r);
+                this.removeHotbarRow(row ?? undefined);
             });
-            this.rowToggles.appendChild(b);
+            add.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.addHotbarRow();
+            });
+            // El clic no arrastra la sección ni mueve al personaje.
+            box.addEventListener('pointerdown', (e) => e.stopPropagation());
+            box.append(add, ...(remove ? [remove] : []));
+            this.rowButtons.push({ add, remove, row });
+            return box;
         };
-        for (let r = 0; r < 3; r++) toggleBtn(r);
+        this.rowToggles = rowControls('hud-row-toggles', null);
+        rowEls.forEach((line, r) => line.appendChild(rowControls('hud-row-ctl', r)));
         this.updateRowVisibility();
         row.appendChild(this.rowToggles);
         const xp = h('div.hud-xp', null, (this.xpFill = h('div.fill')), (this.xpText = h('div.txt')));
@@ -658,8 +681,10 @@ export class GameHud {
                 this.slots.map((sl) => sl.spellId),
                 HOTBAR_ROW,
             );
-            const lines = this.rowsContainer.children;
+            const lines = this.rowEls;
             for (let r = 0; r < lines.length; r++) lines[r]!.classList.toggle('unused', unused[r] === true);
+            this.unusedRows = unused;
+            this.updateRowVisibility();
         }
 
         for (const pot of this.potions) {
@@ -772,61 +797,63 @@ export class GameHud {
         }
     }
 
-    /** BAR-01: filas visibles guardadas en localStorage (por perfil). */
-    private loadVisibleRows(): number {
+    /** Filas guardadas en localStorage («2» de antes o una cifra por fila). */
+    private loadRowStates(): RowState[] {
+        let raw: string | null = null;
         try {
-            const raw = localStorage.getItem('frankmangames.hotbarRows');
-            if (raw !== null) {
-                const n = parseInt(raw, 10);
-                if (n >= 1 && n <= 3) return n;
-            }
+            raw = localStorage.getItem('frankmangames.hotbarRows');
         } catch {
             /* sin almacenamiento */
         }
-        return 2;
+        return parseRowStates(raw, Math.ceil(HOTBAR_SLOTS / HOTBAR_ROW));
     }
 
-    private saveVisibleRows(): void {
+    private saveRowStates(): void {
         try {
-            localStorage.setItem('frankmangames.hotbarRows', String(this.visibleRows));
+            localStorage.setItem('frankmangames.hotbarRows', serializeRowStates(this.rowStates));
         } catch {
             /* sin almacenamiento */
         }
     }
 
-    /** BAR-01: activa o desactiva una fila. Mínimo 1 visible. */
-    toggleRow(rowIndex: number): void {
-        if (rowIndex >= this.visibleRows) {
-            // Activar fila: siempre permitido.
-            this.visibleRows = rowIndex + 1;
-        } else {
-            // Desactivar fila: solo si deja al menos 1 visible.
-            if (this.visibleRows <= 1) return;
-            // Desactivar la fila más alta visible.
-            this.visibleRows = Math.max(1, this.visibleRows - 1);
-        }
-        this.saveVisibleRows();
+    /** PN1-28: «+» enseña la primera fila que no se ve, aunque esté vacía. */
+    addHotbarRow(): void {
+        const next = addRow(this.rowStates, this.unusedRows);
+        if (!next) return;
+        this.rowStates = next;
+        this.saveRowStates();
+        this.updateRowVisibility();
+    }
+
+    /** PN1-28: «−» quita esa fila (barra separada) o la última que se ve (barra unida). La 1 se queda. */
+    removeHotbarRow(row?: number): void {
+        const next = removeRow(this.rowStates, this.unusedRows, row);
+        if (!next) return;
+        this.rowStates = next;
+        this.saveRowStates();
         this.updateRowVisibility();
     }
 
     private updateRowVisibility(): void {
-        const children = this.rowsContainer.children;
+        const children = this.rowEls;
         for (let r = 0; r < children.length; r++) {
-            const line = children[r] as HTMLElement;
-            line.classList.toggle('hidden', r >= this.visibleRows);
+            const line = children[r]!;
+            line.classList.toggle('hidden', this.rowStates[r] === 0 && r > 0);
+            // Añadida con «+»: se ve aunque esté vacía (UI-PUL-04 no la esconde).
+            line.classList.toggle('chosen', this.rowStates[r] === 2);
         }
-        // Actualizar botones.
-        const btns = this.rowToggles.children;
-        for (let r = 0; r < btns.length; r++) {
-            const b = btns[r] as HTMLButtonElement;
-            b.classList.toggle('on', r < this.visibleRows);
-            const label = trf('Fila {n}: {state}', {
-                n: r + 1,
-                state: tr(r < this.visibleRows ? 'Visible' : 'Oculta').toLowerCase(),
-            });
-            b.title = label;
-            b.setAttribute('aria-label', label);
-            b.setAttribute('aria-pressed', String(r < this.visibleRows));
+        const canAdd = canAddRow(this.rowStates, this.unusedRows);
+        for (const b of this.rowButtons) {
+            b.add.disabled = !canAdd;
+            const addLabel = tr('Añadir una fila de hechizos');
+            b.add.title = addLabel;
+            b.add.setAttribute('aria-label', addLabel);
+            if (!b.remove) continue;
+            b.remove.disabled = !canRemoveRow(this.rowStates, this.unusedRows, b.row ?? undefined);
+            const removeLabel =
+                b.row === null ? tr('Quitar la última fila de hechizos') : trf('Quitar la fila {n} de hechizos', { n: b.row + 1 });
+            b.remove.title = removeLabel;
+            b.remove.setAttribute('aria-label', removeLabel);
         }
     }
 
@@ -836,11 +863,11 @@ export class GameHud {
      * pone esas teclas; la muestra aunque esté oculta. 0 = cada fila con las suyas.
      */
     markAccessRow(row: number): void {
-        const lines = this.rowsContainer.children;
+        const lines = this.rowEls;
         for (let r = 0; r < lines.length; r++) {
-            const line = lines[r] as HTMLElement;
+            const line = lines[r]!;
             line.classList.toggle('access-active', row > 0 && r === row);
-            line.classList.toggle('access-shown', row > 0 && r === row && r >= this.visibleRows);
+            line.classList.toggle('access-shown', row > 0 && r === row && !rowVisible(this.rowStates, this.unusedRows, r));
         }
         this.slots.forEach((slot, i) => {
             const r = Math.floor(i / HOTBAR_ROW);
@@ -856,6 +883,6 @@ export class GameHud {
     }
 
     getVisibleRows(): number {
-        return this.visibleRows;
+        return this.rowStates.filter((_, r) => rowVisible(this.rowStates, this.unusedRows, r)).length;
     }
 }

@@ -1206,10 +1206,11 @@ body.windows-locked .win-handle {
     display: none;
 }
 /* UI-PUL-04: fila vacía que el personaje aún no usa; vuelve al arrastrar algo o al editar la interfaz. */
-body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown) {
+/* PN1-28: la fila que el jugador añadió con «+» se ve aunque esté vacía. */
+body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown):not(.chosen) {
     display: none;
 }
-/* BAR-01: botones de fila (1, 2, 3) en una columna estrecha a la derecha de los hechizos
+/* PN1-28: «+» y «−» de filas (antes 1, 2 y 3) en una columna estrecha a la derecha de los hechizos
    (en una línea a su lado la barra no cabía junto al chat a 1366×768; encima tapaban el objeto 0). */
 .hud-slots {
     position: relative;
@@ -1234,9 +1235,28 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     padding-right: 20px;
 }
 .hud-slots.hud-section .hud-row-toggles {
-    left: auto;
-    right: 4px;
-    bottom: 5px;
+    display: none;
+}
+/* PN1-28: con la barra separada cada fila lleva sus «+» y «−» a su derecha. */
+.hud-row-ctl {
+    display: none;
+}
+.hud-slots.hud-section .hud-slot-row[data-row='0'] > .hud-row-ctl,
+.hud-slot-row.hud-section > .hud-row-ctl {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    margin-left: 3px;
+}
+.hud-slot-row.hud-section > .hud-row-ctl .hud-row-toggle,
+.hud-slots.hud-section .hud-row-ctl .hud-row-toggle {
+    width: 14px;
+    height: 14px;
+    font-size: var(--fs-xs);
+}
+.hud-slots.hud-section {
+    padding-right: 4px;
 }
 /* BAR-01: una fila suelta (barra separada) conserva el tamaño de sus casillas. */
 .hud-slot-row.hud-section .hot-slot {
@@ -1260,8 +1280,20 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     color: var(--gold);
     background: rgba(var(--accent-rgb), 0.15);
 }
-.hud-row-toggle:hover {
+.hud-row-toggle:hover:not(:disabled) {
     border-color: var(--gold);
+}
+/* PN1-28: «+» y «−» llevan el color del tema; sin nada que añadir o quitar, apagados. */
+.hud-row-toggle.hud-row-add,
+.hud-row-toggle.hud-row-remove {
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-weight: 700;
+}
+.hud-row-toggle:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 /* BAR-01: badge de rango en esquina del hot-slot */
 .hot-slot .rank {
@@ -2997,8 +3029,12 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     background: rgba(143, 212, 126, 0.12);
 }
 .comp-resist-badge.resist-low {
-    color: #e06060;
+    /* PN1-28: #e06060 daba 4,2:1 sobre el fondo oscuro; con este pasa de 5:1. */
+    color: #f08a8a;
     background: rgba(224, 96, 96, 0.12);
+}
+:root:is([data-theme='claro'], [data-theme='viento']) .comp-resist-badge.resist-low {
+    color: var(--bad);
 }
 .comp-resist-badge.resist-neutral {
     color: var(--ink-faint);

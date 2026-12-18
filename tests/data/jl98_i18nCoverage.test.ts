@@ -82,7 +82,7 @@ describe('JL-98: cobertura i18n', () => {
             'Cofre abierto',
             'Escalera de bajada',
             'Escalera de subida',
-            'Fila {n}: {state}',
+            // 'Fila {n}: {state}' se fue con los botones 1/2/3 de la barra (PN1-28, creador 2026-12-16).
             'Hilo de retorno',
             'Marca de {element}',
             'Reaparecer en {where}',

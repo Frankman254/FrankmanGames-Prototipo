@@ -128,6 +128,11 @@ export function parseLayout(raw: unknown): Record<string, WindowPos> {
     return out;
 }
 
+/** Ventanas que ocupan la pantalla y no se mueven (el mapa grande, PN1-16): llevan `win-fixed`. */
+function isFixed(el: HTMLElement): boolean {
+    return el.classList.contains('win-fixed');
+}
+
 export class WindowLayout {
     locked = false;
     /** Se llama al soltar una ventana arrastrada (p. ej. para apuntarla en un perfil del HUD). */
@@ -163,47 +168,63 @@ export class WindowLayout {
         handle.classList.add('win-handle');
         el.addEventListener('pointerdown', () => this.front(el), true);
         handle.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 || this.locked) return;
+            if (e.button !== 0 || this.locked || isFixed(el)) return;
             // Los botones de la cabecera (cerrar) siguen funcionando.
             if ((e.target as HTMLElement).closest('button, input, select')) return;
-            e.preventDefault();
-            // El punto agarrado se mide en pantalla (con transform y zoom incluidos)
-            // y se mantiene bajo el puntero; `place` se encarga de traducirlo a CSS.
-            const r = el.getBoundingClientRect();
-            const start = { x: r.left, y: r.top };
-            const grab = grabOffset({ x: e.clientX, y: e.clientY }, start);
-            handle.setPointerCapture(e.pointerId);
-            el.classList.add('win-dragging');
-            const move = (ev: PointerEvent): void =>
-                this.place(el, dragCorner({ x: ev.clientX, y: ev.clientY }, grab), start);
-            const up = (ev: PointerEvent): void => {
-                handle.releasePointerCapture(ev.pointerId);
-                handle.removeEventListener('pointermove', move);
-                handle.removeEventListener('pointerup', up);
-                handle.removeEventListener('pointercancel', up);
-                el.classList.remove('win-dragging');
-                const now = el.getBoundingClientRect();
-                this.pos[key] = toFraction(
-                    { x: now.left, y: now.top },
-                    now.width,
-                    now.height,
-                    window.innerWidth,
-                    window.innerHeight,
-                );
-                this.save();
-                this.onMoved?.(key, this.pos[key]);
-            };
-            handle.addEventListener('pointermove', move);
-            handle.addEventListener('pointerup', up);
-            handle.addEventListener('pointercancel', up);
+            this.drag(el, handle, key, e);
         });
+    }
+
+    /**
+     * PN1-28 (creador, 2026-12-16: «poder mover cada cosa sin tener que bloquear la interfaz todo el
+     * rato y que todo funcione de la misma manera»): con Alt pulsado se arrastra la ventana desde
+     * cualquier punto, esté o no «Bloquear ventanas». Devuelve si el clic era de una ventana.
+     */
+    dragFrom(e: PointerEvent): boolean {
+        for (let n = e.target as HTMLElement | null; n; n = n.parentElement) {
+            const key = this.attached.get(n);
+            if (key === undefined) continue;
+            if (isFixed(n)) return false;
+            if (n.offsetParent === null && getComputedStyle(n).position !== 'fixed') return false;
+            this.front(n);
+            this.drag(n, n, key, e);
+            return true;
+        }
+        return false;
+    }
+
+    /** Arrastra `el` desde el clic `e`; `handle` recibe el puntero. Al soltar se guarda dónde quedó. */
+    private drag(el: HTMLElement, handle: HTMLElement, key: string, e: PointerEvent): void {
+        e.preventDefault();
+        // El punto agarrado se mide en pantalla (con transform y zoom incluidos)
+        // y se mantiene bajo el puntero; `place` se encarga de traducirlo a CSS.
+        const r = el.getBoundingClientRect();
+        const start = { x: r.left, y: r.top };
+        const grab = grabOffset({ x: e.clientX, y: e.clientY }, start);
+        handle.setPointerCapture(e.pointerId);
+        el.classList.add('win-dragging');
+        const move = (ev: PointerEvent): void => this.place(el, dragCorner({ x: ev.clientX, y: ev.clientY }, grab), start);
+        const up = (ev: PointerEvent): void => {
+            if (handle.hasPointerCapture(ev.pointerId)) handle.releasePointerCapture(ev.pointerId);
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            el.classList.remove('win-dragging');
+            const now = el.getBoundingClientRect();
+            this.pos[key] = toFraction({ x: now.left, y: now.top }, now.width, now.height, window.innerWidth, window.innerHeight);
+            this.save();
+            this.onMoved?.(key, this.pos[key]);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+        handle.addEventListener('pointercancel', up);
     }
 
     /** Coloca la ventana en su posición guardada (llamar tras mostrarla). */
     restore(el: HTMLElement): void {
         const key = this.attached.get(el);
         const p = key ? this.pos[key] : undefined;
-        if (p) this.place(el, p);
+        if (p && !isFixed(el)) this.place(el, p);
         this.front(el);
     }
 
@@ -236,7 +257,7 @@ export class WindowLayout {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         for (const el of this.attached.keys()) {
-            if (el.classList.contains('win-dragging') || el.offsetParent === null) continue;
+            if (el.classList.contains('win-dragging') || el.offsetParent === null || isFixed(el)) continue;
             // Las que siguen en su sitio de la hoja de estilos solo se tocan si pisan el menú (UI-PUL-01).
             if (!el.classList.contains('win-placed') && !WindowLayout.underMenu(el.getBoundingClientRect(), vw))
                 continue;
@@ -262,7 +283,7 @@ export class WindowLayout {
     refresh(): void {
         for (const [el, key] of this.attached) {
             const p = this.pos[key];
-            if (p && el.offsetParent !== null) this.place(el, p);
+            if (p && el.offsetParent !== null && !isFixed(el)) this.place(el, p);
         }
     }
 

@@ -1809,14 +1809,17 @@ const scenarios = {
             JSON.stringify(escapeState),
         );
 
-        const rowToggle = await js(`document.querySelectorAll('.game-hud .hud-row-toggle')[1]?.getAttribute('aria-pressed')`);
-        await js(`document.querySelectorAll('.game-hud .hud-row-toggle')[1].focus()`);
+        // PN1-28: los botones 1, 2 y 3 pasaron a «+» y «−»; «+» con Enter enseña una fila más.
+        const shownRows = `[...document.querySelectorAll('.game-hud .hud-slot-row')].filter((r) => r.offsetParent).length`;
+        const rowsBefore = await js(shownRows);
+        await js(`document.querySelector('.game-hud .hud-row-toggles .hud-row-add').focus()`);
         await key('Enter', 'Enter');
-        const rowToggleAfter = await js(`document.querySelectorAll('.game-hud .hud-row-toggle')[1]?.getAttribute('aria-pressed')`);
+        const rowsAfter = await js(shownRows);
+        const addLabel = await js(`document.querySelector('.game-hud .hud-row-toggles .hud-row-add')?.getAttribute('aria-label')`);
         check(
-            'JL-407: el botón de filas conmuta con Enter y anuncia su estado',
-            rowToggle === 'true' && rowToggleAfter === 'false',
-            `${rowToggle} → ${rowToggleAfter}`,
+            'JL-407/PN1-28: «+» de filas responde a Enter y se anuncia',
+            rowsAfter === Math.min(3, rowsBefore + 1) && !!addLabel,
+            `${rowsBefore} → ${rowsAfter} (${addLabel})`,
         );
         await js(`document.querySelector('.game-hud .hud-itembar-fold').focus()`);
         await key('Enter', 'Enter');

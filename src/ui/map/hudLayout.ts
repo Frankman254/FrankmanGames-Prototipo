@@ -33,6 +33,11 @@ const CSS_DEFAULT = new Set(['chat', 'minimap', 'combat-log']);
 /** Asas del modo edición que este archivo pone en cada elemento (mover y cambiar tamaño). */
 const EDIT_CHROME = ['.hud-grip', '.hud-scale', '.hud-scale-w', '.hud-scale-h'] as const;
 
+/** PN1-28: escribiendo (chat, nombre de perfil) Alt no es para mover. */
+function isTyping(t: EventTarget | null): boolean {
+    return t instanceof HTMLElement && (t.isContentEditable || t.matches('input:not([type="range"]):not([type="checkbox"]), textarea, select'));
+}
+
 /** PN1-15: las asas que el contenido del elemento quitó al repintarse y hay que volver a poner. */
 export function missingChrome<T>(nodes: readonly T[], isChild: (n: T) => boolean): T[] {
     return nodes.filter((n) => !isChild(n));
@@ -85,7 +90,7 @@ export class HudLayout {
             'div.hud-layout-bar',
             null,
             h('span.hl-title', { text: 'Editar interfaz' }),
-            h('span.hl-hint', { text: 'Arrastra cada elemento por su asa.' }),
+            h('span.hl-hint', { text: 'Arrastra cada elemento por su asa. Fuera de este modo, Alt + arrastrar.' }),
             h('label.hl-field', null, h('span', { text: 'Perfil' }), this.select),
             this.nameInput,
             button(
@@ -115,7 +120,10 @@ export class HudLayout {
         this.toolbar.addEventListener('pointerdown', (e) => e.stopPropagation());
         this.sync();
         // Al cambiar el tamaño de la ventana del juego, cada elemento sigue a su ancla (solo lectura).
-        if (typeof window !== 'undefined') window.addEventListener('resize', () => requestAnimationFrame(() => this.placeAll()));
+        if (typeof window !== 'undefined') {
+            window.addEventListener('resize', () => requestAnimationFrame(() => this.placeAll()));
+            this.installMoveMode();
+        }
     }
 
     /**
@@ -298,33 +306,91 @@ export class HudLayout {
             const key = this.keyOf.get(el);
             if (!key || e.button !== 0 || !this.canDrag()) return;
             if ((e.target as HTMLElement).closest('button, input, select')) return;
-            e.preventDefault();
-            const r = el.getBoundingClientRect();
-            const start = { x: r.left, y: r.top };
-            const grab = { x: e.clientX - r.left, y: e.clientY - r.top };
-            handle.setPointerCapture(e.pointerId);
-            el.classList.add('win-dragging');
-            this.busy = el;
-            const move = (ev: PointerEvent): void => {
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                const now = el.getBoundingClientRect();
-                const c = clampDrag({ x: ev.clientX - grab.x, y: ev.clientY - grab.y }, now.width, now.height, vw, vh, start);
-                placeElement(el, avoidCorner(c, now.width, now.height, vw, vh, getReservedCorner()));
-            };
-            const up = (ev: PointerEvent): void => {
-                handle.releasePointerCapture(ev.pointerId);
-                handle.removeEventListener('pointermove', move);
-                handle.removeEventListener('pointerup', up);
-                handle.removeEventListener('pointercancel', up);
-                el.classList.remove('win-dragging');
-                this.busy = null;
-                this.save(key);
-            };
-            handle.addEventListener('pointermove', move);
-            handle.addEventListener('pointerup', up);
-            handle.addEventListener('pointercancel', up);
+            this.drag(el, handle, key, e);
         });
+    }
+
+    /** Arrastra `el` desde el clic `e`; `handle` recibe el puntero. Al soltar se guarda dónde quedó. */
+    private drag(el: HTMLElement, handle: HTMLElement, key: string, e: PointerEvent): void {
+        e.preventDefault();
+        el.style.zIndex = String(++this.z);
+        const r = el.getBoundingClientRect();
+        const start = { x: r.left, y: r.top };
+        const grab = { x: e.clientX - r.left, y: e.clientY - r.top };
+        handle.setPointerCapture(e.pointerId);
+        el.classList.add('win-dragging');
+        this.busy = el;
+        const move = (ev: PointerEvent): void => {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const now = el.getBoundingClientRect();
+            const c = clampDrag({ x: ev.clientX - grab.x, y: ev.clientY - grab.y }, now.width, now.height, vw, vh, start);
+            placeElement(el, avoidCorner(c, now.width, now.height, vw, vh, getReservedCorner()));
+        };
+        const up = (ev: PointerEvent): void => {
+            if (handle.hasPointerCapture(ev.pointerId)) handle.releasePointerCapture(ev.pointerId);
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            el.classList.remove('win-dragging');
+            this.busy = null;
+            this.save(key);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+        handle.addEventListener('pointercancel', up);
+    }
+
+    // ─── Mover con Alt (PN1-28) ─────────────────────────────────────────────
+
+    /**
+     * PN1-28 (creador, 2026-12-16): «al final lo que queremos es poder mover cada cosa sin tener que
+     * bloquear la interfaz todo el rato y que todo funcione de la misma manera, no que en la del chat
+     * aparece un boton de mover y en las demas interfaces no». Una sola forma, igual para todo:
+     * con Alt pulsado se ven los recuadros de lo que se mueve (como en «Editar interfaz») y se
+     * arrastra cualquier elemento del HUD o ventana desde cualquier punto. No hace falta desbloquear
+     * nada y lo que se suelta se queda donde se deja (UI-EDIT-01). Las ventanas siguen moviéndose
+     * también por su cabecera, como siempre.
+     */
+    private installMoveMode(): void {
+        const set = (on: boolean): void => {
+            if (document.body.classList.contains('ui-move-mode') !== on) document.body.classList.toggle('ui-move-mode', on);
+        };
+        window.addEventListener(
+            'keydown',
+            (e) => {
+                if (e.key !== 'Alt') return;
+                // En Windows, Alt suelto lleva el foco a la barra de menús de la ventana.
+                e.preventDefault();
+                if (!isTyping(e.target)) set(true);
+            },
+            true,
+        );
+        window.addEventListener('keyup', (e) => e.key === 'Alt' && set(false), true);
+        window.addEventListener('blur', () => set(false));
+        // Si Alt se soltó fuera de la ventana del juego, el siguiente movimiento lo nota.
+        window.addEventListener('pointermove', (e) => set(e.altKey && !isTyping(document.activeElement)), true);
+        window.addEventListener(
+            'pointerdown',
+            (e) => {
+                if (!e.altKey || e.button !== 0 || isTyping(e.target)) return;
+                if (this.dragFrom(e) || this.windows.dragFrom(e)) e.stopPropagation();
+            },
+            true,
+        );
+    }
+
+    /** Alt + arrastrar sobre un elemento del HUD: el más de dentro que se mueve por su cuenta. */
+    private dragFrom(e: PointerEvent): boolean {
+        for (let n = e.target as HTMLElement | null; n; n = n.parentElement) {
+            const key = this.keyOf.get(n);
+            if (!key || this.els.get(key) !== n) continue;
+            const r = n.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) return false;
+            this.drag(n, n, key, e);
+            return true;
+        }
+        return false;
     }
 
     /** Arrastrar el asa cambia el tamaño por eje; doble clic, el de siempre. */

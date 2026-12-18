@@ -1,3 +1,12 @@
+## 2026-12-18 · PN1-28, auditoría de la interfaz (Claude)
+
+- Inicio: con los estilos de menú «tallado» y «limpio», «Continuar» salía con texto oscuro sobre fondo oscuro (contraste 1,06–1,6 en seis temas, también naturaleza). El fondo oscuro de esos estilos ya no toca el botón principal: 0 fallos en las 150 combinaciones de tema, estilo y decorado.
+- Juego: tinta clara en el seguimiento de misión y la barra de combate (en viento era oscura sobre azul), la «×» de las ventanas y de las banderas del mapa centrada (iba 1,7 px a la derecha) y la resistencia baja del compendio a ≥ 4,5:1.
+- Barra de hechizos: «+» añade una fila (hasta tres, también vacía) y «−» quita la última; con la barra separada cada fila suelta lleva sus «+» y «−», y su «−» quita esa fila. Lógica en `src/ui/menus/hotbarRowControls.ts`; las filas se guardan por equipo. Las filas sueltas ya se buscan por número (antes sus botones no hacían nada).
+- Mover: el chat pierde su botón «mover». Una sola forma para todo: con **Alt** pulsado se marcan todos los elementos del HUD y las ventanas, y cualquiera se arrastra desde donde sea, aunque esté puesto «Bloquear ventanas». Las cabeceras y «Editar interfaz» siguen igual y las posiciones se guardan como siempre (UI-EDIT-01).
+- Electron: `work/claude-pn1-mapa/auditoria/` (`LISTA.md`, capturas `antes-*` y `despues-*`; con la interfaz bloqueada, Alt + arrastrar movió el chat 120/−60 px, el minimapa −80/40 y la mochila −200/30).
+- Validación sobre HEAD con el cambio: `tests/ui` y `tests/data` (falla aparte `i18nContent` por el frasco de cocuyos de PN1-02, que ya falla en HEAD), `typecheck`, `build` y `docs:check`. `jl407`, `chat01` y `jl98` citaban los botones 1/2/3 y el asa del chat que el creador mandó quitar: ahora comprueban los «+»/«−» y el chat sin asa propia. Vistos y no tocados: el letrero de zona pisa la línea de arriba, el minimapa puede tapar el seguimiento y con opacidad baja el chat se transparenta tras los paneles.
+
 ## 2026-12-18 · PN1-20 (terreno), estanque irregular de Iguanera (Claude)
 
 - A pedido de la sesión de Oficios: `estanque_iguanera` en `data/terrain.json`, centro (752, 214), radio 8 y lóbulos (742, 208, r 5), (762, 221, r 5,5) y (749, 224, r 4). Se ve agua hasta unos 3,5 m más allá de cada círculo, la orilla es llana y seca de 4 a 8 m y no hay árboles hasta 10 m (`clear`). `fishing.json` lo ajusta esa sesión.

@@ -45,7 +45,8 @@ describe('CHAT-01: la ventana de gestos se abre fuera del chat', () => {
 
     it('la fila de gestos ya no va dentro del chat y la ventana se ancla al chat', () => {
         const src = readFileSync('src/ui/menus/chat.ts', 'utf8');
-        expect(src).toContain('this.el.append(this.tabs, this.filtersBar, this.lines, row, grip);');
+        // PN1-28 (creador, 2026-12-16): el chat ya no trae asa de mover propia; la pone HudLayout.
+        expect(src).toContain('this.el.append(this.tabs, this.filtersBar, this.lines, row);');
         expect(src).toMatch(/h\('div\.emote-pop-write'[^]*this\.emotes\)/);
         expect(src).toContain('popOutside(chat, box.width, box.height');
     });

@@ -257,6 +257,10 @@
     color: var(--ink-dim);
     font: var(--fs-xl)/1 var(--serif);
     cursor: pointer;
+    /* PN1-28: la × centrada, como la de las ventanas. */
+    display: grid;
+    place-items: center;
+    padding: 0;
 }
 .wm-flag-del:hover {
     color: var(--bad);
@@ -324,6 +328,7 @@
     display: none;
 }
 body.hud-editing .hud-grip,
+body.ui-move-mode .hud-editable > .hud-grip,
 body.hud-bar-unpinned .hud-actionbar:not(.split) > .hud-grip,
 body.hud-bar-unpinned .hud-section > .hud-grip {
     display: flex;
@@ -349,8 +354,19 @@ body.hud-editing .hud-grip span {
     white-space: nowrap;
 }
 body.hud-editing .windows-locked .hud-grip,
-body.hud-editing .hud-grip:hover {
+body.hud-editing .hud-grip:hover,
+body.ui-move-mode .hud-grip:hover {
     background: rgba(var(--accent-rgb), 0.26);
+}
+/* PN1-28: con Alt pulsado, lo que se mueve se ve igual: recuadro discontinuo y cursor de mover.
+   Las ventanas, con el mismo recuadro alrededor (el mapa grande ocupa la pantalla y no se mueve). */
+body.ui-move-mode .menus-root .layer .panel:not(.panel-worldmap) {
+    outline: 2px dashed var(--gold-hi);
+    outline-offset: 2px;
+    cursor: move;
+}
+body.ui-move-mode .menus-root .layer .panel:not(.panel-worldmap) * {
+    cursor: move;
 }
 /* Lo que se esconde cuando está vacío se enseña mientras se coloca. */
 body.hud-editing .menus-root .layer .hud-editable[hidden] {

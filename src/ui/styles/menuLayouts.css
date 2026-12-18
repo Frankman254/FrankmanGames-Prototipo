@@ -16,9 +16,13 @@
         padding-inline: 8px;
         border-inline-start: 2px solid var(--gold);
     }
+    /* PN1-28: el botón principal (Continuar) conserva su fondo claro; con el oscuro del diseño
+       su tinta oscura no se leía (creador, 2026-12-16, tema naturaleza). */
     & :is(.title-menu, .modal-menu) .btn {
         border-inline-start: 3px solid var(--gold-dim);
         border-radius: 2px;
+    }
+    & :is(.title-menu, .modal-menu) .btn:not(.primary) {
         background: linear-gradient(110deg, var(--paper-2), var(--paper-1));
     }
     & :is(.title-menu, .modal-menu) .btn:hover {
@@ -56,9 +60,11 @@
         mask: none;
     }
     & :is(.title-menu, .modal-menu) .btn {
-        background: var(--paper-2);
         border-radius: 10px;
         box-shadow: none;
+    }
+    & :is(.title-menu, .modal-menu) .btn:not(.primary) {
+        background: var(--paper-2);
     }
     & :is(.title-menu, .modal-menu) .btn:hover {
         border-color: var(--gold);
