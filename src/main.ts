@@ -26,7 +26,19 @@ import { NAVIDAD, NAVIDAD_STONE } from './world/navidad';
 import { WEATHER_KINDS } from './data/zonesSchema';
 import { StoneBook, faceYawDeg, mapCoords, parseStones, prepareStoneArrival, stoneObstacles, type StoneDef } from './world/stones';
 import type { RectObstacle } from './sim/navGrid';
-import { boatAt, boatOpen, canBoard, parseBoats, type BoatDef } from './world/boats';
+import {
+    BoatRide,
+    boatClicked,
+    boatFare,
+    boatOpen,
+    boatReturn,
+    canBoard,
+    parseBoatState,
+    parseBoats,
+    type BoatDef,
+    type BoatState,
+} from './world/boats';
+import { PIER_SECTION, pierSections } from './world/piers';
 import stonesJson from '../data/stones.json';
 import { loadFx } from './data/fxSchema';
 import { HoverLabel } from './ui/hoverLabel';
@@ -166,6 +178,9 @@ const overworld = buildOverworld(loadWorldData());
 // Mazmorra: el suelo de todas las vistas puede pasar a ser un plano (pisos de la cripta).
 const ground = new SwitchableHeightField(overworld.heights);
 overworld.heights = ground;
+// PN1-06: tablados de los muelles, por encima del agua.
+ground.piers = overworld.def.piers ?? [];
+ground.seaLevel = overworld.atlas.seaLevel;
 const data = withOverworldZone(loadGameData(), overworld);
 let runIndex = 0;
 // `?bench=1`: la prueba de carga del paso 3 se mide sin el encuentro, como antes.
@@ -245,6 +260,7 @@ const npcView = new NpcView(
 const zoneBorder = new ZoneBorderView(view.scene, view.heights);
 // CLA-CASA2: calle y lotes de la urbanización de las casas del creador.
 const streetView: StreetView | null = benchMode ? null : new StreetView(view.scene, view.groundExact);
+let boats = parseBoats(stonesJson);
 const landmarks = new LandmarkView(
     view.scene,
     view.groundExact,
@@ -253,7 +269,11 @@ const landmarks = new LandmarkView(
     overworld.atlas.seaLevel,
 );
 if (!benchMode) {
-    const placed = loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && p.model);
+    // PN1-06: los atraques de lancha de vegetation.json sólo sirven al asiento de estructuras; la
+    // lancha que se ve es una y la pone abajo `boats` (data/stones.json).
+    const placed = loadWorldData().vegetation.props.filter(
+        (p) => p.kind === 'landmark' && p.model && p.model !== 'lancha',
+    );
     void landmarks.add([
         ...placed.map((p) => {
             // Las lanchas van en el agua, no sobre el suelo (data/terrain.json → structures.afloat).
@@ -264,6 +284,30 @@ if (!benchMode) {
                 return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: casaCreadorDoor(p).door };
             return { model: p.model!, x: p.x, y: p.y, rotDeg: p.rotDeg, ...(afloat ? { afloat: afloat.draft } : {}) };
         }),
+        // PN1-06: tramos de muelle de Codex (CDX-VIEJO-02) sobre cada muelle, a la altura del tablado.
+        ...(overworld.def.piers ?? []).flatMap((pier) =>
+            pierSections(pier).map((sec) => ({
+                model: 'escenografia_regional',
+                node: PIER_SECTION.node,
+                x: sec.x,
+                y: sec.y,
+                rotDeg: sec.rotDeg,
+                fixedY: overworld.atlas.seaLevel + pier.deck - PIER_SECTION.deckTop,
+            })),
+        ),
+        // La lancha: una sola, atracada donde la dejó el último viaje (`boatState`).
+        ...(boats.length > 0
+            ? [
+                  {
+                      model: 'lancha',
+                      id: 'lancha',
+                      x: boats[0]!.boat.x,
+                      y: boats[0]!.boat.y,
+                      rotDeg: boats[0]!.boat.rotDeg,
+                      afloat: overworld.def.structures.afloat['lancha']?.draft ?? 0.3,
+                  },
+              ]
+            : []),
         ...loadWorldData()
             .vegetation.props.filter((p) => p.kind === 'house')
             .map(housePlacement),
@@ -284,9 +328,12 @@ const BARRIADA_STONE = 'praderas_norte';
 // Piedras Pintadas: puntos de viaje y de reaparición (data/stones.json).
 // `let`: el modo edición aplica `stones.json` en caliente (2026-11-11).
 let stonesDef = parseStones(stonesJson);
-let boats = parseBoats(stonesJson);
 /** Lancha a la que se va andando; al llegar al muelle, cruza. */
 let boatTarget: BoatDef | null = null;
+/** PN1-06: el viaje en curso (el jugador no se mueve hasta llegar). */
+let boatRide: BoatRide | null = null;
+/** En qué muelle atraca la lancha y cuántos viajes lleva este personaje. */
+let boatState: BoatState = parseBoatState(null, boats);
 /** La primera salida de la isla espera a su misión. */
 const boatAllowed = (b: BoatDef): boolean =>
     boatOpen(b, (id) => session?.questLog.state(id) === 'completed', stones.progress.known, stonesDef.start);
@@ -362,6 +409,100 @@ function saveStones(): void {
         /* sin almacenamiento: sólo dura la sesión */
     }
 }
+const boatKey = (): string => `frankmangames.lancha.${session?.character.name ?? '_'}`;
+function loadBoat(): void {
+    let saved: unknown = null;
+    try {
+        saved = JSON.parse(localStorage.getItem(boatKey()) ?? 'null');
+    } catch {
+        saved = null;
+    }
+    boatState = parseBoatState(saved, boats);
+    applyBoatDock();
+}
+function saveBoat(): void {
+    try {
+        localStorage.setItem(boatKey(), JSON.stringify(boatState));
+    } catch {
+        /* sin almacenamiento: sólo dura la sesión */
+    }
+}
+/** La lancha y su piloto (Nena) en el muelle donde atracó. */
+function applyBoatDock(): void {
+    const dock = boats.find((b) => b.id === boatState.dock);
+    if (!dock) return;
+    landmarks.move('lancha', dock.boat.x, dock.boat.y, dock.boat.rotDeg);
+    if (dock.boatman) setNpcPos(dock.boatman.npc, dock.boatman);
+}
+/** Coloca un PNJ en `p` ahora y en cada recolocación del mundo. */
+function setNpcPos(npcId: string, p: { x: number; y: number }, keep = true): void {
+    if (keep) world.npcAt.set(npcId, { x: p.x, y: p.y });
+    const n = world.npcs.find((x) => x.npcId === npcId);
+    if (n) n.pos = { x: p.x, y: p.y };
+}
+/** PN1-06: sube a la lancha de `b` (cobrando el pasaje si toca) y empieza el viaje. */
+function startBoatRide(b: BoatDef): void {
+    const dest = boatReturn(boats, b);
+    if (!dest) {
+        teleport(b.to);
+        return;
+    }
+    // La lancha no está aquí: Nena la trae del otro muelle (fuera de la vista, sin esperas).
+    if (boatState.dock !== b.id) {
+        boatState.dock = b.id;
+        applyBoatDock();
+    }
+    const fare = boatFare(b, boatState);
+    if (fare > 0) {
+        if (world.character.gold < fare) {
+            menus?.toast(b.fareText || `El pasaje cuesta ${fare} monedas`, 'warn');
+            return;
+        }
+        world.character.gold -= fare;
+        world.character.emit({ type: 'changed' });
+        menus?.toast(`Pasaje: ${fare} monedas`, 'info');
+    }
+    const man = b.boatman ? (world.npcs.find((n) => n.npcId === b.boatman!.npc)?.pos ?? b.boatman) : null;
+    boatRide = new BoatRide(b, dest, man, world.player.pos);
+    // Se guarda ya el final: un guardado a mitad del viaje aparece en el muelle de llegada.
+    boatState = { dock: dest.id, trips: boatState.trips + 1 };
+    saveBoat();
+    if (b.boatman) world.npcAt.set(b.boatman.npc, dest.boatman ?? dest.to);
+    holdEnemy = null;
+    moveHold = null;
+    stoneTarget = null;
+    stationTarget = null;
+    audio?.cue('boat_depart');
+    menus?.toast(`${b.name} · [Espacio] saltar el viaje`, 'info');
+}
+/** Cada fotograma del viaje: lancha, jugador y Nena sobre el agua. */
+function updateBoatRide(dt: number): void {
+    const r = boatRide;
+    if (!r) return;
+    r.update(dt);
+    const b = r.boat;
+    landmarks.move('lancha', b.x, b.y, b.rotDeg);
+    ground.ride =
+        r.phase === 'done' ? null : { x: b.x, y: b.y, r: 3.6, top: overworld.atlas.seaLevel + RIDE_DECK };
+    const p = r.player;
+    world.player.pos = { ...p };
+    world.player.prevPos = { ...p };
+    world.player.path = [];
+    const man = r.boatman;
+    if (man && r.from.boatman) setNpcPos(r.from.boatman.npc, man, false);
+    if (r.phase === 'done') {
+        boatRide = null;
+        ground.ride = null;
+        teleport(r.from.to);
+        applyBoatDock();
+        menus?.toast(r.from.arrive, 'info');
+    }
+}
+/**
+ * Altura del suelo de la lancha sobre el mar en reposo (m): el calado de `data/terrain.json` es −0,04
+ * y el suelo interior del casco está a ~0,02 del origen del modelo.
+ */
+const RIDE_DECK = 0.06;
 function teleport(p: { x: number; y: number }): void {
     world.player.pos = { ...p };
     world.player.prevPos = { ...p };
@@ -1088,7 +1229,8 @@ function moveToGround(sx: number, sy: number, stamp: number): void {
         pendingClickStamp = null;
         return;
     }
-    boatTarget = world.interior ? null : boatAt(boats, p);
+    if (boatRide) return;
+    boatTarget = world.interior ? null : boatClicked(boats, p);
     if (boatTarget) {
         if (world.character.spectral.active) {
             menus?.toast('Busca un Alzador antes de embarcar', 'warn');
@@ -1143,6 +1285,9 @@ function newWorld(seed: number, start?: { x: number; y: number }): void {
             ...(session ? { character: session.character } : {}),
         }),
     );
+    boatRide = null;
+    ground.ride = null;
+    applyBoatDock();
     // MER-01: en desarrollo, colocar el buhonero de pruebas en cada creación de mundo.
     if (import.meta.env.DEV && session) {
         const devMerchant = session.content.merchants['dev_buhonero'];
@@ -1228,7 +1373,13 @@ function enterPlace(place: SavePlace | null, seed: number, dungeonState?: Dungeo
 /** Dónde está el jugador ahora, para el guardado. */
 function currentPlace(): SavePlace {
     // El banco no es una mazmorra persistente: cargar reaparece ante su puerta.
-    const p = bank?.inside ? BANK_LOCATION.returnPoint : houses?.inside ? houses.returnPoint! : world.player.pos;
+    const p = bank?.inside
+        ? BANK_LOCATION.returnPoint
+        : houses?.inside
+          ? houses.returnPoint!
+          : boatRide
+            ? boatRide.from.to
+            : world.player.pos;
     const inside = crypt?.inside ?? false;
     const inBarriada = houses?.inBarriada ?? false;
     const inNavidad = houses?.inNavidad ?? false;
@@ -1800,6 +1951,12 @@ if (import.meta.env.DEV) {
                 boatTarget = boats.find((b) => b.id === id) ?? null;
                 if (boatTarget) world.commandMove({ x: boatTarget.x, y: boatTarget.y });
             },
+            /** PN1-06: estado de la lancha y del viaje en curso. */
+            boat: () => ({
+                state: { ...boatState },
+                ride: boatRide ? { phase: boatRide.phase, boat: boatRide.boat, length: boatRide.length } : null,
+            }),
+            skipRide: () => boatRide?.skip(),
             /** Pruebas: mismo destino seguro que el menú de una Piedra Pintada. */
             travelStone: (id: string) => {
                 const z = stonesDef.stones.find((s) => s.id === id);
@@ -2003,6 +2160,17 @@ function key(a: Action): string {
     return menus?.keys.label(a) ?? a;
 }
 
+// PN1-06 (REB-15): Espacio salta el viaje en lancha.
+window.addEventListener(
+    'keydown',
+    (e) => {
+        if (!boatRide || e.code !== 'Space') return;
+        e.preventDefault();
+        e.stopPropagation();
+        boatRide.skip();
+    },
+    { capture: true },
+);
 // Acciones de teclado que la interfaz no resuelve. Atajos en data/ui/keybindings.json.
 input.onMiddleClick(() => menus?.pressBinding('MouseMiddle'));
 /** F21: en vuelo, WASD y Espacio son del vuelo y ninguna tecla lanza hechizos (sí se recibe daño). */
@@ -2151,6 +2319,7 @@ menus?.onSession((s) => {
         if (place?.stone && stones.knows(place.stone)) stones.progress.respawn = place.stone;
     }
     saveStones();
+    loadBoat();
     playSeconds = place?.playSeconds ?? 0;
     if (place?.timeOfDay !== null && place?.timeOfDay !== undefined) world.timeOfDay = place.timeOfDay;
     // DEV-02 (creador, 2026-11-18): una partida nueva (sin guardado detrás) empieza por la mañana.
@@ -2565,6 +2734,7 @@ function frameEvents(frameSeconds: number, steps: number, simulationPaused: bool
 
 /** ARQ-06, fase 4: vistas interpoladas, rótulos y dibujo. */
 function framePresent(frameSeconds: number, alpha: number, simulationPaused: boolean): void {
+    if (!simulationPaused) updateBoatRide(frameSeconds);
     // UI-04: enemigo bajo el cursor para mostrar vida al hover.
     view.enemies.hoveredId = view.pickEnemy(input.x, input.y);
     view.sync(world, alpha, frameSeconds, !simulationPaused);
@@ -2603,11 +2773,8 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
         }
         if (boatTarget) {
             if (canBoard(boatTarget, world.player.pos)) {
-                if (boatAllowed(boatTarget)) {
-                    teleport(boatTarget.to);
-                    audio?.cue('boat_depart');
-                    menus?.toast(boatTarget.arrive, 'info');
-                } else menus?.toast(boatTarget.waitText || 'La lancha no sale todavía', 'warn');
+                if (boatAllowed(boatTarget)) startBoatRide(boatTarget);
+                else menus?.toast(boatTarget.waitText || 'La lancha no sale todavía', 'warn');
                 boatTarget = null;
             } else if (world.player.path.length === 0) boatTarget = null;
         }

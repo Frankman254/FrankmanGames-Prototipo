@@ -766,7 +766,7 @@ export class World implements SessionWorld {
         for (const m of Object.values(this.content.merchants))
             if (!m.devOnly && !m.crypt) place(m.id, m.id, m.position);
         for (const n of Object.values(this.content.npcs))
-            if (n.merchantId === null && !n.crypt) place(n.id, null, n.position);
+            if (n.merchantId === null && !n.crypt) place(n.id, null, this.npcAt.get(n.id) ?? n.position);
     }
 
     /**
@@ -1038,6 +1038,8 @@ export class World implements SessionWorld {
 
     /** Mercaderes y PNJ presentes en esta zona. */
     readonly npcs: Npc[] = [];
+    /** PN1-06: PNJ que no están donde dicen los datos (Nena, en el muelle donde atracó la lancha). */
+    readonly npcAt = new Map<string, Vec2>();
     /** ARQ-02: hablar, recoger y diálogo, en `sim/interaction.ts`. */
     private readonly interaction = new Interaction(this.makeInteractionHost());
 

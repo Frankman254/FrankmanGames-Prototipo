@@ -164,4 +164,6 @@ Niveles (2026-11-05): alrededor de Villa Raspadura todo es 1–10 y sube al alej
 
 Inicio (2026-11-05): un personaje nuevo empieza en Iguanera, la isla frente a Pedasol, y cruza en lancha. Aún sin misiones de aprendizaje. Desde el 2026-11-09 la zona segura del muelle cubre 40 m alrededor de la Piedra y la lancha, y se aparece a 2,5 m de la Piedra con la cámara hacia Eligio (Q01/Q03). Ver [origen](propuestas/ORIGEN_DEL_JUEGO.md).
 
+Lancha (PN1-06, 2026-12-18): Iguanera y Pedasol tienen muelle de tablas pisable sobre el agua (`terrain.json → piers`). Clic en la lancha atracada: Nena sube, la lancha va sola a velocidad constante con el motor atrás y deja al jugador en el borde del otro muelle; Espacio salta el viaje. El primer cruce es gratis y los siguientes cuestan 10 monedas (`stones.json → boats[].fare`, PROPUESTA). Nena se queda en el muelle donde atracó, y el estado se guarda por personaje (`frankmangames.lancha.<nombre>`); un guardado a mitad del viaje carga en el muelle de llegada.
+
 Audio (2026-11-05): música por zona con fundido; Iguanera tiene la suya, por confirmar (H13). Sonidos de lancha, Piedra Pintada y misiones.

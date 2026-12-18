@@ -43,6 +43,10 @@ export interface LandmarkPlacement {
     groundAt?: { x: number; y: number };
     /** Flota en el mar: metros de casco bajo la superficie. Sin suelo que la sostenga. */
     afloat?: number;
+    /** Altura fija del origen (muelles): ni suelo ni mar. */
+    fixedY?: number;
+    /** Nombre para moverla luego con `move` (la lancha, PN1-06). */
+    id?: string;
 }
 
 const NATURE_SIZE: Record<string, readonly [number, number, number]> = {
@@ -124,11 +128,21 @@ interface Door {
     isOpen: boolean;
 }
 
+/**
+ * Modelos que no se recortan al tapar al personaje: los que lo llevan encima o dentro (PN1-06: la
+ * lancha y los tramos de muelle, que en LandmarkView sólo vienen de `escenografia_regional`).
+ */
+const UNCUT_MODELS = new Set(['lancha', 'escenografia_regional']);
+
 export class LandmarkView {
     private readonly placed: Placed[] = [];
     /** Lo que flota: sube y baja con el mar. */
     private readonly floating: Array<{ root: TransformNode; draft: number }> = [];
     private visible = true;
+    /** Piezas con `id`, para moverlas (la lancha). */
+    private readonly named = new Map<string, Placed>();
+    /** Movimientos pedidos antes de que cargue el modelo. */
+    private readonly pendingMoves = new Map<string, { x: number; y: number; rotDeg: number }>();
     private readonly doors: Door[] = [];
     private readonly containers = new Map<string, Promise<AssetContainer>>();
     /** Materiales de ventana de las casas: su emissive se modula con lampsOn. */
@@ -158,8 +172,9 @@ export class LandmarkView {
         let p = this.containers.get(model);
         if (!p) {
             p = LoadAssetContainerAsync(url, this.scene, { pluginExtension: '.glb' }).then((c) => {
-                // Lo que tape al personaje se recorta, igual que árboles y rocas.
-                for (const m of c.materials) new OcclusionPlugin(m);
+                // Lo que tape al personaje se recorta, igual que árboles y rocas. La lancha y el
+                // muelle no (PN1-06): el recorte abría un hueco en el casco y en el tablado.
+                if (!UNCUT_MODELS.has(model)) for (const m of c.materials) new OcclusionPlugin(m);
                 return c;
             });
             this.containers.set(model, p);
@@ -187,7 +202,7 @@ export class LandmarkView {
                 const at = p.groundAt ?? p;
                 root.position.set(
                     p.x,
-                    p.afloat === undefined ? this.ground.sample(at.x, at.y) : this.seaLevel - p.afloat,
+                    p.fixedY ?? (p.afloat === undefined ? this.ground.sample(at.x, at.y) : this.seaLevel - p.afloat),
                     p.y,
                 );
                 if (p.afloat !== undefined) this.floating.push({ root, draft: p.afloat });
@@ -202,7 +217,10 @@ export class LandmarkView {
                         root.dispose(false, true);
                         return;
                     }
-                    for (const m of all) if (!wanted.includes(m)) m.dispose(false, false);
+                    // PN1-06: ni el `__root__` del glTF ni otro padre de lo que se queda: borrar uno de
+                    // ellos con sus hijos se llevaba también la pieza buscada (los muelles no salían).
+                    for (const m of all)
+                        if (!wanted.includes(m) && !wanted.some((w) => w.isDescendantOf(m))) m.dispose(true, false);
                 }
                 const meshes = root.getChildMeshes(false);
                 for (const m of meshes) m.isPickable = false;
@@ -217,7 +235,13 @@ export class LandmarkView {
                     idle.start(true, 1, idle.from, idle.to).goToFrame(
                         idle.from + Math.random() * (idle.to - idle.from),
                     );
-                this.placed.push({ root, x: p.x, y: p.y, range: modelRange(this.detail, p.model), idle, near: true });
+                const placed = { root, x: p.x, y: p.y, range: modelRange(this.detail, p.model), idle, near: true };
+                this.placed.push(placed);
+                if (p.id) {
+                    this.named.set(p.id, placed);
+                    const pending = this.pendingMoves.get(p.id);
+                    if (pending) this.move(p.id, pending.x, pending.y, pending.rotDeg);
+                }
                 // La carga del GLB puede terminar después de entrar a un interior.
                 root.setEnabled(this.visible);
                 if (!this.visible) idle?.pause();
@@ -255,12 +279,27 @@ export class LandmarkView {
         }
         // Las flotantes están también en `placed`: sólo se olvida la lista.
         this.floating.length = 0;
+        this.named.clear();
         this.windowMats.length = 0;
         for (const d of this.doors.splice(0)) {
             d.open.stop();
             d.close.stop();
         }
         await this.add(list);
+    }
+
+    /** PN1-06: lleva una pieza con `id` a otro sitio (la lancha en marcha). */
+    move(id: string, x: number, y: number, rotDeg: number): void {
+        const p = this.named.get(id);
+        if (!p) {
+            this.pendingMoves.set(id, { x, y, rotDeg });
+            return;
+        }
+        p.x = x;
+        p.y = y;
+        p.root.position.x = x;
+        p.root.position.z = y;
+        p.root.rotation.y = (rotDeg * Math.PI) / 180;
     }
 
     /** Las puertas se abren al acercarse el jugador y se cierran al alejarse. */

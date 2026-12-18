@@ -2,6 +2,7 @@
 // por él y dibujarlo. Se calcula sin tocar nada compartido, así que puede hacerse en otro
 // hilo y, sin él (pruebas, viajes), aquí mismo. Puro y determinista: la misma página sale
 // siempre igual, en cualquier orden.
+import { onPier } from './piers';
 import type { RectObstacle } from '../sim/navGrid';
 import { atlasToShape, type WorldContext } from './pageContext';
 import { scatterRegion, type ScatterInstance } from './scatter';
@@ -70,6 +71,8 @@ export function generatePage(ctx: WorldContext, px: number, pz: number): PageDat
         for (let c = 0; c < cells; c++) {
             const x = x0 + (c + 0.5) * cellSize;
             const z = z0 + (r + 0.5) * cellSize;
+            // PN1-06: el tablado de un muelle se pisa aunque debajo haya agua.
+            if (terrain.piers?.some((p) => onPier(p, x, z))) continue;
             if (hf.sample(x, z) < dryAbove || !shape.playable(x, z)) mask[r * cells + c] = 1;
         }
     }

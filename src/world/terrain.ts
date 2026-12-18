@@ -4,6 +4,7 @@ import type { Vec2 } from '../sim/vec2';
 import { pathEdgeDistance, type PathDef } from '../sim/paths';
 import { fbm, type FbmDef } from './noise';
 import type { WorldBounds, WorldShape } from './shape';
+import type { PierDef } from './piers';
 
 const COAST_WOBBLE: FbmDef = { scale: 70, octaves: 3, persistence: 0.5 };
 /** Metros tierra adentro en los que el suelo baja hacia el mar. */
@@ -51,6 +52,8 @@ export interface TerrainDef {
     flatAreas: FlatAreaDef[];
     /** Estanques (Slice 05, pesca): hoyo con agua y orilla de tierra. */
     ponds: PondDef[];
+    /** PN1-06: muelles de tablas sobre el agua (`src/world/piers.ts`). */
+    piers?: PierDef[];
     splatResolution: number;
     dirtNoise: FbmDef & { threshold: number };
     /** Pendiente (m/m) a partir de la cual el suelo pasa a tierra. */
@@ -194,6 +197,11 @@ export class HeightField {
     }
 
     /** Altura interpolada en (x, z); fuera de la zona se usa el borde. */
+    /** El terreno sin tablados ni lancha encima: lo que dibuja la malla del suelo. */
+    sampleTerrain(x: number, z: number): number {
+        return this.sample(x, z);
+    }
+
     sample(x: number, z: number): number {
         const gx = Math.min(this.cols - 1, Math.max(0, (x - this.originX) / this.step));
         const gz = Math.min(this.rows - 1, Math.max(0, (z - this.originZ) / this.step));

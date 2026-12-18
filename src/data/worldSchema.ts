@@ -139,6 +139,13 @@ export function parseTerrain(raw: unknown): OverworldDef {
       const p = c.obj(v);
       return { x: c.num(p, 'x'), y: c.num(p, 'y'), radius: c.num(p, 'radius', { min: 1 }), depth: c.num(p, 'depth', { min: 0.2 }), shore: c.num(p, 'shore', { min: 0.5 }) };
     }),
+    piers: o['piers'] === undefined ? [] : r.arr(o, 'piers').map((v, i) => {
+      const c = r.child(`piers[${i}]`);
+      const p = c.obj(v);
+      const x0 = c.num(p, 'x0'), x1 = c.num(p, 'x1'), y0 = c.num(p, 'y0'), y1 = c.num(p, 'y1');
+      if (x1 <= x0 || y1 <= y0) c.fail('x1', 'el muelle necesita x0 < x1 e y0 < y1');
+      return { x0, y0, x1, y1, deck: c.num(p, 'deck', { min: 0.1, max: 3 }) };
+    }),
     flatAreas: r.arr(o, 'flatAreas').map((v, i) => {
       const c = r.child(`flatAreas[${i}]`);
       const a = c.obj(v);

@@ -1,3 +1,11 @@
+## 2026-12-18 · PN1-06, salida de Iguanera en lancha (Claude)
+
+- Muelles de tablas en Iguanera y Pedasol con la pieza `escena_muelle_tramo` de Codex (CDX-VIEJO-02, nunca integrada): el tablado se pisa aunque haya agua debajo (`src/world/piers.ts`, `SwitchableHeightField`, máscara de `pages.ts`). Los tramos no salían porque `LandmarkView` borraba el `__root__` del glTF al quedarse con un nodo.
+- Viaje `BoatRide` (`src/world/boats.ts`): embarque, rumbo a velocidad constante con el motor atrás, desembarco en el borde del otro muelle, y Espacio para saltar. Primer cruce gratis y 10 monedas después (PROPUESTA). Nena se queda donde atraca. La sesión de Misiones cerró `a1_llegada` y el diálogo de la gasolina (2f114494).
+- Lo que vio el creador: el motor iba delante (Babylon refleja el X del glTF y el rumbo no lo tenía en cuenta) y entraba agua al casco (calado 0,3 m con el suelo interior a la altura de la quilla, y el recorte de oclusión abría el casco y el tablado). Calado −0,04 y lancha y muelle fuera del recorte.
+- Electron en `work/claude-pn106/`: `viaje.log`, `orient.log` (motor 3,1 m detrás del avance en los dos sentidos) y `shots/`.
+- Validación: `tests/world/pn1_06_lancha.test.ts` (12), `tests/world` (895). Los 6 fallos de `npm test` que quedan (iconos, i18n, objetos sin fuente, T12) son de trabajo sin publicar de otras sesiones.
+
 ## 2026-12-17 · PN1-19, los pescados son recursos y cada uno pica a su nivel (Claude)
 
 - Los seis peces de `data/rpg/items.json` pasan de consumibles a recursos: se les quita `use` y tienen nivel propio (1, 2, 3, 4, 6 y 8, `PROPUESTA`). `fishTableForLevel` (`src/rpg/fishCatalog.ts`) quita de la tabla de pesca los peces de más nivel que el pescador.

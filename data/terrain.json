@@ -50,7 +50,7 @@
     "padMinSize": 1.5,
     "tolerance": 0.3,
     "footprints": { "stone": 9.2, "station": 2.2, "resurrector": 2.2, "crypt": 5 },
-    "afloat": { "lancha": { "draft": 0.3 } }
+    "afloat": { "lancha": { "draft": -0.04, "_pn106": "PN1-06: el suelo interior del casco está casi a la altura de la quilla (lancha.glb, y -0.06..0.04): con más calado el mar se veía dentro de la lancha. La quilla queda 2 cm bajo el agua en reposo." } }
   },
   "paths": [
     {"width":3.6,"points":[{"x":40,"y":-240},{"x":62,"y":-120},{"x":120,"y":8},{"x":126,"y":48},{"x":118,"y":84},{"x":128,"y":112},{"x":130,"y":146},{"x":146,"y":180},{"x":140,"y":216},{"x":150,"y":248},{"x":158,"y":330},{"x":120,"y":400},{"x":60,"y":462},{"x":12,"y":488}]},
@@ -95,6 +95,11 @@
     { "x": 84, "y": 184, "radius": 9, "depth": 1.8, "shore": 4 },
     { "x": 800, "y": 240, "radius": 7, "depth": 1.8, "shore": 4 },
     { "_nota": "REB-03: poza de orilla de Pedasol, al sur del muelle (sitio de pesca costa_pedasol).", "x": 498, "y": 40, "radius": 7, "depth": 1.8, "shore": 4 }
+  ],
+  "_piers": "PN1-06: muelles de tablas sobre el agua (src/world/piers.ts). Se pisan aunque haya agua debajo; el tablado queda a `deck` m sobre el mar en reposo. Las lanchas atracan al lado (data/stones.json → boats).",
+  "piers": [
+    { "_nota": "Muelle de Iguanera, costa oeste de la isla.", "x0": 553, "y0": 234.6, "x1": 575, "y1": 237.4, "deck": 0.75 },
+    { "_nota": "Muelle de Pedasol, tierra firme.", "x0": 506, "y0": 12.6, "x1": 529, "y1": 15.4, "deck": 0.75 }
   ],
   "flatAreas": [
     {"x":128,"y":128,"radius":24,"falloff":10,"dirt":0.55},

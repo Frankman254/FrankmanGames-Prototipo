@@ -167,10 +167,10 @@ export class TerrainView {
         const indices: number[] = [];
         const e = hf.step;
         const vertex = (x: number, z: number, drop: number): void => {
-            const height = hf.sample(x, z);
+            const height = hf.sampleTerrain(x, z);
             positions.push(x, height - drop, z);
-            const nx = hf.sample(x - e, z) - hf.sample(x + e, z);
-            const nz = hf.sample(x, z - e) - hf.sample(x, z + e);
+            const nx = hf.sampleTerrain(x - e, z) - hf.sampleTerrain(x + e, z);
+            const nz = hf.sampleTerrain(x, z - e) - hf.sampleTerrain(x, z + e);
             const l = Math.hypot(nx, 2 * e, nz);
             normals.push(nx / l, (2 * e) / l, nz / l);
             uvs.push((x - page.x0) / page.size, (z - page.z0) / page.size);
