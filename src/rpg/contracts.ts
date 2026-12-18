@@ -15,6 +15,7 @@
 import type { Appearance } from './appearance';
 import type { SpectralSaveData } from './spectral';
 import type { ProfessionSave, ProfessionView } from './professions';
+import type { FishCatalogEntry } from './fishCatalog';
 
 export const ELEMENTS = ['earth', 'fire', 'air', 'water', 'frost', 'lightning'] as const;
 export type Element = (typeof ELEMENTS)[number];
@@ -779,6 +780,8 @@ export interface GameSessionApi {
     bankWithdraw?(uids: readonly string[]): CommandResult;
     /** Niveles de oficio. */
     professions?(): ProfessionView[];
+    /** PN1-19: peces de los estanques con su nivel, para la ventana de oficios. */
+    fishCatalog?(): FishCatalogEntry[];
     /** ¿Hay un taller de estos al alcance? */
     nearStation?(stationId: string): boolean;
     /** Fabrica una receta; `quality` (0–1) sale del minijuego opcional. */

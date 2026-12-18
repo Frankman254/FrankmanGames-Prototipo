@@ -42,6 +42,7 @@ import { rollQuality } from './items';
 import { Conversation, QuestLog } from './quests';
 import { Shop } from './shop';
 import { applyCraftQuality, professionRewardXp, type ProfessionView } from './professions';
+import { fishCatalog, type FishCatalogEntry } from './fishCatalog';
 import { CAST_BLOCK_TEXT, type CastBlock } from '../sim/combat';
 import type { HitSpec } from '../sim/damage';
 import type { Vec2 } from '../sim/vec2';
@@ -82,6 +83,10 @@ export class GameSession implements GameSessionApi {
 
     professions(): ProfessionView[] {
         return this.character.professions.view();
+    }
+
+    fishCatalog(): FishCatalogEntry[] {
+        return fishCatalog(this.content, this.content.fishing.spots);
     }
 
     nearStation(stationId: string): boolean {

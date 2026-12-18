@@ -1767,10 +1767,10 @@
     "fish_silver_perch": {
       "weight": 1,
       "name": "Perca plateada",
-      "description": "Pez común del estanque. Asada sabe a poco, pero llena.",
+      "description": "Pez común del estanque. Las fondas lo compran a diario.",
       "icon": "🐟",
       "kind": "fish",
-      "category": "consumable",
+      "category": "material",
       "slot": null,
       "rarity": "common",
       "level": 1,
@@ -1778,17 +1778,6 @@
       "maxStack": 20,
       "implicit": [],
       "rolls": [],
-      "use": {
-        "kind": "effects",
-        "cooldown": 4,
-        "effects": [
-          {
-            "type": "heal",
-            "min": 12,
-            "max": 16
-          }
-        ]
-      },
       "dropWeight": 10
     },
     "fish_moss_carp": {
@@ -1797,56 +1786,30 @@
       "description": "Gorda y lenta; dicen que vive desde antes que el pueblo.",
       "icon": "🐠",
       "kind": "fish",
-      "category": "consumable",
+      "category": "material",
       "slot": null,
       "rarity": "uncommon",
-      "level": 1,
+      "level": 2,
       "value": 9,
       "maxStack": 20,
       "implicit": [],
       "rolls": [],
-      "use": {
-        "kind": "effects",
-        "cooldown": 5,
-        "effects": [
-          {
-            "type": "heal",
-            "min": 30,
-            "max": 38
-          },
-          {
-            "type": "status",
-            "statusId": "regeneration",
-            "duration": 6
-          }
-        ]
-      },
       "dropWeight": 10
     },
     "fish_storm_eel": {
       "weight": 1,
       "name": "Anguila de tormenta",
-      "description": "Da calambre al tocarla. Comerla despeja la cabeza.",
+      "description": "Da calambre al tocarla, aun fuera del agua.",
       "icon": "⚡",
       "kind": "fish",
-      "category": "consumable",
+      "category": "material",
       "slot": null,
       "rarity": "uncommon",
-      "level": 1,
+      "level": 4,
       "value": 14,
       "maxStack": 20,
       "implicit": [],
       "rolls": [],
-      "use": {
-        "kind": "effects",
-        "cooldown": 30,
-        "effects": [
-          {
-            "type": "restoreResource",
-            "amount": 35
-          }
-        ]
-      },
       "dropWeight": 10
     },
     "fish_lantern": {
@@ -1858,7 +1821,7 @@
       "category": "material",
       "slot": null,
       "rarity": "rare",
-      "level": 1,
+      "level": 8,
       "value": 60,
       "maxStack": 10,
       "implicit": [],
@@ -1884,32 +1847,17 @@
     "fish_moon_snook": {
       "weight": 1,
       "name": "Róbalo de luna",
-      "description": "Sólo pica de noche, cuando el charco refleja la luna. Asado, quita el cansancio.",
+      "description": "Sólo pica de noche, cuando el charco refleja la luna.",
       "icon": "🌙",
       "kind": "fish",
-      "category": "consumable",
+      "category": "material",
       "slot": null,
       "rarity": "uncommon",
-      "level": 1,
+      "level": 3,
       "value": 16,
       "maxStack": 20,
       "implicit": [],
       "rolls": [],
-      "use": {
-        "kind": "effects",
-        "cooldown": 5,
-        "effects": [
-          {
-            "type": "heal",
-            "min": 40,
-            "max": 48
-          },
-          {
-            "type": "restoreResource",
-            "amount": 20
-          }
-        ]
-      },
       "dropWeight": 10
     },
     "fish_night_snapper": {
@@ -1921,7 +1869,7 @@
       "category": "material",
       "slot": null,
       "rarity": "rare",
-      "level": 1,
+      "level": 6,
       "value": 45,
       "maxStack": 10,
       "implicit": [],

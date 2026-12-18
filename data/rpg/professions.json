@@ -13,7 +13,7 @@
     "woodcutter": { "name": "Leñador", "icon": "🪓", "verb": "Talando", "description": "Saca madera de los árboles del mapa." },
     "miner": { "name": "Minero", "icon": "⛏", "verb": "Picando", "description": "Saca mineral de las vetas." },
     "farmer": { "name": "Campesino", "icon": "🌾", "verb": "Cosechando", "description": "Recoge fibras de las plantas y destila en el alambique." },
-    "fisher": { "name": "Pescador", "icon": "🎣", "verb": "Pescando", "description": "Sube pescando en los bancos de peces." },
+    "fisher": { "name": "Pescador", "icon": "🎣", "verb": "Pescando", "description": "Pesca en los bancos de peces de los estanques. Cada pez pica a partir de su nivel." },
     "smith": { "name": "Forjatodo", "icon": "⚒", "verb": "Forjando", "description": "Forja armas y escudos." },
     "tailor": { "name": "Confeccionatodo", "icon": "🧵", "verb": "Confeccionando", "description": "Confecciona todo lo equipable que no sea arma ni escudo." }
   },

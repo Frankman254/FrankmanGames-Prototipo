@@ -13,6 +13,7 @@ import type { ItemInstance } from '../rpg/contracts';
 import type { FishingSpotDef, RpgContent } from '../rpg/content';
 import { rollLoot } from '../rpg/progression';
 import { professionRewardXp } from '../rpg/professions';
+import { fishTableForLevel } from '../rpg/fishCatalog';
 import type { ShoalField } from './shoals';
 
 /** Pesca en curso (Slice 05). */
@@ -207,7 +208,8 @@ export class FishingManager {
             ? h.content.lootTables[h.night && spot.nightLootTable ? spot.nightLootTable : spot.lootTable]
             : undefined;
         if (!table) return;
-        const drop = rollLoot(h.rng, h.content, table);
+        // PN1-19: cada pez sale a su nivel; los de nivel superior al pescador no pican.
+        const drop = rollLoot(h.rng, h.content, fishTableForLevel(h.content, table, h.character.professions.level('fisher')));
         if (drop.gold > 0) h.character.addGold(drop.gold);
         let itemId: string | null = null;
         for (const it of drop.items) {

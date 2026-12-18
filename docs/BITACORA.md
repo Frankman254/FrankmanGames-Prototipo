@@ -1,3 +1,11 @@
+## 2026-12-17 · PN1-19, los pescados son recursos y cada uno pica a su nivel (Claude)
+
+- Los seis peces de `data/rpg/items.json` pasan de consumibles a recursos: se les quita `use` y tienen nivel propio (1, 2, 3, 4, 6 y 8, `PROPUESTA`). `fishTableForLevel` (`src/rpg/fishCatalog.ts`) quita de la tabla de pesca los peces de más nivel que el pescador.
+- La ventana de oficios dice qué se consigue al nivel actual con cada oficio. El pescador ve además la lista de peces con su nivel, sus estanques y si sólo pican de noche, y los de más nivel salen apagados.
+- Los peces guardados no se pierden: se conservan en la mochila y en el banco al guardar y cargar. Las pruebas que comían la anguila usan ahora el bloque de raspadura.
+- Electron: pescador de nivel 4 con la perca, la carpa, el róbalo y la anguila disponibles, y el pargo y la linterna apagados (`work/claude-pn1-oficios/qa/pn1-19-pescador-nv4.jpg`, `pn1-19-forjatodo-nv1.jpg`).
+- Validación: `tests/rpg/pn1_19_pescados.test.ts`, `session`, `resourceBalance`, `mundoClima`, las pruebas de i18n (el inglés lo puso la sesión de Misiones en fb9d4e11) y `npm run build`.
+
 ## 2026-12-17 · PN1-20, peces con IA propia y reaparición contra el abuso (Claude)
 
 - `ShoalField` (`src/sim/shoals.ts`) lleva en cada banco tantos peces como capturas aguanta. Nadan dentro del círculo. Al lanzar, el más cercano nada hasta el corcho y pica. Si tiras pronto o tarde, huye y vuelve tras `returnSeconds`. Si todos huyeron, el corcho no pica hasta que vuelve uno.

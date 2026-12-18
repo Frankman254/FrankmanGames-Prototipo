@@ -285,11 +285,10 @@ describe('mundo: noche', () => {
                     spots: { [spot.id]: spot },
                 },
             };
-            const w = new World(d, {
-                encounter: false,
-                seed: 3,
-                character: Character.create(d.rpg, 'storm_weaver', 'Pez', new Rng(3)),
-            });
+            // PN1-19: cada pez pica a partir de su nivel; aquí se mide la tabla nocturna, no el nivel.
+            const fisher = Character.create(d.rpg, 'storm_weaver', 'Pez', new Rng(3));
+            fisher.professions.gain('fisher', 1e9);
+            const w = new World(d, { encounter: false, seed: 3, character: fisher });
             w.timeOfDay = timeOfDay;
             w.timeScale = 0; // la pesca simula dos minutos; el reloj no debe cambiar de franja
             w.player.pos = { x: 40, y: 50 };

@@ -62,11 +62,12 @@ describe('presupuesto de recursos', () => {
 
     it('el tónico se bebe sin espera; los demás recuperadores de recurso dejan una decisión entre usos', () => {
         const tonic = resourceUse('resource_tonic');
-        const eel = resourceUse('fish_storm_eel');
         const cane = resourceUse('raspadura_block');
         // BAL-RECURSO (creador, 2026-12-09): el tónico es la poción de recurso de combate y
         // «no deberia tener enfriamiento tomarse una posima para curarse ni para recuperar recurso».
-        expect([tonic.cooldown, eel.cooldown, cane.cooldown]).toEqual([0, 30, 25]);
+        // PN1-19 (creador, 2026-12-15): la anguila de tormenta ya no se come; es un recurso de pesca.
+        expect([tonic.cooldown, cane.cooldown]).toEqual([0, 25]);
+        expect(data.rpg.items['fish_storm_eel']?.use).toBeUndefined();
         const restore = tonic.effects.find((e) => e.type === 'restoreResource');
         expect(restore?.type === 'restoreResource' && restore.amount).toBe(20);
         expect(restore?.type === 'restoreResource' && restore.percent).toBe(25);

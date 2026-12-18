@@ -402,7 +402,7 @@ export const ITEM_KIND_GROUP: Record<
     potion: 'consumable',
     elixir: 'consumable',
     food: 'consumable',
-    fish: 'consumable',
+    fish: 'material', // PN1-19: los pescados son recursos
     scroll: 'scroll',
     charm: 'charm',
     material: 'material',

@@ -17,12 +17,13 @@ describe('consumibles', () => {
         expect(h.inventory.count('minor_health_potion')).toBe(2);
         expect(s.useItem(pot()).ok).toBe(true);
         expect(h.inventory.count('minor_health_potion')).toBe(1);
-        h.give('fish_storm_eel', 2);
-        const eel = () => h.inventory.slots.find((x) => x?.itemId === 'fish_storm_eel')!.uid;
-        expect(s.useItem(eel()).ok).toBe(true);
-        expect(s.useItem(eel())).toEqual({ ok: false, reason: 'En enfriamiento' });
-        h.tickTimers(30);
-        expect(s.useItem(eel()).ok).toBe(true);
+        // PN1-19: los pescados ya no se comen; el bloque de raspadura (25 s) es el consumible con espera.
+        h.give('raspadura_block', 2);
+        const cane = () => h.inventory.slots.find((x) => x?.itemId === 'raspadura_block')!.uid;
+        expect(s.useItem(cane()).ok).toBe(true);
+        expect(s.useItem(cane())).toEqual({ ok: false, reason: 'En enfriamiento' });
+        h.tickTimers(25);
+        expect(s.useItem(cane()).ok).toBe(true);
     });
 
     it('el elixir aplica su estado; el tónico devuelve recurso', () => {

@@ -4,6 +4,8 @@
 // más cerca del máximo salen las tiradas. Los materiales sólo se gastan al acabar
 // y fallar da el resultado normal, así que no se pierde nada por intentarlo.
 import type { ItemDef } from '../../rpg/contracts';
+import type { FishCatalogEntry } from '../../rpg/fishCatalog';
+import { tr, trf } from '../../i18n';
 import { needleAt, strikeScore, type ProfessionsDef, type RecipeDef } from '../../rpg/professions';
 import type { UiContext } from './context';
 import { button, h } from './dom';
@@ -82,10 +84,61 @@ export class ProfessionsPanel extends Panel {
         const job = views.find((p) => p.id === this.selected);
         if (job) {
             detail.appendChild(h('p.hint', { text: job.description }));
+            this.reachable(detail, job.level);
             this.nodes(detail, job.level);
+            this.fish(detail, job.level);
             this.recipes(detail, job.level);
         }
         this.body.replaceChildren(h('div.job-columns', null, list, detail));
+    }
+
+    /** PN1-19: todo lo que este oficio consigue a su nivel actual (recursos, peces y recetas). */
+    private reachable(into: HTMLElement, level: number): void {
+        const name = (itemId: string): string => this.data.items[itemId]?.name ?? itemId;
+        const got = new Set<string>();
+        for (const n of Object.values(this.data.def.nodes))
+            if (n.profession === this.selected && n.level <= level) got.add(name(n.itemId));
+        if (this.selected === 'fisher')
+            for (const f of this.fishList()) if (f.level <= level) got.add(f.name);
+        for (const r of Object.values(this.data.def.recipes))
+            if (r.profession === this.selected && r.level <= level) got.add(name(r.output));
+        into.appendChild(
+            h('p.hint.job-reach', {
+                text:
+                    got.size > 0
+                        ? trf('A nivel {level} consigues: {items}.', {
+                              level,
+                              items: [...got].map((n) => tr(n)).join(', '),
+                          })
+                        : trf('A nivel {level} aún no hay nada que conseguir con este oficio.', { level }),
+            }),
+        );
+    }
+
+    private fishList(): FishCatalogEntry[] {
+        return this.ctx.session().fishCatalog?.() ?? [];
+    }
+
+    /** PN1-19: los peces de los estanques, cada uno a su nivel. */
+    private fish(into: HTMLElement, level: number): void {
+        if (this.selected !== 'fisher') return;
+        const rows = this.fishList();
+        if (rows.length === 0) return;
+        into.appendChild(h('h4', { text: 'Peces' }));
+        for (const f of rows) {
+            const where = `${f.time === 'night' ? 'de noche · ' : ''}${f.spots.join(', ')}`;
+            const row = h(
+                'div.job-line',
+                null,
+                h('span', { text: f.name }),
+                h('span.job-need', { text: `nv. ${f.level} · ${where}` }),
+            );
+            row.classList.toggle('locked', level < f.level);
+            into.appendChild(row);
+        }
+        into.appendChild(
+            h('p.hint', { text: 'Lanza el sedal a los círculos del agua; los peces de más nivel aún no pican.' }),
+        );
     }
 
     /** Recursos del mapa que da este oficio. */
