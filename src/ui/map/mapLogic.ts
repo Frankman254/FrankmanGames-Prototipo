@@ -317,6 +317,19 @@ export class FogOfWar {
         return this.isCellRevealed(Math.floor(x / this.cell), Math.floor(y / this.cell));
     }
 
+    /** Si (x, y) cae dentro de la rejilla de niebla (la niebla solo cubre la parcela). */
+    covers(x: number, y: number): boolean {
+        return x >= 0 && y >= 0 && x < this.cols * this.cell && y < this.rows * this.cell;
+    }
+
+    /**
+     * PN1-16: lo que el mapa deja ver. Fuera de la rejilla no se pinta niebla (el mundo grande
+     * va más allá de la parcela), así que lo que hay allí se ve; dentro, solo lo descubierto.
+     */
+    sees(x: number, y: number): boolean {
+        return !this.covers(x, y) || this.isRevealed(x, y);
+    }
+
     /** Descubre las casillas cuyo centro está a menos de `radius` de (x, y). Devuelve si cambió algo. */
     reveal(x: number, y: number, radius: number): boolean {
         const c0 = Math.max(0, Math.floor((x - radius) / this.cell));

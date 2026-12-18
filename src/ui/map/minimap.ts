@@ -448,7 +448,7 @@ export class Minimap {
             q.x >= -8 && q.y >= -8 && q.x <= px + 8 && q.y <= py + 8;
         // UI-PUL-04: iconos algo mayores para que se lean a 220 px.
         const s = 6.5 * dpr;
-        const seen = (p: { x: number; y: number }): boolean => !st.fog || st.fog.isRevealed(p.x, p.y);
+        const seen = (p: { x: number; y: number }): boolean => !st.fog || st.fog.sees(p.x, p.y);
         for (const z of f.stones) {
             const q = P(z);
             if (inBox(q) && (z.known || seen(z)))

@@ -7,6 +7,8 @@ import { FlagBook, loadFog, saveFog, type FogOfWar, type MapDef, type QuestTarge
 import type { MapImage } from './mapImage';
 import { InteriorMaps, type InteriorGrid } from './interiorMap';
 import { regionAt, type AtlasDef } from '../../world/atlas';
+import type { NpcMarkerState } from '../../rpg/contracts';
+import type { ZoneShapes } from './zoneShapes';
 
 /** Una zona con su franja de niveles (para la capa de zonas del mapa grande). */
 export interface MapZone {
@@ -40,14 +42,18 @@ export interface MapWorld {
     waters: readonly Vec[];
     /** UI-PUL-04: altura del terreno (x, z) para sombrear el relieve del minimapa. */
     height?: (x: number, z: number) => number;
+    /** PN1-16: relieve de todo el mundo (parcela y relieve grande), para el mapa grande. */
+    relief?: (x: number, z: number) => number;
+    /** PN1-16: contornos de zona que siguen la costa y el relieve (se calculan la primera vez). */
+    zoneShapes?: () => ZoneShapes;
 }
 
 export interface MapNpc extends Vec {
     id: string;
     name: string;
     merchant: boolean;
-    /** «!» misión disponible, «?» misión por entregar. */
-    marker: 'available' | 'ready' | null;
+    /** «!» misión disponible, «?» por entregar, «?» apagado en curso (PN1-05). */
+    marker: NpcMarkerState | null;
 }
 
 export interface MapStone extends Vec {

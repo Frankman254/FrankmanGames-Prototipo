@@ -6,6 +6,9 @@ import { bandLabel } from '../../sim/zones';
 import type { World } from '../../sim/world';
 import type { Overworld } from '../../world/overworld';
 import { HeightField } from '../../world/terrain';
+import { atlasToShape } from '../../world/pageContext';
+import { plotFade } from '../../world/shape';
+import { buildZoneShapes, type ZoneShapes } from './zoneShapes';
 import { MAP_DEF } from './mapData';
 import { mapEnemyMarkers } from './mapFeedLogic';
 import { headingFromFacing, questTarget } from './mapLogic';
@@ -29,6 +32,16 @@ export function buildMapWorld(
     let backdrop: MapBackdrop | null = null;
     let vectors: MapVectors | null = null;
     const bounds = ow.def.world;
+    // PN1-16: relieve de todo el mundo para el mapa grande. Dentro de la parcela, sus alturas;
+    // fuera (donde las páginas aún no llegaron), el relieve grande de la forma del mundo.
+    const shape = bounds ? atlasToShape(ow.stream.ctx) : null;
+    const relief = (x: number, z: number): number => {
+        if (!shape) return heights.sample(x, z);
+        const k = plotFade(ow.def, x, z);
+        return k <= 0 ? heights.sample(x, z) : heights.sample(x, z) * (1 - k) + shape.macro(x, z) * k;
+    };
+    const mapZones = zones.zones.map((z) => ({ id: z.id, name: z.name, band: bandLabel(z), safe: z.safe, areas: z.areas }));
+    let zoneShapes: ZoneShapes | null = null;
     return {
         width: ow.def.width,
         depth: ow.def.depth,
@@ -57,7 +70,14 @@ export function buildMapWorld(
             })),
         vectors: () => (vectors ??= buildMapVectors(ow.def, ow.vegetation.props, trees)),
         height: (x, z) => heights.sample(x, z),
-        zones: zones.zones.map((z) => ({ id: z.id, name: z.name, band: bandLabel(z), safe: z.safe, areas: z.areas })),
+        relief,
+        zones: mapZones,
+        zoneShapes: () =>
+            (zoneShapes ??= buildZoneShapes(mapZones, {
+                relief,
+                // Sin forma del mundo (pruebas, parcela sola), todo es tierra.
+                land: (x, y) => (shape ? shape.coast(x, y) > 0 : true),
+            })),
         coords,
         waters: ow.def.ponds.map((p) => ({ x: p.x, y: p.y })),
     };
@@ -113,7 +133,8 @@ export function buildMapFrame(i: MapFrameInput): MapFrame {
             merchant: n.merchantId !== null,
             x: n.pos.x,
             y: n.pos.y,
-            marker: i.session.npcMarker?.(n.npcId) ?? null,
+            // PN1-16: el mismo estado que los signos sobre las cabezas (PN1-05), «?» apagado incluido.
+            marker: i.session.questLog?.markerState(n.npcId) ?? null,
         })),
         loot: w.loot.map((l) => ({ x: l.pos.x, y: l.pos.y })),
         stones: i.stones.map((s) => ({ ...s })),

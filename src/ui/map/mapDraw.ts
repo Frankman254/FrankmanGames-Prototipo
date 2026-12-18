@@ -3,6 +3,8 @@
 import type { FogOfWar } from './mapLogic';
 import { artIconUrl } from '../menus/artIcons';
 import type { MapBackdrop, MapImage, MapRing, MapVectors } from './mapImage';
+import type { NpcMarkerState } from '../../rpg/contracts';
+import { drawQuestMarker } from '../../render/questMarkerArt';
 
 export function imageCanvas(img: MapImage): HTMLCanvasElement {
     const c = document.createElement('canvas');
@@ -411,26 +413,34 @@ export function drawMarker(
     ctx.restore();
 }
 
-/** «!» o «?» sobre un PNJ con misión. */
+/** Signos ya trazados, por estado y tamaño en píxeles (se hacen una vez). */
+const questMarkCache = new Map<string, HTMLCanvasElement>();
+
+/**
+ * «!», «?» o «?» apagado sobre un PNJ con misión (PN1-05/PN1-16): el mismo dibujo a trazos que
+ * los signos sobre las cabezas (`questMarkerArt`), sin letras de una fuente del sistema.
+ * `s` es el tamaño del icono del PNJ; el signo queda encima, algo mayor que él.
+ */
 export function drawQuestMark(
     ctx: CanvasRenderingContext2D,
-    mark: 'available' | 'ready',
+    mark: NpcMarkerState,
     x: number,
     y: number,
     s: number,
-    color: string,
+    _color?: string,
 ): void {
-    ctx.save();
-    ctx.font = `bold ${Math.round(s * 2)}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(0,0,0,.9)';
-    ctx.fillStyle = color;
-    const t = mark === 'available' ? '!' : '?';
-    ctx.strokeText(t, x, y - s * 0.7);
-    ctx.fillText(t, x, y - s * 0.7);
-    ctx.restore();
+    const size = Math.max(8, Math.round(s * 2.6 * deviceScale(ctx)));
+    const key = `${mark}:${size}`;
+    let c = questMarkCache.get(key);
+    if (!c) {
+        c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        drawQuestMarker(c.getContext('2d')!, mark, size);
+        questMarkCache.set(key, c);
+    }
+    const w = size / deviceScale(ctx);
+    ctx.drawImage(c, x - w / 2, y - s * 0.55 - w, w, w);
 }
 
 /** Texto con contorno oscuro (nombres en el mapa grande y letras de la brújula). */

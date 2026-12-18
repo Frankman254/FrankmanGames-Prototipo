@@ -1,3 +1,12 @@
+## 2026-12-18 · PN1-16, mapa grande (Claude)
+
+- La M abre el mapa a pantalla completa y opaco, con relieve de todo el mundo, viñeta, escala y marco del tema como el minimapa. No se mueve con Alt (`win-fixed`).
+- Iconos de 12 px (antes 9). Los que se pisan se abren en corro al pasar el ratón, con hilo y nombre, y vuelven al quitarlo (`src/ui/map/mapSpread.ts`). El umbral depende del tamaño del icono.
+- Las zonas se dibujan con contornos que siguen la costa y el relieve, no círculos (`src/ui/map/zoneShapes.ts`). Los PNJ llevan su «!», «?» o «?» apagado, como sobre la cabeza (PN1-05).
+- Causa de que no salieran PNJ: la niebla solo cubre la parcela de 256 m y fuera de ella no se pinta, pero ocultaba todo lo de fuera. Ahora fuera de la rejilla se ve lo que hay (`FogOfWar.sees`), en el mapa y el minimapa.
+- Pruebas: `tests/ui/pn1_16_mapa.test.ts`. Electron: `work/claude-pn1-mapa/qa/shots/pn116-12…19` (mapa con PNJ, «?» de Eligio, lancha y Nena Cedeño abiertas al pasar el ratón).
+- Iconos provisionales hasta CDX-PN1-01. El «Explorado» sigue contando solo la parcela.
+
 ## 2026-12-18 · PN1-07, orillas caminables (Claude)
 
 - Causa: `generatePage` bloqueaba toda celda por debajo de 0,4 m sobre el mar en reposo, pero la ola sólo sube 0,22 m. Quedaba arena que se ve seca y no se pisaba: 0,4 m de mediana alrededor de Iguanera y hasta 10 m en la playa este, más el radio del personaje.

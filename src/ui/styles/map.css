@@ -126,16 +126,32 @@
 
 /* ─── Mapa grande ────────────────────────────────────────────────────────── */
 
+/* PN1-16 (creador, 2026-12-15): el mapa se abre a pantalla completa. */
 .layer-game .panel.panel-worldmap {
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: min(1100px, var(--ui-max-width, calc(100vw - 24px)));
-    height: min(760px, var(--ui-max-height, calc(100vh - 24px)));
-    max-height: var(--ui-max-height, calc(100vh - 24px));
+    position: fixed;
+    inset: 0;
+    left: 0;
+    top: 0;
+    transform: none;
+    width: auto;
+    height: auto;
+    /* La escala de la interfaz (themes.css) recorta 24 px a cada ventana: el mapa no. */
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0;
+    border-radius: 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    /* Opaco aunque se baje la opacidad de las ventanas: tapa el HUD entero, que no se transparente. */
+    background: var(--paper-1);
+}
+.panel-worldmap > .panel-head {
+    cursor: default;
+}
+/* El menú del sistema (arriba a la derecha) queda encima: la columna lateral empieza debajo. */
+.layer-game .panel.panel-worldmap .wm-side {
+    padding-top: 18px;
 }
 .panel-worldmap > .panel-body {
     flex: 1 1 auto;
