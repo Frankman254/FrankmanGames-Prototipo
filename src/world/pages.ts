@@ -32,6 +32,14 @@ export interface PageData {
     kinds: Record<string, Float32Array>;
 }
 
+/**
+ * PN1-07: altura sobre el mar en reposo a partir de la que se camina (m). La ola sube 0,22 m
+ * (`SWELL` de `src/render/seaView.ts`): la arena que se ve seca se pisa, y en la cresta se moja
+ * los pies. Antes era 0,4 y dejaba sin pisar hasta 6 m de playa seca.
+ */
+export const NAV_DRY_ABOVE_SEA = 0.1;
+/** Por debajo de esta altura sobre el mar no nace vegetación (el umbral de antes de PN1-07). */
+export const PLANTS_ABOVE_SEA = 0.4;
 export const INSTANCE_STRIDE = 9;
 /** Margen de alturas alrededor de la página, para pendientes y árboles del borde. */
 const MARGIN = 8;
@@ -66,7 +74,10 @@ export function generatePage(ctx: WorldContext, px: number, pz: number): PageDat
 
     const cells = Math.round(size / cellSize);
     const mask = new Uint8Array(cells * cells);
-    const dryAbove = shape.seaLevel + 0.4;
+    // PN1-07: se pisa la arena que la ola no moja (el mar sube y baja `SEA_SWELL`, `seaView.ts`);
+    // las plantas siguen naciendo sólo por encima de `PLANTS_ABOVE_SEA`.
+    const dryAbove = shape.seaLevel + NAV_DRY_ABOVE_SEA;
+    const plantsAbove = shape.seaLevel + PLANTS_ABOVE_SEA;
     for (let r = 0; r < cells; r++) {
         for (let c = 0; c < cells; c++) {
             const x = x0 + (c + 0.5) * cellSize;
@@ -77,7 +88,7 @@ export function generatePage(ctx: WorldContext, px: number, pz: number): PageDat
         }
     }
 
-    const scatter = scatterRegion(vegetation, terrain, hf, x0, z0, size, dryAbove);
+    const scatter = scatterRegion(vegetation, terrain, hf, x0, z0, size, plantsAbove);
     const splatRes = Math.round(size / SPLAT_METERS);
     const litter = litterFromTrees(scatter.byKind, x0, z0, size);
     const { a: splat, b: splat2 } = computeGroundSplat(terrain, hf, x0, z0, size, splatRes, shape.seaLevel, litter);

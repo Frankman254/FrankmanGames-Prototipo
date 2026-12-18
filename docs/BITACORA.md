@@ -1,3 +1,9 @@
+## 2026-12-18 · PN1-07, orillas caminables (Claude)
+
+- Causa: `generatePage` bloqueaba toda celda por debajo de 0,4 m sobre el mar en reposo, pero la ola sólo sube 0,22 m. Quedaba arena que se ve seca y no se pisaba: 0,4 m de mediana alrededor de Iguanera y hasta 10 m en la playa este, más el radio del personaje.
+- Ahora se camina desde 0,1 m (`NAV_DRY_ABOVE_SEA`, `src/world/pages.ts`). En la cresta de la ola el personaje se moja los pies. La vegetación sigue naciendo por encima de 0,4 m (`PLANTS_ABOVE_SEA`). La tierra fuera de `playable` es marginal (235 m² en Iguanera).
+- Validación: `tests/world/pn1_07_orillas.test.ts`, que con el umbral viejo falla con 1854 celdas secas bloqueadas. Electron: el jugador queda en la línea del agua de la playa este (856, 216), en `work/claude-pn107/`.
+
 ## 2026-12-18 · PN1-28, auditoría de la interfaz (Claude)
 
 - Inicio: con los estilos de menú «tallado» y «limpio», «Continuar» salía con texto oscuro sobre fondo oscuro (contraste 1,06–1,6 en seis temas, también naturaleza). El fondo oscuro de esos estilos ya no toca el botón principal: 0 fallos en las 150 combinaciones de tema, estilo y decorado.
