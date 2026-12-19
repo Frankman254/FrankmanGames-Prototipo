@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-18 · PN1-21, recursos y talleres de oficio en Iguanera (Claude)
+
+- `data/rpg/professions.json`: tres bosques nuevos en Iguanera con nodos de hoy (cedro 720,215 r12; bijao 660,215 r12; mineral 850,260 r10) y tres talleres junto al camino del muelle (alambique 604,235; yunque 613,233; telar 622,232), en un claro sin copas encima (sondeo de paso en Electron) y a 9 m entre sí para que sus plataformas queden llanas y fuera de la plataforma de la Piedra Pintada (ISLA-01). Las coordenadas son PROPUESTA; ningún recurso ni nombre nuevo.
+- Un taller puede ser copia de otro (`of`): vale para las mismas recetas. La validación exige que el original exista, sea del mismo oficio y forma, y que ninguna receta apunte a la copia (`src/rpg/content.ts`, `src/sim/gathering.ts`).
+- El bosque de recursos se coloca una vez y solo en celdas con paso conocido; como Iguanera queda fuera de la parcela inicial, `buildOverworld` carga y fija también las páginas de los recursos y talleres de fuera (4 páginas más; `src/data/worldData.ts`, `src/world/overworld.ts`).
+- Pruebas: `tests/rpg/pn1_21_iguanera.test.ts`; `tests/rpg/professions.test.ts` reparte los 10 bosques y 6 talleres en la arena de 80 m, y `tests/world/stream.test.ts` admite fuera de la parcela solo las páginas de los sitios de oficio. Electron: 64 nodos (20 en Iguanera) y los tres talleres a la vista junto al guardaparque (`work/claude-pn1-oficios/qa/pn1-21-talleres-iguanera-2.jpg`, `pn1-21-platanal-bijao.jpg`, `pn1-21-pedregal-mineral.jpg`, `pn1-21-monte-cedro.jpg`).
+
 ## 2026-12-18 · PN1-26, La Cocuyera: la zona exterior (Claude)
 
 - Zona `sabanas_cocuyera` («La Cocuyera», nombre provisional), de niveles 4–6. Está en el círculo de centro (245, 35) y radio 34 m, al final del camino de (214, 46). Tiene duendes y, de noche, satos; densidad, grupos y reaparición son los de Sabanas. Se registra como subzona local de Sabanas en las tres pruebas que las enumeran, igual que Comejenal y Gallotes.

@@ -32,12 +32,18 @@
     { "node": "bijao", "x": 100, "y": 132, "radius": 11, "count": 6 },
     { "node": "guayacan", "x": 150, "y": 80, "radius": 11, "count": 4 },
     { "node": "iron_vein", "x": 172, "y": 92, "radius": 10, "count": 4 },
-    { "node": "cotton", "x": 160, "y": 136, "radius": 10, "count": 4 }
+    { "node": "cotton", "x": 160, "y": 136, "radius": 10, "count": 4 },
+    { "node": "cedar", "x": 720, "y": 215, "radius": 12, "count": 8, "_nota": "PN1-21: Iguanera, monte del oeste (nivel 1)" },
+    { "node": "bijao", "x": 660, "y": 215, "radius": 12, "count": 6, "_nota": "PN1-21: Iguanera, platanal del guardaparque (nivel 1)" },
+    { "node": "ore_vein", "x": 850, "y": 260, "radius": 10, "count": 6, "_nota": "PN1-21: Iguanera, pedregal del faro (nivel 1)" }
   ],
   "stations": {
     "forge": { "name": "Yunque", "profession": "smith", "x": 138, "y": 124.5, "shape": "anvil" },
     "loom": { "name": "Telar", "profession": "tailor", "x": 122, "y": 138, "shape": "loom" },
-    "still": { "name": "Alambique", "profession": "farmer", "x": 126, "y": 108, "shape": "still" }
+    "still": { "name": "Alambique", "profession": "farmer", "x": 126, "y": 108, "shape": "still" },
+    "forge_iguanera": { "name": "Yunque", "profession": "smith", "x": 613, "y": 233, "shape": "anvil", "of": "forge" },
+    "loom_iguanera": { "name": "Telar", "profession": "tailor", "x": 622, "y": 232, "shape": "loom", "of": "loom" },
+    "still_iguanera": { "name": "Alambique", "profession": "farmer", "x": 604, "y": 235, "shape": "still", "of": "still" }
   },
   "recipes": {
     "seco_del_regreso": { "profession": "farmer", "level": 1, "station": "still", "xp": 10, "output": "seco_del_regreso", "inputs": { "fiber_bijao": 3, "wood_cedar": 1 } },

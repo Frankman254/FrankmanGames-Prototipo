@@ -35,6 +35,18 @@ export interface WorldData {
   atlas: AtlasDef;
   /** Detalle de suelo, costa y caminos rurales (data/ambient.json). */
   ambient: AmbientDef;
+  /**
+   * PN1-21: recursos y talleres de los oficios. Sus páginas se cargan al arrancar aunque estén
+   * fuera de la parcela inicial: el bosque de recursos se coloca una sola vez y necesita el paso.
+   */
+  gatherSites?: ReadonlyArray<{ x: number; y: number; radius: number }>;
+}
+
+/** Círculos que ocupan los recursos (con su radio) y los talleres (con un margen) de los oficios. */
+export function professionSites(): Array<{ x: number; y: number; radius: number }> {
+  const groves = (professionsJson.groves as Array<{ x: number; y: number; radius: number }>).map((g) => ({ x: g.x, y: g.y, radius: g.radius }));
+  const stations = Object.values(professionsJson.stations as Record<string, { x: number; y: number }>).map((s) => ({ x: s.x, y: s.y, radius: 4 }));
+  return [...groves, ...stations];
 }
 
 const AMBIENT = parseAmbient(ambientJson);
@@ -67,5 +79,6 @@ export function loadWorldData(): WorldData {
     detail: parseDetail(detailJson),
     atlas: { ...(panamaJson as unknown as AtlasDef), relief: reliefJson as unknown as AtlasRelief },
     ambient: AMBIENT,
+    gatherSites: professionSites(),
   };
 }

@@ -143,11 +143,14 @@ export class GatherManager {
         return true;
     }
 
-    /** ¿Estación de oficio al alcance (forja/alambique)? */
+    /** ¿Estación de oficio al alcance (forja/alambique), o una copia suya (`of`, PN1-21)? */
     nearStation(stationId: string): boolean {
         const h = this.host;
-        const s = h.content.professions.stations[stationId];
-        return !!s && !h.interior && dist(h.player.pos, s) <= h.content.professions.rules.stationRange;
+        if (h.interior) return false;
+        const range = h.content.professions.rules.stationRange;
+        for (const s of Object.values(h.content.professions.stations))
+            if ((s.id === stationId || s.of === stationId) && dist(h.player.pos, s) <= range) return true;
+        return false;
     }
 
     stop(): void {

@@ -29,9 +29,16 @@ describe('mundo por páginas', () => {
         for (let r = 0; r < line; r += 16) expect(b.heights[r * line]!).toBeCloseTo(a.heights[r * line + a.size]!, 4);
     });
 
-    it('al arrancar solo está la parcela, y lo no cargado no se pisa', () => {
+    it('al arrancar solo está la parcela (y los sitios de oficios), y lo no cargado no se pisa', () => {
         expect(ow.grid.walkable({ x: 300, y: 200 })).toBe(false);
-        expect(ow.stream.activePages.every((p) => p.x0 >= 0 && p.z0 >= 0 && p.x0 < 256 && p.z0 < 256)).toBe(true);
+        // PN1-21: fuera de la parcela solo se cargan las páginas que tocan un recurso o taller de oficio.
+        const touchesSite = (p: PageData): boolean =>
+            (wd.gatherSites ?? []).some(
+                (g) => g.x + g.radius > p.x0 && g.x - g.radius < p.x0 + p.size && g.y + g.radius > p.z0 && g.y - g.radius < p.z0 + p.size,
+            );
+        expect(
+            ow.stream.activePages.every((p) => (p.x0 >= 0 && p.z0 >= 0 && p.x0 < 256 && p.z0 < 256) || touchesSite(p)),
+        ).toBe(true);
     });
 
     it('el relieve de la parcela no cambia por tener un mundo alrededor', () => {

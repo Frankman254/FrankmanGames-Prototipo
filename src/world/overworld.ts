@@ -127,6 +127,13 @@ export function buildOverworld(wd: WorldData): Overworld {
     stream.ensure(0, 0, def.width, def.depth);
     // Y no se suelta nunca: el mapa de la parcela y lo puesto a mano leen sus alturas y su paso.
     stream.pin(0, 0, def.width, def.depth);
+    // PN1-21: también los recursos y talleres de los oficios que quedan fuera (los de Iguanera).
+    for (const g of wd.gatherSites ?? []) {
+        if (g.x - g.radius >= 0 && g.y - g.radius >= 0 && g.x + g.radius <= def.width && g.y + g.radius <= def.depth)
+            continue;
+        stream.ensure(g.x - g.radius, g.y - g.radius, g.x + g.radius, g.y + g.radius);
+        stream.pin(g.x - g.radius, g.y - g.radius, g.x + g.radius, g.y + g.radius);
+    }
     const scatter = plotScatter(wd.vegetation, stream.activePages);
     scatter.obstacles.push(...ambientSolids);
     return {

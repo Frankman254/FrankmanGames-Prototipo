@@ -1108,6 +1108,7 @@ function parseProfessions(raw: unknown): ProfessionsDef {
             x: sr.num(so, 'x'),
             y: sr.num(so, 'y'),
             shape: shape as 'anvil' | 'loom',
+            ...(so['of'] === undefined ? {} : { of: sr.str(so, 'of') }),
         };
     }
     const recipes: ProfessionsDef['recipes'] = {};
@@ -1172,10 +1173,18 @@ function checkProfessions(c: RpgContent): void {
     for (const s of Object.values(p.stations)) {
         if (!p.professions[s.profession])
             fail(f, `stations.${s.id}.profession`, `oficio desconocido "${s.profession}"`);
+        if (s.of !== undefined) {
+            const o = p.stations[s.of];
+            if (!o || o.of !== undefined) fail(f, `stations.${s.id}.of`, `taller original desconocido "${s.of}"`);
+            else if (o.profession !== s.profession || o.shape !== s.shape)
+                fail(f, `stations.${s.id}.of`, `"${s.of}" es de otro oficio o forma`);
+        }
     }
     for (const r of Object.values(p.recipes)) {
         if (!p.professions[r.profession]) fail(f, `recipes.${r.id}.profession`, `oficio desconocido "${r.profession}"`);
         if (!p.stations[r.station]) fail(f, `recipes.${r.id}.station`, `taller desconocido "${r.station}"`);
+        else if (p.stations[r.station]!.of !== undefined)
+            fail(f, `recipes.${r.id}.station`, `"${r.station}" es una copia de otro taller: usa el original`);
         if (!c.items[r.output]) fail(f, `recipes.${r.id}.output`, `objeto desconocido "${r.output}"`);
         for (const i of r.inputs)
             if (!c.items[i.itemId]) fail(f, `recipes.${r.id}.inputs`, `objeto desconocido "${i.itemId}"`);

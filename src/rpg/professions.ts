@@ -34,6 +34,8 @@ export interface StationDef {
     x: number;
     y: number;
     shape: 'anvil' | 'loom' | 'still';
+    /** PN1-21: otro taller igual que `of` (p. ej. un segundo yunque en Iguanera); sirve para sus recetas. */
+    of?: string;
 }
 
 export interface RecipeDef {

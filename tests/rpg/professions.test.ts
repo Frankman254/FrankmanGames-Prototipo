@@ -13,14 +13,16 @@ const DT = 1 / 60;
 function setup(seed = 1): { w: World; s: GameSession; data: GameData } {
     const data = loadGameData();
     const jobs = data.rpg.professions;
+    // La arena de prueba mide 80 m: los bosques van en filas de 4 y los talleres en una fila aparte
+    // (PN1-21 pasó de 7 a 10 bosques y de 3 a 6 talleres).
     const groves = jobs.groves.map((g, i) => ({
         ...g,
-        x: 15 + (i % 3) * 25,
-        y: 20 + Math.floor(i / 3) * 30,
-        radius: 8,
+        x: 12 + (i % 4) * 19,
+        y: 12 + Math.floor(i / 4) * 21,
+        radius: 7,
     }));
     const stations = Object.fromEntries(
-        Object.values(jobs.stations).map((st, i) => [st.id, { ...st, x: 30 + i * 20, y: 60 }]),
+        Object.values(jobs.stations).map((st, i) => [st.id, { ...st, x: 10 + i * 12, y: 72 }]),
     );
     data.rpg = { ...data.rpg, professions: { ...jobs, groves, stations } };
     const rng = new Rng(seed);
@@ -168,8 +170,8 @@ describe('fabricar', () => {
         s.character.give('ore', 3);
         s.character.give('wood_cedar', 1);
         const f = data.rpg.professions.stations['forge']!;
-        moveTo(w, f.x + 40, f.y);
-        expect(s.craft('short_sword').ok).toBe(false); // lejos del yunque
+        moveTo(w, f.x, f.y - 40);
+        expect(s.craft('short_sword').ok).toBe(false); // lejos de todo yunque (PN1-21: hay copias en la fila)
         expect(s.character.inventory.count('ore')).toBe(3);
         moveTo(w, f.x + 1, f.y);
         expect(s.craft('guayacan_club').ok).toBe(false); // nivel
