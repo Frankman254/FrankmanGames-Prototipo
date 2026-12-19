@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · PN1-21, recorrido de oficios del 1 al 10 en Iguanera (Claude, «Oficios»)
+
+- Medidor `work/claude-pn1-oficios/recorrido.ts` (solo mide): un personaje nuevo en Iguanera, con `buildOverworld` y la isla cargada, sube cada oficio a 10 con las órdenes del jugador. Los recolectores van al nodo listo que más XP por segundo da y esperan la reaparición si no hay ninguno. El pescador lanza al banco más cercano y saca 0,4 s después de que pica. Forjatodo y Confeccionatodo fabrican en los talleres de la isla, con la receta que más XP da por segundo de recolección de sus materiales.
+- Del 1 al 10, en tiempo de juego y semilla 7: leñador 76 min, minero 89, campesino 85, pescador 206 (el más lento, unas 2,5 veces). Forjatodo y Confeccionatodo, unos 31 min de recolectar sus materiales, sin contar el cuero y el colmillo, que vienen de los satos o del boticario.
+- Ningún tramo se queda sin recursos. Los recolectores no tienen recursos propios de nivel 3, 7 y 9: los tramos 4→5 y 9→10 son los más largos, por la caída de XP con la distancia de nivel. Que se añadan lo decide el creador.
+- Como el medidor no cobra tiempo por el cuero, en el 9→10 el Confeccionatodo prefiere 179 brazales de cuero (358 cueros). Un jugador de verdad no haría eso: es un límite del medidor, no del juego.
+- PN1-20: lo que falta es todo del kit de Codex CDX-PN1-02 (piedras, musgo, juncos, lirios, nenúfares y peces), que aún no está entregado.
+
 ## 2026-12-19 · REB-16, las principales cazan las familias nuevas (Claude)
 
 - `data/rpg/quests.json`, sin tocar XP ni recompensas:
