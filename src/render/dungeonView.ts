@@ -7,7 +7,6 @@ import { waterCircles, waterDistance } from '../sim/navGrid';
 import '@babylonjs/loaders/glTF';
 import {
     Color3,
-    LoadAssetContainerAsync,
     Matrix,
     Mesh,
     MeshBuilder,
@@ -22,6 +21,7 @@ import {
     type AssetContainer,
     type Scene,
 } from '@babylonjs/core';
+import { loadModelContainer } from './modelContainer';
 import { quietInstantiate } from './assetCache';
 import { goldOutline } from './interactOutline';
 import { staticMesh as libraryMesh, staticTexture } from './staticModels';
@@ -241,9 +241,7 @@ const cryptPropModels = new WeakMap<Scene, Promise<AssetContainer>>();
 function cryptPropModel(scene: Scene): Promise<AssetContainer> {
     let p = cryptPropModels.get(scene);
     if (!p) {
-        p = LoadAssetContainerAsync(utileriaCriptaUrl, scene, {
-            pluginExtension: '.glb',
-        });
+        p = loadModelContainer(utileriaCriptaUrl, scene);
         cryptPropModels.set(scene, p);
     }
     return p;
@@ -253,7 +251,7 @@ function cryptPropModel(scene: Scene): Promise<AssetContainer> {
 export function chestModel(scene: Scene): Promise<AssetContainer> {
     let p = chestModels.get(scene);
     if (!p) {
-        p = LoadAssetContainerAsync(CHEST_URLS['/assets/models/cofre.glb']!, scene, { pluginExtension: '.glb' });
+        p = loadModelContainer(CHEST_URLS['/assets/models/cofre.glb']!, scene);
         chestModels.set(scene, p);
     }
     return p;

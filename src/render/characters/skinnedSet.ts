@@ -7,7 +7,6 @@
  */
 import '@babylonjs/loaders/glTF';
 import {
-    LoadAssetContainerAsync,
     Matrix,
     Quaternion,
     TransformNode,
@@ -18,6 +17,7 @@ import {
     type Node,
     type Scene,
 } from '@babylonjs/core';
+import { loadModelContainer } from '../modelContainer';
 import {
     PANELS,
     cordLevels,
@@ -66,7 +66,7 @@ function setFile(scene: Scene, url: string): Promise<AssetContainer | null> {
     if (!perScene) loading.set(url, (perScene = new WeakMap()));
     let p = perScene.get(scene);
     if (!p) {
-        p = LoadAssetContainerAsync(url, scene, { pluginExtension: '.glb' }).catch((err: unknown) => {
+        p = loadModelContainer(url, scene).catch((err: unknown) => {
             console.warn('[equipo] no se pudo cargar el ajuar', url, err);
             return null;
         });

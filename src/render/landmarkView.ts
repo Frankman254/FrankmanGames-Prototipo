@@ -3,7 +3,6 @@
 // Cada una trae sus clips: "Reposo" suena en bucle; "Abrir" y "Cerrar" son las puertas.
 import '@babylonjs/loaders/glTF';
 import {
-    LoadAssetContainerAsync,
     StandardMaterial,
     TransformNode,
     type AbstractMesh,
@@ -11,6 +10,7 @@ import {
     type AssetContainer,
     type Scene,
 } from '@babylonjs/core';
+import { loadModelContainer } from './modelContainer';
 import { goldOutline } from './interactOutline';
 import { OcclusionPlugin } from './occlusion';
 import { inDetailRange, modelRange, type DetailDef, type DetailRange } from '../world/detail';
@@ -171,7 +171,7 @@ export class LandmarkView {
     private container(model: string, url: string): Promise<AssetContainer> {
         let p = this.containers.get(model);
         if (!p) {
-            p = LoadAssetContainerAsync(url, this.scene, { pluginExtension: '.glb' }).then((c) => {
+            p = loadModelContainer(url, this.scene).then((c) => {
                 // Lo que tape al personaje se recorta, igual que árboles y rocas. La lancha y el
                 // muelle no (PN1-06): el recorte abría un hueco en el casco y en el tablado.
                 if (!UNCUT_MODELS.has(model)) for (const m of c.materials) new OcclusionPlugin(m);

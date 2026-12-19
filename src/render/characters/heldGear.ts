@@ -5,7 +5,6 @@
 // genérica de su tipo que trae su propio GLB.
 import '@babylonjs/loaders/glTF';
 import {
-    LoadAssetContainerAsync,
     Matrix as BMatrix,
     Quaternion,
     Vector3,
@@ -16,6 +15,7 @@ import {
     type Scene,
     type TransformNode,
 } from '@babylonjs/core';
+import { loadModelContainer } from '../modelContainer';
 
 const FILES: Record<string, string> = import.meta.glob('/assets/models/equipo.glb', {
     query: '?url',
@@ -54,7 +54,7 @@ function gearFile(scene: Scene): Promise<AssetContainer | null> {
     if (!GEAR_URL) return Promise.resolve(null);
     let p = loading.get(scene);
     if (!p) {
-        p = LoadAssetContainerAsync(GEAR_URL, scene, { pluginExtension: '.glb' }).catch((err: unknown) => {
+        p = loadModelContainer(GEAR_URL, scene).catch((err: unknown) => {
             console.warn('[equipo] no se pudo cargar equipo.glb', err);
             return null;
         });

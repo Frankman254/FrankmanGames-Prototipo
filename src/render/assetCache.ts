@@ -1,7 +1,8 @@
 // Carga de modelos glTF/GLB con caché: cada archivo se descarga y analiza una
 // sola vez (AssetContainer) y después se instancia tantas veces como haga falta.
 import '@babylonjs/loaders/glTF';
-import { LoadAssetContainerAsync, type AssetContainer, type InstantiatedEntries, type Scene } from '@babylonjs/core';
+import { type AssetContainer, type InstantiatedEntries, type Scene } from '@babylonjs/core';
+import { loadModelContainer } from './modelContainer';
 import type { AssetManifest } from '../data/worldSchema';
 import { getOrCreateAssetPromise } from './assetCacheLogic';
 
@@ -50,9 +51,7 @@ export class AssetCache {
         return getOrCreateAssetPromise(this.containers, id, () => {
             const url = this.url(id);
             const ext = url.slice(url.lastIndexOf('.')).toLowerCase();
-            const p = track(
-                LoadAssetContainerAsync(url, this.scene, { pluginExtension: ext === '.gltf' ? '.gltf' : '.glb' }),
-            );
+            const p = track(loadModelContainer(url, this.scene, ext === '.gltf' ? '.gltf' : '.glb'));
             p.catch((e: unknown) => {
                 console.warn('[assets] no se pudo cargar', id, e);
             });
