@@ -29,6 +29,7 @@ Empieza aquí. Revisado el 2026-11-17; limpieza del 2026-12-18: TAREAS y ACCIONE
 | Integrar arte y audio de Codex | [Guía de integración](GUIA_INTEGRACION_ARTE_AUDIO.md) y [reparto con Codex](REPARTO_CODEX.md) |
 | **Qué herramienta usar** (MCP, modelos, Blender, audio, repos de terceros) y su estado | [Herramientas de los agentes](HERRAMIENTAS_AGENTES.md) |
 | Modelar en Blender por MCP y lanzar OMP | [Guía de Blender MCP](GUIA_BLENDER_MCP.md) |
+| Probar en el PC con Windows, hornear con la 3080 y modelos locales | [Guía del PC con Windows](GUIA_PC_WINDOWS.md) |
 | Generar música o sonido con IA y lanzar OMP en modo Audio | [Guía de audio MCP](GUIA_AUDIO_MCP.md) |
 | Trabajar en Mac | [Continuidad Mac](CONTINUIDAD_MAC.md) y [referencias](referencias/README.md) |
 | Ideas no aprobadas | [Propuestas](propuestas/README.md) |
