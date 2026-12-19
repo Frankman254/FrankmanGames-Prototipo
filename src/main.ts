@@ -82,7 +82,7 @@ import { buildOverworld, withOverworldZone } from './world/overworld';
 import { CharacterPreview } from './render/characterPreview';
 import { creationLookSpec, playerLookSpec } from './render/characters/playerLook';
 import { CreaturePreview } from './ui/menus/compendiumPreview';
-import { loadDungeon } from './data/dungeonSchema';
+import { CRYPT_DUNGEON_ID, loadDungeons } from './data/dungeonSchema';
 import { CryptScene } from './scenes/cryptScene';
 import { FireflyView } from './render/fireflyView';
 import { BANK_LOCATION, BankScene } from './scenes/bankScene';
@@ -648,8 +648,10 @@ function respawn(): void {
     const yaw = faceYawDeg(stones.respawn, at);
     if (yaw !== null) view.rig.lookToward(yaw);
 }
-// Cripta de la Tulivieja: boca en el mundo abierto y cambio de escena a sus pisos.
-const dungeonDef = loadDungeon(data);
+// Mazmorras (PN1-26): la Cripta de la Tulivieja y las demás, por id; boca en el mundo abierto y
+// cambio de escena a sus pisos.
+const dungeons = loadDungeons(data);
+const dungeonDef = dungeons[CRYPT_DUNGEON_ID]!;
 // El mundo que se carga al caminar: el otro hilo calcula las páginas y aquí se pueblan.
 connectPageWorker(overworld.stream);
 overworld.stream.listen({
@@ -680,6 +682,7 @@ const crypt = benchMode
     : new CryptScene({
           data,
           def: dungeonDef,
+          dungeons,
           view,
           ground,
           water: waterView,
@@ -701,7 +704,7 @@ function switchInterior(inside: boolean, outdoor = false): void {
     waterView.setVisible(!inside);
     fireflyView.setVisible(!inside);
     npcView.setVisible(!inside);
-    view.scene.getTransformNodeByName('cryptEntrance')?.setEnabled(!inside);
+    crypt?.setEntrancesVisible(!inside);
     ground.flatHeight = inside ? 0 : null;
     view.atmosphere.setInterior(
         inside && !outdoor ? { ...dungeonDef.light, ambient: 0.8, sun: 0.35, fogDensity: 0 } : null,
@@ -848,14 +851,20 @@ const menus = benchMode
           // SAV-02: configuración del guardado desde data/save.json.
           saveConfig: data.save,
           takeCryptFloor: () => world.character.spectral.takeFloor(),
-          enterDungeon: (floor) => {
+          enterDungeon: (floor, dungeon) => {
               if (!crypt || crypt.inside) return;
+              // PN1-26: sin id, la Cripta, como siempre.
+              const ch = world.character;
+              if (!crypt.select(dungeon ?? CRYPT_DUNGEON_ID)) {
+                  console.warn(`[mazmorras] no existe la mazmorra «${dungeon}»`);
+                  return;
+              }
+              const def = crypt.def;
               const target = floor ?? 0;
               // Verificar llave antes de entrar.
-              const ch = world.character;
-              const key = dungeonDef.key;
+              const key = def.key;
               const res = useDungeonKey(
-                  dungeonDef,
+                  def,
                   ch.inventory,
                   key ? (world.content.items[key.itemId]?.name ?? key.itemId) : '',
               );
@@ -1319,12 +1328,12 @@ function placeWorld(): PlaceWorld {
             overworld.stream.ensure(p.x, p.y, p.x + 0.001, p.y + 0.001);
             return outdoorGrid.walkable(p);
         },
-        dungeons: {
-            crypt: {
-                floors: dungeonDef.floors.length,
-                entrance: { x: dungeonDef.entrance.x, y: dungeonDef.entrance.y },
-            },
-        },
+        dungeons: Object.fromEntries(
+            Object.values(dungeons).map((d) => [
+                d.id,
+                { floors: d.floors.length, entrance: { x: d.entrance.x, y: d.entrance.y } },
+            ]),
+        ),
         stones: stonesDef.stones.map((z) => ({ id: z.id, ...stoneAt(z) })),
         known: stones.progress.known,
         home: stones.progress.respawn,
@@ -1365,7 +1374,8 @@ function enterPlace(place: SavePlace | null, seed: number, dungeonState?: Dungeo
     }
     if (r.kind === 'dungeon') {
         newWorld(seed);
-        if (!crypt || !crypt.enter(r.floor, 'above', r.pos ?? undefined)) teleport(arriveAt(stones.respawn));
+        if (!crypt || !crypt.select(r.dungeon) || !crypt.enter(r.floor, 'above', r.pos ?? undefined))
+            teleport(arriveAt(stones.respawn));
         // DUN-02: restaurar el estado del piso después de generarlo.
         if (crypt && dungeonState) crypt.restoreState(dungeonState);
         return;
@@ -1406,7 +1416,7 @@ function currentPlace(): SavePlace {
     const houseRoom = houses?.inside && !houses.inBarriada && !houses.inNavidad ? (houses.currentRoom ?? null) : null;
     return {
         scene: inside ? 'dungeon' : 'overworld',
-        dungeon: inside ? 'crypt' : null,
+        dungeon: inside ? crypt!.def.id : null,
         floor: inside ? crypt!.floor : null,
         x: p.x,
         y: p.y,
@@ -2344,7 +2354,8 @@ menus?.onSession((s) => {
     s.saveDecorator = (save) => {
         const ds = crypt?.toSaveState() ?? null;
         const deepest = save.deepestFloor;
-        if (ds && ds.floor !== null && (deepest === undefined || ds.floor > deepest)) {
+        // El piso más hondo es el de la Cripta (las demás mazmorras no lo mueven).
+        if (ds && ds.dungeon === CRYPT_DUNGEON_ID && ds.floor !== null && (deepest === undefined || ds.floor > deepest)) {
             return { ...save, dungeonState: ds, deepestFloor: ds.floor };
         }
         if (ds) return { ...save, dungeonState: ds, ...(deepest !== undefined ? { deepestFloor: deepest } : {}) };
@@ -2758,7 +2769,8 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     // MUE-02: detectar la transición a espectral dentro de la cripta para recordar el piso.
     {
         const nowSpectral = world.character.spectral.active;
-        if (nowSpectral && !world.player.alive && crypt?.inside && crypt.floor !== null) {
+        // El piso que se retoma hablando con Berto es de la Cripta: morir en otra mazmorra no lo cambia.
+        if (nowSpectral && !world.player.alive && crypt?.inside && crypt.def.id === CRYPT_DUNGEON_ID && crypt.floor !== null) {
             world.character.spectral.rememberFloor(crypt.floor);
         }
     }

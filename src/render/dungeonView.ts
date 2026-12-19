@@ -940,9 +940,9 @@ export class DungeonFloorView {
  * Boca de la cripta en el mundo abierto: dos pilares, dintel, losa de bajada
  * oscura y unas piedras alrededor. Toda la pieza responde al clic.
  */
-export function buildCryptEntrance(scene: Scene, def: DungeonDef, ground: HeightField): TransformNode {
+export function buildCryptEntrance(scene: Scene, def: DungeonDef, ground: HeightField, name = 'cryptEntrance'): TransformNode {
     const e = def.entrance;
-    const root = new TransformNode('cryptEntrance', scene);
+    const root = new TransformNode(name, scene);
     root.position.set(e.x, ground.sample(e.x, e.y), e.y);
     // facingDeg en el plano XZ (0 = +X, 90 = +Z) → giro de Babylon alrededor de Y.
     root.rotation.y = -(e.facingDeg * Math.PI) / 180;

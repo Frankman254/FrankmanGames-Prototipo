@@ -115,6 +115,17 @@ export interface DungeonKeyDef {
 }
 
 export interface DungeonDef {
+  /**
+   * PN1-26 (creador 2026-12-18): id de la mazmorra (`crypt` = la Cripta de la Tulivieja). Es el que
+   * llevan el evento `enterDungeon` y el guardado.
+   */
+  id: string;
+  /** Carpeta de `data/dungeons/` con los mapas de sus pisos (y, si es la de la Cripta, sus pisos a mano). */
+  maps: string;
+  /** PNJ que abre la boca (se le habla al pulsarla); null = la boca se cruza sin hablar con nadie. */
+  entranceNpc: string | null;
+  /** CLA-CRIPTA2: ¿se ponen en cada piso el mercader y el guía de la Cripta? */
+  staff: boolean;
   name: string;
   key: DungeonKeyDef | null;
   seed: number;
@@ -353,7 +364,15 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     key = { itemId: kc.str(k, 'itemId', items), consume: k['consume'] !== false, hint: k['hint'] === undefined ? '' : kc.str(k, 'hint') };
   }
 
+  // PN1-26: sin `id`, el archivo es la Cripta, con sus valores de siempre.
+  const id = o['id'] === undefined ? CRYPT_DUNGEON_ID : r.str(o, 'id');
+  const crypt = id === CRYPT_DUNGEON_ID;
+  if (!/^[a-z][a-z0-9_]*$/.test(id)) r.fail('id', 'se esperaba un id en minúsculas (a-z, 0-9, _)');
   return {
+    id,
+    maps: o['maps'] === undefined ? (crypt ? 'cripta-tulivieja' : id) : r.str(o, 'maps'),
+    entranceNpc: o['entranceNpc'] === undefined ? (crypt ? 'crypt_warden' : null) : o['entranceNpc'] === null ? null : r.str(o, 'entranceNpc'),
+    staff: o['staff'] === undefined ? crypt : typeof o['staff'] === 'boolean' ? o['staff'] : r.fail('staff', 'se esperaba true o false'),
     name: r.str(o, 'name'),
     key,
     seed: r.num(o, 'seed', { int: true, min: 0 }),
@@ -388,6 +407,36 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     decor,
     floors: themeCycle.length ? floors.map((f, i) => ({ ...f, theme: themeCycle[i % themeCycle.length]! })) : floors,
   };
+}
+
+/** Id de la Cripta de la Tulivieja: la mazmorra de siempre, la que se usa cuando no se dice otra. */
+export const CRYPT_DUNGEON_ID = 'crypt';
+
+/** PN1-26: el resto de mazmorras (la Cripta vive en `data/dungeon.json`). */
+const OTHER_DUNGEONS: readonly unknown[] = [];
+
+/**
+ * PN1-26: todas las mazmorras por id, la Cripta la primera. Falla si dos comparten id o carpeta de
+ * mapas (los pisos de una pisarían los de la otra).
+ */
+export function loadDungeons(data: GameData): Record<string, DungeonDef> {
+  const archetypes = Object.keys(data.enemies.archetypes);
+  const loot = Object.keys(data.rpg.lootTables);
+  const items = Object.keys(data.rpg.items);
+  return dungeonRegistry([loadDungeon(data), ...OTHER_DUNGEONS.map((raw) => parseDungeon(raw, archetypes, loot, items))]);
+}
+
+export function dungeonRegistry(list: readonly DungeonDef[]): Record<string, DungeonDef> {
+  const out: Record<string, DungeonDef> = {};
+  const maps = new Set<string>();
+  for (const d of list) {
+    if (out[d.id]) throw new Error(`[dungeons] dos mazmorras con el id «${d.id}»`);
+    if (maps.has(d.maps)) throw new Error(`[dungeons] dos mazmorras con la carpeta de mapas «${d.maps}»`);
+    out[d.id] = d;
+    maps.add(d.maps);
+  }
+  if (!out[CRYPT_DUNGEON_ID]) throw new Error('[dungeons] falta la Cripta');
+  return out;
 }
 
 /** `data/dungeon.json` validado contra los arquetipos y las tablas de botín cargados. */

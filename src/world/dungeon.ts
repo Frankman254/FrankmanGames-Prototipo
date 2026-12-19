@@ -524,7 +524,7 @@ function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFlo
     const chests: DungeonChest[] = chestTiles
         .slice(0, fd.chests)
         .map((tile, i) => ({ id: `${index}:hand:${i}`, pos: at(tile) }));
-    const floorMap = loadDungeonFloorMap('cripta-tulivieja', index, floorSeed(def, index), def.tileSize / 3, 'hand');
+    const floorMap = loadDungeonFloorMap(def.maps, index, floorSeed(def, index), def.tileSize / 3, 'hand');
     const doors: DungeonDoor[] = (hand.doors ?? []).map((door) => {
         const [c, r] = door.tile;
         const verticalPassage = !!cells[(r - 1) * grid.cols + c] && !!cells[(r + 1) * grid.cols + c];
@@ -1020,10 +1020,11 @@ export function widenNarrowPassages(cells: Uint8Array, cols: number, rows: numbe
 export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
     const fd = def.floors[index];
     if (!fd) throw new Error(`[dungeon] no hay piso ${index}`);
-    const designed = DESIGNED_DUNGEON.floors[index];
+    // PN1-26: los pisos a mano son los de la Cripta; las demás mazmorras se generan enteras.
+    const designed = def.maps === DESIGNED_DUNGEON.id ? DESIGNED_DUNGEON.floors[index] : undefined;
     if (designed?.mode === 'hand') return generateHandFloor(def, index, designed);
     const theme = def.themes[fd.theme]!;
-    const floorMap = loadDungeonFloorMap('cripta-tulivieja', index, floorSeed(def, index), def.tileSize / 3, 'seed');
+    const floorMap = loadDungeonFloorMap(def.maps, index, floorSeed(def, index), def.tileSize / 3, 'seed');
     const rng = new Rng(floorSeed(def, index));
     const { cols, rows } = fd;
     const ts = def.tileSize;

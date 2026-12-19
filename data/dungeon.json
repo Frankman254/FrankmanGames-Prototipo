@@ -1,6 +1,11 @@
 {
   "_estado": "PROPUESTA",
   "_nota": "Mazmorra por pisos generados con semilla (src/world/dungeon.ts). Cada piso es una rejilla de `cols` × `rows` baldosas de `tileSize` metros: salas rectangulares (lado en baldosas entre roomSize.min y roomSize.max) unidas por pasillos en L de `corridorWidth` baldosas. La semilla de un piso es seed + índice × 7919, así que un piso es siempre el mismo. Los monstruos salen por sala (salvo la de llegada) con nivel uniforme en [levelMin, levelMax] + levelBonus; el último piso lleva un `guardian` en la sala más lejana en lugar de escalera de bajada. Cofres: `chests` por piso con la tabla de botín `chestTable` (una de data/rpg/loot.json); por cada piso por debajo del primero las monedas se multiplican por (1 + chest.goldPerFloor · (piso − 1)) y se suman chest.extraRollsPerFloor tiradas. Llave (`key`): para entrar desde el mundo abierto hace falta el objeto itemId en el inventario (con consume se gasta uno al entrar); sin él, aviso con `hint`. Las escaleras de dentro no piden llave. Entrada: punto del mundo abierto (x, y en el plano XZ) junto al camino sur de Villa Raspadura; facingDeg = hacia dónde mira la boca (0 = +X, 90 = +Z). Luz: interior sin ciclo de día (ambient y colores fijos, antorchas con parpadeo); la luz real sólo la dan las `lamps.maxActive` antorchas más cercanas (data/lighting.json). Cámara: en interior se acerca a `distance` y no se aleja más de `maxDistance`.",
+  "_id": "PN1-26 (creador 2026-12-18): el motor admite varias mazmorras por id. `id` es el que llevan el evento enterDungeon y el guardado; `maps` la carpeta de data/dungeons/ con sus mapas y pisos a mano; `entranceNpc` a quién se habla al pulsar la boca; `staff` si en cada piso están el mercader y el guía.",
+  "id": "crypt",
+  "maps": "cripta-tulivieja",
+  "entranceNpc": "crypt_warden",
+  "staff": true,
   "name": "Cripta de la Tulivieja",
   "key": {
     "itemId": "crypt_key",

@@ -6,7 +6,7 @@
 import type { TransformNode } from '@babylonjs/core';
 import { goldOutline } from '../render/interactOutline';
 import type { GameData } from '../data';
-import { themedLight, type DungeonDef } from '../data/dungeonSchema';
+import { CRYPT_DUNGEON_ID, themedLight, type DungeonDef } from '../data/dungeonSchema';
 import type { DungeonFloorMapDef, ManualObject } from '../data/dungeonFloorMap';
 import type { ArenaView } from '../render/arenaView';
 import { buildCryptEntrance, DungeonFloorView, pickEntrance, type DungeonFeature } from '../render/dungeonView';
@@ -22,7 +22,6 @@ import {
     chestLootTable,
     doorApproach,
     entranceExit,
-    CRYPT_WARDEN_NPC,
     cryptStaffSpots,
     floorGameData,
     floorTitle,
@@ -48,7 +47,10 @@ const ENGAGED_STATES = new Set<EnemyState>(['pursue', 'telegraph', 'attack', 're
 
 export interface CryptHost {
     data: GameData;
+    /** La mazmorra de siempre (la Cripta): la que se usa si no se elige otra. */
     def: DungeonDef;
+    /** PN1-26: todas las mazmorras por id (incluida `def`); sin ellas, solo `def`. */
+    dungeons?: Readonly<Record<string, DungeonDef>>;
     view: ArenaView;
     ground: SwitchableHeightField;
     water: WaterView;
@@ -97,7 +99,10 @@ export class CryptScene {
         };
     }
     private floorView: DungeonFloorView | null = null;
-    private readonly entrance: TransformNode;
+    /** PN1-26: boca de cada mazmorra en el mundo abierto, por id. */
+    private readonly entrances = new Map<string, TransformNode>();
+    /** PN1-26: mazmorra elegida (en la que se está o la última en la que se entró). */
+    private current: DungeonDef;
     private pending: Pending | null = null;
     /** Recorrido de una escalera alta en curso (CDX-MAZ-00). */
     private stairWalk: {
@@ -136,8 +141,48 @@ export class CryptScene {
     private readonly generatedBase = new WeakMap<DungeonFloor, Pick<DungeonFloor, 'chests' | 'doors' | 'breakables'>>();
 
     constructor(private readonly host: CryptHost) {
-        this.entrance = buildCryptEntrance(host.view.scene, host.def, host.ground);
-        for (const m of this.entrance.getChildMeshes()) goldOutline(m);
+        this.current = host.def;
+        for (const d of this.dungeonList()) {
+            const root = buildCryptEntrance(host.view.scene, d, host.ground, d === host.def ? undefined : `dungeonEntrance:${d.id}`);
+            for (const m of root.getChildMeshes()) goldOutline(m);
+            this.entrances.set(d.id, root);
+        }
+    }
+
+    /** Mazmorra en uso (PN1-26). */
+    get def(): DungeonDef {
+        return this.current;
+    }
+
+    private dungeonList(): DungeonDef[] {
+        const all = this.host.dungeons ? Object.values(this.host.dungeons) : [];
+        return all.includes(this.def) ? all : [this.def, ...all.filter((d) => d.id !== this.def.id)];
+    }
+
+    /** ¿Existe la mazmorra `id`? */
+    has(id: string): boolean {
+        return this.dungeonList().some((d) => d.id === id);
+    }
+
+    /**
+     * PN1-26: elige la mazmorra en la que se va a entrar (solo desde fuera). Al cambiar de mazmorra se
+     * olvidan los pisos guardados de la otra, que tienen los mismos índices. Devuelve false si no
+     * existe o si ya se está dentro de otra.
+     */
+    select(id: string): boolean {
+        const next = this.dungeonList().find((d) => d.id === id);
+        if (!next) return false;
+        if (next === this.current) return true;
+        if (this.inside) return false;
+        this.current = next;
+        this.visited.clear();
+        this.clearState();
+        return true;
+    }
+
+    /** Enciende o apaga las bocas de todas las mazmorras (casas y edificios las ocultan). */
+    setEntrancesVisible(on: boolean): void {
+        for (const root of this.entrances.values()) root.setEnabled(on);
     }
 
     get inside(): boolean {
@@ -295,7 +340,7 @@ export class CryptScene {
     get place(): { name: string; levelMin: number; levelMax: number } | null {
         if (this.floor === null || !this.floorData) return null;
         return {
-            name: floorTitle(this.host.def, this.floor),
+            name: floorTitle(this.def, this.floor),
             levelMin: this.floorData.def.levelMin,
             levelMax: this.floorData.def.levelMax,
         };
@@ -336,10 +381,20 @@ export class CryptScene {
                 pos = f.chests.find((c) => c.id === id)?.pos ?? null;
                 if (this.opened.has(id)) return true; // abierto: no hace nada, pero el clic no atraviesa
             }
-        } else if (pickEntrance(this.host.view.scene, this.entrance, screenX, screenY)) {
-            // Creador (2026-11-25): la reja no abre sola; se entra hablando con Berto.
-            this.host.world().commandTalk(CRYPT_WARDEN_NPC);
-            return true;
+        } else {
+            const hit = [...this.entrances].find(([, root]) => pickEntrance(this.host.view.scene, root, screenX, screenY));
+            if (hit) {
+                const d = this.dungeonList().find((x) => x.id === hit[0])!;
+                // Creador (2026-11-25): la reja de la Cripta no abre sola; se entra hablando con Berto.
+                if (d.entranceNpc) {
+                    this.host.world().commandTalk(d.entranceNpc);
+                    return true;
+                }
+                // PN1-26: una boca sin guardián se cruza al llegar a ella.
+                if (!this.select(d.id)) return false;
+                feature = { kind: 'entrance' };
+                pos = entranceExit(d);
+            }
         }
         if (!feature || !pos) return false;
         this.pending = { feature, pos };
@@ -356,7 +411,7 @@ export class CryptScene {
         const floor = this.floorData;
         const world = this.host.world();
         if (floor && world.player.alive && !world.character.spectral.active) {
-            for (const id of proximityDoors(floor, this.openedDoors, world.player.pos, this.host.def.interactReach))
+            for (const id of proximityDoors(floor, this.openedDoors, world.player.pos, this.def.interactReach))
                 this.openDoor(id);
         }
         if (this.stairWalk) {
@@ -370,7 +425,7 @@ export class CryptScene {
             this.pending = null;
             return;
         }
-        const reach = p.feature.kind === 'entrance' ? this.host.def.entrance.reach : this.host.def.interactReach;
+        const reach = p.feature.kind === 'entrance' ? this.def.entrance.reach : this.def.interactReach;
         if (Math.hypot(w.player.pos.x - p.pos.x, w.player.pos.y - p.pos.y) > reach) {
             // Si se ha parado lejos (otra orden, un golpe), se olvida.
             if (w.player.path.length === 0) this.pending = null;
@@ -415,6 +470,9 @@ export class CryptScene {
                 break;
             case 'breakable':
                 this.smash(p.feature.id, p.pos);
+                break;
+            case 'entrance':
+                this.veil('Entrando en', 0, () => this.enter(0, 'above'));
                 break;
         }
     }
@@ -467,7 +525,7 @@ export class CryptScene {
     enter(index: number, from: 'above' | 'below', at?: Vec2): boolean {
         if (this.host.world().character.spectral.active) return false;
         this.endStairWalk();
-        const def = this.host.def;
+        const def = this.def;
         if (index < 0 || index >= def.floors.length) return false;
         this.keepFloor();
         const f = generateFloor(def, index);
@@ -529,11 +587,11 @@ export class CryptScene {
     }
 
     private announceFloor(w: World, index: number, f: DungeonFloor): void {
-        const def = this.host.def;
+        const def = this.def;
         this.host.view.rig.jumpTo(def.camera.distance);
         w.character.emit({
             type: 'zoneEnter',
-            zoneId: `crypt-${index + 1}`,
+            zoneId: def.id === CRYPT_DUNGEON_ID ? `crypt-${index + 1}` : `${def.id}-${index + 1}`,
             name: floorTitle(def, index),
             levelMin: f.def.levelMin,
             levelMax: f.def.levelMax,
@@ -546,6 +604,8 @@ export class CryptScene {
      * y el guía que devuelve al pueblo (`crypt: true` en merchants.json / npcs.json).
      */
     private placeStaff(w: World, floor: DungeonFloor): void {
+        this.staff = [];
+        if (!this.def.staff) return;
         const c = w.content;
         const who: { id: string; merchantId: string | null }[] = [
             ...Object.values(c.merchants)
@@ -578,13 +638,16 @@ export class CryptScene {
 
     /** Cambio de piso tapado por la pantalla de carga; `index` null = salida a la superficie. */
     veil(kicker: string, index: number | null, work: () => void): void {
-        const def = this.host.def;
+        const def = this.def;
         const f = index === null ? null : def.floors[index];
         if (!this.host.loading || (index !== null && !f)) {
             work();
             return;
         }
-        const zone = index === null ? this.host.world().zoneMap.zoneAt(entranceExit(def))?.id : 'crypt';
+        const outside = this.host.world().zoneMap.zoneAt(entranceExit(def))?.id;
+        // La pantalla de carga de la Cripta es la suya; las demás mazmorras usan la de su zona.
+        const inner = def.id === CRYPT_DUNGEON_ID ? 'crypt' : outside;
+        const zone = index === null ? outside : inner;
         const text =
             index === null
                 ? { kicker, title: 'La superficie', zone }
@@ -592,7 +655,7 @@ export class CryptScene {
                       kicker,
                       title: floorTitle(def, index),
                       sub: f ? `Nivel ${f.levelMin}–${f.levelMax}` : undefined,
-                      zone: 'crypt',
+                      zone: inner,
                   };
         this.host.loading(text, work);
     }
@@ -603,7 +666,7 @@ export class CryptScene {
         if (!this.inside) return;
         this.keepFloor();
         const data = this.host.data;
-        const start = entranceExit(this.host.def);
+        const start = entranceExit(this.def);
         const w =
             this.host.resumeOutdoor?.(start) ??
             this.carryOver(
@@ -656,7 +719,7 @@ export class CryptScene {
         if (!base) return;
         this.opened.add(id);
         this.floorView?.setOpened(id);
-        const drop = rollLoot(w.rng, w.content, chestLootTable(base, this.floor, this.host.def.chest));
+        const drop = rollLoot(w.rng, w.content, chestLootTable(base, this.floor, this.def.chest));
         if (drop.gold > 0) w.dropLoot(at, null, drop.gold);
         for (const it of drop.items) w.dropLoot(at, w.character.items.create(it.itemId, it.quantity));
     }
@@ -685,11 +748,11 @@ export class CryptScene {
         this.floorView?.setBroken(id);
         const base = w.content.lootTables[f.def.chestTable];
         if (base) {
-            const drop = rollLoot(w.rng, w.content, breakableLootTable(base, this.floor, this.host.def));
+            const drop = rollLoot(w.rng, w.content, breakableLootTable(base, this.floor, this.def));
             if (drop.gold > 0) w.dropLoot(at, null, drop.gold);
             for (const it of drop.items) w.dropLoot(at, w.character.items.create(it.itemId, it.quantity));
         }
-        if (w.rng.chance(this.host.def.breakable.monsterChance)) {
+        if (w.rng.chance(this.def.breakable.monsterChance)) {
             const list = f.def.spawns;
             const total = list.reduce((a, s) => a + s.weight, 0);
             let x = w.rng.next() * total;
@@ -720,7 +783,7 @@ export class CryptScene {
         const v = this.host.view;
         if (!this.inside) {
             this.outdoorZoom = v.rig.zoom;
-            const outdoor: TransformNode[] = [v.ground, ...this.entrance.getChildMeshes()];
+            const outdoor: TransformNode[] = [v.ground, ...[...this.entrances.values()].flatMap((e) => e.getChildMeshes())];
             this.hiddenOutdoor = outdoor.filter((m) => m.isEnabled(false));
             for (const m of this.hiddenOutdoor) m.setEnabled(false);
             v.vegetation.setVisible(false);
@@ -732,12 +795,12 @@ export class CryptScene {
         this.floorView?.dispose();
         this.floor = f.index;
         this.floorData = f;
-        this.floorView = new DungeonFloorView(v.scene, this.host.def, f, this.opened, this.openedDoors, this.broken);
+        this.floorView = new DungeonFloorView(v.scene, this.def, f, this.opened, this.openedDoors, this.broken);
         this.host.ground.flatHeight = 0;
-        v.atmosphere.setInterior(themedLight(this.host.def.light, f.theme), this.floorView.lamps);
+        v.atmosphere.setInterior(themedLight(this.def.light, f.theme), this.floorView.lamps);
         v.rig.blockers = this.floorView.blockers;
         v.rig.blockerMode = 'inside';
-        v.rig.distanceCap = this.host.def.camera.maxDistance;
+        v.rig.distanceCap = this.def.camera.maxDistance;
     }
 
     /** ¿Hay enemigos peleando cerca del jugador? */
@@ -753,7 +816,7 @@ export class CryptScene {
     toSaveState(): DungeonSaveState | null {
         if (this.floor === null) return null;
         return {
-            dungeon: 'crypt',
+            dungeon: this.def.id,
             floor: this.floor,
             opened: [...this.opened],
             openedDoors: [...this.openedDoors],
