@@ -1054,6 +1054,232 @@
         }
       }
     },
+    "lena_igu": {
+      "name": "Tomás Batista",
+      "title": "Leñador",
+      "_estado": "PROPUESTA (PN1-21): nombre, sitio y texto provisionales, pendientes del creador.",
+      "position": {
+        "x": 648,
+        "y": 226
+      },
+      "look": "guard",
+      "model": "npc.guardia_h",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "El cedro de Iguanera es bueno para todo: para el fuego, para las casas, para los mangos de las herramientas.",
+            "options": [
+              {
+                "text": "¿Dónde se corta?",
+                "next": "oficio"
+              }
+            ]
+          },
+          "oficio": {
+            "text": "Al este, pasando el camino, hay un bosquecito de cedros. Acércate a uno y haz clic: el hacha hace el resto.",
+            "options": [
+              {
+                "text": "Gracias, Tomás.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "campo_igu": {
+      "name": "Mireya Saavedra",
+      "title": "Campesina",
+      "_estado": "PROPUESTA (PN1-21): nombre, sitio y texto provisionales, pendientes del creador.",
+      "position": {
+        "x": 640,
+        "y": 214
+      },
+      "look": "elder",
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Con hoja de bijao se envuelve el tamal, se tapa la olla y se teje la estera. Y con su fibra se destila el Seco del Regreso.",
+            "options": [
+              {
+                "text": "¿Me enseña?",
+                "next": "oficio"
+              }
+            ]
+          },
+          "oficio": {
+            "text": "El bijao crece al este del muelle, antes del bosque de cedros. Corta la hoja, saca la fibra y tráela al alambique, el de al lado de Eligio.",
+            "options": [
+              {
+                "text": "Voy para allá.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "mina_igu": {
+      "name": "Ramiro Cedeño",
+      "title": "Minero",
+      "_estado": "PROPUESTA (PN1-21): nombre, sitio y texto provisionales, pendientes del creador.",
+      "position": {
+        "x": 655,
+        "y": 252
+      },
+      "look": "guard",
+      "model": "npc.guardia_h",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Esta isla tiene más piedra que tierra, y algunas piedras tienen mineral dentro.",
+            "options": [
+              {
+                "text": "¿Dónde está?",
+                "next": "oficio"
+              }
+            ]
+          },
+          "oficio": {
+            "text": "Las vetas están lejos, al este, pasando el estanque. Golpéalas con el pico hasta que suelten el mineral.",
+            "options": [
+              {
+                "text": "Entendido.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "pesca_igu": {
+      "name": "Luz Vergara",
+      "title": "Pescadora",
+      "_estado": "PROPUESTA (PN1-21): nombre, sitio y texto provisionales, pendientes del creador.",
+      "position": {
+        "x": 586,
+        "y": 250
+      },
+      "look": "fisher",
+      "model": "npc.pescadora",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Nena pesca en la poza de marea. Yo prefiero el estanque: allí los peces no se van con la marea.",
+            "options": [
+              {
+                "text": "¿Dónde queda el estanque?",
+                "next": "oficio"
+              }
+            ]
+          },
+          "oficio": {
+            "text": "Al este, pasando el bosque de cedros. Haz clic en el agua, espera a que se hunda el corcho y vuelve a hacer clic.",
+            "options": [
+              {
+                "text": "Gracias, Luz.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forja_igu": {
+      "name": "Aurora Pinzón",
+      "title": "Forjatodo",
+      "_estado": "PROPUESTA (PN1-21): nombre, sitio y texto provisionales, pendientes del creador.",
+      "position": {
+        "x": 612,
+        "y": 247
+      },
+      "model": "npc.herrera",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "El yunque de Iguanera es pequeño, pero da para una espada corta, si le traes con qué.",
+            "options": [
+              {
+                "text": "¿Qué hace falta?",
+                "next": "oficio"
+              }
+            ]
+          },
+          "oficio": {
+            "text": "Tres de mineral y un leño de cedro. Ponte al lado del yunque y escoge la receta.",
+            "options": [
+              {
+                "text": "Ya vuelvo.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "telar_igu": {
+      "name": "Celestino Rodríguez",
+      "title": "Confeccionatodo",
+      "_estado": "PROPUESTA (PN1-21): nombre, sitio y texto provisionales, pendientes del creador.",
+      "position": {
+        "x": 622,
+        "y": 220
+      },
+      "model": "npc.buhonero",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Un chaleco acolchado aguanta más golpes de los que parece. Y se hace con lo que hay en la isla.",
+            "options": [
+              {
+                "text": "¿Con qué se hace?",
+                "next": "oficio"
+              }
+            ]
+          },
+          "oficio": {
+            "text": "Tres de fibra de bijao y un cuero. El cuero lo sueltan los satos. Luego te pones al lado del telar.",
+            "options": [
+              {
+                "text": "Voy a buscarlo.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
     "crypt_warden": {
       "name": "Berto Candado",
       "title": "Portero de la cripta",

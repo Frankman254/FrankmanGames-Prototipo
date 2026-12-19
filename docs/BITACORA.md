@@ -2,6 +2,26 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-18 · PN1-21, PNJ y misiones tutorial de oficio en Iguanera (Claude)
+
+- `data/rpg/npcs.json`: seis PNJ en el muelle seguro, uno por oficio:
+  - Tomás Batista, leñador: `lena_igu`.
+  - Mireya Saavedra, campesina: `campo_igu`.
+  - Ramiro Cedeño, minero: `mina_igu`.
+  - Luz Vergara, pescadora: `pesca_igu`.
+  - Aurora Pinzón, forjatodo: `forja_igu`.
+  - Celestino Rodríguez, confeccionatodo: `telar_igu`.
+  - Ninguno queda a menos de 8 m de un taller ni dentro de un bosque.
+- `data/rpg/quests.json`, cadena «Oficios de Iguanera» (`q_ofi_*`), disponible tras `q_igu_satos`:
+  - Las tres de recolectar piden 5 leños de cedro, 5 de mineral y 3 capturas en el estanque.
+  - Las tres de fabricar usan las recetas de nivel 1 que pidió Oficios: Seco del Regreso en el alambique, espada corta en el yunque y chaleco acolchado en el telar.
+  - Nada se consume al entregar: los recursos y lo fabricado se quedan.
+  - 20 de XP y 5 de oro cada una, para que las secundarias sigan por debajo del 25 % de la XP hasta el 10.
+  - Inglés en `en.content.json`.
+- La pescadora está en el muelle y no en el estanque, porque todo PNJ tiene que estar en zona segura (`tests/sim/zones.test.ts`).
+- Prueba: `tests/rpg/pn1_21_tutoriales.test.ts`.
+- Nombres, textos y cifras: PROPUESTA.
+
 ## 2026-12-18 · PN1-21, recursos y talleres de oficio en Iguanera (Claude)
 
 - `data/rpg/professions.json`: tres bosques nuevos en Iguanera con nodos de hoy (cedro 720,215 r12; bijao 660,215 r12; mineral 850,260 r10) y tres talleres junto al camino del muelle (alambique 604,235; yunque 613,233; telar 622,232), en un claro sin copas encima (sondeo de paso en Electron) y a 9 m entre sí para que sus plataformas queden llanas y fuera de la plataforma de la Piedra Pintada (ISLA-01). Las coordenadas son PROPUESTA; ningún recurso ni nombre nuevo.

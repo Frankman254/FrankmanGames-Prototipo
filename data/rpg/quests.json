@@ -844,6 +844,215 @@
     "q_igu_satos": {"name":"Satos en el muelle","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Unos satos cimarrones rondan el muelle y no dejan descargar a Nena. Aparta a tres.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_ronda"],"objectives":[{"type":"kill","archetypes":["melee"],"count":3,"text":"Satos apartados","spawn":{"x":690,"y":200,"radius":5}}],"phases":[{"id":"satos","objectives":[0]}],"offerText":"Los satos llegaron en una barca de pesca y ahora se creen dueños del muelle. Están al sur del claro. Haz clic sobre uno para atacarlo; tus hechizos están en la barra de abajo.","progressText":"Si un sato se pone delante, gira y atácalo. No dejes que te rodeen.","readyText":"El muelle está despejado. Ven, que te debo algo por los golpes.","completeText":"¡Por fin puedo descargar! Toma, para los golpes.","rewards":{"xp":40,"gold":8,"items":[{"itemId":"minor_health_potion","quantity":2}]}},
     "q_igu_duendes": {"name":"Piedras desde el monte","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Dos duendes tiran piedras desde el bosque seco. Sus tiros se avisan con una marca en el suelo: sal de ella a tiempo.","giver":"warden_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"kill","archetypes":["ranged"],"count":2,"text":"Duendes ahuyentados","spawn":{"x":700,"y":300,"radius":4}}],"phases":[{"id":"duendes","objectives":[0]}],"offerText":"Del monte del norte vuelan piedras. Son duendes tirapiedras: antes de tirar marcan el sitio en el suelo. Cuando la veas, apártate y luego respóndeles. Cada hechizo gasta [[resource]], y vuelve poco a poco: vigílalo.","progressText":"Fíjate en la marca del suelo antes de cada pedrada.","readyText":"Ya no se oyen pedradas en el monte. ¿Fuiste tú?","completeText":"Ni una piedra más. Has aprendido a leer el monte.","rewards":{"xp":50,"gold":10}},
     "q_igu_pesca": {"name":"La cena de Nena","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Nena no ha tenido tiempo de pescar. En la poza de marea, al este, saca dos capturas.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"fish","count":2,"text":"Capturas en la poza de marea"}],"phases":[{"id":"pesca","objectives":[0]}],"offerText":"Con tanto sato no he pescado nada. En la poza de marea, al este, hay peces atrapados. Haz clic en el agua y espera: cuando el corcho se hunda, clic otra vez.","progressText":"Paciencia: si tiras antes de que se hunda, se va.","readyText":"¿Ya picaron? Trae acá, que tengo la sartén caliente.","completeText":"Con esto ceno yo y cenas tú. Lo demás que saques es tuyo.","rewards":{"xp":30,"items":[{"itemId":"minor_health_potion","quantity":1}]}},
-    "q_igu_marcas": {"name":"Lo que deja la marea","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Con la marea baja han aparecido marcas en una roca del sur. Un sato grande ronda por allí. Ve a verlas y cuéntaselo a Don Eligio.","giver":"warden_igu","zone":"iguanera","requires":["q_igu_duendes","q_igu_pesca"],"objectives":[{"type":"reach","x":760,"y":150,"radius":7,"text":"Mira la roca marcada (sur)"},{"type":"kill","archetypes":["sato_grande"],"count":1,"text":"El sato grande","spawn":{"x":765,"y":152,"radius":3}},{"type":"kill","archetypes":["melee"],"count":2,"text":"Los satos que lo siguen","spawn":{"x":765,"y":152,"radius":4}},{"type":"talk","npcId":"warden_igu","text":"Cuéntaselo a Don Eligio"}],"phases":[{"id":"roca","objectives":[0]},{"id":"sato_grande","objectives":[1]},{"id":"seguidores","objectives":[2]},{"id":"eligio","objectives":[3]}],"offerText":"Con la marea baja salen marcas en la roca del sur: espirales, como las de las Piedras Pintadas, pero sin luz. Ve a verlas. Ojo: por allí ronda un sato más grande que los otros, y no anda solo. Lleva pociones.","progressText":"La roca del sur. Y cuidado con el sato grande.","readyText":"Vienes del sur con cara de haber visto algo raro. Cuéntame qué tenía esa roca.","completeText":"¿Espirales que miran al continente? Mi abuela decía que tierra adentro hay más. Cuando quieras cruzar a Pedasol, habla con Nena. Te aviso: no fía.","turnIn":"warden_igu","rewards":{"xp":90,"gold":15}}
+    "q_igu_marcas": {"name":"Lo que deja la marea","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Con la marea baja han aparecido marcas en una roca del sur. Un sato grande ronda por allí. Ve a verlas y cuéntaselo a Don Eligio.","giver":"warden_igu","zone":"iguanera","requires":["q_igu_duendes","q_igu_pesca"],"objectives":[{"type":"reach","x":760,"y":150,"radius":7,"text":"Mira la roca marcada (sur)"},{"type":"kill","archetypes":["sato_grande"],"count":1,"text":"El sato grande","spawn":{"x":765,"y":152,"radius":3}},{"type":"kill","archetypes":["melee"],"count":2,"text":"Los satos que lo siguen","spawn":{"x":765,"y":152,"radius":4}},{"type":"talk","npcId":"warden_igu","text":"Cuéntaselo a Don Eligio"}],"phases":[{"id":"roca","objectives":[0]},{"id":"sato_grande","objectives":[1]},{"id":"seguidores","objectives":[2]},{"id":"eligio","objectives":[3]}],"offerText":"Con la marea baja salen marcas en la roca del sur: espirales, como las de las Piedras Pintadas, pero sin luz. Ve a verlas. Ojo: por allí ronda un sato más grande que los otros, y no anda solo. Lleva pociones.","progressText":"La roca del sur. Y cuidado con el sato grande.","readyText":"Vienes del sur con cara de haber visto algo raro. Cuéntame qué tenía esa roca.","completeText":"¿Espirales que miran al continente? Mi abuela decía que tierra adentro hay más. Cuando quieras cruzar a Pedasol, habla con Nena. Te aviso: no fía.","turnIn":"warden_igu","rewards":{"xp":90,"gold":15}},
+    "q_ofi_lena": {
+      "name": "El primer cedro",
+      "chain": "Oficios de Iguanera",
+      "_estado": "PROPUESTA (PN1-21): tutorial de oficio; texto y recompensa provisionales, pendientes del creador.",
+      "summary": "Tomás Batista te enseña a talar. Corta cinco leños de cedro en el bosque del este.",
+      "giver": "lena_igu",
+      "turnIn": "lena_igu",
+      "zone": "iguanera",
+      "requires": [
+        "q_igu_satos"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "itemId": "wood_cedar",
+          "count": 5,
+          "text": "Leños de cedro (bosque del este)",
+          "consume": false
+        },
+        {
+          "type": "talk",
+          "npcId": "lena_igu",
+          "text": "Vuelve con Tomás"
+        }
+      ],
+      "offerText": "Corta cinco leños de cedro en el bosque del este. Haz clic en un árbol y quédate quieto mientras trabajas.",
+      "progressText": "Cinco leños de cedro. El bosque está al este del muelle.",
+      "readyText": "¿Ya? Déjame ver esos leños.",
+      "completeText": "Buen corte. Cuanto más tales, mejor te sale; quédate los leños, que los vas a necesitar.",
+      "rewards": {
+        "xp": 20,
+        "gold": 5
+      }
+    },
+    "q_ofi_campo": {
+      "name": "Seco del Regreso",
+      "chain": "Oficios de Iguanera",
+      "_estado": "PROPUESTA (PN1-21): tutorial de oficio; texto y recompensa provisionales, pendientes del creador.",
+      "summary": "Mireya Saavedra te enseña el oficio: saca fibra de bijao y destila un Seco del Regreso en el alambique.",
+      "giver": "campo_igu",
+      "turnIn": "campo_igu",
+      "zone": "iguanera",
+      "requires": [
+        "q_igu_satos"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "itemId": "fiber_bijao",
+          "count": 3,
+          "text": "Fibra de bijao (este del muelle)",
+          "consume": false
+        },
+        {
+          "type": "collect",
+          "itemId": "seco_del_regreso",
+          "count": 1,
+          "text": "Destila un Seco del Regreso en el alambique",
+          "consume": false
+        },
+        {
+          "type": "talk",
+          "npcId": "campo_igu",
+          "text": "Vuelve con Mireya"
+        }
+      ],
+      "offerText": "Trae tres de fibra de bijao y destila un Seco del Regreso en el alambique. Te hará falta también un leño de cedro.",
+      "progressText": "Fibra de bijao y un leño de cedro, y luego al alambique.",
+      "readyText": "Huele a Seco del bueno. A ver.",
+      "completeText": "Ese es. Un trago y vuelves a casa: para eso se llama así.",
+      "rewards": {
+        "xp": 20,
+        "gold": 5
+      }
+    },
+    "q_ofi_mina": {
+      "name": "Piedra con premio",
+      "chain": "Oficios de Iguanera",
+      "_estado": "PROPUESTA (PN1-21): tutorial de oficio; texto y recompensa provisionales, pendientes del creador.",
+      "summary": "Ramiro Cedeño te enseña a minar. Saca cinco de mineral de las vetas del este.",
+      "giver": "mina_igu",
+      "turnIn": "mina_igu",
+      "zone": "iguanera",
+      "requires": [
+        "q_igu_satos"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "itemId": "ore",
+          "count": 5,
+          "text": "Mineral (vetas del este)",
+          "consume": false
+        },
+        {
+          "type": "talk",
+          "npcId": "mina_igu",
+          "text": "Vuelve con Ramiro"
+        }
+      ],
+      "offerText": "Saca cinco de mineral de las vetas del este, pasando el estanque. Golpea la veta hasta que suelte.",
+      "progressText": "Las vetas, al este del estanque.",
+      "readyText": "Traes las manos negras: buena señal.",
+      "completeText": "Eso es mineral del bueno. Con tres y un leño, Aurora te hace una espada.",
+      "rewards": {
+        "xp": 20,
+        "gold": 5
+      }
+    },
+    "q_ofi_pesca": {
+      "name": "Paciencia en el estanque",
+      "chain": "Oficios de Iguanera",
+      "_estado": "PROPUESTA (PN1-21): tutorial de oficio; texto y recompensa provisionales, pendientes del creador.",
+      "summary": "Luz Vergara te enseña a pescar en el estanque de Iguanera. Saca tres capturas.",
+      "giver": "pesca_igu",
+      "turnIn": "pesca_igu",
+      "zone": "iguanera",
+      "requires": [
+        "q_igu_satos"
+      ],
+      "objectives": [
+        {
+          "type": "fish",
+          "count": 3,
+          "text": "Capturas en el estanque (este)"
+        },
+        {
+          "type": "talk",
+          "npcId": "pesca_igu",
+          "text": "Vuelve con Luz"
+        }
+      ],
+      "offerText": "Saca tres capturas en el estanque del este. No tires antes de que el corcho se hunda.",
+      "progressText": "Tres capturas. El corcho manda, no tú.",
+      "readyText": "Huele a estanque. ¿Picaron?",
+      "completeText": "Así se pesca. Lo que saques es tuyo: véndelo o cocínalo.",
+      "rewards": {
+        "xp": 20,
+        "gold": 5
+      }
+    },
+    "q_ofi_forja": {
+      "name": "Una espada corta",
+      "chain": "Oficios de Iguanera",
+      "_estado": "PROPUESTA (PN1-21): tutorial de oficio; texto y recompensa provisionales, pendientes del creador.",
+      "summary": "Aurora Pinzón te enseña a forjar. Haz una espada corta en el yunque de Iguanera.",
+      "giver": "forja_igu",
+      "turnIn": "forja_igu",
+      "zone": "iguanera",
+      "requires": [
+        "q_igu_satos"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "itemId": "short_sword",
+          "count": 1,
+          "text": "Forja una espada corta en el yunque",
+          "consume": false
+        },
+        {
+          "type": "talk",
+          "npcId": "forja_igu",
+          "text": "Vuelve con Aurora"
+        }
+      ],
+      "offerText": "Hazte una espada corta en el yunque: tres de mineral y un leño de cedro. Ramiro y Tomás te enseñan a sacarlos.",
+      "progressText": "Tres de mineral, un leño de cedro y al yunque.",
+      "readyText": "A ver ese filo.",
+      "completeText": "No está mal para ser la primera. Cada pieza que forjes te enseña algo.",
+      "rewards": {
+        "xp": 20,
+        "gold": 5
+      }
+    },
+    "q_ofi_telar": {
+      "name": "Un chaleco acolchado",
+      "chain": "Oficios de Iguanera",
+      "_estado": "PROPUESTA (PN1-21): tutorial de oficio; texto y recompensa provisionales, pendientes del creador.",
+      "summary": "Celestino Rodríguez te enseña a confeccionar. Teje un chaleco acolchado en el telar de Iguanera.",
+      "giver": "telar_igu",
+      "turnIn": "telar_igu",
+      "zone": "iguanera",
+      "requires": [
+        "q_igu_satos"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "itemId": "padded_vest",
+          "count": 1,
+          "text": "Teje un chaleco acolchado en el telar",
+          "consume": false
+        },
+        {
+          "type": "talk",
+          "npcId": "telar_igu",
+          "text": "Vuelve con Celestino"
+        }
+      ],
+      "offerText": "Teje un chaleco acolchado en el telar: tres de fibra de bijao y un cuero. El cuero lo sueltan los satos.",
+      "progressText": "Fibra de bijao, un cuero de sato y al telar.",
+      "readyText": "¿Lo tejiste tú? Enséñamelo.",
+      "completeText": "Puntadas parejas. Póntelo, que los satos muerden.",
+      "rewards": {
+        "xp": 20,
+        "gold": 5
+      }
+    }
   }
 }
