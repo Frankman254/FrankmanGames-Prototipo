@@ -2,6 +2,20 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · REB-16, las principales cazan las familias nuevas (Claude)
+
+- `data/rpg/quests.json`, sin tocar XP ni recompensas:
+  - `a1_duendes` pide `duende_tirapiedras` y `duende_ladron`, en lugar de `ranged` y `goblin_veteran`.
+  - `a1_estacas` pide `gallote_pelon` y `talingo_carterista`, en lugar de lobo alfa y satos. Sus textos dicen «gallotes» y el inglés está al día.
+  - `q_coc_luces` (PN1-26) pasa a duendes ladrones de verdad.
+- Los de cada misión salen con el primer arquetipo de la lista y con el nivel de su rango: duendes 3–6 en el claro de Pedasol y en la Cocuyera; gallotes 5–7, un poco por debajo del nivel 8 de `a1_estacas`.
+- Falta `a1_piedra`: no hay cangrejo de nivel 1–3 (`chame_crab` es de nivel 15), así que sigue con satos.
+- Un guardado a medias conserva la cuenta; desde ahora solo suman los de la familia nueva.
+- Pruebas:
+  - `tests/rpg/reb04_misiones.test.ts`, bloque «REB-16».
+  - `jl228_questRefs` y `jl468_questReferences` también aceptan las fichas que el contenido hereda al cargar (duendes y comejenes, REB-02d). Un id inexistente sigue fallando.
+- Evidencia: `work/claude-pn1-misiones/reb-16/`.
+
 ## 2026-12-19 · CDX-PJ-V2, sexto héroe (Codex)
 
 - Oráculo masculino modelado sobre la base masculina VRoid, con ropa de clase separada, medallón de tormenta y pendientes permanentes. Cuatro iteraciones artísticas, revisión de carrera y hechizo, rig y clips originales. Los seis GLB conservan personalización y adornos distintivos. Evidencia en `work/codex-oraculo-vroid/`; revisión artística y encaje de equipables pendientes.

@@ -48,10 +48,12 @@ describe('PN1-26 · cadena de la Cocuyera', () => {
         const log = s.questLog;
 
         expect(log.accept('q_coc_luces').ok).toBe(true);
-        for (let i = 0; i < 5; i++) log.signal({ type: 'kill', archetype: 'melee' });
-        log.signal({ type: 'kill', archetype: 'ranged' });
-        expect(done(s, 'q_coc_luces')).toEqual([false]);
+        // REB-16: duendes de verdad (ladrones y tirapiedras); un sato no cuenta.
+        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'duende_ladron' });
+        log.signal({ type: 'kill', archetype: 'duende_tirapiedras' });
         log.signal({ type: 'kill', archetype: 'melee' });
+        expect(done(s, 'q_coc_luces')).toEqual([false]);
+        log.signal({ type: 'kill', archetype: 'duende_ladron' });
         expect(log.turnIn('q_coc_luces', 'guia_coc_sab').ok).toBe(true);
 
         expect(log.accept('q_coc_noche').ok).toBe(true);
@@ -86,7 +88,7 @@ describe('PN1-26 · cadena de la Cocuyera', () => {
         const { s } = hero(4);
         const log = s.questLog;
         log.accept('q_coc_luces');
-        for (let i = 0; i < 6; i++) log.signal({ type: 'kill', archetype: 'melee' });
+        for (let i = 0; i < 6; i++) log.signal({ type: 'kill', archetype: 'duende_ladron' });
         log.turnIn('q_coc_luces', 'guia_coc_sab');
         log.accept('q_coc_noche');
         // Sin mundo el personaje no tiene cuerpo: le basta uno con posición, junto a la charca.

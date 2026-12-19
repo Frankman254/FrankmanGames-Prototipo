@@ -66,7 +66,7 @@
       "chain": "Acto I · La máscara que no se quitó",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "La Piedra de la playa lleva años sin que nadie la cuide; se le debe una limpieza.",
-      "_familia": "Diseño: cangrejos. Hasta que exista un arquetipo de cangrejo de nivel 1–3 se usan satos (melee).",
+      "_familia": "Diseño: cangrejos. Hasta que exista un arquetipo de cangrejo de nivel 1–3 se usan satos (melee); el único cangrejo (chame_crab) es de nivel 15 (REB-16, 2026-12-19).",
       "summary": "En la playa de los cangrejos hay una Piedra Pintada vieja que nadie cuida. Unos satos se han echado a dormir encima. Échalos y toca la Piedra: Don Eligio dice que tú la vas a oír.",
       "giver": "warden_igu",
       "zone": "iguanera",
@@ -208,7 +208,7 @@
       "chain": "Acto I · La máscara que no se quitó",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "Los duendes se llevaron cosas del pueblo; solo las devuelven si se les deja algo a cambio.",
-      "_familia": "Duendes Tirapiedras (ranged) y Veteranos (goblin_veteran) hasta que existan duende_tirapiedras y duende_ladron (REB-02).",
+      "_familia": "Duendes Tirapiedras y Ladrones (REB-02d; REB-16, 2026-12-19).",
       "summary": "En Pedasol los duendes tiran piedras a pleno día y se llevan lo que pillan, hasta la pesa de la tienda de Chabela. Ahuyenta a los que rondan su escondite y déjales algo a cambio en la piedra donde dejan lo robado: así devuelven.",
       "giver": "tienda_ped",
       "minLevel": 5,
@@ -219,8 +219,8 @@
         {
           "type": "kill",
           "archetypes": [
-            "ranged",
-            "goblin_veteran"
+            "duende_tirapiedras",
+            "duende_ladron"
           ],
           "count": 4,
           "text": "Duendes que rondan el escondite",
@@ -274,8 +274,8 @@
       "chain": "Acto I · La máscara que no se quitó",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "La Compañía compra lo que no tiene dueño en papel; las Piedras Pintadas no tienen papel.",
-      "_familia": "Satos jefe (alpha_wolf) mientras no haya Gallotes (gallote_pelon, REB-02); sus picadas sobre el herido encajarían aquí.",
-      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los satos que se las roban y habla con el ingeniero al final de la línea.",
+      "_familia": "Gallotes Pelones y Talingos Carteristas (REB-02c; REB-16, 2026-12-19): pican sobre el herido. Salen a nivel 5–7 (su rango), algo por debajo del 8 de la misión.",
+      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los gallotes que se las roban y habla con el ingeniero al final de la línea.",
       "giver": "fonda_sab",
       "turnIn": "topo_sab",
       "minLevel": 8,
@@ -309,11 +309,11 @@
         {
           "type": "kill",
           "archetypes": [
-            "alpha_wolf",
-            "melee"
+            "gallote_pelon",
+            "talingo_carterista"
           ],
           "count": 3,
-          "text": "Satos que arrancan las estacas",
+          "text": "Gallotes que arrancan las estacas",
           "spawn": {
             "x": 336,
             "y": 166,
@@ -333,7 +333,7 @@
           "text": "Habla con el ingeniero de la Compañía"
         }
       ],
-      "offerText": "Siéntate, que el sancocho no se come de pie. Desde la semana pasada pasan unos señores de camisa planchada con un trípode, clavan estacas y se van sin comer. Eso en mi fonda es sospechoso. Las estacas salen de aquí hacia el norte, una detrás de otra. Síguelas y dime qué están midiendo. Y ojo, que los satos les tienen el ojo puesto: se llevan las estacas para roerlas.",
+      "offerText": "Siéntate, que el sancocho no se come de pie. Desde la semana pasada pasan unos señores de camisa planchada con un trípode, clavan estacas y se van sin comer. Eso en mi fonda es sospechoso. Las estacas salen de aquí hacia el norte, una detrás de otra. Síguelas y dime qué están midiendo. Y ojo, que los gallotes les tienen el ojo puesto: arrancan las estacas a picotazos.",
       "progressText": "Las estacas salen de la fonda hacia el norte. Una detrás de otra, como hormigas.",
       "completeText": "¿Usted viene de parte de Doña Toña? Dígale que el sancocho estaba buenísimo. Sí, medimos la Piedra: la Compañía va a comprar todo lo que no tenga dueño en papel, y esa Piedra no tiene escritura. No le voy a mentir, a mí también me da cosa. Pero con lo que pagan, en este campo va a haber luz y carretera. Si alguien en Villa Raspadura dice que la Piedra es suya, que lo demuestre antes de que llegue el notario.",
       "rewards": {
@@ -1068,7 +1068,8 @@
         {
           "type": "kill",
           "archetypes": [
-            "melee"
+            "duende_ladron",
+            "duende_tirapiedras"
           ],
           "count": 6,
           "spawn": {

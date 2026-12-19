@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadGameData } from '../../src/data';
 
 const DATA = join(import.meta.dirname, '..', '..', 'data');
 
@@ -21,9 +22,12 @@ describe('JL-228: referencias de misiones a enemigos y PNJ', () => {
   it('kill objectives apuntan a archetypes existentes en enemies.json', () => {
     const quests = readJson('rpg/quests.json');
     const enemies = readJson('rpg/enemies.json');
-    const enemyIds = new Set(
-      Object.keys(enemies.enemies ?? {}).filter((k: string) => !k.startsWith('_')),
-    );
+    // REB-16: también las fichas que el contenido hereda al cargar (duendes y comejenes, REB-02);
+    // un id que no exista en ninguno de los dos sigue fallando.
+    const enemyIds = new Set([
+      ...Object.keys(enemies.enemies ?? {}).filter((k: string) => !k.startsWith('_')),
+      ...Object.keys(loadGameData().rpg.enemies),
+    ]);
 
     const problems: string[] = [];
     const questsMap = quests.quests ?? {};

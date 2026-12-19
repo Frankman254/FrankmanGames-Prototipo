@@ -4,6 +4,7 @@ import itemsRaw from '../../data/rpg/items.json' with { type: 'json' };
 import npcsRaw from '../../data/rpg/npcs.json' with { type: 'json' };
 import rpgEnemiesRaw from '../../data/rpg/enemies.json' with { type: 'json' };
 import questsRaw from '../../data/rpg/quests.json' with { type: 'json' };
+import { loadGameData } from '../../src/data';
 
 type ReferenceKind = 'npc' | 'item' | 'enemy';
 
@@ -87,7 +88,8 @@ const catalogs: Catalogs = {
     npc: ids(npcsRaw.npcs),
     item: ids(itemsRaw.items),
     enemy: ids(enemiesRaw.archetypes),
-    rpgEnemy: ids(rpgEnemiesRaw.enemies),
+    // REB-16: con las fichas que el contenido hereda al cargar (duendes y comejenes, REB-02).
+    rpgEnemy: new Set([...ids(rpgEnemiesRaw.enemies), ...Object.keys(loadGameData().rpg.enemies)]),
 };
 
 describe('JL-468: referencias de misiones', () => {

@@ -104,7 +104,7 @@ describe('REB-04: objetivos nuevos', () => {
             log.restore({ ...log.toSave(), completed: [...log.toSave().completed, r] });
         while (h.level < 5) h.gainXp(h.xpToNext - h.xp);
         expect(log.accept(id).ok).toBe(true);
-        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'ranged' });
+        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'duende_tirapiedras' });
         while (h.inventory.count('minor_health_potion') > 0) {
             const it = h.inventory.slots.find((x) => x?.itemId === 'minor_health_potion')!;
             h.inventory.remove(it.uid, it.quantity);
@@ -304,5 +304,42 @@ describe('REB-04: reparto de XP y datos', () => {
             ow.stream.ensure(p.x - 3, p.y - 3, p.x + 3, p.y + 3);
             expect(ow.grid.walkable(p), `${id}: ${p.x},${p.y}`).toBe(true);
         }
+    });
+});
+
+describe('REB-16: las principales cazan las familias nuevas', () => {
+    const killOf = (id: string) => rpg.quests[id]!.objectives.find((o) => o.type === 'kill')!;
+
+    it('«Piedras de día» pide duendes y «Medidas ajenas», gallotes; los de la misión salen de su familia', () => {
+        const want: Record<string, string> = { a1_duendes: 'duendes', a1_estacas: 'gallotes' };
+        for (const [id, family] of Object.entries(want)) {
+            const o = killOf(id);
+            if (o.type !== 'kill') throw new Error(id);
+            for (const a of o.archetypes) {
+                expect(data.enemies.archetypes[a], `${id}: arquetipo ${a}`).toBeDefined();
+                expect(rpg.enemies[a]?.family, `${id}: ${a}`).toBe(family);
+            }
+        }
+    });
+
+    it('un sato ya no cuenta para «Piedras de día»; un duende sí', () => {
+        const rng = new Rng(16);
+        const h = Character.create(rpg, 'storm_weaver', 'Prueba', rng);
+        while (h.level < 5) h.gainXp(h.xpToNext - h.xp);
+        const log = new QuestLog(rpg, h);
+        log.restore({ active: [], completed: ['a1_despertar', 'a1_piedra', 'a1_cruce'], tracked: null });
+        expect(log.accept('a1_duendes').ok).toBe(true);
+        for (const a of ['melee', 'ranged', 'goblin_veteran']) log.signal({ type: 'kill', archetype: a });
+        expect(log.toSave().active[0]!.progress[0]).toBe(0);
+        log.signal({ type: 'kill', archetype: 'duende_ladron' });
+        expect(log.toSave().active[0]!.progress[0]).toBe(1);
+    });
+
+    it('«La piedra que suena» sigue con satos: no hay cangrejo de nivel 1–3 (el único, chame_crab, es de nivel 15)', () => {
+        const o = killOf('a1_piedra');
+        if (o.type !== 'kill') throw new Error('a1_piedra');
+        expect(o.archetypes).toEqual(['melee', 'alpha_wolf']);
+        const crabs = Object.values(rpg.enemies).filter((e) => /crab/.test(e.id) && e.level <= 3);
+        expect(crabs).toEqual([]);
     });
 });

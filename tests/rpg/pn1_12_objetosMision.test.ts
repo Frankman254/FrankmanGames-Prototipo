@@ -40,7 +40,7 @@ describe('PN1-12 · objetos de misión', () => {
         const log = s.questLog;
         expect(log.accept('a1_duendes').ok).toBe(true);
         for (const id of [...STOLEN, KEEPSAKE]) expect(has(s, id), id).toBe(0); // aún no
-        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'ranged' });
+        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'duende_tirapiedras' });
         for (const id of STOLEN) expect(has(s, id), id).toBe(0); // falta dejar las pociones
         const potions = has(s, 'minor_health_potion');
         log.signal({ type: 'position', x: 406, y: -38 });
@@ -60,7 +60,7 @@ describe('PN1-12 · objetos de misión', () => {
         const s = session();
         const log = s.questLog;
         log.accept('a1_duendes');
-        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'ranged' });
+        for (let i = 0; i < 4; i++) log.signal({ type: 'kill', archetype: 'duende_tirapiedras' });
         log.signal({ type: 'position', x: 406, y: -38 });
         const save = log.toSave();
         expect(save.active[0]!.granted).toEqual([true, true, true, true]);
