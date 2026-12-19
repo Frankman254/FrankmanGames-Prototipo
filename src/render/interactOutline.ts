@@ -14,6 +14,7 @@ import {
     type AbstractMesh,
     type Material,
     type Scene,
+    type TransformNode,
 } from '@babylonjs/core';
 
 const GOLD = new Color3(1, 0.74, 0.22);
@@ -94,6 +95,31 @@ function apply(mesh: AbstractMesh, on: boolean): void {
     mesh.renderOutline = true;
     mesh.outlineColor = GOLD;
     if (mat instanceof StandardMaterial && !original) mesh.material = haloMaterial(h, mat);
+}
+
+/**
+ * Borra `root` con sus mallas, materiales y texturas, y también los materiales originales que el
+ * halo sustituyó por su copia: `dispose(false, true)` solo ve la copia y dejaba el original (y su
+ * textura) huérfano en la escena, uno por pieza con halo cada vez que se borraba un piso de mazmorra.
+ * Un original que aún use una malla de fuera de `root` se queda.
+ */
+export function disposeWithHalo(root: TransformNode): void {
+    const scene = root.getScene();
+    const owned = new Set<Material>();
+    for (const m of root.getChildMeshes(false)) {
+        const o = m.material ? originals.get(m.material) : undefined;
+        if (o) owned.add(o);
+    }
+    root.dispose(false, true);
+    if (owned.size === 0) return;
+    const inUse = new Set<Material>();
+    for (const m of scene.meshes) {
+        if (!m.material) continue;
+        inUse.add(m.material);
+        const o = originals.get(m.material);
+        if (o) inUse.add(o);
+    }
+    for (const o of owned) if (!inUse.has(o)) o.dispose(false, true);
 }
 
 /** Marca una malla como usable: lleva el halo dorado. */

@@ -74,6 +74,21 @@ export class OcclusionPlugin extends MaterialPluginBase {
         return 'OcclusionPlugin';
     }
 
+    /**
+     * Babylon lo llama al borrar el material. Sin esto `all` retenía para siempre cada material
+     * borrado (y por su efecto, mallas ya borradas): cada piso de mazmorra dejaba los suyos.
+     */
+    override dispose(forceDisposeTextures?: boolean): void {
+        const i = OcclusionPlugin.all.indexOf(this);
+        if (i >= 0) OcclusionPlugin.all.splice(i, 1);
+        super.dispose(forceDisposeTextures);
+    }
+
+    /** Plugins vivos (pruebas de fugas). */
+    static get liveCount(): number {
+        return OcclusionPlugin.all.length;
+    }
+
     override prepareDefines(defines: MaterialDefines): void {
         defines['OCCLUSION_CUT'] = this.on;
     }

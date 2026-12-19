@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · PERF-01, las mazmorras no dejan nada al salir (Claude, «REB-14»)
+
+- 10 entradas y salidas de la Cueva de los Cocuyos y de la Cripta (pisos 0→1→2), medidas en Electron por CDP tras forzar el GC. Antes, cada vuelta dejaba 5–6 materiales y 3 texturas huérfanos, y el heap de la Cripta subía 477→504 MB. Ahora materiales, texturas y mallas no se mueven (Cueva 652/429, Cripta 643/431) y la Cripta queda en 449→460 MB, sin objetos de escena nuevos.
+- Había cuatro retenedores: el halo dorado borraba solo su clon y no el material original; `dStairMat` se creaba sin escalera baja; la lista estática de `OcclusionPlugin` guardaba los materiales borrados; y la lista de sombras guardaba las mallas de los PNJ de la cripta. Se encontraron con una instantánea del heap que marca las mallas ya borradas. El aspecto no cambia.
+- Prueba `tests/render/reb14_mazmorraSinFugas.test.ts`: falla las 3 sin los arreglos y pasa con ellos. Evidencia: `work/claude-reb14/perf/RESULTADOS.md`, `fuga-antes.log`, `fuga-despues2.log`, `retiene1.log`.
+
 ## 2026-12-19 · PERF-01, RAM y CPU (Claude)
 
 - Medido en el Mac (Electron, 1920×1080), en dev y en build, con `work/claude-perf01/medir.mjs`. Ese script también sirve en Windows; ver `WINDOWS.md`.

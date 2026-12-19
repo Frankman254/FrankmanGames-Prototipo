@@ -264,6 +264,11 @@ export class Atmosphere {
         const picked = this.picked;
         const size = Atmosphere.tiny;
         picked.length = 0;
+        // Quien borra sus mallas no siempre llama a `removeCasters` (PNJ, recolectables): las
+        // borradas se quitan aquí, o la lista las retenía para siempre con todo su modelo.
+        let keep = 0;
+        for (const m of this.casters) if (!m.isDisposed()) this.casters[keep++] = m;
+        this.casters.length = keep;
         for (const m of this.casters) {
             // Las envolturas de clic y las piezas apagadas no pintan: tampoco proyectan.
             if (!m.isEnabled() || !m.isVisible) continue;

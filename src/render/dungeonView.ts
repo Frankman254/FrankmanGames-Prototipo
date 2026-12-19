@@ -23,7 +23,7 @@ import {
 } from '@babylonjs/core';
 import { loadModelContainer } from './modelContainer';
 import { quietInstantiate } from './assetCache';
-import { goldOutline } from './interactOutline';
+import { disposeWithHalo, goldOutline } from './interactOutline';
 import { staticMesh as libraryMesh, staticTexture } from './staticModels';
 import type { DungeonDef, Rgb } from '../data/dungeonSchema';
 import { Rng } from '../sim/rng';
@@ -441,10 +441,13 @@ export class DungeonFloorView {
         });
 
         // Escaleras: subida = peldaños que suben hacia un arco; bajada = boca negra con marco.
-        const stone = textured(
-            mat(scene, 'dStairMat', th.wall.map((v) => Math.min(1, v * 1.25)) as Rgb),
-            staticTexture(scene, 'muro'),
-        );
+        // Solo si hay una escalera baja: con las dos altas quedaba sin malla y no se borraba nunca.
+        let stoneMat: StandardMaterial | null = null;
+        const stone = (): StandardMaterial =>
+            (stoneMat ??= textured(
+                mat(scene, 'dStairMat', th.wall.map((v) => Math.min(1, v * 1.25)) as Rgb),
+                staticTexture(scene, 'muro'),
+            ));
         // Escaleras altas de Codex (CDX-MAZ-00): se recorren; el fondo negro tapa el final.
         const tallStair = (s: DungeonStairs, kind: 'up' | 'down'): void => {
             const t = s.tall!;
@@ -470,7 +473,7 @@ export class DungeonFloorView {
             const stairs = own(staticMesh(scene, 'd_subida', 'dUpStairs'));
             stairs.position.set(s.x, 0, s.y);
             stairs.rotation.y = s.rotation;
-            stairs.material = stone;
+            stairs.material = stone();
             goldOutline(stairs);
             const parts: Mesh[] = [stairs];
             tagPickable(parts, { kind: 'up' });
@@ -485,7 +488,7 @@ export class DungeonFloorView {
             const frame = own(staticMesh(scene, 'd_bajada', 'dDownFrame'));
             frame.position.set(s.x, 0, s.y);
             frame.rotation.y = s.rotation;
-            frame.material = stone;
+            frame.material = stone();
             goldOutline(frame);
             const parts: Mesh[] = [hole, frame];
             tagPickable(parts, { kind: 'down' });
@@ -930,7 +933,7 @@ export class DungeonFloorView {
         this.disposed = true;
         this.torchRig.dispose();
         for (const g of this.chestClips) g.dispose();
-        this.root.dispose(false, true);
+        disposeWithHalo(this.root);
     }
 }
 
