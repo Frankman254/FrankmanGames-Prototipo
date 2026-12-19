@@ -221,6 +221,7 @@ export class BankScene {
         this.pending = null;
         this.exterior.setEnabled(false);
         this.interior.setEnabled(true);
+        this.clerkModel?.setPaused?.(false);
         this.host.switchInside(true);
         this.host.install(w);
         this.host.view.rig.jumpTo(12);
@@ -264,6 +265,7 @@ export class BankScene {
         this.active = false;
         this.setChestOpen(false);
         this.interior.setEnabled(false);
+        this.clerkModel?.setPaused?.(true);
         this.exterior.setEnabled(true);
         this.host.switchInside(false);
         this.host.view.rig.jumpTo(this.outdoorZoom);
@@ -317,6 +319,7 @@ export class BankScene {
             m.root.rotation.y = Math.PI / 2; // +X del modelo, hacia el mostrador.
             m.play('idle');
             void m.ready?.then(() => {
+                m.setPaused?.(!this.interior.isEnabled());
                 for (const mesh of m.meshes) {
                     mesh.isPickable = false;
                     goldOutline(mesh);

@@ -435,6 +435,7 @@ export class GltfCharacter implements CharacterModel {
 
     /** Arranca un grupo como estado base, fundiendo el anterior. */
     private startGroup(g: AnimationGroup, state: AnimState, key: string, loop: boolean, speed: number, spell = false): void {
+        this.setPaused(false);
         // Si vuelve a un clip que aún se apagaba, deja de apagarse: al terminar lo pararía y quedaría congelado.
         this.fading = this.fading.filter((f) => f.group !== g);
         if (this.cur && this.cur.group !== g) this.fading.push({ group: this.cur.group, w: 1 });
@@ -475,12 +476,25 @@ export class GltfCharacter implements CharacterModel {
             this.pendingNamed = { clip, onDone, speed: v };
             return true;
         }
+        this.setPaused(false);
         this.gesture?.group.stop();
         this.cur.group.setWeightForAllAnimatables(0);
         g.start(false, v, g.from, g.to, false);
         g.setWeightForAllAnimatables(1);
         this.gesture = { group: g, onDone };
         return true;
+    }
+
+    private paused = false;
+
+    /** WIN-01: cada PNJ mueve unas 200 pistas por fotograma aunque esté en otra provincia. */
+    setPaused(on: boolean): void {
+        if (on === this.paused || !this.cur) return;
+        // Un gesto o un fundido a medias se dejan terminar: se pausa después.
+        if (on && (this.gesture || this.fading.length > 0)) return;
+        this.paused = on;
+        if (on) this.cur.group.pause();
+        else this.cur.group.restart();
     }
 
     get gesturing(): boolean {

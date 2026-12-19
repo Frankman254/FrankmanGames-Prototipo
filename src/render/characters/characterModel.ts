@@ -70,6 +70,8 @@ export interface CharacterModel {
     setShade(k: number): void;
     /** Pose fija por encima del clip: `ride` = sentado en la montura (piernas dobladas). Opcional. */
     setPose?(pose: 'ride' | null): void;
+    /** Detiene o reanuda la animación base donde estaba, para quien no se ve. Opcional. */
+    setPaused?(on: boolean): void;
     /**
      * Inercia del cuerpo para las físicas secundarias (faldas, capas, pelo).
      * `accel` = aceleración lineal (m/s²), `yawRate` = velocidad de giro (rad/s).

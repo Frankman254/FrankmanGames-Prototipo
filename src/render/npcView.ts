@@ -47,6 +47,8 @@ export interface NpcLook {
 const LOOK_RANGE = 8;
 /** Más allá, el cartel del nombre no se lee: deja de dibujarse. */
 const SIGN_RANGE = 22;
+/** Más allá, ni su sombra llega a la pantalla (`shadows.rangeMeters` = 60): fuera de cámara, se para. */
+const ANIMATE_RANGE = 60;
 /**
  * Hueco entre la cabeza y el borde inferior del cartel del nombre (0,85 m de alto). Con la cámara
  * alta, a 0,7 m de centro el cartel tapaba la corona de los PNJ con tocado (La Espeja).
@@ -98,6 +100,7 @@ export class NpcView {
     setVisible(on: boolean): void {
         for (const els of this.npcs.values()) {
             els.model.root.setEnabled(on);
+            els.model.setPaused?.(!on);
             els.sign.setEnabled(on);
             if (!on) els.marker.setEnabled(false);
             els.coin?.setEnabled(on);
@@ -126,6 +129,7 @@ export class NpcView {
             // Un clip suelto (mascara, saludo) manda: no se le pisa con el reposo.
             if (!m.gesturing && m.state !== 'idle') m.play('idle');
             m.update(dt, 0);
+            m.setPaused?.(dx * dx + dz * dz > ANIMATE_RANGE * ANIMATE_RANGE && !this.onScreen(m));
             const top = y + m.height;
             els.sign.position.set(els.x, top + SIGN_LIFT, els.z);
             // El nombre sólo se lee de cerca: a más de 22 m era una llamada por fotograma sin
@@ -144,6 +148,11 @@ export class NpcView {
                 els.coin.rotation.y = this.time * 1.8;
             }
         }
+    }
+
+    private onScreen(m: CharacterModel): boolean {
+        const camera = this.scene.activeCamera;
+        return !camera || m.meshes.some((mesh) => camera.isInFrustum(mesh));
     }
 
     /**
