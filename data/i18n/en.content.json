@@ -1,5 +1,6 @@
 {
   "_nota": "F07: inglés de los textos de data/ (nombres, descripciones, misiones, diálogos). Clave = texto español tal cual está en los datos. Los topónimos panameños se dejan como nombres propios. tests/i18nContent.test.ts exige que no falte ninguno.",
+  "Estanque de Iguanera": "Iguanera Pond",
   "Vanguardia de Brasa": "Ember Vanguard",
   "Combatiente de primera línea que mezcla acero, fuego y tierra. Empieza con una carga, un golpe de área y un aumento fácil de leer.": "Front-line fighter who mixes steel, fire and earth. Starts with a charge, an area strike and an easy-to-read buff.",
   "Vigor": "Vigor",
