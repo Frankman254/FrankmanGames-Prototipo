@@ -54,6 +54,8 @@ Dos dudas de la sesión «PN1 · Oficios y pesca» (2026-12-16). El informe comp
 
 Preguntas y pruebas de antes de la rebanada. No frenan nada de lo que se está haciendo.
 
+- **PN1-26 · campamento de la Cocuyera:** para que Chelo Pimentel y Doña Cleta vivan en la Cocuyera hace falta una zona segura (`cocuyera_campamento`, lista en la sesión «REB-14»), y toda zona segura pide canción de pueblo y patrón propios. ¿Qué canción y qué patrón? Cuando el creador decida, se mueven los PNJ; hasta entonces esperan en la Fonda del camino.
+
 ## Pregunta pendiente (ASSET-FACTORY-01: fábrica de assets)
 
 Hecho el 2026-11-28 (detalle en TAREAS y BITACORA):

@@ -1054,6 +1054,103 @@
         }
       }
     },
+    "guia_coc_sab": {
+      "name": "Chelo Pimentel",
+      "title": "Guía de la Cocuyera",
+      "_estado": "PROPUESTA (PN1-26): nombre y texto provisionales; en la Fonda del camino hasta que exista el campamento cocuyera_campamento.",
+      "position": {
+        "x": 331,
+        "y": 106
+      },
+      "look": "guard",
+      "model": "npc.guardia_m",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Vengo de la Cocuyera, al final del camino del suroeste. De noche su charca se llena de luces. Bueno, se llenaba.",
+            "options": [
+              {
+                "text": "¿Qué pasó?",
+                "next": "paso"
+              }
+            ]
+          },
+          "paso": {
+            "text": "Los duendes. Les gusta todo lo que brilla, y unas luces que no se pueden guardar en el bolsillo les dan rabia. Doña Cleta, la cuidadora de la charca, anda aquí en la Fonda: ella sabe más que yo.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "cleta_coc_sab": {
+      "name": "Cleta Rodríguez",
+      "title": "Cuidadora de la charca",
+      "_estado": "PROPUESTA (PN1-26): nombre y texto provisionales; en la Fonda del camino hasta que exista el campamento cocuyera_campamento.",
+      "position": {
+        "x": 348,
+        "y": 96
+      },
+      "look": "elder",
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "after",
+            "conditions": [
+              {
+                "type": "quest",
+                "questId": "q_coc_cerro",
+                "states": [
+                  "completed"
+                ]
+              }
+            ]
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Los cocuyos no son luciérnagas cualquiera, mijo. Mi abuela decía que cada una es una vela que alguien dejó encendida y se le olvidó apagar.",
+            "options": [
+              {
+                "text": "¿Y el cerro?",
+                "next": "cerro"
+              }
+            ]
+          },
+          "cerro": {
+            "text": "Debajo hay una cueva. De ahí salen las luces cuando oscurece, y ahí abajo vive una que no es cocuyo. Cuando la gente era buena, a veces se dejaba guardar en un frasco.",
+            "options": [
+              {
+                "text": "Hasta luego.",
+                "next": null
+              }
+            ]
+          },
+          "after": {
+            "text": "Ya la tienes contigo. No la encierres más de la cuenta, que una luz guardada se pone triste.",
+            "options": [
+              {
+                "text": "La cuidaré.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
     "lena_igu": {
       "name": "Tomás Batista",
       "title": "Leñador",

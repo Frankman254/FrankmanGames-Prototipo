@@ -106,6 +106,8 @@ def liquid_for(item: dict) -> tuple[int, int, int] | None:
     types = {e.get("type") for e in use.get("effects", [])} if use.get("kind") == "effects" else set()
     if "heal" in types: return LIQUID_HEAL
     if "restoreResource" in types: return LIQUID_RESOURCE
+    # PN1-26: el frasco del hada lleva luz de cocuyo, no un líquido de poción.
+    if use.get("kind") == "unlockFairy": return (196, 232, 120)
     return None
 
 

@@ -1,6 +1,6 @@
 // PN1-02 (creador, 2026-12-15): el hada no aparece al nivel 1. Se gana con la cadena de la zona de
-// luciérnagas (PN1-26). Queda listo el uso `unlockFairy`: el objeto que lo lleve (con su icono,
-// su inglés y su sitio en las recompensas) lo pone la cadena de PN1-26, dueña de quests.json.
+// luciérnagas (PN1-26). El uso `unlockFairy` lo lleva el frasco del hada (`fairy_jar`), premio
+// final de la cadena de la Cocuyera (q_coc_cerro, PN1-26).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
@@ -63,8 +63,19 @@ describe('PN1-02 · el hada se gana', () => {
         expect(Character.fromSave(content(), save, new Rng(1)).fairyUnlocked).toBe(true);
     });
 
-    it('ningún objeto del juego da el hada todavía: la dará la cadena de PN1-26', () => {
-        for (const it of Object.values(content().items)) expect(it.use?.kind, it.id).not.toBe('unlockFairy');
+    it('solo el frasco del hada la da, y solo sale como premio final de la cadena de PN1-26', () => {
+        const c = content();
+        const givers = Object.values(c.items).filter((it) => it.use?.kind === 'unlockFairy');
+        expect(givers.map((it) => it.id)).toEqual(['fairy_jar']);
+        // Ni botín, ni tienda, ni kit de clase, ni objeto de misión entregado por el camino.
+        for (const t of Object.values(c.lootTables)) expect(t.entries.map((e) => e.itemId), t.id).not.toContain('fairy_jar');
+        for (const m of Object.values(c.merchants)) expect(m.stock.map((e) => e.itemId), m.id).not.toContain('fairy_jar');
+        for (const cl of Object.values(c.classes))
+            expect((cl.startingItems ?? []).map((e) => e.itemId), cl.id).not.toContain('fairy_jar');
+        expect(c.items['fairy_jar']!.dropWeight).toBe(0);
+        const rewarding = Object.values(c.quests).filter((q) => q.rewards.items.some((i) => i.itemId === 'fairy_jar'));
+        expect(rewarding.map((q) => q.id)).toEqual(['q_coc_cerro']);
+        for (const q of Object.values(c.quests)) expect((q.grants ?? []).map((g) => g.itemId), q.id).not.toContain('fairy_jar');
     });
 
     it('la vista solo enciende el hada si la opción está puesta y el personaje la ganó', () => {

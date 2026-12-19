@@ -160,7 +160,9 @@ describe('mercaderes', () => {
         const startingItemIds = new Set(
             Object.values(c.classes).flatMap((cls) => cls.startingItems?.map((entry) => entry.itemId) ?? []),
         );
-        const allSources = new Set([...merchantItemIds, ...lootItemIds, ...startingItemIds]);
+        // PN1-26: y las recompensas de misión, como dice el comentario de arriba (el frasco del hada).
+        const questRewardIds = new Set(Object.values(c.quests).flatMap((q) => q.rewards.items.map((i) => i.itemId)));
+        const allSources = new Set([...merchantItemIds, ...lootItemIds, ...startingItemIds, ...questRewardIds]);
         // IT-01: los items de nivel > 100 aún no tienen tablas de botín dedicadas.
         const newIds = (await import('../../scripts/t05/new_items.json')).default as string[];
         const it01HighLevel = new Set(

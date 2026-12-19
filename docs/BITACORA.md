@@ -2,6 +2,28 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · PN1-26, cadena de la Cocuyera y frasco del hada (Claude)
+
+- `data/rpg/quests.json`, cadena «La Cocuyera», desde nivel 4:
+  - `q_coc_luces`: 6 duendes. Son `melee` con spawn propio junto a la charca, como propuso REB-14; no hay entradas RPG nuevas.
+  - `q_coc_noche`: ir a la charca de noche y hablar con Doña Cleta.
+  - `q_coc_cerro`: llegar al fondo de `cueva_cocuyos`. Da `fairy_jar`.
+  - XP 200/200/300 y oro 20/20/40, para que las secundarias sigan por debajo del 25 % hasta el 10. La ficha proponía más.
+- `data/rpg/items.json`: `fairy_jar` «Frasco del hada», con `use: unlockFairy`. Sin botín, sin tienda y con `dropWeight` 0. Su icono es `assets/icons/items/fairy_jar.png` (en PROCEDENCIA).
+- `data/rpg/npcs.json`: Chelo Pimentel (`guia_coc_sab`) y Doña Cleta (`cleta_coc_sab`).
+  - Están provisionalmente en la Fonda del camino, por orden del coordinador del 2026-12-19, porque todo PNJ tiene que estar en zona segura.
+  - Se moverán al campamento `cocuyera_campamento` cuando el creador decida su canción y su patrón (ACCIONES_CREADOR).
+  - Los textos dicen que la charca está fuera y que se vuelve a la Fonda.
+- La ficha pedía 30 s en la charca; quedó en «llegar de noche».
+- Pruebas:
+  - `tests/rpg/pn1_26_cocuyera.test.ts` juega la cadena entera, hasta destapar el frasco.
+  - `pn1_02_hadaGanada` pasa a «solo el frasco da el hada, y solo como premio final».
+  - `shop.test` cuenta las recompensas de misión como fuente, como ya decía su comentario.
+  - `reb04_misiones` admite la zona de la Cocuyera.
+  - `quests.test` admite el tipo `dungeon`.
+- Inglés en `en.content.json`. Todo es PROPUESTA.
+- Cada piso ya avisa a la sesión (`b82fe800`, sesión «REB-14»), así que la tercera misión termina en el juego.
+
 ## 2026-12-19 · PN1-26, objetivos «de noche» y «mazmorra» (Claude)
 
 - `reach` admite `night: true`: solo cuenta si es de noche. `GameSession` le pasa al diario `SessionWorld.night` (el `World` ya lo tiene).

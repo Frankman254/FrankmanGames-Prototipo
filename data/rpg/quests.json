@@ -1053,6 +1053,150 @@
         "xp": 20,
         "gold": 5
       }
+    },
+    "q_coc_luces": {
+      "name": "Los que espantan las luces",
+      "chain": "La Cocuyera",
+      "_estado": "PROPUESTA (PN1-26): texto, cifras y recompensas provisionales, pendientes del creador.",
+      "summary": "Los duendes ladrones espantan a los cocuyos de la charca. Chelo Pimentel quiere que alguien les dé una lección.",
+      "giver": "guia_coc_sab",
+      "turnIn": "guia_coc_sab",
+      "zone": "sabanas_cocuyera",
+      "minLevel": 4,
+      "requires": [],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetypes": [
+            "melee"
+          ],
+          "count": 6,
+          "spawn": {
+            "x": 252,
+            "y": 30,
+            "radius": 4
+          },
+          "text": "Duendes ladrones de la Cocuyera"
+        }
+      ],
+      "offerText": "Los duendes ladrones se meten en la charca a manotear las luces, y los cocuyos se van. Échalos. Con seis que aprendan, los demás se enteran.",
+      "progressText": "Andan entre la charca y el camino. Los verdes, los que se llevan lo que brilla.",
+      "completeText": "Ya se oye otra vez el monte. Esta noche baja a la charca: Doña Cleta te quiere conocer.",
+      "rewards": {
+        "xp": 200,
+        "gold": 20,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "q_coc_noche": {
+      "name": "Una noche en la charca",
+      "chain": "La Cocuyera",
+      "_estado": "PROPUESTA (PN1-26): texto, cifras y recompensas provisionales, pendientes del creador.",
+      "summary": "Chelo dice que la charca hay que verla de noche. Ve cuando oscurezca y luego habla con Doña Cleta, la cuidadora, aquí en la Fonda del camino.",
+      "giver": "guia_coc_sab",
+      "turnIn": "cleta_coc_sab",
+      "zone": "sabanas_cocuyera",
+      "minLevel": 4,
+      "requires": [
+        "q_coc_luces"
+      ],
+      "objectives": [
+        {
+          "type": "reach",
+          "x": 241,
+          "y": 28,
+          "radius": 10,
+          "night": true,
+          "text": "Ve a la charca de noche"
+        },
+        {
+          "type": "talk",
+          "npcId": "cleta_coc_sab",
+          "text": "Habla con Doña Cleta"
+        }
+      ],
+      "phases": [
+        {
+          "id": "charca",
+          "objectives": [
+            0
+          ]
+        },
+        {
+          "id": "cleta",
+          "objectives": [
+            1
+          ]
+        }
+      ],
+      "offerText": "De día la charca es un charco. Ve de noche, cuando se encienden, y luego cuéntaselo a Doña Cleta, que está aquí en la Fonda.",
+      "progressText": "De noche, ¿eh? De día no hay nada que ver.",
+      "readyText": "Así que tú eres el que echó a los duendes. ¿Viste cómo volvieron las luces a la charca?",
+      "waitText": "Primero ve a la charca de noche, mijo, cuando haya luces en el agua.",
+      "completeText": "¿Y viste una que no parpadeaba? Esa no es cocuyo. Sale de debajo del cerro.",
+      "rewards": {
+        "xp": 200,
+        "gold": 20,
+        "items": []
+      }
+    },
+    "q_coc_cerro": {
+      "name": "Lo que hay bajo el cerro",
+      "chain": "La Cocuyera",
+      "_estado": "PROPUESTA (PN1-26): texto, cifras y recompensas provisionales, pendientes del creador.",
+      "summary": "Bajo el cerro de la Cocuyera hay una cueva. Doña Cleta dice que en su fondo vive una luz que no es cocuyo.",
+      "giver": "cleta_coc_sab",
+      "turnIn": "cleta_coc_sab",
+      "zone": "sabanas_cocuyera",
+      "minLevel": 4,
+      "requires": [
+        "q_coc_noche"
+      ],
+      "objectives": [
+        {
+          "type": "dungeon",
+          "dungeon": "cueva_cocuyos",
+          "text": "Llega al fondo de la Cueva de los Cocuyos"
+        },
+        {
+          "type": "talk",
+          "npcId": "cleta_coc_sab",
+          "text": "Vuelve con Doña Cleta"
+        }
+      ],
+      "phases": [
+        {
+          "id": "cueva",
+          "objectives": [
+            0
+          ]
+        },
+        {
+          "id": "cleta",
+          "objectives": [
+            1
+          ]
+        }
+      ],
+      "offerText": "La entrada de la cueva está al pie del cerro, al este de la charca. Baja hasta el fondo. Si la luz te quiere, ya te enterarás.",
+      "progressText": "Hasta el fondo de la cueva. Lleva pociones.",
+      "readyText": "Vienes con algo en el bolsillo que alumbra. Enséñamelo.",
+      "completeText": "Un frasco del hada. Hace años que no veía uno. Destápalo cuando quieras: desde entonces te acompañará.",
+      "rewards": {
+        "xp": 300,
+        "gold": 40,
+        "items": [
+          {
+            "itemId": "fairy_jar",
+            "quantity": 1
+          }
+        ]
+      }
     }
   }
 }

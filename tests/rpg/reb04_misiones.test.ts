@@ -273,6 +273,8 @@ describe('REB-04: reparto de XP y datos', () => {
                 else if (q.id === 'a1_duendes' || q.id === 's_ped_escondite')
                     expect(zone, q.id).toBe('pedasol_loma');
                 else if (q.id === 's_sab_luces') expect(zone, q.id).toBe('sabanas_comejenal');
+                // PN1-26: la cadena de la Cocuyera caza en su propia zona.
+                else if (q.zone === 'sabanas_cocuyera') expect(zone, q.id).toBe('sabanas_cocuyera');
                 else if (tierraFirme(q)) expect(zone, q.id).toBe('sabanas');
                 else throw new Error(`${q.id}: monstruos de misión sin zona comprobada`);
             }

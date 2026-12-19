@@ -68,8 +68,8 @@ describe('misiones: datos', () => {
         expect(c.npcs['fisher']!.merchantId).toBeNull();
         // La cadena usa todos los tipos de objetivo.
         const types = new Set(Object.values(c.quests).flatMap((q) => q.objectives.map((o) => o.type)));
-        // REB-04 añade leave (dejar algo a cambio) y route (seguir un rastro).
-        expect([...types].sort()).toEqual(['collect', 'fish', 'kill', 'leave', 'reach', 'route', 'talk']);
+        // REB-04 añade leave (dejar algo a cambio) y route (seguir un rastro); PN1-26, dungeon (llegar al fondo).
+        expect([...types].sort()).toEqual(['collect', 'dungeon', 'fish', 'kill', 'leave', 'reach', 'route', 'talk']);
     });
 
     it('los PNJ nuevos están en el pueblo, cerca de (128, 128), salvo los de Iguanera, Berto y la cripta', () => {

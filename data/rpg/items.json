@@ -911,6 +911,25 @@
       },
       "dropWeight": 0
     },
+    "fairy_jar": {
+      "weight": 1,
+      "name": "Frasco del hada",
+      "description": "Un frasco de vidrio tapado con una hoja de bijao. Dentro late una lucecita que no es cocuyo. Destápalo y el hada te acompañará desde ahora.",
+      "icon": "🫙",
+      "kind": "elixir",
+      "category": "consumable",
+      "slot": null,
+      "rarity": "rare",
+      "level": 1,
+      "value": 0,
+      "maxStack": 1,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "unlockFairy"
+      },
+      "dropWeight": 0
+    },
     "pulse_draught": {
       "weight": 1,
       "name": "Trago de pulso",
