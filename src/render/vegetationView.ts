@@ -20,6 +20,7 @@ import type { PropDef, ScatterInstance, ScatterKindDef } from '../world/scatter'
 import { atlasToShape } from '../world/pageContext';
 import { terrainHeight } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
+import { shareStaticGeometry } from './sharedGeometry';
 import { staticMesh, staticTexture } from './staticModels';
 import { repeatTexture } from './repeatMaterials';
 import { barkDiffuse, BARK_FOR_KIND } from './repeatTextures';
@@ -210,8 +211,9 @@ function filterInPlace<T>(list: T[], keep: (item: T) => boolean): void {
 }
 
 /**
- * Una copia de `base` con las instancias de un trozo. Cada una tiene su geometría:
- * dos mallas que la comparten se pisan las matrices.
+ * Una copia de `base` con las instancias de un trozo. Cada una necesita su propia Geometry
+ * (dos mallas con la misma se pisan las matrices), pero PERF-01: los vértices e índices se
+ * comparten con `base`; antes se copiaban y en el pueblo sumaban ~450 MB.
  */
 function instanceChunk(base: Mesh, group: readonly ScatterInstance[]): Mesh {
     const m = new Matrix();
@@ -223,7 +225,7 @@ function instanceChunk(base: Mesh, group: readonly ScatterInstance[]): Mesh {
     const list = [...group].sort((a, b) => spread(a) - spread(b));
     const first = list[0]!;
     const mesh = base.clone(`${base.name}#${Math.floor(first.x)}_${Math.floor(first.z)}`, null, true, false);
-    mesh.makeGeometryUnique();
+    if (!shareStaticGeometry(base, mesh)) mesh.makeGeometryUnique();
     mesh.setEnabled(true);
     const mats = new Float32Array(list.length * 16);
     const cols = new Float32Array(list.length * 4);
@@ -304,6 +306,8 @@ interface Chunk {
     x1: number;
     z1: number;
     shown: number;
+    /** PERF-01: un trozo apagado sale de `scene.meshes` (Babylon lo recorría cada fotograma). */
+    inScene: boolean;
 }
 
 const WHITE = [1, 1, 1] as const;
@@ -368,6 +372,7 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
                                 x1: b.maximumWorld.x,
                                 z1: b.maximumWorld.z,
                                 shown: -1,
+                                inScene: true,
                             };
                             own.push(chunk);
                             chunksOut.push(chunk);
@@ -430,6 +435,13 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
         // se esconde con setEnabled.
         c.mesh.thinInstanceCount = Math.max(1, state.count);
         c.mesh.setEnabled(state.enabled);
+        // Babylon pregunta `isReady()` a cada malla de la escena en cada fotograma, apagada o no:
+        // con ~2400 trozos lejanos apagados era la mayor parte de `_evaluateActiveMeshes`.
+        if (state.enabled !== c.inScene) {
+            c.inScene = state.enabled;
+            if (state.enabled) scene.addMesh(c.mesh);
+            else scene.removeMesh(c.mesh);
+        }
     }
 
     const applyVisibility = (): void => {

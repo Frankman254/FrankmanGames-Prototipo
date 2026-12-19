@@ -47,6 +47,12 @@ type GltfEntry = Extract<AssetEntry, { kind: 'gltf' }>;
 type Palette = GltfEntry['palettes'][string];
 type Tintable = { name: string; albedoColor?: Color3; emissiveColor?: Color3 };
 
+/**
+ * PERF-01: peso de un grupo que suena solo. Babylon trata cualquier peso distinto de -1 como
+ * mezcla y pasa cada pista por la mezcla tardía (~200 pistas por personaje y fotograma); con -1
+ * las escribe directo. El resultado es idéntico cuando no hay fundido ni gesto.
+ */
+const SOLO = -1;
 const GHOST_GLOW = new Color3(0.25, 0.35, 0.55);
 
 /** Velocidad de un clip de hechizo para que su impacto (`t` de `seconds`) caiga al final del aviso. */
@@ -438,9 +444,13 @@ export class GltfCharacter implements CharacterModel {
         this.setPaused(false);
         // Si vuelve a un clip que aún se apagaba, deja de apagarse: al terminar lo pararía y quedaría congelado.
         this.fading = this.fading.filter((f) => f.group !== g);
-        if (this.cur && this.cur.group !== g) this.fading.push({ group: this.cur.group, w: 1 });
+        if (this.cur && this.cur.group !== g) {
+            // Con SOLO el grupo escribía directo; para mezclarse tiene que tener peso real.
+            this.cur.group.setWeightForAllAnimatables(1);
+            this.fading.push({ group: this.cur.group, w: 1 });
+        }
         g.start(loop, speed, g.from, g.to, false);
-        g.setWeightForAllAnimatables(this.fading.length > 0 ? 0 : 1);
+        g.setWeightForAllAnimatables(this.fading.length > 0 ? 0 : SOLO);
         this.cur = { state, key, group: g, last: 0, spell };
     }
 
@@ -507,7 +517,7 @@ export class GltfCharacter implements CharacterModel {
             this.gesture.group.stop();
             this.gesture = null;
             this.pendingNamed = null;
-            this.cur?.group.setWeightForAllAnimatables(1);
+            this.cur?.group.setWeightForAllAnimatables(SOLO);
         }
     }
 
@@ -518,7 +528,7 @@ export class GltfCharacter implements CharacterModel {
         this.gesture = null;
         group.stop();
         onDone?.();
-        this.cur?.group.setWeightForAllAnimatables(1);
+        this.cur?.group.setWeightForAllAnimatables(SOLO);
     }
 
     update(dt: number, moveSpeed: number): AnimEvent[] {
@@ -557,7 +567,7 @@ export class GltfCharacter implements CharacterModel {
             curW = Math.min(curW, 1 - f.w);
             return true;
         });
-        c.group.setWeightForAllAnimatables(curW);
+        c.group.setWeightForAllAnimatables(this.fading.length > 0 ? curW : SOLO);
         const t = this.normalized(c.group);
         const wrapped = t < c.last;
         for (const e of crossedEvents(this.entry.events[c.key] ?? [], c.last, t, wrapped))

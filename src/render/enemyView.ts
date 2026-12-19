@@ -308,8 +308,11 @@ export class EnemyView {
             return;
         }
         const hpText = `${Math.ceil(Math.max(0, e.health))} / ${Math.ceil(e.def.maxHealth)}`;
-        if (!v.healthText || v.healthText.text !== hpText) {
-            this.disposeHealthText(v);
+        // PERF-01: el cartel se crea una vez y el lienzo se redibuja solo si cambia la cifra
+        // (antes: cada fotograma, y un cartel nuevo en cada golpe).
+        let redraw = false;
+        if (!v.healthText) {
+            redraw = true;
             const tex = new DynamicTexture(
                 `healthTextTex${e.id}`,
                 { width: HEALTH_TEXT_W, height: HEALTH_TEXT_H },
@@ -332,8 +335,16 @@ export class EnemyView {
             v.healthText = { mesh, tex, mat, text: hpText };
         }
         const ht = v.healthText;
-        // Redibujar el texto.
-        const ctx = ht.tex.getContext() as CanvasRenderingContext2D;
+        if (redraw || ht.text !== hpText) {
+            ht.text = hpText;
+            this.drawHealthText(ht.tex, hpText);
+        }
+        ht.mesh.setEnabled(true);
+        ht.mesh.position.set(x, y, z);
+    }
+
+    private drawHealthText(tex: DynamicTexture, hpText: string): void {
+        const ctx = tex.getContext() as CanvasRenderingContext2D;
         ctx.clearRect(0, 0, HEALTH_TEXT_W, HEALTH_TEXT_H);
         ctx.textAlign = 'center';
         ctx.font = `bold ${HEALTH_FONT_SIZE}px "Trebuchet MS", "Segoe UI", sans-serif`;
@@ -342,9 +353,7 @@ export class EnemyView {
         ctx.strokeText(hpText, HEALTH_TEXT_W / 2, HEALTH_TEXT_H - 12);
         ctx.fillStyle = '#ffffff';
         ctx.fillText(hpText, HEALTH_TEXT_W / 2, HEALTH_TEXT_H - 12);
-        ht.tex.update();
-        ht.mesh.setEnabled(true);
-        ht.mesh.position.set(x, y, z);
+        tex.update();
     }
 
     private disposeHealthText(v: EnemyVisual): void {
