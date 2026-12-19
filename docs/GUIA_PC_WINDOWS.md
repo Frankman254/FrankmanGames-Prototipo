@@ -33,7 +33,7 @@ Resumen para el coordinador; el detalle y la tabla de medidas están en [BITACOR
 - **No son las dependencias.** Los 533 paquetes instalados tienen la versión exacta del `package-lock`, `npm ls --all` no da errores, y Node (20.19.1) y Electron (33.2.1, binario de Windows) son los previstos.
 - **No abría:** lo cortaba el adaptador Ethernet, que se reinicia solo. Resuelto en `npm run dev`.
 - **Va lento:** limita la CPU, no la 3080 (30–60 % de uso). Hay tres arreglos, con +33–40 % de fps en el pueblo e Iguanera, pero **aún no llega a 60 fps**.
-- **Lo siguiente:** `SpatialHash.rebuild`, en `src/sim/`, gasta un 5 % de la CPU recorriendo casillas vacías. Está fuera del contrato de WIN-01 y necesita autorización del creador.
+- **Lo siguiente:** Babylon repasa unas 4.650 mallas por fotograma, 2.100 de ellas apagadas (15–20 % de la CPU), y el pase de profundidad gasta un 8–10 %. La rejilla de vecinos (`SpatialHash.rebuild`) ya está arreglada.
 - **Memoria:** unos 3,2 GB el juego y 2 GB el proceso gráfico, jugando quieto unos minutos. El pico de 17 GB lo causó una sonda de medición, no el juego. Faltan sesiones largas.
 - **`npm test` no sale en verde aquí.** Fallan estos archivos, igual sin los cambios de hoy; no se ha tocado ninguno:
   - `tests/ui/data01_asciiIds.test.ts`: falla siempre. Parece que quita la ruta con `/`, y en Windows es `\`, así que no excluye `i18n/`.

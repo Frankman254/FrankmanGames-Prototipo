@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · WIN-01, la rejilla de vecinos solo toca cubos ocupados (Claude, PC con Windows)
+
+- Autorizado por el creador el 2026-12-19 («Sí, optimízala»), porque está en `src/sim/`.
+- `SpatialHash.rebuild` recorría los 262.144 cubos de la tabla en cada reconstrucción. Ahora solo limpia y reparte los que tienen a alguien. Los vecinos salen en el mismo orden, así que la simulación no cambia: lo comprueba `tests/sim/win01_rejillaCubosUsados.test.ts`, que también pasa con el código anterior.
+- Coste por llamada (Node, tabla del país): 10 cuerpos, 0,62 → 0,0002 ms; 100, 0,57 → 0,002 ms; 300, 0,51 → 0,007 ms.
+- En el juego, la mejora de fps queda dentro del ruido. Alternando antes y después (mediana de 3): pueblo 39,5 → 36,3 a 3440×1440 y 37,0 → 43,6 a 1080p; Iguanera 52,0 → 53,7 y 43,9 → 46,1.
+- Evidencia en `work/claude-win-rejilla/`.
+
 ## 2026-12-19 · WIN-01, tres gastos de CPU que no se veían (Claude, PC con Windows)
 
 - Aviso del creador: «el juego va lento muy lento y eso que tengo una 3080». El límite es la CPU: la 3080 está al 30–60 % y bajar a 1080p casi no cambia los fps.
@@ -20,7 +28,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 | Cripta, piso 1 | 3440×1440 | 47–60 → 64–72 | 31–40 → 17–20 | 174 | 85 | 3.080 → 662 |
 
 - **No se llega al objetivo** (60 fps y p95 ≤ 25 ms) en el pueblo ni en Iguanera. Falta repetir sin otros juegos abiertos, y los pisos 20, 30, 60 y 100.
-- Siguiente gasto medido: `SpatialHash.rebuild` recorre 262.144 cubos en cada paso de la simulación, aunque haya diez enemigos (un 5 % de la CPU; sin él, 29,7 → 33,2 fps). Está en `src/sim/`, fuera del contrato de WIN-01: espera autorización.
+- Siguiente gasto medido: `SpatialHash.rebuild` recorre 262.144 cubos en cada paso de la simulación, aunque haya diez enemigos (un 5 % de la CPU; sin él, 29,7 → 33,2 fps). Está en `src/sim/`, fuera del contrato de WIN-01: esperaba autorización; hecho el mismo día (entrada de arriba).
 - Memoria: los 17 GB que vio el creador los causó la sonda de medición, que pedía al depurador una copia de la escena entera. Jugando quieto, el proceso se estabiliza en unos 3,2 GB, más 2 GB del proceso gráfico.
 - Evidencia en `work/claude-win-arranque/` (`abab2.log`, `abab3.log`, `diag.log`, `mem-antes.log` y capturas `final-*.jpg`).
 

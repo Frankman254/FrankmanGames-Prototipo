@@ -4,8 +4,7 @@ import type { Vec2 } from './vec2';
 
 /**
  * Cubos por eje como máximo. Un mundo más ancho da la vuelta (dos sitios a `MAX_AXIS` cubos
- * comparten cubo): `rebuild` recorre todos los cubos cada tick y no puede crecer con el país
- * entero. `query` puede entonces devolver algún índice lejano de más; quien consulta ya
+ * comparten cubo): la tabla no puede crecer con el país entero. `query` puede entonces devolver algún índice lejano de más; quien consulta ya
  * comprueba la distancia, porque un cubo siempre trae vecinos de fuera del círculo.
  */
 const MAX_AXIS = 512;
@@ -21,6 +20,8 @@ export class SpatialHash {
     private readonly count: Int32Array;
     private items = new Int32Array(64);
     private cellOfItem = new Int32Array(64);
+    /** Cuerpos del último `rebuild`: sus cubos son los únicos con cuenta distinta de cero. */
+    private used = 0;
 
     constructor(
         readonly width: number,
@@ -33,7 +34,7 @@ export class SpatialHash {
         this.rows = Math.max(1, Math.ceil(depth / cellSize));
         this.tCols = Math.min(this.cols, MAX_AXIS);
         this.tRows = Math.min(this.rows, MAX_AXIS);
-        this.start = new Int32Array(this.tCols * this.tRows + 1);
+        this.start = new Int32Array(this.tCols * this.tRows);
         this.count = new Int32Array(this.tCols * this.tRows);
     }
 
@@ -45,23 +46,26 @@ export class SpatialHash {
 
     rebuild(positions: ReadonlyArray<{ pos: Vec2 }>): void {
         const n = positions.length;
+        // Sólo se tocan los cubos ocupados: el país tiene 262.144 y casi todos están vacíos.
+        for (let i = 0; i < this.used; i++) this.count[this.cellOfItem[i]!] = 0;
+        this.used = n;
         if (this.items.length < n) {
             this.items = new Int32Array(n * 2);
             this.cellOfItem = new Int32Array(n * 2);
         }
-        this.count.fill(0);
         for (let i = 0; i < n; i++) {
             const c = this.cell(positions[i]!.pos.x, positions[i]!.pos.y);
             this.cellOfItem[i] = c;
             this.count[c]!++;
         }
         let acc = 0;
-        for (let c = 0; c < this.count.length; c++) {
+        for (let i = 0; i < n; i++) {
+            const c = this.cellOfItem[i]!;
+            if (this.count[c] === 0) continue; // ya tiene su tramo
             this.start[c] = acc;
             acc += this.count[c]!;
+            this.count[c] = 0;
         }
-        this.start[this.count.length] = acc;
-        this.count.fill(0);
         for (let i = 0; i < n; i++) {
             const c = this.cellOfItem[i]!;
             this.items[this.start[c]! + this.count[c]!++] = i;
