@@ -19,6 +19,7 @@
       "nightLootTable": "fishing_meadow_night"
     },
     "poza_iguanera": {"name":"Poza de marea de Iguanera","x":800,"y":240,"radius":7,"lootTable":"fishing_meadow","nightLootTable":"fishing_meadow_night"},
+    "estanque_iguanera": {"_origen":"PN1-20: estanque irregular de agua dulce de Iguanera (REB-14, cff54e90). x, y, radius y lobes iguales a los de data/terrain.json; tablas como poza_iguanera. Nombre provisional.","name":"Estanque de Iguanera","x":752,"y":214,"radius":8,"lobes":[{"x":742,"y":208,"radius":5},{"x":762,"y":221,"radius":5.5},{"x":749,"y":224,"radius":4}],"lootTable":"fishing_meadow","nightLootTable":"fishing_meadow_night"},
     "costa_pedasol": {"_origen":"REB-03: cifras y tablas copiadas de poza_iguanera, mismo nivel (1–6). Sitio de pesca de Pedasol para la secundaria de pesca.","name":"Orilla del muelle de Pedasol","x":498,"y":40,"radius":7,"lootTable":"fishing_meadow","nightLootTable":"fishing_meadow_night"}
   }
 }

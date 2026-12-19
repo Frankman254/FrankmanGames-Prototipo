@@ -9,6 +9,7 @@
 // estanque y la presión alarga la reaparición del banco.
 import { Rng } from './rng';
 import type { Vec2 } from './vec2';
+import { waterCircles, waterDistance } from './navGrid';
 
 export interface ShoalRules {
     /** Bancos activos por estanque. */
@@ -56,6 +57,8 @@ export interface ShoalSpot {
     x: number;
     y: number;
     radius: number;
+    /** PN1-20: lóbulos del estanque; los bancos también se reparten por ellos. */
+    lobes?: ReadonlyArray<{ x: number; y: number; radius: number }>;
 }
 
 export interface Shoal {
@@ -127,6 +130,7 @@ export class ShoalField {
 
     /** Busca sitio dentro del agua, alejado de los demás bancos si puede. */
     private place(shoal: Shoal, spot: ShoalSpot): void {
+        if (spot.lobes?.length) return this.placeInLobes(shoal, spot);
         const reach = Math.max(0, spot.radius * 0.8 - shoal.radius);
         let best: Vec2 = { x: spot.x, y: spot.y };
         let bestGap = -Infinity;
@@ -134,6 +138,42 @@ export class ShoalField {
             const a = this.rng.next() * Math.PI * 2;
             const r = Math.sqrt(this.rng.next()) * reach;
             const p = { x: spot.x + Math.cos(a) * r, y: spot.y + Math.sin(a) * r };
+            let gap = Infinity;
+            for (const o of this.list)
+                if (o !== shoal && o.spotId === spot.id && o.respawn <= 0)
+                    gap = Math.min(gap, Math.hypot(o.x - p.x, o.y - p.y));
+            if (gap > bestGap) {
+                bestGap = gap;
+                best = p;
+            }
+            if (gap >= shoal.radius * 2.2) break;
+        }
+        shoal.x = best.x;
+        shoal.y = best.y;
+    }
+
+    /**
+     * Estanque irregular: elige un círculo del agua (por área), un punto dentro, y lo acepta si el
+     * banco entero queda tan dentro del agua como en un estanque redondo (0,2 × radio de margen).
+     */
+    private placeInLobes(shoal: Shoal, spot: ShoalSpot): void {
+        const circles = waterCircles(spot);
+        const area = circles.reduce((a, c) => a + c.radius * c.radius, 0);
+        const margin = spot.radius * 0.2 + shoal.radius;
+        let best: Vec2 = { x: spot.x, y: spot.y };
+        let bestGap = -Infinity;
+        for (let tries = 0; tries < 40; tries++) {
+            let pick = this.rng.next() * area;
+            let c = circles[0]!;
+            for (const k of circles) {
+                c = k;
+                pick -= k.radius * k.radius;
+                if (pick <= 0) break;
+            }
+            const a = this.rng.next() * Math.PI * 2;
+            const r = Math.sqrt(this.rng.next()) * c.radius;
+            const p = { x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r };
+            if (waterDistance(spot, p) > -margin) continue;
             let gap = Infinity;
             for (const o of this.list)
                 if (o !== shoal && o.spotId === spot.id && o.respawn <= 0)

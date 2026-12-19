@@ -1002,6 +1002,16 @@ function parseFishing(raw: unknown): FishingDef {
             x: sr.num(so, 'x'),
             y: sr.num(so, 'y'),
             radius: sr.num(so, 'radius', { min: 1 }),
+            // PN1-20: lóbulos del estanque, los mismos que en terrain.json.
+            ...(so['lobes'] === undefined
+                ? {}
+                : {
+                      lobes: sr.arr(so, 'lobes').map((v, i) => {
+                          const lr = sr.child(`lobes[${i}]`);
+                          const lo = lr.obj(v);
+                          return { x: lr.num(lo, 'x'), y: lr.num(lo, 'y'), radius: lr.num(lo, 'radius', { min: 0.5 }) };
+                      }),
+                  }),
             lootTable: sr.str(so, 'lootTable'),
             nightLootTable: so['nightLootTable'] === undefined ? null : sr.str(so, 'nightLootTable'),
         };

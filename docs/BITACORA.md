@@ -1,3 +1,9 @@
+## 2026-12-18 · PN1-20, pesca en el estanque irregular de Iguanera (Claude)
+
+- `data/rpg/fishing.json` tiene el sitio `estanque_iguanera` («Estanque de Iguanera», nombre provisional) con el mismo centro, radio y lóbulos que el estanque que dibujó REB-14 en cff54e90; tablas de peces como `poza_iguanera`, que sigue igual.
+- Los sitios de pesca leen `lobes`. Con lóbulos, los bancos se reparten por todos los círculos del agua y quedan tan dentro como en un estanque redondo; el corcho cae en el banco aunque esté en un lóbulo (`src/sim/shoals.ts`, `src/sim/fishing.ts`).
+- Pruebas: `tests/sim/pn1_20_estanqueIguanera.test.ts` (forma igual a la del terreno, bancos dentro del agua y en lóbulos con 20 semillas, corcho en un banco de un lóbulo). Electron: tres bancos dentro del agua (`work/claude-pn1-oficios/qa/pn1-20-estanque-bancos.jpg`).
+
 ## 2026-12-18 · PN1-22, Iguanera con propósito y flora de Codex (Claude)
 
 - Roble, ciprés, plátano, cafeto, caña, arbusto, flor, cuipo y heliconia usaban aún las piezas genéricas de `vegetacion.glb`. Ahora salen de `assets/models/vegetacion_codex.glb`: los GLB de Codex en `work/codex-cdxveg02/`, unidos sin tocar geometría por `scripts/integrar_arboles_codex.py interior`, con tres portes y corteza propia en roble, ciprés, cuipo y tallo del plátano. Registrado en `PROCEDENCIA.md`.

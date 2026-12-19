@@ -166,7 +166,8 @@ export class FishingManager {
         let by = target.y - spot.y;
         const bd = Math.hypot(bx, by);
         const maxR = spot.radius * 0.8;
-        if (bd > maxR) {
+        // PN1-20: en un estanque con lóbulos vale cualquier punto igual de dentro del agua.
+        if (bd > maxR && waterDistance(spot, target) > -spot.radius * 0.2) {
             bx = (bx / bd) * maxR;
             by = (by / bd) * maxR;
         }
