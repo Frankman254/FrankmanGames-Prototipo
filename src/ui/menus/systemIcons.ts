@@ -32,6 +32,11 @@ const glyphs = {
     spellbook:
         face('M3 4h5q3 0 4 2 1-2 4-2h5v15h-5q-3 0-4 2-1-2-4-2H3z') +
         engraving('M12 7v12M6 8h3m-3 4h3m-3 4h3m6-5h4m-2-2v4'),
+    // PN1-13: botón «Misiones», un pergamino con su sello.
+    journal:
+        face('M7 3h11a3 3 0 0 1 3 3v2h-3v11a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3v-2h3V6a3 3 0 0 1 1-3z') +
+        engraving('M9 8h6m-6 3h6m-6 3h4') +
+        inlay('M16 15a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'),
     compendium: face('M6 3h11l3 3v14l-1 1H5V4z') + engraving('M8 5v14m3-11h5m-5 4h5m-5 4h3'),
     professions:
         face('M4 7l6-4 6 4-2 3-3-1 10 10-2 2L8 10 6 11zm12 3 4-5 2 2-4 5zM3 19l6-6 2 2-6 6z') +

@@ -1,12 +1,17 @@
 // Diario de misiones (Slice 06, tecla J): en curso y por entregar con sus
 // objetivos, recompensa y a quién entregarlas; seguir una en el HUD o
-// abandonarla; y la lista de completadas.
+// abandonarla; y la lista de completadas. PN1-13: abre también desde el botón «Misiones» del
+// HUD y enseña las misiones por zona, las hechas y (en otro color) las que faltan.
+import zonesJson from '../../../data/zones.json';
 import { tr } from '../../i18n';
 import type { QuestView } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { button, h } from './dom';
 import { Panel } from './panel';
 import { questJournalSections, questJournalText } from './questViewLogic';
+import { questZoneSections, type QuestZoneRef } from './questZones';
+
+const ZONES = (zonesJson as unknown as { zones: QuestZoneRef[] }).zones;
 
 export class JournalPanel extends Panel {
     constructor(ctx: UiContext, onClose: () => void) {
@@ -26,6 +31,48 @@ export class JournalPanel extends Panel {
             const ul = h('ul.journal-done');
             for (const q of done) ul.appendChild(h('li', { text: q.name }));
             this.body.appendChild(ul);
+        }
+        this.renderZones();
+    }
+
+    /** PN1-13: por zona, las hechas y (en otro color) las que faltan. */
+    private renderZones(): void {
+        const s = this.ctx.session();
+        const defs = s.content.quests;
+        if (!defs) return;
+        const sections = questZoneSections(
+            defs,
+            s.content.npcs ?? {},
+            ZONES,
+            s.quests?.() ?? [],
+            s.player().classId,
+            tr('Otras'),
+        );
+        if (sections.length === 0) return;
+        this.body.appendChild(h('h3', { text: tr('Por zona') }));
+        for (const z of sections) {
+            const complete = z.done === z.total;
+            const ul = h('ul.journal-zone-list');
+            for (const q of z.quests)
+                ul.appendChild(
+                    h(`li.${q.done ? 'zone-done' : 'zone-missing'}` as 'li', {
+                        text: `${q.done ? '✓' : '·'} ${tr(q.name)}`,
+                        'data-quest': q.id,
+                    }),
+                );
+            this.body.appendChild(
+                h(
+                    `div.journal-zone${complete ? '.complete' : ''}` as 'div',
+                    { 'data-zone': z.zoneId },
+                    h(
+                        'div.journal-zone-head',
+                        null,
+                        h('span.journal-zone-name', { text: tr(z.name) }),
+                        h('span.journal-zone-count', { text: `${z.done}/${z.total}` }),
+                    ),
+                    ul,
+                ),
+            );
         }
     }
 

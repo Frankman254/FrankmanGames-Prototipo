@@ -1187,6 +1187,8 @@ export interface QuestDef {
      * Al entregarla se quitan, salvo los que tienen `keep` (recuerdo de la misión o la zona).
      */
     grants?: QuestGrantDef[];
+    /** PN1-13: zona en la que cuenta en «Misiones» (sin ella, la de quien la da). */
+    zone?: string;
 }
 
 /** PN1-12: un objeto que da la misión mientras se hace. */

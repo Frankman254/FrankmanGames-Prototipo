@@ -5,6 +5,13 @@
 - Validación: `tests/world/pn1_22_flora.test.ts` (piezas, portes, color, presupuesto de 5000 triángulos y UV de las cortezas). Electron en `work/claude-pn122/shots/` (`flora.log` sin errores).
 - Aviso de Oficios: un corotú con el tronco a 11 m del estanque tapaba la orilla con la copa. Junto a un estanque, los árboles se apartan ahora `treeClearance.ponds` (8,2 m, la copa más ancha a la escala mayor) además del `clear`. Prueba `tests/world/pn1_22_estanqueCopas.test.ts`; captura `work/claude-pn122/shots/pn122-estanque-alto.jpg`.
 
+## 2026-12-18 · PN1-13, botón «Misiones» por zona (Claude)
+
+- El HUD tiene el botón «Misiones» (icono de pergamino con sello, `src/ui/menus/systemIcons.ts`) que abre el diario.
+- El diario añade «Por zona»: cada zona con hechas/total; las hechas en verde, las que faltan apagadas y en cursiva. Las de otra clase no cuentan.
+- La zona de una misión es su `zone` en `data/rpg/quests.json` o la zona donde está quien la da. Las trece de Iguanera llevan `"zone": "iguanera"`, porque el muelle cae fuera del contorno de la isla.
+- Evidencia: `tests/ui/pn1_13_misionesZona.test.ts` (4 pruebas) y `work/claude-pn1-misiones/pn1-13-misiones-por-zona.jpg` (Electron, puerto 9377).
+
 ## 2026-12-18 · PN1-12, objetos de misión (Claude)
 
 - Categoría `quest` con su apartado «Misión» en la mochila (`src/ui/menus/bagView.ts`).

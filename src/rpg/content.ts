@@ -1542,6 +1542,7 @@ function parseQuest(id: string, o: Obj, r: Reader): QuestDef {
         completeText: r.str(o, 'completeText'),
         ...(o['readyText'] === undefined ? {} : { readyText: r.str(o, 'readyText') }),
         ...(o['waitText'] === undefined ? {} : { waitText: r.str(o, 'waitText') }),
+        ...(o['zone'] === undefined ? {} : { zone: r.str(o, 'zone') }),
         objectives,
         ...(o['grants'] === undefined
             ? {}

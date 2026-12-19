@@ -3264,6 +3264,37 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     color: var(--ink-faint);
     font-size: var(--fs-md);
 }
+/* PN1-13: misiones por zona. Hechas en verde; las que faltan, apagadas y en cursiva. */
+.journal-zone {
+    margin: 6px 0 8px;
+    padding: 6px 10px;
+    border: 1px solid rgba(var(--edge-rgb), 0.5);
+    border-radius: var(--br-md);
+}
+.journal-zone.complete {
+    border-color: var(--good);
+}
+.journal-zone-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+}
+.journal-zone.complete .journal-zone-count {
+    color: var(--good);
+}
+.journal-zone-list {
+    margin: 4px 0 0;
+    padding-left: 6px;
+    list-style: none;
+    font-size: var(--fs-md);
+}
+.journal-zone-list .zone-done {
+    color: var(--good);
+}
+.journal-zone-list .zone-missing {
+    color: var(--ink-faint);
+    font-style: italic;
+}
 
 .quest-tracker {
     position: absolute;

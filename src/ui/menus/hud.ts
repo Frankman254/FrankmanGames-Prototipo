@@ -288,6 +288,8 @@ export class GameHud {
         this.pointsDot = h('span.dot');
         c.appendChild(this.pointsDot);
         btn('spellbook', 'Libro de hechizos');
+        // PN1-13: las misiones por zona (el diario).
+        btn('journal', 'Misiones');
         btn('compendium', 'Compendio');
         btn('professions', 'Oficios');
         btn('pause', 'Menú');
