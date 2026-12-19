@@ -1972,10 +1972,12 @@
       }
     },
     "player.centinela": {
-      "template": "centinela"
+      "template": "centinela",
+      "file": "assets/models/heroes_vroid/centinela.glb"
     },
     "player.centinela_f": {
-      "template": "centinela_f"
+      "template": "centinela_f",
+      "file": "assets/models/heroes_vroid/centinela_f.glb"
     },
     "player.oraculo": {
       "template": "oraculo"
@@ -1984,10 +1986,12 @@
       "template": "oraculo_f"
     },
     "player.cazador": {
-      "template": "cazador"
+      "template": "cazador",
+      "file": "assets/models/heroes_vroid/cazador.glb"
     },
     "player.cazador_f": {
-      "template": "cazador_f"
+      "template": "cazador_f",
+      "file": "assets/models/heroes_vroid/cazador_f.glb"
     },
     "player": {
       "template": "personaje",

@@ -381,3 +381,167 @@ $B -b --factory-startup --python scripts/blender/fabrica.py -- validar <modelo.g
 - *Legales pero pobres para personajes*: TripoSR (MIT) y Stable Fast 3D (comunitaria de Stability).
 - *Rig automático*: UniRig y SkinTokens (MIT, CUDA), solo en el PC de Windows.
 - Rig propio y Rigify siguen siendo el camino en el Mac.
+
+## 9. Personajes anime jugables (CDX-PJ-V2, 2026-12-18)
+
+Flujo reproducible a partir del piloto de la Cazadora del Manglar. Lee el
+[estudio comparativo del piloto](../work/codex-pj-v2/INFORME_CDX-PJ-V2.md) si
+necesitas sus mediciones y capturas. Las guías de diseño del creador determinan
+la identidad de cada clase y género. El material experimental permanece en
+`work/` hasta la revisión visual y la integración del coordinador.
+
+### Base y etapas de producción
+
+1. **Referencia:** aislar el personaje de su lámina y fijar proporciones,
+   expresiones, peinado, prendas y accesorios en vistas frontal, lateral,
+   posterior y tres cuartos. Revisar la silueta a escala real y de juego.
+2. **Anatomía anime:** importar una malla VRM real con VRM Add-on for Blender
+   (piloto: versión 4.10.5, configuración aislada en
+   `work/codex-pj-v2/blender-config`). Las muestras históricas `HairSample_Female`
+   y `HairSample_Male` de pixiv/VRoid tienen licencia CC0; verificar la licencia
+   documental y los metadatos del archivo exacto, guardar su SHA-256 y proveniencia.
+   Conservar la topología de cabeza, manos, cuello y cuerpo real. Adaptar
+   mandíbula, nariz, ojos, cabello, torso, cadera y musculatura al diseño de cada
+   clase, revisando la forma en perfil. Preparar piel y prendas coordinadas,
+   especialmente bajo axilas, pecho, cuello, cintura, rodillas y botas.
+3. **Atuendo modular:** confeccionar telas con volumen y grosor real, ajustar
+   cada prenda al cuerpo y mantenerla separada en el editable. Conservar
+   el espacio de movimiento de los brazos y piernas. Diseñar accesorios,
+   ribetes, costuras y pliegues propios. Aplicar Solidify antes del rig cuando
+   sea necesario, con `use_even_offset=False` y límite de grosor; el desplazamiento
+   uniforme provocó picos en los pantalones en la prueba de carrera.
+4. **Personalización:** conservar las cuatro caras (`Cara_0…3`, Serena, Pecas,
+   Cicatriz y Jagua), las cuatro cejas (`Ceja_natural`, `Ceja_thick`,
+   `Ceja_thin`, `Ceja_arched`) y tres mallas `Pelo_short`, `Pelo_long`,
+   `Pelo_bun` (rapado por ocultación). Crear o adaptar los morfos coordinados de
+   contextura `cuerpo_delgado` y `cuerpo_robusto` al cuerpo y atuendo del piloto.
+   Mantener UV, transparencia de cejas y ojos y las texturas de detalle neutras,
+   multiplicadas por el HEX mediante `baseColorFactor` en glTF. Usar los nombres
+   de materiales y nodos vigentes del donante para la personalización y equipo.
+   Comprobar nombres concretos por personaje en el GLB y `gltfCharacter`.
+5. **Rig:** importar el GLB original de la misma clase y género con sus 68
+   huesos y 18 clips. Conservar la pose de reposo, escala y anclajes originales.
+   Mapear los huesos VRM a FG (`mapa-rig-vroid.json`, 65 correspondencias
+   directas en el piloto) y resolver secundarios a partir de sus padres; adaptar
+   la anatomía al esqueleto de destino, transferir y normalizar pesos. Revisar
+   dedos, codos, cuello, rodillas y costuras en Reposo, Caminar, Correr y un clip
+   de ataque de la clase. Mantener los anclajes de equipo existentes.
+6. **Exportación exacta:** trabajar sobre una copia del editable; revelar
+   alternativas e incluir todas las piezas necesarias para el creador, agrupar
+   prendas según sus ranuras (`Ropa`, `Ropa2`, `Botas`, `Brazal`, `Cinto_1` en
+   el piloto). Comprobar materiales opacos de piel y ropa y máscaras alpha en
+   pelo y cejas. El ensamblado final toma el GLB original como donante literal,
+   copia de la exportación únicamente las mallas, pesos y materiales, y verifica
+   correspondencia de orden de articulaciones, matrices inversas de bind y
+   transformación de la raíz antes de combinar. Blender por sí solo alteró
+   algunos anclajes hasta 0,46 m al reexportar las animaciones. El ensamblado
+   exacto conservó todos los valores originales y corrigió esa diferencia.
+7. **Revisión:** guardar el `.blend` con texturas empaquetadas, GLB candidato,
+   renders ortográficos de cuerpo y detalle facial, lámina de movimiento,
+   recuento de triángulos, variantes y comprobación de rig. En Electron probar
+   los 18 clips (tres fases por clip), anclajes, equipo, cambios de color y
+   apariencia. Revisar visualmente cuello/nuca, cara, cabello, forma del pecho
+   y cadera en perfil, zapatos en contacto con el suelo y penetraciones de
+   prendas en movimiento. El validador binario demuestra identidad del rig;
+   la calidad artística requiere inspección de los renders y aprobación visual.
+
+### Archivos probados del piloto
+
+Los scripts siguientes son herramientas de trabajo ya ejecutadas, con rutas y
+parámetros del piloto femenino. Para el nuevo héroe hay que adaptar las rutas,
+la correspondencia de huesos, las piezas de ropa y las texturas a su propia base.
+
+| Etapa | Archivo bajo `work/codex-pj-v2/` |
+|---|---|
+| Importar VRM y renderizar vistas comparables | `revisar_malla.py` |
+| Adaptar anatomía, cabello y atuendo original | `adaptar_vroid.py` |
+| Transferir pesos, mapear huesos y revisar animaciones | `mapear_rig.py`, `mapa-rig-vroid.json`, `probar_transferencia.py`, `refinar_rig.py` |
+| Variantes faciales, peinados y contextura | `variantes_piloto_rev2.py`, `muestras_contextura.py` |
+| Ajuste anatómico y corrección de prendas | `pulido-anatomia/` y `pulido-pecho/` |
+| Materiales HEX y agrupación de ranuras | `pulido-anatomia/exportar.py` |
+| Ensamblado literal y validación de rig | `ensamblar_rig_pulido.py`, `contrato_rig.py` |
+| Capturas y pruebas en Electron | `electron/exacto/`, `pulido-anatomia/juego-prueba/` |
+
+El experimento Tripo H2.5 generó 201.334 triángulos, una malla fusionada y una
+textura, sin un rig ni prendas separables. Sirve como estudio de silueta y
+acabado. El piloto jugable continúa por la ruta VRoid y Blender, que permite
+controlar anatomía, modularidad, colores y deformación. Cualquier generación
+remota posterior requiere autorización del creador y revisión de la licencia.
+
+### Reutilización en el Cazador masculino
+
+La segunda aplicación del método vive en `work/codex-cazador-vroid/` y
+parte de `base-masculina-cc0.vrm` (licencia, procedencia y hash en el JSON
+junto al VRM). `adaptar_rev3.py` confecciona la ropa modular sobre la malla
+masculina, `transferir.py` importa el donante `heroes_h/cazador.glb`,
+`pulir_rig.py` ajusta pesos y holguras, `variantes.py` produce el editable
+con variantes y `exportar.py` prepara los materiales y ranuras. Finalmente
+`ensamblar.py` y `contrato_rig.py` verifican el GLB candidato. La primera
+exportación masculina conserva literalmente los 68 huesos y 18 clips del
+Cazador original. Los renders en `rig-pulido/` y `variantes-v2/` documentan
+la apariencia y las pruebas de movimiento. El creador vio la versión masculina en el juego el 2026-12-18 y pidió conservar todas las opciones de personalización. El piloto sigue en revisión de prendas y variantes.
+
+**Prueba de los dos sexos en el creador (2026-12-18).** Mantener los cinco
+materiales de paleta `skin`, `hair`, `eyes`, `cloth` y `trim`; el color de cejas
+comparte `hair` según el selector existente. El pantalón toma `trim` con un
+albedo neutro más oscuro para conservar el contraste (revisión `exportar_vivo.py`
+en `work/codex-cazador-vroid/` y `personalizacion/exportar.py` en
+`work/codex-pj-v2/`). `rostros_color.py` añade rubor localizado en UV,
+compatible con HEX y las marcas faciales. Las cuatro caras, las cuatro cejas,
+los cuatro peinados, el repintado de cinco ranuras y las proporciones se
+comprobaron en el creador real. El rubor vive en las texturas de rostro; el
+formulario actual tiene Serena, Pecas, Cicatriz y Jagua. Revisar también la
+holgura de prendas al probar contexturas extremas. Evidencia en
+`work/codex-cazador-vroid/juego-prueba/`.
+
+### Identidad visual de clase (2026-12-18)
+
+El creador pidió que los elementos de oficio sigan visibles al cambiar el
+conjunto equipable. En los dos Cazadores se modelaron un carcaj de fibra
+trenzada con interior, flechas de madera con plumas tridimensionales,
+abrazaderas, una insignia de hoja de mangle y un arnés corto. Las piezas
+permanentes usan nombres independientes `Identidad_arco_*`; `gltfCharacter`
+conserva estas piezas mientras sustituye `Ropa`, `Ropa2` y la espalda del
+equipo. Materiales de clase propios con tonos fijos, fuera de las cinco
+ranuras de paleta del jugador. El resto del atuendo sigue recoloreable.
+El carcaj final tiene 5.928 triángulos, incluidos cinco proyectiles.
+
+`work/codex-cazador-vroid/identidad/modelar_final.py` es el modelo reproducible
+para ambos sexos. Ajusta la cintura masculina mediante rayos radiales sobre
+la malla real de camisa, pantalón y cuerpo, con margen interior de 4 mm.
+Los pesos del cinturón se transfieren de la superficie cercana y los paños
+entran bajo la faja. La camisa mantiene malla separada, mayor holgura, ribete
+físico y albedo textil neutro. Los editables, vistas y ensamblados exactos
+están en `work/codex-cazador-vroid/identidad/final/` y `work/codex-pj-v2/identidad/final/`.
+En Electron se verificó que las cinco piezas de identidad permanecen en
+ambos sexos al equipar el pecho, la cintura y la espalda de La Diablica
+Espeja; capturas en `work/codex-cazador-vroid/identidad/final/electron/`.
+
+### Vanguardia de Brasa: esculpir la anatomía antes de confeccionar (2026-12-18)
+
+El creador pidió reconstruir primero la anatomía de la Vanguardia femenina.
+No repetir la deformación por mezclas de huesos del primer piloto: al tomar
+como base las sucesivas revisiones aparecieron cortes en pecho y cadera. La
+malla VRoid original conserva una topología de 5.356 vértices y 8.644 caras.
+`work/codex-vanguardia-vroid/mujer/cuerpo/obtener_fuente.py` extrae las
+coordenadas y las uniones. `remodelar_v3.py` valida la correspondencia de
+caras, construye una transformación suave en alturas de articulaciones para
+cuerpo y piernas y ajusta los brazos independientemente. Usar una única curva
+monótona de alturas en la pelvis, evitando solapar muslos y torso. Limpiar
+**todas** las shape keys antes de esculpir la nueva Basis y regenerar los dos
+morfos corporales en valor cero. La Basis vieja y los extremos simultáneos
+ocultaban cambios de geometría. Revisar el cuerpo en cuatro vistas neutras y
+carrera antes de construir ropa; la base resultante está en
+`work/codex-vanguardia-vroid/mujer/cuerpo/cuerpo-v3/vanguardia-cuerpo-revisado.blend`.
+
+`preparar_ropa.py` genera el pantalón corto, brazales y botas sobre la nueva
+forma. `pulir_mujer.py` y `pulir_hombre.py` modelan el vestón con superficies
+continuas de tela y cuero, cuello alto, tirantes, paños con borde y cinturón;
+la insignia de llama y la hombrera se exportan como `Identidad_brasa_*`. El
+cuero marrón fijo conserva su contraste con los dos colores de ropa editables.
+La textura del iris usa `KHR_materials_unlit` para mantener visibilidad a la
+sombra, sin alterar sus factores HEX. Las otras capas del ojo conservan sus
+materiales y transparencia originales para evitar bordes luminosos. El
+ensamblado y `contrato_hombre.py`/`contrato_mujer.py` verifican el rig binario
+exacto de 68 huesos y los 18 clips de la Vanguardia. Modelos, scripts y
+capturas en `work/codex-vanguardia-vroid/`.

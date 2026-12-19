@@ -16,8 +16,8 @@
       "femenino": { "face": 0, "hair": "long", "skin": "c98d66", "hairColor": "3a2416", "cloth": "e8e0cc", "trim": "6f7a3c" }
     },
     "ember_vanguard": {
-      "masculino": { "face": 0, "hair": "short", "skin": "c98d66", "hairColor": "1b1411", "cloth": "e8e0cc", "trim": "6f7a3c" },
-      "femenino": { "face": 0, "hair": "bun", "skin": "c98d66", "hairColor": "3a2416", "cloth": "d0743a", "trim": "6f7a3c" }
+      "masculino": { "face": 0, "hair": "short", "skin": "c98d66", "hairColor": "1b1411", "cloth": "e8e0cc", "trim": "9c2f2f" },
+      "femenino": { "face": 0, "hair": "long", "skin": "c98d66", "hairColor": "3a2416", "cloth": "e8e0cc", "trim": "9c2f2f" }
     },
     "storm_weaver": {
       "masculino": { "face": 3, "hair": "long", "skin": "e3b48e", "hairColor": "1b1411", "cloth": "e8e0cc", "trim": "33416e" },
