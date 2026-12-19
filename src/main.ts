@@ -84,6 +84,7 @@ import { creationLookSpec, playerLookSpec } from './render/characters/playerLook
 import { CreaturePreview } from './ui/menus/compendiumPreview';
 import { loadDungeon } from './data/dungeonSchema';
 import { CryptScene } from './scenes/cryptScene';
+import { FireflyView } from './render/fireflyView';
 import { BANK_LOCATION, BankScene } from './scenes/bankScene';
 import { HouseScene } from './scenes/houseScene';
 import { SwitchableHeightField } from './world/switchableGround';
@@ -255,6 +256,8 @@ function nearestAltar() {
 }
 const lootView = new LootView(view.scene, data.rpg.rules.rarityColor, view.heights, loadFx());
 const waterView = new WaterView(view.scene, overworld.def, view.heights);
+// PN1-26: luciérnagas de ambiente (data/fireflies.json), de noche.
+const fireflyView = new FireflyView(view.scene, view.heights, data.weather?.night ?? null);
 const npcView = new NpcView(
     view.scene,
     overworld.characters,
@@ -696,6 +699,7 @@ function switchInterior(inside: boolean, outdoor = false): void {
     landmarks.setVisible(!inside);
     streetView?.setVisible(!inside);
     waterView.setVisible(!inside);
+    fireflyView.setVisible(!inside);
     npcView.setVisible(!inside);
     view.scene.getTransformNodeByName('cryptEntrance')?.setEnabled(!inside);
     ground.flatHeight = inside ? 0 : null;
@@ -2812,6 +2816,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     // MUN-04: las ventanas de las casas brillan de noche (mismo lampsOn que las farolas).
     landmarks.update(world.player.pos.x, world.player.pos.y, view.seaY, view.atmosphere.state.lampsOn);
     waterView.sync(world, view.player.model.root.position, frameSeconds);
+    fireflyView.sync(world, world.player.pos, frameSeconds);
     gatherView.sync(world);
     zoneBorder.sync(view.rig.zoneCell);
     if (menus) {

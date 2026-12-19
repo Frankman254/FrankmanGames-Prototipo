@@ -1,0 +1,16 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "PN1-26: luciérnagas (cocuyos) de ambiente. Cada enjambre es un círculo del mundo (x, y = z del mundo) con `count` luces que flotan entre `height` m sobre el suelo, derivan despacio y parpadean. Se encienden al anochecer y se apagan al amanecer: suben en los `fade` (fracción del día) antes de `weather.night.start` y bajan en los `fade` después de `weather.night.end`. Solo se dibujan los enjambres a menos de `drawDistance` m del personaje. Lógica en src/world/fireflies.ts; vista en src/render/fireflyView.ts.",
+  "seed": 2612,
+  "fade": 0.04,
+  "drawDistance": 90,
+  "color": [0.78, 1.0, 0.35],
+  "size": 0.11,
+  "drift": { "radius": 0.9, "speed": 0.35 },
+  "blink": { "period": [2.2, 4.5], "on": 0.55 },
+  "swarms": [
+    { "id": "charca_cocuyos", "_nota": "Sobre la charca y su orilla.", "x": 241, "y": 28, "radius": 13, "count": 90, "height": [0.3, 2.4] },
+    { "id": "monte_este", "_nota": "Entre las heliconias, hacia el cerro.", "x": 262, "y": 34, "radius": 12, "count": 45, "height": [0.4, 3.0] },
+    { "id": "borde_camino", "_nota": "Donde muere el camino: anuncian la zona.", "x": 222, "y": 44, "radius": 9, "count": 25, "height": [0.4, 2.2] }
+  ]
+}

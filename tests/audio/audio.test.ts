@@ -551,7 +551,7 @@ describe('audio: música por zona', () => {
             JSON.parse(readFileSync('data/zones.json', 'utf8')) as { zones: { id: string; safe?: boolean }[] }
         ).zones;
         // RD-02: las franjas locales de Sabanas no son regiones independientes ni tienen pista propia.
-        const localSubzones = new Set(['pedasol_loma', 'sabanas_comejenal', 'sabanas_gallotes']);
+        const localSubzones = new Set(['pedasol_loma', 'sabanas_cocuyera', 'sabanas_comejenal', 'sabanas_gallotes']);
         const wild = zones.filter((z) => !z.safe && !localSubzones.has(z.id)).map((z) => z.id);
         expect(wild.length).toBeGreaterThan(10);
         for (const id of wild) {

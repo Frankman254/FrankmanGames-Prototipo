@@ -6,7 +6,7 @@ const { zones } = JSON.parse(readFileSync('data/zones.json', 'utf8')) as {
     zones: { id: string; safe?: boolean }[];
 };
 // Estas franjas locales comparten región; la auditoría solo cubre pistas regionales.
-const localSubzones = new Set(['pedasol_loma', 'sabanas_comejenal', 'sabanas_gallotes']);
+const localSubzones = new Set(['pedasol_loma', 'sabanas_cocuyera', 'sabanas_comejenal', 'sabanas_gallotes']);
 
 describe('JL-462: carpetas de música para regiones', () => {
     it('cada región tiene un contexto y una pista dentro de una carpeta existente', () => {

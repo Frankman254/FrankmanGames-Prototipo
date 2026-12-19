@@ -26,7 +26,7 @@ const withBaru = <T extends { id: string; areas: readonly unknown[] }>(zones: re
 ];
 const NIGHT = 0.9;
 const DAY = 0.5;
-const LOCAL_SUBZONES = new Set(['pedasol_loma', 'sabanas_comejenal', 'sabanas_gallotes']);
+const LOCAL_SUBZONES = new Set(['pedasol_loma', 'sabanas_cocuyera', 'sabanas_comejenal', 'sabanas_gallotes']);
 
 type Raw = { zones: Array<Record<string, unknown>> };
 const rawZones = (): Raw => structuredClone(zonesJson) as unknown as Raw;

@@ -134,6 +134,10 @@
       "family": "anidados",
       "palette": "tierra"
     },
+    "sabanas_cocuyera": {
+      "family": "zigzag",
+      "palette": "magico"
+    },
     "sabanas_gallotes": {
       "family": "laberinto",
       "palette": "dorado"

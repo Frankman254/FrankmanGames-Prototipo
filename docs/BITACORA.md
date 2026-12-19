@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-18 · PN1-26, La Cocuyera: la zona exterior (Claude)
+
+- Zona `sabanas_cocuyera` («La Cocuyera», nombre provisional), de niveles 4–6. Está en el círculo de centro (245, 35) y radio 34 m, al final del camino de (214, 46). Tiene duendes y, de noche, satos; densidad, grupos y reaparición son los de Sabanas. Se registra como subzona local de Sabanas en las tres pruebas que las enumeran, igual que Comejenal y Gallotes.
+- En el terreno, la charca de los cocuyos en (240, 30), con un lóbulo. Bioma propio de monte húmedo (cuipo, corotú, heliconia, plátano), con la misma área que la zona.
+- Luciérnagas de ambiente (`data/fireflies.json`): tres enjambres con 160 luces que derivan y parpadean, cada una con su ritmo. Solo se ven de noche, con rampa al anochecer y al amanecer. La lógica pura está en `src/world/fireflies.ts`. La vista (`src/render/fireflyView.ts`) usa instancias emisivas con halo y solo dibuja los enjambres cercanos.
+- La mazmorra va aparte: el creador eligió una de verdad, con motor de varias mazmorras por id. Las misiones y el hada son de la sesión de Misiones; la ficha con PNJ y misiones propuestas está en `work/claude-pn126/FICHA.md`.
+- Pruebas: `tests/world/pn1_26_cocuyera.test.ts`. Electron: `work/claude-pn126/shots/pn126c-noche-charca.jpg` (de noche) y `pn126-dia-alto.jpg` (de día, sin luces). `noche.log` registra 83 luces a las 0,93 y `errores []`.
+
 ## 2026-12-18 · PN1-26, `enterDungeon` con el id de la mazmorra (Claude, «Misiones»)
 
 - Para que haya más de una mazmorra, la acción de diálogo y el evento `enterDungeon` llevan un campo opcional `dungeon` (id de la mazmorra). Sin él quieren decir la Cripta, como hasta ahora: los datos de Berto no cambian y el evento sale igual.
