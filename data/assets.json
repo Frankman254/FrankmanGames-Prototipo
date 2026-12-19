@@ -1983,7 +1983,8 @@
       "template": "oraculo"
     },
     "player.oraculo_f": {
-      "template": "oraculo_f"
+      "template": "oraculo_f",
+      "file": "assets/models/heroes_vroid/oraculo_f.glb"
     },
     "player.cazador": {
       "template": "cazador",

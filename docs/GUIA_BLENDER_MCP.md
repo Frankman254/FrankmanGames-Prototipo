@@ -545,3 +545,18 @@ materiales y transparencia originales para evitar bordes luminosos. El
 ensamblado y `contrato_hombre.py`/`contrato_mujer.py` verifican el rig binario
 exacto de 68 huesos y los 18 clips de la Vanguardia. Modelos, scripts y
 capturas en `work/codex-vanguardia-vroid/`.
+
+### Base anatómica femenina común (2026-12-18)
+
+El editable `arte/blender/heroes_vroid/base_femenina.blend` es la malla corporal
+canónica de la Cazadora, la Vanguardia y la Oráculo. Tiene 5.356 vértices y
+8.644 caras, UV originales, pesos de los 68 huesos y morfos editables de
+contextura. La anatomía se modifica en este único archivo. Para cada clase,
+conservar la malla `Cuerpo` y sus pesos, adaptar las prendas por separado a su
+superficie y trabajar el rostro, pelo, ornamentos y silueta de ropa de clase.
+Conservar los 18 clips del GLB donante de cada clase al ensamblar la exportación.
+`python3 scripts/blender/validar_cuerpo_comun.py` verifica que las posiciones y
+los pesos exportados coinciden byte a byte en las tres clases, además de la
+identidad del rig y las animaciones. Evidencia de las cuatro vistas y carrera
+en `work/codex-personajes-comunes/`. Queda revisión artística del creador y
+ajuste de prendas y equipables en poses extremas.
