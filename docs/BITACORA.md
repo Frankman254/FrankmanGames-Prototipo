@@ -8,6 +8,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Cambia en `contracts.ts`, `content.ts` (lo lee y exige texto), `quests.ts` (`DialogueStep.enterDungeonId`), `session.ts` y los menús (`ctx.enterDungeon(floor, dungeon)`). `main.ts` todavía no lo usa: el motor de varias mazmorras es de REB-14.
 - Pruebas: `tests/rpg/pn1_26_enterDungeonId.test.ts`; las de la Cripta (DUN-03, DUN-05, CRIPTA-100) siguen en verde.
 
+## 2026-12-18 · JL-514, pruebas de rueda y distancia de zoom (Junie)
+
+- Añadidas pruebas puras para `wheelNotches` (ratón, eventos pequeños de trackpad, modos línea/página, límites e inputs no finitos) y `zoomDistance` (factor multiplicativo y límites mínimo/máximo). `src/camera/feel.ts` no se modificó.
+- Validación: prueba dirigida (5/5) y `npm run typecheck` en verde. La suite completa tuvo un timeout en `tests/junie/jl42_compPreview.test.ts`, que ya falló en la línea base.
+- Evidencia: `work/junie-jl514/RESULTADO.md`.
+
 ## 2026-12-18 · PN1-14, el sato grande (Claude)
 
 - Antes la misión usaba `alpha_wolf` (escala 1,45, 140 de vida), que no se distinguía bien de los satos. Ahora es un arquetipo propio, `sato_grande`: el modelo del sato a escala 1,9 (el sato normal, 1,15), 300 de vida (×5) y su golpe y sus hechizos de nivel 1 a ×3 (`data/enemies.json`). Ficha de nivel 1, con la XP que daba antes (45) y el botín del sato.
