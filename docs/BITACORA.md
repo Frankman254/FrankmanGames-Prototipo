@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · CDX-PJ-V2, sexto héroe (Codex)
+
+- Oráculo masculino modelado sobre la base masculina VRoid, con ropa de clase separada, medallón de tormenta y pendientes permanentes. Cuatro iteraciones artísticas, revisión de carrera y hechizo, rig y clips originales. Los seis GLB conservan personalización y adornos distintivos. Evidencia en `work/codex-oraculo-vroid/`; revisión artística y encaje de equipables pendientes.
+
+Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
+
 ## 2026-12-19 · PN1-26, cadena de la Cocuyera y frasco del hada (Claude)
 
 - `data/rpg/quests.json`, cadena «La Cocuyera», desde nivel 4:

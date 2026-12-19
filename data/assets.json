@@ -1980,7 +1980,8 @@
       "file": "assets/models/heroes_vroid/centinela_f.glb"
     },
     "player.oraculo": {
-      "template": "oraculo"
+      "template": "oraculo",
+      "file": "assets/models/heroes_vroid/oraculo.glb"
     },
     "player.oraculo_f": {
       "template": "oraculo_f",
