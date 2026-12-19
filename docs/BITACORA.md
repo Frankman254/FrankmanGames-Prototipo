@@ -2,6 +2,28 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · PERF-01, RAM y CPU (Claude)
+
+- Medido en el Mac (Electron, 1920×1080), en dev y en build, con `work/claude-perf01/medir.mjs`. Ese script también sirve en Windows; ver `WINDOWS.md`.
+- Causa principal: cada trozo de vegetación duplicaba los vértices de su especie para tener su propio búfer de instancias, unos 450 MB en el pueblo.
+  - `src/render/sharedGeometry.ts` los comparte.
+  - Prueba: `tests/render/perf01_geometriaCompartida.test.ts`.
+- `vegetationView`: los trozos apagados salen de `scene.meshes`. Babylon llamaba a `isReady()` en cada uno en cada fotograma.
+- `gltfCharacter`: peso -1 cuando un clip suena solo. Se acaba la mezcla tardía de unas 200 pistas por personaje.
+- `enemyView`: el número de vida se crea una vez y se redibuja solo cuando cambia.
+- Build, antes → después:
+
+  | Escena | Heap | RSS total | Mallas en escena |
+  |---|---|---|---|
+  | Pueblo | 1138 → 721 MB | 2537 → 1409 MB | 4626 → 2815 |
+  | Piso 1 | 1257 → 782 MB | 3371 → 1056 MB | 5083 → 1558 |
+
+  - JS por fotograma en el pueblo: 11,3 → 10,6 ms.
+  - Draw calls iguales: el aspecto no cambia.
+- Fugas: 5 min andando y 10 entradas a la cripta sin crecimiento del heap tras el GC.
+- Evidencia: `work/claude-perf01/RESULTADOS.md`, los `medida-*.json` y los `cpu-*.cpuprofile`.
+- Minimapa: ocultarlo da unos 11 fps. Se propuso a «PN1 · Mapa» (`PROPUESTA_MINIMAPA.md`).
+
 ## 2026-12-19 · WIN-01, las piezas apagadas ya no se repasan (Claude, PC con Windows)
 
 - Babylon comprobaba los materiales de todas las piezas antes de mirar si estaban encendidas. En el pueblo son 4.643, con 2.405 apagadas. `src/render/meshCandidates.ts` descarta primero las apagadas.

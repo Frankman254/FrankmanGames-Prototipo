@@ -67,6 +67,12 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 ## Sistemas
 
+- **Rendimiento (2026-12-19, PERF-01):**
+  - La vegetación comparte la geometría de cada especie entre trozos.
+  - Los trozos lejanos apagados no están en la escena.
+  - En el pueblo (build, Mac): heap de JS ~0,7 GB, RSS total ~1,4 GB y ~2800 mallas en escena.
+  - `npm run dev` gasta un 10–20 % más de heap y se recarga si otra sesión guarda un archivo. Para medir, `npm start`.
+
 - **Seis héroes de clase (2026-12-19):** el Oráculo masculino completa los modelos VRoid de Centinela, Cazador y Oráculo en ambos sexos. El Oráculo lleva túnica de capas, mangas de campana, faja, medallón y pendientes de tormenta. Cada clase conserva sus adornos de identidad y los mismos 68 huesos y 18 clips.
 - **Personajes femeninos (2026-12-18):** Cazadora, Vanguardia y Tejedora cargan modelos VRoid adaptados con una única malla corporal y pesos idénticos. Conservan sus caras, prendas, ornamentos y rig de clase, con los 18 clips originales. Comprobado en el creador de Electron y en carrera de la Tejedora; pendiente aprobación visual.
 

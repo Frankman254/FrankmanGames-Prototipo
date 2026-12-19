@@ -18,6 +18,12 @@ Otros documentos:
 
 # Ahora
 
+## Rendimiento (creador, 2026-12-19)
+
+| ID | Quién | Estado | Qué hay que hacer | Aceptación |
+|---|---|---|---|---|
+| PERF-01 (2.ª vuelta) | Claude | **Hecha** (2026-12-19; la primera vuelta está en el histórico). Autorización del creador, 2026-12-19: «revisa si estamos optimizando correctamente esto y si no estamos usando procesador para dibujar graficos en el juego cuando ya deberian estar horneados». Arreglado: la vegetación comparte vértices e índices entre trozos; los trozos apagados salen de la escena; las animaciones sin mezcla no pasan por la mezcla tardía; el número de vida de los enemigos ya no se redibuja en cada fotograma. Pueblo (build): heap 1138→721 MB, RSS 2537→1409 MB, mallas 4626→2815, mismas draw calls. Evidencia: `work/claude-perf01/RESULTADOS.md`. Quedan: el minimapa (propuesto a «PN1 · Mapa» en `work/claude-perf01/PROPUESTA_MINIMAPA.md`) y el coste por malla de Babylon. | RAM y CPU del juego en dev y en build: medir, quitar el trabajo de CPU que debería venir horneado y dejar cómo medir en Windows (`work/claude-perf01/WINDOWS.md`) | Antes y después medidos en pueblo, Iguanera, Cocuyera de noche y piso 1, más 5 min andando y 10 entradas a la cripta sin fuga de heap; aspecto sin cambios (mismas draw calls) |
+
 ## Congelado (creador, 2026-12-04)
 
 Hasta que el creador juegue la rebanada (REB-06) solo se trabaja en la rebanada 1–10, en los fallos que salgan al jugarla y en AUD-PUL-01. Todo lo demás queda en pausa, sin borrarse: Navidad, urbanismo, fábrica de assets, música fuera de la rebanada, retratos ajenos y tareas de reserva.
