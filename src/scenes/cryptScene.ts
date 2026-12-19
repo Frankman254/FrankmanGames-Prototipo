@@ -69,6 +69,8 @@ export interface CryptHost {
     nextSeed(): number;
     /** Tapa el cambio de piso con la pantalla de carga (sin ella, se hace en el acto). */
     loading?(text: { kicker: string; title: string; sub?: string; zone?: string }, work: () => void): void;
+    /** PN1-26: al entrar en el piso `floor` (0-indexado) de la mazmorra `dungeonId`; `last` = su fondo. */
+    floorEntered?(dungeonId: string, floor: number, last: boolean): void;
 }
 
 interface Pending {
@@ -597,6 +599,7 @@ export class CryptScene {
             levelMax: f.def.levelMax,
             safe: false,
         });
+        this.host.floorEntered?.(def.id, index, index === def.floors.length - 1);
     }
 
     /**

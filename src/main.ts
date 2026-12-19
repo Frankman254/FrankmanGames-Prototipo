@@ -693,6 +693,7 @@ const crypt = benchMode
           resumeOutdoor,
           nextSeed: () => data.loadTest.seed + ++runIndex,
           loading: veil,
+          floorEntered: (id, floor, last) => session?.dungeonFloor(id, floor, last),
       });
 /** `outdoor` (CLA-BARR1): zona al aire libre lejos del mapa; se oculta el mundo pero queda el cielo. */
 function switchInterior(inside: boolean, outdoor = false): void {
