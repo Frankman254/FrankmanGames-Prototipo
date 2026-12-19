@@ -1,8 +1,8 @@
 # Lo que necesito que respondas ahora
 
-Fecha: 2026-12-01. Lo pidió el creador para retomar el control: [ACCIONES_CREADOR](ACCIONES_CREADOR.md) es demasiado largo.
+Fecha: 2026-12-01. Lo pidió el creador para retomar el control: [ACCIONES_CREADOR](ACCIONES_CREADOR_HASTA_2026-12-18.md) es demasiado largo.
 
-**Respondidas todas el 2026-12-04** en el chat; las palabras del creador están en [ACCIONES_CREADOR](ACCIONES_CREADOR.md#respuestas-del-2026-12-04). Aquí solo había **7 preguntas**. Son las que deciden hacia dónde va el juego y las que frenan la rebanada 1–10. Todo lo demás de ACCIONES_CREADOR puede esperar (lista al final).
+**Respondidas todas el 2026-12-04** en el chat; las palabras del creador están en [ACCIONES_CREADOR](ACCIONES_CREADOR_HASTA_2026-12-18.md#respuestas-del-2026-12-04). Aquí solo había **7 preguntas**. Son las que deciden hacia dónde va el juego y las que frenan la rebanada 1–10. Todo lo demás de ACCIONES_CREADOR puede esperar (lista al final).
 
 **Cómo responder.** Escribe debajo de cada pregunta, en «Tu respuesta». Vale una letra («A»), una frase o «lo que recomiendas». Si una pregunta no la entiendes, ponlo y te la explico con un dibujo.
 

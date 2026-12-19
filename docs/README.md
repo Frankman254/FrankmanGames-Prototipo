@@ -1,16 +1,16 @@
 # Documentación del proyecto
 
-Empieza aquí. Revisado el 2026-11-17.
+Empieza aquí. Revisado el 2026-11-17; limpieza del 2026-12-18: TAREAS y ACCIONES_CREADOR dejan solo lo abierto, la bitácora anterior al 2026-12-13 y RESPONDER_AHORA (respondido) pasan al [histórico](historico/README.md).
 
 ## Para el creador
 
 | Necesidad | Documento |
 |---|---|
-| **Qué tienes que probar y qué decisiones te pido** | [Acciones del creador](ACCIONES_CREADOR.md) (empieza por arriba) |
+| **Qué tienes que probar y qué decisiones te pido** | [Acciones del creador](ACCIONES_CREADOR.md) (empieza por «Decide ahora») |
 | **Editor (F12) y herramientas de desarrollo** | [Guía de desarrollo](GUIA_DESARROLLO.md) |
 | Qué funciona hoy y con qué límites | [Estado actual](ESTADO_ACTUAL.md) |
 | **De qué va el juego: historia, clases, hechizos, monstruos y versión estable** | [Dirección de diseño](diseno/README.md) |
-| Qué falta, por orden | [Tareas](TAREAS.md) |
+| Qué falta, por orden (solo lo abierto) | [Tareas](TAREAS.md) |
 | Cambios recientes | [Bitácora](BITACORA.md) |
 | Etapas del producto | [Hoja de ruta](HOJA_DE_RUTA.md) |
 | Tus respuestas al cuestionario | [Cuestionario](PREGUNTAS_CREADOR.md) y [respuestas originales](FrankmanGames_Respuestas_Originales_Intactas.md) |

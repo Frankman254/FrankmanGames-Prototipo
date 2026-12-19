@@ -19,5 +19,9 @@ Estado vigente: [ESTADO_ACTUAL](../ESTADO_ACTUAL.md). Cola única: [TAREAS](../T
 | [ESTADO_ACTUAL_HASTA_2026-11-17.md](ESTADO_ACTUAL_HASTA_2026-11-17.md) | Estado con crónicas de entrega antes de dejarlo solo en hechos |
 | [BITACORA_2026-11-02_A_2026-11-13.md](BITACORA_2026-11-02_A_2026-11-13.md) | Bitácora del 2 al 13 de noviembre |
 | [alcance/AGENTS_HASTA_2026-11-17.md](alcance/AGENTS_HASTA_2026-11-17.md) | `AGENTS.md` anterior: contexto del Slice 01, plantilla de handoff y notas de continuidad |
+| [TAREAS_HASTA_2026-12-18.md](TAREAS_HASTA_2026-12-18.md) | Tablero completo el 2026-12-18, antes de dejar en TAREAS solo lo abierto: filas hechas, cierres de Junie y evidencias |
+| [ACCIONES_CREADOR_HASTA_2026-12-18.md](ACCIONES_CREADOR_HASTA_2026-12-18.md) | ACCIONES_CREADOR completo el 2026-12-18, con todas las respuestas del creador hasta esa fecha |
+| [BITACORA_HASTA_2026-12-12.md](BITACORA_HASTA_2026-12-12.md) | Bitácora del 2026-11-13 al 2026-12-12 |
+| [RESPONDER_AHORA_2026-12-01.md](RESPONDER_AHORA_2026-12-01.md) | Las siete preguntas del 2026-12-01, respondidas el 2026-12-04 |
 
-Reorganizado el 2026-11-10 y el 2026-11-17 a petición del creador: vieja aquí, vigente en `docs/`. No se borró nada. En `auditorias/` y `balance/` están además la auditoría de Junie del 2026-11-11, el plan RPG V4 y los informes de balance V2 y V3 (D-41).
+Reorganizado el 2026-11-10, el 2026-11-17 y el 2026-12-18 a petición del creador: vieja aquí, vigente en `docs/`. No se borró nada. En `auditorias/` y `balance/` están además la auditoría de Junie del 2026-11-11, el plan RPG V4 y los informes de balance V2 y V3 (D-41).

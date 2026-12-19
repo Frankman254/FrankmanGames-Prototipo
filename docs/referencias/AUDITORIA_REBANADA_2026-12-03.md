@@ -106,7 +106,7 @@ El hito mayor (Los Santicos 1–40) sigue vigente **después** de esta rebanada.
 
 ## 6. Fuentes del repositorio
 
-- `docs/diseno/05_VERSION_ESTABLE.md`, `docs/diseno/06_PLAN_IMPLEMENTACION.md`, `docs/RESPONDER_AHORA.md`, `docs/TAREAS.md`.
+- `docs/diseno/05_VERSION_ESTABLE.md`, `docs/diseno/06_PLAN_IMPLEMENTACION.md`, `docs/historico/RESPONDER_AHORA_2026-12-01.md`, `docs/TAREAS.md`.
 - `src/ui/input.ts`, `src/main.ts`, `src/ui/menus/screens/creation.ts`, `src/rpg/appearance.ts`, `src/render/characterPreview.ts`, `src/render/characters/playerLook.ts`, `src/render/characters/gltfCharacter.ts`.
 - `data/appearance.json`, `data/assets.json`, `data/stones.json`, `data/rpg/quests.json`, `data/rpg/npcs.json`, `data/zones.json`.
 - Commits de referencia: `f8e621e0c52d` (J-R4 bloqueada), `1ee7d6bd457a` (diálogos), `3b8824fd16a3` (misiones REB-04), `58dea91bbdda` (zonas), `b081c6c2b162` (HEAD).
