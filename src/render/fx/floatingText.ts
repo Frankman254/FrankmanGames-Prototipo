@@ -119,6 +119,9 @@ export class FloatingText {
         for (let i = 0; i < size; i++) {
             const tex = new DynamicTexture(`floatTex${i}`, { width: TEX_W, height: TEX_H }, scene, true);
             tex.hasAlpha = true;
+            // WIN-01: sin subirla una vez, la textura nunca está «lista» y Babylon repasaba todas las
+            // mallas de la escena cada 100 ms hasta el primer número flotante (y la carga agotaba su tope).
+            tex.update();
             const mat = new StandardMaterial(`floatMat${i}`, scene);
             mat.diffuseTexture = tex;
             mat.emissiveTexture = tex;
