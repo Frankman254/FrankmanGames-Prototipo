@@ -136,7 +136,7 @@ export interface MenusOptions {
     /** Sólo desarrollo (o con la marca): «Partidas de prueba» en el título y la pausa. */
     devPresets?: DevPresets;
     /** MUE-02: entra en la cripta en el piso indicado (0-indexado). null = piso 1. */
-    enterDungeon?: (floor: number | null) => void;
+    enterDungeon?: (floor: number | null, dungeon?: string) => void;
     /** MUE-02: piso de la cripta donde murió, pendiente de retomar (y lo consume). null = ninguno. */
     takeCryptFloor?: () => number | null;
     /** UI-06: vista 3D del personaje en la mochila. */
@@ -448,7 +448,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         merchant: () => shop?.merchantId ?? null,
         sell: (uid) => sellFlow(uid),
         trade: new ConfirmGate(),
-        enterDungeon: (floor) => opts.enterDungeon?.(floor),
+        enterDungeon: (floor, dungeon) => opts.enterDungeon?.(floor, dungeon),
         fairyLook: {
             // Por personaje (creador, 2026-12-10): se guarda en la partida, no en las opciones.
             get: () => {
@@ -1024,7 +1024,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             }
             case 'enterDungeon': {
                 dialogue?.close();
-                ctx.enterDungeon(e.floor);
+                ctx.enterDungeon(e.floor, e.dungeon);
                 break;
             }
             case 'zoneEnter': {

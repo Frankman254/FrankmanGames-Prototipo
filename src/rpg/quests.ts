@@ -680,6 +680,8 @@ export interface DialogueStep {
     clip: string | null;
     /** DUN-03: la opción pedía entrar en la cripta en un piso concreto (0-indexado). null = piso 1. */
     enterDungeon: number | null | undefined;
+    /** PN1-26: id de la mazmorra de esa entrada; undefined = la Cripta. */
+    enterDungeonId?: string;
     /** CLA-CRIPTA2: la opción pedía salir de la cripta. */
     leaveDungeon: boolean;
 }
@@ -700,6 +702,7 @@ export class Conversation {
     private clip: string | null = null;
     /** DUN-03: piso de cripta que pidió la última opción (se entrega en DialogueStep). */
     private enterDungeon: number | null | undefined = undefined;
+    private enterDungeonId: string | undefined = undefined;
     private leave = false;
 
     constructor(
@@ -751,15 +754,17 @@ export class Conversation {
         this.shop = false;
         this.clip = null;
         this.enterDungeon = undefined;
+        this.enterDungeonId = undefined;
         this.leave = false;
         const next = o.run();
         const openShop = this.shop;
         const clip = this.clip;
         const enterDungeon = this.enterDungeon;
         const leaveDungeon = this.leave;
-        if (next === null) return { view: null, openShop, clip, enterDungeon, leaveDungeon };
+        const id = this.enterDungeonId === undefined ? {} : { enterDungeonId: this.enterDungeonId };
+        if (next === null) return { view: null, openShop, clip, enterDungeon, ...id, leaveDungeon };
         this.node = next;
-        return { view: this.view(), openShop, clip, enterDungeon, leaveDungeon };
+        return { view: this.view(), openShop, clip, enterDungeon, ...id, leaveDungeon };
     }
 
     private options(): LiveOption[] {
@@ -823,7 +828,10 @@ export class Conversation {
                 return this.node;
             if (a.type === 'openShop') this.shop = true;
             if (a.type === 'playClip') this.clip = a.clip;
-            if (a.type === 'enterDungeon') this.enterDungeon = a.floor;
+            if (a.type === 'enterDungeon') {
+                this.enterDungeon = a.floor;
+                this.enterDungeonId = a.dungeon;
+            }
             if (a.type === 'leaveDungeon') this.leave = true;
         }
         return next;

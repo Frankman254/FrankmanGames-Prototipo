@@ -1329,7 +1329,8 @@ function parseAction(r: Reader, raw: unknown): DialogueAction {
     if (type === 'playClip') return { type, clip: r.str(o, 'clip') };
     if (type === 'enterDungeon') {
         const floor = o.floor === undefined || o.floor === null ? null : r.num(o, 'floor');
-        return { type, floor };
+        // PN1-26: `dungeon` = id de la mazmorra; sin él, la Cripta.
+        return o.dungeon === undefined ? { type, floor } : { type, floor, dungeon: r.str(o, 'dungeon') };
     }
     return { type: type as 'acceptQuest' | 'completeQuest', questId: r.str(o, 'questId') };
 }

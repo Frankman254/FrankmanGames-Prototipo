@@ -39,8 +39,8 @@ export interface UiContext {
     }): void;
     /** Confirmaciones de compra y venta de esta partida (`muerte-botin`). */
     trade: ConfirmGate;
-    /** MUE-02: entra en la cripta en el piso indicado (0-indexado). null = piso 1. */
-    enterDungeon(floor: number | null): void;
+    /** MUE-02: entra en la cripta en el piso indicado (0-indexado). null = piso 1. PN1-26: `dungeon` = id; sin él, la Cripta. */
+    enterDungeon(floor: number | null, dungeon?: string): void;
     /** HADA-02: skin y color del hada guía, que se cambian desde la mochila. */
     fairyLook?: {
         /** `unlocked`: PN1-02, el personaje ya se ganó el hada. */

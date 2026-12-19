@@ -724,8 +724,8 @@ export type SessionEvent =
     | { type: 'pulseLow' }
     /** MUE-02: al entrar en la cripta, hay un piso pendiente de retomar. La interfaz pregunta. */
     | { type: 'dungeonFloorChoice'; floor: number }
-    /** DUN-03: el portero de la cripta pide entrar en un piso concreto. */
-    | { type: 'enterDungeon'; floor: number | null }
+    /** DUN-03: el portero de la cripta pide entrar en un piso concreto. PN1-26: `dungeon` = id de la mazmorra; sin él, la Cripta. */
+    | { type: 'enterDungeon'; floor: number | null; dungeon?: string }
     /** CLA-CRIPTA2: el guía de la cripta devuelve al pueblo sin pociones. */
     | { type: 'leaveDungeon' };
 
@@ -1225,8 +1225,9 @@ export type DialogueAction =
     /**
      * Entra en la cripta en el piso indicado (0-indexado). null = piso 1.
      * La llave se verifica y consume en el momento de entrar (DUN-03).
+     * PN1-26: `dungeon` = id de la mazmorra; sin él, la Cripta (como antes).
      */
-    | { type: 'enterDungeon'; floor: number | null }
+    | { type: 'enterDungeon'; floor: number | null; dungeon?: string }
     /** CLA-CRIPTA2: sale de la cripta y vuelve al pueblo (el guía de la cripta). */
     | { type: 'leaveDungeon' };
 
