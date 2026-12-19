@@ -35,7 +35,10 @@
     { "node": "cotton", "x": 160, "y": 136, "radius": 10, "count": 4 },
     { "node": "cedar", "x": 720, "y": 215, "radius": 12, "count": 8, "_nota": "PN1-21: Iguanera, monte del oeste (nivel 1)" },
     { "node": "bijao", "x": 660, "y": 215, "radius": 12, "count": 6, "_nota": "PN1-21: Iguanera, platanal del guardaparque (nivel 1)" },
-    { "node": "ore_vein", "x": 850, "y": 260, "radius": 10, "count": 6, "_nota": "PN1-21: Iguanera, pedregal del faro (nivel 1)" }
+    { "node": "ore_vein", "x": 850, "y": 260, "radius": 10, "count": 6, "_nota": "PN1-21: Iguanera, pedregal del faro (nivel 1)" },
+    { "node": "guayacan", "x": 770, "y": 255, "radius": 12, "count": 4, "_nota": "PN1-22: Iguanera, monte del estanque (nivel 5)" },
+    { "node": "cotton", "x": 700, "y": 280, "radius": 12, "count": 4, "_nota": "PN1-22: Iguanera, cafetal del monte (nivel 5)" },
+    { "node": "iron_vein", "x": 865, "y": 272, "radius": 8, "count": 4, "_nota": "PN1-22: Iguanera, pedregal del faro, parte alta (nivel 5)" }
   ],
   "stations": {
     "forge": { "name": "Yunque", "profession": "smith", "x": 138, "y": 124.5, "shape": "anvil" },

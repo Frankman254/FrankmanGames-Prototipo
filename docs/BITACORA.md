@@ -22,6 +22,13 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Prueba: `tests/rpg/pn1_21_tutoriales.test.ts`.
 - Nombres, textos y cifras: PROPUESTA.
 
+## 2026-12-18 · Zonas de recolección de nivel 5 en Iguanera (Claude, «Oficios»)
+
+- El creador aceptó las zonas de PN1-22 con los recursos que ya existen («Sí, con los actuales»). Plátano, caña, café, heliconia, coco y mangle quedan para más adelante.
+- `data/rpg/professions.json`: guayacán en el monte del estanque (770,255 r12), algodón en el cafetal del monte (700,280 r12) y hierro en la parte alta del pedregal del faro (865,272 r8), 4 nodos cada uno, como sus bosques del pueblo. Ninguna cifra cambia. Los sitios se sondearon en Electron (más del 90 % de celdas con paso).
+- La zona dice «niv. 1–3» y estos recursos son de nivel 5: quedan para cuando el recolector suba allí mismo.
+- Prueba: `tests/rpg/pn1_21_iguanera.test.ts` exige que cada recurso de recolección tenga un bosque en la isla y que salgan sus nodos en el mundo real (`buildOverworld`). Electron: 32 nodos en la isla (`work/claude-pn1-oficios/qa/pn1-22-guayacan.jpg`, `pn1-22-algodon.jpg`, `pn1-22-hierro.jpg`).
+
 ## 2026-12-18 · PN1-21, recursos y talleres de oficio en Iguanera (Claude)
 
 - `data/rpg/professions.json`: tres bosques nuevos en Iguanera con nodos de hoy (cedro 720,215 r12; bijao 660,215 r12; mineral 850,260 r10) y tres talleres junto al camino del muelle (alambique 604,235; yunque 613,233; telar 622,232), en un claro sin copas encima (sondeo de paso en Electron) y a 9 m entre sí para que sus plataformas queden llanas y fuera de la plataforma de la Piedra Pintada (ISLA-01). Las coordenadas son PROPUESTA; ningún recurso ni nombre nuevo.

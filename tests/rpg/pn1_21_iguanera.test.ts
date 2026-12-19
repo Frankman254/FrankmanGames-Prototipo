@@ -8,6 +8,8 @@ import { GameSession } from '../../src/rpg/session';
 import { Rng } from '../../src/sim/rng';
 import { World } from '../../src/sim/world';
 import zones from '../../data/zones.json';
+import { loadWorldData } from '../../src/data/worldData';
+import { buildOverworld, withOverworldZone } from '../../src/world/overworld';
 
 const data = loadGameData();
 const jobs = data.rpg.professions;
@@ -24,6 +26,19 @@ describe('PN1-21 · oficios en Iguanera', () => {
             );
             expect(grove, job).toBeDefined();
             expect(grove!.count).toBeGreaterThan(0);
+        }
+    });
+
+    it('PN1-22: cada recurso de recolección (nivel 1 y 5) tiene un bosque en la isla, y salen sus nodos', () => {
+        // El mundo de verdad: buildOverworld carga las páginas de Iguanera antes de colocar los nodos.
+        const w = new World(withOverworldZone(loadGameData(), buildOverworld(loadWorldData())), { encounter: false, seed: 5 });
+        for (const id of Object.keys(jobs.nodes)) {
+            const groves = jobs.groves.filter((g) => g.node === id && inIguanera(g));
+            expect(groves.length, id).toBeGreaterThan(0);
+            const placed = w.gatherField!.nodes.filter(
+                (n) => n.kind === id && groves.some((g) => Math.hypot(n.x - g.x, n.y - g.y) <= g.radius),
+            );
+            expect(placed.length, id).toBeGreaterThan(0);
         }
     });
 
