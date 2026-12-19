@@ -64,6 +64,8 @@ export interface SessionWorld {
     hotbarState(): HotbarSlotState[];
     /** Slice 06: pone enemigos de una misión alrededor de un punto. */
     spawnQuestEnemies?(archetype: string, count: number, at: Vec2, radius: number, levelMax?: number): void;
+    /** PN1-26: ¿es de noche? (objetivos de «llegar de noche»). */
+    readonly night?: boolean;
 }
 
 /** Cada cuánto (s) se mira la posición del jugador para los objetivos de «llegar a». */
@@ -225,7 +227,16 @@ export class GameSession implements GameSessionApi {
         if (this.reachTimer > 0) return;
         this.reachTimer = REACH_CHECK_SECONDS;
         const p = this.character.pos;
-        this.questLog.signal({ type: 'position', x: p.x, y: p.y });
+        this.questLog.signal({ type: 'position', x: p.x, y: p.y, night: this.world.night === true });
+    }
+
+    /**
+     * PN1-26: el mundo avisa al entrar en el piso `floor` (0-indexado) de una mazmorra;
+     * `last` = es su fondo. Cuenta para los objetivos `dungeon`.
+     */
+    dungeonFloor(dungeonId: string, floor: number, last: boolean): void {
+        this.questLog.signal({ type: 'dungeon', dungeonId, floor, last });
+        this.character.emit({ type: 'changed' });
     }
 
     private done(r: CommandResult): CommandResult {

@@ -1133,8 +1133,13 @@ export type QuestObjectiveDef =
     | { type: 'fish'; itemIds: string[]; count: number; text: string }
     /** Hablar con un PNJ. PN1-04: con `itemId`, sólo cuenta si lo llevas encima («enséñale la anguila»). */
     | { type: 'talk'; npcId: string; text: string; itemId?: string }
-    /** Llegar a menos de `radius` m de un punto. */
-    | { type: 'reach'; x: number; y: number; radius: number; text: string }
+    /** Llegar a menos de `radius` m de un punto. PN1-26: con `night`, sólo cuenta de noche. */
+    | { type: 'reach'; x: number; y: number; radius: number; text: string; night?: boolean }
+    /**
+     * PN1-26 · Llegar a un piso de una mazmorra (`floor`, 0-indexado); sin `floor`, a su fondo.
+     * El mundo lo cuenta al entrar en cada piso (`GameSession.dungeonFloor`).
+     */
+    | { type: 'dungeon'; dungeon: string; floor?: number; text: string }
     /**
      * REB-04 · Dejar algo a cambio: llegar a menos de `radius` m de un punto con
      * `count` de `itemId` en la mochila. Al llegar se quedan allí (se gastan).

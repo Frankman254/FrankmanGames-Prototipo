@@ -37,7 +37,9 @@ export type QuestSignal =
     | { type: 'kill'; archetype: string }
     | { type: 'fish'; itemId: string | null }
     | { type: 'talk'; npcId: string }
-    | { type: 'position'; x: number; y: number };
+    | { type: 'position'; x: number; y: number; night?: boolean }
+    /** PN1-26: se entró en el piso `floor` (0-indexado) de una mazmorra; `last` = es su fondo. */
+    | { type: 'dungeon'; dungeonId: string; floor: number; last: boolean };
 
 export abstract class QuestObjective<D extends QuestObjectiveDef = QuestObjectiveDef> {
     constructor(readonly def: D) {}
@@ -121,6 +123,7 @@ export class ReachObjective extends QuestObjective<Def<'reach'>> {
     }
     override progressFrom(s: QuestSignal): number {
         if (s.type !== 'position') return 0;
+        if (this.def.night && !s.night) return 0;
         const dx = s.x - this.def.x;
         const dy = s.y - this.def.y;
         return dx * dx + dy * dy <= this.def.radius * this.def.radius ? 1 : 0;
@@ -158,6 +161,17 @@ export class RouteObjective extends QuestObjective<Def<'route'>> {
     }
 }
 
+/** PN1-26 · Llegar a un piso de una mazmorra o, sin `floor`, a su fondo. */
+export class DungeonObjective extends QuestObjective<Def<'dungeon'>> {
+    get required(): number {
+        return 1;
+    }
+    override progressFrom(s: QuestSignal): number {
+        if (s.type !== 'dungeon' || s.dungeonId !== this.def.dungeon) return 0;
+        return (this.def.floor === undefined ? s.last : s.floor >= this.def.floor) ? 1 : 0;
+    }
+}
+
 /** Registro: un tipo de objetivo nuevo = una subclase más y su entrada aquí. */
 const OBJECTIVE_TYPES: { [K in QuestObjectiveDef['type']]: (d: Def<K>) => QuestObjective } = {
     kill: (d) => new KillObjective(d),
@@ -167,6 +181,7 @@ const OBJECTIVE_TYPES: { [K in QuestObjectiveDef['type']]: (d: Def<K>) => QuestO
     reach: (d) => new ReachObjective(d),
     leave: (d) => new LeaveObjective(d),
     route: (d) => new RouteObjective(d),
+    dungeon: (d) => new DungeonObjective(d),
 };
 
 export function createObjective(def: QuestObjectiveDef): QuestObjective {

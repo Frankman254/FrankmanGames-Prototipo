@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · PN1-26, objetivos «de noche» y «mazmorra» (Claude)
+
+- `reach` admite `night: true`: solo cuenta si es de noche. `GameSession` le pasa al diario `SessionWorld.night` (el `World` ya lo tiene).
+- Objetivo nuevo `dungeon`: con `floor`, cuenta al llegar a ese piso o a uno más hondo; sin `floor`, al llegar al fondo. El mundo avisa con `GameSession.dungeonFloor(id, piso, esElFondo)` al entrar en cada piso. Falta que `main.ts` lo llame desde la escena de la mazmorra (REB-14).
+- Prueba: `tests/rpg/pn1_26_objetivos.test.ts`.
+- La cadena de la Cocuyera y el frasco del hada están escritos, pero no se publican hasta que haya sitio seguro para sus dos PNJ (ver `work/claude-pn1-misiones/pn1-26/LEEME.md`).
+
 ## 2026-12-18 · PN1-26, motor de varias mazmorras y Cueva de los Cocuyos (Claude)
 
 - Commit 37f99971, solo el motor: deja de tener la Cripta fija; `DungeonDef` lleva `id`, `maps` (carpeta de `data/dungeons/`), `entranceNpc` y `staff`; `loadDungeons` las reúne por id y rechaza ids o carpetas repetidas. Sin `id`, un `dungeon.json` es la Cripta de siempre.

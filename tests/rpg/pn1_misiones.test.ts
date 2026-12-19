@@ -32,7 +32,10 @@ function signalsFor(h: Character, o: QuestObjectiveDef): QuestSignal[] {
         case 'kill':
             return Array.from({ length: o.count }, () => ({ type: 'kill', archetype: o.archetypes[0]! }));
         case 'reach':
-            return [{ type: 'position', x: o.x, y: o.y }];
+            // PN1-26: los de «llegar de noche» necesitan que sea de noche.
+            return [{ type: 'position', x: o.x, y: o.y, night: o.night === true }];
+        case 'dungeon':
+            return [{ type: 'dungeon', dungeonId: o.dungeon, floor: o.floor ?? 99, last: true }];
         case 'route':
             return o.points.map((p) => ({ type: 'position', x: p.x, y: p.y }));
         case 'leave':

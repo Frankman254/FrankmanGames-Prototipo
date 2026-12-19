@@ -1437,7 +1437,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
 
 function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
     const o = r.obj(raw);
-    const type = r.str(o, 'type', ['kill', 'collect', 'fish', 'talk', 'reach', 'leave', 'route']);
+    const type = r.str(o, 'type', ['kill', 'collect', 'fish', 'talk', 'reach', 'leave', 'route', 'dungeon']);
     const text = r.str(o, 'text');
     switch (type) {
         case 'kill': {
@@ -1501,14 +1501,25 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
             if (points.length === 0) r.fail('points', 'hace falta al menos un punto');
             return { type, points, radius: r.num(o, 'radius', { min: 0.5, max: 60 }), text };
         }
-        default:
-            return {
+        case 'dungeon': {
+            // PN1-26: llegar a un piso de una mazmorra; sin `floor`, a su fondo.
+            const def: QuestObjectiveDef = { type, dungeon: r.str(o, 'dungeon'), text };
+            if (o['floor'] !== undefined) def.floor = r.num(o, 'floor', { int: true, min: 0, max: 999 });
+            return def;
+        }
+        default: {
+            const def: QuestObjectiveDef = {
                 type: 'reach',
                 x: r.num(o, 'x'),
                 y: r.num(o, 'y'),
                 radius: r.num(o, 'radius', { min: 0.5, max: 60 }),
                 text,
             };
+            // PN1-26: sólo cuenta de noche.
+            if (o['night'] === true) def.night = true;
+            else if (o['night'] !== undefined && o['night'] !== false) r.fail('night', 'tiene que ser true o false');
+            return def;
+        }
     }
 }
 
