@@ -45,7 +45,14 @@ describe('JL-409: nivel de los objetos de botín', () => {
         // Esas excepciones se cuentan aparte (11 antes, 60 ahora); las otras 463 son las
         // mismas que antes (huella comprobada con los datos de 63cc3abb).
         const tonic = exceptions.filter((x) => x.split('|')[3] === 'resource_tonic');
-        const sortedExceptions = exceptions.filter((x) => x.split('|')[3] !== 'resource_tonic').sort();
+        // PN1-14: el sato grande suelta lo mismo que el sato cimarrón, a su mismo nivel; sus
+        // excepciones son exactamente las de `melee` y no entran en la huella.
+        const big = exceptions.filter((x) => x.startsWith('sato_grande|') && x.split('|')[3] !== 'resource_tonic');
+        const small = exceptions.filter((x) => x.startsWith('melee|') && x.split('|')[3] !== 'resource_tonic');
+        expect(big.map((x) => x.replace(/^sato_grande\|/, ''))).toEqual(small.map((x) => x.replace(/^melee\|/, '')));
+        const sortedExceptions = exceptions
+            .filter((x) => x.split('|')[3] !== 'resource_tonic' && !x.startsWith('sato_grande|'))
+            .sort();
         const fingerprint = createHash('sha256').update(sortedExceptions.join('\n')).digest('hex');
 
         expect(Object.keys(enemies), 'no se encontraron enemigos RPG').not.toHaveLength(0);

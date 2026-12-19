@@ -41,7 +41,7 @@ describe('JL-99: auditoría nombre ↔ modelo', () => {
         const md = readFileSync(path.join(OUT, 'NOMBRE_MODELO.md'), 'utf-8');
         expect(md).toMatch(/^# Auditoría: Nombre vs\. Modelo de criaturas/s);
         expect(md).toContain('## Resumen');
-        expect(md).toContain('89 arquetipos');
+        expect(md).toContain('90 arquetipos');
         expect(md).toContain('discordancias altas');
         expect(md).toContain('discordancias medias');
         expect(md).toContain('discordancias bajas');
@@ -50,11 +50,11 @@ describe('JL-99: auditoría nombre ↔ modelo', () => {
 
     it('genera nombre_modelo.json con estructura correcta', () => {
         expect(rawData.timestamp).toBeDefined();
-        expect(rawData.total).toBe(89);
+        expect(rawData.total).toBe(90); // PN1-14: + sato_grande
         expect(rawData.bySeverity).toBeDefined();
         expect(rawData.byTemplate).toBeDefined();
         expect(rawData.mismatches).toBeInstanceOf(Array);
-        expect(rawData.mismatches).toHaveLength(89);
+        expect(rawData.mismatches).toHaveLength(90);
     });
 
     it('cada entrada tiene los campos requeridos', () => {

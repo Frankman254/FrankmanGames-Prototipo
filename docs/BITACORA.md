@@ -1,3 +1,11 @@
+## 2026-12-18 · PN1-14, el sato grande (Claude)
+
+- Antes la misión usaba `alpha_wolf` (escala 1,45, 140 de vida), que no se distinguía bien de los satos. Ahora es un arquetipo propio, `sato_grande`: el modelo del sato a escala 1,9 (el sato normal, 1,15), 300 de vida (×5) y su golpe y sus hechizos de nivel 1 a ×3 (`data/enemies.json`). Ficha de nivel 1, con la XP que daba antes (45) y el botín del sato.
+- `alpha_wolf` no cambia: lo usan mazmorras y franjas.
+- Medida (`work/claude-pn1-misiones/pn1-14-medida.ts` y `.md`, 20 semillas por fila, bot de las baterías): con habilidad «medio» ganan las tres clases de nivel 1 a 3. La de cuerpo a cuerpo jugando «malo» pierde a nivel 1 (0/20) y gana a nivel 2 (19/20).
+- Pruebas: `tests/rpg/pn1_14_satoGrande.test.ts`. Los contadores de arquetipos de cinco pruebas suben en uno; en JL-409 las excepciones de botín del sato grande tienen que ser las mismas que las del sato y la huella no cambia.
+- Captura: `work/claude-pn1-misiones/pn1-14-sato-grande.jpg` (Electron, puerto 9377).
+
 ## 2026-12-18 · PN1-20, pesca en el estanque irregular de Iguanera (Claude)
 
 - `data/rpg/fishing.json` tiene el sitio `estanque_iguanera` («Estanque de Iguanera», nombre provisional) con el mismo centro, radio y lóbulos que el estanque que dibujó REB-14 en cff54e90; tablas de peces como `poza_iguanera`, que sigue igual.

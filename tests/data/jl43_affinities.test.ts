@@ -41,9 +41,9 @@ describe('JL-43 resistencias por elemento — tabla de afinidades', () => {
         }
     });
 
-    it('los 76 arquetipos tienen elemento válido', () => {
+    it('los 77 arquetipos tienen elemento válido', () => {
         const ids = Object.keys(enemies);
-        expect(ids.length).toBe(76);
+        expect(ids.length).toBe(77); // PN1-14: + sato_grande
         for (const id of ids) {
             const elem = enemies[id]?.element;
             expect(ALL_ELEMENTS).toContain(elem);
@@ -123,7 +123,8 @@ describe('JL-43 resistencias por elemento — tabla de afinidades', () => {
             counts[elem!] = (counts[elem!] || 0) + 1;
         }
         // REB-02c añade 4 arquetipos earth: earth=30, fire=8, water=10, air=4, lightning=9, frost=15
-        expect(counts.earth).toBe(30);
+        // PN1-14 añade sato_grande (earth): earth=31.
+        expect(counts.earth).toBe(31);
         expect(counts.fire).toBe(8);
         expect(counts.water).toBe(10);
         expect(counts.air).toBe(4);

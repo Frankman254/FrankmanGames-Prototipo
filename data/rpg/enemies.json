@@ -17,6 +17,21 @@
         "resist.air": -12
       }
     },
+    "sato_grande": {
+      "name": "Sato Grande",
+      "level": 1,
+      "xp": 45,
+      "lootTable": "prairie_wolf",
+      "element": "earth",
+      "stats": {
+        "critChance": 0.05,
+        "critBonus": 0.5,
+        "resist.earth": 15,
+        "resist.fire": 12,
+        "resist.lightning": 10,
+        "resist.air": -12
+      }
+    },
     "ranged": {
       "name": "Duende Tirapiedras",
       "level": 2,

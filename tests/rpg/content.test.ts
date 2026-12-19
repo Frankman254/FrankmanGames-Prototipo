@@ -41,11 +41,12 @@ describe('contenido RPG', () => {
         for (const e of Object.values(c.enemies)) expect(e.lootTable).not.toBeNull();
     });
 
-    it('mantiene las 72 fichas actuales cuando no tienen familia', () => {
+    it('mantiene las 73 fichas actuales cuando no tienen familia', () => {
         const enemies = content().enemies;
         const existing = Object.fromEntries(Object.entries(enemies).filter(([id]) => !newArchetypes.includes(id)));
 
-        expect(Object.keys(existing)).toHaveLength(72);
+        // PN1-14 añade sato_grande.
+        expect(Object.keys(existing)).toHaveLength(73);
         expect(Object.values(existing).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);
     });
 
