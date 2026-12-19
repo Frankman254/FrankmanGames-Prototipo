@@ -21,9 +21,25 @@ npm run dev        # o: npm run build; npm run package
 
 - **Node:** 20.x. El `package-lock` fija las versiones; no las actualices ([CONTINUIDAD_MAC](CONTINUIDAD_MAC.md)).
 - **No reutilices `node_modules` del Mac.** `npm ci` baja el binario de Electron para Windows.
+- **Si sale «Failed to fetch dynamically imported module»:** un adaptador de red que se reinicia corta las cargas (eventos NDIS 10400 en el Visor de eventos). `npm run dev` ya lo evita (`electron/devProxy.ts`); `npm run dev:web`, no.
 - **Qué probar:** el recorrido de nivel 1 de [ACCIONES_CREADOR](ACCIONES_CREADOR.md) y lo que diga «Esperan al creador» en TAREAS.
 - **Rendimiento (WIN-01):** sigue su contrato en TAREAS, con fps, p95 y uso de GPU y CPU en el Administrador de tareas. Con dos GPU, comprueba que Electron va en «alto rendimiento» y el monitor está en la 3080.
 - **Evidencia** en `work/claude-win-<tarea>/`.
+
+### Qué pasa al jugar en este PC (2026-12-19)
+
+Resumen para el coordinador; el detalle y la tabla de medidas están en [BITACORA](BITACORA.md).
+
+- **No son las dependencias.** Los 533 paquetes instalados tienen la versión exacta del `package-lock`, `npm ls --all` no da errores, y Node (20.19.1) y Electron (33.2.1, binario de Windows) son los previstos.
+- **No abría:** lo cortaba el adaptador Ethernet, que se reinicia solo. Resuelto en `npm run dev`.
+- **Va lento:** limita la CPU, no la 3080 (30–60 % de uso). Hay tres arreglos, con +33–40 % de fps en el pueblo e Iguanera, pero **aún no llega a 60 fps**.
+- **Lo siguiente:** `SpatialHash.rebuild`, en `src/sim/`, gasta un 5 % de la CPU recorriendo casillas vacías. Está fuera del contrato de WIN-01 y necesita autorización del creador.
+- **Memoria:** unos 3,2 GB el juego y 2 GB el proceso gráfico, jugando quieto unos minutos. El pico de 17 GB lo causó una sonda de medición, no el juego. Faltan sesiones largas.
+- **`npm test` no sale en verde aquí.** Fallan estos archivos, igual sin los cambios de hoy; no se ha tocado ninguno:
+  - `tests/ui/data01_asciiIds.test.ts`: falla siempre. Parece que quita la ruta con `/`, y en Windows es `\`, así que no excluye `i18n/`.
+  - `tests/balance/loopLimits.test.ts`, `tests/junie/jl42_compPreview.test.ts`, `tests/world/nav03_navidad.test.ts` y `tests/world/pn1_22_flora.test.ts`: agotan su tiempo máximo, con otros juegos abiertos.
+  - `tests/render/jl70_secondaryIntegration.test.ts` mide milisegundos: falla a ratos con el equipo cargado y solo pasa.
+- **Arranque:** en desarrollo tarda 35–50 s en llegar al menú. Sin investigar.
 
 ## 2. Qué se puede hacer ya y qué espera al creador
 

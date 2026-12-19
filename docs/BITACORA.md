@@ -2,6 +2,37 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · WIN-01, tres gastos de CPU que no se veían (Claude, PC con Windows)
+
+- Aviso del creador: «el juego va lento muy lento y eso que tengo una 3080». El límite es la CPU: la 3080 está al 30–60 % y bajar a 1080p casi no cambia los fps.
+- Tres arreglos, sin cambiar la imagen (mismas mallas activas y mismos dibujos por fotograma):
+  - **Números flotantes** (`floatingText.ts`): su textura no estaba «lista» hasta el primer golpe. Babylon repasaba todas las mallas de la escena cada 100 ms y la pantalla de carga agotaba siempre su tope de 5 s.
+  - **PNJ lejanos** (`npcView.ts`): a más de 60 m y fuera de cámara se pausa su animación. También la del empleado del banco cuando no se está dentro.
+  - **Plantillas** (`modelContainer.ts`, única puerta de carga de GLB): Babylon arrancaba la primera animación de cada archivo y movía unas 2.400 pistas de modelos que nunca se dibujan.
+- Medido en pantalla completa, con `npm run dev`, alternando antes y después en la misma partida (mediana de 3 muestras de 5 s; en la cripta, 2 muestras). Genshin Impact y el cliente de League estaban abiertos, así que vale la proporción, no la cifra absoluta:
+
+| Zona | Tamaño | fps antes → después | p95 ms antes → después | Dibujos | Mallas activas | Pistas animadas |
+|---|---|---|---|---|---|---|
+| Pueblo | 3440×1440 | 17,9 → 23,9 | 92,6 → 57,4 | 656 | 275 | 7.500 → 2.226 |
+| Pueblo | 1920×1080 | 21,7 → 30,0 | 67,6 → 42,2 | 518 | 203 | 7.500 → 2.226 |
+| Iguanera | 3440×1440 | 33,1 → 46,4 | 46,0 → 26,3 | 433 | 183 | 6.979 → 1.636 |
+| Iguanera | 1920×1080 | 36,0 → 49,1 | 42,1 → 25,3 | 375 | 153 | 6.979 → 1.636 |
+| Cripta, piso 1 | 3440×1440 | 47–60 → 64–72 | 31–40 → 17–20 | 174 | 85 | 3.080 → 662 |
+
+- **No se llega al objetivo** (60 fps y p95 ≤ 25 ms) en el pueblo ni en Iguanera. Falta repetir sin otros juegos abiertos, y los pisos 20, 30, 60 y 100.
+- Siguiente gasto medido: `SpatialHash.rebuild` recorre 262.144 cubos en cada paso de la simulación, aunque haya diez enemigos (un 5 % de la CPU; sin él, 29,7 → 33,2 fps). Está en `src/sim/`, fuera del contrato de WIN-01: espera autorización.
+- Memoria: los 17 GB que vio el creador los causó la sonda de medición, que pedía al depurador una copia de la escena entera. Jugando quieto, el proceso se estabiliza en unos 3,2 GB, más 2 GB del proceso gráfico.
+- Evidencia en `work/claude-win-arranque/` (`abab2.log`, `abab3.log`, `diag.log`, `mem-antes.log` y capturas `final-*.jpg`).
+
+## 2026-12-19 · El juego no abría en Windows con `npm run dev` (Claude, PC con Windows)
+
+- Síntoma: «No se pudo iniciar el juego · Failed to fetch dynamically imported module: …/src/main.ts».
+- Causa: el adaptador Ethernet del PC (Intel I219-V, sin cable) se reinicia cada pocos segundos; Windows lo registra como evento NDIS 10400, 1.856 veces entre el 18 y el 19. Chromium corta con `ERR_NETWORK_CHANGED` todo lo que esté cargando, también de localhost, y en desarrollo el juego pide cientos de módulos. No fallaba el código del juego, ni las dependencias: los 533 paquetes instalados coinciden con el `package-lock` y `npm ls --all` no da errores.
+- Arreglo: en desarrollo, `electron/devProxy.ts` atiende las peticiones a Vite desde Node, con 16 conexiones como máximo. Solo admite el origen de Vite. La dirección no cambia, así que las partidas guardadas siguen ahí. El build no lo usa: carga con `file://`.
+- Comprobado con `npm run dev` durante 60 s y seis reinicios del adaptador: menú abierto, ningún `ERR_NETWORK_CHANGED` y ninguna recarga. Evidencia en `work/claude-win-arranque/`.
+- Vite cierra las conexiones ociosas: si el puente reutiliza una justo entonces (`ECONNRESET`), repite la petición con otra nueva. Prueba: `tests/electron/devProxy.test.ts`.
+- `npm run dev:web` en un navegador normal sigue expuesto al corte: no pasa por Electron.
+
 ## 2026-12-19 · PN1-26, cadena de la Cocuyera y frasco del hada (Claude)
 
 - `data/rpg/quests.json`, cadena «La Cocuyera», desde nivel 4:
