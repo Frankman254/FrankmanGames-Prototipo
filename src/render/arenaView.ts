@@ -1,4 +1,5 @@
 // Traduce el estado de `World` a la escena Babylon: terreno, jugador y marcadores.
+import { skipDisabledMeshes } from './meshCandidates';
 import { MoveMarker } from './moveMarker';
 import {
     Color3,
@@ -176,6 +177,7 @@ export class ArenaView {
             true,
         );
         this.scene = new Scene(this.engine);
+        skipDisabledMeshes(this.scene);
         this.scene.clearColor = new Color4(0.106, 0.114, 0.133, 1);
         this.scene.skipPointerMovePicking = true; // el picking se hace a mano, sólo cuando hace falta
 

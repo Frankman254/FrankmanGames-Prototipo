@@ -2,6 +2,22 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · WIN-01, las piezas apagadas ya no se repasan (Claude, PC con Windows)
+
+- Babylon comprobaba los materiales de todas las piezas antes de mirar si estaban encendidas. En el pueblo son 4.643, con 2.405 apagadas. `src/render/meshCandidates.ts` descarta primero las apagadas.
+- Esa comprobación también preparaba sus sombreados por adelantado. Se conserva por turnos, 32 piezas por fotograma, para que encender una no dé un tirón.
+- Se dibuja lo mismo: en las cuatro medidas, la lista de piezas activas es idéntica con y sin el cambio. Prueba: `tests/render/win01_mallasApagadas.test.ts`.
+- Medido en la misma partida, alternando antes y después (mediana de 3 muestras de 5 s):
+
+| Zona | Tamaño | fps antes → después | p95 ms | Repaso, ms por fotograma |
+|---|---|---|---|---|
+| Pueblo | 3440×1440 | 37,9 → 41,6 | 33,9 → 29,0 | 7,6 → 6,4 |
+| Pueblo | 1920×1080 | 36,8 → 40,1 | 33,5 → 30,6 | 8,3 → 7,0 |
+| Iguanera | 3440×1440 | 48,0 → 50,9 | 27,1 → 24,6 | 5,8 → 4,8 |
+| Iguanera | 1920×1080 | 39,9 → 45,5 | 34,2 → 27,2 | 6,8 → 5,8 |
+
+- El objetivo de 60 fps sigue sin alcanzarse. Evidencia en `work/claude-win-mallas/`.
+
 ## 2026-12-19 · PN1-21, recorrido de oficios del 1 al 10 en Iguanera (Claude, «Oficios»)
 
 - Medidor `work/claude-pn1-oficios/recorrido.ts` (solo mide): un personaje nuevo en Iguanera, con `buildOverworld` y la isla cargada, sube cada oficio a 10 con las órdenes del jugador. Los recolectores van al nodo listo que más XP por segundo da y esperan la reaparición si no hay ninguno. El pescador lanza al banco más cercano y saca 0,4 s después de que pica. Forjatodo y Confeccionatodo fabrican en los talleres de la isla, con la receta que más XP da por segundo de recolección de sus materiales.
