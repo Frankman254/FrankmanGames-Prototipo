@@ -1,7 +1,8 @@
 // Proceso principal de Electron: sólo abre la ventana. El juego entero vive en
 // el renderer (contextIsolation, sin Node, sin URLs remotas).
-import { app, BrowserWindow, ipcMain, Menu, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, protocol, screen } from 'electron';
 import path from 'node:path';
+import { serveDevThroughNode } from './devProxy';
 
 const devUrl = process.env['VITE_DEV_SERVER_URL'];
 /** Modo medición: `--bench` ejecuta la prueba de carga y cierra. `--bench=humans --asset=<id> --counts=1,10`
@@ -123,5 +124,8 @@ Menu.setApplicationMenu(null);
 // la integrada. Debe pedirse antes de que la app esté lista.
 app.commandLine.appendSwitch('force_high_performance_gpu');
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+    if (devUrl) serveDevThroughNode(protocol, devUrl);
+    createWindow();
+});
 app.on('window-all-closed', () => app.quit());
