@@ -2,6 +2,10 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-19 · CDX-PJ-V2, sexto héroe (Codex)
+
+- Oráculo masculino modelado sobre la base masculina VRoid, con ropa de clase separada, medallón de tormenta y pendientes permanentes. Cuatro iteraciones artísticas, revisión de carrera y hechizo, rig y clips originales. Los seis GLB conservan personalización y adornos distintivos. Evidencia en `work/codex-oraculo-vroid/`; revisión artística y encaje de equipables pendientes.
+
 ## 2026-12-19 · WIN-01, la rejilla de vecinos solo toca cubos ocupados (Claude, PC con Windows)
 
 - Autorizado por el creador el 2026-12-19 («Sí, optimízala»), porque está en `src/sim/`.

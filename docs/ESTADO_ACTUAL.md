@@ -67,6 +67,9 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 ## Sistemas
 
+- **Seis héroes de clase (2026-12-19):** el Oráculo masculino completa los modelos VRoid de Centinela, Cazador y Oráculo en ambos sexos. El Oráculo lleva túnica de capas, mangas de campana, faja, medallón y pendientes de tormenta. Cada clase conserva sus adornos de identidad y los mismos 68 huesos y 18 clips.
+- **Personajes femeninos (2026-12-18):** Cazadora, Vanguardia y Tejedora cargan modelos VRoid adaptados con una única malla corporal y pesos idénticos. Conservan sus caras, prendas, ornamentos y rig de clase, con los 18 clips originales. Comprobado en el creador de Electron y en carrera de la Tejedora; pendiente aprobación visual.
+
 Estado de cada sistema con su límite conocido. Las filas con fecha son de la revisión en que se comprobaron.
 
 | Sistema | Estado | Dónde | Límite real |

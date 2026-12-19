@@ -560,3 +560,12 @@ los pesos exportados coinciden byte a byte en las tres clases, además de la
 identidad del rig y las animaciones. Evidencia de las cuatro vistas y carrera
 en `work/codex-personajes-comunes/`. Queda revisión artística del creador y
 ajuste de prendas y equipables en poses extremas.
+
+El Oráculo masculino completado el 2026-12-19 reutiliza la base masculina de la
+Vanguardia y adapta el rig original del Oráculo. Su túnica modular, mangas
+acampanadas y faldones tienen pesos de hombro, brazo, cadera, muslo y pierna. El
+medallón y los pendientes se exportan con prefijo `Identidad_tormenta_` como
+ornamentos persistentes de clase. Editable `arte/blender/heroes_vroid/oraculo.blend`,
+renders y scripts en `work/codex-oraculo-vroid/`. Con este modelo los seis héroes
+VRoid disponen de sus propias piezas de identidad, variantes faciales, de cabello
+y de cejas y zonas de tinte HEX.
