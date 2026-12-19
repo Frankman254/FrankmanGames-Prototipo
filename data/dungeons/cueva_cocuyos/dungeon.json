@@ -1,0 +1,332 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "PN1-26 (creador 2026-12-18): la mazmorra de la zona de luciérnagas, con escena propia como la Cripta. Mismo formato que data/dungeon.json; sin pisos a mano ni pisos profundos: tres pisos generados con semilla, niveles 4–6 como La Cocuyera, y un guardián al fondo. La boca está en La Cocuyera, al este de la charca, y se cruza sin llave ni PNJ (entranceNpc null). Nombres y cifras PROPUESTA.",
+  "id": "cueva_cocuyos",
+  "maps": "cueva_cocuyos",
+  "entranceNpc": null,
+  "staff": false,
+  "name": "Cueva de los Cocuyos",
+  "key": null,
+  "seed": 2613,
+  "tileSize": 1.5,
+  "wallHeight": 2.8,
+  "corridorWidth": 3,
+  "decor": {
+    "per100Cells": 1.6,
+    "pieces": [
+      {
+        "piece": "d_caja",
+        "weight": 3,
+        "solid": true,
+        "footprint": [
+          0.67,
+          0.54
+        ]
+      },
+      {
+        "piece": "d_barril",
+        "weight": 2,
+        "solid": true,
+        "footprint": [
+          0.72,
+          0.72
+        ]
+      },
+      {
+        "piece": "d_sacos",
+        "weight": 2,
+        "solid": true,
+        "footprint": [
+          0.82,
+          0.55
+        ]
+      },
+      {
+        "piece": "d_saco",
+        "weight": 1.5,
+        "solid": true,
+        "footprint": [
+          0.57,
+          0.41
+        ]
+      },
+      {
+        "piece": "d_poste_farol",
+        "weight": 1.2,
+        "solid": true,
+        "footprint": [
+          0.63,
+          0.36
+        ]
+      },
+      {
+        "piece": "d_candelabro",
+        "weight": 1,
+        "solid": true,
+        "footprint": [
+          0.59,
+          0.45
+        ]
+      },
+      {
+        "piece": "d_velas",
+        "weight": 1.5,
+        "solid": false,
+        "footprint": [
+          0.43,
+          0.43
+        ]
+      },
+      {
+        "piece": "d_vela",
+        "weight": 1,
+        "solid": false,
+        "footprint": [
+          0.18,
+          0.18
+        ]
+      },
+      {
+        "piece": "d_telarana",
+        "weight": 1.5,
+        "solid": false,
+        "corner": true,
+        "footprint": [
+          1.06,
+          0.59
+        ],
+        "lift": 2.1
+      }
+    ]
+  },
+  "entrance": {
+    "x": 272,
+    "y": 40,
+    "facingDeg": 180,
+    "reach": 2.4
+  },
+  "interactReach": 2.2,
+  "floorRespawnSeconds": 900,
+  "camera": {
+    "distance": 13,
+    "maxDistance": 20
+  },
+  "light": {
+    "ambient": 0.62,
+    "skyColor": [
+      0.36,
+      0.46,
+      0.4
+    ],
+    "groundColor": [
+      0.06,
+      0.08,
+      0.05
+    ],
+    "sun": 0.12,
+    "sunColor": [
+      0.6,
+      0.8,
+      0.55
+    ],
+    "fogDensity": 0.013,
+    "fogColor": [
+      0.02,
+      0.035,
+      0.02
+    ],
+    "torch": {
+      "color": [
+        0.78,
+        1.0,
+        0.42
+      ],
+      "intensity": 2.0,
+      "range": 19,
+      "flicker": 0.18
+    },
+    "playerLight": {
+      "color": [
+        1.0,
+        0.88,
+        0.72
+      ],
+      "intensity": 2.8,
+      "range": 16
+    },
+    "torchEvery": 4
+  },
+  "chest": {
+    "goldPerFloor": 0.5,
+    "extraRollsPerFloor": 1
+  },
+  "breakable": {
+    "_nota": "Jarras y barriles de los pisos profundos (PROPUESTA): goldChance de soltar goldScale de las monedas de un cofre del mismo piso, `rolls` tiradas de objetos de la tabla del cofre (sin las tiradas extra por piso) y monsterChance de que salga un bicho del piso.",
+    "goldChance": 0.6,
+    "goldScale": 0.2,
+    "rolls": 1,
+    "monsterChance": 0.1
+  },
+  "themes": {
+    "cueva": {
+      "_rol": "Cueva de tierra con verdín y luz de cocuyos (PROPUESTA). Mientras no haya kit mazmorra_cueva, el kit base teñido.",
+      "floor": [
+        0.27,
+        0.24,
+        0.18
+      ],
+      "floorVariation": 0.14,
+      "wall": [
+        0.24,
+        0.27,
+        0.2
+      ],
+      "wallTop": [
+        0.08,
+        0.1,
+        0.07
+      ],
+      "torchColor": [
+        0.78,
+        1.0,
+        0.42
+      ],
+      "fogColor": [
+        0.02,
+        0.035,
+        0.02
+      ]
+    }
+  },
+  "floors": [
+    {
+      "theme": "cueva",
+      "cols": 40,
+      "rows": 40,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 4,
+      "levelMax": 5,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "duende_ladron",
+          "weight": 3
+        },
+        {
+          "archetype": "duende_escondedor",
+          "weight": 3
+        },
+        {
+          "archetype": "duende_tirapiedras",
+          "weight": 2
+        },
+        {
+          "archetype": "night_sato",
+          "weight": 1,
+          "levelBonus": 0
+        }
+      ],
+      "chests": 2,
+      "chestTable": "goblin_skirmisher",
+      "guardian": null
+    },
+    {
+      "theme": "cueva",
+      "cols": 44,
+      "rows": 44,
+      "rooms": {
+        "min": 6,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 4,
+      "levelMax": 6,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "duende_ladron",
+          "weight": 3
+        },
+        {
+          "archetype": "duende_escondedor",
+          "weight": 3
+        },
+        {
+          "archetype": "duende_tirapiedras",
+          "weight": 2
+        },
+        {
+          "archetype": "night_sato",
+          "weight": 1,
+          "levelBonus": 0
+        }
+      ],
+      "chests": 2,
+      "chestTable": "goblin_skirmisher",
+      "guardian": null
+    },
+    {
+      "theme": "cueva",
+      "cols": 48,
+      "rows": 48,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 5,
+      "levelMax": 6,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "duende_ladron",
+          "weight": 3
+        },
+        {
+          "archetype": "duende_escondedor",
+          "weight": 3
+        },
+        {
+          "archetype": "duende_tirapiedras",
+          "weight": 2
+        },
+        {
+          "archetype": "night_sato",
+          "weight": 1,
+          "levelBonus": 1
+        }
+      ],
+      "chests": 3,
+      "chestTable": "goblin_skirmisher",
+      "guardian": {
+        "archetype": "night_sato",
+        "level": 7
+      }
+    }
+  ]
+}

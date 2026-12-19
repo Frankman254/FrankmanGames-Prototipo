@@ -1,6 +1,7 @@
 // Mazmorra por pisos (`data/dungeon.json`). Todo número es PROPUESTA y vive en
 // los datos; aquí sólo se valida y se tipa.
 import dungeonJson from '../../data/dungeon.json';
+import cuevaCocuyosJson from '../../data/dungeons/cueva_cocuyos/dungeon.json';
 import type { GameData } from './index';
 import { Reader } from './validate';
 
@@ -413,7 +414,15 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
 export const CRYPT_DUNGEON_ID = 'crypt';
 
 /** PN1-26: el resto de mazmorras (la Cripta vive en `data/dungeon.json`). */
-const OTHER_DUNGEONS: readonly unknown[] = [];
+const OTHER_DUNGEONS: readonly unknown[] = [cuevaCocuyosJson];
+
+/** PN1-26: bocas de las demás mazmorras (sin validar el resto), para el asiento de su plataforma. */
+export function otherDungeonEntrances(): { id: string; x: number; y: number }[] {
+  return OTHER_DUNGEONS.map((raw) => {
+    const o = raw as { id: string; entrance: { x: number; y: number } };
+    return { id: o.id, x: o.entrance.x, y: o.entrance.y };
+  });
+}
 
 /**
  * PN1-26: todas las mazmorras por id, la Cripta la primera. Falla si dos comparten id o carpeta de

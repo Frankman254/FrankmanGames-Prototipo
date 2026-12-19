@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import deathJson from '../../data/death.json';
 import professionsJson from '../../data/rpg/professions.json';
 import stonesJson from '../../data/stones.json';
+import { otherDungeonEntrances } from '../../src/data/dungeonSchema';
 import { worldStructures } from '../../src/data/worldData';
 import { ambientStructures } from '../../src/world/ambient';
 import { buildOverworld } from '../../src/world/overworld';
@@ -47,14 +48,15 @@ describe('asiento de las estructuras en el terreno', () => {
             'ambient',
         ])
             expect(kinds, k).toContain(k);
-        // Cada prop, cada Piedra, cada taller y cada Alzador, más la cripta y el banco, y (ISLA-01)
-        // las piezas altas y sólidas de data/ambient.json.
+        // Cada prop, cada Piedra, cada taller y cada Alzador, más la cripta y el banco, (ISLA-01)
+        // las piezas altas y sólidas de data/ambient.json y (PN1-26) la boca de cada otra mazmorra.
         expect(structures.length).toBe(
             ambientStructures(wd.ambient).length +
                 wd.vegetation.props.length +
                 stonesJson.stones.length +
                 Object.keys(professionsJson.stations).length +
                 deathJson.resurrectors.length +
+                otherDungeonEntrances().length +
                 2,
         );
         expect(structures.filter((s) => s.seat === 'afloat').map((s) => s.model)).toEqual(['lancha', 'lancha']);

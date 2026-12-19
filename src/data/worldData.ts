@@ -11,6 +11,7 @@ import terrainJson from '../../data/terrain.json';
 import vegetationJson from '../../data/vegetation.json';
 import deathJson from '../../data/death.json';
 import dungeonJson from '../../data/dungeon.json';
+import { otherDungeonEntrances } from './dungeonSchema';
 import professionsJson from '../../data/rpg/professions.json';
 import stonesJson from '../../data/stones.json';
 import { BANK_LOCATION } from '../world/bankSite';
@@ -60,6 +61,7 @@ export function worldStructures(terrain: OverworldDef, vegetation: VegetationDef
     resurrectors: deathJson.resurrectors,
     bank: BANK_LOCATION.building,
     crypt: dungeonJson.entrance,
+    dungeons: otherDungeonEntrances(),
     ambient: ambientStructures(ambient),
   }, terrain.structures);
 }

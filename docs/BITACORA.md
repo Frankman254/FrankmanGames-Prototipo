@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-18 · PN1-26, motor de varias mazmorras y Cueva de los Cocuyos (Claude)
+
+- Commit 37f99971, solo el motor: deja de tener la Cripta fija; `DungeonDef` lleva `id`, `maps` (carpeta de `data/dungeons/`), `entranceNpc` y `staff`; `loadDungeons` las reúne por id y rechaza ids o carpetas repetidas. Sin `id`, un `dungeon.json` es la Cripta de siempre.
+- `CryptScene` lleva todas las bocas y elige la mazmorra con `select(id)`; el guardado guarda su id y solo la Cripta mueve el piso más hondo y el piso que se retoma con Berto.
+- `main.ts`: `enterDungeon(floor, dungeon)` entra en la mazmorra del id (sin id, la Cripta).
+- `data/dungeons/cueva_cocuyos/dungeon.json`: tres pisos generados, niv. 4–6, duendes y satos de noche, guardián `night_sato` niv. 7 al fondo, tema «cueva» con luz de cocuyos. Usa el kit base teñido. La boca tiene plataforma, como la de la Cripta: `structures.ts` lleva una boca por mazmorra. Cifras y nombres PROPUESTA.
+- Pruebas: `tests/world/pn1_26_motorMazmorras.test.ts` comprueba que la Cripta sale igual pieza a pieza; `tests/world/pn1_26_mazmorras.test.ts`, que la cueva se recorre, que la boca es accesible y que el guardado vuelve a la cueva. Electron: `work/claude-pn126/mazmorras.log`, donde se entra y se sale de las dos mazmorras sin errores; capturas en `work/claude-pn126/shots/pn126m-*`.
+
 ## 2026-12-18 · PN1-21, PNJ y misiones tutorial de oficio en Iguanera (Claude)
 
 - `data/rpg/npcs.json`: seis PNJ en el muelle seguro, uno por oficio:

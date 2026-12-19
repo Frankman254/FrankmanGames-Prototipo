@@ -70,6 +70,8 @@ export interface StructureSources {
     resurrectors: readonly ({ id: string } & Vec2)[];
     bank: Vec2 & { w: number; d: number };
     crypt: Vec2;
+    /** PN1-26: bocas de las demás mazmorras, por id (la de la Cripta es `crypt`). */
+    dungeons?: readonly ({ id: string } & Vec2)[];
     /** ISLA-01: piezas altas y sólidas de data/ambient.json (el faro, letreros, portones…). */
     ambient?: readonly ({ id: string; model: string; w: number; d: number } & Vec2)[];
 }
@@ -115,7 +117,7 @@ export function listStructures(src: StructureSources, rules: StructureRules): St
     square('stone', src.stones, f.stone);
     square('station', src.stations, f.station);
     square('resurrector', src.resurrectors, f.resurrector);
-    square('crypt', [{ id: 'entrada', ...src.crypt }], f.crypt);
+    square('crypt', [{ id: 'entrada', ...src.crypt }, ...(src.dungeons ?? [])], f.crypt);
     // ISLA-01: siempre con plataforma, aunque sean estrechas: van derechas y nunca en pendiente.
     for (const a of src.ambient ?? [])
         out.push({
