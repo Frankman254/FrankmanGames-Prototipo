@@ -106,7 +106,7 @@ import { Tooltip } from './tooltip';
 import { onUiSound as subscribeUiSound, type UiSoundEvent } from './uiSound';
 import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
-import { BANNER_PRIORITY, BannerQueue, deathContextText } from './banners';
+import { BANNER_PRIORITY, BannerQueue, deathContextText, inCombatFrom } from './banners';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -592,6 +592,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         setTimeout(() => el.remove(), 4200);
     }
 
+    /** Lo pone `setWorld` cada fotograma. */
+    let inCombat = false;
+
     // UI-16: cola de banners para evitar solapamiento (lógica en banners.ts).
     type BannerEntry = { text: string; sub: string; zoneId?: string; priority: number };
     const banners = new BannerQueue<BannerEntry>(
@@ -605,8 +608,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 band.style.backgroundImage = patternCssUrl(pattern.family, pattern.palette);
                 banner.append(band);
             }
-            // UI-16: durante combate, banner más discreto.
-            const inCombat = (combatBar?.el.querySelectorAll('.combatant').length ?? 0) > 0;
+            // UI-16: durante combate, banner más discreto (MAPA-RUTA-03: según el mundo, no una clase de CSS).
             banner.classList.toggle('combat', inCombat);
             banner.classList.remove('on');
             void banner.offsetWidth;
@@ -1740,6 +1742,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         setWorld(info, list, boss) {
             worldInfo?.update(info);
             combatBar?.update(list);
+            inCombat = inCombatFrom(list);
             bossBar?.update(boss ?? null);
         },
         setMapWorld(w) {

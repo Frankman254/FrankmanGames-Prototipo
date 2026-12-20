@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { setLanguage } from '../../src/i18n';
 import type { QuestView } from '../../src/rpg/contracts';
 import { questJournalSections, questJournalText, questTrackerPresentation } from '../../src/ui/menus/questViewLogic';
 import { session } from '../rpg/helpers';
@@ -58,14 +59,28 @@ describe('questViewLogic', () => {
         const ready = questTrackerPresentation(quest('fishing', 'ready'));
 
         expect(active).toEqual({
-            key: 'fishing|active|2',
+            key: 'es|fishing|active|2',
             name: 'La pesca',
             objectives: [{ text: 'Perca 2/3', done: false }],
             next: null,
         });
         expect(ready).toMatchObject({
-            key: 'fishing|ready|2',
+            key: 'es|fishing|ready|2',
             next: 'Entrégasela a Marina Junco',
         });
+    });
+
+    it('MAPA-RUTA-03: al cambiar de idioma el seguimiento se repinta (la cuenta «0/2» no la traduce el DOM)', () => {
+        const q = { ...quest('fishing', 'active'), objectives: [{ text: 'Tijeretas que picotean tus cosas', current: 0, required: 2, done: false }] };
+        try {
+            setLanguage('es');
+            const es = questTrackerPresentation(q);
+            setLanguage('en');
+            const en = questTrackerPresentation(q);
+            expect(en.key).not.toBe(es.key);
+            expect(en.objectives[0]!.text).toBe('Frigatebirds pecking at your things 0/2');
+        } finally {
+            setLanguage('es');
+        }
     });
 });

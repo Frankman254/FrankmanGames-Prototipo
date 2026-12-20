@@ -10,6 +10,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Sin guardar otra vez copias de mallas en memoria.
 - Electron, reinicio forzado con `WEBGL_lose_context`: las 98 mallas que se dibujaban antes se dibujan después, mismo aspecto (`shots/ctx-comparar.jpg`; sin el arreglo de la vegetación, `shots/ctx-sin-shared.jpg`). Pruebas: `tests/app/arq06_frameLoop.test.ts`, `tests/render/reb14_contexto.test.ts`, `tests/render/perf01_geometriaCompartida.test.ts`. Evidencia en `work/claude-reb14/principales/`.
 
+## 2026-12-20 · MAPA-RUTA-03, seguimiento en inglés y aviso en combate (Claude)
+
+- **Seguimiento en inglés**: ya usaba `objectiveText` de `questFormat.ts` (arreglado por Misiones en `10a4d454`), pero solo se repintaba si cambiaba la misión o su avance, así que al cambiar de idioma se quedaba el texto de antes. La clave de repintado lleva ahora el idioma (`questViewLogic.ts`). En Electron: «Frigatebirds pecking at your things 0/2» (`seguimiento-en.jpg`).
+- **Aviso en combate**: `index.ts` buscaba `.combatant`, una clase que la barra de combate no usa. Ahora `setWorld` guarda `inCombatFrom(list)` (`banners.ts`), con los enemigos que te persiguen. En Electron, con un sato grande al lado, el aviso sale con la clase `combat` y dura ≈1,8 s; sin enemigos, ≈3,3 s (`aviso-combate.jpg`, `aviso-sin-combate.jpg`).
+- Pruebas que fallaban antes del arreglo: `tests/ui/questViewLogic.test.ts` y `tests/ui/mapaRuta03_avisoCombate.test.ts`. Vitest completo, `tsc`, `build` y `docs:check` en verde.
+
 ## 2026-12-20 · PN1-06, piedras y estacas que nombran los textos (Claude)
 
 - Sustitutas hasta CDX-PN1-01, con modelos del juego: la Piedra de los cangrejos (la Piedra Pintada, sin cristal ni viaje), la piedra plana de los duendes y las cuatro estacas (poste afilado de 1,66 m).

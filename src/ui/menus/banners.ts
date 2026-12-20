@@ -16,6 +16,11 @@ export const BANNER_DURATION = 3200;
 /** Durante el combate el banner es más corto para no tapar la pelea. */
 export const BANNER_DURATION_COMBAT = 1800;
 
+/** Hay combate si algún enemigo te tiene en el punto de mira (lo que pinta la barra de combate). */
+export function inCombatFrom(combatants: readonly unknown[]): boolean {
+    return combatants.length > 0;
+}
+
 export function bannerDuration(inCombat: boolean): number {
     return inCombat ? BANNER_DURATION_COMBAT : BANNER_DURATION;
 }

@@ -1,4 +1,4 @@
-import { tr } from '../../i18n';
+import { language, tr } from '../../i18n';
 import type { ContentDb, QuestView } from '../../rpg/contracts';
 import { nextStepText, objectiveText, questStateLabel, rewardText } from './questFormat';
 
@@ -45,7 +45,8 @@ export interface QuestTrackerPresentation {
 
 export function questTrackerPresentation(q: QuestView): QuestTrackerPresentation {
     return {
-        key: `${q.id}|${q.state}|${q.objectives.map((o) => o.current).join(',')}`,
+        // Con el idioma: al cambiarlo se repinta (la cuenta «0/2» no la traduce el DOM).
+        key: `${language()}|${q.id}|${q.state}|${q.objectives.map((o) => o.current).join(',')}`,
         name: q.name,
         objectives: q.objectives.map((o) => ({ text: objectiveText(o), done: o.done })),
         next: nextStepText(q),
