@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-05, el medidor se queda en la rebanada y completa tres misiones más (Claude)
+
+- El medidor ya cuenta el faro como isla, sube Pescador para la anguila, paga el pasaje y lleva a Nena en la lancha. `s_igu_anguila`, `c_hilo_suelto` y `c_plumas_arena` se completan cuando la clase las tiene.
+- Acabadas las principales, caza en el Comejenal. Antes paseaba al azar y salía de la rebanada, así que el tramo 9→10 no era fiable.
+- Resultado, en minutos simulados del 1 al 10, semilla 1 / semilla 2: ember_vanguard 46 / 51, storm_weaver 57 / 54, mangrove_hunter 57 / 51. Hay de 1 a 4 muertes, todas a nivel 9. Las principales dan el 39 % de la XP en las seis ejecuciones y el tramo 9→10 se lleva 25–35 min.
+- Corrección: la primera medición decía 39 % en todas, pero en storm_weaver, semilla 2, era el 23 %. Paseando llegó a Ocú y mató a un `baru_lookout` de nivel 45, que le dio 19 282 de XP y la subió del 9 al 11.
+- El Comejenal mayor cae al primer intento en las seis, en 8–25 s. Ninguna cifra del juego cambia.
+- Pruebas: `tests/rebanada/medidor.test.ts` (7). Informes en `work/claude-reb05/v2/`.
+
 ## 2026-12-20 · REB-18, el Comejenal mayor con fases que pegan (Claude)
 
 - Cada fase del jefe suma un ataque avisado, gracias al campo nuevo `minPhase` de los hechizos enemigos:
@@ -43,7 +52,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 
 - Encargado por el coordinador: el borrador de Codex del 2026-12-01 (`scripts/rebanada/`, `tests/rebanada/`) seguía compilando con el código de hoy, pero el bot se quedaba en nivel 4–7 a las dos horas.
 - La causa estaba en `scripts/balance/bot.ts`: el bot guardaba para siempre el aviso de un enemigo que desaparecía a media carga (página descargada, reaparición), y `dodge()` le hacía esperar sin atacar. Ahora olvida esos avisos. En la arena de equilibrio no cambia nada. Prueba en `tests/balance/bot.test.ts`.
-- Resultado, en minutos simulados del 1 al 10, semilla 1 / semilla 2: ember_vanguard 55 / 59, storm_weaver 76 / 55, mangrove_hunter 75 / 63. Hay 0 o 1 muertes, y las principales dan el 39 % de la XP. El tramo 9→10 se lleva 25–45 min. No cambia ninguna cifra.
+- Resultado, en minutos simulados del 1 al 10, semilla 1 / semilla 2: ember_vanguard 55 / 59, storm_weaver 76 / 55, mangrove_hunter 75 / 63. Hay 0 o 1 muertes, y las principales dan el 39 % de la XP (en storm_weaver, semilla 2, el 23 %). El tramo 9→10 se lleva 25–45 min. No cambia ninguna cifra. Cifras sustituidas por la segunda medición, más arriba.
 - El bot no hace la recolección ni la fabricación de las misiones de oficio, ni la Cueva de los Cocuyos (son pasos manuales). Se atasca en tres misiones opcionales.
 - Evidencia: `work/claude-reb05/INFORME.md`, `medicion.json`, `semilla2/` y `NOTAS.md`.
 
