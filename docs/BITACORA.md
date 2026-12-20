@@ -2,6 +2,11 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · RD-06, descripción del muro y dudas (Claude)
+
+- Retroceso helado dice lo que hace: «Hiela en cono, retrocede y deja un muro de hielo que corta el paso.» (en inglés, *Chills in a cone, leaps back and leaves an ice wall that blocks the way.*). Es PROPUESTA y sigue en `data/rpg/spells.json` y `data/i18n/en.content.json`.
+- Estero helado y Flecha de brea no se hicieron, porque piden decisiones que el sistema no resuelve solo. Las dos son círculos en el punto apuntado con una zona que daña. Un muro sólido ahí echa a los enemigos de la zona, y en el estero choca con el suelo resbaloso de su diseño. La duda está en la fila de RD-06 de `TAREAS.md`.
+
 ## 2026-12-20 · PERF-01, los recursos del mapa quedan congelados (Claude)
 
 - El motor recalculaba en cada fotograma la matriz de 242 mallas de recursos (piezas y envolturas invisibles para el clic) que no se mueven. Ahora se calculan una vez y se congelan (`gatherView.ts`), y se recalculan al agotarse o volver, porque cambian de tamaño.
