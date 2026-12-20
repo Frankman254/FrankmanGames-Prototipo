@@ -78,6 +78,8 @@ export class WaterView {
     private twitch = 0;
     private waterY = 0;
     private readonly shoalMarks = new Map<number, ShoalMark>();
+    /** Piezas de los bancos, una por forma y radio: los bancos comparten su geometría (PERF-01). */
+    private readonly shoalParts = new Map<string, Mesh>();
     private readonly shoalMat: StandardMaterial;
     private readonly fishMat: StandardMaterial;
     private visible = true;
@@ -249,25 +251,38 @@ export class WaterView {
         }
     }
 
+    /** Copia de una pieza que comparte su geometría con las demás; el molde queda apagado. */
+    private shoalPart(name: string, shape: string, build: (name: string) => Mesh): Mesh {
+        let mold = this.shoalParts.get(shape);
+        if (!mold) {
+            mold = build(`molde-banco:${shape}`);
+            mold.isPickable = false;
+            mold.setEnabled(false);
+            this.shoalParts.set(shape, mold);
+        }
+        const copy = mold.clone(name, null, true);
+        copy.setEnabled(true);
+        return copy;
+    }
+
     private buildShoal(id: number, radius: number): ShoalMark {
         const s = this.scene;
         const node = new TransformNode(`shoal${id}`, s);
-        const ring = MeshBuilder.CreateTorus(
-            `shoalRing${id}`,
-            { diameter: radius * 2, thickness: 0.05, tessellation: 48 },
-            s,
-        );
-        const ripple = MeshBuilder.CreateTorus(
-            `shoalRipple${id}`,
-            { diameter: radius * 2, thickness: 0.03, tessellation: 48 },
-            s,
-        );
+        const torus = (name: string, thickness: number): Mesh =>
+            this.shoalPart(name, `${thickness}:${radius}`, (n) =>
+                MeshBuilder.CreateTorus(n, { diameter: radius * 2, thickness, tessellation: 48 }, s),
+            );
+        const ring = torus(`shoalRing${id}`, 0.05);
+        const ripple = torus(`shoalRipple${id}`, 0.03);
         ring.material = this.shoalMat;
         ripple.material = this.shoalMat;
         const fish: Mesh[] = [];
         for (let i = 0; i < 4; i++) {
-            const f = MeshBuilder.CreateDisc(`shoalFish${id}:${i}`, { radius: 0.2, tessellation: 10 }, s);
-            f.bakeTransformIntoVertices(Matrix.Scaling(1, 0.42, 1).multiply(Matrix.RotationX(Math.PI / 2)));
+            const f = this.shoalPart(`shoalFish${id}:${i}`, 'pez', (n) => {
+                const disc = MeshBuilder.CreateDisc(n, { radius: 0.2, tessellation: 10 }, s);
+                disc.bakeTransformIntoVertices(Matrix.Scaling(1, 0.42, 1).multiply(Matrix.RotationX(Math.PI / 2)));
+                return disc;
+            });
             f.material = this.fishMat;
             f.parent = node;
             f.isPickable = false;

@@ -112,9 +112,11 @@ export class FarWorldView {
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) heights[r * cols + c] = farHeight(atlas, e.x0 + c * STEP, e.z0 + r * STEP);
         }
-        const positions: number[] = [];
-        const colors: number[] = [];
-        const indices: number[] = [];
+        // Con tipo: Babylon los guarda mientras viva la malla, y un arreglo normal ocupa el doble.
+        const positions = new Float32Array(cols * rows * 3);
+        const colors = new Float32Array(cols * rows * 4);
+        const indices = new Uint32Array((cols - 1) * (rows - 1) * 6);
+        let i = 0;
         // Color por altura: con relieve real la escala es la del pico más alto (Barú), no la de las
         // sierras a mano; si no, casi todo el país quedaba gris roca.
         let peak = 0;
@@ -146,11 +148,12 @@ export class FarWorldView {
                 h = near - (BELOW_NEAR + (1 - BELOW_NEAR) * k);
                 if (!sea) h = Math.max(h, atlas.seaLevel + 1);
                 h = farVertexHeight(h, sea, floor?.(c, r) ?? null);
-                positions.push(x, h, z);
-                colors.push(base[0]! * shade, base[1]! * shade, base[2]! * shade, 1);
+                const a = r * cols + c;
+                positions.set([x, h, z], a * 3);
+                colors.set([base[0]! * shade, base[1]! * shade, base[2]! * shade, 1], a * 4);
                 if (r + 1 < rows && c + 1 < cols) {
-                    const a = r * cols + c;
-                    indices.push(a, a + 1, a + cols + 1, a, a + cols + 1, a + cols);
+                    indices.set([a, a + 1, a + cols + 1, a, a + cols + 1, a + cols], i);
+                    i += 6;
                 }
             }
         }

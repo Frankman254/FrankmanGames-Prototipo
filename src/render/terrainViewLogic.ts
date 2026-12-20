@@ -91,3 +91,48 @@ export function terrainChunkUpdate(input: TerrainChunkUpdateInput): TerrainChunk
     }
     return { level, build: true, budget: input.budget - 1 };
 }
+
+/** Vértices de un trozo de `n × n` celdas: la rejilla más dos por cada arista del faldón. */
+export function terrainVertexCount(n: number): number {
+    return (n + 1) * (n + 1) + 8 * n;
+}
+
+const indexCache = new Map<number, Uint16Array | Uint32Array>();
+
+/**
+ * Índices de un trozo de `n × n` celdas con su faldón. Solo dependen del detalle, así que todos los
+ * trozos del mismo detalle usan el mismo arreglo (PERF-01). Bordes, en orden: abajo, arriba,
+ * izquierda y derecha; cada arista añade dos vértices bajados y se ve por los dos lados.
+ */
+export function terrainIndices(n: number): Uint16Array | Uint32Array {
+    const cached = indexCache.get(n);
+    if (cached) return cached;
+    const line = n + 1;
+    const total = terrainVertexCount(n);
+    const out = total > 0xffff ? new Uint32Array(n * n * 6 + n * 48) : new Uint16Array(n * n * 6 + n * 48);
+    let i = 0;
+    const push = (...v: number[]): void => {
+        for (const k of v) out[i++] = k;
+    };
+    for (let r = 0; r < n; r++) {
+        for (let q = 0; q < n; q++) {
+            const a = r * line + q;
+            push(a, a + 1, a + line + 1, a, a + line + 1, a + line);
+        }
+    }
+    let low = line * line;
+    for (const [first, stride] of [
+        [0, 1],
+        [n * line, 1],
+        [0, line],
+        [n, line],
+    ] as const) {
+        for (let k = 0; k < n; k++, low += 2) {
+            const a = first + k * stride;
+            const b = a + stride;
+            push(a, b, low + 1, a, low + 1, low, a, low + 1, b, a, low, low + 1);
+        }
+    }
+    indexCache.set(n, out);
+    return out;
+}

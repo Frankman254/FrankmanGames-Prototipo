@@ -159,6 +159,8 @@ export class AmbientView {
         // `buildOverworld` ya cargó la parcela inicial antes de que exista la vista.
         for (const page of ow.stream.activePages) this.addPage(page);
         ow.stream.listen({ name: 'ambiente', ready: (p) => this.addPage(p), released: (p) => this.removePage(p) });
+        // Las mallas no guardan copia en memoria (`build`): si la tarjeta gráfica se reinicia, se hornean otra vez.
+        scene.getEngine().onContextRestoredObservable.add(() => this.rebake());
         void this.load().catch((error: unknown) => {
             console.error('[ambiente] no se pudieron cargar los catálogos', error);
         });
@@ -206,6 +208,12 @@ export class AmbientView {
         }
     }
 
+    /** Suelta todo lo horneado; `refresh` lo rehace poco a poco. */
+    private rebake(): void {
+        for (const c of this.chunks.values()) for (const ring of ['detail', 'prop'] as const) this.drop(c, ring);
+        this.recheck = 0;
+    }
+
     private drop(c: Chunk, ring: AmbientRing): void {
         const b = c.built[ring];
         if (b) {
@@ -227,8 +235,12 @@ export class AmbientView {
         data.positions = merged.positions;
         data.normals = merged.normals;
         data.colors = merged.colors;
-        data.indices = merged.indices;
+        // Índices de 16 bits cuando caben: la mitad de memoria de vídeo.
+        data.indices = merged.positions.length / 3 <= 0xffff ? Uint16Array.from(merged.indices) : merged.indices;
         data.applyToMesh(mesh);
+        // PERF-01: ya está en la tarjeta gráfica y nadie más lo lee (ni picking ni colisiones):
+        // la copia en memoria de todo el detalle pasaba de 50 MB.
+        mesh.geometry!.clearCachedData();
         // El alfa de vértice solo marca la madera: no es transparencia.
         mesh.hasVertexAlpha = false;
         mesh.material = this.material;

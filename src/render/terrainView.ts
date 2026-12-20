@@ -11,7 +11,7 @@ import type { WorldShape } from '../world/shape';
 import type { WorldStream } from '../world/stream';
 import type { HeightField, TerrainDef } from '../world/terrain';
 import { createGroundMaterial, GroundTextures } from './groundMaterial';
-import { terrainChunkUpdate, terrainSurfaceTint } from './terrainViewLogic';
+import { terrainChunkUpdate, terrainIndices, terrainSurfaceTint, terrainVertexCount } from './terrainViewLogic';
 
 const SKIRT = 1.5;
 /** Mallas que se pueden rehacer por fotograma, para que cambiar de detalle no dé tirones. */
@@ -159,21 +159,28 @@ export class TerrainView {
     private chunkData(page: Page, c: Chunk, step: number): VertexData {
         const hf = this.hf;
         const n = Math.round(c.size / step);
-        const line = n + 1;
-        const positions: number[] = [];
-        const normals: number[] = [];
-        const uvs: number[] = [];
-        const colors: number[] = [];
-        const indices: number[] = [];
+        // Con tipo y tamaño justos: Babylon guarda estos arreglos, y uno normal ocupa el doble (PERF-01).
+        const total = terrainVertexCount(n);
+        const positions = new Float32Array(total * 3);
+        const normals = new Float32Array(total * 3);
+        const uvs = new Float32Array(total * 2);
+        const colors = new Float32Array(total * 4);
+        let v = 0;
         const e = hf.step;
         const vertex = (x: number, z: number, drop: number): void => {
             const height = hf.sampleTerrain(x, z);
-            positions.push(x, height - drop, z);
+            const p = v * 3;
+            positions[p] = x;
+            positions[p + 1] = height - drop;
+            positions[p + 2] = z;
             const nx = hf.sampleTerrain(x - e, z) - hf.sampleTerrain(x + e, z);
             const nz = hf.sampleTerrain(x, z - e) - hf.sampleTerrain(x, z + e);
             const l = Math.hypot(nx, 2 * e, nz);
-            normals.push(nx / l, (2 * e) / l, nz / l);
-            uvs.push((x - page.x0) / page.size, (z - page.z0) / page.size);
+            normals[p] = nx / l;
+            normals[p + 1] = (2 * e) / l;
+            normals[p + 2] = nz / l;
+            uvs[v * 2] = (x - page.x0) / page.size;
+            uvs[v * 2 + 1] = (z - page.z0) / page.size;
             const tint = terrainSurfaceTint({
                 x,
                 z,
@@ -185,26 +192,18 @@ export class TerrainView {
                 height,
                 seaLevel: this.shape.seaLevel,
             });
-            colors.push(tint[0], tint[1], tint[2], 1);
+            colors.set(tint, v * 4);
+            colors[v * 4 + 3] = 1;
+            v++;
         };
         for (let r = 0; r <= n; r++) for (let q = 0; q <= n; q++) vertex(c.x0 + q * step, c.z0 + r * step, 0);
-        const at = (q: number, r: number): number => r * line + q;
-        for (let r = 0; r < n; r++) {
-            for (let q = 0; q < n; q++) {
-                indices.push(at(q, r), at(q + 1, r), at(q + 1, r + 1), at(q, r), at(q + 1, r + 1), at(q, r + 1));
-            }
-        }
-        // Faldón: cada arista del borde baja un poco. Se ve por los dos lados.
+        // Faldón: cada arista del borde baja un poco. Mismo orden que `terrainIndices`.
         const edge = (points: Array<[number, number]>): void => {
             for (let i = 0; i + 1 < points.length; i++) {
                 const [q0, r0] = points[i]!;
                 const [q1, r1] = points[i + 1]!;
-                const low = positions.length / 3;
                 vertex(c.x0 + q0 * step, c.z0 + r0 * step, SKIRT);
                 vertex(c.x0 + q1 * step, c.z0 + r1 * step, SKIRT);
-                const a = at(q0, r0);
-                const b = at(q1, r1);
-                indices.push(a, b, low + 1, a, low + 1, low, a, low + 1, b, a, low, low + 1);
             }
         };
         const span = Array.from({ length: n + 1 }, (_, i) => i);
@@ -217,7 +216,7 @@ export class TerrainView {
         data.normals = normals;
         data.uvs = uvs;
         data.colors = colors;
-        data.indices = indices;
+        data.indices = terrainIndices(n);
         return data;
     }
 }

@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-14, memoria del mundo (Claude)
+
+- El detalle del suelo ya no guarda en memoria una copia de lo que está en la tarjeta gráfica. Si la tarjeta se reinicia, se hornea otra vez.
+- Los bancos de peces comparten la geometría de sus aros y peces. El terreno comparte los índices por nivel de detalle y, como Panamá lejano, usa arreglos con tipo.
+- Copias de mallas en memoria en el pueblo: 206 → 133 MB, con el mismo aspecto.
+- Pasar de página no deja nada vivo: cuatro vueltas por las esquinas, mallas, materiales y geometrías fijos desde la segunda. Terreno, agua y luciérnagas casi no gastan CPU, así que no se tocan.
+- Encontrado, sin corregir: si la tarjeta gráfica se reinicia, el bucle de dibujo se para y el mundo queda vacío. Ya pasaba antes.
+- Pruebas: `tests/render/reb14_mundoMemoria.test.ts`. Evidencia en `work/claude-reb14/perf/RESULTADOS.md`.
+
 ## 2026-12-20 · REB-16, principales 1–10 recorridas en Electron (Claude)
 
 - Las siete principales se aceptan, se cumplen, se entregan y pagan lo que dice `data/`, en una partida nueva y en orden. Los enemigos pedidos aparecen donde señala el mapa. Única ayuda: XP dada a mano del nivel 6 al 8 antes de `a1_estacas`, así que ese tramo no cuenta como jugado.
