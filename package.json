@@ -29,6 +29,7 @@
         "balance:t01": "vite-node scripts/balance/t01Run.ts",
         "balance:t12": "vite-node scripts/balance/t12Run.ts",
         "balance:fiel": "vite-node scripts/balance/fielRun.ts",
+        "rebanada:medir": "vite-node scripts/rebanada/run.ts",
         "balance:ataque-basico": "vite-node scripts/balance/ataqueBasico.ts",
         "balance:audit-p0": "vite-node scripts/balance/auditP0.ts",
         "audit:density": "vite-node scripts/audit/worldDensity.ts",

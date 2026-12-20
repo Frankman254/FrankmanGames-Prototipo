@@ -167,6 +167,9 @@ export class PlayerBot {
     private trackThreats(): void {
         const w = this.world;
         const p = w.player;
+        // REB-05: en el mundo abierto un enemigo puede irse a media carga (página descargada,
+        // reaparición). Su aviso se olvida; si no, `dodge()` esperaría para siempre.
+        for (const id of this.threats.keys()) if (!w.enemies.get(id)) this.threats.delete(id);
         for (const e of w.enemies.list) {
             const live = e.state === 'telegraph' && e.telegraph !== null && e.def.attack.effect === 'damage';
             if (!live) {

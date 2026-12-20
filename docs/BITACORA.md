@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-05, medidor de la rebanada del 1 al 10 (Claude)
+
+- Encargado por el coordinador: el borrador de Codex del 2026-12-01 (`scripts/rebanada/`, `tests/rebanada/`) seguía compilando con el código de hoy, pero el bot se quedaba en nivel 4–7 a las dos horas.
+- La causa estaba en `scripts/balance/bot.ts`: el bot guardaba para siempre el aviso de un enemigo que desaparecía a media carga (página descargada, reaparición), y `dodge()` le hacía esperar sin atacar. Ahora olvida esos avisos. En la arena de equilibrio no cambia nada. Prueba en `tests/balance/bot.test.ts`.
+- Resultado, en minutos simulados del 1 al 10, semilla 1 / semilla 2: ember_vanguard 55 / 59, storm_weaver 76 / 55, mangrove_hunter 75 / 63. Hay 0 o 1 muertes, y las principales dan el 39 % de la XP. El tramo 9→10 se lleva 25–45 min. No cambia ninguna cifra.
+- El bot no hace la recolección ni la fabricación de las misiones de oficio, ni la Cueva de los Cocuyos (son pasos manuales). Se atasca en tres misiones opcionales.
+- Evidencia: `work/claude-reb05/INFORME.md`, `medicion.json`, `semilla2/` y `NOTAS.md`.
+
 ## 2026-12-20 · PERF-01, el minimapa no se repinta si nada cambió (Claude)
 
 - Encargado por el coordinador dentro de PERF-01; «PN1 · Mapa» deja `src/ui/map/minimap.ts`.

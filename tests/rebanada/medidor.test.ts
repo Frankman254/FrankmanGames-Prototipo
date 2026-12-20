@@ -1,0 +1,89 @@
+// REB-05 · El medidor de la rebanada: determinista, siempre termina y sin nada de desarrollo.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { crearMundo, medirClase, type ResultadoClase } from '../../scripts/rebanada/medidor';
+import { informe, resumir } from '../../scripts/rebanada/informe';
+
+const LENTO = 180_000;
+
+describe('REB-05 · medidor de la rebanada', () => {
+    it(
+        'con la misma semilla, dos ejecuciones dan el mismo resultado',
+        () => {
+            const a = medirClase({ classId: 'mangrove_hunter', seed: 5, capSeconds: 120 }, crearMundo());
+            const b = medirClase({ classId: 'mangrove_hunter', seed: 5, capSeconds: 120 }, crearMundo());
+            expect(b).toEqual(a);
+            // Y en esos dos minutos ha jugado de verdad: la primera misión de Iguanera.
+            expect(a.misiones.map((m) => m.id)).toContain('a1_despertar');
+            expect(a.xp.monstruos + a.xp.misiones).toBeGreaterThan(0);
+        },
+        LENTO,
+    );
+
+    it(
+        'termina siempre en el tope de tiempo simulado',
+        () => {
+            const r = medirClase({ classId: 'storm_weaver', seed: 2, capSeconds: 20 }, crearMundo());
+            expect(r.seconds).toBeLessThanOrEqual(20);
+            expect(r.llego).toBe(false);
+            expect(r.atascos.at(-1)?.que).toMatch(/^tope de 20 s/);
+        },
+        LENTO,
+    );
+
+    it(
+        'empieza como un personaje nuevo: nivel 1, sin XP, en la isla de Iguanera',
+        () => {
+            const r = medirClase({ classId: 'ember_vanguard', seed: 9, capSeconds: 2 }, crearMundo());
+            expect(r.tiempoNivel).toEqual({ 1: 0 });
+            expect(r.nivelFinal).toBe(1);
+            expect(r.xp).toEqual({ monstruos: 0, misiones: 0, otros: 0 });
+            expect(r.zonas[0]?.id).toMatch(/^iguanera/);
+        },
+        LENTO,
+    );
+
+    it('no usa nada de desarrollo', () => {
+        const dir = join(__dirname, '../../scripts/rebanada');
+        const prohibido =
+            /\bdev[A-Z_]\w*|devOnly|devReactions|dev_buhonero|grantDevMount|grantAllItems|makeSessionAt|invulnerable|import\.meta\.env|placeDevNpc|frankmangames\.dev/;
+        for (const f of readdirSync(dir).filter((x) => x.endsWith('.ts'))) {
+            const src = readFileSync(join(dir, f), 'utf8');
+            expect(src.match(prohibido)?.[0] ?? null, f).toBeNull();
+        }
+    });
+
+    it('el informe reparte la XP y marca a quien no llega', () => {
+        const r: ResultadoClase = {
+            classId: 'x',
+            seed: 1,
+            capSeconds: 3600,
+            seconds: 3600,
+            nivelFinal: 7,
+            llego: false,
+            tiempoNivel: { 1: 0, 2: 60 },
+            muertes: [{ t: 100, nivel: 2, zona: 'iguanera', x: 1, y: 2 }],
+            xp: { monstruos: 600, misiones: 400, otros: 0 },
+            xpMision: { a1_despertar: 300, q_igu_ronda: 100 },
+            xpOficios: 50,
+            misiones: [{ id: 'a1_despertar', t: 50, nivel: 2 }],
+            zonas: [{ id: 'iguanera', primeraVez: 0, segundos: 3600 }],
+            atascos: [],
+            pasosManuales: [],
+            monstruosMuertos: 3,
+            nivelesVistos: { iguanera: { min: 1, max: 3, n: 4 } },
+            capturas: 0,
+            lanchas: [],
+            pociones: 0,
+        };
+        const s = resumir(r);
+        expect(s.xpTotal).toBe(1000);
+        expect(s.partePrincipales).toBe(0.3);
+        expect(s.minutosHasta10).toBeNull();
+        const md = informe([r], { commit: 'abc', fecha: '2026-12-01' });
+        expect(md).toContain('no llega (60.0 min)');
+        expect(md).toContain('| x | no llega');
+        expect(md).toContain('iguanera 1–3 (4)');
+    });
+});

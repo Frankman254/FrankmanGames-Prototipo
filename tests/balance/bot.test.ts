@@ -92,6 +92,32 @@ describe('bot de equilibrio', () => {
         expect(s.character.health).toBeGreaterThan(10);
     });
 
+    it('REB-05: olvida el aviso de un enemigo que se fue a media carga y vuelve a atacar', () => {
+        const d = openField(data);
+        const s = makeSession(d, 'ember_vanguard', 'inicial', 3);
+        const w = new World(d, { encounter: false, character: s.character, seed: 3 });
+        s.attach(w);
+        w.player.pos = { ...FIELD_CENTER };
+        w.player.prevPos = { ...FIELD_CENTER };
+        const ido = w.spawnEnemy('melee', { x: FIELD_CENTER.x - 30, y: FIELD_CENTER.y });
+        const presa = w.spawnEnemy('melee', { x: FIELD_CENTER.x + 12, y: FIELD_CENTER.y });
+        const bot = new PlayerBot(w, s, { dodge: 1, seed: 3 });
+        // Un aviso esquivable lejos del jugador, de un enemigo que luego desaparece (página descargada).
+        const threats = (bot as unknown as { threats: Map<number, unknown> }).threats;
+        threats.set(ido.id, {
+            enemyId: ido.id,
+            shape: { def: { type: 'circle', radius: 2 }, origin: { ...ido.pos }, dir: 0 },
+            endsAt: w.time + 0.5,
+            dodge: true,
+            reactAt: w.time - 1,
+        });
+        w.enemies.remove(ido.id);
+        bot.target = presa.id;
+        bot.think();
+        expect(threats.size).toBe(0);
+        expect(w.player.attackTarget === presa.id || w.player.casting !== null).toBe(true);
+    });
+
     it('no encadena en el mismo tick un hechizo libre y uno normal aunque ambos estén listos', () => {
         const d = openField(data);
         const s = makeSession(d, 'storm_weaver', 'inicial', 7);
