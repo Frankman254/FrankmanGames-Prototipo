@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-16, «Despertar» con tijeretas (Claude)
+
+- `a1_despertar` pide `tijereta_ladrona` (familia gallotes, nivel 1, cifras de `melee`), como decía su diseño. Sigue con el tope de nivel 1 y sin cambios de XP ni recompensas.
+- Sus textos pasan de «satos» a «tijeretas» y el inglés las llama *frigatebirds*. El id interno de la fase («satos») no cambia, para no tocar guardados.
+- `scripts/qaElectron.mjs` (`rebanadaRecorrido`) pelea contra tijeretas en esa misión.
+- Pruebas: `tests/rpg/pn1_misiones.test.ts` (los de la misión son tijeretas) y el bloque «REB-16» de `reb04_misiones`.
+- `s_ped_escondite` no se toca: es secundaria. La idea (`duende_escondedor`) queda en la fila de REB-16.
+
 ## 2026-12-19 · PERF-01, las mazmorras no dejan nada al salir (Claude, «REB-14»)
 
 - 10 entradas y salidas de la Cueva de los Cocuyos y de la Cripta (pisos 0→1→2), medidas en Electron por CDP tras forzar el GC. Antes, cada vuelta dejaba 5–6 materiales y 3 texturas huérfanos, y el heap de la Cripta subía 477→504 MB. Ahora materiales, texturas y mallas no se mueven (Cueva 652/429, Cripta 643/431) y la Cripta queda en 449→460 MB, sin objetos de escena nuevos.

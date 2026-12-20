@@ -310,8 +310,8 @@ describe('REB-04: reparto de XP y datos', () => {
 describe('REB-16: las principales cazan las familias nuevas', () => {
     const killOf = (id: string) => rpg.quests[id]!.objectives.find((o) => o.type === 'kill')!;
 
-    it('«Piedras de día» pide duendes y «Medidas ajenas», gallotes; los de la misión salen de su familia', () => {
-        const want: Record<string, string> = { a1_duendes: 'duendes', a1_estacas: 'gallotes' };
+    it('«Despertar» pide tijeretas, «Piedras de día» duendes y «Medidas ajenas» gallotes; los de la misión salen de su familia', () => {
+        const want: Record<string, string> = { a1_despertar: 'gallotes', a1_duendes: 'duendes', a1_estacas: 'gallotes' };
         for (const [id, family] of Object.entries(want)) {
             const o = killOf(id);
             if (o.type !== 'kill') throw new Error(id);

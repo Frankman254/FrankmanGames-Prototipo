@@ -115,12 +115,12 @@ describe('PN1-04: los objetivos cuentan en orden', () => {
         if (reach.type !== 'reach') throw new Error('a1_despertar empieza por llegar');
         log.signal({ type: 'position', x: reach.x, y: reach.y });
         expect(calls).toHaveLength(1);
-        expect(calls[0]![0]).toBe('melee');
+        expect(calls[0]![0]).toBe('tijereta_ladrona'); // REB-16
         expect(calls[0]![1]).toBe(2);
         // Una vez por mundo; al cargar o cambiar de mundo vuelven los que faltan.
         log.refresh();
         expect(calls).toHaveLength(1);
-        log.signal({ type: 'kill', archetype: 'melee' });
+        log.signal({ type: 'kill', archetype: 'tijereta_ladrona' });
         s.attach(null);
         s.attach({
             effectContext: () => null as never,

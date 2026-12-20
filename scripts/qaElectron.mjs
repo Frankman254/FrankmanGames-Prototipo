@@ -17057,7 +17057,7 @@ const scenarios = {
             await talkQuest('warden_igu', 'offer', 'a1_despertar');
             // REB-14: el último punto queda al borde del claro; en (688, 204) aparecen los satos y el clic los ataca en vez de andar.
             await walkRoute('orilla de inicio', [[634, 244], [650, 215], [675, 207], [682, 206]]);
-            if (!(await fightQuest('a1_despertar', ['melee'], 2))) {
+            if (!(await fightQuest('a1_despertar', ['tijereta_ladrona'], 2))) {
                 const at = await position();
                 const progress = await js(
                     `(() => { const v=${S}.questLog.view('a1_despertar'),d=${S}.content.quests.a1_despertar,i=d.objectives.map((o,n)=>o.type==='kill'?n:-1).filter(n=>n>=0); return {current:i.reduce((n,k)=>n+v.objectives[k].current,0),required:i.reduce((n,k)=>n+v.objectives[k].required,0),state:${S}.questLog.state('a1_despertar')}; })()`,

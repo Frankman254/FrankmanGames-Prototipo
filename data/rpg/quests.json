@@ -7,8 +7,8 @@
       "chain": "Acto I · La máscara que no se quitó",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "Eligio te sacó del agua; le debes una.",
-      "_familia": "Satos (melee) mientras no haya Tijeretas de nivel 1 (tijereta_ladrona, REB-02).",
-      "summary": "Despertaste en la orilla de Iguanera. Don Eligio Vergara te sacó del agua y quiere ver si te tienes en pie: vuelve a la orilla donde te encontró, espanta a los satos que olfatean tus cosas y cuéntaselo.",
+      "_familia": "Tijeretas Ladronas de nivel 1 (tijereta_ladrona, familia gallotes, REB-02c; REB-16, 2026-12-20).",
+      "summary": "Despertaste en la orilla de Iguanera. Don Eligio Vergara te sacó del agua y quiere ver si te tienes en pie: vuelve a la orilla donde te encontró, espanta a las tijeretas que picotean tus cosas y cuéntaselo.",
       "giver": "warden_igu",
       "zone": "iguanera",
       "minLevel": 1,
@@ -23,12 +23,12 @@
         {
           "type": "kill",
           "archetypes": [
-            "melee"
+            "tijereta_ladrona"
           ],
           "count": 2,
-          "text": "Satos que olfatean tus cosas",
+          "text": "Tijeretas que picotean tus cosas",
           "spawn": {
-            "_nota": "REB-14 (creador, 2026-12-06: «Ambas cosas»): los satos de la misión no pasan de nivel 1 ni del nivel del jugador. PROPUESTA.",
+            "_nota": "REB-14 (creador, 2026-12-06: «Ambas cosas»): los de la misión no pasan de nivel 1 ni del nivel del jugador. PROPUESTA.",
             "x": 688,
             "y": 204,
             "radius": 4,
@@ -46,10 +46,10 @@
         { "id": "satos", "objectives": [1] },
         { "id": "eligio", "objectives": [2] }
       ],
-      "offerText": "Tranquilo, que ya pasó lo peor: te saqué del agua esta madrugada, enredado en sargazo y con más sal que un bacalao. Te debo explicaciones y tú me debes una, así que estamos parejos a medias. Vuelve a la orilla, al sureste, y recoge lo tuyo antes de que los satos se lo coman. Clic en el suelo para andar; clic sobre un sato para pegarle.",
-      "progressText": "La orilla está ahí mismito, al sureste del campamento. Si un sato se te encima, no corras: pégale.",
-      "readyText": "Ya volviste, y con los dos pies. Cuéntame: ¿quedó algo tuyo en la orilla o se lo comieron los satos?",
-      "completeText": "Caminas, peleas y no te comieron los satos. Para alguien que esta mañana estaba ahogado, no está mal. Me debes una; ya te diré cuál.",
+      "offerText": "Tranquilo, que ya pasó lo peor: te saqué del agua esta madrugada, enredado en sargazo y con más sal que un bacalao. Te debo explicaciones y tú me debes una, así que estamos parejos a medias. Vuelve a la orilla, al sureste, y recoge lo tuyo antes de que las tijeretas se lo lleven. Clic en el suelo para andar; clic sobre una tijereta para pegarle.",
+      "progressText": "La orilla está ahí mismito, al sureste del campamento. Si una tijereta se te encima, no corras: pégale.",
+      "readyText": "Ya volviste, y con los dos pies. Cuéntame: ¿quedó algo tuyo en la orilla o se lo llevaron las tijeretas?",
+      "completeText": "Caminas, peleas y no te llevaron las tijeretas. Para alguien que esta mañana estaba ahogado, no está mal. Me debes una; ya te diré cuál.",
       "rewards": {
         "xp": 40,
         "gold": 5,
