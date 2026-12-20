@@ -62,4 +62,53 @@ describe('ARQ-06: esqueleto del fotograma', () => {
         expect(f.calls[0]).toBe('controls 0.033');
         expect(f.calls.at(-1)).toBe('end');
     });
+
+    it('si la tarjeta gráfica pierde el contexto a mitad del dibujo, el fotograma se descarta y el bucle sigue', () => {
+        let lost = false;
+        let t = 0;
+        const calls: string[] = [];
+        const loop = createFrameLoop(
+            {
+                fpsCap: () => 0,
+                controls: () => false,
+                simulate: () => (calls.push('simulate'), { steps: 1, alpha: 0 }),
+                events: () => undefined,
+                present: () => {
+                    if (lost) throw new Error('Unable to create vertex buffer');
+                    calls.push('present');
+                },
+                afterRender: () => void calls.push('after'),
+                endFrame: () => void calls.push('end'),
+                contextLost: () => lost,
+            },
+            { frame: () => undefined, sim: () => undefined, render: () => undefined, paint: () => undefined },
+            () => (t += 16),
+        );
+        lost = true;
+        expect(() => loop()).not.toThrow();
+        expect(calls).toEqual(['simulate', 'end']);
+        lost = false;
+        loop();
+        expect(calls.slice(2)).toEqual(['simulate', 'present', 'after', 'end']);
+    });
+
+    it('con el contexto sano, un fallo del dibujo se sigue viendo', () => {
+        const loop = createFrameLoop(
+            {
+                fpsCap: () => 0,
+                controls: () => false,
+                simulate: () => ({ steps: 0, alpha: 0 }),
+                events: () => undefined,
+                present: () => {
+                    throw new Error('fallo de verdad');
+                },
+                afterRender: () => undefined,
+                endFrame: () => undefined,
+                contextLost: () => false,
+            },
+            { frame: () => undefined, sim: () => undefined, render: () => undefined, paint: () => undefined },
+            () => 0,
+        );
+        expect(() => loop()).toThrow('fallo de verdad');
+    });
 });

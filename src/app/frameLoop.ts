@@ -22,6 +22,11 @@ export interface FramePhases {
     afterRender(steps: number, renderedAt: number): void;
     /** Cierre del fotograma de la entrada (teclas pulsadas una vez). */
     endFrame(): void;
+    /**
+     * Si la tarjeta gráfica perdió el contexto. El navegador avisa un fotograma tarde y, mientras
+     * tanto, crear un búfer lanza: ese fotograma se descarta en vez de matar el bucle.
+     */
+    contextLost?(): boolean;
 }
 
 /** Dónde se apuntan los tiempos (el panel de medición). */
@@ -49,7 +54,14 @@ export function createFrameLoop(phases: FramePhases, perf: FramePerf, now: () =>
         const { steps, alpha } = phases.simulate(frameSeconds, paused);
         const t1 = now();
         phases.events(frameSeconds, steps, paused);
-        phases.present(frameSeconds, alpha, paused);
+        try {
+            phases.present(frameSeconds, alpha, paused);
+        } catch (e) {
+            // Babylon deja de pedir fotogramas si uno lanza: solo se perdona con el contexto perdido.
+            if (!phases.contextLost?.()) throw e;
+            phases.endFrame();
+            return;
+        }
         const t2 = now();
         phases.afterRender(steps, t2);
 

@@ -2,11 +2,19 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-14, el mundo vuelve tras reiniciarse la tarjeta gráfica (Claude)
+
+- El dibujo ya no se para: el fotograma que llega con el contexto recién perdido se descarta en vez de romper el bucle (`src/app/frameLoop.ts`). Con el contexto sano, un error sigue saliendo.
+- La vegetación vuelve: cada trozo que comparte índices con su especie toma el índice rehecho (`src/render/sharedGeometry.ts`). Sin esto, árboles, arbustos y hierba no salían.
+- Las piezas de modelo (rocas, casas) vuelven: sus mallas de origen viven fuera de la escena y Babylon no las rehace. Se suelta su búfer de instancias y se baja `_isActive`, que el fotograma perdido dejó en verdadero y las sacaba del dibujo para siempre (`src/render/contextRestore.ts`).
+- Sin guardar otra vez copias de mallas en memoria.
+- Electron, reinicio forzado con `WEBGL_lose_context`: las 98 mallas que se dibujaban antes se dibujan después, mismo aspecto (`shots/ctx-comparar.jpg`; sin el arreglo de la vegetación, `shots/ctx-sin-shared.jpg`). Pruebas: `tests/app/arq06_frameLoop.test.ts`, `tests/render/reb14_contexto.test.ts`, `tests/render/perf01_geometriaCompartida.test.ts`. Evidencia en `work/claude-reb14/principales/`.
+
 ## 2026-12-20 · PN1-06, piedras y estacas que nombran los textos (Claude)
 
 - Sustitutas hasta CDX-PN1-01, con modelos del juego: la Piedra de los cangrejos (la Piedra Pintada, sin cristal ni viaje), la piedra plana de los duendes y las cuatro estacas (poste afilado de 1,66 m).
 - Los puntos de las misiones no cambian y siguen pisables. La Piedra queda a 7,6 m del suyo, porque el camino termina justo en él.
-- Pendiente: si la tarjeta gráfica se reinicia, el mundo sigue quedando vacío.
+- Pendiente entonces: si la tarjeta gráfica se reinicia, el mundo queda vacío (arreglado después, entrada de arriba).
 - Pruebas: `tests/world/pn1_06_piezas.test.ts`. Fotos en `work/claude-reb14/principales/shots/`.
 
 ## 2026-12-20 · PN1-06, la lancha solo sale si se pide (Claude)

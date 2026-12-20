@@ -1,4 +1,5 @@
 import { createFrameLoop } from './app/frameLoop';
+import { rebuildOnContextRestore } from './render/contextRestore';
 import { loadGameData } from './data';
 import { routeClick, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
 import { tr, trf } from './i18n';
@@ -227,6 +228,7 @@ const startOptions = benchMode ? DEFAULT_OPTIONS : loadStartOptions();
 let lockMode: LockMode = startOptions.lockMode;
 world.lockMode = lockMode;
 const view = new ArenaView(canvas, data, overworld, { msaa: startOptions.antialias === 'msaa' });
+rebuildOnContextRestore(view.scene);
 const resurrectorView = new ResurrectorView(view.scene, ground);
 const spectralGuide = document.createElement('div');
 spectralGuide.hidden = true;
@@ -2957,6 +2959,7 @@ view.engine.runRenderLoop(
             present: framePresent,
             afterRender: frameAfterRender,
             endFrame: () => input.endFrame(),
+            contextLost: () => view.engine._gl?.isContextLost() ?? false,
         },
         {
             frame: (ms) => perf.frame.push(ms),

@@ -40,5 +40,15 @@ export function shareStaticGeometry(source: Mesh, target: Mesh): boolean {
     indexBuffer.references++;
     geo.setIndexBuffer(indexBuffer, total, src.getTotalIndices(), indexBuffer.is32Bits);
     geo.applyToMesh(target);
+    // Si la tarjeta gráfica se reinicia, Babylon rehace el índice del original desde sus datos, pero
+    // a la copia, que no tiene índices propios, le deja uno vacío: toma el nuevo. Los vértices
+    // no hacen falta, porque la copia los lee del mismo `Buffer` que el original rehace.
+    const restored = engine.onContextRestoredObservable.add(() => {
+        const fresh = src.getIndexBuffer();
+        if (!fresh || target.geometry !== geo || fresh === geo.getIndexBuffer()) return;
+        fresh.references++;
+        geo.setIndexBuffer(fresh, total, src.getTotalIndices(), fresh.is32Bits);
+    });
+    target.onDisposeObservable.addOnce(() => engine.onContextRestoredObservable.remove(restored));
     return true;
 }

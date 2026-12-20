@@ -35,6 +35,25 @@ describe('PERF-01: geometría compartida entre trozos de vegetación', () => {
         expect(a.getTotalIndices()).toBe(base.getTotalIndices());
     });
 
+    it('tras reiniciarse la tarjeta gráfica, la copia usa el índice rehecho del original', () => {
+        const { scene, base } = setup();
+        const a = base.clone('a')!;
+        shareStaticGeometry(base, a);
+        const old = base.geometry!.getIndexBuffer();
+        // Lo que hace Babylon al recuperar el contexto: rehace cada geometría y luego avisa.
+        base.geometry!._rebuild();
+        a.geometry!._rebuild();
+        const fresh = base.geometry!.getIndexBuffer();
+        expect(fresh).not.toBe(old);
+        // La copia no tiene índices propios: Babylon le deja uno vacío.
+        expect(a.geometry!.getIndexBuffer()).not.toBe(fresh);
+        scene.getEngine().onContextRestoredObservable.notifyObservers(scene.getEngine());
+        expect(a.geometry!.getIndexBuffer()).toBe(fresh);
+        expect(a.getTotalIndices()).toBe(base.getTotalIndices());
+        a.dispose();
+        expect(scene.getEngine().onContextRestoredObservable.hasObservers()).toBe(false);
+    });
+
     it('cada trozo guarda sus propias instancias', () => {
         const { base } = setup();
         const a = base.clone('a')!;
