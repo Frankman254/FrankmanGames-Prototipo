@@ -16,14 +16,23 @@
 import stonesJson from '../../data/stones.json';
 import { loadGameData, type GameData } from '../../src/data';
 import { loadWorldData } from '../../src/data/worldData';
-import type { QuestDef, QuestObjectiveDef } from '../../src/rpg/contracts';
+import type { ContentDb, QuestDef, QuestObjectiveDef } from '../../src/rpg/contracts';
+import { isFish } from '../../src/rpg/fishCatalog';
 import { xpToNext } from '../../src/rpg/progression';
 import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
 import { COMEJENAL_MAYOR_LAIR } from '../../src/sim/bossPhases';
 import type { Enemy } from '../../src/sim/enemies';
 import { Rng } from '../../src/sim/rng';
 import { World } from '../../src/sim/world';
-import { boatOpen, canBoard, parseBoats, type BoatDef } from '../../src/world/boats';
+import {
+    boatFare,
+    boatOpen,
+    boatReturn,
+    canBoard,
+    parseBoats,
+    parseBoatState,
+    type BoatDef,
+} from '../../src/world/boats';
 import { buildOverworld, withOverworldZone, type Overworld } from '../../src/world/overworld';
 import { generatePage } from '../../src/world/pages';
 import { parseStones, prepareStoneArrival, StoneBook, type StoneDef } from '../../src/world/stones';
@@ -36,10 +45,14 @@ export const DT = 1 / 60;
 const PLAN_EVERY = 0.25;
 /** Segundos sin avanzar un objetivo antes de darlo por atascado. */
 const STUCK_SECONDS = 360;
+/** Segundos que dura como mucho un paseo en busca de monstruos. */
+const PASEO_SECONDS = 60;
 /** Distancia a la que un enemigo despierto cuenta como «me está peleando». */
 const ENGAGE_RADIUS = 22;
 /** Radio en el que busca monstruos para subir de nivel. */
 const GRIND_RADIUS = 45;
+/** Cuánto se aleja del Comejenal mientras caza allí, acabadas las principales (m). */
+const CAZA_RADIUS = 90;
 /** Pociones que repone al pasar por un mercader. */
 const KEEP_POTIONS = 4;
 const POTION = 'minor_health_potion';
@@ -118,6 +131,8 @@ export interface ResultadoClase {
     nivelesVistos: Record<string, { min: number; max: number; n: number }>;
     capturas: number;
     lanchas: { t: number; id: string }[];
+    /** Monedas gastadas en pasajes de lancha. */
+    pasajes: number;
     pociones: number;
     jefe?: ResultadoJefe;
 }
@@ -149,6 +164,19 @@ export function crearMundo(): Mundo {
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.hypot(a.x - b.x, a.y - b.y);
 
+/** ¿Es una zona de la isla de Iguanera (la isla, su muelle, su faro…)? A las demás se va en lancha. */
+export function esZonaIsla(zoneId: string | null | undefined): boolean {
+    return zoneId === 'iguanera' || (zoneId?.startsWith('iguanera_') ?? false);
+}
+
+/** Nivel de Pescador que pide un objetivo: el del pez más fácil de los que valen (1 si vale cualquiera). */
+export function nivelPesca(content: Pick<ContentDb, 'items'>, o: QuestObjectiveDef): number {
+    const ids = o.type === 'fish' ? (o.itemIds ?? []) : o.type === 'collect' ? [o.itemId] : [];
+    const peces = ids.filter((id) => isFish(content, id));
+    if (peces.length === 0 || peces.length < ids.length) return 1;
+    return Math.min(...peces.map((id) => content.items[id]!.level));
+}
+
 /** Total de XP acumulada desde el nivel 1 (para repartirla por fuente). */
 function xpTotal(data: GameData, level: number, xp: number): number {
     let n = xp;
@@ -164,6 +192,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
     const stonesDef = parseStones(stonesJson);
     const stones = new StoneBook(stonesDef);
     const boats = parseBoats(stonesJson);
+    let lancha = parseBoatState(null, boats);
     const factory = new RpgSessionFactory(data.rpg);
     const s: GameSession = factory.newGame(opts.classId, 'Medidor', opts.seed);
     const ch = s.character;
@@ -189,6 +218,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         nivelesVistos: {},
         capturas: 0,
         lanchas: [],
+        pasajes: 0,
         pociones: 0,
     };
 
@@ -256,6 +286,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         // Las páginas que ya estaban cargadas también se pueblan en el mundo nuevo.
         for (const p of ow.stream.activePages) w.population?.pageReady(p.x0, p.z0, p.size);
         ow.stream.update(w.player.pos.x, w.player.pos.y);
+        atracar();
         bot = new PlayerBot(w, s, { dodge: opts.dodge ?? SKILLS.medio, seed: opts.seed * 31 + runIndex });
     };
     const teleport = (p: { x: number; y: number }): void => {
@@ -292,10 +323,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         const n = w.npcs.find((x) => x.npcId === id);
         return n ? n.pos : null;
     };
-    const isla = (p: { x: number; y: number }): boolean => {
-        const z = w.zoneMap.zoneAt(p)?.id ?? '';
-        return z === 'iguanera' || z === 'iguanera_muelle';
-    };
+    const isla = (p: { x: number; y: number }): boolean => esZonaIsla(w.zoneMap.zoneAt(p)?.id);
 
     const manual = (texto: string): void => {
         if (!res.pasosManuales.includes(texto)) res.pasosManuales.push(texto);
@@ -317,6 +345,11 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
     let lastProgressPos = { x: 0, y: 0 };
     let lastProgressAt = 0;
     let rodeo = 0;
+    /** Lo más cerca que ha estado del destino, y desde cuándo no mejora. */
+    let mejorDist = Infinity;
+    let mejorDesde = 0;
+    let desvio = 0;
+    let desvios = 0;
     /** Camina hacia `p`, cruzando en lancha si hace falta. Devuelve true al llegar (a `radius`). */
     const goTo = (p: { x: number; y: number }, radius = 1.5): boolean => {
         const me = w.player.pos;
@@ -334,10 +367,17 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             lastProgressPos = { ...me };
             lastProgressAt = clock;
             rodeo = 0;
+            mejorDist = Infinity;
+            desvios = 0;
         }
         if (dist(me, lastProgressPos) > 2) {
             lastProgressPos = { ...me };
             lastProgressAt = clock;
+        }
+        if (dist(me, p) < mejorDist - 2) {
+            mejorDist = dist(me, p);
+            mejorDesde = clock;
+            desvios = 0;
         }
         if (w.player.path.length === 0 || clock - lastMoveCmd > 4) {
             // Sin ruta entera (página aún sin cargar o tramo largo): un tramo de 30 m hacia allí.
@@ -345,14 +385,26 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             const d = dist(me, p);
             if (d > 30 || clock - lastProgressAt > 6) {
                 const a = Math.atan2(p.y - me.y, p.x - me.x) + (clock - lastProgressAt > 6 ? (rodeo++ % 2 ? 1 : -1) * 0.9 : 0);
+                // Se mueve pero no se acerca (va y viene en un recodo): un rumbo al azar, mantenido tres tramos.
+                const perdido = clock - mejorDesde > 20;
+                if (perdido && desvios++ % 3 === 0) desvio = rng.range(-2, 2);
+                const b = perdido ? Math.atan2(p.y - me.y, p.x - me.x) + desvio : a;
                 const step = Math.min(d, 30);
-                dest = { x: me.x + Math.cos(a) * step, y: me.y + Math.sin(a) * step };
+                dest = { x: me.x + Math.cos(b) * step, y: me.y + Math.sin(b) * step };
             }
             w.commandMove(dest);
             lastMoveCmd = clock;
         }
         return false;
     };
+    /** Nena cruza con la lancha: está en el muelle donde atraca. */
+    function atracar(): void {
+        const man = boats.find((b) => b.id === lancha.dock)?.boatman;
+        if (!man) return;
+        w.npcAt.set(man.npc, { x: man.x, y: man.y });
+        const n = w.npcs.find((x) => x.npcId === man.npc);
+        if (n) n.pos = { x: man.x, y: man.y };
+    }
     const tomarLancha = (b: BoatDef): boolean => {
         if (!canBoard(b, w.player.pos)) {
             goToPlain(b);
@@ -365,7 +417,18 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             stonesDef.start,
         );
         if (!ok) return false;
+        // El pasaje, como en `startBoatRide` (main.ts): el primer cruce no se cobra.
+        const fare = boatFare(b, lancha);
+        if (ch.gold < fare) {
+            // Sin monedas no hay viaje: a ganarlas cerca del muelle.
+            subirNivel(w.player.pos);
+            return false;
+        }
+        ch.gold -= fare;
+        res.pasajes += fare;
         teleport(b.to);
+        lancha = { dock: boatReturn(boats, b)?.id ?? lancha.dock, trips: lancha.trips + 1 };
+        atracar();
         res.lanchas.push({ t: Math.round(clock), id: b.id });
         moveGoal = null;
         return true;
@@ -498,6 +561,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         return best;
     };
     let paseo: { x: number; y: number } | null = null;
+    let paseoDesde = 0;
     /** Sube de nivel cerca: el monstruo más cercano o, si no hay, un paseo por la zona. */
     const subirNivel = (centro: { x: number; y: number }): void => {
         const e = presa();
@@ -506,7 +570,9 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             atacar(e);
             return;
         }
-        if (!paseo || goTo(paseo, 3)) {
+        // Un paseo que no llega (punto sin camino) se cambia por otro.
+        if (!paseo || goTo(paseo, 3) || clock - paseoDesde > PASEO_SECONDS) {
+            paseoDesde = clock;
             const a = rng.range(0, Math.PI * 2);
             const r = rng.range(10, 40);
             const c = ow.grid.nearestWalkable({ x: centro.x + Math.cos(a) * r, y: centro.y + Math.sin(a) * r }, 8);
@@ -518,7 +584,12 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
     const avance = new Map<string, { firma: string; desde: number }>();
     const firma = (id: string): string => {
         const v = s.questLog.view(id);
-        return v ? s.questLog.state(id) + ':' + v.objectives.map((o) => o.current).join(',') : s.questLog.state(id);
+        if (!v) return s.questLog.state(id);
+        // Si el pez pide más nivel de Pescador, subir el oficio también es avanzar.
+        const o = pendiente(quests[id]!)?.o;
+        const job = ch.professions.view().find((p) => p.id === 'fisher');
+        const oficio = o && job && job.level < nivelPesca(data.rpg, o) ? `;pescador ${job.level}/${job.xp}` : '';
+        return s.questLog.state(id) + ':' + v.objectives.map((x) => x.current).join(',') + oficio;
     };
     /** El objetivo `i` de una misión activa; null si ya está. */
     const pendiente = (q: QuestDef): { o: QuestObjectiveDef; i: number; current: number } | null => {
@@ -601,7 +672,14 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
                 goTo(giver, 3);
                 return;
             }
-            subirNivel(w.player.pos);
+            // Sin principales pendientes caza en la zona de nivel 10 de la rebanada: si paseara desde
+            // donde esté, acabaría fuera (Parrita, Azuero…) y el tramo final no mediría la rebanada.
+            if (!sig && dist(w.player.pos, JEFE) > CAZA_RADIUS) {
+                paseo = null;
+                goTo(JEFE, 3);
+                return;
+            }
+            subirNivel(sig ? w.player.pos : JEFE);
             return;
         }
         const q = quests[id]!;

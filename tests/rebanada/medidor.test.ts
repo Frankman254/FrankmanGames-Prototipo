@@ -2,7 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { crearMundo, medirClase, type ResultadoClase } from '../../scripts/rebanada/medidor';
+import { ZoneMap } from '../../src/sim/zones';
+import { crearMundo, esZonaIsla, medirClase, nivelPesca, type ResultadoClase } from '../../scripts/rebanada/medidor';
 import { informe, resumir } from '../../scripts/rebanada/informe';
 
 const LENTO = 180_000;
@@ -44,6 +45,25 @@ describe('REB-05 · medidor de la rebanada', () => {
         LENTO,
     );
 
+    it('cuenta como isla toda zona de Iguanera, también el faro', () => {
+        const zonas = new ZoneMap(crearMundo().data.zones);
+        const en = (x: number, y: number): boolean => esZonaIsla(zonas.zoneAt({ x, y })?.id);
+        // Los puntos de `c_hilo_suelto` y `c_plumas_arena`, y los dos muelles de la lancha.
+        expect(zonas.zoneAt({ x: 878, y: 261 })?.id).toBe('iguanera_faro');
+        for (const [x, y] of [[724, 319], [878, 261], [742, 166], [874, 258], [557.5, 235.4]] as const)
+            expect(en(x, y), `${x},${y}`).toBe(true);
+        expect(en(525, 14.6)).toBe(false);
+        expect(esZonaIsla(null)).toBe(false);
+    });
+
+    it('sabe qué nivel de Pescador pide cada objetivo', () => {
+        const { rpg } = crearMundo().data;
+        const de = (id: string): number[] => rpg.quests[id]!.objectives.map((o) => nivelPesca(rpg, o));
+        expect(de('s_igu_anguila')).toEqual([4, 1]);
+        // Cualquier captura vale; la perca es de nivel 1 y la carpa, de nivel 2.
+        expect(de('a1_cruce')).toEqual([1, 1, 2]);
+    });
+
     it('no usa nada de desarrollo', () => {
         const dir = join(__dirname, '../../scripts/rebanada');
         const prohibido =
@@ -75,6 +95,7 @@ describe('REB-05 · medidor de la rebanada', () => {
             nivelesVistos: { iguanera: { min: 1, max: 3, n: 4 } },
             capturas: 0,
             lanchas: [],
+            pasajes: 0,
             pociones: 0,
         };
         const s = resumir(r);

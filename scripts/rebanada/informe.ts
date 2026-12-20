@@ -87,7 +87,7 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
         L.push(`## ${r.classId}`);
         L.push('');
         L.push(
-            `- Monstruos muertos: ${r.monstruosMuertos}. Capturas de pesca: ${r.capturas}. Pociones bebidas: ${r.pociones}. Lanchas: ${r.lanchas.map((l) => `${l.id} (${min(l.t)} min)`).join(', ') || 'ninguna'}.`,
+            `- Monstruos muertos: ${r.monstruosMuertos}. Capturas de pesca: ${r.capturas}. Pociones bebidas: ${r.pociones}. Lanchas: ${r.lanchas.map((l) => `${l.id} (${min(l.t)} min)`).join(', ') || 'ninguna'} (pasajes: ${r.pasajes} monedas).`,
         );
         L.push(
             `- Zonas (primera vez, min; tiempo dentro, min): ${r.zonas.map((z) => `${z.id} (${min(z.primeraVez)}; ${min(z.segundos)})`).join(', ')}.`,
