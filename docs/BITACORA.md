@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · PERF-01, el minimapa no se repinta si nada cambió (Claude)
+
+- Encargado por el coordinador dentro de PERF-01; «PN1 · Mapa» deja `src/ui/map/minimap.ts`.
+- Antes se repintaba unas 25 veces por segundo aunque el jugador estuviera quieto: el lienzo se rasterizaba y se subía a la GPU cada vez, y `getBoundingClientRect()` obligaba a recalcular el diseño de la página en cada dibujo.
+- Ahora `src/ui/map/minimapRedraw.ts` compara todo lo que se pinta (jugador, cámara, marcadores, niebla, banderas, zoom, tamaño, idioma y colores del tema) y solo repinta si algo cambió. El ancho en pantalla se mide cuando un `ResizeObserver` avisa de que la caja cambió (también con la escala de la interfaz o la densidad de píxeles).
+- Build, pueblo, quieto: 25→0 dibujos por segundo. Un repintado forzado da el mismo dibujo píxel a píxel. Al girar la cámara o al moverse sigue repintando. En el Mac, con otras sesiones cargando la máquina, la diferencia de fps queda dentro del ruido; en dev ocultar el minimapa daba unos 11 fps.
+- Prueba: `tests/ui/perf01_minimapaSinRepintar.test.ts`. Evidencia: `work/claude-perf01/sonda-minimapa-antes.json`, `sonda-minimapa-despues.json`, `sonda-minimapa-mueve.json`.
+
 ## 2026-12-20 · PN1-26, la cadena de la Cocuyera en Electron (Claude)
 
 - Recorrido en una ventana propia con clics reales: Chelo da «luces» y los seis duendes cuentan; la charca de día no vale y de noche sí; Cleta da la cueva, y llegar al piso 3 cumple «el fondo». Ella entrega el frasco y el hada sale al destaparlo (+200, +200 y +300 XP, como dicen los datos).

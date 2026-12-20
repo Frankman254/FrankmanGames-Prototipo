@@ -4,7 +4,7 @@
 // la misma escala: la imagen se recorta, nunca se estira. Norte fijo o girando con la cámara, zoom con
 // la rueda o los botones, brújula con los puntos cardinales y flecha hacia el
 // objetivo de la misión seguida. La imagen base se genera una vez; encima se
-// pintan los marcadores unas 30 veces por segundo.
+// pintan los marcadores unas 30 veces por segundo, solo si algo cambió (PERF-01).
 import { language, tr } from '../../i18n';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
@@ -12,6 +12,7 @@ import { h, setTranslatedAttribute } from '../menus/dom';
 import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
 import { drawBarriadaMinimap } from './barriadaMap';
 import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
+import { RedrawGate, pushFrame, pushMinimapItems } from './minimapRedraw';
 import {
     clampMinimapSize,
     clampToBox,
@@ -61,6 +62,15 @@ export class Minimap {
     private prefs: MinimapPrefs;
     private size: MinimapSize;
     private timer = 0;
+    /** PERF-01: no se repinta si nada de lo que se pinta cambió. */
+    private readonly gate = new RedrawGate();
+    /**
+     * PERF-01: ancho del lienzo en pantalla, medido solo cuando su caja cambia (el
+     * `ResizeObserver` avisa también si cambian la escala de la interfaz o la densidad
+     * de píxeles). Medirlo en cada dibujo obligaba a recalcular el diseño de la página.
+     */
+    private shownWidth: number | null = null;
+    private readonly sizeWatch: ResizeObserver | null;
     /** Al soltar un asa tras cambiar el tamaño (para guardarlo en el perfil). */
     onResize: ((size: MinimapSize) => void) | null = null;
 
@@ -127,9 +137,50 @@ export class Minimap {
         this.bindResize(grips[0]!, { w: true, h: false });
         this.bindResize(grips[1]!, { w: false, h: true });
         this.bindResize(grips[2]!, { w: true, h: true });
+        this.sizeWatch =
+            typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => (this.shownWidth = null));
+        this.sizeWatch?.observe(this.canvas, { box: 'device-pixel-content-box' });
         this.syncButtons();
         this.setSize(this.size);
     }
+
+    /** Hay que repintar en el próximo `update`, cambie o no el fotograma. */
+    private redrawSoon(): void {
+        this.timer = 0;
+        this.gate.invalidate();
+    }
+
+    /** Ancho del lienzo en pantalla (píxeles CSS de la ventana, con la escala de la interfaz). */
+    private measureShown(): number {
+        if (this.shownWidth !== null) return this.shownWidth;
+        const width = this.canvas.getBoundingClientRect().width;
+        // Sin `ResizeObserver` no hay quien avise: se mide cada vez, como antes.
+        if (this.sizeWatch) this.shownWidth = width;
+        return width;
+    }
+
+    /** Todo lo que influye en el dibujo; si no cambia, el lienzo ya muestra lo mismo. */
+    private readonly drawInputs = (out: unknown[]): void => {
+        const st = this.state;
+        const decor = this.decorColors();
+        out.push(
+            this.measureShown(),
+            window.devicePixelRatio || 1,
+            this.size.w,
+            this.size.h,
+            this.prefs.rotate,
+            this.prefs.zoom,
+            st.version,
+            st.world,
+            st.fog,
+            st.flags,
+            language(),
+            decor.band,
+            decor.gold,
+        );
+        pushMinimapItems(out, st.flags?.list);
+        pushFrame(out, st.frame);
+    };
 
     /** Cabecera por la que se arrastra (la registra el montaje en WindowLayout). */
     readonly dragHandle: HTMLElement;
@@ -175,14 +226,14 @@ export class Minimap {
                 ? 'Gira con la cámara (clic: norte fijo)'
                 : 'Norte fijo arriba (clic: girar con la cámara)',
         );
-        this.timer = 0;
+        this.redrawSoon();
     }
 
     zoomBy(k: number): void {
         const d = this.state.def.minimap;
         this.prefs.zoom = zoomMinimap(this.prefs.zoom, k, d.zoomMin, d.zoomMax);
         this.savePrefs();
-        this.timer = 0;
+        this.redrawSoon();
     }
 
     get currentSize(): MinimapSize {
@@ -195,7 +246,8 @@ export class Minimap {
         this.size = clampMinimapSize(size ?? { w: d.size, h: d.size }, d);
         this.el.style.setProperty('--mm-w', `${this.size.w}px`);
         this.el.style.setProperty('--mm-h', `${this.size.h}px`);
-        this.timer = 0;
+        this.shownWidth = null;
+        this.redrawSoon();
     }
 
     /**
@@ -261,12 +313,12 @@ export class Minimap {
         });
     }
 
-    /** Cada fotograma (se dibuja a unos 30 Hz). */
+    /** Cada fotograma (se mira a unos 30 Hz y se dibuja solo si algo cambió). */
     update(dt: number): void {
         this.timer -= dt;
         if (this.timer > 0 || this.el.hidden) return;
         this.timer = 1 / 30;
-        this.draw();
+        if (this.gate.changed(this.drawInputs)) this.draw();
     }
 
     /** JL-217: minimapa de la barriada Praderas del Norte (calles y casas). */
@@ -387,8 +439,8 @@ export class Minimap {
         const C = def.colors;
         const dpr = window.devicePixelRatio || 1;
         // El lienzo sigue el tamaño real en pantalla (escala de la interfaz incluida).
-        const shown = this.canvas.getBoundingClientRect();
-        const uiScale = shown.width > 0 ? shown.width / this.size.w : 1;
+        const shownWidth = this.measureShown();
+        const uiScale = shownWidth > 0 ? shownWidth / this.size.w : 1;
         const px = Math.max(1, Math.round(this.size.w * uiScale * dpr));
         const py = Math.max(1, Math.round(this.size.h * uiScale * dpr));
         if (this.canvas.width !== px || this.canvas.height !== py) {
