@@ -524,3 +524,42 @@ export function layoutLabels<T extends { x: number; y: number; w: number; h: num
     }
     return placed;
 }
+
+/**
+ * MAPA-RUTA-01: ruta del jugador en el minimapa, en blanco con un borde oscuro para que se lea
+ * sobre cualquier terreno, y un punto en el destino. `project` pasa del mundo al lienzo.
+ */
+export function drawRoute(
+    ctx: CanvasRenderingContext2D,
+    from: { x: number; y: number },
+    route: readonly { x: number; y: number }[] | null | undefined,
+    project: (p: { x: number; y: number }) => { x: number; y: number },
+    dpr: number,
+): void {
+    if (!route || route.length === 0) return;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    const a = project(from);
+    ctx.moveTo(a.x, a.y);
+    let end = a;
+    for (const p of route) {
+        end = project(p);
+        ctx.lineTo(end.x, end.y);
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.lineWidth = 4 * dpr;
+    ctx.stroke();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2 * dpr;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(end.x, end.y, 3 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+}

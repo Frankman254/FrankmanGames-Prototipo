@@ -345,6 +345,11 @@ export class HouseScene {
         return [...this.targets.values()].filter((t) => t.action === 'enter').map((t) => ({ x: t.pos.x, y: t.pos.y }));
     }
 
+    /** MAPA-RUTA-01: olvida la puerta o el mueble al que se iba (otra orden de andar). */
+    cancelOrder(): void {
+        this.pending = null;
+    }
+
     click(x: number, y: number): boolean {
         this.pending = null;
         if (this.host.world().character.spectral.active) return false;

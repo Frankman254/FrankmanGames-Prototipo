@@ -64,7 +64,7 @@
     display: block;
     border-radius: var(--br-sm);
     background: #0d0b08;
-    cursor: zoom-in;
+    cursor: pointer;
 }
 /* JL-103: etiqueta del modo de cámara, debajo del canvas. */
 .mm-camera-mode {

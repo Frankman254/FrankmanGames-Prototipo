@@ -12,7 +12,6 @@ import {
     Scene,
     Vector3,
     TransformNode,
-    type LinesMesh,
 } from '@babylonjs/core';
 import type { GameData } from '../data';
 import { isQuietHeal, type GameEvent } from '../sim/events';
@@ -151,11 +150,6 @@ export class ArenaView {
     /** Alcance de los modelos de enemigos fuera y dentro (`data/detail.json`). */
     private readonly enemyDetail: DetailDef['enemies'];
     private readonly enemyDetailInside: DetailDef['enemies'];
-    private pathLine: LinesMesh | null = null;
-    private drawnPath: unknown = null;
-    private drawnPathLen = 0;
-    /** Dibuja el camino del jugador (depuración, tecla L). */
-    showPath = true;
     /** Números de daño y curación flotantes. */
     showDamageNumbers = true;
     /** Cartel de nombre y nivel sobre los enemigos. */
@@ -371,42 +365,6 @@ export class ArenaView {
         return { back, riderBottom: up.pickedPoint.y };
     }
 
-    private syncPathLine(world: World, x: number, z: number): void {
-        const path = world.player.path;
-        if (!this.showPath || path.length === 0) {
-            if (this.pathLine) this.pathLine.isVisible = false;
-            return;
-        }
-        if (path !== this.drawnPath || path.length !== this.drawnPathLen || !this.pathLine) {
-            this.pathLine?.dispose();
-            const pts = this.drapedLine([{ x, y: z }, ...path]);
-            this.pathLine = MeshBuilder.CreateLines('pathLine', { points: pts }, this.scene);
-            this.pathLine.color = new Color3(0.95, 0.85, 0.3);
-            this.pathLine.isPickable = false;
-            this.drawnPath = path;
-            this.drawnPathLen = path.length;
-        }
-        this.pathLine.isVisible = true;
-    }
-
-    /** Polilínea pegada al terreno (un punto cada metro). */
-    private drapedLine(points: ReadonlyArray<{ x: number; y: number }>): Vector3[] {
-        const out: Vector3[] = [];
-        for (let i = 0; i + 1 < points.length; i++) {
-            const a = points[i]!;
-            const b = points[i + 1]!;
-            const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
-            for (let k = 0; k < n; k++) {
-                const px = a.x + ((b.x - a.x) * k) / n;
-                const pz = a.y + ((b.y - a.y) * k) / n;
-                out.push(new Vector3(px, this.heights.sample(px, pz) + 0.08, pz));
-            }
-        }
-        const last = points[points.length - 1]!;
-        out.push(new Vector3(last.x, this.heights.sample(last.x, last.y) + 0.08, last.y));
-        return out;
-    }
-
     /** Respuesta visual a los sucesos del último fotograma. */
     handleEvents(world: World, events: readonly GameEvent[]): void {
         this.player.entityId = world.player.id;
@@ -572,7 +530,6 @@ export class ArenaView {
             p.moveTarget ? this.heights.sample(p.moveTarget.x, p.moveTarget.y) : 0,
             frameSeconds,
         );
-        this.syncPathLine(world, x, z);
         const focus = this.rig.camera.position;
         this.vegetation.update(frameSeconds, p.pos.x, p.pos.y);
         this.ambient.update(frameSeconds, p.pos.x, p.pos.y);

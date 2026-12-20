@@ -348,6 +348,13 @@ export class CryptScene {
         };
     }
 
+    /** MAPA-RUTA-01: olvida la escalera o el cofre al que se iba; false en plena escalera. */
+    cancelOrder(): boolean {
+        if (this.stairWalk) return false;
+        this.pending = null;
+        return true;
+    }
+
     /**
      * Clic: si cae en la boca de la cripta, una escalera o un cofre, el jugador
      * va hacia allí y se usa al llegar. Devuelve true si se ha consumido el clic.

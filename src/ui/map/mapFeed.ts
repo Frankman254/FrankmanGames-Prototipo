@@ -101,6 +101,24 @@ export interface MapFrameInput {
     dungeonFloor?: number | null;
     /** Puntos de interés del piso: escaleras, hilo de retorno, cofres (DUN-06). */
     dungeonFeatures?: readonly DungeonFeature[] | null;
+    /** MAPA-RUTA-01: opción «Mostrar la trayectoria del personaje». */
+    showRoute?: boolean;
+}
+
+/** Destino del vuelo como ruta de un punto; se reutiliza para no crear una lista por fotograma. */
+const flightRoute: { x: number; y: number }[] = [{ x: 0, y: 0 }];
+
+/** MAPA-RUTA-01: lo que le queda por recorrer al jugador; en vuelo, la recta hasta el destino. */
+export function playerRoute(p: {
+    path: readonly { x: number; y: number }[];
+    moveTarget: { x: number; y: number } | null;
+    flight?: unknown;
+}): readonly { x: number; y: number }[] | null {
+    if (p.path.length > 0) return p.path;
+    if (!p.flight || !p.moveTarget) return null;
+    flightRoute[0]!.x = p.moveTarget.x;
+    flightRoute[0]!.y = p.moveTarget.y;
+    return flightRoute;
 }
 
 export function buildMapFrame(i: MapFrameInput): MapFrame {
@@ -140,5 +158,6 @@ export function buildMapFrame(i: MapFrameInput): MapFrame {
         stones: i.stones.map((s) => ({ ...s })),
         landmarks: i.landmarks,
         quest: questTarget(q, q ? w.content.quests?.[q.id] : undefined, npcPos, i.waters, w.player.pos),
+        route: i.showRoute === false ? null : playerRoute(w.player),
     };
 }

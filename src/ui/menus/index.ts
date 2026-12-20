@@ -209,6 +209,8 @@ export interface MenusController {
     chatFeed(channel: string, parts: ChatPart[], category?: ChatCategory): void;
     /** F27-INT: el jugador envió un emote; el render debe reproducir el clip. */
     onEmote(fn: (emoteId: string) => void): void;
+    /** MAPA-RUTA-01: clic en el minimapa: botón del ratón y punto del mundo que hay debajo. */
+    onMinimapWalk(fn: (button: number, at: { x: number; y: number }) => void): void;
     /** Cada fotograma: mapa y zona de arriba, y enemigos con agro para la barra de combate. */
     setWorld(info: WorldInfoView, combatants: readonly Combatant[], boss?: BossView | null): void;
     /** Pantalla de muerte con un botón para reaparecer. */
@@ -497,6 +499,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let chat: ChatBox | null = null;
     const chatDef = parseChatDef(chatJson);
     let emoteHandler: ((emoteId: string) => void) | null = null;
+    let minimapWalk: ((button: number, at: { x: number; y: number }) => void) | null = null;
     let dialogue: DialogueWindow | null = null;
     let tracker: QuestTracker | null = null;
     let worldInfo: WorldInfo | null = null;
@@ -851,6 +854,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const bar = combatBar;
         bar.ctxRestore = () => hudLayout.refresh('combat-bar');
         minimap = new Minimap(mapState, storage, () => togglePanel('map', true), keys.label('map'));
+        minimap.onWalk = (button, at) => minimapWalk?.(button, at);
         worldMap = new WorldMap(ctx, mapState, storage, () => togglePanel('map', false));
         dungeonMap = new DungeonFloorMap(ctx, mapState, storage, () => dungeonMap?.close());
         trackerShown = false;
@@ -1701,6 +1705,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         },
         toast: (text, tone) => toast(text, tone),
         chatFeed: (channel, parts, category) => chat?.feed(channel, parts, category),
+        onMinimapWalk: (fn) => {
+            minimapWalk = fn;
+        },
         onEmote: (fn) => {
             // F27-INT: guardar el callback para pasarlo al crear/recrear ChatBox.
             emoteHandler = fn;

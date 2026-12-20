@@ -44,6 +44,16 @@ function pushItems(out: unknown[], items: readonly object[] | null | undefined):
     }
 }
 
+/** MAPA-RUTA-01: los puntos de la ruta, uno a uno (la lista es viva y se acorta al andar). */
+function pushRoute(out: unknown[], route: MapFrame['route']): void {
+    if (!route) {
+        out.push(null);
+        return;
+    }
+    out.push(route.length);
+    for (const p of route) out.push(p.x, p.y);
+}
+
 /** Todo lo del fotograma que el minimapa usa al pintar. */
 export function pushFrame(out: unknown[], f: MapFrame | null): void {
     if (!f) {
@@ -66,6 +76,7 @@ export function pushFrame(out: unknown[], f: MapFrame | null): void {
     pushItems(out, f.stones);
     pushItems(out, f.landmarks);
     pushItems(out, f.quest ? [f.quest] : null);
+    pushRoute(out, f.route);
 }
 
 export { pushItems as pushMinimapItems };

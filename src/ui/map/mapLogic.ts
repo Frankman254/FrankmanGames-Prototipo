@@ -226,6 +226,67 @@ export function minimapPixelsPerMeter(d: Pick<MinimapDef, 'size' | 'radius'>, zo
     return (d.size / 2 / d.radius) * zoom * devicePx;
 }
 
+/** Los interiores con rejilla se ven más cerca que el exterior: son salas, no comarcas. */
+export const INTERIOR_MINIMAP_SCALE = 3;
+
+/** Lo que hace falta para saber qué punto del mundo hay bajo un píxel del minimapa. */
+export interface MinimapView {
+    /** Punto del mundo en el centro del lienzo (el jugador). */
+    center: Vec;
+    /** Giro del mapa en radianes (0 = norte fijo). */
+    yawRad: number;
+    zoom: number;
+    /** Ancho del minimapa en píxeles CSS, antes de la escala de la interfaz. */
+    cssWidth: number;
+    /** Interior con rejilla (`INTERIOR_MINIMAP_SCALE`). */
+    interior: boolean;
+}
+
+/**
+ * MAPA-RUTA-01: punto del mundo bajo el cursor. `rect` es la caja del lienzo en pantalla, así que
+ * la escala de la interfaz ya va dentro; la densidad de píxeles no influye.
+ */
+export function minimapPointToWorld(
+    client: Vec,
+    rect: { left: number; top: number; width: number; height: number },
+    view: MinimapView,
+    d: Pick<MinimapDef, 'size' | 'radius'>,
+): Vec | null {
+    if (!(rect.width > 0 && rect.height > 0 && view.cssWidth > 0)) return null;
+    const k =
+        minimapPixelsPerMeter(d, view.zoom, rect.width / view.cssWidth) * (view.interior ? INTERIOR_MINIMAP_SCALE : 1);
+    return minimapToWorld(
+        { x: client.x - rect.left, y: client.y - rect.top },
+        view.center,
+        view.yawRad,
+        k,
+        rect.width,
+        rect.height,
+    );
+}
+
+/** Metros entre los puntos que se prueban al volver desde un destino sin suelo cerca. */
+const WALK_TARGET_STEP = 10;
+
+/**
+ * MAPA-RUTA-01: destino de un clic lejano. El clic en el mundo ya busca el suelo libre más cercano
+ * (hasta 20 m); desde el minimapa se puede señalar el centro de un lago o un trozo sin cargar, y
+ * entonces se vuelve hacia el jugador hasta dar con un punto que sí tenga suelo cerca. null = ninguno.
+ */
+export function minimapWalkTarget(
+    from: Vec,
+    to: Vec,
+    grid: { nearestWalkable(p: Vec, maxRing?: number, prefer?: Vec): number },
+): Vec | null {
+    const d = Math.hypot(to.x - from.x, to.y - from.y);
+    for (let back = 0; back < d; back += WALK_TARGET_STEP) {
+        const t = 1 - back / d;
+        const p = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+        if (grid.nearestWalkable(p, undefined, from) >= 0) return p;
+    }
+    return null;
+}
+
 /** Vista del mapa grande: punto del mundo en el centro y píxeles por metro. */
 export interface MapView {
     cx: number;

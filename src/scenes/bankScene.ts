@@ -154,6 +154,11 @@ export class BankScene {
         return this.active ? { name: 'Banco del Cruce', levelMin: 1, levelMax: 1 } : null;
     }
 
+    /** MAPA-RUTA-01: olvida la puerta o el mueble al que se iba (otra orden de andar). */
+    cancelOrder(): void {
+        this.pending = null;
+    }
+
     click(x: number, y: number): boolean {
         this.pending = null;
         if (this.host.world().character.spectral.active) return false;

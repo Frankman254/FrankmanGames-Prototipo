@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · MAPA-RUTA-01, caminar desde el minimapa (Claude)
+
+- El mundo 3D ya no dibuja la línea amarilla de la ruta. Solo queda la marca del destino, también cuando el clic fue en el minimapa.
+- El minimapa dibuja en blanco la ruta real del jugador, con sus desvíos, venga el clic de donde venga. Se acorta al avanzar y desaparece al llegar. La opción «Mostrar la trayectoria» (F4) ahora enciende y apaga esta línea.
+- Clic en el minimapa con el botón de caminar: el personaje va a ese punto con la misma orden que el clic en el suelo. Anula lo que estuviera pendiente (hablar, entrar, bajar una escalera). Alt sigue sirviendo para mover la ventana y no camina.
+- Si el punto no se puede pisar (mar, muro, zona sin cargar), se va al suelo más cercano retrocediendo hacia el jugador (`minimapWalkTarget`).
+- El doble clic ya no abre el mapa grande: para eso están ▦ y la M.
+- Coste: 1024 clics simulados desde 8 piedras, a 96–259 m (lo más lejos que llega el minimapa), todos con ruta; el peor, 44 ms una sola vez por clic. Quieto, 0 dibujos por segundo.
+- Pruebas: `tests/ui/mapaRuta01_minimapa.test.ts`. Electron: norte fijo, girado, zoom mínimo y máximo, ventana no cuadrada, interfaz al 130 %, Cueva de los Cocuyos y banco (`work/claude-mapa-ruta01/`).
+
 ## 2026-12-20 · REB-05, el medidor se queda en la rebanada y completa tres misiones más (Claude)
 
 - El medidor ya cuenta el faro como isla, sube Pescador para la anguila, paga el pasaje y lleva a Nena en la lancha. `s_igu_anguila`, `c_hilo_suelto` y `c_plumas_arena` se completan cuando la clase las tiene.

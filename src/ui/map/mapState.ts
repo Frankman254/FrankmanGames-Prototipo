@@ -106,6 +106,11 @@ export interface MapFrame {
     /** Puntos de interés del mundo (castillo, banco, taller, etc.). */
     landmarks: readonly MapLandmark[];
     quest: QuestTarget | null;
+    /**
+     * MAPA-RUTA-01: puntos que le quedan por andar al jugador (los del buscador de caminos), o el
+     * destino si vuela. Es la lista viva de la simulación, sin copiar: se acorta sola al avanzar.
+     */
+    route?: readonly Vec[] | null;
 }
 
 const FOG_PREFIX = 'frankmangames.mapFog.';

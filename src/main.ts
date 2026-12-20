@@ -62,6 +62,7 @@ import { CombatLog } from './ui/combatLog';
 import { Input, MoveClickHold } from './ui/input';
 import { mountMenus, type Action, type MapFrame } from './ui/menus';
 import { buildMapFrame, buildMapWorld } from './ui/map/mapFeed';
+import { minimapWalkTarget } from './ui/map/mapLogic';
 import { DEFAULT_OPTIONS, loadOptions } from './ui/menus/saveStore';
 import { mountAudio } from './audio/director';
 import { mountEditor } from './ui/editor';
@@ -1277,6 +1278,29 @@ function moveToGround(sx: number, sy: number, stamp: number): void {
     pendingClickStamp = world.player.path.length > 0 ? stamp : null;
 }
 
+/**
+ * MAPA-RUTA-01: clic en el minimapa con el botón de andar. Es la misma orden que el clic en el
+ * suelo, sin buscar enemigos, PNJ ni lanchas bajo el cursor: solo se camina.
+ */
+function moveFromMinimap(button: number, at: { x: number; y: number }): void {
+    if (button !== moveButtonIndex() || menus?.pointerCaptured || boatRide || !session) return;
+    if (crypt && !crypt.cancelOrder()) return; // en plena escalera no se acepta otra orden
+    bank?.cancelOrder();
+    houses?.cancelOrder();
+    castInput.cancel();
+    holdEnemy = null;
+    moveHold = null;
+    pendingClickStamp = null;
+    stoneTarget = null;
+    stationTarget = null;
+    boatTarget = null;
+    const pos = world.player.pos;
+    const goal = world.player.flight ? at : minimapWalkTarget(pos, at, world.grid);
+    if (!goal || !clickMovesPlayer(pos, goal, world.data.player)) return;
+    world.commandMove(goal);
+}
+menus?.onMinimapWalk(moveFromMinimap);
+
 // Telemetría local: una entrada por partida; se vuelca a consola al terminar
 // cada una y se guarda como JSON con la tecla T.
 const telemetry = new Telemetry();
@@ -2412,7 +2436,6 @@ menus?.onEmote((emoteId) => view.player.playEmote(emoteId));
 menus?.onOptions((o) => {
     perf.setMode(o.devInfo);
     lastOptions = o;
-    view.showPath = o.showPath;
     gridView.visible = o.showGrid;
     view.rig.sensitivity = o.cameraSensitivity;
     view.rig.invertX = o.invertCameraX;
@@ -3024,6 +3047,7 @@ function mapFrame(s: GameSession): MapFrame {
         landmarks,
         dungeonFloor: crypt?.floor ?? null,
         dungeonFeatures,
+        showRoute: lastOptions?.showPath ?? true,
     });
 }
 

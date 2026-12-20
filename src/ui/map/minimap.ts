@@ -9,14 +9,16 @@ import { language, tr } from '../../i18n';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
 import { h, setTranslatedAttribute } from '../menus/dom';
-import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea } from './mapDraw';
+import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea, drawRoute } from './mapDraw';
 import { drawBarriadaMinimap } from './barriadaMap';
 import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
 import { RedrawGate, pushFrame, pushMinimapItems } from './minimapRedraw';
 import {
+    INTERIOR_MINIMAP_SCALE,
     clampMinimapSize,
     clampToBox,
     minimapPixelsPerMeter,
+    minimapPointToWorld,
     playerArrowAngle,
     projectToMinimap,
     resizeMinimap,
@@ -42,6 +44,9 @@ interface MinimapPrefs {
 
 /** Suelo y pared de los interiores (F26). */
 const INSIDE_COLORS: InteriorColors = { floor: [150, 128, 92], wall: [62, 50, 38] };
+
+/** Interior sin rejilla de mapa, pero con su propio dibujo de calles (JL-217). */
+const BARRIADA_NAME = 'Praderas del Norte';
 
 /** Color de la escalera de bajada, el mismo que en el mapa del piso. */
 const DOWN_STAIRS_COLOR = '#e8a84c';
@@ -73,6 +78,8 @@ export class Minimap {
     private readonly sizeWatch: ResizeObserver | null;
     /** Al soltar un asa tras cambiar el tamaño (para guardarlo en el perfil). */
     onResize: ((size: MinimapSize) => void) | null = null;
+    /** MAPA-RUTA-01: clic en el lienzo: botón del ratón y punto del mundo que hay debajo. */
+    onWalk: ((button: number, at: { x: number; y: number }) => void) | null = null;
 
     constructor(
         private readonly state: MapState,
@@ -120,7 +127,11 @@ export class Minimap {
             },
             { passive: false },
         );
-        this.canvas.addEventListener('dblclick', onOpenMap);
+        // MAPA-RUTA-01: pulsar el mapa manda caminar hasta ahí (el grande, en ▦ y en su tecla).
+        this.canvas.addEventListener('pointerdown', (e) => {
+            const at = this.worldAt(e.clientX, e.clientY);
+            if (at) this.onWalk?.(e.button, at);
+        });
         const grips = [
             h('div.mm-resize.mm-resize-w', { title: 'Cambiar el ancho' }),
             h('div.mm-resize.mm-resize-h', { title: 'Cambiar el alto' }),
@@ -157,6 +168,25 @@ export class Minimap {
         // Sin `ResizeObserver` no hay quien avise: se mide cada vez, como antes.
         if (this.sizeWatch) this.shownWidth = width;
         return width;
+    }
+
+    /** Punto del mundo bajo el cursor, o null si lo que se ve no es un mapa. */
+    private worldAt(clientX: number, clientY: number): { x: number; y: number } | null {
+        const f = this.state.frame;
+        if (!f || !this.state.world) return null;
+        if (f.inside && !f.interiorGrid && f.inside !== BARRIADA_NAME) return null;
+        return minimapPointToWorld(
+            { x: clientX, y: clientY },
+            this.canvas.getBoundingClientRect(),
+            {
+                center: f.player,
+                yawRad: this.prefs.rotate ? f.cameraYaw : 0,
+                zoom: this.prefs.zoom,
+                cssWidth: this.size.w,
+                interior: !!f.inside && !!f.interiorGrid,
+            },
+            this.state.def.minimap,
+        );
     }
 
     /** Todo lo que influye en el dibujo; si no cambia, el lienzo ya muestra lo mismo. */
@@ -358,6 +388,7 @@ export class Minimap {
             projectToMinimap(p, f.player, yaw, k, px, py);
         const inBox = (q: { x: number; y: number }): boolean =>
             q.x >= -8 && q.y >= -8 && q.x <= px + 8 && q.y <= py + 8;
+        drawRoute(ctx, f.player, f.route, P, scale);
         for (const l of f.loot) {
             const q = P(l);
             if (inBox(q)) drawMarker(ctx, 'loot', q.x, q.y, s * 0.9, C.loot);
@@ -397,7 +428,7 @@ export class Minimap {
             c.getContext('2d')!.putImageData(img, 0, 0);
         }
         const yaw = this.prefs.rotate ? f.cameraYaw : 0;
-        const k = minimapPixelsPerMeter(st.def.minimap, this.prefs.zoom, scale) * 3;
+        const k = minimapPixelsPerMeter(st.def.minimap, this.prefs.zoom, scale) * INTERIOR_MINIMAP_SCALE;
         ctx.save();
         ctx.translate(px / 2, py / 2);
         ctx.rotate(-yaw);
@@ -412,6 +443,7 @@ export class Minimap {
         const P = (p: { x: number; y: number }): { x: number; y: number } =>
             projectToMinimap(p, f.player, yaw, k, px, py);
         const seen = (p: { x: number; y: number }): boolean => fog.isRevealed(p.x - g.originX, p.y - g.originY);
+        drawRoute(ctx, f.player, f.route, P, scale);
         for (const l of f.loot) if (seen(l)) drawMarker(ctx, 'loot', P(l).x, P(l).y, s * 0.9, C.loot);
         for (const e of f.enemies) if (seen(e)) drawMarker(ctx, 'enemy', P(e).x, P(e).y, s, e.color);
         // Creador (2026-11-25): la escalera de bajada se marca solo tras descubrirla; si queda
@@ -457,7 +489,7 @@ export class Minimap {
             if (!f.interiorGrid) {
                 // JL-217: la barriada es "inside" pero sin interiorGrid (grid muy grande).
                 // Dibuja el minimapa de calles y casas.
-                if (f.inside === 'Praderas del Norte') {
+                if (f.inside === BARRIADA_NAME) {
                     this.drawBarriada(ctx, f, px, py, uiScale * dpr);
                     return;
                 }
@@ -496,6 +528,7 @@ export class Minimap {
         // P11: viñeta y cono de visión (debajo de los marcadores).
         drawVignette(ctx, px, py);
         drawViewCone(ctx, px, py, this.prefs.rotate ? 0 : f.cameraYaw, 5 * dpr);
+        drawRoute(ctx, f.player, f.route, P, dpr);
         const inBox = (q: { x: number; y: number }): boolean =>
             q.x >= -8 && q.y >= -8 && q.x <= px + 8 && q.y <= py + 8;
         // UI-PUL-04: iconos algo mayores para que se lean a 220 px.
