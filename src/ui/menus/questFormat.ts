@@ -22,14 +22,16 @@ export function rewardText(r: QuestRewardDef, content: Pick<ContentDb, 'items' |
     if (r.xp > 0) parts.push(`${r.xp} XP`);
     if (r.gold > 0) parts.push(`${r.gold} ${tr('monedas')}`);
     for (const it of r.items)
-        parts.push(`${content.items[it.itemId]?.name ?? it.itemId}${it.quantity > 1 ? ` ×${it.quantity}` : ''}`);
-    if (r.learnSpell) parts.push(`${tr('Hechizo:')} ${content.spells[r.learnSpell]?.name ?? r.learnSpell}`);
+        parts.push(`${tr(content.items[it.itemId]?.name ?? it.itemId)}${it.quantity > 1 ? ` ×${it.quantity}` : ''}`);
+    if (r.learnSpell) parts.push(`${tr('Hechizo:')} ${tr(content.spells[r.learnSpell]?.name ?? r.learnSpell)}`);
     return parts.join(' · ') || tr('Nada más que las gracias');
 }
 
 /** "Lobos abatidos 2/3" (los de una sola vez, sin cifras). */
 export function objectiveText(o: QuestView['objectives'][number]): string {
-    return o.required > 1 ? `${o.text} ${o.current}/${o.required}` : o.text;
+    // Se traduce antes de añadir la cuenta: «texto 0/2» no está en la tabla.
+    const text = tr(o.text);
+    return o.required > 1 ? `${text} ${o.current}/${o.required}` : text;
 }
 
 /** Línea de qué hacer ahora con una misión seguida. */

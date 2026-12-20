@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-16, principales 1–10 recorridas en Electron (Claude)
+
+- Las siete principales se aceptan, se cumplen, se entregan y pagan lo que dice `data/`, en una partida nueva y en orden. Los enemigos pedidos aparecen donde señala el mapa. Única ayuda: XP dada a mano del nivel 6 al 8 antes de `a1_estacas`, así que ese tramo no cuenta como jugado.
+- Corregido: con el juego en inglés, los objetivos con cuenta y los objetos de la recompensa salían en español.
+- Corregido: el cartel de los PNJ no se traducía. Ahora sale en el idioma actual y cambia al cambiarlo.
+- Consejos de carga: en 10 entradas a la Cueva de los Cocuyos no sale ninguno de la cripta; en la Cripta sí salen.
+- Pendiente en otros archivos: faltan en el mundo las piedras y estacas que nombran los textos, la flecha de pescar va al estanque más cercano y un clic junto al muelle vuelve a zarpar y cobra.
+- Pruebas: `tests/ui/questFormat.test.ts` y `tests/render/npcVisualLogic.test.ts`. Tabla por misión en `work/claude-pn1-misiones/principales-1-10/INFORME.md`.
+
 ## 2026-12-20 · UI-VEST-01, selección de personajes y accesos ilustrados (Codex)
 
 - Vestíbulo y creador con ilustración de Iguanera, piedra de presentación con rosa de los vientos, controles y botones de acción rediseñados. La clase y las opciones de personalización conservan sus datos.

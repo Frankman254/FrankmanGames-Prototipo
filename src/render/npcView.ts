@@ -12,6 +12,7 @@ import {
     type AbstractMesh,
     type Scene,
 } from '@babylonjs/core';
+import { language } from '../i18n';
 import type { NpcMarkerState } from '../rpg/contracts';
 import { drawQuestMarker } from './questMarkerArt';
 import type { World } from '../sim/world';
@@ -19,7 +20,7 @@ import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import type { HeightField } from '../world/terrain';
 import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
-import { npcModelAssetId, npcYawTowardPlayer } from './npcVisualLogic';
+import { npcModelAssetId, npcSignText, npcYawTowardPlayer } from './npcVisualLogic';
 
 interface NpcEls {
     model: CharacterModel;
@@ -60,6 +61,8 @@ export class NpcView {
     private readonly coinMat: StandardMaterial;
     private readonly markerMats: Record<NpcMarkerState, StandardMaterial>;
     private time = 0;
+    /** Idioma con el que se pintaron los carteles. */
+    private signLanguage = language();
 
     constructor(
         private readonly scene: Scene,
@@ -110,6 +113,11 @@ export class NpcView {
     /** `marker` dice qué signo lleva encima cada PNJ (sin él, ninguno). */
     sync(world: World, dt: number, marker?: (npcId: string) => NpcMarkerState | null): void {
         this.time += dt;
+        // El cartel lleva el texto pintado: al cambiar de idioma se rehacen los que cambian.
+        if (this.signLanguage !== language()) {
+            this.signLanguage = language();
+            for (const [id, els] of [...this.npcs]) if (this.nameOf(id) !== els.signKey) this.forget(id);
+        }
         for (const n of world.npcs) {
             let els = this.npcs.get(n.npcId);
             if (!els) {
@@ -197,7 +205,8 @@ export class NpcView {
         else tag();
         model.play('idle');
 
-        const sign = this.nameplate(id, def.name, def.title);
+        const { name, title, key: signKey } = npcSignText(def);
+        const sign = this.nameplate(id, name, title);
         let coin: Mesh | null = null;
         if (merchant) {
             coin = MeshBuilder.CreateCylinder(
@@ -214,7 +223,7 @@ export class NpcView {
         marker.billboardMode = Mesh.BILLBOARDMODE_ALL;
         marker.isPickable = false;
         marker.setEnabled(false);
-        return { model, sign, coin, marker, x: 0, z: 0, signKey: `${def.name}|${def.title}` };
+        return { model, sign, coin, marker, x: 0, z: 0, signKey };
     }
 
     /**
@@ -301,7 +310,6 @@ export class NpcView {
     }
 
     private nameOf(id: string): string {
-        const def = this.defs[id];
-        return `${def?.name ?? id}|${def?.title ?? ''}`;
+        return npcSignText(this.defs[id] ?? { name: id, title: '' }).key;
     }
 }

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { npcModelAssetId, npcYawTowardPlayer } from '../../src/render/npcVisualLogic';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLanguage } from '../../src/i18n';
+import { npcModelAssetId, npcSignText, npcYawTowardPlayer } from '../../src/render/npcVisualLogic';
 
 describe('npcModelAssetId', () => {
     const assets = { npc: {}, player: {}, npc_diablica_espejo: {} };
@@ -32,5 +33,19 @@ describe('npcYawTowardPlayer', () => {
 
     it('faces north when the player is north', () => {
         expect(npcYawTowardPlayer(0, 0, 0, -1)).toBeCloseTo(Math.PI / 2);
+    });
+});
+
+describe('npcSignText', () => {
+    afterEach(() => void setLanguage('es'));
+
+    it('pinta el oficio en el idioma actual y cambia la clave al cambiar de idioma', () => {
+        const def = { name: 'Eligio Vergara', title: 'Guardaparque' };
+        const es = npcSignText(def);
+        expect(es).toMatchObject({ name: 'Eligio Vergara', title: 'Guardaparque' });
+        setLanguage('en');
+        const en = npcSignText(def);
+        expect(en).toMatchObject({ name: 'Eligio Vergara', title: 'Park ranger' });
+        expect(en.key).not.toBe(es.key);
     });
 });
