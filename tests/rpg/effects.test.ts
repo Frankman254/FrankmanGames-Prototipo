@@ -17,6 +17,7 @@ import {
     PowerEffect,
     PullEffect,
     PushDamageEffect,
+    WallEffect,
     RecoilEffect,
     RestoreResourceEffect,
     RevealEffect,
@@ -59,6 +60,7 @@ describe('registro de efectos', () => {
         [{ type: 'swap' }, SwapEffect],
         [{ type: 'pull', distance: 4 }, PullEffect],
         [{ type: 'recoil', distance: 3 }, RecoilEffect],
+        [{ type: 'wall', length: 4, thickness: 0.8, duration: 4 }, WallEffect],
         [
             { type: 'trap', radius: 1, duration: 10, effects: [{ type: 'damage', min: 1, max: 1, element: 'earth' }] },
             TrapEffect,

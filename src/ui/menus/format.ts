@@ -488,6 +488,8 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
             return `atrae ${trim(e.distance, 1)} m`;
         case 'recoil':
             return `salta ${trim(e.distance, 1)} m hacia atrás`;
+        case 'wall':
+            return `deja un muro de hielo de ${trim(e.length, 1)} × ${trim(e.thickness, 1)} m durante ${trim(e.duration, 1)} s`;
         case 'trap':
             return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s); al pisarla: ${e.effects.map((x) => effectText(x, content, scale, level)).join(', ')}`;
         case 'reveal':

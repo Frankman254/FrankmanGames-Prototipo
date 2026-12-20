@@ -158,6 +158,11 @@ export type EffectDef =
     | { type: 'pull'; distance: number }
     /** El lanzador sale despedido `distance` en sentido contrario al punto apuntado. */
     | { type: 'recoil'; distance: number }
+    /**
+     * RD-06 (experimental): muro sólido temporal donde estaba el lanzador, de cara al punto
+     * apuntado. Bloquea el paso y la línea de visión; los enemigos lo rodean. Ver `src/sim/walls.ts`.
+     */
+    | { type: 'wall'; length: number; thickness: number; duration: number }
     // Combate táctico.
     /**
      * Trampa invisible en el punto apuntado (o a los pies con área `self`). Se

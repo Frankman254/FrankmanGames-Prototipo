@@ -78,6 +78,8 @@ export interface SharedWorld {
 
 /** Valor de una celda aún sin cargar; el bit 1 es «no se pisa». */
 const UNKNOWN = 2;
+/** RD-06: obstáculo temporal (muro de un hechizo). Cualquier bit distinto de 0 ya bloquea. */
+const TEMP = 4;
 
 /** Cómo se escribe una celda: dato de página (no reserva memoria) o dato fijo (la reserva y la conserva). */
 const WRITE_PAGE = 1;
@@ -233,6 +235,18 @@ export class NavGrid {
         }
         this.slotBlock = b;
         return b ? (cy - pr * n) * n + (cx - pc * n) : -1;
+    }
+
+    /**
+     * RD-06: bit 4, obstáculo temporal (muro de hielo; ver `walls.ts`). No reserva memoria: en
+     * una página sin cargar no hace nada. Quitarlo deja los demás bits como estaban.
+     */
+    setTemp(cx: number, cy: number, on: boolean): void {
+        if (!this.inBounds(cx, cy)) return;
+        const i = this.slot(cx, cy, WRITE_PAGE);
+        if (i < 0) return;
+        if (on) this.slotBlock![i]! |= TEMP;
+        else this.slotBlock![i]! &= ~TEMP;
     }
 
     /** Marca un obstáculo fijo. Solo recorre las celdas de su caja inflada: hay cientos de árboles y rocas. */

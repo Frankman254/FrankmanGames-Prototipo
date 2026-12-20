@@ -80,6 +80,7 @@ import { levelRangeOf, sizeForLevel, type LevelRange } from './levelRange';
 import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, ZoneMap, ZonePopulation } from './zones';
 import { isNight, WeatherSystem } from './weather';
 import { edgeDistance, evaluateTackle, type LockMode } from './lock';
+import { wallDistance, WallSystem, type Wall, type WallSpec } from './walls';
 import { insideLot, insideStreet } from '../world/urbanizacion';
 import type { Element } from '../rpg/contracts';
 import {
@@ -327,6 +328,8 @@ export class World implements SessionWorld {
     /** Mascota activa (con amuleto) y aliados invocados. */
     readonly pets: Pet[] = [];
     readonly zones: Zone[] = [];
+    /** RD-06: muros sólidos temporales (Retroceso helado). */
+    readonly walls: WallSystem;
     /** Combate táctico: trampas puestas (de los dos bandos); la lista vive en `TrapManager`. */
     get traps(): Trap[] {
         return this.trapManager.traps;
@@ -434,6 +437,7 @@ export class World implements SessionWorld {
               ? {}
               : this.content.fishing.spots;
         this.grid = buildZoneGrid(z, Object.values(this.fishingSpots));
+        this.walls = new WallSystem(this.grid, z.navRadius);
         const shoalRules = this.content.fishing.rules.shoals;
         if (shoalRules && !this.interior)
             this.shoals = new ShoalField(Object.values(this.content.fishing.spots), shoalRules, opts.seed ?? 1);
@@ -589,6 +593,7 @@ export class World implements SessionWorld {
     dispose(): void {
         if (this.disposed) return;
         this.disposed = true;
+        this.walls.clear();
         World.liveInstanceCountValue--;
     }
 
@@ -1786,6 +1791,7 @@ export class World implements SessionWorld {
             swap: (t) => w.swap(caster, t),
             pull: (t, distance) => w.pull(caster, t, distance),
             recoil: (distance) => w.recoil(caster, aim, distance),
+            wall: (spec) => w.raiseWall(origin, dir, spec),
             summon: (pet, count, duration) => w.summon(pet, count, duration),
             zone: (spec) =>
                 w.addZone(caster, tag, aim, { ...spec, friendlyFire: w.content.spells[tag]?.friendlyFire ?? false }),
@@ -2261,6 +2267,39 @@ export class World implements SessionWorld {
         this.push(b, this.recoilDir(b.pos, aim, b === this.player ? this.player.facing : 0), distance);
         b.path.length = 0;
         if (b === this.player) this.player.moveTarget = null;
+    }
+
+    /**
+     * RD-06: levanta un muro donde estaba el lanzador, de cara a `dir`. Quien quede dentro sale
+     * hacia el lado en que estaba, y los enemigos vuelven a buscar camino para rodearlo.
+     */
+    private raiseWall(at: Vec2, dir: number, spec: WallSpec): void {
+        const w = this.walls.add(at, dir, spec);
+        const bodies: { pos: Vec2; path: Vec2[] }[] = this.enemies.list.filter((e) => e.state !== 'dead');
+        for (const s of this.slots) bodies.push(s.player);
+        for (const b of bodies) this.leaveWall(w, b);
+        for (const e of this.enemies.list) {
+            if (e.state === 'dead' || dist(e.pos, w.center) > 40) continue;
+            e.path.length = 0;
+            e.repathTimer = 0;
+        }
+    }
+
+    private leaveWall(w: Wall, b: { pos: Vec2; path: Vec2[] }): void {
+        if (this.grid.walkable(b.pos)) return;
+        const reach = w.thickness / 2 + this.grid.cellSize * 2 + 2;
+        if (wallDistance(w, b.pos) > reach) return;
+        const c = Math.cos(w.dir);
+        const s = Math.sin(w.dir);
+        const side = (b.pos.x - w.center.x) * c + (b.pos.y - w.center.y) * s >= 0 ? 1 : -1;
+        for (let d = MOVE_STEP; d <= w.thickness + 2 * reach; d += MOVE_STEP) {
+            const p = { x: b.pos.x + side * c * d, y: b.pos.y + side * s * d };
+            if (this.grid.walkable(p)) {
+                b.pos = p;
+                b.path.length = 0;
+                return;
+            }
+        }
     }
 
     private recoilDir(pos: Vec2, aim: Vec2, facing: number): number {
@@ -3789,6 +3828,7 @@ export class World implements SessionWorld {
         this.tickPending(dt);
         this.tickMissiles(dt);
         this.tickZones(dt);
+        this.walls.tick(dt);
         this.weather?.tick(dt, this.night);
 
         if (this.enemies.list.length > 0) {

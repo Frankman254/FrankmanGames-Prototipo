@@ -109,6 +109,7 @@ const KNOWN_EFFECT_TYPES = new Set([
   'swap',
   'pull',
   'recoil',
+  'wall',
   'trap',
   'reveal',
   'chain',

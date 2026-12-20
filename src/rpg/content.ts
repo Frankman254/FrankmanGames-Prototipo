@@ -358,6 +358,7 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
         'swap',
         'pull',
         'recoil',
+        'wall',
         'trap',
         'reveal',
         'chain',
@@ -429,6 +430,13 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
             return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }) };
         case 'recoil':
             return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }) };
+        case 'wall':
+            return {
+                type,
+                length: r.num(o, 'length', { min: 0.5, max: 20 }),
+                thickness: r.num(o, 'thickness', { min: 0.2, max: 5 }),
+                duration: r.num(o, 'duration', { min: 0.5, max: 60 }),
+            };
         case 'trap': {
             const e: EffectDef = {
                 type,

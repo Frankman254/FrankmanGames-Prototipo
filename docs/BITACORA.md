@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · RD-06, muro de Retroceso helado (Claude)
+
+- Nuevo efecto `wall` (`src/sim/walls.ts`): un rectángulo temporal que marca celdas `TEMP` en la rejilla de navegación. El A*, la línea de visión y el deslizamiento lo respetan sin código aparte. Los muros que se solapan cuentan sus celdas, y las marcas se reponen cada paso para sobrevivir a la recarga de páginas.
+- `frost_recoil` lo deja donde estaba el lanzador, atravesado hacia donde apuntó: 4 × 0,8 m durante 4 s, todo `PROPUESTA` en `data/rpg/spells.json`. Daño (6–8) y coste (16) no cambian. Al levantarse, saca a quien quede dentro hacia su lado, y los enemigos cercanos recalculan su ruta.
+- Vista: un bloque de hielo translúcido que sube y se hunde (`src/render/fx/spellFx.ts`).
+- Pruebas: `tests/sim/rd06_muroHelado.test.ts` (bloqueo, solape, A* que rodea, enemigo que no lo cruza y llega al jugador, caducidad, cifras de daño y coste).
+- Electron: `work/claude-rd06/shots/rd06-*.jpg`. En el recorrido, dos satos rodean el muro por las puntas sin entrar nunca, y el muro se va a los 4 s.
+- Pendiente del creador: la descripción todavía habla de un cono (cambiarla pide el inglés de `en.content.json`). Estero helado y Flecha de brea no se hicieron.
+
 ## 2026-12-20 · CDX-PJ-V2-MONT, postura de jinete (Codex)
 
 - Los giros locales fijos cruzaban las piernas de los rigs VRoid. Se orienta cada segmento por su dirección anatómica, se abre más en aves y se centra la pelvis en el asiento animado. Se calibraron los nueve lomos en Blender y se desplazó el asiento hacia el centro en caballo, mula y tapir. Brazos con pose de montar durante reposo; hechizos y desmontar conservan sus animaciones. Evidencia `work/codex-jinete-vroid/`, 54 combinaciones verificadas de los huesos reales y vistas de seis combinaciones en Blender. Se verificaron además las 54 combinaciones en Electron, el despegue con la Falcopama y desmontar.

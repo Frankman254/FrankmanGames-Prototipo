@@ -11,7 +11,7 @@ import {
     type Mesh,
     type ParticleSystem,
     type Scene,
-    type StandardMaterial,
+    StandardMaterial,
     type TransformNode,
 } from '@babylonjs/core';
 import { TransformNode as Node } from '@babylonjs/core';
@@ -54,6 +54,9 @@ interface Projectile {
 }
 
 /** Combate v2: lo que se está apuntando (modos con indicador), lo da `main.ts`. */
+/** RD-06: alto del muro de hielo (solo vista; la sim lo trata como pared). */
+const WALL_HEIGHT = 1.6;
+
 export interface AimPreview {
     spellId: string;
     /** Punto del suelo bajo el cursor y enemigo bajo el cursor. */
@@ -114,6 +117,9 @@ export class SpellFx {
     /** Combate táctico: trampas que ve el jugador (las suyas tenues; las rivales sólo reveladas). */
     private readonly traps = new Map<number, { ring: Mesh; mat: StandardMaterial; own: boolean }>();
     private readonly mats = new Map<string, StandardMaterial>();
+    /** RD-06: muros de hielo (Retroceso helado), uno por muro vivo, con un material compartido. */
+    private readonly walls = new Map<number, Mesh>();
+    private wallMat: StandardMaterial | null = null;
     private readonly tmp = new Vector3();
     private readonly arcDir = new Vector3();
     /** Punto apuntado del último lanzamiento con tiempo de carga (la sim lo guarda en `casting`). */
@@ -696,6 +702,53 @@ export class SpellFx {
 
         this.syncZones(world);
         this.syncTraps(world);
+        this.syncWalls(world);
+    }
+
+    /**
+     * RD-06: bloque de hielo del tamaño exacto del muro de la sim (largo × grosor), girado hacia
+     * donde mira. Sube del suelo en 0,2 s y se hunde en los últimos 0,4 s.
+     */
+    private syncWalls(world: World): void {
+        const seen = new Set<number>();
+        for (const w of world.walls.list) {
+            seen.add(w.id);
+            let m = this.walls.get(w.id);
+            if (!m) {
+                m = MeshBuilder.CreateBox(
+                    `fxWall${w.id}`,
+                    { width: w.thickness, depth: w.length, height: WALL_HEIGHT },
+                    this.scene,
+                );
+                m.material = this.iceMaterial();
+                m.isPickable = false;
+                m.rotation.y = -w.dir;
+                this.walls.set(w.id, m);
+            }
+            const rise = Math.min(1, w.age / 0.2);
+            const sink = Math.min(1, Math.max(0, (w.duration - w.age) / 0.4));
+            const k = Math.max(0.02, Math.min(rise, sink));
+            m.scaling.y = k;
+            m.position.set(w.center.x, this.ground.sample(w.center.x, w.center.y) + (WALL_HEIGHT * k) / 2 - 0.05, w.center.y);
+        }
+        for (const [id, m] of this.walls) {
+            if (seen.has(id)) continue;
+            m.dispose();
+            this.walls.delete(id);
+        }
+    }
+
+    private iceMaterial(): StandardMaterial {
+        if (this.wallMat) return this.wallMat;
+        const rgb = this.fx.elements.frost.color;
+        const m = new StandardMaterial('fx:wall:ice', this.scene);
+        m.diffuseColor = new Color3(0.35 + rgb[0] * 0.25, 0.62 + rgb[1] * 0.2, 0.9);
+        m.emissiveColor = new Color3(rgb[0] * 0.18, rgb[1] * 0.28, rgb[2] * 0.42);
+        m.specularColor = new Color3(0.9, 0.95, 1);
+        m.specularPower = 64;
+        m.alpha = 0.72;
+        this.wallMat = m;
+        return m;
     }
 
     /** Anillo en el suelo por trampa visible: tenue y del color del elemento si es propia, rojizo y latiendo si es rival revelada. */
@@ -948,6 +1001,8 @@ export class SpellFx {
             v.mat.dispose();
         }
         this.traps.clear();
+        for (const m of this.walls.values()) m.dispose();
+        this.walls.clear();
         // Efectos de perfil.
         this.profileManager?.reset();
     }

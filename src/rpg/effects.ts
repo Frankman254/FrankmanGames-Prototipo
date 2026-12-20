@@ -75,6 +75,8 @@ export interface EffectContext {
     swap(target: Actor): void;
     pull(target: Actor, distance: number): void;
     recoil(distance: number): void;
+    /** RD-06: muro sólido temporal donde estaba el lanzador (opcional: las sesiones sin mundo no lo tienen). */
+    wall?(spec: { length: number; thickness: number; duration: number }): void;
     summon(pet: PetDef, count: number, duration: number): void;
     zone(spec: ZoneSpec): void;
     /** Combate táctico: trampa en el punto apuntado y revelar trampas rivales. */
@@ -264,6 +266,17 @@ export class RecoilEffect extends Effect {
     }
     apply(ctx: EffectContext): void {
         ctx.recoil(this.def.distance);
+    }
+}
+
+/** RD-06: deja un muro sólido temporal donde estaba el lanzador. */
+export class WallEffect extends Effect {
+    readonly targeting = 'self';
+    constructor(readonly def: Extract<EffectDef, { type: 'wall' }>) {
+        super();
+    }
+    apply(ctx: EffectContext): void {
+        ctx.wall?.({ length: this.def.length, thickness: this.def.thickness, duration: this.def.duration });
     }
 }
 
@@ -610,6 +623,7 @@ export const EFFECT_TYPES: { [K in EffectDef['type']]: Ctor<K> } = {
     swap: (d) => new SwapEffect(d),
     pull: (d) => new PullEffect(d),
     recoil: (d) => new RecoilEffect(d),
+    wall: (d) => new WallEffect(d),
     trap: (d, c) => new TrapEffect(d, c),
     reveal: (d) => new RevealEffect(d),
     chain: (d) => new ChainEffect(d),
