@@ -1,163 +1,159 @@
 # Acciones y respuestas del creador
 
-Actualizado: 2026-12-18. Aquí **solo queda lo que espera al creador**, lo más importante arriba. Las respuestas ya dadas y todo lo anterior están íntegros en:
+Actualizado: 2026-12-20. Aquí **solo queda lo que espera al creador**, lo más importante arriba. Lo ya respondido está íntegro en:
 - [historico/ACCIONES_CREADOR_HASTA_2026-12-18](historico/ACCIONES_CREADOR_HASTA_2026-12-18.md);
 - [historico/ACCIONES_CREADOR_HASTA_2026-11-18](historico/ACCIONES_CREADOR_HASTA_2026-11-18.md).
 
-**Cómo funciona** (creador, 2026-11-18): el coordinador hace las preguntas en el chat, todas juntas, y no reparte documentos nuevos. El creador responde allí, y el coordinador copia aquí la respuesta literal y la pasa a la decisión que toque (`docs/diseno/00_DECISIONES.md` o la fila de TAREAS).
+**Cómo responder.** Escribe en el chat el número y tu respuesta, por ejemplo: «1 A, 2 sí, 5 no». Cada pregunta lleva una recomendación: «las recomendadas» acepta todas las del bloque que digas. Lo que no respondas se queda como está. El coordinador copia tu respuesta literal a la decisión o la tarea que toque.
 
-# Decide ahora
-
-## Pregunta pendiente (RUMBO-01: qué tiene que hacer el jugador en el juego)
-
-Lo pidió el creador el 2026-12-18: la rebanada 1–10 ya juega bien, pero el jugador no sabe qué tiene que hacer en el juego. Falta una meta concreta, visible desde el primer minuto, como los seis huevos de un MMO clásico o el hermano perdido de otro.
-
-**Lo que ya hay.** «El Compás del Istmo» es la propuesta central de historia desde el 2026-11-13 ([01 Mundo e historia](diseno/01_MUNDO_E_HISTORIA.md)): el Pulso que se descompasa, el Socio que cobra los atajos, la Compañía del Atajo, seis actos con una «cuenta sin saldar» cada uno. El fallo no es que falte historia, es que **el jugador nunca la ve**: en Iguanera solo hay encargos sueltos y nada le dice hacia dónde va.
-
-**Propuesta del coordinador (A, recomendada): «Las seis cuentas».** Nombres provisionales.
-1. **La meta del juego.** El Socio tiene seis cuentas abiertas en el Istmo, una por acto. Cada cuenta saldada da un **Sello** (provisional; la visión v0.4 ya proponía «Sellos de Marea» o «Testigos del Istmo»). Con los seis se cierra el trato del Socio: ese es el final.
-2. **El gancho personal.** El jugador se ahogó en el mar y volvió como Acompasado. Alguien que iba con él no volvió: **el Socio se quedó su Pulso como prenda**. Quién es lo elige el jugador al crear el personaje (hermano, hermana, compañero o maestro). Cada Sello devuelve un recuerdo, y el final lo trae de vuelta.
-3. **Cómo se ve en el juego, ya en la rebanada.**
-   - Una escena corta al empezar (3–4 láminas): el naufragio, la voz del Socio, el despertar en Iguanera.
-   - Un panel «Rumbo» con los seis Sellos vacíos desde el nivel 1, el recuerdo de la persona perdida y siempre **el siguiente paso** («Habla con Eligio», «Cruza a Pedasol», «Busca a Ña Chepa en Villa Raspadura»).
-   - Una línea de objetivo fija en la pantalla con ese siguiente paso.
-   - Eligio cierra Iguanera con la primera pista; Pedasol y las Sabanas apuntan a Villa Raspadura, donde empieza la cuenta del Acto I (la máscara).
-
-**Otras opciones:**
-- **B.** Lo mismo, pero sin el gancho personal: solo los seis Sellos y el Socio.
-- **C.** Otra meta: reencender las seis Piedras Pintadas mayores, que el Socio apagó. Es más de exploración y viaje que de historia.
-
-**Qué decide el creador:**
-1. ¿A, B o C, o una idea suya?
-2. Si es A: ¿la persona perdida la elige el jugador o es fija?
-3. ¿Se autoriza una tarea para la escena inicial, el panel «Rumbo» y la línea de objetivo en la rebanada 1–10?
-
-## Pregunta pendiente (PN1-25: nombres de las franjas 3–10)
-
-Para que el aviso al entrar distinga las franjas, la sesión «REB-14» les puso nombres provisionales el 2026-12-18: **Monte de Pedasol** (3–6, que ahora cubre también las afueras del pueblo), **Sabana de los Gallotes** (5–7) y **El Comejenal** (7–10).
-- ¿Se quedan estos nombres o el creador pone otros?
-
-## Pregunta pendiente (PN1-17: ritmo de los hechizos)
-
-Propuesta de la sesión «PN1 · Oficios y pesca» (2026-12-16), sin aplicar: las cifras no cambian hasta que el creador la apruebe (regla 4). Tabla del antes y el después, por clase y nivel 1–10, en `work/claude-pn1-oficios/PN1-17.md`.
-- Hoy cada clase empieza con tres hechizos, uno de ellos fuerte (Embestida, Nova de escarcha, Flecha de pólvora).
-- Propuesta: dos hechizos sencillos a nivel 1 y uno nuevo a los niveles 3, 5, 7, 9 y 10. Los fuertes pasan a los niveles 5–10; siete hechizos al llegar al 10.
-- ¿Se aprueba el orden y los niveles, o el creador cambia alguno?
-
-## Pregunta pendiente (PN1-18: corte de XP de oficio)
-
-Dos dudas de la sesión «PN1 · Oficios y pesca» (2026-12-16). El informe completo está en `work/claude-pn1-oficios/PN1-18.md`.
-1. **59 o 60 niveles.** Los dos ejemplos del creador no cuadran. El cedro de nivel 1 que deja de dar «a partir del 60» está 59 niveles por debajo; el recurso de nivel 10 que deja de dar «a partir del 70» está 60 por debajo. Se aplicó la regla escrita, 60 o más, así que el cedro deja de dar en el 61. Si el creador quiere 59, se cambia una cifra.
-2. **Nivel máximo de oficio.** Hoy es 20, así que el corte no actúa todavía. ¿Hasta qué nivel llegan los oficios?
-
-# Puede esperar
-
-Preguntas y pruebas de antes de la rebanada. No frenan nada de lo que se está haciendo.
-
-- **PN1-26 · campamento de la Cocuyera:** para que Chelo Pimentel y Doña Cleta vivan en la Cocuyera hace falta una zona segura (`cocuyera_campamento`, lista en la sesión «REB-14»), y toda zona segura pide canción de pueblo y patrón propios. ¿Qué canción y qué patrón? Cuando el creador decida, se mueven los PNJ; hasta entonces esperan en la Fonda del camino.
-- **CDX-MASC-02 · Falcopama pulida (Codex, 2026-12-16):** cabeza más alta, frente menos abultada, los dos ojos visibles y alas mejor plegadas. Sigue sin integrar. ¿Sustituye a la que está en el juego? Comparativa: `work/codex-falcopama-diseno/falcopama-antes-despues.jpg`.
-- **REB-18 · duración del jefe:** el Comejenal mayor cae en 6–30 s a nivel 10 con las cifras copiadas de `crypt_warden`. ¿Se enciende así o quieres un combate más largo? Está apagado. Notas: `work/claude-reb18/NOTAS.md`.
-- **PN1-26 · dificultad de «Los que espantan las luces»:** la misión saca sus seis duendes juntos (niveles 4–6) y atacan a la vez. En Electron mataron al personaje a nivel 6, y la cadena se toma a nivel 4. ¿Se dejan así, salen en grupos más pequeños o con tope de nivel, como las misiones de Iguanera (REB-14)? Capturas en `work/claude-pn1-misiones/pn1-26/shots/`.
-
-## Pregunta pendiente (ASSET-FACTORY-01: fábrica de assets)
-
-Hecho el 2026-11-28 (detalle en TAREAS y BITACORA):
-- auditoría de los 143 GLB;
-- láminas de los ocho pilotos;
-- medición de 1 a 100 entidades en Electron;
-- presupuestos `PROPUESTA` por familia.
-
-Para seguir:
-1. ¿Autorizas descargar bases CC0 de Quaternius para cuadrúpedo, bípedo no humano y mascota? El coordinador dirá antes el archivo, la página y el tamaño de cada uno.
-2. ¿Instalas UniRig o SkinTokens (rig automático, MIT) en el PC de Windows? Hunyuan3D 2.x da mejor forma, pero su licencia excluye la UE, el Reino Unido y Corea del Sur: ¿se descarta?
-3. ¿Se autoriza PAL-ATLAS? Es una tarea de render: la ranura de paleta pasa a un atributo de vértice, para bajar de 6–14 draw calls por entidad a 1–2 sin perder variantes.
-4. ¿Qué retrato es la referencia aprobada de cara de la heroína y el héroe? Los de CDX-IMG-02 esperan tu revisión, y hoy el modelo 3D no se parece al retrato: pelo blanco frente a oscuro y piel clara frente a morena.
-
-## Pregunta pendiente (JL-417: balance fiel)
-
-La batería fiel compara el bot `malo` y `bueno` con 10 semillas; el TTK es la mediana de las victorias y agrupa clases, perfiles, enemigos y cantidades. ¿Qué tiempo objetivo para derrotar enemigos de nivel equivalente quieres en cada franja? ¿Debe definirse por enemigo individual y por grupo? Referencia medida (TTK mediano, `malo` / `bueno`, segundos):
-
-| Franja (nivel) | TTK mediano (`malo` / `bueno`, s) |
-|---|---:|
-| Llanos de Azuero (1–10) | 3,7 / 4,2 |
-| Manglares de Chame (10–20) | 10,0 / 22,1 |
-| Cerros de Boquete (20–30) | 14,5 / 24,1 |
-| Neblinas de Cerro Punta (30–40) | 10,8 / 15,2 |
-| Cumbre del Barú (40–50) | 13,0 / 18,0 |
-| Darién Profundo (50–60) | 11,4 / 19,7 |
-| Archipiélago de Bocas (60–70) | 11,1 / 18,7 |
-| Archipiélago de las Perlas (70–80) | 15,2 / 21,4 |
-| Páramo de Fortuna (80–90) | 14,0 / 24,3 |
-| Cerro Ancón Embrujado (90–100) | 15,7 / 23,4 |
-
-- `data/zones.json` declara `scaling.flatPerLevel.armor: 0.15`, pero `parseZones()` descarta la clave: el enemigo de nivel 10 no cambia al comparar `armor` 0,15 y 100,15. ¿Se quita la clave heredada o quieres definir que tenga efecto en los enemigos? Evidencia: `tests/sim/zones.test.ts` y `work/junie-jl389/RESULTADO.md`.
-- `data/rpg/spoils.json` marca `minXpShare: 0.25` como `PROPUESTA`. Con un pool de 100 XP y cinco jugadores con aporte igual, se asignan 25 XP a cada uno (125 en total). ¿Es intencional que el mínimo supere el pool o debe limitarse la suma? Evidencia: `tests/rpg/energySpoils.test.ts` y `work/junie-jl390/RESULTADO.md`.
-
-Son preguntas, no decisiones: no se cambiaron reglas ni cifras productivas. Fuente del TTK: `work/junie-jl392/COMPARADA.md` (5.940 corridas por habilidad; detalle y método en el informe).
-
-## Pregunta pendiente (JL-390)
-
-`data/rpg/spoils.json` marca `minXpShare: 0.25` como `PROPUESTA`. `distribute()` aplica ese mínimo individualmente: con un monstruo que aporta 100 XP y cinco jugadores con el mismo aporte (20 de daño y 10 s cada uno), cada uno tiene `share` 0,20 y recibe 25 XP. La suma del grupo queda en 125 XP:
-
-| Jugador | Aporte (daño / tiempo) | `share` | XP asignada |
-|---|---:|---:|---:|
-| 1–5 (cada uno) | 20 / 10 s | 0,20 | 25 |
-| **Total** | — | **1,00** | **125 de 100** |
-
-¿Es intencional que el mínimo por jugador permita repartir más XP que la que aportó el monstruo, o debe el total asignado al grupo limitarse al pool? No se cambió la regla ni el dato. Prueba: `tests/rpg/energySpoils.test.ts`; evidencia: `work/junie-jl390/RESULTADO.md`.
-
-## Pregunta pendiente (JL-389)
-
-- `data/zones.json` declara `scaling.flatPerLevel.armor: 0.15`, pero `parseZones()` acepta y descarta esa clave. La prueba compara el enemigo de nivel 10 con `armor` 0,15 y 100,15: sus estadísticas no cambian. ¿Quitamos la clave heredada o quieres que tenga efecto en los enemigos? No se modificó el juego ni se decidió una regla de armadura. Evidencia: `tests/sim/zones.test.ts` y `work/junie-jl389/RESULTADO.md`.
-
-## Pruebas y preguntas de antes de la rebanada
-
-### Probar en el juego
-
-- **Cripta (JL-381):** entra hablando con Berto frente a la puerta, compra a Chalo, vuelve con Nina, pesca en un lóbulo y descubre la escalera para comprobar que aparece en el minimapa y el mapa del piso. Decide en qué pisos van Chalo y Nina, qué vende Chalo, qué nombres llevan ambos PNJ y si «el pueblo» es la Piedra de casa o la última Piedra elegida.
-- **Canciones de pueblo (AUD-CTX-07)**: entra en Chitrí, Iguanera muelle, Pedasol, Punta Venada y Cambutal; cada uno suena distinto. Muestras de 30 s en `work/claude-aud-regiones/salida/pueblo_*_muestra30.wav`.
-- **Barra en rojo (HUD-ROJO-02/03)**: apunta a un enemigo lejano o detrás de una pared; la barra ya no se pone roja, porque el personaje se acerca y lanza.
-- **Ajuar de la Diablica (EQ-10c)**: quítate y ponte piezas andando, montado y con la mochila abierta; nada debe salirse de su sitio.
-- **Regeneración (REGEN-01)**: ya no sale el +1 verde cada segundo.
-- **Hechizos libres (GCD-01, opción A)**: lanza un ataque y enseguida una defensa o un movimiento; salen los dos a la vez. La ficha marca «Ritmo: libre». Dime si sobra o falta alguno en la lista (Embestida y los demás movimientos (cargas, saltos, retrocesos, teletransporte, cambio de sitio) y las defensas y potenciadores propios instantáneos: 26 hechizos).
-- **Creador de personaje (CLA-CR1)**: mueve altura y complexión. La altura ahora se nota en la vista previa y robusto/delgado cambian la masa del cuerpo, no solo el ancho. Si quieres más diferencia de altura, dime el rango: hoy es 0,94–1,06 (Q24).
-- **Jinetes (CLA-MON1)**: monta mula, caballo, tapir y las aves; el jinete debería ir sentado, sin flotar.
-- **Barra de hechizos (CLA-BAR1)**: si tu perfil guardado aún deja el hueco abajo, arrástrala abajo una vez y cierra el candado.
-- **Tu casa (CLA-CASA1)**: mira las láminas de `work/claude-casa1/v2/` (frente, tres cuartos, perfil, fondo y alero) y la captura en el juego `enjuego.jpg`. Dime qué no se parece. Las tres recámaras van a la izquierda y baño, cocina y lavandería a la derecha, según mi lectura del plano. Junie la pondrá cerca de Villa Raspadura (JL-174) solo cuando la apruebes.
-
-- **Rendimiento (WIN-01)**: juega en pantalla completa en el pueblo, en el campo y en la cripta con muchos enemigos. Debería ir al doble que antes. Si algo sigue a tirones, anota dónde. Los árboles ya iban agrupados; las casas y demás piezas ahora también (mira que se vean y se muevan igual que antes).
-
-- **EQ-07, objetos**: fichas de nivel 40 y 200. Hay texto de muestra en `work/claude-items1118/fichas_electron.txt`.
-- **La Espeja** (F36-POL y F36-DANZA): modelo, falda, coleta y danzas, en Partidas de prueba → «Cripta · jefes».
-- **Prueba humana sin hacer**, del 2026-11-09, con el detalle en el histórico:
-  - Tormenta 5;
-  - Curandera 8 con la tortuga;
-  - apuntar y cancelar un hechizo;
-  - menú ESC con el mundo vivo;
-  - lectura de la cripta;
-  - ballesta cambiando de objetivo;
-  - recorrido de espectro y Alzador;
-  - guardar en espectro.
-
-### Audio IA (2026-11-19)
-
-- **Elegido**: ACE-Step Studio 4.0.1 en el PC con la 3080, manejado desde el Mac por OMP en modo Audio. Por qué y cómo, en [GUIA_AUDIO_MCP](GUIA_AUDIO_MCP.md).
-- **Lo que hace falta de ti**: abrir una sesión de Claude en el PC con Windows y pedirle **AUD-IA-01**. Esa sesión instala el estudio con la telemetría apagada, Tailscale y SSH solo con clave, y hace el piloto. Si prefieres instalarlo tú, los pasos están en la guía, §3.
-- **Después**: escuchar los tres motivos de Iguanera (AUD-IA-02) y elegir uno.
-- **Ya para escuchar**: tres piezas originales de cripta (descenso, velas y ecos) y sus versiones 8-bit, en `work/claude-aud-cripta/salida/`. Dime cuáles sirven, para la cripta o para otra cosa, y si el 8-bit va por buen camino. Detalle en `work/claude-aud-cripta/LEEME.md`.
-
-### Preguntas abiertas
-
-Te las hago en el chat. Aquí solo queda el índice; las que ya respondiste están arriba.
-
-| ID | Tema | Bloquea |
+| Bloque | Preguntas | Qué desbloquea |
 |---|---|---|
-| JL-174 | La casa del creador se colocó en (170, 175), al sureste de Villa Raspadura. ¿Quieres que quede ahí o en otro sitio? ¿Debe ser la casa del jugador (interior accesible) o solo un edificio decorativo? | JL-174 (posición) |
-| JL-18 | `mist_veil` y `charcoal_cloud` tienen una zona con `effects: []` (vacía). Opción A: añadir daño del elemento. Opción B: eliminar la zona vacía. Diagnóstico en `work/junie-jl18/DIAGNOSTICO.md` | JL-18 (datos) |
-| Q16 | Arte de OMP sin revisar: fuego A, B o C, equipo lote 1, pila de leña, tres enemigos de cripta, gallote orgánico, tijereta blanca | Qué arte entra |
-| Q20 | Actualizar: ¿vale que el lanzador traiga los cambios con `git pull` y recompile en cada máquina? | DIST-01 |
-| Q21 | Primaria a nivel 200: ¿se queda la curva o se baja? | Cerrar EQ-07 |
-| Q22 | ¿Vale poner Vida directa en el equipo en vez de Vitalidad? | Cerrar EQ-07 |
-| Q23 | ¿Te convence la reforja que recomendé? | EQ-08 |
-| Q24 | Altura del creador de personaje: ¿se queda el rango 0,94–1,06 o se amplía? | Nada (CLA-CR1 ya hecha) |
-| JL-375 | ¿Quieres añadir el tipo de tiempo `storm` y/o sonidos propios para los climas? Hoy existen `clear`, `rain`, `sun` y `snow`, y no hay IDs de audio específicos. Recomendación: no añadir tipos ni sonidos hasta que lo decidas. La nieve solo se forzó en Villa Raspadura para comprobar su render; no hay una zona fría activa. | Solo futuras tareas de clima; JL-375 ya está cerrada |
+| A. Rumbo del juego | 1–4 | La historia, el panel «Rumbo» y el tutorial |
+| B. Ritmo del 1 al 10 | 5–11 | Hechizos, oficios y cifras |
+| C. Jefe, zona y nombres | 12–17 | El jefe, la Cocuyera y los nombres |
+| D. Modelos por aprobar | 18–20 | Qué modelos se quedan |
+| E. Trabajo técnico | 21–25 | Arquitectura y herramientas |
+| F. Puede esperar | 26–33 | Nada de la rebanada |
+| G. Probar en el juego | — | Solo si tienes tiempo |
+
+# A. Rumbo del juego
+
+**1. ¿Qué tiene que hacer el jugador en el juego? (RUMBO-01)** Hoy Iguanera solo da encargos sueltos. La historia «El Compás del Istmo» existe ([01 Mundo e historia](diseno/01_MUNDO_E_HISTORIA.md)), pero el jugador nunca la ve. Nombres provisionales.
+- **A. Las seis cuentas, con alguien a quien rescatar (recomendada).** El Socio tiene seis cuentas abiertas en el Istmo, una por acto. Saldar una da un Sello, y con los seis se cierra su trato: ese es el final. Además, tú te ahogaste y volviste, pero alguien que iba contigo no: el Socio se quedó su Pulso como prenda. Cada Sello devuelve un recuerdo suyo, y el final lo trae de vuelta.
+- **B.** Los seis Sellos y el Socio, sin la persona perdida.
+- **C.** Reencender las seis Piedras Pintadas mayores que el Socio apagó. Es más de exploración que de historia.
+- O una idea tuya.
+
+**2. Si eliges A, ¿quién es la persona perdida?** Puede elegirla el jugador al crear el personaje (hermano, hermana, compañero o maestro) o ser siempre la misma. *Recomendación: que la elija el jugador.*
+
+**3. ¿Autorizas hacerlo ya en la rebanada 1–10?** Son tres piezas, y las cinco misiones principales quedarían unidas por esa historia (REB-18):
+- una escena corta al empezar: el naufragio, la voz del Socio y el despertar en Iguanera;
+- un panel «Rumbo» con los seis Sellos vacíos y el siguiente paso;
+- una línea de objetivo fija en la pantalla.
+
+*Recomendación: sí.*
+
+**4. Tutorial elegible (REB-19): ¿te vale este orden y estas piezas?** Al llegar a Iguanera se elige hacerlo o saltarlo. Si se cierra el juego, se sigue en el primer paso sin cumplir.
+
+| Paso | Qué enseña | Pieza que da |
+|---|---|---|
+| 1 | Moverse, la cámara y hablar con el guardaparque | Sombrero |
+| 2 | Golpe básico y hechizos, en la primera misión | Arma de su clase |
+| 3 | Invocar la mascota y verla luchar | Amuleto de mascota |
+| 4 | Pescar para Nena | Botas |
+| 5 | Fabricar algo en un taller | Cinturón |
+| 6 | Diario de misiones y recompensas | Capa |
+| 7 | La lancha al continente | Anillo, y un bono de set pequeño |
+
+- **4a.** ¿Este orden y estas piezas? *Recomendación: sí. Ahora hay además una misión tutorial por oficio, y los pasos 4 y 5 pueden usarlas.*
+- **4b.** ¿Quien lo salta se queda sin pociones ni pergaminos de inicio? *Recomendación: sí.*
+- **4c.** ¿Se puede activar más tarde si se saltó? *Recomendación: sí, hablando con el guardaparque.*
+
+# B. Ritmo del 1 al 10
+
+**5. Ritmo de los hechizos (PN1-17).** Dijiste que se aprenden demasiado rápido y que hay fuertes a nivel bajo. Propuesta: dos hechizos sencillos a nivel 1 y uno nuevo a los niveles 3, 5, 7, 9 y 10. Son 7 al llegar al 10, en vez de 8 o 9. El daño no cambia. ¿Lo aplico? *Recomendación: sí.*
+
+| Nivel | Vanguardia | Tejedora | Cazador |
+|---|---|---|---|
+| 1 | Remolino de brasas y Marca abrasadora | Chispa y Silbido de vértigo | Flecha de caza y Cruz de junco |
+| 3 | Rugido de hierro | Enfoque de tormenta | Ojo de halcón |
+| 5 | Mina de brasa | Vendaval de plomo | Flecha de pólvora |
+| 7 | Tajo sísmico | Retroceso helado | Flecha de enredadera |
+| 9 | Embestida | Nova de escarcha | Salto de garza |
+| 10 | Golpe aturdidor | Paso de relámpago | Disparo perforante |
+
+Los demás pasan a los niveles 12–14. Un personaje ya guardado conserva lo que aprendió.
+
+**6. Corte de XP de oficio (PN1-18): ¿59 o 60 niveles?** Tus dos ejemplos no cuadran: el cedro de nivel 1 que deja de dar «a partir del 60» son 59 niveles, y el de nivel 10 «a partir del 70» son 60. Hoy está en 60, así que el cedro deja de dar en el 61. *Recomendación: dejar 60.*
+
+**7. ¿Hasta qué nivel llegan los oficios?** Hoy el máximo es 20, así que ese corte todavía no actúa. *Recomendación: dejar 20 mientras el contenido sea 1–10 y subirlo con cada región.*
+
+**8. La pesca es mucho más lenta.** Del 1 al 10, simulado: leñador 76 min, campesino 85, minero 89 y pescador 206. ¿La acercamos a los demás? *Recomendación: sí, a unos 90 min subiendo su XP, sin cambiar lo que tarda en picar.*
+
+**9. ¿Añadimos recursos de nivel 3, 7 y 9 para los recolectores?** Hoy suben con los de nivel 1 y 5, y los tramos 4→5 y 9→10 se hacen largos. Piden modelos nuevos de Codex. *Recomendación: después de la rebanada; los seis oficios ya llegan al 10.*
+
+**10. El nivel 9→10 es el más largo.** El personaje llega al 10 en 55–76 min simulados, y de ellos 25–45 se van en ese último nivel, porque casi no quedan misiones. ¿Añadimos dos o tres misiones de nivel 8–10? *Recomendación: sí, dentro de la historia que elijas en la 1.*
+
+**11. «Los que espantan las luces» (PN1-26).** Salen seis duendes juntos (niveles 4–6), atacan a la vez y mataron a un personaje de nivel 6. La misión se toma a nivel 4. ¿Los dejo así o salen en grupos más pequeños? *Recomendación: dos grupos de tres.* Capturas: `work/claude-pn1-misiones/pn1-26/shots/`.
+
+# C. Jefe, zona y nombres
+
+**12. El Comejenal mayor (REB-18).** Ya tiene un ataque nuevo en cada una de sus tres primeras fases, pero cae en 6–30 s a nivel 10. Está apagado. ¿Lo enciendo así, o quieres un combate más largo? *Recomendación: más largo, de 60 a 90 s, subiendo solo su vida, y encenderlo después de medirlo.* Capturas: `work/claude-reb18/capturas/`.
+
+**13. Lobo alfa en el camino de la Fonda.** Un lobo de nivel 6 mató a un personaje de nivel 4 que iba de la Fonda a la Cocuyera. ¿Lo alejamos del camino? *Recomendación: sí.*
+
+**14. Campamento de la Cocuyera (PN1-26).** Chelo Pimentel y Doña Cleta viven de momento en la Fonda. Para que tengan campamento propio hay que elegir dos cosas:
+- **14a. Su canción.** *Recomendación: una pieza tranquila de noche, nueva, con muestra de 30 s para que la apruebes.*
+- **14b. Su greca**, la franja decorativa que identifica cada zona. *Recomendación: la de zigzag que ya usa la Cocuyera.*
+
+**15. Nombres de las franjas 3–10 (PN1-25).** Provisionales: **Monte de Pedasol** (3–6), **Sabana de los Gallotes** (5–7) y **El Comejenal** (7–10). ¿Se quedan? *Recomendación: sí.*
+
+**16. Luz Vergara, la pescadora.** Está en el muelle porque todo PNJ tiene que estar en zona segura. ¿La dejo ahí o hago segura la orilla del estanque y la muevo? *Recomendación: dejarla en el muelle; si se hace segura la orilla, los enemigos dejan de entrar.*
+
+**17. Muros en Estero helado y Flecha de brea (RD-06).** Retroceso helado ya deja un muro de hielo sólido. Los otros dos dejan una zona que daña, y un muro dentro echaría a los enemigos de ella. ¿Les ponemos muro? *Recomendación: no; que se queden con su zona.* Si lo quieres, dime si va en el centro, en el borde lejano o alrededor.
+
+# D. Modelos por aprobar
+
+**18. Los seis héroes nuevos, hombre y mujer de cada clase.** Aprobaste el avance masculino el 2026-12-18; falta tu visto bueno de los seis ya en el juego. Míralos en el creador de personaje y montados. ¿Se quedan?
+- Si se quedan, propongo cerrar el arreglo del anillo rojizo del cuello (CDX-PJ-12), que era de los héroes anteriores.
+
+**19. Falcopama pulida (CDX-MASC-02).** Cabeza más alta, frente menos abultada, los dos ojos visibles y alas mejor plegadas. ¿Sustituye a la del juego? *Recomendación: sí.* Comparativa: `work/codex-falcopama-diseno/falcopama-antes-despues.jpg`.
+
+**20. Tu casa (CLA-CASA1, JL-174).** Láminas en `work/claude-casa1/v2/` y captura en `work/claude-casa1/enjuego.jpg`.
+- **20a.** ¿Qué no se parece? Las tres recámaras van a la izquierda; baño, cocina y lavandería, a la derecha.
+- **20b.** ¿Se queda al sureste de Villa Raspadura, en (170, 175), o va en otro sitio?
+- **20c.** ¿Será la casa del jugador, con interior, o solo decorado?
+
+# E. Trabajo técnico
+
+**21. Segunda tanda de arquitectura (ARQ-07 a ARQ-14).** La primera, ARQ-01 a ARQ-06, está hecha. Esta sigue partiendo los archivos más grandes sin cambiar cómo se juega. Detalle en [ARQUITECTURA](ARQUITECTURA.md). ¿La autorizas? *Recomendación: sí a ARQ-07, 08, 09 y 10 después de tu veredicto de la rebanada; las otras, más adelante.* ARQ-13 añade una dependencia de pruebas, que no va en el juego.
+
+**22. Bases de modelos gratuitas (ASSET-FACTORY-01).** ¿Autorizas descargar bases de dominio público (CC0) de Quaternius para cuadrúpedo, bípedo y mascota? Antes de cada una te digo archivo, página y tamaño. *Recomendación: no hace falta ahora; Codex las está modelando.*
+
+**23. Esqueletos automáticos en el PC de Windows.** ¿Instalas UniRig o SkinTokens? Y Hunyuan3D, cuya licencia excluye la UE, el Reino Unido y Corea del Sur, ¿se descarta? *Recomendación: no instalar nada todavía y descartar Hunyuan3D.*
+
+**24. Menos trabajo de dibujo por personaje (PAL-ATLAS).** Cada uno se dibuja en 6–14 pasadas y bajaría a 1–2 sin perder colores. ¿Lo autorizas? *Recomendación: sí, cuando termine la revisión de rendimiento que está en marcha.*
+
+**25. Cara de referencia de la heroína y el héroe.** Los retratos no se parecen al modelo 3D. ¿Manda el retrato o el modelo? *Recomendación: si apruebas los héroes de la 18, mandan ellos y se rehacen los retratos.*
+
+# F. Puede esperar
+
+**26. Duración de las peleas normales (JL-417).** ¿Cuánto debe durar un enemigo de tu nivel? Medido con un jugador malo y uno bueno: 4 s en el nivel 1–10, 10–22 s en el 10–20 y 11–24 s después. *Recomendación: decidirlo al hacer la franja 10–20.* Tabla por región: `work/junie-jl392/COMPARADA.md`.
+
+**27. Actualizaciones del juego (Q20, DIST-01).** ¿Vale que el lanzador traiga los cambios con `git pull` y recompile en cada máquina? *Recomendación: sí, mientras solo juguéis tus máquinas y tú.*
+
+**28. Característica principal a nivel 200 (Q21).** ¿Se queda la curva o se baja? *Recomendación: dejarla hasta que haya contenido de ese nivel.*
+
+**29. Vida en el equipo (Q22).** ¿Vale poner Vida directa en vez de Vitalidad? Cada punto de Vitalidad da 5 de Vida, y así la ficha dice lo que suma. *Recomendación: sí.*
+
+**30. Reforja (Q23, EQ-08).** Un sello que sueltan los jefes abre ranuras en una pieza, y en ellas se ponen piedras que suben una estadística elegida, no al azar. Detalle en [Equipo y conjuntos](diseno/07_EQUIPO_Y_CONJUNTOS.md), apartado «Reforja».
+- **30a.** ¿Te convence? *Recomendación: sí.*
+- **30b.** ¿Sin riesgo, o puede fallar y perderse la piedra (la pieza nunca empeora)? *Recomendación: sin riesgo; el freno es lo que cuesta.*
+
+**31. Altura en el creador de personaje (Q24).** Hoy va de 0,94 a 1,06. ¿Se amplía? *Recomendación: no; con más diferencia el equipo deja de encajar bien.*
+
+**32. Clima (JL-375).** ¿Añadimos tormenta y sonidos propios de cada clima? *Recomendación: después de la rebanada.*
+
+**33. Arte anterior sin revisar (Q16).** Fuego A, B o C, primer lote de equipo, pila de leña, tres enemigos de cripta, gallote orgánico y tijereta blanca. *Recomendación: descartar lo que Codex ya rehízo; te preparo una lámina con lo que quede.*
+
+# G. Probar en el juego
+
+Nada de esto frena el trabajo. Si algo falla, di dónde y qué hacías.
+
+- **Rendimiento (WIN-01, PERF-01)**: en Windows, con `npm start` y en pantalla completa, por el pueblo, el campo y la cripta. Anota dónde da tirones y cuánta memoria usa.
+- **La Cocuyera**: la cadena entera, de Chelo en la Fonda hasta el frasco del hada en el fondo de la cueva.
+- **Cripta (JL-381)**: entra con Berto, compra a Chalo, vuelve con Nina y pesca. Decide en qué pisos van Chalo y Nina, qué vende él, sus nombres y si «el pueblo» es la Piedra de casa o la última que elegiste.
+- **Canciones de pueblo (AUD-CTX-07)**: Chitrí, Iguanera, Pedasol, Punta Venada y Cambutal. Muestras de 30 s en `work/claude-aud-regiones/salida/`.
+- **Monturas (CLA-MON1)**: mula, caballo, tapir y aves; el jinete va sentado, sin flotar ni cruzar las piernas.
+- **Ajuar de la Diablica (EQ-10c)**: quítate y ponte piezas andando, montado y con la mochila abierta.
+- **Hechizos libres (GCD-01)**: un ataque y enseguida una defensa o un movimiento; salen los dos.
+- **Barra de hechizos (HUD-ROJO-02/03, CLA-BAR1)**: ya no se pone roja al apuntar lejos. Si tu perfil deja el hueco abajo, arrástrala una vez y cierra el candado.
+- **Creador de personaje (CLA-CR1)**: altura y complexión.
+- **Regeneración (REGEN-01)**: ya no sale el +1 verde cada segundo.
+- **Fichas de objetos (EQ-07)**: niveles 40 y 200. Muestra en `work/claude-items1118/fichas_electron.txt`.
+- **La Espeja**: modelo y danzas, en Partidas de prueba → «Cripta · jefes».
+- **Prueba del 2026-11-09, sin hacer**: Tormenta 5, Curandera 8 con la tortuga, apuntar y cancelar un hechizo, menú ESC con el mundo vivo, ballesta cambiando de objetivo, y espectro (recorrido, Alzador y guardar).
+
+**Audio**
+- **Para escuchar**: tres piezas de cripta (descenso, velas y ecos) y sus versiones de 8 bits en `work/claude-aud-cripta/salida/`. Dime cuáles sirven.
+- **En el PC de Windows**: abre una sesión de Claude allí y pídele **AUD-IA-01**. Instala ACE-Step Studio y hace el piloto, según [GUIA_AUDIO_MCP](GUIA_AUDIO_MCP.md).
