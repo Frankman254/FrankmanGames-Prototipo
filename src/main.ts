@@ -64,6 +64,7 @@ import { CombatLog } from './ui/combatLog';
 import { Input, MoveClickHold } from './ui/input';
 import { mountMenus, type Action, type MapFrame } from './ui/menus';
 import { buildMapFrame, buildMapWorld } from './ui/map/mapFeed';
+import { dungeonLandmarks } from './ui/map/mapFeedLogic';
 import { minimapWalkTarget } from './ui/map/mapLogic';
 import { DEFAULT_OPTIONS, loadOptions } from './ui/menus/saveStore';
 import { mountAudio } from './audio/director';
@@ -3076,7 +3077,8 @@ function mapFrame(s: GameSession): MapFrame {
         waters: overworld.def.ponds,
         names: { ...data.rpg.merchants, ...data.rpg.npcs },
         stones: stonesDef.stones.map((z) => ({ id: z.id, name: z.name, ...stoneAt(z), known: stones.knows(z.id) })),
-        landmarks,
+        // MAPA-MAZ-01: la boca de cada mazmorra, del registro.
+        landmarks: [...landmarks, ...dungeonLandmarks(dungeons)],
         dungeonFloor: crypt?.floor ?? null,
         dungeonFeatures,
         showRoute: lastOptions?.showPath ?? true,

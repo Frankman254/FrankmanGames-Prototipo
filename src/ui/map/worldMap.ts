@@ -715,7 +715,7 @@ export class WorldMap extends Panel {
             // F09: edificios y puntos de interés del mundo.
             if (this.layers.landmarks) {
                 for (const lm of f.landmarks) {
-                    if (!seen(lm)) continue;
+                    if (!(lm.known || seen(lm))) continue;
                     const q = P(lm);
                     icons.push({
                         id: `lm:${lm.kind}:${Math.round(lm.x)}:${Math.round(lm.y)}`,

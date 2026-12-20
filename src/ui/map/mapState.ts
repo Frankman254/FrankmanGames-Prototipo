@@ -67,6 +67,8 @@ export interface MapLandmark extends Vec {
     /** Tipo de marcador: 'castle', 'bank', 'workshop', 'dock', 'boat', 'dungeon', 'house'. */
     kind: string;
     name?: string;
+    /** MAPA-MAZ-01: se ve aunque esa parte del mapa siga sin explorar (las bocas de mazmorra). */
+    known?: boolean;
 }
 
 /** Punto de interés de un piso de mazmorra (DUN-06). */

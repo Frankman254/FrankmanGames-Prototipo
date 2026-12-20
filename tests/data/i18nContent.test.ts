@@ -20,6 +20,7 @@ const FILES = [
     'data/stones.json',
     'data/weather.json',
     'data/dungeons/cripta-tulivieja.json',
+    'data/dungeons/cueva_cocuyos/dungeon.json',
     'data/appearance.json',
     'data/death.json',
     'data/enemies.json',

@@ -56,6 +56,10 @@ export class Minimap {
     private insideKey = '';
     readonly el: HTMLElement;
     private readonly canvas: HTMLCanvasElement;
+    /** MAPA-MAZ-01: marcas con nombre del último dibujo, para el título al pasar el ratón. */
+    private named: { x: number; y: number; name: string }[] = [];
+    private questTitle = '';
+    private hover: string | null = null;
     private readonly title: HTMLElement;
     private readonly northBtn: HTMLButtonElement;
     /** JL-103: etiqueta del modo de cámara junto al minimapa. */
@@ -127,6 +131,15 @@ export class Minimap {
             },
             { passive: false },
         );
+        // MAPA-MAZ-01: sobre una marca con nombre (una boca de mazmorra), su nombre; si no, la misión.
+        this.canvas.addEventListener('pointermove', (e) => {
+            const r = this.canvas.getBoundingClientRect();
+            const x = e.clientX - r.left;
+            const y = e.clientY - r.top;
+            this.hover = this.named.find((m) => Math.hypot(m.x - x, m.y - y) <= 9)?.name ?? null;
+            this.canvas.title = this.hover ?? this.questTitle;
+        });
+        this.canvas.addEventListener('pointerleave', () => (this.hover = null));
         // MAPA-RUTA-01: pulsar el mapa manda caminar hasta ahí (el grande, en ▦ y en su tecla).
         this.canvas.addEventListener('pointerdown', (e) => {
             const at = this.worldAt(e.clientX, e.clientY);
@@ -558,10 +571,13 @@ export class Minimap {
             if (inBox(q)) drawMarker(ctx, 'flag', q.x, q.y, s, C.flag);
         }
         // F09: edificios y puntos de interés del mundo.
+        this.named = [];
         for (const lm of f.landmarks) {
             const q = P(lm);
-            if (inBox(q) && seen(lm))
-                drawMarker(ctx, lm.kind as import('./mapDraw').MarkerKind, q.x, q.y, s * 1.1, C.stone);
+            if (!inBox(q) || !(lm.known || seen(lm))) continue;
+            drawMarker(ctx, lm.kind as import('./mapDraw').MarkerKind, q.x, q.y, s * 1.1, C.stone);
+            // MAPA-MAZ-01: el nombre al pasar el ratón (en píxeles de CSS).
+            if (lm.name) this.named.push({ x: q.x / dpr, y: q.y / dpr, name: lm.name });
         }
         // Jugador: en el centro; la flecha mira hacia donde mira el personaje (MAPA-01).
         drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
@@ -594,8 +610,9 @@ export class Minimap {
             const b = clampToBox(P(f.quest), px, 22 * dpr, py);
             if (!b.outside) drawMarker(ctx, 'quest', b.x, b.y, s * 1.1, C.quest);
             else drawEdgeArrow(ctx, b, C.quest, dpr);
-            this.canvas.title = f.quest.label;
-        } else this.canvas.title = '';
+            this.questTitle = f.quest.label;
+        } else this.questTitle = '';
+        this.canvas.title = this.hover ?? this.questTitle;
     }
 }
 

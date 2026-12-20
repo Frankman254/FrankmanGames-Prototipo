@@ -1,5 +1,23 @@
 import type { LevelColorDef } from '../../data/zonesSchema';
+import { tr } from '../../i18n';
 import { levelColor } from '../../sim/zones';
+import type { MapLandmark } from './mapState';
+
+/**
+ * MAPA-MAZ-01: una marca en la boca de cada mazmorra del registro (`loadDungeons`), con su nombre en
+ * el idioma de ahora. Conocidas desde el principio: la niebla no las esconde.
+ */
+export function dungeonLandmarks(
+    dungeons: Readonly<Record<string, { name: string; entrance: { x: number; y: number } }>>,
+): MapLandmark[] {
+    return Object.values(dungeons).map((d) => ({
+        kind: 'dungeon',
+        x: d.entrance.x,
+        y: d.entrance.y,
+        name: tr(d.name),
+        known: true,
+    }));
+}
 
 export interface MapEnemyMarkerInput {
     pos: { x: number; y: number };
