@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · PERF-01, los recursos del mapa quedan congelados (Claude)
+
+- El motor recalculaba en cada fotograma la matriz de 242 mallas de recursos (piezas y envolturas invisibles para el clic) que no se mueven. Ahora se calculan una vez y se congelan (`gatherView.ts`), y se recalculan al agotarse o volver, porque cambian de tamaño.
+- Mallas quietas sin congelar (build): pueblo 798→558, Iguanera 679→437. Se ven igual: lleno, agotado (encogido y gris) y de vuelta.
+- Prueba: `tests/render/perf01_recursosCongelados.test.ts`. Evidencia: `work/claude-perf01/sonda-congelar-antes.json`, `sonda-congelar.json`, `recurso-lleno.png`, `recurso-agotado.png`, `recurso-vuelve.png`.
+
 ## 2026-12-20 · PERF-01, el cambio de zona ya no acumula memoria (Claude)
 
 - Seis vueltas por las piedras Iguanera, Pedasol, Chitré, David y Raspadura (build): el heap subía unos 55 MB por vuelta (606→978 MB) con el mismo número de mallas.

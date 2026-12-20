@@ -37,6 +37,16 @@ function pickOf(mesh: { metadata?: unknown } | null | undefined): GatherPick | n
     return md?.gather ?? null;
 }
 
+/**
+ * PERF-01: un recurso no se mueve. Sus piezas y envolturas calculan la matriz una vez y la
+ * congelan; el motor deja de repasarlas en cada fotograma y en cada pase. Solo cambian de
+ * tamaño al agotarse o volver, y entonces se vuelven a calcular aquí.
+ */
+function settle(els: NodeEls): void {
+    els.root.computeWorldMatrix(true);
+    for (const m of els.meshes) m.freezeWorldMatrix();
+}
+
 export class GatherView {
     private readonly nodes = new Map<number, NodeEls>();
     private readonly stations = new Map<string, TransformNode>();
@@ -117,6 +127,7 @@ export class GatherView {
                 m.material = visual.depleted ? this.spent : this.nodeMaterial(kind, i);
                 setHalo(m, visual.haloEnabled);
             });
+            settle(els);
         }
     }
 
