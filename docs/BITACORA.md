@@ -23,7 +23,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - El seguimiento de misiones sin sitio guardado se coloca bajo el minimapa, y se recoloca si este se mueve o cambia de tamaño. Lo que guardó el jugador no se toca.
 - El aviso de misión y los mensajes salen bajo la barra de zona: la cola de arriba ignoraba lo que fija el perfil.
 - Opciones dice que el idioma cambia al momento, también en la partida (comprobado en Electron).
-- Electron a 1920×1080, 1280×720 y 1024×640, con el perfil por defecto y con uno guardado: `work/claude-mapa-principales/`. La flecha de `a1_cruce` está probada con tests y datos, no recorrida en Electron.
+- Electron a 1920×1080, 1280×720 y 1024×640, con el perfil por defecto y con uno guardado: `work/claude-mapa-principales/`. Flecha en Electron: `a1_cruce` apunta a (800, 240) y `q_ofi_pesca` a (752, 214) (`flecha-*.jpg`).
 
 ## 2026-12-20 · REB-14, memoria del mundo (Claude)
 
