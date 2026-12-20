@@ -223,3 +223,48 @@ Solo para que no quede suelto; nada de esto está aprobado.
 | Águila harpía | Cadena de misiones propia, independiente de la historia central |
 | Castillos e interiores | Los fuertes de la costa caribe (Colona) y las casas de cada pueblo |
 | Eventos de temporada | Carnavales, Corpus y fiestas patronales, fuera de la historia central |
+
+## Actualización del creador (2026-12-20): rumbo de la rebanada 1-10
+
+Responde a las preguntas 1–40 de [ACCIONES_CREADOR_HASTA_2026-12-20](../historico/ACCIONES_CREADOR_HASTA_2026-12-20.md). El texto íntegro está en [RESPUESTA_CREADOR_2026-12-20](../historico/RESPUESTA_CREADOR_2026-12-20.md), que manda sobre este resumen.
+
+**Meta única**: que una persona nueva juegue del nivel 1 al 10, entienda el mundo, disfrute del combate, recuerde a sus personajes y quiera seguir. Nada de nivel 200, sistemas nuevos ni modelos nuevos antes de cerrar esa primera hora. Prioridades:
+- **P0, experiencia inicial**: historia, tutorial sin bloqueos, aviso de equipo, paso entre misiones y tope de XP.
+- **P1, rebanada jugable**: Iguanera, lancha, Pedasol, Sabanas, Comejenal Mayor, y las misiones de nivel 8–10.
+- **P2, calidad visual y jugabilidad.**
+- **P3, balance y pruebas.**
+
+**Para aceptar un trabajo**:
+- Compilar o pasar pruebas no basta. Lo visual o jugable necesita evidencia en Electron.
+- Cada bloque se cierra informando qué cambió, qué experimenta el jugador, qué pruebas pasaron, qué se vio en Electron y qué falta o necesita su aprobación.
+- No se duplica trabajo de Junie ni de Codex.
+- No se tocan sistemas grandes por aprovechar inferencia.
+
+| Tema | Decisión |
+|---|---|
+| Historia (1) | Dirección A, provisional: las seis cuentas del Socio y la búsqueda de alguien perdido. Respeta el Pulso, las Piedras Pintadas, la Compañía del Atajo y las seis regiones |
+| Persona perdida (2) | Un compañero o compañera de travesía ligado al naufragio. Sin selector nuevo en el creador. Antes, una propuesta breve: quién es, su relación con el protagonista y cómo pesa en la historia sin quitar libertad |
+| Historia desde nivel 1 (3) | Sí: escena breve del naufragio, primera pista del Socio y una dirección clara. «Rumbo» reutiliza el seguimiento de objetivos; nada nuevo y redundante en el HUD |
+| Tutorial (4) | Opcional. Saltarlo nunca quita equipo esencial ni bloquea. Lo fundamental se consigue por misión o se recupera después. Se aprende a equiparse antes del primer combate peligroso |
+| Hechizos (5) | Probar siete hasta nivel 10, con desbloqueos en 3, 5, 7, 9 y 10. Primero se comparan las tres clases; nada demasiado fuerte al principio; las partidas existentes conservan sus hechizos |
+| Oficios (6, 7, 8, 9) | Corte de 60 niveles para la XP de oficio y máximo provisional 20. El pescador progresa a un ritmo parecido al de los demás oficios, sin cambiar cómo se pesca. Recursos nuevos de 3, 7 y 9: pospuesto |
+| Del 9 al 10 (10) | Prioridad alta: dos o tres misiones con contexto, personajes, recompensas y consecuencias. No subir la XP de los enemigos |
+| Duendes (11) | Dos grupos de tres con distancias de agresión razonables; un nivel 4–6 puede ganar |
+| Comejenal Mayor (12) | Culminación de la rebanada: 60–90 s de combate bien jugado, por fases, invocaciones, avisos y mecánicas, no solo vida. Mediciones al creador antes de activarlo |
+| Lobo alfa y caminos (13) | Lejos del camino principal. Caminos seguros para su nivel; peligros opcionales señalizados |
+| Cocuyera (14) | Se conserva la greca de zigzag. Audio: primero los ambientes existentes; si no encajan, muestra original de 30 s |
+| Nombres y sitios (15, 16) | Provisionales: Monte de Pedasol, Sabana de los Gallotes, El Comejenal. Luz Vergara sigue en el muelle |
+| Estero helado y Flecha de brea (17) | Sin muros; conservan sus zonas de daño y control |
+| Personajes VRoid (18) | Base de prueba, no aprobación. Revisión en Electron de hombre y mujer de cada clase: ropa básica, colores, cuatro caras, cuatro peinados, ojos, cejas, complexión, movimiento y equipo. La clase se reconoce sin arma. Todos los colores los elige el jugador; ninguno fijo en los materiales. No se generan seis nuevos sin demostrar antes una mejora clara |
+| Falcopama (19) | Candidata; se compara en el juego antes de sustituir |
+| Casa del creador (20) | Fuera de la rebanada; se conserva lo hecho |
+| Arquitectura y herramientas (21–24) | ARQ-07…14 aplazadas salvo bloqueo concreto. Sin descargar bases ni instalar UniRig, SkinTokens o Hunyuan3D. PAL-ATLAS, después de una medición de rendimiento verificable y conservando la personalización |
+| Retratos (25) | Se rehacen desde el modelo 3D aprobado; aún no hay modelos aprobados |
+| Peleas (26) | Medir normales, élites y jefes. Ni comunes que mueren sin hacer nada ni esponjas de vida |
+| Actualización (27) | `git pull` y recompilar solo en máquinas de desarrollo |
+| Congelado (28–33) | Nivel 200, Vida de equipo y Reforja congelados. Límites de altura actuales. Clima avanzado después. El arte descartado se archiva sin borrar originales ni procedencia |
+| Fallos (34–36) | Aviso claro para equipar arma y ropa, que se va al equiparse. Una principal que pide nivel 5 u 8 sigue en el diario con su requisito y señala secundarias. Aurelio en la Fonda, con diálogos y marcadores corregidos |
+| XP (37) | Prioridad alta: nada de decenas de miles de XP por un monstruo muy superior. Dos o tres alternativas de tope con la XP real, comparadas, que conserven el incentivo del reto; nadie salta varios niveles en un combate |
+| Flecha de caza (38) | No se sube a 14. Medir rotaciones, recuperación, ataques básicos y XP entre los niveles 1–10 antes de proponer coste |
+| Guardián de la Cueva (39) | Original, nivel ~7, ataque en área avisado y una mecánica distintiva. Cifras y comportamiento al creador primero |
+| Llave de la Cueva (40) | Se gasta al entrar. La primera, garantizada por misión. Para repetir: medir el 20 % y proteger contra rachas sin llave |

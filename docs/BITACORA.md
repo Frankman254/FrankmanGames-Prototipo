@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · Rumbo de la rebanada: respuestas 1–40 y tablero P0–P3 (Claude, coordinador)
+
+- El creador respondió a las 40 preguntas y fijó una meta única: la primera hora, del nivel 1 al 10. Su texto está íntegro en `historico/RESPUESTA_CREADOR_2026-12-20.md`; el resumen va en `diseno/00_DECISIONES.md`.
+- `TAREAS.md` queda en un tablero corto por prioridad, de P0 a P3, con la regla de aceptación nueva: evidencia en Electron y un informe de cinco puntos. Lo demás pasa a «En pausa», sin borrarse; el tablero anterior está íntegro en `historico/TAREAS_HASTA_2026-12-20.md`.
+- `ACCIONES_CREADOR.md` se queda sin preguntas abiertas. Solo lista las entregas que llegarán al creador y las pruebas de la rebanada. Las preguntas respondidas están en `historico/ACCIONES_CREADOR_HASTA_2026-12-20.md`.
+
 ## 2026-12-20 · REB-14, el mundo vuelve tras reiniciarse la tarjeta gráfica (Claude)
 
 - El dibujo ya no se para: el fotograma que llega con el contexto recién perdido se descarta en vez de romper el bucle (`src/app/frameLoop.ts`). Con el contexto sano, un error sigue saliendo.
