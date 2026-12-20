@@ -404,6 +404,25 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Electron en `work/claude-pn106/`: `viaje.log`, `orient.log` (motor 3,1 m detrás del avance en los dos sentidos) y `shots/`.
 - Validación: `tests/world/pn1_06_lancha.test.ts` (12), `tests/world` (895). Los 6 fallos de `npm test` que quedan (iconos, i18n, objetos sin fuente, T12) son de trabajo sin publicar de otras sesiones.
 
+## 2026-12-18 · CDX-PJ-V2, cuerpo femenino común (Codex)
+
+- Base anatómica única ajustada y aplicada a las tres clases femeninas, con ropa separada. Renders de Blender de cuatro vistas y carrera, y validación binaria de los 5.356 vértices/pesos y rig/18 animaciones. Los tres recursos cargan en el creador de Electron; Tejedora en movimiento. Fuente `arte/blender/heroes_vroid/base_femenina.blend` y evidencia `work/codex-personajes-comunes/`. Sigue pendiente aprobación visual y encaje de equipables.
+
+## 2026-12-18 · CDX-PJ-V2, Vanguardia de Brasa (Codex)
+
+- Revisada la base anatómica femenina antes del vestido: reconstrucción continua de las coordenadas de la malla VRoid original, preservando pesos y rig. Morfos corporales reconstruidos en cero. Renders de frente, perfil, espalda, tres cuartos y carrera, editable independiente en `work/codex-vanguardia-vroid/mujer/cuerpo/cuerpo-v3/`. Ambas Vanguardias tienen chaleco separado, faja, paños, hombrera e insignia de llama. Se conservaron las cuatro variantes de rostro, cejas y pelo y los 68 huesos/18 clips exactos por sexo.
+- Se estabilizó el iris de los Cazadores y Vanguardias con una superficie unlit que conserva el tinte HEX. Se descartó iluminar las demás capas del ojo al comprobar bordes excesivamente blancos. Los pilotos se probaron en Electron, en el creador y en desplazamiento. Typecheck y 20 pruebas focalizadas pasaron. El ajuste de escudos, gorros, capas y armas queda registrado para otra tarea. Evidencia en `work/codex-vanguardia-vroid/electron/`.
+
+## 2026-12-18 · CDX-PJ-V2, identidad de los arqueros del manglar (Codex)
+
+- Carcaj hueco de fibra trenzada con cinco flechas, plumas modeladas, herrajes de bronce, insignia de mangle y arnés permanente en ambos sexos. Cinturón masculino reconstruido según la sección de cintura de la camisa y pantalón reales, con los paños bajo la faja. La camisa tiene malla independiente, holgura, ribete y albedo textil. Se conservaron paleta HEX y los 68 huesos y 18 clips exactos.
+- Electron: creador de ambos sexos, carrera y cambio de pecho, cintura y espalda de La Diablica Espeja. Las cinco piezas de identidad continuaron presentes. Typecheck y 20 pruebas de validadores GLB, masa corporal y apariencia pasaron; evidencia en `work/codex-cazador-vroid/identidad/final/electron/` y editables en ambas carpetas de identidad.
+
+## 2026-12-18 · CDX-PJ-V2, Cazador y Cazadora personalizables (Codex)
+
+- Cazador masculino probado en juego con el alias específico, y Cazadora revisada. Ambos conservan los 68 huesos, matrices de bind y 18 clips originales. Los dos cargan las cuatro variantes de rostro y cejas, los tres peinados modelados y el rapado. Se comprobó el cambio real de ojos, pelo y cejas, piel, color de ropa primario y secundario vía HEX y los controles de complexión y altura. Pantalones con color secundario y albedo oscuro, rubor localizado en textura.
+- El archivo `src/main.ts` estaba vacío y provocaba pantalla negra. Recuperado exactamente de HEAD; `npm run dev` abre menú, creador y mundo. El Cazador se desplazó 7,62 m y ejecutó Correr y Reposo. Se verificó que las apariencias HEX seleccionadas de ambos sexos se mantienen al crear la partida, con `guardar_apariencia_m.log` y `guardar_apariencia.log`. Typecheck y build pasaron; suite 6047 aprobadas, 9 fallos de otros sistemas (audio, traducciones, clima, vegetación y servidor local), 1 pendiente. Evidencia y capturas en `work/codex-cazador-vroid/juego-prueba/`. Pendiente acabado de holgura de prendas en contexturas extremas.
+
 ## 2026-12-17 · PN1-19, los pescados son recursos y cada uno pica a su nivel (Claude)
 
 - Los seis peces de `data/rpg/items.json` pasan de consumibles a recursos: se les quita `use` y tienen nivel propio (1, 2, 3, 4, 6 y 8, `PROPUESTA`). `fishTableForLevel` (`src/rpg/fishCatalog.ts`) quita de la tabla de pesca los peces de más nivel que el pescador.
@@ -418,6 +437,10 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Contra el abuso, cada captura suma presión al estanque, la presión baja con el tiempo y el banco agotado tarda `respawnSeconds × (1 + presión)` en volver, con tope `maxRespawnFactor`. Las cifras nuevas están en `data/rpg/fishing.json` como `PROPUESTA` (`shoals.fish`).
 - `WaterView` pinta las siluetas en la posición de cada pez y esconde las de los que huyeron o pescaste. Los modelos de CDX-PN1-02 y la forma del estanque (REB-14) siguen pendientes.
 - Validación: `tests/sim/pn1_20_peces.test.ts` (12 pruebas), `jl206_fishing`, `world` y `typecheck`.
+
+## 2026-12-17 · Cazadora del Manglar femenina, revisión a partir de la lámina (Codex)
+
+- Cazadora del Manglar femenina, primera revisión según la lámina original del creador del 2026-12-17. Malla nueva y modular con coleta, túnica, poncho, paños de cintura, bolsillos, guantes y botas. 68 huesos y 18 clips originales verificados. Hay 21.566 triángulos en la apariencia con coleta y 27.506 incluyendo alternativas. La revisión del parecido de la cara, las variantes de rostro y la personalización completa por prenda siguen pendientes. `work/codex-cazadora-guia/` contiene GLB, editable Blender, generador y `cazadora-comparativa.jpg`. FrankmanGames y Codex, licencia propia. La integración debe contemplar los nodos modulares nuevos y seleccionar la coleta (`Pelo_long`) en la apariencia base.
 
 ## 2026-12-16 · PN1-04, PN1-05 y PN1-10: misiones en orden, «?» y chat de misiones (Claude)
 
@@ -460,6 +483,24 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - `professionRewardXp()` (`src/rpg/professions.ts`) da 0 XP cuando el oficio está 60 niveles o más por encima del recurso o la receta (`rules.noXpGap`, cifra del creador). Por debajo del corte manda la cercanía de nivel de siempre. Lo usan recoger, fabricar y pescar. La pesca deja los 10 XP planos y mira el nivel del pez.
 - Informe de balance de los seis oficios en `work/claude-pn1-oficios/PN1-18.md`: huecos de los recolectores en los niveles 2–4 y desde el 10; nivel máximo de oficio 20, así que el corte aún no actúa. Sin cifras cambiadas salvo la del creador. Dudas en ACCIONES_CREADOR.
 - Validación: `tests/rpg/pn1_18_oficioXp.test.ts`, `npm test`, `typecheck` y `docs:check`.
+
+## 2026-12-16 · CDX-PJ-13, primer modelo de clase (Codex)
+
+- Primer Centinela masculino de clase entregado en `work/codex-cdxpj13/`. Malla nueva de 14.128 triángulos con cara y manos modeladas, chaqueta corta de la Vanguardia de Brasa, protecciones y telas propias. Los 68 huesos y 18 clips conservan sus datos originales. Comparativa de reposo, carrera y equipo en `centinela-comparativa.jpg`. El prototipo usa un peinado y un rostro. Revisión visual pendiente antes de extender la serie. FrankmanGames y Codex, licencia propia del proyecto.
+
+## 2026-12-16 · CDX-PJ-12, nuca y unión de la mandíbula (Codex)
+
+- Revisión del 2026-12-16. Se retiró la geometría que se solapaba bajo la mandíbula, se modeló una transición continua entre cabeza y cuello con pesos progresivos y se retocó el atlas alrededor de las orejas y la nuca. Seis cuerpos con la ropa base y seis vistas vestidas con el set. Editables, GLB y comparativas en `work/codex-cdxpj12-nuca/`. Autoría de FrankmanGames y Codex, licencia propia. Integración pendiente.
+
+## 2026-12-16 · CDX-MASC-02, ajuste de la silueta (Codex)
+
+- Revisión de silueta del 2026-12-16. La Falcopama lleva la cabeza más alta y una frente menos abultada para mostrar ambos ojos originales. Se ajustaron el hombro, el pliegue de las alas en tierra, la apertura de las remeras en vuelo, el borde de plumas del pecho y el ángulo de la cola. GLB, editable, comparativa y validación en `work/codex-falcopama-diseno/`. FrankmanGames y Codex, licencia propia del proyecto. Pendiente de integración.
+
+## 2026-12-16 · CDX-MASC-02 y CDX-PJ-12 (Codex)
+
+- Revisión del creador (2026-12-16). Cráneo de 0,622 a 0,587 m. Los ojos conservan la geometría dibujada, las tintas y la orientación originales, con relieve convexo de hasta 25 mm. GLB, editable, medidas y comparativa en `work/codex-falcopama-mirada/`. Integración pendiente.
+- Entrega de modelado (2026-12-16). El anillo aparecía al aplicar el tinte de piel a la primitiva del cuello, mientras el rostro conservaba su tono del atlas. Se pintaron los vértices de la unión para igualarla al atlas de cada cara. Las manos siguen usando su material teñible. Seis cuerpos, piezas originales del set, editables y comparativas frente y espalda con el tinte del juego en `work/codex-cdxpj12/`. Integración pendiente.
+- Cambios de FrankmanGames y Codex con licencia propia del proyecto. Evidencia visual en Electron y verificaciones en `validacion.log` de cada entrega.
 
 ## 2026-12-15 · La fonda de las Sabanas: Cuca Saavedra pasa a Toña Saavedra (Claude)
 
@@ -664,3 +705,10 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 **Hecho:** CLA-NPC-01 (se quitó el radio invisible de 2,5 m; `World.inCombat`, `setDialogue`; aviso en combate) y CLA-OFI-01 (gesto provisional por oficio con clips existentes, a la espera de los propios). Tareas nuevas: CDX-ANIM-OFI-01 (Codex: cinco clips y cuatro herramientas) y VFX-02 (Claude: perfil para cada hechizo de la rebanada; hoy 19 de 108 tienen). Propuesta de limpieza ARQ-01…06, sin autorizar.
 
 **Validación:** `tests/rpg/cla_npc01_dialogo.test.ts` y `tests/render/cla_ofi01_workAnim.test.ts`; Electron con la herrera de Villa Raspadura y con veta, cedro y bijao. Evidencia: `work/claude-auditoria/` (`INFORME.md`, `deps.txt`, `npc.js`, `oficio.js`) y capturas `work/claude-mazmorra/shots/{npc,oficio}-*.jpg`.
+
+## 2026-12-13 · Integración de CDX-PJ-10 y CDX-PJ-11: Diablica Espeja y cuerpos de los héroes (Claude)
+
+- Se copian al juego los seis sets de `work/codex-cdxpj11/*-piezas.glb` (`assets/models/sets/diablica_espeja/`), los seis cuerpos (`assets/models/heroes_h/`, `heroes_m/`) y sus editables. Mismos nodos, clips y huesos que antes; el código no cambia.
+- Electron, con la cámara de juego (tres cuartos desde arriba a 4 m, de frente y de espalda de cerca) y el set completo en los seis héroes: la falda es una campana redonda hasta encima de la rodilla, los hombros de las heroínas son caídos y las cintas del tocado nacen de la banda. Evidencia: `work/claude-pj11i/seis-heroes.jpg` y `work/claude-pj11i/pj11i-*.jpg`.
+- Queda visible un anillo rojizo en el cuello, entre el blusón y la cara, sobre todo en los héroes hombres. No se probó la carrera en el juego: Electron se cerró varias veces durante la sesión. La redondez en movimiento la mide Codex en `movimiento.json`.
+- Validación: `npm test` (5872 pruebas) y `npm run typecheck` en verde.

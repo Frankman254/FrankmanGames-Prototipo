@@ -55,6 +55,8 @@ Dos dudas de la sesión «PN1 · Oficios y pesca» (2026-12-16). El informe comp
 Preguntas y pruebas de antes de la rebanada. No frenan nada de lo que se está haciendo.
 
 - **PN1-26 · campamento de la Cocuyera:** para que Chelo Pimentel y Doña Cleta vivan en la Cocuyera hace falta una zona segura (`cocuyera_campamento`, lista en la sesión «REB-14»), y toda zona segura pide canción de pueblo y patrón propios. ¿Qué canción y qué patrón? Cuando el creador decida, se mueven los PNJ; hasta entonces esperan en la Fonda del camino.
+- **CDX-MASC-02 · Falcopama pulida (Codex, 2026-12-16):** cabeza más alta, frente menos abultada, los dos ojos visibles y alas mejor plegadas. Sigue sin integrar. ¿Sustituye a la que está en el juego? Comparativa: `work/codex-falcopama-diseno/falcopama-antes-despues.jpg`.
+- **REB-18 · duración del jefe:** el Comejenal mayor cae en 6–30 s a nivel 10 con las cifras copiadas de `crypt_warden`. ¿Se enciende así o quieres un combate más largo? Está apagado. Notas: `work/claude-reb18/NOTAS.md`.
 - **PN1-26 · dificultad de «Los que espantan las luces»:** la misión saca sus seis duendes juntos (niveles 4–6) y atacan a la vez. En Electron mataron al personaje a nivel 6, y la cadena se toma a nivel 4. ¿Se dejan así, salen en grupos más pequeños o con tope de nivel, como las misiones de Iguanera (REB-14)? Capturas en `work/claude-pn1-misiones/pn1-26/shots/`.
 
 ## Pregunta pendiente (ASSET-FACTORY-01: fábrica de assets)
