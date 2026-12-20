@@ -5,7 +5,7 @@
 import './styles/carga.css';
 import { tr } from '../i18n';
 import { UI_LAYER_Z } from './menus/windows';
-import { LOADING_TIPS, loadingProgressPercent, nextLoadingTipIndex, selectLoadingBackground } from './loadingScreenLogic';
+import { LOADING_TIPS, loadingProgressPercent, nextLoadingTipIndexFor, selectLoadingBackground } from './loadingScreenLogic';
 
 const LOADING_BACKGROUNDS: Record<string, string> = import.meta.glob('/assets/art/carga/*.jpg', {
     query: '?url',
@@ -149,7 +149,7 @@ export class LoadingScreen {
     private show(text: LoadingText): void {
         this.root ??= this.build();
         this.label(text);
-        this.tipIndex = nextLoadingTipIndex(this.tipIndex);
+        this.tipIndex = nextLoadingTipIndexFor(this.tipIndex, text.zone);
         this.tip.textContent = tr(LOADING_TIPS[this.tipIndex]!);
         this.root.classList.remove('fuera');
         this.root.hidden = false;

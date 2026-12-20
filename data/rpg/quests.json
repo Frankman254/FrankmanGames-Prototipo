@@ -574,7 +574,7 @@
             "fish_storm_eel"
           ],
           "count": 1,
-          "text": "Una anguila de tormenta de la poza"
+          "text": "Una anguila de tormenta de la poza (Pescador de nivel 4)"
         },
         {
           "type": "talk",
@@ -589,7 +589,7 @@
         { "id": "nena", "objectives": [1] }
       ],
       "offerText": "Nena y yo tenemos una apuesta desde el 2006. Yo digo que en la poza hay anguilas de tormenta, de esas que pican como un enchufe. Ella dice que me lo inventé para no pagarle un almuerzo. Sácame una y enséñasela. No hace falta que se la regales: con verla me basta. A ella no le basta, pero a mí sí.",
-      "progressText": "Las anguilas pican poco. Paciencia, y no te asustes si la caña da corriente.",
+      "progressText": "Las anguilas no pican a quien no tenga Pescador de nivel 4, y aun así pican poco. Paciencia, y no te asustes si la caña da corriente.",
       "readyText": "¿Qué traes ahí que da corriente? No me digas que…",
       "waitText": "¿Anguilas de tormenta? Eso son cuentos de Eligio. Cuando saques una, me la enseñas; mientras, no me hagas perder la tarde.",
       "completeText": "... Bueno. Está bien. Existen. Dile a ese viejo que le debo el almuerzo, pero que no le pago los veinte años de intereses que me va a cobrar. Y tú quédatela, que yo no toco eso.",

@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · Consejos de carga por mazmorra y atascos del bot de REB-05 (Claude)
+
+- Los dos consejos de carga que nombran la cripta ya solo salen al cargar la Cripta. La Cueva de los Cocuyos y los viajes muestran los demás; la Cripta conserva el mismo orden de antes. Prueba: `tests/ui/loadingScreenLogic.test.ts`.
+- Atascos del bot (`work/claude-reb05/NOTAS.md`):
+  - `s_igu_anguila` era un fallo del juego. Desde PN1-19 la anguila (nivel 4) no pica por debajo de Pescador 4, y la misión no lo decía. Ahora el objetivo y el texto de progreso lo dicen, con inglés. Prueba: `tests/rpg/reb05_pescaNivel.test.ts`. No cambia ninguna cifra.
+  - `c_hilo_suelto` y `c_plumas_arena` son fallos del medidor, no del juego. El bot solo cuenta como isla las zonas `iguanera` e `iguanera_muelle`, y las dos misiones llevan a `iguanera_faro`. Desde tierra firme intenta llegar andando y se queda en el muelle de Pedasol. Se avisó a REB-05 (`scripts/rebanada/medidor.ts` no es de esta sesión).
+
 ## 2026-12-20 · RD-06, descripción del muro y dudas (Claude)
 
 - Retroceso helado dice lo que hace: «Hiela en cono, retrocede y deja un muro de hielo que corta el paso.» (en inglés, *Chills in a cone, leaps back and leaves an ice wall that blocks the way.*). Es PROPUESTA y sigue en `data/rpg/spells.json` y `data/i18n/en.content.json`.

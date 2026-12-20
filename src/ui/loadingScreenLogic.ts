@@ -18,6 +18,19 @@ export function nextLoadingTipIndex(index: number): number {
     return (index + 1) % LOADING_TIPS.length;
 }
 
+/** Consejos que hablan de la Cripta: solo se ven al cargar la Cripta, no en otras mazmorras ni viajes. */
+export const CRYPT_ONLY_TIPS: ReadonlySet<string> = new Set(LOADING_TIPS.filter((t) => /\bcripta\b/i.test(t)));
+
+/** Siguiente consejo que encaja con el destino (`zone`, `crypt` para la Cripta). */
+export function nextLoadingTipIndexFor(index: number, zone?: string): number {
+    let i = index;
+    for (let k = 0; k < LOADING_TIPS.length; k++) {
+        i = nextLoadingTipIndex(i);
+        if (zone === 'crypt' || !CRYPT_ONLY_TIPS.has(LOADING_TIPS[i]!)) return i;
+    }
+    return nextLoadingTipIndex(index);
+}
+
 export function selectLoadingBackground(images: readonly string[], randomValue: number): string | null {
     if (images.length === 0) return null;
     const bounded = Number.isFinite(randomValue) ? Math.max(0, Math.min(1 - Number.EPSILON, randomValue)) : 0;
