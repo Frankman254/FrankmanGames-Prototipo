@@ -141,6 +141,7 @@
         {
           "type": "fish",
           "count": 4,
+          "site": { "x": 800, "y": 240 },
           "text": "Capturas en la poza de marea (este)"
         },
         {
@@ -505,6 +506,7 @@
         {
           "type": "fish",
           "count": 3,
+          "site": { "x": 800, "y": 240 },
           "text": "Pesca para atraer a las fragatas (poza de marea)"
         },
         {
@@ -574,6 +576,7 @@
             "fish_storm_eel"
           ],
           "count": 1,
+          "site": { "x": 800, "y": 240 },
           "text": "Una anguila de tormenta de la poza (Pescador de nivel 4)"
         },
         {
@@ -771,7 +774,7 @@
       "summary": "Marina Junco no puede pescar hoy y en la posada esperan percas. Pesca en el Charco de la Garza y llévale dos percas plateadas.",
       "giver": "fisher",
       "objectives": [
-        { "type": "fish", "count": 3, "text": "Capturas en el estanque" },
+        { "type": "fish", "count": 3, "site": { "x": 84, "y": 184 }, "text": "Capturas en el estanque" },
         { "type": "collect", "itemId": "fish_silver_perch", "count": 2, "text": "Percas plateadas" }
       ],
       "offerText": "Me he torcido la muñeca y la posada me pide percas para la cena. ¿Te animas? El estanque está al suroeste. Tres capturas, y tráeme dos percas.",
@@ -843,7 +846,7 @@
     "q_igu_ronda": {"name":"La ronda del guardaparque","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Don Eligio Vergara cuida la isla. Acompaña su ronda: sube al mirador del arrecife y luego saluda a Nena Cedeño, la lanchera.","giver":"warden_igu","zone":"iguanera","requires":["a1_despertar"],"objectives":[{"type":"reach","x":800,"y":300,"radius":8,"text":"Sube al mirador del arrecife (noreste)"},{"type":"talk","npcId":"boat_igu","text":"Saluda a Nena, en el muelle (oeste)"}],"phases":[{"id":"mirador","objectives":[0]},{"id":"nena","objectives":[1]}],"offerText":"Ahora que ya te tienes en pie, una vuelta para que conozcas la isla: gira la cámara con el botón derecho. Sube al mirador del noreste y mira el arrecife. Luego pasa por el muelle: Nena quiere conocerte.","progressText":"El mirador queda al noreste, pasadas las rocas. Con la M ves el mapa.","readyText":"Así que tú eres el que Eligio sacó del agua. Ven acá, que te quiero ver bien.","waitText":"Eligio me dijo que vendrías. Termina primero su ronda, que si no me regaña a mí.","completeText":"Nena dice que tienes buena pinta para el mar. Eso, viniendo de ella, es mucho.","turnIn":"boat_igu","rewards":{"xp":30,"gold":5}},
     "q_igu_satos": {"name":"Satos en el muelle","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Unos satos cimarrones rondan el muelle y no dejan descargar a Nena. Aparta a tres.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_ronda"],"objectives":[{"type":"kill","archetypes":["melee"],"count":3,"text":"Satos apartados","spawn":{"x":690,"y":200,"radius":5}}],"phases":[{"id":"satos","objectives":[0]}],"offerText":"Los satos llegaron en una barca de pesca y ahora se creen dueños del muelle. Están al sur del claro. Haz clic sobre uno para atacarlo; tus hechizos están en la barra de abajo.","progressText":"Si un sato se pone delante, gira y atácalo. No dejes que te rodeen.","readyText":"El muelle está despejado. Ven, que te debo algo por los golpes.","completeText":"¡Por fin puedo descargar! Toma, para los golpes.","rewards":{"xp":40,"gold":8,"items":[{"itemId":"minor_health_potion","quantity":2}]}},
     "q_igu_duendes": {"name":"Piedras desde el monte","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Dos duendes tiran piedras desde el bosque seco. Sus tiros se avisan con una marca en el suelo: sal de ella a tiempo.","giver":"warden_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"kill","archetypes":["ranged"],"count":2,"text":"Duendes ahuyentados","spawn":{"x":700,"y":300,"radius":4}}],"phases":[{"id":"duendes","objectives":[0]}],"offerText":"Del monte del norte vuelan piedras. Son duendes tirapiedras: antes de tirar marcan el sitio en el suelo. Cuando la veas, apártate y luego respóndeles. Cada hechizo gasta [[resource]], y vuelve poco a poco: vigílalo.","progressText":"Fíjate en la marca del suelo antes de cada pedrada.","readyText":"Ya no se oyen pedradas en el monte. ¿Fuiste tú?","completeText":"Ni una piedra más. Has aprendido a leer el monte.","rewards":{"xp":50,"gold":10}},
-    "q_igu_pesca": {"name":"La cena de Nena","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Nena no ha tenido tiempo de pescar. En la poza de marea, al este, saca dos capturas.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"fish","count":2,"text":"Capturas en la poza de marea"}],"phases":[{"id":"pesca","objectives":[0]}],"offerText":"Con tanto sato no he pescado nada. En la poza de marea, al este, hay peces atrapados. Haz clic en el agua y espera: cuando el corcho se hunda, clic otra vez.","progressText":"Paciencia: si tiras antes de que se hunda, se va.","readyText":"¿Ya picaron? Trae acá, que tengo la sartén caliente.","completeText":"Con esto ceno yo y cenas tú. Lo demás que saques es tuyo.","rewards":{"xp":30,"items":[{"itemId":"minor_health_potion","quantity":1}]}},
+    "q_igu_pesca": {"name":"La cena de Nena","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Nena no ha tenido tiempo de pescar. En la poza de marea, al este, saca dos capturas.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"fish","count":2,"site":{"x":800,"y":240},"text":"Capturas en la poza de marea"}],"phases":[{"id":"pesca","objectives":[0]}],"offerText":"Con tanto sato no he pescado nada. En la poza de marea, al este, hay peces atrapados. Haz clic en el agua y espera: cuando el corcho se hunda, clic otra vez.","progressText":"Paciencia: si tiras antes de que se hunda, se va.","readyText":"¿Ya picaron? Trae acá, que tengo la sartén caliente.","completeText":"Con esto ceno yo y cenas tú. Lo demás que saques es tuyo.","rewards":{"xp":30,"items":[{"itemId":"minor_health_potion","quantity":1}]}},
     "q_igu_marcas": {"name":"Lo que deja la marea","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Con la marea baja han aparecido marcas en una roca del sur. Un sato grande ronda por allí. Ve a verlas y cuéntaselo a Don Eligio.","giver":"warden_igu","zone":"iguanera","requires":["q_igu_duendes","q_igu_pesca"],"objectives":[{"type":"reach","x":760,"y":150,"radius":7,"text":"Mira la roca marcada (sur)"},{"type":"kill","archetypes":["sato_grande"],"count":1,"text":"El sato grande","spawn":{"x":765,"y":152,"radius":3}},{"type":"kill","archetypes":["melee"],"count":2,"text":"Los satos que lo siguen","spawn":{"x":765,"y":152,"radius":4}},{"type":"talk","npcId":"warden_igu","text":"Cuéntaselo a Don Eligio"}],"phases":[{"id":"roca","objectives":[0]},{"id":"sato_grande","objectives":[1]},{"id":"seguidores","objectives":[2]},{"id":"eligio","objectives":[3]}],"offerText":"Con la marea baja salen marcas en la roca del sur: espirales, como las de las Piedras Pintadas, pero sin luz. Ve a verlas. Ojo: por allí ronda un sato más grande que los otros, y no anda solo. Lleva pociones.","progressText":"La roca del sur. Y cuidado con el sato grande.","readyText":"Vienes del sur con cara de haber visto algo raro. Cuéntame qué tenía esa roca.","completeText":"¿Espirales que miran al continente? Mi abuela decía que tierra adentro hay más. Cuando quieras cruzar a Pedasol, habla con Nena. Te aviso: no fía.","turnIn":"warden_igu","rewards":{"xp":90,"gold":15}},
     "q_ofi_lena": {
       "name": "El primer cedro",
@@ -969,6 +972,7 @@
         {
           "type": "fish",
           "count": 3,
+          "site": { "x": 752, "y": 214 },
           "text": "Capturas en el estanque (este)"
         },
         {
