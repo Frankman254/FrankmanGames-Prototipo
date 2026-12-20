@@ -10,10 +10,17 @@ import {
     DirectionalLight,
     Engine,
     HemisphericLight,
+    MeshBuilder,
+    StandardMaterial,
+    Texture,
+    Mesh,
+    VertexData,
     Scene,
     Vector3,
 } from '@babylonjs/core';
 import { tr } from '../i18n';
+import stoneAlbedo from '/assets/textures/surfaces/piedra_clara.png?url';
+import stoneNormal from '/assets/textures/surfaces/piedra_clara_normal.png?url';
 import { disposeWhenSettled } from './disposeWhenSettled';
 import { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
@@ -58,6 +65,7 @@ export class CharacterPreview {
     private sinceDrag = RETURN_AFTER;
     /** Encuadre: el cuerpo entero o la cabeza (creación: pestañas de cara y pelo). */
     private focusPart: 'body' | 'face' = 'body';
+    private hasShowcase = false;
     private modelHeight = 1.9;
     /** Cuadros dibujados desde que se abrió (para medir). */
     frames = 0;
@@ -78,6 +86,7 @@ export class CharacterPreview {
         this.canvas = document.createElement('canvas');
         this.canvas.className = 'doll-3d';
         this.canvas.setAttribute('aria-label', tr('Tu personaje (arrastra para girarlo)'));
+        this.canvas.setAttribute('aria-busy', 'true');
         this.engine = new Engine(this.canvas, true, { alpha: true, premultipliedAlpha: false, stencil: false }, true);
         this.scene = new Scene(this.engine);
         this.scene.clearColor = new Color4(0, 0, 0, 0);
@@ -154,12 +163,14 @@ export class CharacterPreview {
         if (this.model?.setColors && spec.meshKey === this.shownMeshKey) {
             this.meshKey = spec.meshKey;
             this.latest = this.model;
+            this.canvas.setAttribute('aria-busy', 'false');
             this.model.setColors(spec.colors);
             this.stats.recolors++;
             this.stats.lastRecolorMs = performance.now() - t0;
             return;
         }
         this.meshKey = spec.meshKey;
+        this.canvas.setAttribute('aria-busy', 'true');
         const m = createCharacter(
             this.scene,
             spec.assetId,
@@ -196,21 +207,127 @@ export class CharacterPreview {
             this.stats.builds++;
             this.stats.lastBuildMs = performance.now() - t0;
         };
+        const markReady = (): void => {
+            if (this.latest === m) this.canvas.setAttribute('aria-busy', 'false');
+        };
         if (this.model && m.ready) {
             // El viejo sigue a la vista mientras el nuevo carga.
             m.root.setEnabled(false);
             this.pending = m;
-            void m.ready.then(show, show);
+            void m.ready.then(
+                () => {
+                    show();
+                    markReady();
+                },
+                () => {
+                    show();
+                    markReady();
+                },
+            );
         } else {
             show();
-            if (m.ready) void m.ready.then(frame);
+            if (m.ready)
+                void m.ready.then(() => {
+                    frame();
+                    markReady();
+                }, markReady);
+            else markReady();
+        }
+    }
+
+    /** Disco de piedra y latón, con la rosa de los vientos del Istmo. Sólo en el vestíbulo. */
+    showcase(): void {
+        if (this.hasShowcase) return;
+        this.hasShowcase = true;
+        const soft = new DirectionalLight('showcaseSoft', new Vector3(-1, -0.35, 0.25), this.scene);
+        soft.intensity = 0.52;
+        soft.diffuse = new Color3(1, 0.96, 0.88);
+        const material = (name: string, color: string, shine: number): StandardMaterial => {
+            const mat = new StandardMaterial(name, this.scene);
+            mat.diffuseColor = Color3.FromHexString(color);
+            mat.specularColor = new Color3(shine, shine * 0.8, shine * 0.6);
+            mat.specularPower = 40;
+            return mat;
+        };
+        const stone = material('showcaseStone', '#b6a58a', 0.09);
+        stone.diffuseTexture = new Texture(stoneAlbedo, this.scene);
+        const normal = new Texture(stoneNormal, this.scene);
+        normal.level = 0.25;
+        stone.bumpTexture = normal;
+        const side = material('showcaseSide', '#39352d', 0.12);
+        const brass = material('showcaseBrass', '#ba8d4e', 0.48);
+        const pale = material('showcaseInlay', '#d7b879', 0.24);
+        const dark = material('showcaseInlayDark', '#795a36', 0.22);
+        pale.backFaceCulling = dark.backFaceCulling = false;
+        const layer = (
+            name: string,
+            top: number,
+            bottom: number,
+            height: number,
+            y: number,
+            mat: StandardMaterial,
+        ): void => {
+            const m = MeshBuilder.CreateCylinder(
+                name,
+                { diameterTop: top, diameterBottom: bottom, height, tessellation: 48 },
+                this.scene,
+            );
+            m.position.y = y;
+            m.material = mat;
+            m.isPickable = false;
+        };
+        layer('showcaseBase', 1.76, 1.61, 0.13, -0.3, side);
+        layer('showcaseRim', 1.8, 1.76, 0.035, -0.22, brass);
+        layer('showcaseBody', 1.68, 1.8, 0.15, -0.13, stone);
+        layer('showcaseTop', 1.72, 1.67, 0.05, -0.03, stone);
+        for (const radius of [0.59, 0.78]) {
+            const ring = MeshBuilder.CreateTorus(
+                'showcaseRing',
+                { diameter: radius * 2, thickness: 0.012, tessellation: 64 },
+                this.scene,
+            );
+            ring.position.y = -0.002;
+            ring.material = brass;
+            ring.isPickable = false;
+        }
+        // Ocho puntas, partida cada una en dos facetas. El calado queda enrasado con la piedra.
+        for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4;
+            const radius = i % 2 ? 0.37 : 0.53;
+            const tip = [Math.cos(a) * radius, Math.sin(a) * radius];
+            const center = [Math.cos(a) * 0.14, Math.sin(a) * 0.14];
+            for (const sign of [-1, 1]) {
+                const flank = [Math.cos(a + sign * 0.43) * 0.25, Math.sin(a + sign * 0.43) * 0.25];
+                const mesh = new Mesh('showcaseCompass', this.scene);
+                const geometry = new VertexData();
+                geometry.positions = [
+                    center[0]!,
+                    0.006,
+                    center[1]!,
+                    tip[0]!,
+                    0.006,
+                    tip[1]!,
+                    flank[0]!,
+                    0.006,
+                    flank[1]!,
+                ];
+                geometry.indices = sign > 0 ? [0, 2, 1] : [0, 1, 2];
+                geometry.normals = [0, 1, 0, 0, 1, 0, 0, 1, 0];
+                geometry.applyToMesh(mesh);
+                mesh.material = sign > 0 ? pale : dark;
+                mesh.isPickable = false;
+            }
         }
     }
 
     /** Altura del objetivo y distancia de la cámara para el encuadre actual. */
     private framing(): [number, number] {
         const hgt = this.modelHeight;
-        return this.focusPart === 'face' ? [hgt * 0.84, hgt * 1.05] : [hgt * 0.5, hgt * 2.2];
+        return this.focusPart === 'face'
+            ? [hgt * 0.84, hgt * 1.05]
+            : this.hasShowcase
+              ? [hgt * 0.37, hgt * 2.25]
+              : [hgt * 0.5, hgt * 2.2];
     }
 
     /** Acerca la cámara a la cabeza o la vuelve al cuerpo entero (con transición). */
@@ -240,11 +357,11 @@ export class CharacterPreview {
         const now = performance.now();
         this.acc += now - this.last;
         this.last = now;
-        // El lienzo cambia de tamaño con la ventana; sin esto se vería borroso o estirado.
-        const w = this.canvas.clientWidth;
-        const h = this.canvas.clientHeight;
-        if (w === 0 || h === 0) return;
         if (this.acc < FRAME_MS) return;
+        // El rectángulo incluye el zoom de la interfaz: en 4K automático (200 %) el
+        // canvas necesita dibujar el doble de píxeles, no escalar un render de 1080p.
+        const { width: w, height: h } = this.canvas.getBoundingClientRect();
+        if (w === 0 || h === 0) return;
         const dt = Math.min(this.acc, 100) / 1000;
         this.acc = 0;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);

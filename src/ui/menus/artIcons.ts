@@ -51,6 +51,21 @@ export function artIconIds(family: ArtIconFamily): string[] {
         .map((k) => k.slice(prefix.length, -4));
 }
 
+/** Los paneles de la partida conservan el color ilustrado, independientemente del tema. */
+const GAME_MENU_ART = {
+    inventory: 'inventory',
+    character: 'characteristics',
+    spellbook: 'spellbook',
+    journal: 'journal',
+    compendium: 'compendium',
+    professions: 'professions',
+    map: 'map',
+} as const;
+export type GameMenuIconId = keyof typeof GAME_MENU_ART;
+export function gameMenuIconUrl(id: GameMenuIconId): string | null {
+    return artIconUrl('ui', GAME_MENU_ART[id]);
+}
+
 /** URL del retrato PNG por id, o null si no hay. */
 export function portraitUrl(id: string): string | null {
     return PORTRAITS[`/assets/portraits/${id}.png`] ?? null;

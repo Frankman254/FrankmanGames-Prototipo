@@ -62,6 +62,8 @@ export interface Preview3d {
     turn?(rad: number): void;
     /** Encuadra el cuerpo entero o la cabeza. */
     focus?(part: 'body' | 'face'): void;
+    /** Plataforma de presentación para el creador y la selección de personajes. */
+    showcase?(): void;
     /** Suelta el lienzo y el motor (la de la creación se rehace cada vez). */
     dispose?(): void;
 }

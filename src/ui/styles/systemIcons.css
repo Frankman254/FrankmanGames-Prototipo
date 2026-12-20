@@ -80,3 +80,69 @@
 .sys-item {
     color: var(--ink);
 }
+
+/* Los accesos de juego llevan ilustración de color fijo; el acento del tema sólo marca el botón. */
+.menus-root .hud-menu-btn {
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: visible;
+}
+.menus-root .hud-menu-btn > img.game-menu-icon {
+    width: 88%;
+    height: 88%;
+    max-width: none;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 1px #0009);
+    pointer-events: none;
+}
+.menus-root .hud-menu-btn:is(:hover, [aria-expanded='true']) {
+    border-color: var(--gold-hi);
+    box-shadow:
+        inset 0 0 0 1px var(--gold),
+        0 0 5px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.menus-root .hud-menu-btn[aria-expanded='true'] > img.game-menu-icon {
+    filter: brightness(1.14) drop-shadow(0 1px 1px #000a);
+}
+/* La misma ilustración del acceso identifica su ventana. */
+.menus-root .panel-head > .panel-game-icon {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    left: 5px;
+    top: 3px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 1px #000b);
+}
+.menus-root .hud-menu-btn.hud-bar-tool {
+    background: color-mix(in srgb, var(--paper-1) 85%, transparent);
+    box-shadow: none;
+    border-color: var(--edge);
+}
+
+/* Las herramientas de distribución se leen como controles de interfaz separados de los siete paneles. */
+.menus-root .hud-tools {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    padding-top: 3px;
+    border-top: 1px solid var(--edge);
+}
+.menus-root .hud-tools .hud-bar-tool {
+    width: 30px;
+    height: 23px;
+    padding: 2px;
+    border-radius: 4px;
+}
+.menus-root .hud-tools .hud-bar-tool .system-icon {
+    width: 16px;
+    height: 16px;
+}
+.menus-root .hud-tools .hud-bar-tool:is(:hover, :focus-visible, [aria-pressed='true']) {
+    border-color: var(--gold);
+}

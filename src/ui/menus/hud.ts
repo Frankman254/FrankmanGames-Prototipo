@@ -4,8 +4,8 @@
 // (Q/E), estados con tiempo, retrato de la mascota y accesos a los paneles.
 // Se refresca cada fotograma con lo que dan las vistas de la sesión.
 import { tr, trf } from '../../i18n';
-import { artIcon, portraitImg } from './artIcons';
-import { systemIcon, type SystemIconId } from './systemIcons';
+import { artIcon, gameMenuIconUrl, portraitImg, type GameMenuIconId } from './artIcons';
+import { systemIcon } from './systemIcons';
 import type { HotbarSlotState, ItemInstance, QuickUseKind } from '../../rpg/contracts';
 import { itemTip, type UiContext } from './context';
 import { h, clear } from './dom';
@@ -268,7 +268,7 @@ export class GameHud {
 
         // Accesos a los paneles.
         const menu = h('nav.hud-menu', { 'aria-label': tr('Accesos de la partida') });
-        const btn = (action: Action & SystemIconId, label: string): HTMLElement => {
+        const btn = (action: GameMenuIconId, label: string): HTMLElement => {
             const accessibleLabel = `${tr(label)} (${keys.label(action)})`;
             const b = h('button.hud-menu-btn', {
                 type: 'button',
@@ -277,14 +277,16 @@ export class GameHud {
                 'aria-expanded': 'false',
             });
             b.classList.add(`hud-btn-${action}`);
-            b.innerHTML = systemIcon(action);
+            const icon = gameMenuIconUrl(action);
+            if (icon) b.append(h('img.game-menu-icon.art-icon', { src: icon, alt: '', draggable: 'false', 'data-game-icon': action }));
+            else if (action !== 'map') b.innerHTML = systemIcon(action);
             b.appendChild(h('span.k', { text: keys.label(action) }));
             b.addEventListener('click', () => onButton(action));
             menu.appendChild(b);
             return b;
         };
         btn('inventory', 'Mochila');
-        const c = btn('character', 'Personaje');
+        const c = btn('character', 'Características');
         this.pointsDot = h('span.dot');
         c.appendChild(this.pointsDot);
         btn('spellbook', 'Libro de hechizos');
@@ -292,13 +294,13 @@ export class GameHud {
         btn('journal', 'Misiones');
         btn('compendium', 'Compendio');
         btn('professions', 'Oficios');
-        btn('pause', 'Menú');
+        btn('map', 'Mapa');
         bar.append(this.reason, h('div.hud-bar-main', null, frame, centre, menu));
         this.el.appendChild(bar);
     }
 
-    setMenuExpanded(id: SystemIconId, expanded: boolean): void {
-        const button = this.el.querySelector(`.hud-menu-btn > [data-system-icon="${id}"]`)?.parentElement;
+    setMenuExpanded(id: GameMenuIconId, expanded: boolean): void {
+        const button = this.el.querySelector(`.hud-btn-${id}`);
         const value = String(expanded);
         if (button && button.getAttribute('aria-expanded') !== value) button.setAttribute('aria-expanded', value);
     }

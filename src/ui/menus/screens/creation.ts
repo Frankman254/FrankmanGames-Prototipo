@@ -28,7 +28,8 @@ import { tr, trf } from '../../../i18n';
 import { notice } from '../../devConsole';
 import type { Preview3d } from '../context';
 import { button, clear, h, setTranslatedAttribute } from '../dom';
-import { artIcon } from '../artIcons';
+import { artIcon, portraitImg } from '../artIcons';
+import { frontBackdrop, compassMark } from './frontArt';
 import { ELEMENT_LABEL, capitalize, formatStatValue, spellTooltip, statLabel } from '../format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from '../icons';
 import type { Tooltip } from '../tooltip';
@@ -142,6 +143,17 @@ function hairIcon(cut: HairCut, skin: string, hair: string): string {
     return `<svg viewBox="0 0 40 40" aria-hidden="true">${neck}${head}<g fill="#${hair}" stroke="rgba(0,0,0,0.45)" stroke-width="0.6">${shapes[cut]}</g></svg>`;
 }
 
+/** Vista mínima de las marcas faciales ya configurables. */
+function faceIcon(face: number, skin: string, hair: string, eyes: string): string {
+    const marks = [
+        '',
+        '<g fill="#a46540"><circle cx="12" cy="23" r=".65"/><circle cx="15" cy="24" r=".65"/><circle cx="25" cy="24" r=".65"/><circle cx="28" cy="23" r=".65"/></g>',
+        '<path d="M26 12 23 18 27 25" fill="none" stroke="#a05c4b" stroke-width="1.4"/>',
+        '<g fill="#674230"><path d="M9 23 16 21 15 24 10 26Z"/><path d="M31 23 24 21 25 24 30 26Z"/></g>',
+    ];
+    return `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M12 35 12 28 28 28 28 35 34 39H6Z" fill="#${skin}"/><path d="M9 13Q9 5 20 5T31 13L30 25Q29 31 20 34Q11 31 10 25Z" fill="#${skin}" stroke="#6b4e37" stroke-width=".7"/><path d="M9 13Q9 5 20 5T31 13L27 11 24 7 18 13 13 10Z" fill="#${hair}"/><g fill="#${eyes}"><ellipse cx="15" cy="19" rx="2.4" ry="2.1"/><ellipse cx="25" cy="19" rx="2.4" ry="2.1"/></g><path d="M12 16l5-.6m6 0 5 .6M17 27q3 2 6 0" stroke="#${hair}" stroke-width=".9" fill="none" stroke-linecap="round"/>${marks[face] ?? ''}</svg>`;
+}
+
 /** Ojos con la forma de ceja elegida. */
 function browIcon(style: BrowStyle, hair: string): string {
     const d: Record<BrowStyle, { path: string; w: number }> = {
@@ -219,8 +231,14 @@ export function creationScreen(
 
     // Escenario: vista 3D (o silueta) y su giro.
     const preview = opts.preview?.(() => ({ classId: chosen, sex, appearance: look })) ?? null;
+    preview?.showcase?.();
     const figure = h('div.cr-figure-box');
-    const stageView = h('div.cr-view', null, preview ? preview.element : figure);
+    const stageView = h(
+        'div.cr-view',
+        null,
+        preview ? preview.element : figure,
+        preview ? h('span.front-model-loading', { text: 'Cargando personaje…', role: 'status' }) : null,
+    );
     const stageClass = h('div.cr-stage-class');
     const refresh = (): void => {
         if (preview) preview.refresh();
@@ -231,7 +249,9 @@ export function creationScreen(
             preview.stop();
             preview.dispose?.();
         });
-        setTimeout(() => preview.start(), 0);
+        setTimeout(() => {
+            if (preview.element.isConnected) preview.start();
+        }, 0);
     }
     const turnBtn = (label: string, rad: number, title: string): HTMLButtonElement => {
         const b = button(label, () => preview?.turn?.(rad), 'small cr-turn');
@@ -263,6 +283,7 @@ export function creationScreen(
                 sex = s;
                 if (!touched) look = defaultAppearance(chosen, sex);
                 renderSex();
+                updateClassPortraits();
                 renderLook();
             });
             sexRow.append(b);
@@ -465,6 +486,7 @@ export function creationScreen(
                         look.face,
                         (i) => APPEARANCE_FACES[i]!,
                         (i) => set({ face: i }),
+                        (i) => faceIcon(i, look.skin, look.hairColor, look.eyes),
                     ),
                 ),
                 section(
@@ -636,47 +658,51 @@ export function creationScreen(
                 h('div', null, h('h3', { text: c.name }), tags),
             ),
             h('p.cr-desc', { text: c.description }),
-            h('h4', { text: 'Mecánicas' }),
             h(
-                'div.cr-mech',
+                'details.cr-kit-details',
                 null,
+                h('summary', { text: 'Mecánicas' }),
                 h(
-                    'div.cr-mech-row',
+                    'div.cr-mech',
                     null,
-                    h('span.cr-mech-k', { text: 'Recurso' }),
                     h(
-                        'div.res-preview.cr-res',
-                        { style: `--c:${res.color}` },
-                        h('div.fill'),
-                        h('span', { text: `${res.name} · ${res.max} · +${res.regenPerSecond}/s` }),
+                        'div.cr-mech-row',
+                        null,
+                        h('span.cr-mech-k', { text: 'Recurso' }),
+                        h(
+                            'div.res-preview.cr-res',
+                            { style: `--c:${res.color}` },
+                            h('div.fill'),
+                            h('span', { text: `${res.name} · ${res.max} · +${res.regenPerSecond}/s` }),
+                        ),
                     ),
-                ),
-                h(
-                    'div.cr-mech-row',
-                    null,
-                    h('span.cr-mech-k', { text: 'Vida' }),
-                    h('span.cr-mech-v', {
-                        text: `${formatStatValue('maxHealth', c.baseStats.maxHealth ?? 0)} · +${c.baseStats.healthRegen ?? 0}/s`,
-                    }),
-                ),
-                h(
-                    'div.cr-mech-row',
-                    null,
-                    h('span.cr-mech-k', { text: 'Repertorio' }),
-                    h('span.cr-mech-v', {
-                        text: trf('{n} hechizos propios, hasta el nivel {level}', {
-                            n: kit.total,
-                            level: kit.maxLevel,
+                    h(
+                        'div.cr-mech-row',
+                        null,
+                        h('span.cr-mech-k', { text: 'Vida' }),
+                        h('span.cr-mech-v', {
+                            text: `${formatStatValue('maxHealth', c.baseStats.maxHealth ?? 0)} · +${c.baseStats.healthRegen ?? 0}/s`,
                         }),
-                    }),
-                ),
-                elBar,
-                elLegend,
-                h(
-                    'div.cr-styles',
-                    null,
-                    ...kit.styles.map((s) =>
-                        h('span.cr-style', { 'data-style': s.id }, h('b', { text: String(s.count) }), s.label),
+                    ),
+                    h(
+                        'div.cr-mech-row',
+                        null,
+                        h('span.cr-mech-k', { text: 'Repertorio' }),
+                        h('span.cr-mech-v', {
+                            text: trf('{n} hechizos propios, hasta el nivel {level}', {
+                                n: kit.total,
+                                level: kit.maxLevel,
+                            }),
+                        }),
+                    ),
+                    elBar,
+                    elLegend,
+                    h(
+                        'div.cr-styles',
+                        null,
+                        ...kit.styles.map((s) =>
+                            h('span.cr-style', { 'data-style': s.id }, h('b', { text: String(s.count) }), s.label),
+                        ),
                     ),
                 ),
             ),
@@ -707,10 +733,17 @@ export function creationScreen(
         renderLook();
     };
 
+    const updateClassPortraits = (): void => {
+        for (const tile of cards.querySelectorAll<HTMLElement>('.cc-portrait')) {
+            const id = tile.dataset['classId'];
+            if (id) tile.innerHTML = portraitImg(`${id}_${sex === 'femenino' ? 'f' : 'm'}`) ?? '';
+        }
+    };
     for (const c of classes) {
         const card = h(
             'button.class-card.cr-card',
             { type: 'button', role: 'radio', 'data-id': c.id, style: `--c:${c.resource.color}` },
+            h('div.cc-portrait', { 'data-class-id': c.id, html: portraitImg(`${c.id}_m`) ?? '' }),
             h('div.cc-icon', { html: artIcon('classes', c.id) ?? namedIcon(c.icon, c.resource.color) }),
             h('div.cc-name', { text: c.name }),
             h('div.cc-role', { text: `${capitalize(c.role)} · ${c.resource.name}` }),
@@ -729,7 +762,8 @@ export function creationScreen(
         'aria-label': 'Nombre del personaje',
     });
     const error = h('div.name-error', { role: 'alert' });
-    const start = button('Empezar', () => submit(), 'primary');
+    const start = button('Crear personaje', () => submit(), 'primary front-play');
+    start.dataset['testid'] = 'create-character';
     const submit = (): void => {
         const err = validateName(input.value);
         error.textContent = err ?? '';
@@ -742,7 +776,10 @@ export function creationScreen(
         onStart(chosen, input.value.trim().replace(/\s+/g, ' '), sex, { ...look });
     };
     input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') submit();
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            onBack();
+        } else if (e.key === 'Enter') submit();
         e.stopPropagation(); // que escribir no dispare atajos
     });
     input.addEventListener('input', () => (error.textContent = ''));
@@ -752,50 +789,58 @@ export function creationScreen(
     select(chosen);
     setTimeout(() => input.focus(), 0);
 
-    return h(
-        'div.screen.creation-screen',
-        null,
+    return frontBackdrop(
         h(
-            'div.panel.creation-panel.cr',
+            'div.screen.creation-screen.front-screen',
             null,
-            h('header.panel-head', null, h('h2', { text: 'Nuevo personaje' })),
             h(
-                'div.cr-body',
+                'div.creation-panel.cr.front-shell',
                 null,
-                h('section.cr-col.cr-class', null, h('h4', { text: 'Clase' }), cards, info),
                 h(
-                    'section.cr-col.cr-stage',
+                    'header.front-header',
                     null,
-                    sexRow,
-                    stageView,
                     h(
-                        'div.cr-stage-foot',
+                        'div.front-brand',
                         null,
-                        preview ? turnBtn('⟲', -0.5, 'Girar a la izquierda') : null,
+                        h('span', { html: compassMark() }),
+                        h('span', { text: 'El Compás del Istmo' }),
+                    ),
+                    h('h2', { text: 'Nuevo personaje' }),
+                    button('Volver', onBack, 'front-secondary'),
+                ),
+                h(
+                    'div.cr-body',
+                    null,
+                    h('section.cr-col.cr-class.front-card', null, h('h4', { text: 'Elige tu clase' }), cards, info),
+                    h(
+                        'section.cr-col.cr-stage',
+                        null,
                         stageClass,
-                        preview ? turnBtn('⟳', 0.5, 'Girar a la derecha') : null,
+                        stageView,
+                        h(
+                            'div.cr-stage-foot',
+                            null,
+                            preview ? turnBtn('⟲', -0.5, 'Girar a la izquierda') : null,
+                            sexRow,
+                            preview ? turnBtn('⟳', 0.5, 'Girar a la derecha') : null,
+                        ),
+                        preview ? h('div.cr-hint', { text: 'Arrastra para girarlo · doble clic: de frente' }) : null,
+                        h('div.cr-name.front-name', null, h('div.name-row', null, input, start), error),
                     ),
-                    preview ? h('div.cr-hint', { text: 'Arrastra para girarlo · doble clic: de frente' }) : null,
-                ),
-                h(
-                    'section.cr-col.cr-look',
-                    null,
-                    h('h4', { text: 'Aspecto' }),
-                    tabsRow,
-                    pane,
                     h(
-                        'div.cr-look-tools',
+                        'section.cr-col.cr-look.front-card',
                         null,
-                        button('Aleatorio', randomize, 'small'),
-                        button('Por defecto', resetLook, 'small'),
+                        h('h4', { text: 'Aspecto' }),
+                        tabsRow,
+                        pane,
+                        h(
+                            'div.cr-look-tools',
+                            null,
+                            button('Aleatorio', randomize, 'small'),
+                            button('Por defecto', resetLook, 'small'),
+                        ),
                     ),
                 ),
-            ),
-            h(
-                'footer.cr-foot',
-                null,
-                button('Volver', onBack),
-                h('div.cr-name', null, h('div.name-row', null, input, start), error),
             ),
         ),
     );

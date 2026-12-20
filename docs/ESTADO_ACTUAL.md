@@ -6,6 +6,14 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Vestíbulo y accesos del jugador (2026-12-20)
+
+- La creación presenta la clase, el modelo 3D sobre una rosa de los vientos de piedra, y las opciones existentes de aspecto. Usa la ilustración de Iguanera y retratos originales.
+- Crear guarda el personaje en una ranura libre y vuelve a «Mis personajes». Se muestran los guardados locales con nivel, clase y vista 3D del aspecto. «Jugar» carga el elegido; los guardados ilegibles siguen disponibles para su gestión y se excluyen de las ranuras libres.
+- Los siete accesos de la partida (mochila, características, hechizos, misiones, compendio, oficios y mapa) usan el arte propio del juego, también en la cabecera de sus ventanas. Los controles de sistema conservan sus glifos dependientes del tema.
+- Verificado en 3840 × 2160 con escala automática del 200 %; los lienzos 3D dibujan a 1215 × 1083 (creador) y 1685 × 977 (selección), exactamente sus áreas visibles. HUD dentro del viewport con los siete accesos. La ilustración reutilizada de Iguanera tiene 1920 × 1080 píxeles.
+- Evidencia: `work/codex-ui-personajes/qa-verificada/` (9/9), `work/codex-ui-personajes/qa-4k/` (8/8) y `work/codex-ui-personajes/qa-entrega/` (tamaños 720p–1080p). Pendiente la revisión visual del creador.
+
 ## Verificación base (2026-11-20)
 
 | Comando | Resultado |

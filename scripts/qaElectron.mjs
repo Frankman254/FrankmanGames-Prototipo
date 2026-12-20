@@ -708,15 +708,17 @@ async function newGame(name, { island = false, crossed = false, devMount = false
             `localStorage.setItem('frankmangames.piedras.'+${JSON.stringify(name)}, JSON.stringify({known:['iguanera','pedasol'],respawn:'iguanera'}))`,
         );
     else await js(`localStorage.removeItem('frankmangames.piedras.'+${JSON.stringify(name)})`);
-    await button('Empezar');
+    await click('[data-testid=create-character]');
+    // La creación guarda al personaje y vuelve a la selección. Entrar requiere Jugar.
     // Si la creación rechaza algo, se dice qué y se para, en vez de esperar 20 s a ciegas.
     await until(
-        `(${S} && ${W}.character.name===${JSON.stringify(name)}) || !!document.querySelector('.name-error')?.textContent`,
+        `!!document.querySelector('[data-testid=play-character]') || !!document.querySelector('.name-error')?.textContent`,
         20000,
         'partida',
     );
     const rejected = await js(`document.querySelector('.name-error')?.textContent || ''`);
     if (rejected) throw new Error(`La creación de personaje rechazó el nombre «${name}»: ${rejected}`);
+    await click('[data-testid=play-character]');
     await until(`${S} && ${W}.character.name===${JSON.stringify(name)}`, 20000, 'partida');
     await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'escena lista');
     await sleep(800);
@@ -8889,7 +8891,7 @@ const scenarios = {
         await captureText('titulo');
         await shot('jl345-ingles-titulo');
         const titleOptionsButton = await js(
-            `[...document.querySelectorAll('.title-menu button')].find((e)=>/options|opciones/i.test(e.textContent))?.textContent.trim() ?? null`,
+            `[...document.querySelectorAll('.front-screen button')].find((e)=>/options|opciones/i.test(e.textContent))?.textContent.trim() ?? null`,
         );
         if (!titleOptionsButton) throw new Error('No se encontró Opciones en la pantalla de título');
         await button(titleOptionsButton);
@@ -13975,8 +13977,94 @@ const scenarios = {
         record('consola limpia', errors === 0, `errores=${errors}`);
     },
 
+    /** Creación, selección local persistente y accesos diferenciados del HUD. */
+    async frontRoster() {
+        await resize(1440, 900);
+        await cdp('Page.navigate', { url });
+        await until(`!!document.querySelector('[data-testid=new-game]')`, 30000, 'título');
+        await sleep(500);
+        await shot('vestibulo-vacio');
+        for (const [name, classId, sex] of [['Mar de Junco', 'mangrove_hunter', 'femenino'], ['Brasa del Istmo', 'ember_vanguard', 'masculino']]) {
+            await click('[data-testid=new-game]');
+            await until(`!!document.querySelector('.name-input')`, 10000, 'creador');
+            await click(`.class-card[data-id="${classId}"]`);
+            await click(`.cr-sex-btn[data-sex="${sex}"]`);
+            await until(`document.querySelector('.cr-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`, 25000, 'modelo');
+            await sleep(500);
+            await shot(`creador-${classId}`);
+            if (classId === 'mangrove_hunter') {
+                await click('.cr-tab[data-tab="cara"]');
+                await sleep(900);
+                await shot('creador-rostro');
+                await click('.cr-tab[data-tab="cuerpo"]');
+            }
+            await js(`(()=>{const i=document.querySelector('.name-input');i.value=${JSON.stringify(name)};i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+            await click('[data-testid=create-character]');
+            await until(`document.querySelector('.roster-character-name')?.textContent===${JSON.stringify(name)}`, 15000, 'selección');
+            check(`Vestíbulo: ${name} se guarda sin entrar`, await js(`!__game.session && !!document.querySelector('[data-testid=play-character]')`));
+        }
+        await until(`document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`, 25000, 'modelo guardado');
+        await sleep(400);
+        await shot('vestibulo-dos-personajes');
+        await cdp('Page.navigate', { url });
+        await until(`document.querySelectorAll('.roster-row').length===2`, 30000, 'selección persistente');
+        await click('.roster-row[data-slot="0"]');
+        await until(`document.querySelector('.roster-character-name')?.textContent==='Mar de Junco'`, 5000, 'selección femenina');
+        await until(`document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`, 25000, 'modelo femenino');
+        await sleep(500);
+        await shot('vestibulo-seleccion');
+        await click('[data-testid=play-character]');
+        await until(`__game.session && __game.world.character.name==='Mar de Junco'`, 25000, 'mundo');
+        await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'escena');
+        await sleep(800);
+        const hud = await js(`(()=>({game:[...document.querySelectorAll('.hud-menu [data-game-icon]')].map(e=>e.dataset.gameIcon),sys:[...document.querySelectorAll('.sys-row [data-system-icon]')].map(e=>e.dataset.systemIcon)}))()`);
+        check('HUD: siete accesos de juego de color propio', hud.game.length === 7 && hud.game.includes('map'), JSON.stringify(hud));
+        check('HUD: ajustes y menú como glifos temáticos', hud.sys.includes('options') && hud.sys.includes('pause'), JSON.stringify(hud));
+        check('HUD: controles de plegar y fijar en su propia franja', await js(`document.querySelectorAll('.hud-tools .hud-bar-tool').length===2`));
+        await shot('hud-accesos');
+        for (const [id, panel] of [['inventory', '.panel-inventory'], ['character', '.panel-character'], ['map', '.panel-worldmap']]) {
+            await click(`.hud-btn-${id}`);
+            await until(`(()=>{const el=document.querySelector('${panel}');return !!el&&!el.hidden&&el.getClientRects().length>0})()`, 5000, `panel ${id}`);
+            check(`HUD: ${id} abre su panel con la misma ilustración`, await js(`document.querySelector('${panel} .panel-game-icon')?.getAttribute('src')===document.querySelector('.hud-btn-${id} img')?.getAttribute('src')`));
+            await shot(`hud-${id}`);
+            if (id === 'map') await key('KeyM', 'm');
+            else await click(`${panel} .panel-close`);
+        }
+    },
+
+    /** La interfaz y el canvas 3D usan el tamaño real del viewport UHD. */
+    async frontRoster4k() {
+        await resize(3840, 2160);
+        await cdp('Page.navigate', { url });
+        await until(`!!document.querySelector('[data-testid=new-game]')`, 60000, 'título 4K');
+        await click('[data-testid=new-game]');
+        await until(`document.querySelector('.cr-view canvas')?.getAttribute('aria-busy')==='false'`, 35000, 'modelo 4K');
+        const metrics = selector => js(`(()=>{const canvas=document.querySelector('${selector} canvas');const rect=canvas?.getBoundingClientRect();return {w:innerWidth,h:innerHeight,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')),canvasW:canvas?.width,canvasH:canvas?.height,displayW:Math.round(rect?.width??0),displayH:Math.round(rect?.height??0),faults:[...document.querySelectorAll('.front-shell button,.name-input,.cr-pane input')].filter(el=>el.getClientRects().length&&el.getBoundingClientRect().right>innerWidth+1).length}})()`);
+        const inspect = async (selector, name) => {
+            const s = await metrics(selector);
+            check(`${name}: resolución UHD y escala del 200 %`, s.w===3840&&s.h===2160&&s.scale===2, JSON.stringify(s));
+            check(`${name}: canvas con resolución física 1:1`, s.canvasW>=s.displayW-2&&s.canvasH>=s.displayH-2&&s.displayW>700, JSON.stringify(s));
+            check(`${name}: controles dentro del viewport`, s.faults===0, JSON.stringify(s));
+            await shot(name);
+        };
+        await sleep(600);
+        await inspect('.cr-view','creador-4k');
+        await js(`(()=>{const i=document.querySelector('.name-input');i.value='Prueba UHD';i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+        await click('[data-testid=create-character]');
+        await until(`document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false'`, 35000, 'selección 4K');
+        await sleep(600);
+        await inspect('.roster-view','seleccion-4k');
+        await click('[data-testid=play-character]');
+        await until(`__game.session && __game.world.character.name==='Prueba UHD'`, 35000, 'mundo 4K');
+        await until(`!document.querySelector('.carga:not([hidden])')`, 25000, 'escena 4K');
+        await sleep(600);
+        const hud = await js(`(()=>{const e=document.querySelector('.hud-actionbar'),r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,icons:document.querySelectorAll('.hud-menu [data-game-icon]').length}})()`);
+        check('HUD 4K: siete accesos dentro del área UHD', hud.icons===7&&hud.x>=-1&&hud.y>=-1&&hud.right<=hud.w+1&&hud.bottom<=hud.h+1, JSON.stringify(hud));
+        await shot('hud-4k');
+    },
+
     /** JL-162: El creador de personaje no se desborda en pantallas pequeñas.
-     * Abre el creador a 4 tamaños y comprueba que "Empezar" y el último deslizador
+     * Abre el creador a 5 tamaños y comprueba que "Empezar" y el último deslizador
      * quedan dentro de la ventana. Captura de cada tamaño en work/junie-jl162/. */
     async creadorPantallas() {
         const failures = [];
@@ -13990,6 +14078,7 @@ const scenarios = {
             [1366, 768, '768p'],
             [1440, 900, '900p'],
             [1920, 1080, '1080p'],
+            [3840, 2160, '4k'],
         ];
 
         for (const [w, h, label] of sizes) {

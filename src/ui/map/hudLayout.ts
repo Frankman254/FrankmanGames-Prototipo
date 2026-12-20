@@ -473,11 +473,13 @@ export class HudLayout {
     bindBar(root: HTMLElement): void {
         const q = (s: string): HTMLElement => root.querySelector<HTMLElement>(s)!;
         const main = q('.hud-bar-main');
+        const tools = h('div.hud-tools', { role: 'group', 'aria-label': 'Editar interfaz' });
+        q('.hud-menu').appendChild(tools);
         const tool = (kind: 'split' | 'unlock', onClick: () => void): HTMLButtonElement => {
             const b = h('button.hud-menu-btn.hud-bar-tool', { type: 'button' });
             b.innerHTML = kind === 'split' ? systemIcon('split_bar') : systemIcon('lock') + systemIcon('unlock');
             b.addEventListener('click', onClick);
-            q('.hud-menu').appendChild(b);
+            tools.appendChild(b);
             return b;
         };
         // Cada sección deja un marcador donde vive: al unir vuelve justo ahí y el orden no se altera.

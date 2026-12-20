@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · UI-VEST-01, selección de personajes y accesos ilustrados (Codex)
+
+- Vestíbulo y creador con ilustración de Iguanera, piedra de presentación con rosa de los vientos, controles y botones de acción rediseñados. La clase y las opciones de personalización conservan sus datos.
+- Crear guarda en una ranura libre; se selecciona un héroe guardado y se entra con Jugar. Se preserva la gestión de guardados y se protege una ranura ilegible de sobrescritura automática.
+- Los accesos del jugador y sus cabeceras comparten iconos de color fijo. Opciones, menú general y utilidades de interfaz usan los glifos temáticos.
+- Electron: `frontRoster` 9/9 y `frontRoster4k` 8/8, sin errores de consola. UHD 3840 × 2160, escala 200 % y lienzos 3D con su resolución física (1:1); además se comprueba la disposición 720p–1080p. Evidencia y logs en `work/codex-ui-personajes/`.
+
 ## 2026-12-20 · MAPA-RUTA-01, caminar desde el minimapa (Claude)
 
 - El mundo 3D ya no dibuja la línea amarilla de la ruta. Solo queda la marca del destino, también cuando el clic fue en el minimapa.

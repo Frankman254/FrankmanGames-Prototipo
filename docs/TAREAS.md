@@ -18,6 +18,12 @@ Otros documentos:
 
 # Ahora
 
+## Vestíbulo e iconografía de la partida (creador, 2026-12-20)
+
+| ID | Quién | Estado | Qué hay que hacer | Aceptación |
+|---|---|---|---|---|
+| UI-VEST-01 | Codex (autorización directa) | Entregada para revisión visual del creador | Separar controles de sistema temáticos de accesos ilustrados del jugador; rediseñar creación y selección local de personajes con identidad del Istmo, modelo 3D, personalización existente y botón Jugar. Conservar los guardados, gestión de ranuras y las reglas RPG. | Electron `frontRoster` 9/9 en `work/codex-ui-personajes/qa-verificada/`; tamaños 720p–1080p en `qa-entrega/`; `frontRoster4k` 8/8 en `qa-4k/`, a 3840 × 2160, escala 200 % y canvas 1:1. |
+
 ## Rendimiento (creador, 2026-12-19)
 
 | ID | Quién | Estado | Qué hay que hacer | Aceptación |

@@ -144,10 +144,13 @@ await js(`localStorage.setItem('frankmangames.piedras.QA Arranque', JSON.stringi
 
 // Clic en "Empezar"
 const empezarBtn = await js(
-    `(()=>{ const btns=[...document.querySelectorAll('button')]; const b=btns.find(b=>b.textContent.trim()==='Empezar'); if(!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`,
+    `(()=>{ const b=document.querySelector('[data-testid=create-character]'); if(!b) return null; const r=b.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`,
 );
 if (!empezarBtn) throw new Error('No está visible: button Empezar');
 await mouse(empezarBtn.x, empezarBtn.y);
+await until(`!!document.querySelector('[data-testid=play-character]')`, 20000, 'selección de personaje');
+const playBtn = await js(`(()=>{const r=document.querySelector('[data-testid=play-character]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+await mouse(playBtn.x, playBtn.y);
 
 // Hito 3: Sesión activa y personaje con nombre
 const S = '__game.session';

@@ -1,7 +1,7 @@
 // Punto de montaje de toda la interfaz de menús (DOM/CSS sobre el lienzo).
 // `main.ts` sólo llama a `mountMenus(factory)`: cambiar la `FakeSession` por la
 // sesión real es cambiar la fábrica que se pasa, nada más.
-import type { Appearance } from '../../rpg/appearance';
+import { defaultAppearance, type Appearance } from '../../rpg/appearance';
 import { notice } from '../devConsole';
 import zonesJson from '../../../data/zones.json';
 import type { ChatCategory, ChatPart } from '../chatLog';
@@ -17,6 +17,7 @@ import '../styles/decor.css';
 import '../styles/creacion.css';
 import '../styles/menuLayouts.css';
 import '../styles/systemIcons.css';
+import '../styles/frontScreens.css';
 import keybindingsJson from '../../../data/ui/keybindings.json';
 import { HudLayout } from '../map/hudLayout';
 import { HudProfileBook, autoUiScale, uiViewportBounds } from '../map/hudProfiles';
@@ -627,7 +628,6 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     function syncSystemModal(top: HTMLElement | undefined): void {
         systemOptions.setAttribute('aria-expanded', String(!!top?.querySelector('.options-modal')));
         systemPause.setAttribute('aria-expanded', String(!!top?.querySelector('.pause-modal')));
-        hud?.setMenuExpanded('pause', !!top?.querySelector('.pause-modal'));
     }
 
     const hudPanelIcons = new MutationObserver(syncHudPanelIcons);
@@ -636,6 +636,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         hud?.setMenuExpanded('inventory', !!(inventory?.isOpen || tradeInventory?.isOpen));
         hud?.setMenuExpanded('character', !!character?.isOpen);
         hud?.setMenuExpanded('spellbook', !!spellbook?.isOpen);
+        hud?.setMenuExpanded('journal', !!journal?.isOpen);
+        hud?.setMenuExpanded('map', !!(worldMap?.isOpen || dungeonMap?.isOpen));
         hud?.setMenuExpanded('compendium', !!compendium?.isOpen);
         hud?.setMenuExpanded('professions', !!professions?.isOpen);
     }
@@ -722,6 +724,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     /** Lo que hay que soltar al salir de la pantalla actual (la vista 3D de la creación). */
     let screenCleanup: (() => void)[] = [];
+    let rosterSlot: number | null = null;
     function showScreen(s: MenuScreen): void {
         screen = s;
         for (const fn of screenCleanup.splice(0)) fn();
@@ -729,10 +732,11 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         gameLayer.hidden = s !== 'game';
         document.body.classList.toggle('in-game', s === 'game');
         if (s === 'title') {
+            const slots = saves.list();
             const latest = saves.latest();
             const hasUnreadable = saves.unreadableSlots().length > 0;
             screenLayer.appendChild(
-                titleScreen(latest !== null ? saves.list()[latest]! : null, className, {
+                titleScreen(latest !== null ? slots[latest]! : null, className, {
                     newGame: () => showScreen('creation'),
                     continueLatest: () => {
                         const l = saves.latest();
@@ -742,7 +746,19 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     options: openOptions,
                     quit: () => (opts.quit ?? (() => window.close()))(),
                     ...(opts.devPresets ? { presets: openPresets } : {}),
-                }, hasUnreadable),
+                }, hasUnreadable, {
+                    slots: slots.filter((slot): slot is NonNullable<typeof slot> => slot !== null),
+                    selectSlot: rosterSlot,
+                    pick: slot => {
+                        const save = saves.read(slot);
+                        if (!save) return null;
+                        const sex = save.sex ?? 'masculino';
+                        return { classId: save.classId, sex, appearance: save.appearance ?? defaultAppearance(save.classId, sex) };
+                    },
+                    play: slot => { rosterSlot = slot; loadSlot(slot); },
+                    ...(opts.creationPreview ? { preview: opts.creationPreview } : {}),
+                    onCleanup: fn => screenCleanup.push(fn),
+                }),
             );
         } else if (s === 'creation') {
             screenLayer.appendChild(
@@ -755,15 +771,23 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     }
 
     function startNew(classId: string, name: string, sex: CharacterSex = 'masculino', appearance?: Appearance): void {
-        setSession(factory.newGame(classId, name, seed(), sex, appearance));
-        currentSlot = saves.firstEmpty();
-        if (currentSlot !== null) saveTo(currentSlot, true);
-        toast(
-            currentSlot !== null
-                ? `Partida nueva en la ranura ${currentSlot + 1}`
-                : `Las ${SLOT_COUNT} ranuras están ocupadas: guarda desde la pausa`,
-            'info',
-        );
+        // Una ranura ilegible no se puede considerar vacía: podría contener una partida recuperable.
+        const invalid = new Set(saves.unreadableSlots());
+        const slot = saves.list().findIndex((entry, index) => entry === null && !invalid.has(index));
+        if (slot < 0) {
+            toast(trf('Las {count} ranuras están ocupadas: libera una desde Cargar partida.', { count: SLOT_COUNT }), 'warn');
+            return;
+        }
+        const newSession = factory.newGame(classId, name, seed(), sex, appearance);
+        try {
+            saves.write(slot, newSession.save());
+        } catch {
+            toast('No se pudo guardar el personaje.', 'warn');
+            return;
+        }
+        rosterSlot = slot;
+        toast(`Partida nueva en la ranura ${slot + 1}`, 'info');
+        showScreen('title');
     }
 
     function loadSlot(slot: number): void {
@@ -778,6 +802,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         closeModals();
         setSession(factory.load(result.data, seed()), isTestSave(result.data));
         currentSlot = slot;
+        rosterSlot = slot;
         if (result.kind === 'migrated') saves.acknowledgeMigration(slot);
         toast(notice, readNotice.tone);
     }
@@ -882,7 +907,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             dialogue.el,
             spoils.el,
         );
-        for (const panel of [inventory, tradeInventory, character, spellbook, compendium, professions]) {
+        for (const panel of [inventory, tradeInventory, character, spellbook, journal, worldMap, dungeonMap, compendium, professions]) {
             if (panel) hudPanelIcons.observe(panel.el, { attributes: true, attributeFilter: ['hidden'] });
         }
         syncHudPanelIcons();

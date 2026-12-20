@@ -35,7 +35,9 @@ async function partA(page, shot) {
     await page.locator('.class-card').nth(1).click();
     await page.fill('.name-input', 'Ilse Brumaria');
     await shot('03-creacion-tejedora');
-    await page.getByText('Empezar').click();
+    await page.locator('[data-testid=create-character]').click();
+    await shot('03b-seleccion');
+    await page.locator('[data-testid=play-character]').click();
     await page.waitForTimeout(800);
     await shot('04-hud');
     await page.keyboard.press('Digit2');
@@ -70,6 +72,7 @@ async function partB(page, shot) {
     await page.getByText('Nueva partida').click();
     await page.fill('.name-input', 'Aldara');
     await page.keyboard.press('Enter');
+    await page.locator('[data-testid=play-character]').click();
     await page.waitForTimeout(600);
     // Personaje con desglose
     await page.keyboard.press('KeyC');

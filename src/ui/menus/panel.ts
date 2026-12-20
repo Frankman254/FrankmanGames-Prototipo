@@ -6,6 +6,19 @@ import type { UiContext } from './context';
 import { h } from './dom';
 import { emitUiSound } from './uiSound';
 import { tr } from '../../i18n';
+import { gameMenuIconUrl, type GameMenuIconId } from './artIcons';
+
+const PANEL_ICONS: Readonly<Record<string, GameMenuIconId>> = {
+    'panel-inventory': 'inventory',
+    'panel-inventory-trade': 'inventory',
+    'panel-character': 'character',
+    'panel-spellbook': 'spellbook',
+    'panel-journal': 'journal',
+    'panel-compendium': 'compendium',
+    'panel-professions': 'professions',
+    'panel-worldmap': 'map',
+    'panel-dungeonmap': 'map',
+};
 
 export abstract class Panel {
     readonly el: HTMLElement;
@@ -24,7 +37,15 @@ export abstract class Panel {
         const close = h('button.panel-close', { type: 'button', title: tr('Cerrar'), text: '×' });
         close.addEventListener('click', onClose);
         this.body = h('div.panel-body');
-        const head = h('header.panel-head', null, h('h2', { text: title }), close);
+        const iconId = PANEL_ICONS[cls];
+        const icon = iconId ? gameMenuIconUrl(iconId) : null;
+        const head = h(
+            'header.panel-head',
+            null,
+            icon ? h('img.panel-game-icon', { src: icon, alt: '', draggable: 'false' }) : null,
+            h('h2', { text: title }),
+            close,
+        );
         this.el = h(`div.panel.${cls}` as 'div', null, head, this.body);
         ctx.windows.attach(this.el, head, cls);
         this.el.hidden = true;
