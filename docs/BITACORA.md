@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · PERF-01, el cambio de zona ya no acumula memoria (Claude)
+
+- Seis vueltas por las piedras Iguanera, Pedasol, Chitré, David y Raspadura (build): el heap subía unos 55 MB por vuelta (606→978 MB) con el mismo número de mallas.
+- Causa: 8.271 de 20.550 mallas ya soltadas seguían vivas, todas trozos de vegetación. Babylon apunta cada malla en el `meshMap` del material de profundidad que le da `windDepthMaterials.ts` (viento y oclusión), y `dispose()` solo la borra del material principal.
+- Arreglo: al liberarse la malla se borra también de esos materiales. Ahora 613→671 MB, plano desde la segunda vuelta. No cambia nada visible.
+- Prueba: `tests/render/perf01_profundidadSueltaMallas.test.ts`. Evidencia: `work/claude-perf01/sonda-zonas-antes.json`, `sonda-zonas.json`, `sonda-retenedor.json`.
+
 ## 2026-12-20 · REB-05, medidor de la rebanada del 1 al 10 (Claude)
 
 - Encargado por el coordinador: el borrador de Codex del 2026-12-01 (`scripts/rebanada/`, `tests/rebanada/`) seguía compilando con el código de hoy, pero el bot se quedaba en nivel 4–7 a las dos horas.

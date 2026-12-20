@@ -224,17 +224,28 @@ export function bindWindDepthMaterials(depth: DepthRenderer, scene: Scene): Wind
         return staticOccMat;
     };
 
+    // PERF-01: el motor apunta la malla en el `meshMap` del material de pase, pero `dispose()` solo
+    // la borra del material principal. Sin esto, cada trozo de vegetación soltado al cambiar de
+    // zona seguía vivo a través del material de profundidad (unos 55 MB por vuelta).
+    const release = (mesh: { readonly uniqueId: number }): void => {
+        for (const mat of cache.values()) if (mat.meshMap) delete mat.meshMap[mesh.uniqueId];
+        if (staticOccMat?.meshMap) delete staticOccMat.meshMap[mesh.uniqueId];
+    };
+    const bind = (mesh: AbstractMesh, mat: ShaderMaterial): void => {
+        depth.setMaterialForRendering(mesh, mat);
+        bound.add(mesh);
+        mesh.onDisposeObservable.addOnce(release);
+    };
+
     const tryMesh = (mesh: AbstractMesh): void => {
         if (bound.has(mesh) || !mesh.material) return;
         const wind = windMaterialSetting(mesh.material);
         if (wind !== undefined) {
             // Malla con viento: material de profundidad con balanceo + oclusión.
-            depth.setMaterialForRendering(mesh, materialFor(scene, depth, cache, wind));
-            bound.add(mesh);
+            bind(mesh, materialFor(scene, depth, cache, wind));
         } else if (OcclusionPlugin.hasPlugin(mesh.material)) {
             // Malla estática con oclusión (roca, casa…): material de profundidad con oclusión sola.
-            depth.setMaterialForRendering(mesh, getStaticOccMat());
-            bound.add(mesh);
+            bind(mesh, getStaticOccMat());
         }
     };
 
