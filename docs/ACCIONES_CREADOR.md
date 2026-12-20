@@ -149,7 +149,17 @@ Salen de jugar seguidas las siete misiones principales del 1 al 10 en el juego, 
 
 **37. ¿Ponemos un tope a la XP de un monstruo muy superior?** A nivel 9, un monstruo de nivel 45 da 19.282 de XP y sube dos niveles de golpe; uno de nivel 26 da 10.028. *Recomendación: sí, un tope según la diferencia de nivel; te llevaré las cifras antes de aplicarlo.*
 
-# H. Probar en el juego
+# H. Tu prueba de la Cueva de los Cocuyos (2026-12-20)
+
+Ya están encargados el PNJ de la entrada, la llave que sueltan los bichos de fuera, el icono en el mapa y el minimapa, las escaleras iguales, la salida al vencer al jefe y el jefe más grande. Faltan estas cifras:
+
+**38. ¿Cuánto debe costar la Flecha de caza?** Hoy cuesta 8 de Puntería, sin enfriamiento, con 0,8 s entre hechizos. La Puntería llega a 120 y recupera 4,5 por segundo, así que disparando sin parar dura unos 22 s. *Recomendación: subirla a 14, para que se vacíe en unos 9 s y obligue a alternar con otros hechizos.*
+
+**39. ¿Qué jefe va al fondo de la cueva?** Hoy es un sato nocturno de nivel 7 y la mazmorra es de nivel 4–6; tú la hiciste con nivel 9. *Recomendación: un guardián propio de la cueva, de nivel 7, con el doble de vida que un bicho del piso y un ataque en área que se vea venir. Te llevo sus cifras antes de aplicarlas.*
+
+**40. ¿La llave se gasta al entrar?** Los bichos de fuera la soltarán con una probabilidad provisional. *Recomendación: se gasta una por entrada, como en la Cripta, y la suelta 1 de cada 5 bichos.*
+
+# I. Probar en el juego
 
 Nada de esto frena el trabajo. Si algo falla, di dónde y qué hacías.
 
