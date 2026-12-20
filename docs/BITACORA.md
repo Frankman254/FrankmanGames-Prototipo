@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · PN1-26, la cadena de la Cocuyera en Electron (Claude)
+
+- Recorrido en una ventana propia con clics reales: Chelo da «luces» y los seis duendes cuentan; la charca de día no vale y de noche sí; Cleta da la cueva, y llegar al piso 3 cumple «el fondo». Ella entrega el frasco y el hada sale al destaparlo (+200, +200 y +300 XP, como dicen los datos).
+- Corregido: el objetivo de los duendes decía «Duendes ladrones», pero desde REB-16 cuentan los dos. Ahora es «Duendes de la Cocuyera», con inglés.
+- Hallazgos que no son de esta sesión: seis duendes juntos matan a nivel 6 (pregunta en `ACCIONES_CREADOR.md`); un lobo alfa de nivel 6 en el camino de la Fonda; el consejo de carga de la Cueva habla de «la cripta».
+- Atajos de QA y capturas: `work/claude-pn1-misiones/pn1-26/ELECTRON.md` y `shots/`.
+
 ## 2026-12-20 · RD-06, muro de Retroceso helado (Claude)
 
 - Nuevo efecto `wall` (`src/sim/walls.ts`): un rectángulo temporal que marca celdas `TEMP` en la rejilla de navegación. El A*, la línea de visión y el deslizamiento lo respetan sin código aparte. Los muros que se solapan cuentan sus celdas, y las marcas se reponen cada paso para sobrevivir a la recarga de páginas.
