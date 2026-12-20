@@ -69,7 +69,9 @@ export interface CharacterModel {
     /** Multiplicador del color base (muerto, inactivo). */
     setShade(k: number): void;
     /** Pose fija por encima del clip: `ride` = sentado en la montura (piernas dobladas). Opcional. */
-    setPose?(pose: 'ride' | null): void;
+    setPose?(pose: 'ride' | null, mountModel?: string): void;
+    /** Punto de contacto de la pelvis respecto al origen visual (en ejes del mundo). */
+    riderContact?(out: Vector3): boolean;
     /** Detiene o reanuda la animación base donde estaba, para quien no se ve. Opcional. */
     setPaused?(on: boolean): void;
     /**

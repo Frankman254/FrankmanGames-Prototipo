@@ -5,7 +5,6 @@
 import {
     Color3,
     Matrix,
-    Quaternion,
     TransformNode,
     Vector3,
     type AbstractMesh,
@@ -34,6 +33,7 @@ import {
 import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
 import { SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
 import { cordClipFor } from './setCordsMath';
+import { RiderPose } from './riderPose';
 import {
     SecondaryPhysics,
     DEFAULT_CHAIN_CONFIG,
@@ -61,19 +61,6 @@ export function spellSpeed(t: number, seconds: number, telegraphSeconds: number)
 }
 const BODY_WIDTH: Readonly<Record<BodyType, number>> = { slim: 0.9, average: 1, stout: 1.14 };
 
-/**
- * Postura de jinete (grados sobre el eje X local de cada hueso del esqueleto común,
- * `scripts/blender/fg_rig.py`): los muslos suben hacia delante y las rodillas se doblan.
- */
-const RIDE_POSE: ReadonlyArray<readonly [string, number, number]> = [
-    // [hueso, giro hacia delante (X), apertura (Z)]
-    ['thighL', -62, 28],
-    ['thighR', -62, -28],
-    ['shinL', 78, 0],
-    ['shinR', 78, 0],
-    ['footL', -12, 0],
-    ['footR', -12, 0],
-];
 /** Lo que baja el jinete sentado (la cadera queda sobre la silla), en altura del modelo. */
 export const RIDE_SEAT_DROP = 0.42;
 
@@ -103,7 +90,8 @@ export class GltfCharacter implements CharacterModel {
     private gltfRoot: Node | null = null;
     /** Montado: postura de jinete por encima del clip (la aplica cada fotograma tras las animaciones). */
     private pose: 'ride' | null = null;
-    private readonly rest = new Map<string, Quaternion>();
+    private riderPose: RiderPose | null = null;
+    private poseMount: string | undefined;
     private poseObserver: Observer<Scene> | null = null;
     private readonly sceneRef: Scene;
     /** Materiales teñibles con su color base y la ranura de la paleta que los tiñe. */
@@ -214,6 +202,10 @@ export class GltfCharacter implements CharacterModel {
                     }
                 }
                 for (const g of inst.animationGroups) g.stop();
+                if (name === 'player') {
+                    for (const skeleton of inst.skeletons) skeleton.returnToRest();
+                    this.riderPose = new RiderPose(this.root, this.joints);
+                }
                 const p = this.pending ?? { state: 'idle' as AnimState, opts: {} };
                 this.pending = null;
                 this.play(p.state, p.opts);
@@ -652,25 +644,31 @@ export class GltfCharacter implements CharacterModel {
         for (const { mat, base } of this.tints) mat.albedoColor = base.scale(k);
     }
 
-    /** Jinete: muslos hacia delante y rodillas dobladas sobre el clip de reposo. */
-    setPose(pose: 'ride' | null): void {
-        if (pose === this.pose) return;
+    /** Pelvis a la silla: la distancia bajo la cadera se midió en las mallas VRoid en postura de jinete. */
+    riderContact(out: Vector3): boolean {
+        if (!this.entry.file.startsWith('assets/models/heroes_vroid/') || !this.riderPose) return false;
+        const hips = this.joints.get('hips');
+        if (!(hips instanceof TransformNode)) return false;
+        this.root.computeWorldMatrix(true);
+        hips.computeWorldMatrix(true);
+        out.copyFrom(hips.getAbsolutePosition()).subtractInPlace(this.root.getAbsolutePosition());
+        const depth = this.entry.file.endsWith('_f.glb') ? 0.041 : 0.088;
+        out.y -= depth * this.inner.scaling.y;
+        return true;
+    }
+
+    /** Jinete: pose anatómica ajustada al ancho del asiento, incluso al lanzar hechizos. */
+    setPose(pose: 'ride' | null, mountModel?: string): void {
+        if (pose === this.pose && mountModel === this.poseMount) return;
+        if (!pose) this.riderPose?.clear();
         this.pose = pose;
+        this.poseMount = mountModel;
         if (pose && !this.poseObserver)
             this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
     }
 
     private applyPoseAndSecondary(): void {
-        if (this.pose) {
-            for (const [joint, angle, spread] of RIDE_POSE) {
-                const n = this.joints.get(joint) as TransformNode | undefined;
-                if (!n?.rotationQuaternion) continue;
-                let base = this.rest.get(joint);
-                if (!base) this.rest.set(joint, (base = n.rotationQuaternion.clone()));
-                const rad = Math.PI / 180;
-                n.rotationQuaternion.copyFrom(base.multiply(Quaternion.RotationYawPitchRoll(0, angle * rad, spread * rad)));
-            }
-        }
+        if (this.pose) this.riderPose?.apply(this.poseMount, this.cur?.state === 'idle' && !this.gesture);
         // Cintas y falda del ajuar con piel, al compás del clip que suena.
         if (this.skinnedSets.length > 0) {
             const clip = this.cur && this.cur.key === this.cur.state ? cordClipFor(this.cur.state) : null;

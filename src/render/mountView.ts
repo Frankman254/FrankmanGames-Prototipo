@@ -20,6 +20,7 @@ import {
 } from '@babylonjs/core';
 import type { MountLook } from '../rpg/contracts';
 import { hasModelFile, modelFile } from './modelFiles';
+import { mountSeatFit, type MountSeatFit } from './riderSeat';
 
 interface Clips {
     idle: AnimationGroup | null;
@@ -37,6 +38,7 @@ interface Built {
     inst: InstantiatedEntries | null;
     clips: Clips;
     rider: TransformNode | null;
+    seatFit: MountSeatFit | undefined;
     current: AnimationGroup | null;
     fading: Array<{ group: AnimationGroup; weight: number }>;
     /** Despegue o aterrizaje en curso: manda hasta que termina. */
@@ -133,10 +135,24 @@ export class MountView {
         this.advanceBlend(b, dt);
         if (b.rider) {
             b.rider.computeWorldMatrix(true);
-            return b.rider.getAbsolutePosition().y - y;
+            return b.rider.getAbsolutePosition().y - y + (b.seatFit?.height ?? 0);
         }
         this.phase += dt * (moving ? 13 : 0);
         return look.rideHeight + (moving ? Math.abs(Math.sin(this.phase)) * 0.03 : 0);
+    }
+
+    /** Desplazamiento horizontal del asiento animado respecto al origen de la mascotura. */
+    riderOffset(): { x: number; z: number; calibrated: boolean } {
+        const b = this.built;
+        if (!b?.rider) return { x: 0, z: 0, calibrated: false };
+        const seat = b.rider.getAbsolutePosition();
+        const origin = b.root.getAbsolutePosition();
+        const forward = b.seatFit?.forward ?? 0;
+        return {
+            x: seat.x - origin.x + Math.cos(b.root.rotation.y) * forward,
+            z: seat.z - origin.z - Math.sin(b.root.rotation.y) * forward,
+            calibrated: b.seatFit !== undefined,
+        };
     }
 
     /** Mallas de la montura ya cargada (vacío si no hay o aún carga). CLA-MON1 mide el lomo con ellas. */
@@ -214,6 +230,7 @@ export class MountView {
             inst: null,
             clips: NO_CLIPS,
             rider: null,
+            seatFit: mountSeatFit(look.model),
             current: null,
             fading: [],
             oneShot: null,

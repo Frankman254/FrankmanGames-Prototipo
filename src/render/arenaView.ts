@@ -122,6 +122,7 @@ export class ArenaView {
     private readonly riderSeat = new RiderSeat();
     private readonly seatRay = new Ray(Vector3.Zero(), new Vector3(0, -1, 0), 3);
     private readonly seatHips = new Vector3();
+    private readonly seatContact = new Vector3();
     readonly player: PlayerAvatar;
     private readonly chars: { assets: AssetManifest; animation: AnimationDataDef };
     /** Paleta y aspecto con los que está hecho el modelo del jugador (clave de `syncPlayerLook`). */
@@ -535,11 +536,16 @@ export class ArenaView {
             frameSeconds,
             !!p.flight,
         );
-        // Sentado: la cadera baja hasta la silla. Cada montura define su fracción (seatDrop);
-        // sin ella usa el valor por defecto (RIDE_SEAT_DROP = 0.42).
-        const seat = look ? this.player.model.height * (look.seatDrop ?? RIDE_SEAT_DROP) : 0;
-        // CLA-MON1: corrección medida (lomo contra la parte de abajo del jinete), una vez por montura y modelo.
-        const seatFix = look && rideKey ? this.riderSeat.update(`${rideKey}|${this.player.model.height}`, () => this.measureSeat()) : 0;
+        // Con las mallas VRoid y un asiento calibrado, se apoya la pelvis directamente en el anclaje animado.
+        // Los demás modelos mantienen la medición del lomo por rayos y el seatDrop de cada montura.
+        const riderOffset = this.mountView.riderOffset();
+        const calibrated = !!look && riderOffset.calibrated && this.player.model.riderContact?.(this.seatContact) === true;
+        const seat = look ? calibrated ? this.seatContact.y : this.player.model.height * (look.seatDrop ?? RIDE_SEAT_DROP) : 0;
+        let seatFix = 0;
+        if (look && rideKey) {
+            const key = `${rideKey}|${this.playerLookKey}`;
+            seatFix = calibrated ? this.riderSeat.calibrated(key) : this.riderSeat.update(`${key}|ray`, () => this.measureSeat());
+        } else if (this.riderSeat.settled) this.riderSeat.reset();
         // CLA-OFI-01: recolectando o pescando, el avatar hace el gesto del oficio.
         const g = world.gathering;
         const gKind = g ? world.gatherField?.byId(g.nodeId)?.kind : undefined;
@@ -547,13 +553,14 @@ export class ArenaView {
         const work = currentWork(g ? (gProf ?? 'farmer') : null, world.fishing?.state ?? null);
         this.animEvents = this.player.sync(
             p,
-            x,
+            x + riderOffset.x - (calibrated ? this.seatContact.x : 0),
             y + ride - seat + seatFix,
-            z,
+            z + riderOffset.z - (calibrated ? this.seatContact.z : 0),
             frameSeconds,
             simulationRunning,
             look !== null,
             work,
+            look?.model,
         );
         this.spellFx.sync(world, frameSeconds);
         this.pets.sync(world, alpha, frameSeconds);

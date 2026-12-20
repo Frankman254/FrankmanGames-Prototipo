@@ -18,6 +18,28 @@ export function seatCorrection(back: number, riderBottom: number, sink = SEAT_SI
     return Math.min(MAX_UP, Math.max(-MAX_DOWN, back - sink - riderBottom));
 }
 
+/** Ajustes medidos en Blender sobre el asiento animado de cada modelo. Valores en metros de juego. */
+export interface MountSeatFit {
+    forward: number;
+    height: number;
+}
+const MOUNT_SEATS: Readonly<Record<string, MountSeatFit>> = {
+    montura_mula: { forward: 0.11, height: 0.016 },
+    montura_tapir: { forward: 0.14, height: 0.060 },
+    montura_caballo: { forward: 0.13, height: 0.064 },
+    aguila_arpia: { forward: 0, height: -0.054 },
+    diostede: { forward: 0, height: 0.010 },
+    crestalba: { forward: 0, height: 0.096 },
+    // En estas dos variantes un rayo vertical da en la cabeza o atraviesa la silla.
+    falcopama: { forward: 0, height: 0 },
+    falcopama_v2: { forward: 0, height: 0 },
+    falcopama_v3: { forward: 0, height: -0.021 },
+};
+
+export function mountSeatFit(model: string | undefined): MountSeatFit | undefined {
+    return model ? MOUNT_SEATS[model] : undefined;
+}
+
 /** Corrección por montura y modelo de jinete, medida una sola vez y guardada. */
 export class RiderSeat {
     private key = '';
@@ -41,6 +63,22 @@ export class RiderSeat {
             }
         }
         return this.dy;
+    }
+
+    /** El asiento y la pelvis tienen una medida anatómica conocida; no hace falta esperar a los rayos. */
+    calibrated(key: string): number {
+        this.key = key;
+        this.frames = 0;
+        this.done = true;
+        this.dy = -SEAT_SINK;
+        return this.dy;
+    }
+
+    reset(): void {
+        this.key = '';
+        this.frames = 0;
+        this.done = false;
+        this.dy = 0;
     }
 
     get settled(): boolean {

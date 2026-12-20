@@ -67,6 +67,8 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 ## Sistemas
 
+- **Postura de montar de los seis héroes VRoid (2026-12-20):** las piernas se orientan hacia los costados y la pelvis sigue el asiento animado en nueve modelos de mascoturas. El perfil se adapta al ancho del lomo y a las alas plegadas, con ajuste medido en Blender. Las 54 combinaciones se verificaron en Electron. Se conservan los clips y las reglas de desplazamiento.
+
 - **Rendimiento (2026-12-19, PERF-01):**
   - La vegetación comparte la geometría de cada especie entre trozos.
   - Los trozos lejanos apagados no están en la escena.

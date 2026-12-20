@@ -2,6 +2,10 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · CDX-PJ-V2-MONT, postura de jinete (Codex)
+
+- Los giros locales fijos cruzaban las piernas de los rigs VRoid. Se orienta cada segmento por su dirección anatómica, se abre más en aves y se centra la pelvis en el asiento animado. Se calibraron los nueve lomos en Blender y se desplazó el asiento hacia el centro en caballo, mula y tapir. Brazos con pose de montar durante reposo; hechizos y desmontar conservan sus animaciones. Evidencia `work/codex-jinete-vroid/`, 54 combinaciones verificadas de los huesos reales y vistas de seis combinaciones en Blender. Se verificaron además las 54 combinaciones en Electron, el despegue con la Falcopama y desmontar.
+
 ## 2026-12-20 · REB-16, «Despertar» con tijeretas (Claude)
 
 - `a1_despertar` pide `tijereta_ladrona` (familia gallotes, nivel 1, cifras de `melee`), como decía su diseño. Sigue con el tope de nivel 1 y sin cambios de XP ni recompensas.

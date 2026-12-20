@@ -569,3 +569,17 @@ ornamentos persistentes de clase. Editable `arte/blender/heroes_vroid/oraculo.bl
 renders y scripts en `work/codex-oraculo-vroid/`. Con este modelo los seis héroes
 VRoid disponen de sus propias piezas de identidad, variantes faciales, de cabello
 y de cejas y zonas de tinte HEX.
+
+### Postura de jinete (2026-12-20)
+
+Los rigs de los seis héroes VRoid tienen el mismo contrato de huesos pero
+orientaciones locales distintas. `src/render/characters/riderPose.ts` alinea cada
+muslo, tibia y pie con direcciones del espacio del personaje, después del clip;
+la apertura es mayor en las aves. La cadera se apoya en el asiento animado con
+las medidas de `src/render/riderSeat.ts`. Para una nueva mascotura, medir el
+anclaje `rider_root` y el lomo con las animaciones de reposo y desplazamiento,
+probar desde frente y perfil y ajustar el perfil al ancho real y al centro de
+la silla. No modificar los 18 clips para compensar un eje de un rig concreto.
+Las mediciones, vistas de seis combinaciones y scripts de Blender están en
+`work/codex-jinete-vroid/`. La prueba `tests/render/riderPose.test.ts` verifica
+los seis esqueletos GLB en los nueve perfiles de mascota.

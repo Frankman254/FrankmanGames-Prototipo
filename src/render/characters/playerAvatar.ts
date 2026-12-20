@@ -202,6 +202,7 @@ export class PlayerAvatar {
         simulationRunning = true,
         riding = false,
         work: WorkKind | null = null,
+        mountModel?: string,
     ): AnimEvent[] {
         const m = this.model;
         m.root.position.set(x, y, z);
@@ -226,7 +227,7 @@ export class PlayerAvatar {
             }
         }
 
-        m.setPose?.(riding && p.alive ? 'ride' : null);
+        m.setPose?.(riding && p.alive ? 'ride' : null, mountModel);
         // DW-01: espejar el modelo durante el ataque de la mano izquierda.
         if (this.offhandAttack && m.state === 'attack') {
             m.root.scaling.x = -1;
