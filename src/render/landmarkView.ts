@@ -13,6 +13,7 @@ import {
 import { loadModelContainer } from './modelContainer';
 import { goldOutline } from './interactOutline';
 import { OcclusionPlugin } from './occlusion';
+import { travelStoneMaterial } from './stoneView';
 import { inDetailRange, modelRange, type DetailDef, type DetailRange } from '../world/detail';
 import { houseDoor } from '../world/structures';
 
@@ -57,6 +58,11 @@ const NATURE_SIZE: Record<string, readonly [number, number, number]> = {
     tronco_curvo: [2.06, 0.69, 0.57],
     tronco_musgoso: [1.62, 0.53, 0.5],
 };
+
+/** PN1-06: modelo y, si es de un catálogo, nodo de un prop `landmark`. */
+export function landmarkPiece(p: { model?: string; node?: string }): Pick<LandmarkPlacement, 'model' | 'node'> {
+    return p.node ? { model: p.model!, node: p.node } : { model: p.model! };
+}
 
 /** Adapta una pieza del catálogo de suelo a la huella de un prop existente. */
 export function naturePlacement(p: {
@@ -172,6 +178,12 @@ export class LandmarkView {
         let p = this.containers.get(model);
         if (!p) {
             p = loadModelContainer(url, this.scene).then((c) => {
+                // `piedra_viaje.glb` trae solo la malla: sus texturas van aparte.
+                if (model === 'piedra_viaje') {
+                    const stone = travelStoneMaterial(this.scene);
+                    c.materials.push(stone);
+                    for (const m of c.meshes) if (m.getTotalVertices() > 0) m.material = stone;
+                }
                 // Lo que tape al personaje se recorta, igual que árboles y rocas. La lancha y el
                 // muelle no (PN1-06): el recorte abría un hueco en el casco y en el tablado.
                 if (!UNCUT_MODELS.has(model)) for (const m of c.materials) new OcclusionPlugin(m);

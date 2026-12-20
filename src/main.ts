@@ -19,7 +19,7 @@ import { CharacterCrowd } from './render/characters/benchCrowd';
 import { WaterView } from './render/waterView';
 import { GatherView, type GatherPick } from './render/gatherView';
 import { ZoneBorderView } from './render/zoneBorderView';
-import { housePlacement, LandmarkView, naturePlacement } from './render/landmarkView';
+import { housePlacement, landmarkPiece, LandmarkView, naturePlacement } from './render/landmarkView';
 import { StoneView } from './render/stoneView';
 import { WeatherView } from './render/weatherView';
 import { NAVIDAD, NAVIDAD_STONE } from './world/navidad';
@@ -293,7 +293,7 @@ if (!benchMode) {
             // 180° para que rotDeg cuente desde −Z, y se asienta en el suelo de su puerta de reja.
             if (isCasaCreador(p.model))
                 return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: casaCreadorDoor(p).door };
-            return { model: p.model!, x: p.x, y: p.y, rotDeg: p.rotDeg, ...(afloat ? { afloat: afloat.draft } : {}) };
+            return { ...landmarkPiece(p), x: p.x, y: p.y, rotDeg: p.rotDeg, ...(afloat ? { afloat: afloat.draft } : {}) };
         }),
         // PN1-06: tramos de muelle de Codex (CDX-VIEJO-02) sobre cada muelle, a la altura del tablado.
         ...(overworld.def.piers ?? []).flatMap((pier) =>
@@ -795,7 +795,8 @@ function pushExtraSolids(): void {
         if (i >= 0) solids.splice(i, 1);
     }
     extraSolids = [];
-    for (const p of overworld.vegetation.props.filter((q) => q.kind === 'landmark' && q.model)) {
+    // Una huella con cajas propias se camina por dentro (la Piedra de los cangrejos): no tapa la cámara.
+    for (const p of overworld.vegetation.props.filter((q) => q.kind === 'landmark' && q.model && !q.solids)) {
         extraSolids.push({
             x: p.x,
             z: p.y,

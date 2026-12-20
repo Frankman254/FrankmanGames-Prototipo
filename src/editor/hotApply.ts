@@ -15,7 +15,7 @@ import { parseNavPaint, parseTerrain, parseVegetation } from '../data/worldSchem
 import { parseZones } from '../data/zonesSchema';
 import { parseRpgContent } from '../rpg/content';
 import type { RpgRawFiles } from '../rpg/content';
-import { housePlacement, naturePlacement } from '../render/landmarkView';
+import { housePlacement, landmarkPiece, naturePlacement } from '../render/landmarkView';
 import type { GatherView } from '../render/gatherView';
 import type { LandmarkView } from '../render/landmarkView';
 import type { NpcView } from '../render/npcView';
@@ -183,7 +183,7 @@ export function applyHotEdits(
             ...landmarks.map((p) => {
                 const afloat = ow.def.structures.afloat[p.model!];
                 return {
-                    model: p.model!,
+                    ...landmarkPiece(p),
                     x: p.x,
                     y: p.y,
                     rotDeg: p.rotDeg,

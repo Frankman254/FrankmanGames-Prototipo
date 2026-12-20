@@ -12,6 +12,16 @@ interface StoneEls {
     phase: number;
 }
 
+/** Ladrillo y concreto del atlas de Codex (CDX-BLENDER-03); el color de vértice es casi blanco. */
+export function travelStoneMaterial(scene: Scene): StandardMaterial {
+    const mat = new StandardMaterial('stoneStone', scene);
+    mat.diffuseTexture = staticTexture(scene, 'piedra_viaje_albedo');
+    mat.bumpTexture = staticTexture(scene, 'piedra_viaje_normal');
+    mat.diffuseColor = new Color3(1, 1, 1);
+    mat.specularColor = new Color3(0.05, 0.05, 0.05);
+    return mat;
+}
+
 export class StoneView {
     private readonly els = new Map<string, StoneEls>();
     private readonly stone: StandardMaterial;
@@ -23,12 +33,7 @@ export class StoneView {
         private readonly scene: Scene,
         private readonly ground: { sample(x: number, z: number): number },
     ) {
-        this.stone = new StandardMaterial('stoneStone', scene);
-        // Ladrillo y concreto del atlas de Codex (CDX-BLENDER-03); el color de vértice es casi blanco.
-        this.stone.diffuseTexture = staticTexture(scene, 'piedra_viaje_albedo');
-        this.stone.bumpTexture = staticTexture(scene, 'piedra_viaje_normal');
-        this.stone.diffuseColor = new Color3(1, 1, 1);
-        this.stone.specularColor = new Color3(0.05, 0.05, 0.05);
+        this.stone = travelStoneMaterial(scene);
         this.lit = new StandardMaterial('stoneLit', scene);
         this.lit.diffuseColor = new Color3(0.3, 0.8, 0.9);
         this.lit.emissiveColor = new Color3(0.25, 0.75, 0.85);

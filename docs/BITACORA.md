@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · PN1-06, piedras y estacas que nombran los textos (Claude)
+
+- Sustitutas hasta CDX-PN1-01, con modelos del juego: la Piedra de los cangrejos (la Piedra Pintada, sin cristal ni viaje), la piedra plana de los duendes y las cuatro estacas (poste afilado de 1,66 m).
+- Los puntos de las misiones no cambian y siguen pisables. La Piedra queda a 7,6 m del suyo, porque el camino termina justo en él.
+- Pendiente: si la tarjeta gráfica se reinicia, el mundo sigue quedando vacío.
+- Pruebas: `tests/world/pn1_06_piezas.test.ts`. Fotos en `work/claude-reb14/principales/shots/`.
+
 ## 2026-12-20 · PN1-06, la lancha solo sale si se pide (Claude)
 
 - Solo embarca un clic en el casco de la lancha o «Vamos.» en la charla con Nena. Pulsar el muelle es andar.
