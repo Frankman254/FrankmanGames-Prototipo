@@ -29,6 +29,7 @@ import type { RectObstacle } from './sim/navGrid';
 import {
     BoatRide,
     boatClicked,
+    boatDockNear,
     boatFare,
     boatOpen,
     boatReturn,
@@ -450,6 +451,30 @@ function setNpcPos(npcId: string, p: { x: number; y: number }, keep = true): voi
     const n = world.npcs.find((x) => x.npcId === npcId);
     if (n) n.pos = { x: p.x, y: p.y };
 }
+/** PN1-06: ir a subir a la lancha de `b`, por un clic en su casco o porque Nena invita. */
+function orderBoat(b: BoatDef): void {
+    boatTarget = null;
+    if (world.character.spectral.active) menus?.toast('Busca un Alzador antes de embarcar', 'warn');
+    else if (!boatAllowed(b)) menus?.toast(b.waitText || 'La lancha no sale todavía', 'warn');
+    else {
+        boatTarget = b;
+        world.commandMove({ x: b.x, y: b.y });
+        menus?.toast(b.name, 'info');
+    }
+}
+/** La lancha atracada bajo el cursor (`data/stones.json`), o null. */
+function pickBoat(sx: number, sy: number): BoatDef | null {
+    if (world.interior || boatRide) return null;
+    const ray = view.scene.createPickingRay(sx, sy, Matrix.Identity(), view.rig.camera);
+    const t = (overworld.atlas.seaLevel + BOAT_PICK_HEIGHT - ray.origin.y) / ray.direction.y;
+    if (!(t > 0)) return null;
+    return boatClicked(
+        boats.filter((b) => b.id === boatState.dock),
+        { x: ray.origin.x + ray.direction.x * t, y: ray.origin.z + ray.direction.z * t },
+    );
+}
+/** Media altura del casco sobre el mar en reposo (m). */
+const BOAT_PICK_HEIGHT = 0.35;
 /** PN1-06: sube a la lancha de `b` (cobrando el pasaje si toca) y empieza el viaje. */
 function startBoatRide(b: BoatDef): void {
     const dest = boatReturn(boats, b);
@@ -1131,6 +1156,7 @@ function worldClickTargets(e: { offsetX: number; offsetY: number; timeStamp: num
         pendingClickStamp = null;
         return true;
     };
+    boatTarget = null; // una orden nueva cancela la de subir
     const targets: Record<ClickTargetId, () => boolean> = {
         // En vuelo el clic de andar es un destino, incluso sobre enemigos o interacciones del suelo.
         flight: () => {
@@ -1186,6 +1212,13 @@ function worldClickTargets(e: { offsetX: number; offsetY: number; timeStamp: num
             talkTo(npcId);
             return consume();
         },
+        // Clic sobre el casco de la lancha = subir. El muelle es suelo: se camina.
+        boat: () => {
+            const b = pickBoat(x, y);
+            if (!b) return false;
+            orderBoat(b);
+            return consume();
+        },
         // Clic sobre un botín del suelo = ir a recogerlo.
         loot: () => {
             const lootId = lootView.pick(view.scene, x, y);
@@ -1238,7 +1271,7 @@ function talkTo(npcId: string): void {
     else if (why === 'combat') menus?.toast('No puedes hablar en pleno combate', 'warn');
 }
 
-/** Andar hasta el suelo bajo el cursor (o subir a la lancha si se pulsó su muelle). */
+/** Andar hasta el suelo bajo el cursor. */
 function moveToGround(sx: number, sy: number, stamp: number): void {
     const p = view.pickGround(sx, sy);
     if (!p) return;
@@ -1251,24 +1284,7 @@ function moveToGround(sx: number, sy: number, stamp: number): void {
         return;
     }
     if (boatRide) return;
-    boatTarget = world.interior ? null : boatClicked(boats, p);
-    if (boatTarget) {
-        if (world.character.spectral.active) {
-            menus?.toast('Busca un Alzador antes de embarcar', 'warn');
-            boatTarget = null;
-        } else if (!boatAllowed(boatTarget)) {
-            menus?.toast(boatTarget.waitText || 'La lancha no sale todavía', 'warn');
-            boatTarget = null;
-            pendingClickStamp = null;
-            return;
-        } else {
-            world.commandMove({ x: boatTarget.x, y: boatTarget.y });
-            menus?.toast(boatTarget.name, 'info');
-            clickConsumed = true;
-            pendingClickStamp = null;
-            return;
-        }
-    }
+    boatTarget = null;
     // CAM-PUL-01: un clic sobre el personaje o muy cerca no lo mueve (antes daba un tirón).
     if (!clickMovesPlayer(world.player.pos, p, world.data.player)) {
         pendingClickStamp = null;
@@ -2351,6 +2367,12 @@ menus?.onSession((s) => {
                 world.character.emit({ type: 'message', text: tr('No te puedo sacar mientras peleas.') });
             else recallToStone(stones.get(stones.def.home) ?? stones.respawn);
         }
+        if (e.type === 'boardBoat' && !boatRide) {
+            const b = boats.find((x) => x.id === boatState.dock);
+            // Con la charla abierta el mundo no acepta órdenes de andar, y «Vamos.» la cierra.
+            world.setDialogue(null);
+            if (b) orderBoat(b);
+        }
         if (e.type === 'npcClip') npcView.playGesture(e.npcId, e.clip);
         // DUN-07: recompensa del guardián.
         if (e.type === 'guardianDefeated' && crypt?.inside) crypt.onGuardianDefeated(e.archetype);
@@ -2822,6 +2844,12 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
             );
             audio?.cue('stone_activate');
             saveStones();
+        }
+        const dockNear = boatRide || world.interior ? null : boatDockNear(boats, world.player.pos);
+        if (dockNear && dockNear.id !== boatState.dock) {
+            boatState.dock = dockNear.id;
+            applyBoatDock();
+            saveBoat();
         }
         if (boatTarget) {
             if (canBoard(boatTarget, world.player.pos)) {

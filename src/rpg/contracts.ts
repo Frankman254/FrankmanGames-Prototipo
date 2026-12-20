@@ -732,7 +732,9 @@ export type SessionEvent =
     /** DUN-03: el portero de la cripta pide entrar en un piso concreto. PN1-26: `dungeon` = id de la mazmorra; sin él, la Cripta. */
     | { type: 'enterDungeon'; floor: number | null; dungeon?: string }
     /** CLA-CRIPTA2: el guía de la cripta devuelve al pueblo sin pociones. */
-    | { type: 'leaveDungeon' };
+    | { type: 'leaveDungeon' }
+    /** PN1-06: el barquero invita a subir a su lancha. */
+    | { type: 'boardBoat' };
 
 /** Lo que la interfaz usa. La lógica lo implementa en `src/rpg/session.ts`. */
 export interface GameSessionApi {
@@ -1242,7 +1244,9 @@ export type DialogueAction =
      */
     | { type: 'enterDungeon'; floor: number | null; dungeon?: string }
     /** CLA-CRIPTA2: sale de la cripta y vuelve al pueblo (el guía de la cripta). */
-    | { type: 'leaveDungeon' };
+    | { type: 'leaveDungeon' }
+    /** PN1-06: sube a la lancha atracada en este muelle (sólo el barquero). */
+    | { type: 'boardBoat' };
 
 export interface DialogueOptionDef {
     text: string;

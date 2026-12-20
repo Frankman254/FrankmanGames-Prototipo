@@ -23,6 +23,7 @@ export const CLICK_PRIORITY = [
     'fishBite',
     'stone',
     'npc',
+    'boat',
     'loot',
     'gatherNode',
     'station',

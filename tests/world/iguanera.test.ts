@@ -4,7 +4,7 @@ import { loadGameData } from '../../src/data';
 import { ZoneMap } from '../../src/sim/zones';
 import { regionAt } from '../../src/world/atlas';
 import { overworld, worldData } from '../fixtures/overworld';
-import { boatAt, canBoard, parseBoats } from '../../src/world/boats';
+import { BOAT_CLICK_RADIUS, boatAt, canBoard, parseBoats } from '../../src/world/boats';
 import { StoneBook, parseStones } from '../../src/world/stones';
 
 const def = parseStones(stonesJson);
@@ -51,8 +51,12 @@ describe('Iguanera, la isla de inicio', () => {
     it('las lanchas van y vuelven entre la isla y Pedasol', () => {
         const go = boats.find((b) => b.id === 'iguanera_pedasol')!;
         const back = boats.find((b) => b.id === 'pedasol_iguanera')!;
-        expect(go.to).toEqual({ x: back.x, y: back.y });
-        expect(back.to).toEqual({ x: go.x, y: go.y });
+        // PN1-06: cada una deja en el muelle de la otra, pero lejos del punto donde se embarca.
+        for (const [a, b] of [[go, back], [back, go]] as const) {
+            const d = Math.hypot(a.to.x - b.x, a.to.y - b.y);
+            expect(d, a.id).toBeGreaterThan(BOAT_CLICK_RADIUS);
+            expect(d, a.id).toBeLessThan(12);
+        }
         expect(boatAt(boats, { x: go.x + 3, y: go.y })?.id).toBe(go.id);
         expect(boatAt(boats, { x: go.x + 6, y: go.y })).toBeNull();
         expect(canBoard(go, { x: go.x + 1, y: go.y })).toBe(true);

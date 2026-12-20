@@ -164,7 +164,7 @@
       "offerText": "Así que ya te vas. Mira, yo te cruzo con gusto, pero la gasolina no se paga con gusto. Al cooperativista le pago en marzo, al del motor le debo desde diciembre y a mí nadie me paga ni en Navidad. Tráeme dos percas y una carpa y quedamos a mano. Sí, en pescado. La plata se va; el pescado por lo menos se come.",
       "progressText": "Dos percas plateadas y una carpa de musgo. La poza está al este. Y no me traigas botas viejas, que esas ya las tengo.",
       "readyText": "Huele a pescado fresco. A ver, enséñame lo que traes, que yo cuento rápido.",
-      "completeText": "Contadas y frescas. Eres la primera persona este año que me paga antes de subirse. Ya sabes: clic junto al muelle y nos vamos. Pedasol te va a gustar; tiene plaza, tienda y duendes, en ese orden.",
+      "completeText": "Contadas y frescas. Eres la primera persona este año que me paga antes de subirse. Ya sabes: clic en la lancha y nos vamos. Pedasol te va a gustar; tiene plaza, tienda y duendes, en ese orden.",
       "rewards": {
         "xp": 450,
         "gold": 20,
@@ -200,7 +200,7 @@
         { "id": "nena", "objectives": [1] }
       ],
       "offerText": "Pasaje pagado. Súbete por el lado del muelle, que por la popa te mojas. Allá en Pedasol me dices qué te pareció el viaje.",
-      "progressText": "Haz clic junto al muelle y subes. La lancha no espera, pero yo sí.",
+      "progressText": "Haz clic en la lancha y subes. La lancha no espera, pero yo sí.",
       "readyText": "¿Viste que no se hundió? Bájate con cuidado, que ya pisas tierra firme.",
       "completeText": "Bienvenido a tierra firme. Este viaje fue por las percas; el próximo son 10 monedas, que la gasolina no se pesca."
     },

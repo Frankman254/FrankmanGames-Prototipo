@@ -699,6 +699,8 @@ export interface DialogueStep {
     enterDungeonId?: string;
     /** CLA-CRIPTA2: la opción pedía salir de la cripta. */
     leaveDungeon: boolean;
+    /** PN1-06: la opción pedía subir a la lancha. */
+    boardBoat?: boolean;
 }
 
 const OFFER = '@offer:';
@@ -719,6 +721,7 @@ export class Conversation {
     private enterDungeon: number | null | undefined = undefined;
     private enterDungeonId: string | undefined = undefined;
     private leave = false;
+    private board = false;
 
     constructor(
         private readonly content: RpgContent,
@@ -771,12 +774,16 @@ export class Conversation {
         this.enterDungeon = undefined;
         this.enterDungeonId = undefined;
         this.leave = false;
+        this.board = false;
         const next = o.run();
         const openShop = this.shop;
         const clip = this.clip;
         const enterDungeon = this.enterDungeon;
         const leaveDungeon = this.leave;
-        const id = this.enterDungeonId === undefined ? {} : { enterDungeonId: this.enterDungeonId };
+        const id = {
+            ...(this.enterDungeonId === undefined ? {} : { enterDungeonId: this.enterDungeonId }),
+            ...(this.board ? { boardBoat: true } : {}),
+        };
         if (next === null) return { view: null, openShop, clip, enterDungeon, ...id, leaveDungeon };
         this.node = next;
         return { view: this.view(), openShop, clip, enterDungeon, ...id, leaveDungeon };
@@ -848,6 +855,7 @@ export class Conversation {
                 this.enterDungeonId = a.dungeon;
             }
             if (a.type === 'leaveDungeon') this.leave = true;
+            if (a.type === 'boardBoat') this.board = true;
         }
         return next;
     }

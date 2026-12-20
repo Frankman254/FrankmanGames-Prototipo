@@ -553,8 +553,17 @@
           },
           "fare": {
             "_estado": "PROPUESTA (PN1-06): tras el primer cruce el pasaje cuesta 10 monedas (cifra del creador, stones.json boats[].fare).",
-            "text": "Ya no quiero pescado, que de eso tengo la nevera llena. El pasaje ahora son 10 monedas, para la gasolina. Haz clic junto al muelle cuando quieras cruzar.",
+            "text": "Ya no quiero pescado, que de eso tengo la nevera llena. El pasaje ahora son 10 monedas, para la gasolina. Haz clic en la lancha cuando quieras cruzar.",
             "options": [
+              {
+                "text": "Vamos.",
+                "actions": [
+                  {
+                    "type": "boardBoat"
+                  }
+                ],
+                "next": null
+              },
               {
                 "text": "¿Por qué el primero fue gratis?",
                 "next": "fare_why"
@@ -575,10 +584,15 @@
             ]
           },
           "ready": {
-            "text": "Cuando quieras cruzamos. Haz clic junto al muelle y subes. Y si un día quieres volver, en Pedasol me encuentras la otra lancha.",
+            "text": "Cuando quieras cruzamos. Haz clic en la lancha y subes. Y si un día quieres volver, en Pedasol me encuentras la otra lancha.",
             "options": [
               {
                 "text": "Vamos.",
+                "actions": [
+                  {
+                    "type": "boardBoat"
+                  }
+                ],
                 "next": null
               }
             ]

@@ -7,6 +7,7 @@ import {
     BOAT_SPEED,
     BoatRide,
     boatClicked,
+    boatDockNear,
     boatFare,
     boatReturn,
     canBoard,
@@ -50,6 +51,40 @@ describe('PN1-06 · datos de la lancha y los muelles', () => {
         expect(boatClicked(boats, ida.boat)?.id).toBe(ida.id);
         expect(boatClicked(boats, vuelta.boat)?.id).toBe(vuelta.id);
         expect(boatClicked(boats, { x: 0, y: 0 })).toBeNull();
+    });
+
+    it('un clic en el muelle no embarca: ni donde se sube, ni donde se desembarca, ni alrededor', () => {
+        for (const b of boats) {
+            expect(boatClicked(boats, b), `${b.id}: subida`).toBeNull();
+            expect(boatClicked(boats, b.to), `${b.id}: llegada`).toBeNull();
+            const pier = pierAt(piers, b.x, b.y)!;
+            for (let x = pier.x0; x <= pier.x1; x += 0.25)
+                for (let y = pier.y0; y <= pier.y1; y += 0.2)
+                    expect(boatClicked(boats, { x, y }), `${b.id}: ${x},${y}`).toBeNull();
+        }
+    });
+
+    it('se pulsa el casco de proa a popa, no el agua de alrededor', () => {
+        for (const b of boats) {
+            for (const along of [-2.2, 0, 2.2]) expect(boatClicked(boats, { x: b.boat.x + along, y: b.boat.y })?.id).toBe(b.id);
+            for (const [dx, dy] of [[3, 0], [-3, 0], [0, 1.2], [0, -1.2]] as const)
+                expect(boatClicked(boats, { x: b.boat.x + dx, y: b.boat.y + dy })).toBeNull();
+        }
+    });
+
+    it('al desembarcar el jugador no queda donde se embarca ni encima de Nena', () => {
+        for (const b of boats) {
+            const other = boatReturn(boats, b)!;
+            expect(canBoard(other, b.to), b.id).toBe(false);
+            expect(Math.hypot(other.boatman!.x - b.to.x, other.boatman!.y - b.to.y), b.id).toBeGreaterThan(1.5);
+        }
+    });
+
+    it('la lancha espera en el muelle que el jugador tiene cerca, aunque volviera por Piedra', () => {
+        const stone = (id: string) => stonesJson.stones.find((s) => s.id === id)!;
+        expect(boatDockNear(boats, stone('iguanera'))?.id).toBe(ida.id);
+        expect(boatDockNear(boats, stone('pedasol'))?.id).toBe(vuelta.id);
+        expect(boatDockNear(boats, stone('raspadura'))).toBeNull();
     });
 
     it('los tramos de muelle cubren el tablado de punta a punta', () => {

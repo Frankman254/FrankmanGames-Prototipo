@@ -41,4 +41,18 @@ describe('PN1-06 · llegada a Pedasol', () => {
         expect(despues.text).toContain('10 monedas');
         expect(despues.text).toContain('gasolina');
     });
+
+    it('«Vamos.» sube a la lancha, antes y después de que cobre', () => {
+        for (const done of [['a1_cruce'], ['a1_cruce', 'a1_llegada']]) {
+            const s = session(done);
+            const seen: string[] = [];
+            s.character.on((e) => seen.push(e.type));
+            const go = s.talk('boat_igu')!.options.find((o) => o.text === 'Vamos.');
+            expect(go, done.join()).toBeDefined();
+            expect(s.chooseDialogue(go!.index)).toBeNull();
+            expect(seen).toContain('boardBoat');
+        }
+        // Sin el pasaje pagado no lo ofrece.
+        expect(session([]).talk('boat_igu')!.options.map((o) => o.text)).not.toContain('Vamos.');
+    });
 });

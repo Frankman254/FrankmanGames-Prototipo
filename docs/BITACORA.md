@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · PN1-06, la lancha solo sale si se pide (Claude)
+
+- Solo embarca un clic en el casco de la lancha o «Vamos.» en la charla con Nena. Pulsar el muelle es andar.
+- Se desembarca lejos del punto de subida, en los dos muelles. El pasaje sigue en 10 monedas.
+- Si se vuelve por la Piedra, la lancha está en el muelle de esa orilla.
+- `tests/world/iguanera.test.ts` exigía desembarcar justo en el punto de embarque, que era el fallo. Ahora exige el mismo muelle, fuera del radio de embarque y a menos de 12 m.
+- Evidencia en `work/claude-reb14/principales/`.
+
 ## 2026-12-20 · MAPA-RUTA-02, cuatro fallos de las principales (Claude)
 
 - Los objetivos de pesca aceptan `site` (opcional): la flecha va a ese estanque. Los datos los puso Misiones en `4f7cd0a0`.

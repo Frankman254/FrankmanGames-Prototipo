@@ -114,18 +114,36 @@ export function canBoard(b: Vec2, p: Vec2): boolean {
     return Math.hypot(b.x - p.x, b.y - p.y) <= BOAT_BOARD_RADIUS;
 }
 
-/** La lancha cuyo atraque o punto de subida está bajo un clic (la lancha misma cuenta). */
+/** Casco de `lancha.glb` en metros (eslora × manga), y lo que se perdona alrededor al pulsarlo. */
+export const BOAT_HULL = { length: 4.6, beam: 1.5, margin: 0.15 };
+
+/**
+ * La lancha que está bajo un clic, o null. PN1-06: solo cuenta su casco; el muelle se camina
+ * (antes, todo clic a 4 m zarpaba y cobraba).
+ */
 export function boatClicked(boats: readonly BoatDef[], p: Vec2): BoatDef | null {
-    let best: BoatDef | null = null;
-    let bestD = BOAT_CLICK_RADIUS;
+    const halfL = BOAT_HULL.length / 2 + BOAT_HULL.margin;
+    const halfB = BOAT_HULL.beam / 2 + BOAT_HULL.margin;
     for (const b of boats) {
-        const d = Math.min(Math.hypot(b.x - p.x, b.y - p.y), Math.hypot(b.boat.x - p.x, b.boat.y - p.y));
-        if (d <= bestD) {
-            bestD = d;
-            best = b;
-        }
+        const r = (b.boat.rotDeg * Math.PI) / 180;
+        const dx = p.x - b.boat.x;
+        const dy = p.y - b.boat.y;
+        const along = dx * Math.cos(r) - dy * Math.sin(r);
+        const across = dx * Math.sin(r) + dy * Math.cos(r);
+        if (Math.abs(along) <= halfL && Math.abs(across) <= halfB) return b;
     }
-    return best;
+    return null;
+}
+
+/** Metros a los que Nena ya espera en un muelle: más lejos que lo que se dibuja la lancha. */
+export const BOAT_WAIT_RADIUS = 100;
+
+/**
+ * El muelle que el jugador tiene cerca, o null. La lancha es una sola: quien vuelve por Piedra o
+ * reaparece en la otra orilla la encuentra atracada allí, y no un muelle vacío.
+ */
+export function boatDockNear(boats: readonly BoatDef[], p: Vec2): BoatDef | null {
+    return boats.find((b) => Math.hypot(b.x - p.x, b.y - p.y) <= BOAT_WAIT_RADIUS) ?? null;
 }
 
 /** El muelle de llegada: la lancha cuyo punto de subida está más cerca de `to`. */

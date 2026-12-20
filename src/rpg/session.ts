@@ -605,6 +605,7 @@ export class GameSession implements GameSessionApi {
                 ...(step.enterDungeonId === undefined ? {} : { dungeon: step.enterDungeonId }),
             });
         if (step.leaveDungeon) this.character.emit({ type: 'leaveDungeon' });
+        if (step.boardBoat) this.character.emit({ type: 'boardBoat' });
         this.character.emit({ type: 'changed' });
         return step.view;
     }
