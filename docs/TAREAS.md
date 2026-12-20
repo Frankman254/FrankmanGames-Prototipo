@@ -22,7 +22,7 @@ Otros documentos:
 
 | ID | Quién | Estado | Qué hay que hacer | Aceptación |
 |---|---|---|---|---|
-| UI-VEST-01 | Codex (autorización directa) | Entregada para revisión visual del creador | Separar controles de sistema temáticos de accesos ilustrados del jugador; rediseñar creación y selección local de personajes con identidad del Istmo, modelo 3D, personalización existente y botón Jugar. Conservar los guardados, gestión de ranuras y las reglas RPG. | Electron `frontRoster` 9/9 en `work/codex-ui-personajes/qa-verificada/`; tamaños 720p–1080p en `qa-entrega/`; `frontRoster4k` 8/8 en `qa-4k/`, a 3840 × 2160, escala 200 % y canvas 1:1. |
+| UI-VEST-01 | Codex (autorización directa) | Entregada para revisión visual del creador | Separar controles de sistema temáticos de accesos ilustrados del jugador; rediseñar creación y selección local de personajes con identidad del Istmo, modelo 3D, personalización existente y botón Jugar. Conservar los guardados, gestión de ranuras y las reglas RPG. | Electron `frontRoster` 9/9 en `work/codex-ui-personajes/qa-verificada/`; tamaños 720p–1080p en `qa-entrega/`; `frontRoster4k` 8/8 en `qa-4k/`, a 3840 × 2160, escala 200 % y canvas 1:1. Revisión del icono de Oficios (creador, 2026-12-20): caja artesanal original; comparativa y comprobación Electron 10/10 en `work/codex-icono-oficios/`. |
 
 ## Rendimiento (creador, 2026-12-19)
 

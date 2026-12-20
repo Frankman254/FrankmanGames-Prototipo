@@ -14022,7 +14022,7 @@ const scenarios = {
         check('HUD: ajustes y menú como glifos temáticos', hud.sys.includes('options') && hud.sys.includes('pause'), JSON.stringify(hud));
         check('HUD: controles de plegar y fijar en su propia franja', await js(`document.querySelectorAll('.hud-tools .hud-bar-tool').length===2`));
         await shot('hud-accesos');
-        for (const [id, panel] of [['inventory', '.panel-inventory'], ['character', '.panel-character'], ['map', '.panel-worldmap']]) {
+        for (const [id, panel] of [['inventory', '.panel-inventory'], ['character', '.panel-character'], ['professions', '.panel-professions'], ['map', '.panel-worldmap']]) {
             await click(`.hud-btn-${id}`);
             await until(`(()=>{const el=document.querySelector('${panel}');return !!el&&!el.hidden&&el.getClientRects().length>0})()`, 5000, `panel ${id}`);
             check(`HUD: ${id} abre su panel con la misma ilustración`, await js(`document.querySelector('${panel} .panel-game-icon')?.getAttribute('src')===document.querySelector('.hud-btn-${id} img')?.getAttribute('src')`));

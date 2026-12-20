@@ -23,8 +23,12 @@ Los controles de la interfaz usan `systemIcon(id)` en
 y dos tonos definidos por `src/ui/styles/systemIcons.css`. El botón declara
 su nombre y sus estados accesibles. La silueta se rellena con el acento del
 tema y los detalles se graban en un tono oscuro. Al activarse el control, el
-relleno se aclara. Esto cubre portada, menús de sistema, accesos,
-controles del HUD y filtros del chat.
+relleno se aclara. Esto cubre portada, menús de sistema, herramientas de
+distribución del HUD y filtros del chat. Los accesos a paneles de la partida
+(mochila, características, hechizos, diario, compendio, oficios y mapa) usan
+`gameMenuIconUrl(id)` en `src/ui/menus/artIcons.ts`: ilustraciones PNG de
+`assets/icons/ui/` con color propio, compartidas con las cabeceras de sus
+ventanas.
 
 El arte de contenido se entrega por familias a `artIcon(familia, id)` o,
 para el lienzo del mapa, a `artIconUrl('map', id)`. Hechizos, equipo, mapa y
@@ -62,7 +66,7 @@ nuevas usan la caja segura de 176×176; los iconos heredados migran al revisarlo
 | `map.png` | `map` | Mapa plegado de istmo tropical |
 | `journal.png` | `journal` | Diario de campo enrollado con pluma y marcador |
 | `compendium.png` | `compendium` | Folio naturalista con rana y hoja prensada |
-| `professions.png` | `professions` | Martillo, formón y brote unidos por cordón |
+| `professions.png` | `professions` | Caja artesanal abierta con martillo y hoz, fibra tejida y latón (rediseño 2026-12-20; caja segura de 220 px) |
 | `pause.png` | `pause` | Tres placas de oro dentro de madera tallada |
 | `options.png` | `options` | Engranaje de bronce con brújula turquesa |
 | `chat.png` | `chat` | Dos placas de conversación unidas por cordón |
