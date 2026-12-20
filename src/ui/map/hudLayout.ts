@@ -17,7 +17,7 @@ import { systemIcon } from '../menus/systemIcons';
 import { button, h, setTranslatedAttribute } from '../menus/dom';
 import { avoidCorner, clampDrag } from '../menus/windowDrag';
 import { getReservedCorner, placeElement, unplaceElement, type WindowLayout } from '../menus/windows';
-import { anchorFromRect, cornerOf, defaultAnchors, placeOnScreen, type HudPos } from './hudAnchor';
+import { anchorFromRect, clearOf, cornerOf, defaultAnchors, placeOnScreen, type HudPos } from './hudAnchor';
 import { clampHudScale, HUD_ELEMENTS, PROFILE_NAME_MAX, type HudProfileBook, type HudScale } from './hudProfiles';
 import type { Minimap } from './minimap';
 
@@ -219,6 +219,12 @@ export class HudLayout {
      * al aparecer.
      */
     private place(key: string): void {
+        this.placeOne(key);
+        // El seguimiento sin sitio guardado va debajo del minimapa: si este cambia, se recoloca.
+        if (key === 'minimap') this.placeOne('quest-tracker');
+    }
+
+    private placeOne(key: string): void {
         const el = this.els.get(key);
         if (!el || el === this.busy || !el.isConnected) return;
         const pos = this.positionOf(key);
@@ -236,7 +242,11 @@ export class HudLayout {
         }
         const r = el.getBoundingClientRect();
         if (r.width <= 0 || r.height <= 0) return;
-        placeElement(el, placeOnScreen(cornerOf(pos, r.width, r.height, vw, vh), r.width, r.height, vw, vh, getReservedCorner()));
+        let c = cornerOf(pos, r.width, r.height, vw, vh);
+        // Solo el sitio por defecto se aparta del minimapa; el que guardó el jugador se respeta.
+        const map = key === 'quest-tracker' && !this.profiles.active.positions[key] ? this.els.get('minimap') : undefined;
+        if (map) c = clearOf(c, r.width, r.height, map.getBoundingClientRect(), vh);
+        placeElement(el, placeOnScreen(c, r.width, r.height, vw, vh, getReservedCorner()));
     }
 
     /** Vuelve a poner un elemento en su sitio (p. ej. al aparecer). Solo lee. */
@@ -335,6 +345,7 @@ export class HudLayout {
             el.classList.remove('win-dragging');
             this.busy = null;
             this.save(key);
+            if (key === 'minimap') this.placeOne('quest-tracker');
         };
         handle.addEventListener('pointermove', move);
         handle.addEventListener('pointerup', up);
@@ -584,6 +595,7 @@ export class HudLayout {
         m.onResize = (size) => {
             this.profiles.setMinimapSize(size);
             this.save('minimap');
+            this.placeOne('quest-tracker');
         };
         m.setSize(this.profiles.active.minimapSize);
     }

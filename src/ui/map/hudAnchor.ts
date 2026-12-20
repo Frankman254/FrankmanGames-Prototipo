@@ -132,6 +132,24 @@ export function placeOnScreen(
     return clampCorner(avoidCorner(clampCorner(c, w, h, vw, vh), w, h, vw, vh, reserved), w, h, vw, vh);
 }
 
+/** Hueco entre el minimapa y lo que se aparta de él, en píxeles. */
+const CLEAR_GAP = 6;
+
+/**
+ * Sitio de un elemento que no debe quedar bajo otro (`r`, en píxeles de pantalla): si no se pisan,
+ * el suyo; si se pisan, justo debajo de él; y si ahí no cabe, a su izquierda.
+ */
+export function clearOf(c: { x: number; y: number }, w: number, h: number, r: Rect, vh: number): { x: number; y: number } {
+    const right = r.left + r.width;
+    const bottom = r.top + r.height;
+    if (r.width <= 0 || r.height <= 0) return c;
+    if (c.x >= right || c.x + w <= r.left || c.y >= bottom + CLEAR_GAP || c.y + h <= r.top) return c;
+    const below = bottom + CLEAR_GAP;
+    if (below + h <= vh) return { x: c.x, y: below };
+    const left = r.left - CLEAR_GAP - w;
+    return left >= 0 ? { x: left, y: c.y } : c;
+}
+
 // ─── Posiciones por defecto ─────────────────────────────────────────────────
 
 /**

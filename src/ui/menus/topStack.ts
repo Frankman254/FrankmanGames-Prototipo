@@ -2,7 +2,8 @@
 // del objetivo, la guía espectral, el anuncio de nivel/zona, los avisos y el botín.
 // Cada uno tenía su `top` fijo en CSS y se pisaban. Aquí forman una sola cola: cada
 // visible empieza debajo del anterior. El que el jugador haya movido a mano (perfil
-// de interfaz o arrastre) queda fuera de la cola y no se toca.
+// de interfaz o arrastre) queda fuera de la cola y no se toca, pero la cola se aparta de él
+// si se cruza con lo que va colocando (la barra de zona la pone siempre el perfil, UI-EDIT-01).
 
 export interface StackItem {
     visible: boolean;
@@ -10,6 +11,8 @@ export interface StackItem {
     pinned: boolean;
     /** Alto en píxeles de pantalla. */
     height: number;
+    /** Dónde está ahora en pantalla; sin esto, lo movido a mano no aparta a nadie. */
+    box?: { left: number; right: number; top: number };
 }
 
 /**
@@ -18,8 +21,14 @@ export interface StackItem {
  */
 export function stackTops(items: readonly StackItem[], start: number, gap: number): (number | null)[] {
     let y = start;
+    const fixed = items
+        .flatMap((it) => (it.visible && it.pinned && it.box ? [{ left: it.box.left, right: it.box.right, top: it.box.top, bottom: it.box.top + it.height }] : []))
+        .sort((a, b) => a.top - b.top);
     return items.map((it) => {
         if (!it.visible || it.pinned) return null;
+        for (const f of fixed)
+            if (it.box && it.box.left < f.right && it.box.right > f.left && y < f.bottom + gap && y + it.height > f.top)
+                y = f.bottom + gap;
         const top = y;
         y += it.height + gap;
         return top;
@@ -61,12 +70,21 @@ function pinnedOf(el: HTMLElement, mode: Slot['mode']): boolean {
     return top !== '' && top !== el.dataset[MARK];
 }
 
-/** Alto ocupado en pantalla: para la capa de avisos, sólo lo que llenan sus mensajes. */
-function heightOf(el: HTMLElement, mode: Slot['mode'], rect: DOMRect): number {
-    if (mode === 'top') return rect.height;
-    const first = el.firstElementChild?.getBoundingClientRect();
-    const last = el.lastElementChild?.getBoundingClientRect();
-    return first && last ? last.bottom - first.top : 0;
+/** Lo que ocupa en pantalla: de la capa de avisos, sólo lo que llenan sus mensajes. */
+function spanOf(el: HTMLElement, mode: Slot['mode'], rect: DOMRect): { height: number; box: NonNullable<StackItem['box']> } {
+    if (mode === 'top') return { height: rect.height, box: rect };
+    // El anuncio de nivel o zona vive en la misma capa, pero tiene su propio puesto en la cola.
+    const avisos = [...el.children].filter((c) => !c.classList.contains('levelup-banner'));
+    const rows = avisos.map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
+    if (rows.length === 0) return { height: 0, box: rect };
+    return {
+        height: rows[rows.length - 1]!.bottom - rows[0]!.top,
+        box: {
+            left: Math.min(...rows.map((r) => r.left)),
+            right: Math.max(...rows.map((r) => r.right)),
+            top: rows[0]!.top,
+        },
+    };
 }
 
 /** Coloca la cola. Barato si nada cambia: sólo escribe estilos cuando difieren. */
@@ -76,7 +94,7 @@ export function layoutTopStack(root: ParentNode = document): void {
     const items: StackItem[] = SLOTS.map((s, i) => {
         const el = els[i];
         if (!el) return { visible: false, pinned: false, height: 0 };
-        return { visible: s.isVisible(el), pinned: pinnedOf(el, s.mode), height: heightOf(el, s.mode, rects[i]!) };
+        return { visible: s.isVisible(el), pinned: pinnedOf(el, s.mode), ...spanOf(el, s.mode, rects[i]!) };
     });
     const tops = stackTops(items, START, GAP);
     SLOTS.forEach((s, i) => {

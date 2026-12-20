@@ -593,8 +593,8 @@ export const HUNT_AREA_FACTOR = 2.5;
 /**
  * Hacia dónde apunta la flecha de la misión: si está lista, al PNJ de la
  * entrega; si no, al primer objetivo sin cumplir que tenga lugar (punto a
- * alcanzar, zona de la cacería, PNJ con quien hablar, el agua más cercana
- * para pescar). Recoger objetos no tiene lugar fijo: entonces no hay flecha.
+ * alcanzar, zona de la cacería, PNJ con quien hablar, el sitio de pesca de la
+ * misión o, si no lo dice, el agua más cercana). Recoger objetos no tiene lugar fijo: entonces no hay flecha.
  */
 export function questTarget(
     q: TrackedQuest | null,
@@ -637,6 +637,7 @@ export function questTarget(
                 break;
             }
             case 'fish': {
+                if (o.site) return { x: o.site.x, y: o.site.y, label };
                 let best: Vec | null = null;
                 for (const w of waters)
                     if (!best || Math.hypot(w.x - from.x, w.y - from.y) < Math.hypot(best.x - from.x, best.y - from.y))

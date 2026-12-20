@@ -347,7 +347,7 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
             [
                 select('Idioma', 'language', LANGUAGES, (v) => LANGUAGE_NAMES[v]),
                 h('p.hint', {
-                    text: 'Las ventanas de la partida cambian de idioma al volver a cargarla; nombres de objetos y misiones siguen en español.',
+                    text: 'El idioma cambia al momento, también dentro de la partida.',
                 }),
                 select('Tema', 'theme', THEMES, (v) => THEME_NAMES[v]),
                 select('Diseño de los menús', 'menuStyle', MENU_STYLES, (v) =>

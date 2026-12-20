@@ -1134,8 +1134,11 @@ export type QuestObjectiveDef =
       }
     /** Tener `count` en la mochila. `consume` = se entregan al terminar (si no, sólo se enseñan). */
     | { type: 'collect'; itemId: string; count: number; consume: boolean; text: string }
-    /** Sacar `count` capturas del agua; `itemIds` vacío = cualquier objeto pescado. */
-    | { type: 'fish'; itemIds: string[]; count: number; text: string }
+    /**
+     * Sacar `count` capturas del agua; `itemIds` vacío = cualquier objeto pescado. `site` es el agua
+     * de la que habla el texto: solo guía la flecha, no limita dónde cuenta la pesca.
+     */
+    | { type: 'fish'; itemIds: string[]; count: number; text: string; site?: { x: number; y: number } }
     /** Hablar con un PNJ. PN1-04: con `itemId`, sólo cuenta si lo llevas encima («enséñale la anguila»). */
     | { type: 'talk'; npcId: string; text: string; itemId?: string }
     /** Llegar a menos de `radius` m de un punto. PN1-26: con `night`, sólo cuenta de noche. */

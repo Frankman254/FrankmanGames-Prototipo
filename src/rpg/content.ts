@@ -1477,13 +1477,20 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
                 consume: o['consume'] !== false,
                 text,
             };
-        case 'fish':
-            return {
+        case 'fish': {
+            const def: QuestObjectiveDef = {
                 type,
                 itemIds: o['itemIds'] === undefined ? [] : strList(r, o, 'itemIds'),
                 count: r.num(o, 'count', { int: true, min: 1, max: 999 }),
                 text,
             };
+            if (o['site'] !== undefined) {
+                const sr = r.child('site');
+                const so = sr.obj(o['site']);
+                def.site = { x: sr.num(so, 'x'), y: sr.num(so, 'y') };
+            }
+            return def;
+        }
         case 'talk': {
             // PN1-04: `itemId` = hay que llevarlo encima al hablar («enséñale la anguila»).
             const def: QuestObjectiveDef = { type, npcId: r.str(o, 'npcId'), text };

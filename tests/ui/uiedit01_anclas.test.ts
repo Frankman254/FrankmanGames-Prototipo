@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import {
     anchorFromRect,
     clampCorner,
+    clearOf,
     cornerFromAnchor,
     cornerOf,
     defaultAnchors,
@@ -223,6 +224,24 @@ describe('UI-EDIT-01: ancla + desplazamiento', () => {
         // Los que van por la hoja de estilos (chat, minimapa, registro) no tienen ancla por defecto.
         expect(defaultAnchors(1920, 1080)['chat']).toBeUndefined();
         expect(defaultAnchors(1920, 1080)['minimap']).toBeUndefined();
+    });
+});
+
+describe('MAPA-RUTA-02: el seguimiento por defecto no queda bajo el minimapa', () => {
+    const c = { x: 1706, y: 234 };
+    it('a 1920×1080 baja justo debajo; si no se pisan, se queda en su sitio', () => {
+        expect(clearOf(c, 206, 124, { left: 1692, top: 52, width: 220, height: 249 }, 1080)).toEqual({ x: 1706, y: 307 });
+        expect(clearOf(c, 206, 124, { left: 20, top: 52, width: 220, height: 249 }, 1080)).toEqual(c);
+        expect(clearOf(c, 206, 124, { left: 1692, top: 8, width: 220, height: 160 }, 1080)).toEqual(c);
+        // Minimapa oculto (sin tamaño): tampoco.
+        expect(clearOf(c, 206, 124, { left: 0, top: 0, width: 0, height: 0 }, 1080)).toEqual(c);
+    });
+    it('si debajo no cabe, a la izquierda del minimapa', () => {
+        expect(clearOf({ x: 1066, y: 130 }, 206, 124, { left: 972, top: 47, width: 300, height: 480 }, 600)).toEqual({ x: 760, y: 130 });
+    });
+    it('el sitio guardado por el jugador no se aparta de nada', () => {
+        const src = readFileSync(new URL('../../src/ui/map/hudLayout.ts', import.meta.url), 'utf-8');
+        expect(src).toContain("key === 'quest-tracker' && !this.profiles.active.positions[key]");
     });
 });
 

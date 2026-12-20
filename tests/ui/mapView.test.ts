@@ -166,6 +166,18 @@ describe('flecha de la misión seguida', () => {
         ).toMatchObject({ x: 10, y: 0 });
         expect(questTarget(null, def, npcAt, [], { x: 0, y: 0 })).toBeNull();
     });
+
+    it('MAPA-RUTA-02: la pesca con sitio apunta a su sitio aunque haya agua más cerca', () => {
+        const waters = [
+            { x: 752, y: 214 },
+            { x: 800, y: 240 },
+        ];
+        const fish = (site?: { x: number; y: number }): QuestDef =>
+            ({ objectives: [{ type: 'fish', itemIds: [], count: 4, text: 'Poza del este', ...(site ? { site } : {}) }] }) as unknown as QuestDef;
+        const at = { x: 730, y: 200 };
+        expect(questTarget(view([false]), fish({ x: 800, y: 240 }), npcAt, waters, at)).toMatchObject({ x: 800, y: 240 });
+        expect(questTarget(view([false]), fish(), npcAt, waters, at)).toMatchObject({ x: 752, y: 214 });
+    });
 });
 
 describe('imagen base del mapa', () => {
