@@ -344,6 +344,8 @@ export interface EnemyAttackDef extends DamageDef {
   minRange: number;
   /** Nivel del monstruo a partir del que lo usa (1 = siempre). */
   minLevel: number;
+  /** REB-18: fase de jefe (`bossPhases.ts`, 0 = la primera) a partir de la que lo usa; 0 = siempre. */
+  minPhase: number;
   status: EnemyStatusOnHit | null;
   range: number;
   cooldown: number;
@@ -464,6 +466,7 @@ function parseEnemyAttack(ac: Reader, raw: unknown, named = false): EnemyAttackD
     placement,
     minRange: ac.num(at, 'minRange', { min: 0, def: 0 }),
     minLevel: ac.num(at, 'minLevel', { int: true, min: 1, max: 100, def: 1 }),
+    minPhase: ac.num(at, 'minPhase', { int: true, min: 0, max: 3, def: 0 }),
     status,
     range: ac.num(at, 'range', { min: 0 }),
     cooldown: ac.num(at, 'cooldown', { min: 0 }),

@@ -5,7 +5,8 @@
 // Además del ataque básico cada arquetipo puede tener hechizos propios con su
 // enfriamiento: en Pursue usa el primero que esté listo y a su alcance.
 // Con zonas cada enemigo tiene nivel: sus cifras escalan con él y los hechizos
-// con `minLevel` sólo los usa a partir de ese nivel.
+// con `minLevel` sólo los usa a partir de ese nivel; los de un jefe con `minPhase`,
+// a partir de esa fase (REB-18).
 import type { TargetRef } from './participants';
 import type { ArchetypeDef, EnemiesDef, EnemyAttackDef } from '../data/schema';
 import type { LevelScalingDef } from '../data/zonesSchema';
@@ -438,6 +439,7 @@ export class EnemySystem {
                 const sp = a.spells[k]!;
                 if (
                     sp.minLevel <= e.level &&
+                    sp.minPhase <= (e.bossPhaseIndex ?? 0) &&
                     e.spellCooldowns[k]! <= 0 &&
                     edge <= sp.range &&
                     edge >= sp.minRange &&

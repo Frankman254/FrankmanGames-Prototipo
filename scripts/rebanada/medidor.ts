@@ -19,6 +19,7 @@ import { loadWorldData } from '../../src/data/worldData';
 import type { QuestDef, QuestObjectiveDef } from '../../src/rpg/contracts';
 import { xpToNext } from '../../src/rpg/progression';
 import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
+import { COMEJENAL_MAYOR_LAIR } from '../../src/sim/bossPhases';
 import type { Enemy } from '../../src/sim/enemies';
 import { Rng } from '../../src/sim/rng';
 import { World } from '../../src/sim/world';
@@ -54,6 +55,33 @@ export interface MedidorOpts {
     targetLevel?: number;
     /** Habilidad del bot (probabilidad de esquivar). */
     dodge?: number;
+    /** REB-18: al llegar al nivel objetivo, pelea contra el Comejenal mayor. */
+    jefe?: boolean;
+}
+
+/** REB-18: el combate contra el Comejenal mayor al terminar la subida. */
+export interface ResultadoJefe {
+    ganado: boolean;
+    intentos: number;
+    /** Segundos de combate del intento ganado (o del último). */
+    segundos: number;
+    /** Fase más avanzada que alcanzó el jefe (0 = «tres bocas»). */
+    faseMax: number;
+    /** Vida mínima del personaje en el intento ganado, en fracción. */
+    vidaMin: number;
+    muertes: number;
+    pociones: number;
+    /** Nivel del jefe y del personaje. */
+    nivelJefe: number;
+    nivel: number;
+    /** Ataques avisados del jefe que empezó, por nombre. */
+    avisos: Record<string, number>;
+    /** Daño que recibió el personaje en el último intento, por ataque del jefe o por arquetipo. */
+    danoRecibido: Record<string, number>;
+    /** Daño que le hizo al jefe en el último intento. */
+    danoAlJefe: number;
+    /** Lo que no salió (no llegó al claro, se acabó el tiempo). */
+    nota: string | null;
 }
 
 export interface Atasco {
@@ -91,7 +119,20 @@ export interface ResultadoClase {
     capturas: number;
     lanchas: { t: number; id: string }[];
     pociones: number;
+    jefe?: ResultadoJefe;
 }
+
+/** REB-18: dónde y cómo se le espera (su guarida de data/bosses.json, aunque esté apagada). */
+export const JEFE = {
+    id: COMEJENAL_MAYOR_LAIR.archetype,
+    zona: COMEJENAL_MAYOR_LAIR.zona,
+    x: COMEJENAL_MAYOR_LAIR.x,
+    y: COMEJENAL_MAYOR_LAIR.y,
+    nivel: COMEJENAL_MAYOR_LAIR.nivel,
+    intentos: 3,
+    segundosIntento: 300,
+    segundosLlegar: 900,
+} as const;
 
 // ─── Mundo ──────────────────────────────────────────────────────────────────
 
@@ -600,6 +641,49 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
     let lastSpectralCheck = 0;
     const potionsAtStart = (): number => bot.counters.potions;
     let potionsBase = 0;
+    /** Sucesos del último paso (el combate del jefe los cuenta). */
+    let sucesos: ReturnType<World['drainEvents']> = [];
+    /** Un paso de simulación: mundo, sesión, páginas, piedras, zonas, niveles y equipo. */
+    const paso = (): void => {
+        fuente = 'monstruos';
+        w.tick(DT);
+        fuente = 'otros';
+        s.tick(DT);
+        sucesos = w.drainEvents();
+        clock += DT;
+        // Páginas que entran y salen al andar (como `arenaView` cada cuadro), cada medio segundo.
+        if (Math.floor(clock * 2) !== Math.floor((clock - DT) * 2)) {
+            ow.stream.update(w.player.pos.x, w.player.pos.y);
+            const fresh = w.player.alive && !ch.spectral.active ? stones.touch(w.player.pos, stoneAt) : null;
+            // El jugador la abre y la guarda como punto de regreso (el aviso del juego se lo pide).
+            if (fresh) stones.progress.respawn = fresh.id;
+            const z = w.zoneMap.zoneAt(w.player.pos)?.id ?? '(sin zona)';
+            const zs = zonas.get(z) ?? { primeraVez: Math.round(clock), segundos: 0 };
+            zs.segundos += 0.5;
+            zonas.set(z, zs);
+            for (const e of w.enemies.list) {
+                if (!vivo(e) || e.zoneId === null || dist(e.pos, w.player.pos) > 30) continue;
+                const key = `${runIndex}:${e.id}`;
+                if (vistos.has(key)) continue;
+                vistos.add(key);
+                const v = res.nivelesVistos[e.zoneId] ?? { min: e.level, max: e.level, n: 0 };
+                v.min = Math.min(v.min, e.level);
+                v.max = Math.max(v.max, e.level);
+                v.n++;
+                res.nivelesVistos[e.zoneId] = v;
+            }
+        }
+        if (ch.level !== lastLevel) {
+            for (let l = lastLevel + 1; l <= ch.level; l++) res.tiempoNivel[l] = Math.round(clock);
+            lastLevel = ch.level;
+            spendPoints(s);
+        }
+        if (Math.floor(clock / 5) !== Math.floor((clock - DT) / 5) && !ch.spectral.active) {
+            equipUpgrades(s);
+            learnScrolls(s);
+            summonPet(s);
+        }
+    };
     while (clock < opts.capSeconds && ch.level < target) {
         // Caída: como `respawn()` del juego, en la Piedra de regreso y con un mundo nuevo.
         if (!w.player.alive || w.outcome === 'defeat') {
@@ -640,44 +724,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
                 else plan();
             } else if (w.player.pickupTarget === null) plan();
         }
-        fuente = 'monstruos';
-        w.tick(DT);
-        fuente = 'otros';
-        s.tick(DT);
-        w.drainEvents();
-        clock += DT;
-        // Páginas que entran y salen al andar (como `arenaView` cada cuadro), cada medio segundo.
-        if (Math.floor(clock * 2) !== Math.floor((clock - DT) * 2)) {
-            ow.stream.update(w.player.pos.x, w.player.pos.y);
-            const fresh = w.player.alive && !ch.spectral.active ? stones.touch(w.player.pos, stoneAt) : null;
-            // El jugador la abre y la guarda como punto de regreso (el aviso del juego se lo pide).
-            if (fresh) stones.progress.respawn = fresh.id;
-            const z = w.zoneMap.zoneAt(w.player.pos)?.id ?? '(sin zona)';
-            const zs = zonas.get(z) ?? { primeraVez: Math.round(clock), segundos: 0 };
-            zs.segundos += 0.5;
-            zonas.set(z, zs);
-            for (const e of w.enemies.list) {
-                if (!vivo(e) || e.zoneId === null || dist(e.pos, w.player.pos) > 30) continue;
-                const key = `${runIndex}:${e.id}`;
-                if (vistos.has(key)) continue;
-                vistos.add(key);
-                const v = res.nivelesVistos[e.zoneId] ?? { min: e.level, max: e.level, n: 0 };
-                v.min = Math.min(v.min, e.level);
-                v.max = Math.max(v.max, e.level);
-                v.n++;
-                res.nivelesVistos[e.zoneId] = v;
-            }
-        }
-        if (ch.level !== lastLevel) {
-            for (let l = lastLevel + 1; l <= ch.level; l++) res.tiempoNivel[l] = Math.round(clock);
-            lastLevel = ch.level;
-            spendPoints(s);
-        }
-        if (Math.floor(clock / 5) !== Math.floor((clock - DT) / 5) && !ch.spectral.active) {
-            equipUpgrades(s);
-            learnScrolls(s);
-            summonPet(s);
-        }
+        paso();
     }
     res.pociones += bot.counters.potions - potionsBase;
     res.seconds = Math.round(clock);
@@ -690,9 +737,116 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         const sig = principales.find((x) => s.questLog.state(x) !== 'completed');
         atasco(`tope de ${opts.capSeconds} s en nivel ${ch.level}${sig ? `; principal pendiente: ${sig} (${s.questLog.state(sig)})` : ''}`);
     }
+    if (opts.jefe && res.llego) res.jefe = pelearJefe();
     s.attach(null);
     w.dispose();
     return res;
+
+    // ─── REB-18: el Comejenal mayor ────────────────────────────────────────
+    function pelearJefe(): ResultadoJefe {
+        const r: ResultadoJefe = {
+            ganado: false,
+            intentos: 0,
+            segundos: 0,
+            faseMax: 0,
+            vidaMin: 1,
+            muertes: 0,
+            pociones: 0,
+            nivelJefe: JEFE.nivel,
+            nivel: ch.level,
+            avisos: {},
+            danoRecibido: {},
+            danoAlJefe: 0,
+            nota: null,
+        };
+        const claro = { x: JEFE.x, y: JEFE.y };
+        const caer = (): void => {
+            r.muertes++;
+            r.pociones += bot.counters.potions - potionsBase;
+            s.onDeath();
+            ch.restore();
+            timeOfDay = w.timeOfDay;
+            nuevoMundo(arriveAt(stones.respawn));
+            potionsBase = potionsAtStart();
+            moveGoal = null;
+            paseo = null;
+            talkingTo = null;
+        };
+        while (r.intentos < JEFE.intentos && !r.ganado) {
+            // Llegar al claro como un jugador: andando (y en lancha si hace falta).
+            const salida = clock;
+            while (dist(w.player.pos, claro) > 14 && clock - salida < JEFE.segundosLlegar) {
+                if (!w.player.alive || w.outcome === 'defeat') caer();
+                const e = ch.spectral.active ? null : enganchado();
+                if (e) atacar(e);
+                else if (clock >= nextPlan) {
+                    nextPlan = clock + PLAN_EVERY;
+                    if (ch.spectral.active) {
+                        const altars = data.rpg.spectral.resurrectors;
+                        goTo(altars.reduce((a, b) => (dist(w.player.pos, a) <= dist(w.player.pos, b) ? a : b)), 1);
+                    } else goTo(claro, 12);
+                }
+                paso();
+            }
+            if (dist(w.player.pos, claro) > 14) {
+                r.nota = `no llega al claro del Comejenal en ${JEFE.segundosLlegar} s`;
+                break;
+            }
+            r.intentos++;
+            ow.stream.ensure(claro.x - 8, claro.y - 8, claro.x + 8, claro.y + 8);
+            const cell = ow.grid.nearestWalkable(claro, 8);
+            const sitio = cell >= 0 ? ow.grid.center(cell) : claro;
+            const jefe = w.spawnEnemy(JEFE.id, sitio, JEFE.nivel, JEFE.zona);
+            const inicio = clock;
+            let vidaMin = 1;
+            let antes = jefe.state;
+            potionsBase = potionsAtStart();
+            r.danoRecibido = {};
+            r.danoAlJefe = 0;
+            while (clock - inicio < JEFE.segundosIntento) {
+                if (!w.player.alive || w.outcome === 'defeat') break;
+                if (jefe.state === 'dead' || !w.enemies.get(jefe.id)) {
+                    r.ganado = true;
+                    break;
+                }
+                // Al jefe: al caer él caen sus invocados (REB-02b); los rasos se reponen cada 5 s.
+                atacar(jefe);
+                paso();
+                for (const ev of sucesos) {
+                    if (ev.type !== 'damage') continue;
+                    const n = ev.effectiveAmount ?? ev.amount;
+                    if (ev.targetId === jefe.id) r.danoAlJefe += n;
+                    else if (ev.toPlayer) {
+                        const src = w.enemies.get(ev.sourceId);
+                        // La etiqueta del golpe es `enemy:<arquetipo>:<hueco>` (`enemyTag` de world.ts).
+                        const hueco = /^enemy:[^:]+:(\d+)$/.exec(ev.ability ?? '');
+                        const golpe = hueco ? jefe.def.spells[Number(hueco[1])]?.name : null;
+                        const k = ev.sourceId === jefe.id ? `jefe: ${golpe ?? 'básico'}` : (src?.def.id ?? 'otro');
+                        r.danoRecibido[k] = (r.danoRecibido[k] ?? 0) + n;
+                    }
+                }
+                vidaMin = Math.min(vidaMin, ch.health / ch.maxHealth);
+                r.faseMax = Math.max(r.faseMax, jefe.bossPhaseIndex ?? 0);
+                if (jefe.state === 'telegraph' && antes !== 'telegraph')
+                    r.avisos[jefe.current.name] = (r.avisos[jefe.current.name] ?? 0) + 1;
+                antes = jefe.state;
+            }
+            r.segundos = Math.round(clock - inicio);
+            r.vidaMin = Math.round(vidaMin * 100) / 100;
+            if (r.ganado) {
+                r.pociones += bot.counters.potions - potionsBase;
+                break;
+            }
+            if (!w.player.alive || w.outcome === 'defeat') caer();
+            else {
+                r.nota = `intento ${r.intentos}: ${JEFE.segundosIntento} s sin acabar con él`;
+                r.pociones += bot.counters.potions - potionsBase;
+                // El jefe se queda; el siguiente intento empieza con uno nuevo.
+                w.enemies.remove(jefe.id);
+            }
+        }
+        return r;
+    }
 }
 
 export function clasesJugables(data: GameData = loadGameData()): string[] {

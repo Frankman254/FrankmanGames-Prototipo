@@ -85,5 +85,29 @@ describe('REB-05 · medidor de la rebanada', () => {
         expect(md).toContain('no llega (60.0 min)');
         expect(md).toContain('| x | no llega');
         expect(md).toContain('iguanera 1–3 (4)');
+        expect(md).not.toContain('Comejenal mayor');
+
+        // REB-18: con el combate del jefe, el informe dice si gana y qué le pegó.
+        const conJefe: ResultadoClase = {
+            ...r,
+            jefe: {
+                ganado: false,
+                intentos: 3,
+                segundos: 55,
+                faseMax: 1,
+                vidaMin: 0,
+                muertes: 3,
+                pociones: 2,
+                nivelJefe: 10,
+                nivel: 10,
+                avisos: { Galería: 2 },
+                danoRecibido: { comejen_raso: 618.4 },
+                danoAlJefe: 80,
+                nota: 'intento 3: 300 s sin acabar con él',
+            },
+        };
+        const md2 = informe([conJefe], { commit: 'abc', fecha: '2026-12-01' });
+        expect(md2).toContain('## Comejenal mayor (REB-18)');
+        expect(md2).toContain('| x | **no gana** (intento 3: 300 s sin acabar con él) | 3 | 55 | 0 % | 1 | 3 | 2 | Galería ×2 | comejen_raso 618 |');
     });
 });

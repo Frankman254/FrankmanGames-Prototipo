@@ -59,6 +59,24 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
         );
     }
     L.push('');
+    const conJefe = rs.filter((r) => r.jefe);
+    if (conJefe.length > 0) {
+        L.push('## Comejenal mayor (REB-18)');
+        L.push('');
+        L.push('Al llegar al nivel 10 el personaje va andando al claro del Comejenal y pelea contra el jefe a nivel 10. Fase 0 = «tres bocas»; 3 = «sin bocas».');
+        L.push('');
+        L.push('| Clase | Resultado | Intentos | Seg. de combate | Vida mínima | Fase alcanzada | Muertes | Pociones | Avisos del jefe | Daño recibido |');
+        L.push('|---|---|---|---|---|---|---|---|---|---|');
+        for (const r of conJefe) {
+            const j = r.jefe!;
+            const av = Object.entries(j.avisos).map(([n, c]) => `${n} ×${c}`).join(', ') || '—';
+            const dr = Object.entries(j.danoRecibido ?? {}).map(([n, v]) => `${n} ${Math.round(v)}`).join(', ') || '—';
+            L.push(
+                `| ${r.classId} | ${j.ganado ? 'gana' : `**no gana**${j.nota ? ` (${j.nota})` : ''}`} | ${j.intentos} | ${j.segundos} | ${Math.round(j.vidaMin * 100)} % | ${j.faseMax} | ${j.muertes} | ${j.pociones} | ${av} | ${dr} |`,
+            );
+        }
+        L.push('');
+    }
     L.push('## Minutos simulados hasta cada nivel');
     L.push('');
     L.push(`| Clase | ${niveles.map((n) => `N${n}`).join(' | ')} |`);

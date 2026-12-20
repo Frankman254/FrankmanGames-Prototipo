@@ -1,3 +1,28 @@
+import bossesJson from '../../data/bosses.json';
+
+/** REB-18: guarida de un jefe en el mundo abierto (`data/bosses.json`, `guaridas`). */
+export interface BossLair {
+    archetype: string;
+    encendido: boolean;
+    zona: string;
+    x: number;
+    y: number;
+    nivel: number;
+}
+
+function lair(archetype: string): BossLair {
+    const raw = (bossesJson as { guaridas: Record<string, unknown> }).guaridas[archetype] as Record<string, unknown> | undefined;
+    if (!raw) throw new Error(`bosses.json: falta la guarida de ${archetype}`);
+    const num = (k: string): number => {
+        const v = raw[k];
+        if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`bosses.json: guaridas.${archetype}.${k} no es un número`);
+        return v;
+    };
+    if (typeof raw['encendido'] !== 'boolean') throw new Error(`bosses.json: guaridas.${archetype}.encendido no es sí/no`);
+    if (typeof raw['zona'] !== 'string') throw new Error(`bosses.json: guaridas.${archetype}.zona no es texto`);
+    return { archetype, encendido: raw['encendido'], zona: raw['zona'], x: num('x'), y: num('y'), nivel: num('nivel') };
+}
+
 export interface BossPhaseDef {
     id: string;
     enterAtHealth: number;
@@ -37,6 +62,9 @@ export const COMEJENAL_MAYOR_BOSS: BossDef = {
         { id: 'sin-bocas', enterAtHealth: 0, mechanics: [] },
     ],
 };
+
+/** REB-18: el claro del Comejenal mayor; apagado hasta que el creador lo encienda. */
+export const COMEJENAL_MAYOR_LAIR: BossLair = lair(COMEJENAL_MAYOR_BOSS.id);
 
 export function validateBossDef(def: BossDef): void {
     if (def.phases.length !== 3 && def.phases.length !== 4)

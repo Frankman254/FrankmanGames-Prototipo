@@ -48,7 +48,7 @@ import { Pet, type PetWorld } from '../rpg/pets';
 import { rewardXp, rollLoot } from '../rpg/progression';
 import { Encounter } from '../rpg/spoils';
 import type { SessionWorld } from '../rpg/session';
-import { COMEJENAL_MAYOR_BOSS, createBossState, updateBoss, type BossState } from './bossPhases';
+import { COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss, type BossLair, type BossState } from './bossPhases';
 import { compileSpell, type CompiledSpell } from '../rpg/spells';
 import { ChaserSystem } from './chasers';
 import { FishingManager, type FishingHost, type FishingState } from './fishing';
@@ -268,6 +268,11 @@ export interface WorldOptions {
      * tres personajes más del bando del jugador en este mundo. Las partidas no lo activan.
      */
     lab?: { companions?: boolean };
+    /**
+     * REB-18: poner a los jefes en su guarida del mundo abierto (sólo con `zones`).
+     * Por defecto, lo que diga `encendido` en `data/bosses.json`.
+     */
+    bossLairs?: boolean;
 }
 
 /** GRP-01: participantes por mundo (el jugador y hasta tres compañeros). */
@@ -319,6 +324,12 @@ export class World implements SessionWorld {
     /** Actor RPG de cada enemigo de la simulación, por id. */
     readonly enemyActors = new Map<number, EnemyActor>();
     private readonly bossStates = new Map<number, BossState>();
+    /** REB-18: guarida activa en este mundo (null = apagada o sin mundo abierto). */
+    private bossLair: BossLair | null = null;
+    /** Id del jefe que vive en la guarida; null mientras no ha salido. */
+    lairBossId: number | null = null;
+    /** El jefe de la guarida ya cayó en este mundo (vuelve con el mundo siguiente). */
+    private lairCleared = false;
     readonly loot: GroundLoot[] = [];
     private readonly stolenLoot = new Map<number, { item: ItemInstance | null; gold: number }>();
     /** Combate en curso para el botín de fin de combate (`data/rpg/spoils.json`). */
@@ -576,6 +587,7 @@ export class World implements SessionWorld {
                 z.originY ?? 0,
             );
             this.population.populate();
+            if (opts.bossLairs ?? COMEJENAL_MAYOR_LAIR.encendido) this.bossLair = COMEJENAL_MAYOR_LAIR;
         } else if (opts.encounter !== false) {
             for (const s of data.encounter.spawns) {
                 const p = this.grid.walkable(s) ? { x: s.x, y: s.y } : this.grid.center(this.grid.nearestWalkable(s));
@@ -3780,7 +3792,29 @@ export class World implements SessionWorld {
         this.fishingManager.tick(dt);
     }
 
+    /**
+     * REB-18: con la guarida encendida, el jefe sale en su claro en cuanto esa tierra está
+     * cargada, una vez por mundo. Si se va con la página (no peleaba), vuelve al recargarla.
+     */
+    private tickBossLair(): void {
+        const lair = this.bossLair;
+        if (!lair || this.lairCleared) return;
+        if (this.lairBossId !== null) {
+            const e = this.enemies.get(this.lairBossId);
+            if (e && e.state !== 'dead') return;
+            if (e) this.lairCleared = true;
+            this.lairBossId = null;
+            return;
+        }
+        const shared = this.data.zone.shared;
+        if (shared && !shared.isActive(lair.x, lair.y)) return;
+        const cell = this.grid.nearestWalkable({ x: lair.x, y: lair.y }, 8);
+        if (cell < 0) return;
+        this.lairBossId = this.spawnEnemy(lair.archetype, this.grid.center(cell), lair.nivel, lair.zona).id;
+    }
+
     private tickBossPhases(dt: number): void {
+        this.tickBossLair();
         for (const [id, state] of this.bossStates) {
             const enemy = this.enemies.get(id);
             if (!enemy) {

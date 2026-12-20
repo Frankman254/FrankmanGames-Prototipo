@@ -2,6 +2,18 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · REB-18, el Comejenal mayor con fases que pegan (Claude)
+
+- Cada fase del jefe suma un ataque avisado, gracias al campo nuevo `minPhase` de los hechizos enemigos:
+  - desde el principio, Temblor del comejenal a su alrededor (copia de «Losa que tiembla» de `crypt_warden`);
+  - desde «dos bocas», Galería en línea hacia el jugador (copia de «Lanza de osario»);
+  - desde «una boca», Derrumbe del comejenal a los pies del jugador (copia de «Derrumbe» de `grave_brute`).
+- La invocación de rasos sigue igual. Las cifras son `PROPUESTA` y los nombres, provisionales. No cambia ninguna cifra existente.
+- Su guarida en el claro (380, 90), a nivel 10, está en `data/bosses.json` con `encendido: false`. Apagada, el juego no cambia.
+- `npm run rebanada:medir` pelea contra él al llegar al 10. Las tres clases ganan al primer intento con las semillas 1 y 2, en 6–30 s y con vida mínima del 39–94 %. La táctica que gana es ir al jefe: si el bot pega primero a los rasos, pierde. Con las cifras heredadas el combate es corto; alargarlo pide cifras del creador.
+- Pruebas: `tests/sim/reb18_comejenalMayor.test.ts` (9) y la sección del jefe en `tests/rebanada/medidor.test.ts`. Electron: un aviso de cada fase en `work/claude-reb18/capturas/`. Notas: `work/claude-reb18/NOTAS.md`.
+- El hilo narrativo de las cinco principales espera a RUMBO-01.
+
 ## 2026-12-20 · Consejos de carga por mazmorra y atascos del bot de REB-05 (Claude)
 
 - Los dos consejos de carga que nombran la cripta ya solo salen al cargar la Cripta. La Cueva de los Cocuyos y los viajes muestran los demás; la Cripta conserva el mismo orden de antes. Prueba: `tests/ui/loadingScreenLogic.test.ts`.

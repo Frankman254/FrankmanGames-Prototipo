@@ -1,5 +1,9 @@
 {
   "_estado": "PROPUESTA",
+  "guaridas": {
+    "_nota": "REB-18: dónde aparece cada jefe en el mundo abierto. Apagado por defecto: solo se enciende tras medir que cada clase puede ganarlo (npm run rebanada:medir). Sitio del `_jefe` de data/zones.json; nivel = tope de la banda 7–10 de su zona.",
+    "comejenal_mayor": { "encendido": false, "zona": "sabanas_comejenal", "x": 380, "y": 90, "nivel": 10 }
+  },
   "bosses": {
     "matriarca-hilo": {
       "id": "matriarca-hilo",

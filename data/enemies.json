@@ -1510,6 +1510,7 @@
     "comejenal_mayor": {
       "_origen": "crypt_warden",
       "_rol": "Comejenes de las Sabanas: jefe, nido inmóvil con tres bocas; romper cada boca abre una fase. Cifras heredadas de crypt_warden (nivel 6).",
+      "_reb18": "PROPUESTA (REB-18): cada fase suma un ataque avisado (minPhase). Cifras copiadas: Temblor = «Losa que tiembla» y Galería = «Lanza de osario» de crypt_warden; Derrumbe = «Derrumbe» de grave_brute. Nombres provisionales.",
       "base": "crypt_warden",
       "speed": 0,
       "attack": {
@@ -1524,6 +1525,55 @@
         "summon": { "archetype": "comejen_raso", "count": 2, "maxAlive": 4, "distance": 2, "spread": 1 }
       },
       "spells": [
+        {
+          "name": "Derrumbe del comejenal",
+          "_nota": "Fase «una boca»: el techo de tierra cae a los pies del jugador y aturde un instante.",
+          "effect": "damage",
+          "range": 11,
+          "cooldown": 17,
+          "telegraphSeconds": 1.5,
+          "attackSeconds": 0.15,
+          "recoverSeconds": 0.9,
+          "shape": { "type": "circle", "radius": 3.2 },
+          "damageMin": 34,
+          "damageMax": 42,
+          "element": "earth",
+          "placement": "target",
+          "minRange": 3,
+          "status": { "id": "stunned", "duration": 0.8 },
+          "minPhase": 2
+        },
+        {
+          "name": "Galería",
+          "_nota": "Fase «dos bocas»: una galería se abre en línea hacia el jugador.",
+          "effect": "damage",
+          "range": 9,
+          "cooldown": 10,
+          "telegraphSeconds": 1.2,
+          "attackSeconds": 0.15,
+          "recoverSeconds": 0.9,
+          "shape": { "type": "line", "length": 10, "width": 2 },
+          "damageMin": 26,
+          "damageMax": 34,
+          "element": "earth",
+          "minRange": 3,
+          "minPhase": 1
+        },
+        {
+          "name": "Temblor del comejenal",
+          "_nota": "Desde el principio: el nido tiembla y castiga a quien se pega a él.",
+          "effect": "damage",
+          "range": 2.4,
+          "cooldown": 7,
+          "telegraphSeconds": 1.1,
+          "attackSeconds": 0.15,
+          "recoverSeconds": 1,
+          "shape": { "type": "circle", "radius": 4.2 },
+          "damageMin": 22,
+          "damageMax": 30,
+          "element": "earth",
+          "status": { "id": "chilled", "duration": 2 }
+        },
         {
           "name": "Llamado del comejenal",
           "effect": "summon",
