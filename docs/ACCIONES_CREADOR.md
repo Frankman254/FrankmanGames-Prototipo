@@ -14,7 +14,8 @@ Actualizado: 2026-12-20. Aquí **solo queda lo que espera al creador**, lo más 
 | D. Modelos por aprobar | 18–20 | Qué modelos se quedan |
 | E. Trabajo técnico | 21–25 | Arquitectura y herramientas |
 | F. Puede esperar | 26–33 | Nada de la rebanada |
-| G. Probar en el juego | — | Solo si tienes tiempo |
+| G. Preguntas nuevas del 2026-12-20 | 34–37 | Las misiones principales del 1 al 10 |
+| H. Probar en el juego | — | Solo si tienes tiempo |
 
 # A. Rumbo del juego
 
@@ -72,7 +73,7 @@ Los demás pasan a los niveles 12–14. Un personaje ya guardado conserva lo que
 
 **9. ¿Añadimos recursos de nivel 3, 7 y 9 para los recolectores?** Hoy suben con los de nivel 1 y 5, y los tramos 4→5 y 9→10 se hacen largos. Piden modelos nuevos de Codex. *Recomendación: después de la rebanada; los seis oficios ya llegan al 10.*
 
-**10. El nivel 9→10 es el más largo.** El personaje llega al 10 en 55–76 min simulados, y de ellos 25–45 se van en ese último nivel, porque casi no quedan misiones. ¿Añadimos dos o tres misiones de nivel 8–10? *Recomendación: sí, dentro de la historia que elijas en la 1.*
+**10. El nivel 9→10 es el más largo.** El personaje llega al 10 en 46–57 min simulados, y de ellos 25–35 se van en ese último nivel, porque casi no quedan misiones. ¿Añadimos dos o tres misiones de nivel 8–10? *Recomendación: sí, dentro de la historia que elijas en la 1.*
 
 **11. «Los que espantan las luces» (PN1-26).** Salen seis duendes juntos (niveles 4–6), atacan a la vez y mataron a un personaje de nivel 6. La misión se toma a nivel 4. ¿Los dejo así o salen en grupos más pequeños? *Recomendación: dos grupos de tres.* Capturas: `work/claude-pn1-misiones/pn1-26/shots/`.
 
@@ -136,11 +137,24 @@ Los demás pasan a los niveles 12–14. Un personaje ya guardado conserva lo que
 
 **33. Arte anterior sin revisar (Q16).** Fuego A, B o C, primer lote de equipo, pila de leña, tres enemigos de cripta, gallote orgánico y tijereta blanca. *Recomendación: descartar lo que Codex ya rehízo; te preparo una lámina con lo que quede.*
 
-# G. Probar en el juego
+# G. Preguntas nuevas del 2026-12-20
+
+Salen de jugar seguidas las siete misiones principales del 1 al 10 en el juego, y de medir a las tres clases. Informe: `work/claude-pn1-misiones/principales-1-10/INFORME.md`.
+
+**34. ¿Avisamos al jugador de que debe equiparse?** La espada y la ropa empiezan en la mochila y nada lo dice. Sin ellas, el personaje de prueba murió contra los satos de la segunda misión. *Recomendación: sí, un aviso corto al recibir la primera arma, hasta que exista el tutorial de la 4.*
+
+**35. ¿Qué se ve cuando la siguiente misión principal pide más nivel?** Pasa dos veces: se llega a Pedasol con nivel 4 y la siguiente pide 5; después se acaba con nivel 6 y la última pide 8. Hoy no sale nada y parece que la historia terminó. *Recomendación: mostrar la misión con «Vuelve al nivel 8» y señalar las secundarias cercanas.*
+
+**36. ¿Dónde está Aurelio, el ingeniero de la última misión?** El resumen lo pone al final de la línea de estacas, pero está junto a la Fonda. *Recomendación: dejarlo en la Fonda, que es zona segura, y corregir el texto.*
+
+**37. ¿Ponemos un tope a la XP de un monstruo muy superior?** A nivel 9, un monstruo de nivel 45 da 19.282 de XP y sube dos niveles de golpe; uno de nivel 26 da 10.028. *Recomendación: sí, un tope según la diferencia de nivel; te llevaré las cifras antes de aplicarlo.*
+
+# H. Probar en el juego
 
 Nada de esto frena el trabajo. Si algo falla, di dónde y qué hacías.
 
 - **Rendimiento (WIN-01, PERF-01)**: en Windows, con `npm start` y en pantalla completa, por el pueblo, el campo y la cripta. Anota dónde da tirones y cuánta memoria usa.
+- **Clic en el minimapa (MAPA-RUTA-01)**: haz clic en el minimapa para caminar hasta allí. La línea blanca de la ruta sale solo en el minimapa; en el mundo queda la marca del destino.
 - **La Cocuyera**: la cadena entera, de Chelo en la Fonda hasta el frasco del hada en el fondo de la cueva.
 - **Cripta (JL-381)**: entra con Berto, compra a Chalo, vuelve con Nina y pesca. Decide en qué pisos van Chalo y Nina, qué vende él, sus nombres y si «el pueblo» es la Piedra de casa o la última que elegiste.
 - **Canciones de pueblo (AUD-CTX-07)**: Chitrí, Iguanera, Pedasol, Punta Venada y Cambutal. Muestras de 30 s en `work/claude-aud-regiones/salida/`.
