@@ -16,6 +16,15 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Sin guardar otra vez copias de mallas en memoria.
 - Electron, reinicio forzado con `WEBGL_lose_context`: las 98 mallas que se dibujaban antes se dibujan después, mismo aspecto (`shots/ctx-comparar.jpg`; sin el arreglo de la vegetación, `shots/ctx-sin-shared.jpg`). Pruebas: `tests/app/arq06_frameLoop.test.ts`, `tests/render/reb14_contexto.test.ts`, `tests/render/perf01_geometriaCompartida.test.ts`. Evidencia en `work/claude-reb14/principales/`.
 
+## 2026-12-20 · MAPA-MAZ-01, bocas de mazmorra en el mapa (Claude)
+
+Código en `3d2c26b2`.
+
+- `dungeonLandmarks` (`src/ui/map/mapFeedLogic.ts`) saca una marca por mazmorra del registro (`loadDungeons`, su `entrance`), con el dibujo de mazmorra que ya tenía el mapa: la Cueva de los Cocuyos en (272, 40) y la Cripta en (141, 156). Las bocas se ven aunque la zona siga sin explorar (`known` en `MapLandmark`).
+- Nombre al pasar el ratón: en el mapa grande, la etiqueta de siempre; en el minimapa, el título del lienzo. Se añade «Cueva de los Cocuyos» → "Cocuyo Cave" a `en.content.json`, y `tests/data/i18nContent.test.ts` ahora lee también `data/dungeons/cueva_cocuyos/dungeon.json`: sin él daba por huérfana esa clave, y los demás textos de la Cueva ya estaban traducidos.
+- Electron: en el minimapa, junto a la Cueva, el título dice «Cueva de los Cocuyos» y en inglés "Cocuyo Cave"; en el mapa grande en inglés se leen «Cocuyo Cave» y «Tulivieja Crypt» (`mazmorras-minimapa.jpg`, `mazmorras-mapa-en.jpg`).
+- Prueba que fallaba antes: `tests/ui/mapaMaz01_bocas.test.ts`. Vitest completo, `tsc`, `build` y `docs:check` en verde.
+
 ## 2026-12-20 · MAPA-RUTA-03, seguimiento en inglés y aviso en combate (Claude)
 
 - **Seguimiento en inglés**: ya usaba `objectiveText` de `questFormat.ts` (arreglado por Misiones en `10a4d454`), pero solo se repintaba si cambiaba la misión o su avance, así que al cambiar de idioma se quedaba el texto de antes. La clave de repintado lleva ahora el idioma (`questViewLogic.ts`). En Electron: «Frigatebirds pecking at your things 0/2» (`seguimiento-en.jpg`).

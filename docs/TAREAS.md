@@ -51,6 +51,7 @@ Iguanera → lancha → Pedasol → Sabanas → Comejenal Mayor, más las mision
 | PN1-17 | «Oficios» | Autorizada para comparar (creador, 2026-12-20, pregunta 5) | **Siete hechizos hasta nivel 10** (desbloqueos en 3, 5, 7, 9 y 10). Primero se comparan las tres clases; nada demasiado fuerte al principio; las partidas existentes conservan sus hechizos | Comparación al creador antes de cambiar `spells.json` |
 | PESCA-RITMO | «Oficios» | Autorizada (creador, 2026-12-20, pregunta 8) | **Pescador al ritmo de los demás oficios**, sin cambiar cómo se pesca | `rebanada:medir`: tiempo del 1 al 10 comparable al de los demás oficios |
 | PN1-06 (piezas) | «REB-14» | Hecha con sustitutas (2026-12-20) | Piedra de los cangrejos, piedra plana y estacas; se cambian cuando llegue CDX-PN1-01 | — |
+| MAPA-MAZ-01 | «Mapa e interfaz» | Hecha (2026-12-20, `3d2c26b2`; fallo de la rebanada, coordinador) | **Bocas de mazmorra en el mapa.** El creador no encontraba la Cueva de los Cocuyos: un icono en la entrada de cada mazmorra del registro (`loadDungeons`), en el mapa grande y el minimapa, visible sin explorar, con su nombre en español o inglés al pasar el ratón | Hecho: `tests/ui/mapaMaz01_bocas.test.ts`; Electron en `work/claude-mapa-principales/mazmorras-*.jpg` |
 | PN1-20 | «Oficios» | Bloqueada por CDX-PN1-02 | Estanque con su kit | — |
 | CDX-PN1-01…04 | Codex | Autorizada (creador, 2026-12-15 y 2026-12-16) | Marcadores de misión, kit del estanque y piezas de la isla; detalle en el histórico | Integra la sesión de la fila |
 
