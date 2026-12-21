@@ -84,7 +84,7 @@ Siguen autorizadas o documentadas en el [histórico](historico/TAREAS_HASTA_2026
 - Bases y herramientas de rigging o IA 3D (22 y 23).
 - Pisos temáticos y pulido de la Cripta (DUN-*, CDX-MAZ-*).
 - Colas de Codex de personajes, monturas, vegetación y arte viejo.
-- Vestíbulo (UI-VEST-01, entregado para revisión), mapa de Panamá (MUN-01), RD-05.
+- Vestíbulo (UI-VEST-01, variante de botones 02 «Mola geométrica» elegida por el creador el 2026-12-20; Jugar centrado y Crear personaje sin adornos sobre el rótulo, verificación UHD 10/10 en `work/codex-botones-tematicos/electron-centrado/`), mapa de Panamá (MUN-01), RD-05.
 - Rendimiento en Windows (WIN-01 y PERF-01): se mira solo si molesta al jugar la rebanada.
 - Todo lo de «Sin autorizar».
 

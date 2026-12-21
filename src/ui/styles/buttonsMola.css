@@ -1,0 +1,307 @@
+/* Mola geométrica, variante 02 elegida por el creador.
+   Las variables se resuelven en la raíz para que incluso los controles del HUD
+   hereden el tema real cuando su panel utiliza una paleta propia. */
+:root {
+    --mola-accent: var(--gold);
+    --mola-bright: color-mix(in srgb, var(--gold) 68%, white);
+    --mola-shadow: color-mix(in srgb, var(--gold) 43%, #13151b);
+    --mola-edge: color-mix(in srgb, var(--gold) 26%, var(--edge));
+    --mola-base: var(--btn-0);
+    --mola-deep: var(--btn-1);
+    --mola-well: var(--paper-2);
+    --mola-ink: var(--ink);
+    --mola-primary-top: var(--mola-bright);
+    --mola-primary-bottom: var(--mola-accent);
+    --mola-primary-text: var(--btn-primary-ink, #241a10);
+    --mola-selected: color-mix(in srgb, var(--gold) 32%, var(--btn-0));
+    --mola-danger: var(--bad);
+}
+:root:is([data-theme='claro'], [data-theme='viento']) {
+    --mola-primary-top: var(--mola-accent);
+    --mola-primary-bottom: var(--mola-shadow);
+    --mola-primary-text: #fff;
+}
+
+/* No cambian tamaños ni posición de las cajas: se conserva la geometría de
+   cada control y la cantidad de espacio que ocupan sus iconos y rótulos. */
+:root
+    .menus-root
+    :is(
+        .btn,
+        .sys-btn,
+        .sys-item,
+        .hud-menu-btn,
+        .hud-bar-tool,
+        .hud-row-toggle,
+        .hud-itembar-fold,
+        .mm-btn,
+        .panel-close,
+        .spell-tab,
+        .opt-tab,
+        .cr-tab,
+        .cr-sex-btn,
+        .plus,
+        .dlg-choice,
+        .dlg-toggle
+    ) {
+    --mola-frame: var(--mola-edge);
+    --mola-surface: var(--mola-base);
+    --mola-bottom: var(--mola-deep);
+    color: var(--mola-ink);
+    background: linear-gradient(180deg, var(--mola-surface), var(--mola-bottom));
+    border: 1px solid var(--mola-frame);
+    border-radius: 2px 8px 2px 8px;
+    box-shadow:
+        inset 0 0 0 1px var(--mola-well),
+        0 2px 0 #0004;
+}
+
+:root
+    .menus-root
+    :is(
+        .btn,
+        .sys-btn,
+        .sys-item,
+        .hud-menu-btn,
+        .hud-bar-tool,
+        .hud-row-toggle,
+        .hud-itembar-fold,
+        .mm-btn,
+        .panel-close,
+        .spell-tab,
+        .opt-tab,
+        .cr-tab,
+        .cr-sex-btn,
+        .plus,
+        .dlg-choice,
+        .dlg-toggle
+    ):enabled:is(.on, .active, [aria-pressed='true'], [aria-expanded='true'], [aria-selected='true']) {
+    --mola-frame: var(--mola-accent);
+    --mola-surface: var(--mola-selected);
+    box-shadow:
+        inset 0 0 0 1px var(--mola-accent),
+        0 2px 0 #0004;
+}
+:root
+    .menus-root
+    :is(
+        .btn,
+        .sys-btn,
+        .sys-item,
+        .hud-menu-btn,
+        .hud-bar-tool,
+        .hud-row-toggle,
+        .hud-itembar-fold,
+        .mm-btn,
+        .panel-close,
+        .spell-tab,
+        .opt-tab,
+        .cr-tab,
+        .cr-sex-btn,
+        .plus,
+        .dlg-choice,
+        .dlg-toggle
+    ):enabled:is(:hover, :focus-visible) {
+    --mola-frame: var(--mola-accent);
+    border-color: var(--mola-frame);
+    color: var(--mola-ink);
+    filter: brightness(1.1);
+}
+:root
+    .menus-root
+    :is(
+        .btn,
+        .sys-btn,
+        .sys-item,
+        .hud-menu-btn,
+        .hud-bar-tool,
+        .hud-row-toggle,
+        .hud-itembar-fold,
+        .mm-btn,
+        .panel-close,
+        .spell-tab,
+        .opt-tab,
+        .cr-tab,
+        .cr-sex-btn,
+        .plus,
+        .dlg-choice,
+        .dlg-toggle
+    ):focus-visible {
+    outline: 2px solid var(--mola-accent);
+    outline-offset: 2px;
+}
+:root
+    .menus-root
+    :is(
+        .btn,
+        .sys-btn,
+        .sys-item,
+        .hud-menu-btn,
+        .hud-bar-tool,
+        .hud-row-toggle,
+        .hud-itembar-fold,
+        .mm-btn,
+        .panel-close,
+        .spell-tab,
+        .opt-tab,
+        .cr-tab,
+        .cr-sex-btn,
+        .plus,
+        .dlg-choice,
+        .dlg-toggle
+    ):enabled:active {
+    filter: brightness(0.86);
+    box-shadow: inset 0 2px 3px #0006;
+}
+:root .menus-root .btn.danger {
+    --mola-frame: color-mix(in srgb, var(--mola-danger) 72%, var(--mola-well));
+    --mola-surface: color-mix(in srgb, var(--mola-danger) 46%, var(--mola-base));
+    --mola-bottom: color-mix(in srgb, var(--mola-danger) 24%, var(--mola-deep));
+}
+:root .menus-root .btn.danger:enabled:hover {
+    border-color: var(--mola-danger);
+}
+
+:root .menus-root .btn.primary {
+    color: var(--mola-primary-text);
+    background: linear-gradient(135deg, var(--mola-primary-top), var(--mola-primary-bottom));
+    border: 1px solid var(--mola-accent);
+    box-shadow:
+        inset 0 0 0 1px var(--mola-shadow),
+        inset 0 0 0 2px var(--mola-bright),
+        0 2px 0 var(--mola-shadow);
+    font-weight: 750;
+    text-shadow: none;
+}
+:root .menus-root .btn.primary:enabled:hover {
+    color: var(--mola-primary-text);
+    border-color: var(--mola-bright);
+}
+:root .menus-root .btn.primary .system-icon {
+    color: var(--mola-primary-text);
+    --system-icon-ink: color-mix(in srgb, var(--mola-primary-top) 75%, var(--mola-shadow));
+}
+
+/* Mandos pequeños: el ribete conserva sitio para el dibujo de color original. */
+:root
+    .menus-root
+    :is(.sys-btn, .hud-menu-btn, .hud-bar-tool, .hud-row-toggle, .hud-itembar-fold, .mm-btn, .panel-close) {
+    border-radius: 2px 7px 2px 7px;
+}
+:root .menus-root .hud-menu-btn[aria-expanded='true'] {
+    box-shadow:
+        inset 0 0 0 1px var(--mola-accent),
+        0 0 5px color-mix(in srgb, var(--mola-accent) 45%, transparent);
+}
+
+/* Entrada principal: ribete doble, relieve y motivos geométricos simétricos. */
+:root .menus-root .front-screen .btn.front-play {
+    position: relative;
+    color: var(--mola-primary-text);
+    background:
+        repeating-linear-gradient(135deg, transparent 0 9px, #00000012 9px 10px, transparent 10px 18px),
+        linear-gradient(
+            135deg,
+            var(--mola-primary-top),
+            var(--mola-primary-bottom) 65%,
+            color-mix(in srgb, var(--mola-primary-bottom) 65%, var(--mola-shadow))
+        );
+    border: 2px solid var(--mola-accent);
+    border-radius: 3px 18px 3px 18px;
+    padding-inline: 30px;
+    box-shadow:
+        inset 0 0 0 2px var(--mola-shadow),
+        inset 0 0 0 4px var(--mola-bright),
+        inset 0 0 0 6px color-mix(in srgb, var(--mola-accent) 45%, var(--mola-shadow)),
+        0 4px 0 var(--mola-shadow),
+        0 8px 14px #0005;
+    font-family: Georgia, serif;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-shadow: none;
+}
+:root .menus-root .front-screen .btn.front-play::before,
+:root .menus-root .front-screen .btn.front-play::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border: 0;
+    background: var(--mola-shadow);
+    transform: translateY(-50%) rotate(45deg);
+    box-shadow:
+        inset 0 0 0 1px var(--mola-bright),
+        0 0 0 1px var(--mola-shadow);
+    pointer-events: none;
+}
+:root .menus-root .front-screen .btn.front-play::before {
+    left: 11px;
+}
+:root .menus-root .front-screen .btn.front-play::after {
+    right: 11px;
+}
+
+:root .menus-root .front-screen .roster-stage-actions .front-play {
+    min-height: 58px;
+    min-width: 230px;
+    font-size: 25px;
+    text-transform: uppercase;
+}
+:root .menus-root .front-screen .btn.front-play:disabled,
+:root .menus-root .btn:disabled {
+    opacity: 0.42;
+    filter: saturate(0.4);
+    cursor: default;
+}
+:root .menus-root .front-screen .btn.front-play:enabled:active {
+    box-shadow:
+        inset 0 0 0 2px var(--mola-shadow),
+        inset 0 0 0 4px var(--mola-bright),
+        0 1px 0 var(--mola-shadow);
+}
+:root .menus-root .creation-panel.cr.front-shell .cr-tab.on {
+    color: var(--mola-ink);
+    border-color: var(--mola-accent);
+    background: linear-gradient(var(--mola-selected), var(--mola-deep));
+    box-shadow: inset 0 0 0 1px var(--mola-accent);
+}
+:root .menus-root .front-screen .btn.front-secondary,
+:root .menus-root .front-screen .cr-turn,
+:root .menus-root .creation-panel.cr.front-shell .cr-tab:not(.on) {
+    color: var(--mola-ink);
+    border: 1px solid var(--mola-edge);
+    border-radius: 2px 8px 2px 8px;
+    background: linear-gradient(var(--mola-base), var(--mola-deep));
+    box-shadow:
+        inset 0 0 0 1px var(--mola-well),
+        0 2px 0 #0004;
+}
+:root[data-theme='contraste']
+    .menus-root
+    :is(.btn, .sys-btn, .sys-item, .hud-menu-btn, .panel-close, .spell-tab, .opt-tab, .cr-tab) {
+    border-color: #fff;
+}
+:root[data-theme='contraste']
+    .menus-root
+    :is(.btn.primary, [aria-pressed='true'], [aria-expanded='true'], [aria-selected='true']) {
+    border-color: var(--mola-accent);
+}
+
+/* En el formulario compacto los rombos quedarían encima del nombre de la
+   acción. La versión compacta conserva el mismo marco y material. */
+:root .menus-root .creation-panel.cr.front-shell .front-name .front-play::before,
+:root .menus-root .creation-panel.cr.front-shell .front-name .front-play::after {
+    display: none;
+}
+:root .menus-root .creation-panel.cr.front-shell .front-name .front-play {
+    padding-inline: 18px;
+}
+/* El botón Jugar muestra solo el rótulo centrado dentro del marco. */
+:root .menus-root .front-screen .roster-stage-actions .front-play {
+    justify-content: center;
+    padding-inline: 32px;
+}
+:root .menus-root .front-screen .roster-stage-actions .front-play .title-btn-icon {
+    display: none;
+}
