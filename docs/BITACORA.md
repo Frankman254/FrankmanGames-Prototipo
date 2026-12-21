@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-20 · CDX-PN1-04, conjunto inicial de Iguanera (Codex)
+
+- Diseño y modelado de las seis piezas en Blender, con ajuste a cada héroe y seis iconos originales. Los seis editables y las dos láminas UHD están en `work/codex-cdxpn1-04/`. Regeneración con `scripts/blender/set_iguanera.py` y respaldo del catálogo mediante `iguanera_respaldo.py` y `catalogo_iguanera.py`.
+- Integración autorizada por el creador como prueba visual. Se corrige el reconocimiento de las mallas de varios materiales y se conserva el pantalón bajo las botas y el cinturón. Cada partida de prueba del conjunto prepara las seis piezas, sin bonificaciones ni recompensas normales. El catálogo rígido queda en 99.945 triángulos, dentro de su límite de 100.000.
+- Comprobación: seis GLB con los 68 huesos originales y pesos normalizados, error máximo de matrices de enlace 0,0000054. Electron verificó cinco héroes en una primera pasada y la Cazadora en la partida real desde el menú, donde también aparecen las seis combinaciones. Evidencia: `validacion.log`, `electron-final/`, `electron-preset-visible/` y `lamina_heroes_4k.jpg` bajo la carpeta de trabajo. Falta aprobación visual y definir el reparto normal del set por misiones. Vitest: 6.787 pruebas aprobadas y una pendiente de la suite existente; typecheck, build y docs:check correctos.
+
 ## 2026-12-20 · Rumbo de la rebanada: respuestas 1–40 y tablero P0–P3 (Claude, coordinador)
 
 - El creador respondió a las 40 preguntas y fijó una meta única: la primera hora, del nivel 1 al 10. Su texto está íntegro en `historico/RESPUESTA_CREADOR_2026-12-20.md`; el resumen va en `diseno/00_DECISIONES.md`.

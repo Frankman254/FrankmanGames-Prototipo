@@ -2,6 +2,10 @@
   "_estado": "PROPUESTA",
   "_nota": "Sets. Los bonos se acumulan: con N piezas se aplican todos los escalones de pieces ≤ N. _build (equipo-objetos) describe a qué estilo de juego apunta el set; no lo lee el juego.",
   "sets": {
+    "iguanera": {
+      "name": "Iguanera",
+      "bonuses": []
+    },
     "explorer": {
       "name": "del Explorador",
       "bonuses": [

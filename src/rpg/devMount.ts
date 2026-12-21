@@ -31,6 +31,12 @@ export const DEV_ONLY_ITEM_IDS: readonly string[] = [
     DEV_FALCOPAMA_ID,
     DEV_FALCOPAMA_V2_ID,
     DEV_FALCOPAMA_V3_ID,
+    'iguanera_head',
+    'iguanera_back',
+    'iguanera_amulet',
+    'iguanera_waist',
+    'iguanera_feet',
+    'iguanera_ring',
 ];
 
 /**

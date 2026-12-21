@@ -39,9 +39,11 @@ describe('UI-PUL-01 · menú del sistema y botones de menú', () => {
 
     it('los botones de menú no pintan su tecla (sigue en la ayuda al pasar el ratón)', () => {
         const hud = readFileSync(new URL('../../src/ui/menus/hud.ts', import.meta.url), 'utf-8');
-        const btn = hud.slice(hud.indexOf("h('button.hud-menu-btn'"), hud.indexOf('menu.appendChild(b)'));
+        const btn = hud.slice(hud.indexOf("const btn = (action: GameMenuIconId"), hud.indexOf('menu.appendChild(b)'));
         expect(btn).not.toContain("span.k");
         expect(btn).toContain('keys.label(action)');
+        expect(btn).toContain('title: accessibleLabel');
+        expect(btn).toContain("'aria-label': accessibleLabel");
     });
 
     it('las teclas del teclado numérico se entienden («Num 3», no «N3»)', () => {

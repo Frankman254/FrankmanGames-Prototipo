@@ -1511,7 +1511,14 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
     const tiersById = new Map(tiers.map((p) => [p.id, p]));
     const spellPresets = spellCatalogPresets(data, stonesDef.home);
     const spellPresetsById = new Map(spellPresets.map((p) => [p.id, p]));
-    const setPresets = setShowcasePresets(data, stonesDef.home, 'diablica_espeja');
+    const diablicaPresets = setShowcasePresets(data, stonesDef.home, 'diablica_espeja');
+    const iguaneraPresets = setShowcasePresets(data, stonesDef.home, 'iguanera').flatMap((p) =>
+        (['masculino', 'femenino'] as const).map((sex) => ({
+            ...p, id: `${p.id}_${sex}`, name: `${p.name} · ${sex}`, sex, noKit: true,
+            description: 'Las seis piezas visuales de Iguanera, sin bonificaciones de prueba.',
+        })),
+    );
+    const setPresets = [...diablicaPresets, ...iguaneraPresets];
     const setPresetsById = new Map(setPresets.map((p) => [p.id, p]));
     const sampleFloors = new Set(cryptSampleFloors(dungeonDef));
     const dungeonProfiles = dungeonCoverageProfiles(data, dungeonDef).filter((p) => sampleFloors.has(p.floor));
@@ -1548,7 +1555,8 @@ function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPre
             tierGroup(tiers),
             cryptGroup(dungeonProfiles, guardianProfiles),
             spellCatalogGroup(spellPresets),
-            ...(setPresets.length ? [setShowcaseGroup(setPresets)] : []),
+            ...(diablicaPresets.length ? [setShowcaseGroup(diablicaPresets)] : []),
+            ...(iguaneraPresets.length ? [setShowcaseGroup(iguaneraPresets, 'Conjuntos · Iguanera')] : []),
         ],
         build: (id, progression) => {
             const save = buildDevPreset(id, progression);
@@ -1673,9 +1681,10 @@ function spellCatalogGroup(
 
 function setShowcaseGroup(
     presets: ReturnType<typeof setShowcasePresets>,
+    title = 'Conjuntos · Ajuar de la Diablica Espeja',
 ): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
     return {
-        name: tr('Conjuntos · Ajuar de la Diablica Espeja'),
+        name: tr(title),
         entries: presets.map((p) => ({
             id: p.id,
             name: p.name,

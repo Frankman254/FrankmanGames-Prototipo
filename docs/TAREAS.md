@@ -54,6 +54,7 @@ Iguanera → lancha → Pedasol → Sabanas → Comejenal Mayor, más las mision
 | MAPA-MAZ-01 | «Mapa e interfaz» | Hecha (2026-12-20, `3d2c26b2`; fallo de la rebanada, coordinador) | **Bocas de mazmorra en el mapa.** El creador no encontraba la Cueva de los Cocuyos: un icono en la entrada de cada mazmorra del registro (`loadDungeons`), en el mapa grande y el minimapa, visible sin explorar, con su nombre en español o inglés al pasar el ratón | Hecho: `tests/ui/mapaMaz01_bocas.test.ts`; Electron en `work/claude-mapa-principales/mazmorras-*.jpg` |
 | PN1-20 | «Oficios» | Bloqueada por CDX-PN1-02 | Estanque con su kit | — |
 | CDX-PN1-01…04 | Codex | Autorizada (creador, 2026-12-15 y 2026-12-16) | Marcadores de misión, kit del estanque y piezas de la isla; detalle en el histórico | Integra la sesión de la fila |
+| CDX-PN1-04 | Codex | Integrada para revisión visual (2026-12-20) | Set Iguanera: seis piezas ajustadas a los seis héroes VRoid, iconos propios y seis partidas de desarrollo. Balance y adquisición normales pendientes de aprobación | `work/codex-cdxpn1-04/`: láminas 4K, validación de rig y capturas en Electron |
 
 # P2 · Calidad visual y jugabilidad
 

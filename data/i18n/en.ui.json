@@ -1,4 +1,6 @@
 {
+  "Conjuntos · Iguanera": "Sets · Iguanera",
+  "Las seis piezas visuales de Iguanera, sin bonificaciones de prueba.": "The six Iguanera visual pieces, without test bonuses.",
  "Gestos": "Emotes",
  "Praderas del Norte": "North Meadows",
  "_nota": "F07: textos fijos de la interfaz que faltaban en en.json (los encuentra `node scripts/i18nUi.mjs`). Clave = texto español del código.",

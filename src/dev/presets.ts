@@ -11,6 +11,7 @@ import {
     ELEMENTS,
     EQUIP_SLOTS,
     PRIMARY_STATS,
+    type CharacterSex,
     type EquipSlot,
     type ItemInstance,
     type PrimaryStat,
@@ -80,6 +81,8 @@ export interface PresetDef {
     rollQuality: number;
     /** Sin kit de potencia (huacas y falcopamas): las del catálogo solo enseñan objetos. */
     noKit?: boolean;
+    /** Sexo explícito de las partidas de revisión visual. */
+    sex?: CharacterSex;
     /** Nombre del personaje (por defecto "Prueba"); si no se pone, el HUD no muestra el nombre del preset. */
     characterName?: string;
 }
@@ -409,6 +412,7 @@ export function buildPresetSave(
     for (const id of hotbar) if (id && !known.has(id) && content.spells[id]?.classId === p.classId) known.set(id, 1);
     const save: SaveData = {
         ...base,
+        ...(p.sex ? { sex: p.sex } : {}),
         label: `Prueba · ${p.name}`,
         level,
         xp: 0,

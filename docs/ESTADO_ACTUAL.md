@@ -76,6 +76,8 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 ## Sistemas
 
+- **Conjunto Iguanera (2026-12-20, CDX-PN1-04):** sombrero, capa, amuleto, cinturón, botas y anillo de prueba con modelos ajustados a los seis héroes VRoid, colores de palma, cuero, bronce y jade e iconos propios. Las partidas de desarrollo «Conjuntos · Iguanera» permiten jugar con las seis piezas puestas desde nivel 1. Las piezas usan el rig de 68 huesos y los 18 clips originales. Se verificaron las seis combinaciones en Electron, incluyendo la carga real de la partida de la Cazadora desde el menú. Su adquisición y bonificaciones quedan pendientes. Evidencia: `work/codex-cdxpn1-04/` (láminas, `validacion.log`, `electron-final/`, `electron-preset-visible/`).
+
 - **Postura de montar de los seis héroes VRoid (2026-12-20):** las piernas se orientan hacia los costados y la pelvis sigue el asiento animado en nueve modelos de mascoturas. El perfil se adapta al ancho del lomo y a las alas plegadas, con ajuste medido en Blender. Las 54 combinaciones se verificaron en Electron. Se conservan los clips y las reglas de desplazamiento.
 
 - **Rendimiento (2026-12-19, PERF-01):**

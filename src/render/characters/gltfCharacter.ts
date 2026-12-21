@@ -258,7 +258,8 @@ export class GltfCharacter implements CharacterModel {
                 for (const id of set.items) {
                     fitted.add(id);
                     const slot = /_(chest|waist|feet|hands)$/.exec(id)?.[1];
-                    for (const part of (slot && SKINNED_DROPS[slot]) || []) skinnedDrop.add(part);
+                    const drop = setId === 'iguanera' && slot === 'feet' ? ['Botas'] : (slot && SKINNED_DROPS[slot]) || [];
+                    for (const part of drop) skinnedDrop.add(part);
                 }
                 if (!this.poseObserver)
                     this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
@@ -285,7 +286,7 @@ export class GltfCharacter implements CharacterModel {
             // La ropa del héroe asoma por las piezas a medida: la blusa tapa `Ropa` (torso y brazos),
             // la falda `Ropa2` (cadera y muslos) y el traje entero solo se quita con pecho, falda y pies.
             const slots = new Set(
-                [...fitted].map((id) => /_(chest|waist|feet|hands|amulet|head|back|staff)$/.exec(id)?.[1]),
+                [...fitted].filter((id) => !id.startsWith('iguanera_')).map((id) => /_(chest|waist|feet|hands|amulet|head|back|staff)$/.exec(id)?.[1]),
             );
             const drop = [
                 ...skinnedDrop,

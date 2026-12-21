@@ -37,7 +37,7 @@ const FILES: Record<string, string> = import.meta.glob('/assets/models/sets/*/*.
 });
 
 /** Conjuntos con piezas a medida con piel (prefijo del id de objeto = id del conjunto). */
-export const SKINNED_SETS = ['diablica_espeja'] as const;
+export const SKINNED_SETS = ['diablica_espeja', 'iguanera'] as const;
 
 /** Ruta del archivo del conjunto para ese héroe, si existe. */
 export function skinnedSetUrl(setId: string, heroKey: string): string | undefined {
@@ -48,7 +48,7 @@ export function skinnedSetUrl(setId: string, heroKey: string): string | undefine
 export function pieceItemId(nodeName: string): string | null {
     const n = nodeName.slice(nodeName.lastIndexOf(':') + 1);
     if (!n.startsWith('obj_')) return null;
-    return n.slice(4).replace(/__.*$/, '').replace(/\.\d+$/, '');
+    return n.slice(4).replace(/__.*$/, '').replace(/_primitive\d+$/, '').replace(/\.\d+$/, '');
 }
 
 /** Ropa del héroe que tapa cada hueco del ajuar con piel. */

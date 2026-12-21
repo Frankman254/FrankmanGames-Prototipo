@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
-import { isPowerKitItem } from '../../src/rpg/devMount';
+import { DEV_ONLY_ITEM_IDS, isPowerKitItem } from '../../src/rpg/devMount';
+import { setShowcasePresets } from '../../src/dev/presetCoverage';
 import type { SessionEvent } from '../../src/rpg/contracts';
 import { GameSession } from '../../src/rpg/session';
 import { Rng } from '../../src/sim/rng';
@@ -171,6 +172,9 @@ describe('mercaderes', () => {
                 return it && it.level > 100;
             }),
         );
+        const visualPresetItems = new Set(setShowcasePresets(loadGameData(), 'home', 'iguanera').flatMap((p) =>
+            Object.values(p.equipment).map((e) => e.itemId),
+        ));
         // Todos los items deben tener al menos una fuente de adquisición.
         for (const [itemId, itemDef] of Object.entries(c.items)) {
             // Los items de misión pura pueden no tener fuente automática.
@@ -179,6 +183,12 @@ describe('mercaderes', () => {
             if (itemDef.category === 'material') continue;
             // Las monturas de desarrollo (mount_dev_*) solo las da npm run dev.
             if (itemId.startsWith('mount_dev_')) continue;
+            // El conjunto de revisión visual se obtiene en una partida de prueba real.
+            if (DEV_ONLY_ITEM_IDS.includes(itemId) && visualPresetItems.has(itemId)) {
+                expect(itemDef.dropWeight).toBe(0);
+                expect(allSources.has(itemId)).toBe(false);
+                continue;
+            }
             // Kit de potencia: por ahora solo en partidas de prueba (obtención por decidir).
             if (isPowerKitItem(itemDef)) continue;
             // IT-01: pendiente de tablas de botín para nivel > 100.

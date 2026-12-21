@@ -8,7 +8,7 @@ import type { CharacterSex } from '../../rpg/contracts';
 import { lookFor, lookKey, withGear, type CharacterLook } from '../../world/look';
 
 /** Huecos del cuerpo que se ven puestos si el objeto tiene modelo a medida (EQ-10). */
-const BODY_SLOTS = ['chest', 'waist', 'hands', 'feet', 'amulet'] as const;
+const BODY_SLOTS = ['chest', 'waist', 'hands', 'feet', 'amulet', 'ring1', 'ring2'] as const;
 
 export interface PlayerChars {
     assets: AssetManifest;
