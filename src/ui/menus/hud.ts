@@ -10,7 +10,7 @@ import type { HotbarSlotState, ItemInstance, QuickUseKind } from '../../rpg/cont
 import { itemTip, type UiContext } from './context';
 import { h, clear } from './dom';
 import { dropAttr } from './drag';
-import { CAST_MODE_NAMES, CAST_MODES, type CastMode } from '../../sim/castModes';
+import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
 import { pulseText, spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
@@ -280,7 +280,7 @@ export class GameHud {
             const icon = gameMenuIconUrl(action);
             if (icon) b.append(h('img.game-menu-icon.art-icon', { src: icon, alt: '', draggable: 'false', 'data-game-icon': action }));
             else if (action !== 'map') b.innerHTML = systemIcon(action);
-            b.appendChild(h('span.k', { text: keys.label(action) }));
+            // UI-PUL-01: la tecla solo en la ayuda; en pantalla, solo la barra de hechizos la enseña.
             b.addEventListener('click', () => onButton(action));
             menu.appendChild(b);
             return b;

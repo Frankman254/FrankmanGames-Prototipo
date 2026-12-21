@@ -45,9 +45,10 @@ describe('PN1-26 · registro de mazmorras', () => {
         expect(crypt.entranceNpc).toBe('crypt_warden');
         expect(crypt.staff).toBe(true);
         expect(cueva.maps).toBe('cueva_cocuyos');
-        expect(cueva.entranceNpc).toBeNull();
+        // PN1-26c (creador 2026-12-20): la Cueva tiene guardián y llave, que se gasta al entrar.
+        expect(cueva.entranceNpc).toBe('cueva_warden');
         expect(cueva.staff).toBe(false);
-        expect(cueva.key).toBeNull();
+        expect(cueva.key).toMatchObject({ itemId: 'cueva_key', consume: true });
         expect(() => parseDungeon({ ...structuredClone(cuevaJson), id: 'Cueva Mala' }, archetypes, loot, items)).toThrow(/id/);
     });
 });

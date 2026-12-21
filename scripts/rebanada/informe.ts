@@ -50,7 +50,9 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
     L.push('');
     L.push('## Resumen');
     L.push('');
-    L.push('| Clase | Min. hasta nivel 10 | Nivel final | Muertes | XP total | Monstruos | Misiones | — de ellas principales | Oficio (aparte) |');
+    L.push(
+        '| Clase | Min. hasta nivel 10 | Nivel final | Muertes | XP total | Monstruos | Misiones | — de ellas principales | Oficio (aparte) |',
+    );
     L.push('|---|---|---|---|---|---|---|---|---|');
     for (const r of rs) {
         const s = resumir(r);
@@ -63,14 +65,24 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
     if (conJefe.length > 0) {
         L.push('## Comejenal mayor (REB-18)');
         L.push('');
-        L.push('Al llegar al nivel 10 el personaje va andando al claro del Comejenal y pelea contra el jefe a nivel 10. Fase 0 = «tres bocas»; 3 = «sin bocas».');
+        L.push(
+            'Al llegar al nivel 10 el personaje va andando al claro del Comejenal y pelea contra el jefe a nivel 10. Fase 0 = «tres bocas»; 3 = «sin bocas».',
+        );
         L.push('');
-        L.push('| Clase | Resultado | Intentos | Seg. de combate | Vida mínima | Fase alcanzada | Muertes | Pociones | Avisos del jefe | Daño recibido |');
+        L.push(
+            '| Clase | Resultado | Intentos | Seg. de combate | Vida mínima | Fase alcanzada | Muertes | Pociones | Avisos del jefe | Daño recibido |',
+        );
         L.push('|---|---|---|---|---|---|---|---|---|---|');
         for (const r of conJefe) {
             const j = r.jefe!;
-            const av = Object.entries(j.avisos).map(([n, c]) => `${n} ×${c}`).join(', ') || '—';
-            const dr = Object.entries(j.danoRecibido ?? {}).map(([n, v]) => `${n} ${Math.round(v)}`).join(', ') || '—';
+            const av =
+                Object.entries(j.avisos)
+                    .map(([n, c]) => `${n} ×${c}`)
+                    .join(', ') || '—';
+            const dr =
+                Object.entries(j.danoRecibido ?? {})
+                    .map(([n, v]) => `${n} ${Math.round(v)}`)
+                    .join(', ') || '—';
             L.push(
                 `| ${r.classId} | ${j.ganado ? 'gana' : `**no gana**${j.nota ? ` (${j.nota})` : ''}`} | ${j.intentos} | ${j.segundos} | ${Math.round(j.vidaMin * 100)} % | ${j.faseMax} | ${j.muertes} | ${j.pociones} | ${av} | ${dr} |`,
             );
@@ -88,19 +100,26 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
         L.push('');
         L.push(
             `- Monstruos muertos: ${r.monstruosMuertos}. Capturas de pesca: ${r.capturas}. Pociones bebidas: ${r.pociones}. Lanchas: ${r.lanchas.map((l) => `${l.id} (${min(l.t)} min)`).join(', ') || 'ninguna'} (pasajes: ${r.pasajes} monedas).`,
+            `- XP por muerte: la mayor dio ${pct(r.muertesXp.maxParteCruda, 1)} de un nivel${r.muertesXp.maxDe ? ` (${r.muertesXp.maxDe.id} de nivel ${r.muertesXp.maxDe.nivel} con el personaje a nivel ${r.muertesXp.maxDe.nivelJugador})` : ''}; con el tope, ${pct(r.muertesXp.maxParte, 1)}. Recortadas ${r.muertesXp.recortadas} de ${r.muertesXp.n} (${Math.round(r.muertesXp.xpQuitada)} XP).`,
         );
         L.push(
             `- Zonas (primera vez, min; tiempo dentro, min): ${r.zonas.map((z) => `${z.id} (${min(z.primeraVez)}; ${min(z.segundos)})`).join(', ')}.`,
         );
         L.push(
-            `- Niveles de monstruo vistos por zona: ${Object.entries(r.nivelesVistos)
-                .map(([z, v]) => `${z} ${v.min}–${v.max} (${v.n})`)
-                .join(', ') || '—'}.`,
+            `- Niveles de monstruo vistos por zona: ${
+                Object.entries(r.nivelesVistos)
+                    .map(([z, v]) => `${z} ${v.min}–${v.max} (${v.n})`)
+                    .join(', ') || '—'
+            }.`,
         );
         L.push(`- Misiones (min · nivel al entregar · XP):`);
         for (const m of r.misiones) L.push(`  - ${m.id}: ${min(m.t)} · N${m.nivel} · ${r.xpMision[m.id] ?? 0}`);
-        L.push(`- Muertes: ${r.muertes.map((d) => `${min(d.t)} min, N${d.nivel}, ${d.zona ?? '—'} (${d.x}, ${d.y})`).join('; ') || 'ninguna'}.`);
-        L.push(`- Dónde se atasca: ${r.atascos.map((a) => `${min(a.t)} min, N${a.nivel}, ${a.zona ?? '—'} (${a.x}, ${a.y}): ${a.que}`).join('; ') || 'en ningún sitio'}.`);
+        L.push(
+            `- Muertes: ${r.muertes.map((d) => `${min(d.t)} min, N${d.nivel}, ${d.zona ?? '—'} (${d.x}, ${d.y})`).join('; ') || 'ninguna'}.`,
+        );
+        L.push(
+            `- Dónde se atasca: ${r.atascos.map((a) => `${min(a.t)} min, N${a.nivel}, ${a.zona ?? '—'} (${a.x}, ${a.y}): ${a.que}`).join('; ') || 'en ningún sitio'}.`,
+        );
         L.push(`- Pasos manuales: ${r.pasosManuales.join('; ') || 'ninguno'}.`);
         L.push('');
     }

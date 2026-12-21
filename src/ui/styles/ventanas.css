@@ -2481,11 +2481,8 @@ img.art-icon-spells {
     object-fit: cover;
     transform: scale(1.45);
 }
-/* Icono de oficios: se amplía para igualar el tamaño visual del resto de botones del menú HUD */
-.hud-menu-btn.hud-btn-professions img,
-img.art-icon-ui-professions {
-    transform: scale(1.45);
-}
+/* UI-PUL-01: el icono de Oficios de UI-VEST-01 ya llena la caja como los demás (220 de 256 px);
+   la ampliación ×1,45 del dibujo anterior lo sacaba del botón y tapaba las letras de la barra. */
 
 /* P09: elegir sexo al crear personaje. */
 .sex-choice {
@@ -2545,15 +2542,16 @@ img.art-icon-ui-professions {
 /* U03: menú del sistema fijo arriba a la derecha; U09: «Editar interfaz» se abre justo debajo.
    UI-PUL-01: tres botones a la vista y el resto en un desplegable. Va por encima de cualquier
    ventana (el contador de `WindowLayout.front` nunca llega a este z) y ninguna ventana se coloca
-   debajo de la fila (`setReservedCorner`). */
+   debajo de la fila (`setReservedCorner`).
+   UI-PUL-01 (creador, 2026-12-20): «Más» se despliega a la izquierda, en la misma fila. */
 .sys-menu {
     position: absolute;
     top: 6px;
     right: 8px;
     z-index: 100000;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    flex-direction: row-reverse;
+    align-items: flex-start;
     gap: 4px;
     padding: 0;
     background: none;
@@ -2606,9 +2604,11 @@ img.art-icon-ui-professions {
     border-color: color-mix(in srgb, var(--band) 80%, #fff 20%);
 }
 .sys-more {
-    flex-direction: column;
-    min-width: 190px;
+    flex-direction: row;
     border-radius: var(--br-xl);
+}
+.sys-item {
+    white-space: nowrap;
 }
 .sys-more[hidden] {
     display: none;
@@ -2944,4 +2944,11 @@ img.art-icon-ui-professions {
 }
 .emote-pop .chat-emotes {
     display: flex;
+}
+
+/* UI-PUL-01 (creador, 2026-12-20): en una ventana a pantalla completa (el mapa grande) la X se
+   aparta del hueco del menú del sistema, que va siempre encima; nunca queda debajo de sus botones.
+   `--sys-corner-w` lo pone `setReservedCorner` (windows.ts). */
+.win-fixed > .panel-head > .panel-close {
+    right: calc(var(--sys-corner-w, 0px) + 4px);
 }

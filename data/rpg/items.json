@@ -1863,6 +1863,23 @@
       "rolls": [],
       "dropWeight": 30
     },
+    "cueva_key": {
+      "_estado": "PROPUESTA (PN1-26c): nombre, texto y cifras provisionales. La suelta La Cocuyera por su campo `drops` de data/zones.json, no por tabla de botín.",
+      "weight": 1,
+      "name": "Llave de la Cueva de los Cocuyos",
+      "description": "Llave de bronce con un cocuyo grabado. Abre la puerta de la Cueva de los Cocuyos y se queda en la cerradura al entrar.",
+      "icon": "🗝",
+      "kind": "key",
+      "category": "material",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 4,
+      "value": 30,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "dropWeight": 30
+    },
     "fish_moon_snook": {
       "weight": 1,
       "name": "Róbalo de luna",

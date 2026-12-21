@@ -2,8 +2,10 @@
 // REB-05 · `npm run rebanada:medir -- [--semilla 1] [--tope 7200] [--clases a,b] [--out work/claude-reb05]`
 // Un personaje nuevo de cada clase, del nivel 1 en Iguanera hasta el 10 (o el tope), sin pantalla.
 // REB-18: al llegar al 10 pelea contra el Comejenal mayor; `--sin-jefe` se lo salta.
+// XP-TOPE: `--tope-xp A|B|C` aplica una alternativa de límite a la XP por muerte.
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { XP_CAP_ALTERNATIVAS } from '../../src/rpg/xpCap';
 import { clasesJugables, crearMundo, medirClase, type ResultadoClase } from './medidor';
 import { informe, resumir } from './informe';
 
@@ -16,6 +18,10 @@ const cap = Number(arg('tope', '7200'));
 const out = arg('out', 'work/claude-reb05');
 const clases = arg('clases', clasesJugables().join(',')).split(',').filter(Boolean);
 const jefe = !process.argv.includes('--sin-jefe');
+// XP-TOPE: `--tope-xp A|B|C` mide con una de las alternativas de límite (el juego no usa ninguna).
+const tope = arg('tope-xp', '') as keyof typeof XP_CAP_ALTERNATIVAS | '';
+if (tope && !XP_CAP_ALTERNATIVAS[tope]) throw new Error(`--tope-xp ${tope}: usa A, B o C`);
+const xpTope = tope ? XP_CAP_ALTERNATIVAS[tope] : undefined;
 let commit = 'desconocido';
 try {
     commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
@@ -26,7 +32,7 @@ try {
 const rs: ResultadoClase[] = [];
 for (const classId of clases) {
     const t0 = Date.now();
-    const r = medirClase({ classId, seed, capSeconds: cap, jefe }, crearMundo());
+    const r = medirClase({ classId, seed, capSeconds: cap, jefe, xpTope }, crearMundo());
     rs.push(r);
     const s = resumir(r);
     console.log(
@@ -39,6 +45,9 @@ for (const classId of clases) {
 }
 mkdirSync(out, { recursive: true });
 const fecha = new Date().toISOString().slice(0, 10);
-writeFileSync(`${out}/medicion.json`, JSON.stringify({ commit, fecha, seed, cap, resultados: rs }, null, 2) + '\n');
+writeFileSync(
+    `${out}/medicion.json`,
+    JSON.stringify({ commit, fecha, seed, cap, topeXp: tope || null, resultados: rs }, null, 2) + '\n',
+);
 writeFileSync(`${out}/INFORME.md`, informe(rs, { commit, fecha }));
 console.log(`→ ${out}/INFORME.md y ${out}/medicion.json`);

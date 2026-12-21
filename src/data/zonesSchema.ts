@@ -29,6 +29,15 @@ export interface ZoneSpawnDef {
   time: SpawnTime;
 }
 
+/**
+ * PN1-26c: botín propio de la zona, aparte de la tabla del arquetipo. Cada monstruo
+ * nacido en la zona tira `chance` (0–1) al morir; si sale, suelta una unidad de `itemId`.
+ */
+export interface ZoneDropDef {
+  itemId: string;
+  chance: number;
+}
+
 /** Grupos de monstruos: entre min y max miembros a menos de `radius` m del ancla. */
 export interface ZoneGroupDef {
   min: number;
@@ -77,6 +86,8 @@ export interface LevelZoneDef {
   group: ZoneGroupDef;
   areas: ZoneArea[];
   spawns: ZoneSpawnDef[];
+  /** PN1-26c: botín propio de la zona (p. ej. la llave de su mazmorra). */
+  drops?: ZoneDropDef[];
 }
 
 /** curva(n) = (1 + linear·(n−1)) · (1 + compound)^(n−1). */
@@ -288,6 +299,15 @@ export function parseZones(raw: unknown, archetypes: Record<string, ArchetypeDef
       spawns,
       ...(z['extends'] === undefined ? {} : { extends: c.str(z, 'extends') }),
       ...(z['gradient'] === undefined ? {} : { gradient: parseGradient(c, z['gradient']) }),
+      ...(z['drops'] === undefined
+        ? {}
+        : {
+            drops: c.arr(z, 'drops').map((d, k) => {
+              const dc = c.child(`drops[${k}]`);
+              const dobj = dc.obj(d);
+              return { itemId: dc.str(dobj, 'itemId'), chance: dc.num(dobj, 'chance', { min: 0, max: 1 }) };
+            }),
+          }),
     };
   });
   return {

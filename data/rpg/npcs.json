@@ -1391,6 +1391,67 @@
         }
       }
     },
+    "cueva_warden": {
+      "_estado": "PROPUESTA (PN1-26c): nombre, texto y sitio provisionales. Delante de la boca (272, 40) y a un lado, como Berto ante la reja de la Cripta; en la boca misma quedaba tapado por el arco.",
+      "name": "Tito Farol",
+      "title": "Guardián de la cueva",
+      "position": {
+        "x": 270,
+        "y": 41.5
+      },
+      "look": "guard",
+      "model": "npc.guardia_h",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "noKey",
+            "conditions": [
+              {
+                "type": "not",
+                "condition": {
+                  "type": "hasItem",
+                  "itemId": "cueva_key"
+                }
+              }
+            ]
+          },
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "noKey": {
+            "text": "La puerta de la cueva tiene candado y sin llave no te abro. Los duendes y satos que rondan La Cocuyera cargan llaves de bronce: tumba alguno y mira lo que suelta.",
+            "options": [
+              {
+                "text": "Volveré con la llave.",
+                "next": null
+              }
+            ]
+          },
+          "hello": {
+            "text": "Esa llave sirve. La cerradura se queda con ella, así que si sales te hará falta otra. ¿Bajas?",
+            "options": [
+              {
+                "text": "Bajar a la cueva.",
+                "actions": [
+                  {
+                    "type": "enterDungeon",
+                    "floor": null,
+                    "dungeon": "cueva_cocuyos"
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Todavía no.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    },
     "crypt_warden": {
       "name": "Berto Candado",
       "title": "Portero de la cripta",

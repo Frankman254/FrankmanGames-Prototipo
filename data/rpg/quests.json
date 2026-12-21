@@ -1188,7 +1188,9 @@
           ]
         }
       ],
-      "offerText": "La entrada de la cueva está al pie del cerro, al este de la charca. Baja hasta el fondo. Si la luz te quiere, ya te enterarás.",
+      "offerText": "La entrada de la cueva está al pie del cerro, al este de la charca. Toma esta llave, que el guardián no abre sin ella. Baja hasta el fondo. Si la luz te quiere, ya te enterarás.",
+      "_grants": "PN1-26c: la primera llave de la Cueva, al aceptar, para que nadie se quede fuera. keep: no se retira al entregar (ya se gastó al entrar).",
+      "grants": [{ "itemId": "cueva_key", "keep": true }],
       "progressText": "Hasta el fondo de la cueva. Lleva pociones.",
       "readyText": "Vienes con algo en el bolsillo que alumbra. Enséñamelo.",
       "completeText": "Un frasco del hada. Hace años que no veía uno. Destápalo cuando quieras: desde entonces te acompañará.",

@@ -77,7 +77,7 @@ describe('misiones: datos', () => {
         // la mazmorra deberia haber un Npc…» (CLA-CRIPTA2: los `crypt` viven en los pisos).
         // REB-04: los de Pedasol (_ped) y las Sabanas (_sab) viven en sus zonas.
         const fuera = (id: string): boolean =>
-            id.endsWith('_igu') || id.endsWith('_ped') || id.endsWith('_sab') || id === 'crypt_warden';
+            id.endsWith('_igu') || id.endsWith('_ped') || id.endsWith('_sab') || id === 'crypt_warden' || id === 'cueva_warden'; // PN1-26c (2026-12-20): guardián en la boca de la Cueva.
         for (const n of Object.values(content().npcs).filter((x) => !fuera(x.id) && !x.crypt)) {
             expect(Math.hypot(n.position.x - 128, n.position.y - 128), n.id).toBeLessThan(25);
         }

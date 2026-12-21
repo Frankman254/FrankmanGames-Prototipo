@@ -10,6 +10,10 @@ export { avoidCorner, clampDrag } from './windowDrag';
 let reservedCorner: ReservedCorner = { w: 0, h: 0 };
 export function setReservedCorner(box: ReservedCorner): void {
     reservedCorner = { w: Math.max(0, box.w), h: Math.max(0, box.h) };
+    // UI-PUL-01: también al CSS, para que la X de una ventana a pantalla completa lo esquive.
+    const root = (globalThis as { document?: Document }).document?.documentElement;
+    root?.style.setProperty('--sys-corner-w', `${reservedCorner.w}px`);
+    root?.style.setProperty('--sys-corner-h', `${reservedCorner.h}px`);
 }
 /** El hueco del menú del sistema en uso (lo lee el HUD al colocarse). */
 export function getReservedCorner(): ReservedCorner {

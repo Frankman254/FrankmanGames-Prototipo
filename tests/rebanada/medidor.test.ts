@@ -50,7 +50,13 @@ describe('REB-05 · medidor de la rebanada', () => {
         const en = (x: number, y: number): boolean => esZonaIsla(zonas.zoneAt({ x, y })?.id);
         // Los puntos de `c_hilo_suelto` y `c_plumas_arena`, y los dos muelles de la lancha.
         expect(zonas.zoneAt({ x: 878, y: 261 })?.id).toBe('iguanera_faro');
-        for (const [x, y] of [[724, 319], [878, 261], [742, 166], [874, 258], [557.5, 235.4]] as const)
+        for (const [x, y] of [
+            [724, 319],
+            [878, 261],
+            [742, 166],
+            [874, 258],
+            [557.5, 235.4],
+        ] as const)
             expect(en(x, y), `${x},${y}`).toBe(true);
         expect(en(525, 14.6)).toBe(false);
         expect(esZonaIsla(null)).toBe(false);
@@ -97,6 +103,7 @@ describe('REB-05 · medidor de la rebanada', () => {
             lanchas: [],
             pasajes: 0,
             pociones: 0,
+            muertesXp: { n: 3, recortadas: 0, xpQuitada: 0, maxParteCruda: 0.1, maxParte: 0.1, maxDe: null },
         };
         const s = resumir(r);
         expect(s.xpTotal).toBe(1000);
@@ -129,6 +136,8 @@ describe('REB-05 · medidor de la rebanada', () => {
         };
         const md2 = informe([conJefe], { commit: 'abc', fecha: '2026-12-01' });
         expect(md2).toContain('## Comejenal mayor (REB-18)');
-        expect(md2).toContain('| x | **no gana** (intento 3: 300 s sin acabar con él) | 3 | 55 | 0 % | 1 | 3 | 2 | Galería ×2 | comejen_raso 618 |');
+        expect(md2).toContain(
+            '| x | **no gana** (intento 3: 300 s sin acabar con él) | 3 | 55 | 0 % | 1 | 3 | 2 | Galería ×2 | comejen_raso 618 |',
+        );
     });
 });

@@ -2,7 +2,7 @@
 // atenuados, los de la clase que aún no se conocen.
 // Pestaña Reacciones: las 5 marcas elementales y las 15 reacciones.
 import { tr, trf } from '../../i18n';
-import { ELEMENTS, type Element as Elem } from '../../rpg/contracts';
+import { type Element as Elem } from '../../rpg/contracts';
 import type { SpellDef } from '../../rpg/contracts';
 import { rankLadder, type RankLadderStep } from '../../rpg/spellRank';
 import type { UiContext } from './context';

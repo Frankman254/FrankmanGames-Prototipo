@@ -47,6 +47,7 @@ import { CAST_BLOCK_TEXT, type CastBlock } from '../sim/combat';
 import type { HitSpec } from '../sim/damage';
 import type { Vec2 } from '../sim/vec2';
 import { contentForSave } from './progressionConfig';
+import { equipHint, type EquipHint } from './equipHint';
 
 /** Lo que la sesión pide al mundo cuando hay uno en marcha. */
 export interface SessionWorld {
@@ -289,6 +290,11 @@ export class GameSession implements GameSessionApi {
     equip(uid: string, slot?: EquipSlot): CommandResult {
         if (this.character.spectral.active) return fail('Recupera tu forma viva para cambiar de equipo');
         return this.done(this.character.equip(uid, slot));
+    }
+
+    /** EQUIPO-AVISO: arma o prenda de la mochila que va a un hueco vacío (null = nada). */
+    equipHint(): EquipHint | null {
+        return equipHint(this.character);
     }
 
     unequip(slot: EquipSlot): CommandResult {

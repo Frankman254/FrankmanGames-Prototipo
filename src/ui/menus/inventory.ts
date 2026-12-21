@@ -583,6 +583,8 @@ export class InventoryPanel extends Panel {
             if (entry) {
                 const { item: it, def } = entry;
                 cell.innerHTML = itemIcon(def);
+                // EQUIPO-AVISO: index.ts resalta la pieza avisada por su uid.
+                cell.dataset['uid'] = it.uid;
                 cell.style.setProperty('--rar', RARITY_COLOR[def.rarity]);
                 cell.classList.add('filled', `r-${def.rarity}`);
                 // JL-29: las casillas llenas son focusables con Tab y activables con Enter/Espacio.

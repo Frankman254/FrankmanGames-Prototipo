@@ -825,6 +825,8 @@ export interface GameSessionApi {
     // Añadido en `muerte-botin` (energía y botín de fin de combate). Opcionales.
     /** Botín de los combates terminados que aún no se recogió (null = nada pendiente). */
     spoils?(): SpoilsView | null;
+    /** EQUIPO-AVISO (creador, 2026-12-20): arma o prenda de la mochila para un hueco vacío (null = nada). */
+    equipHint?(): { uid: string; itemId: string; name: string; slot: EquipSlot; more: number } | null;
     /** Recoge del botín pendiente: un objeto por uid, 'gold' (monedas) o 'all'. Lo que no cabe se queda. */
     takeSpoils?(which: string): CommandResult;
     /** Cierra el botín: recoge lo que quepa y lo demás cae a los pies del jugador. */

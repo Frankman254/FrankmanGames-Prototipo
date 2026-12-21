@@ -20,6 +20,7 @@ import type { ContentDb, QuestDef, QuestObjectiveDef } from '../../src/rpg/contr
 import { isFish } from '../../src/rpg/fishCatalog';
 import { xpToNext } from '../../src/rpg/progression';
 import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
+import { capKillXp, type XpCapRule } from '../../src/rpg/xpCap';
 import { COMEJENAL_MAYOR_LAIR } from '../../src/sim/bossPhases';
 import type { Enemy } from '../../src/sim/enemies';
 import { Rng } from '../../src/sim/rng';
@@ -70,6 +71,22 @@ export interface MedidorOpts {
     dodge?: number;
     /** REB-18: al llegar al nivel objetivo, pelea contra el Comejenal mayor. */
     jefe?: boolean;
+    /** XP-TOPE: límite a la XP de cada muerte, para comparar alternativas (el juego no lo usa). */
+    xpTope?: XpCapRule;
+}
+
+/** XP-TOPE: cuánto dio cada muerte, como parte del nivel del personaje en ese momento. */
+export interface ResultadoMuertes {
+    /** Muertes que dieron XP. */
+    n: number;
+    /** Muertes que la regla recortó y XP que quitó en total. */
+    recortadas: number;
+    xpQuitada: number;
+    /** La mayor parte de un nivel ganada en una muerte, antes y después de la regla. */
+    maxParteCruda: number;
+    maxParte: number;
+    /** De qué monstruo, a qué nivel y con qué nivel del personaje. */
+    maxDe: { id: string; nivel: number; nivelJugador: number } | null;
 }
 
 /** REB-18: el combate contra el Comejenal mayor al terminar la subida. */
@@ -135,6 +152,7 @@ export interface ResultadoClase {
     pasajes: number;
     pociones: number;
     jefe?: ResultadoJefe;
+    muertesXp: ResultadoMuertes;
 }
 
 /** REB-18: dónde y cómo se le espera (su guarida de data/bosses.json, aunque esté apagada). */
@@ -220,18 +238,54 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         lanchas: [],
         pasajes: 0,
         pociones: 0,
+        muertesXp: { n: 0, recortadas: 0, xpQuitada: 0, maxParteCruda: 0, maxParte: 0, maxDe: null },
     };
 
     // Reparto de la XP: el personaje la recibe por `gainXp`; el medidor sabe qué estaba haciendo.
     let fuente: XpSource = 'otros';
     let misionEnCurso: string | null = null;
     const gainXp = ch.gainXp.bind(ch);
+    // El mundo marca `rewarded` justo antes de dar la XP: la muerte nueva es la última marcada sin ver.
+    const vistosXp = new Set<number>();
+    const muerteActual = (): Enemy | null => {
+        let hit: Enemy | null = null;
+        for (const e of w.enemies.list) {
+            const a = w.enemyActors.get(e.id);
+            if (e.state !== 'dead' || !a?.rewarded) {
+                vistosXp.delete(e.id);
+                continue;
+            }
+            if (!vistosXp.has(e.id)) {
+                vistosXp.add(e.id);
+                if (e.summonerId === null) hit = e;
+            }
+        }
+        return hit;
+    };
     ch.gainXp = (amount: number): void => {
+        if (fuente === 'monstruos' && amount > 0) {
+            const e = muerteActual();
+            const need = xpToNext(data.rpg.progression, ch.level);
+            const raw = amount;
+            if (e && opts.xpTope) amount = capKillXp(data.rpg.progression, opts.xpTope, raw, ch.level, e.level);
+            const m = res.muertesXp;
+            m.n++;
+            if (amount < raw) {
+                m.recortadas++;
+                m.xpQuitada += raw - amount;
+            }
+            if (need > 0 && raw / need > m.maxParteCruda) {
+                m.maxParteCruda = raw / need;
+                m.maxDe = e ? { id: e.def.id, nivel: e.level, nivelJugador: ch.level } : null;
+            }
+            if (need > 0) m.maxParte = Math.max(m.maxParte, amount / need);
+        }
         const before = xpTotal(data, ch.level, ch.xp);
         gainXp(amount);
         const got = xpTotal(data, ch.level, ch.xp) - before;
         res.xp[fuente] += got;
-        if (fuente === 'misiones' && misionEnCurso) res.xpMision[misionEnCurso] = (res.xpMision[misionEnCurso] ?? 0) + got;
+        if (fuente === 'misiones' && misionEnCurso)
+            res.xpMision[misionEnCurso] = (res.xpMision[misionEnCurso] ?? 0) + got;
     };
 
     // Páginas del mundo: en el juego las genera otro hilo; aquí, en el acto y en el mismo orden.
@@ -384,7 +438,9 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             let dest = p;
             const d = dist(me, p);
             if (d > 30 || clock - lastProgressAt > 6) {
-                const a = Math.atan2(p.y - me.y, p.x - me.x) + (clock - lastProgressAt > 6 ? (rodeo++ % 2 ? 1 : -1) * 0.9 : 0);
+                const a =
+                    Math.atan2(p.y - me.y, p.x - me.x) +
+                    (clock - lastProgressAt > 6 ? (rodeo++ % 2 ? 1 : -1) * 0.9 : 0);
                 // Se mueve pero no se acerca (va y viene en un recodo): un rumbo al azar, mantenido tres tramos.
                 const perdido = clock - mejorDesde > 20;
                 if (perdido && desvios++ % 3 === 0) desvio = rng.range(-2, 2);
@@ -410,12 +466,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             goToPlain(b);
             return false;
         }
-        const ok = boatOpen(
-            b,
-            (id) => s.questLog.state(id) === 'completed',
-            stones.progress.known,
-            stonesDef.start,
-        );
+        const ok = boatOpen(b, (id) => s.questLog.state(id) === 'completed', stones.progress.known, stonesDef.start);
         if (!ok) return false;
         // El pasaje, como en `startBoatRide` (main.ts): el primer cruce no se cobra.
         const fare = boatFare(b, lancha);
@@ -617,7 +668,9 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             case 'leave':
                 if (ch.inventory.count(o.itemId) < o.count) {
                     // Sin lo que hay que dejar: a comprarlo al mercader más cercano que lo tenga.
-                    const shop = w.npcs.find((n) => n.merchantId && s.merchant(n.merchantId)?.stock.some((x) => x.item.itemId === o.itemId));
+                    const shop = w.npcs.find(
+                        (n) => n.merchantId && s.merchant(n.merchantId)?.stock.some((x) => x.item.itemId === o.itemId),
+                    );
                     if (!shop) return false;
                     hablar(shop.npcId, null);
                     return true;
@@ -654,9 +707,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
 
     const plan = (): void => {
         const disponible = (id: string): boolean =>
-            !descartadas.has(id) &&
-            s.questLog.state(id) === 'available' &&
-            (quests[id]!.minLevel ?? 1) <= ch.level;
+            !descartadas.has(id) && s.questLog.state(id) === 'available' && (quests[id]!.minLevel ?? 1) <= ch.level;
         // 1. Lo que está listo para entregar.
         const lista = jugables.find((id) => !descartadas.has(id) && s.questLog.state(id) === 'ready');
         // 2. Lo activo, la principal primero.
@@ -813,7 +864,9 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
         .sort((a, b) => a.primeraVez - b.primeraVez);
     if (!res.llego) {
         const sig = principales.find((x) => s.questLog.state(x) !== 'completed');
-        atasco(`tope de ${opts.capSeconds} s en nivel ${ch.level}${sig ? `; principal pendiente: ${sig} (${s.questLog.state(sig)})` : ''}`);
+        atasco(
+            `tope de ${opts.capSeconds} s en nivel ${ch.level}${sig ? `; principal pendiente: ${sig} (${s.questLog.state(sig)})` : ''}`,
+        );
     }
     if (opts.jefe && res.llego) res.jefe = pelearJefe();
     s.attach(null);
@@ -861,7 +914,10 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
                     nextPlan = clock + PLAN_EVERY;
                     if (ch.spectral.active) {
                         const altars = data.rpg.spectral.resurrectors;
-                        goTo(altars.reduce((a, b) => (dist(w.player.pos, a) <= dist(w.player.pos, b) ? a : b)), 1);
+                        goTo(
+                            altars.reduce((a, b) => (dist(w.player.pos, a) <= dist(w.player.pos, b) ? a : b)),
+                            1,
+                        );
                     } else goTo(claro, 12);
                 }
                 paso();

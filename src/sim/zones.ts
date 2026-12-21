@@ -204,6 +204,13 @@ export interface ZoneState {
 }
 
 /** ¿Puede nacer esa entrada a esta hora? */
+/** PN1-26c: lo que suelta de más un monstruo de la zona al morir (cada entrada, su propia tirada). */
+export function rollZoneDrops(rng: Rng, z: LevelZoneDef | undefined): { itemId: string; quantity: number }[] {
+    const out: { itemId: string; quantity: number }[] = [];
+    for (const d of z?.drops ?? []) if (rng.chance(d.chance)) out.push({ itemId: d.itemId, quantity: 1 });
+    return out;
+}
+
 export function spawnAllowed(time: ZoneSpawnDef['time'], night: boolean): boolean {
     return time === 'any' || (time === 'night') === night;
 }

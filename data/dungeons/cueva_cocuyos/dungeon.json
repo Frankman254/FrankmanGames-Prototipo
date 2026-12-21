@@ -1,12 +1,16 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "PN1-26 (creador 2026-12-18): la mazmorra de la zona de luciérnagas, con escena propia como la Cripta. Mismo formato que data/dungeon.json; sin pisos a mano ni pisos profundos: tres pisos generados con semilla, niveles 4–6 como La Cocuyera, y un guardián al fondo. La boca está en La Cocuyera, al este de la charca, y se cruza sin llave ni PNJ (entranceNpc null). Nombres y cifras PROPUESTA.",
+  "_nota": "PN1-26 (creador 2026-12-18): la mazmorra de la zona de luciérnagas, con escena propia como la Cripta. Mismo formato que data/dungeon.json; sin pisos a mano ni pisos profundos: tres pisos generados con semilla, niveles 4–6 como La Cocuyera, y un guardián al fondo. La boca está en La Cocuyera, al este de la charca. PN1-26c (creador 2026-12-20): la guarda el PNJ cueva_warden y pide una cueva_key, que se gasta al entrar; la sueltan los bichos de La Cocuyera (campo `drops` de sabanas_cocuyera en data/zones.json, probabilidad PROPUESTA) y q_coc_cerro da la primera. Nombres y cifras PROPUESTA.",
   "id": "cueva_cocuyos",
   "maps": "cueva_cocuyos",
-  "entranceNpc": null,
+  "entranceNpc": "cueva_warden",
   "staff": false,
   "name": "Cueva de los Cocuyos",
-  "key": null,
+  "key": {
+    "itemId": "cueva_key",
+    "consume": true,
+    "hint": "La sueltan los duendes y satos de La Cocuyera (niv. 4–6)."
+  },
   "seed": 2613,
   "tileSize": 1.5,
   "wallHeight": 2.8,

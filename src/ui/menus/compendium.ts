@@ -24,7 +24,6 @@ const TABS: ReadonlyArray<[Tab, string]> = [
 
 const RARITIES: readonly string[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const CATEGORIES: readonly string[] = ['weapon', 'armor', 'jewel', 'consumable', 'scroll', 'petCharm', 'misc'];
-const SLOTS: readonly string[] = ['weapon', 'offhand', 'chest', 'head', 'feet', 'hands', 'waist', 'ring', 'amulet', 'huaca'];
 const SLOT_LABELS: Record<string, string> = {
     weapon: 'Arma',
     offhand: 'Mano izq.',

@@ -324,7 +324,8 @@ export function keyLabel(code: string): string {
     if (fromLayout && fromLayout.trim().length === 1) return fromLayout.toUpperCase();
     if (/^Digit\d$/.test(code)) return code.slice(5);
     if (/^Key[A-Z]$/.test(code)) return code.slice(3);
-    if (/^Numpad\d$/.test(code)) return `N${code.slice(6)}`;
+    // UI-PUL-01: «N3» no se entendía; es el 3 del teclado numérico.
+    if (/^Numpad\d$/.test(code)) return `Num ${code.slice(6)}`;
     // Sin mapa de distribución se asume el teclado español (Ñ junto a la L).
     const names: Record<string, string> = {
         MouseMiddle: 'Clic rueda',

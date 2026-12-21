@@ -77,7 +77,7 @@ import { clamp, copy, dist, distSq, type Vec2 } from './vec2';
 import { Interaction, TALK_REACH, type InteractionHost } from './interaction';
 import type { LevelZoneDef, ZonesDef } from '../data/zonesSchema';
 import { levelRangeOf, sizeForLevel, type LevelRange } from './levelRange';
-import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, ZoneMap, ZonePopulation } from './zones';
+import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, rollZoneDrops, ZoneMap, ZonePopulation } from './zones';
 import { isNight, WeatherSystem } from './weather';
 import { edgeDistance, evaluateTackle, type LockMode } from './lock';
 import { wallDistance, WallSystem, type Wall, type WallSpec } from './walls';
@@ -3062,6 +3062,8 @@ export class World implements SessionWorld {
                       };
             const discovery = this.character.stats.get('discovery');
             const drop = rollLoot(this.rng, this.content, table, discovery);
+            // PN1-26c: botín propio de la zona donde nació (la llave de la Cueva en La Cocuyera).
+            if (e.zoneId) drop.items.push(...rollZoneDrops(this.rng, this.zoneMap.get(e.zoneId)));
             if (this.content.spoils.lootMode === 'window') {
                 this.encounter.addKill(
                     rewardedXp,

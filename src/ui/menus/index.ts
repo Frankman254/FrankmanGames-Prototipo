@@ -71,6 +71,7 @@ import {
 import { modalPolicy, type ModalMode } from './modalPolicy';
 import type { Panel } from './panel';
 import { QuestTracker } from './questTracker';
+import { EquipHintCard } from './equipHintCard';
 import {
     SLOT_COUNT,
     SaveStore,
@@ -503,6 +504,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let minimapWalk: ((button: number, at: { x: number; y: number }) => void) | null = null;
     let dialogue: DialogueWindow | null = null;
     let tracker: QuestTracker | null = null;
+    let equipHintCard: EquipHintCard | null = null;
     let worldInfo: WorldInfo | null = null;
     let combatBar: CombatBar | null = null;
     let bossBar: BossBar | null = null;
@@ -874,6 +876,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             : null;
         dialogue = new DialogueWindow(ctx);
         tracker = new QuestTracker(ctx, () => togglePanel('journal', true));
+        equipHintCard = new EquipHintCard(ctx, () => togglePanel('inventory', true));
         worldInfo = new WorldInfo();
         combatBar = new CombatBar(ctx);
         bossBar = new BossBar();
@@ -893,6 +896,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             bossBar.el,
             combatBar.el,
             tracker.el,
+            equipHintCard.el,
             minimap.el,
             character.el,
             spellbook.el,
@@ -933,6 +937,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         bank = null;
         dialogue = null;
         tracker = null;
+        equipHintCard = null;
         worldInfo = null;
         combatBar = null;
         bossBar = null;
@@ -1716,6 +1721,15 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     'behind',
                     (inventory?.isOpen ?? false) || (tradeInventory?.isOpen ?? false),
                 );
+            }
+            if (equipHintCard && inventory) {
+                // EQUIPO-AVISO: tarjeta y pieza que brilla en la mochila.
+                equipHintCard.update(inventory.isOpen);
+                const uid = equipHintCard.uid;
+                for (const el of inventory.el.querySelectorAll<HTMLElement>('.equip-hint-target'))
+                    if (el.dataset['uid'] !== uid) el.classList.remove('equip-hint-target');
+                if (uid && inventory.isOpen)
+                    inventory.el.querySelector<HTMLElement>(`.cell[data-uid="${CSS.escape(uid)}"]`)?.classList.add('equip-hint-target');
             }
             for (const p of panels()) p.flush();
             spoils?.flush();

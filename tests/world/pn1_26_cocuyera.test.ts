@@ -28,7 +28,9 @@ describe('PN1-26 · zona de la Cocuyera', () => {
 
     it('como las otras franjas locales de Sabanas: misma densidad, grupos y reaparición, y sus monstruos salen solo de 4 a 6', () => {
         const parent = zones.get('sabanas')!;
-        expect(zone.density).toBe(parent.density);
+        // PN1-26c (creador 2026-12-20: «los bichos que afuera no existen»): la zona es pequeña (~0,35 ha)
+        // y con la densidad de Sabanas salía un solo bicho; la suya es mayor (PROPUESTA).
+        expect(zone.density).toBeGreaterThan(parent.density);
         expect(zone.group).toEqual(parent.group);
         expect(zone.respawnSeconds).toBe(parent.respawnSeconds);
         const rng = new Rng(20261218);
