@@ -20,6 +20,7 @@ Ninguna se activa en el juego sin tu visto bueno.
 | Alternativas de tope de XP, comparadas | XP-TOPE | Cuál se aplica |
 | Ficha del guardián de la Cueva de los Cocuyos | PN1-26 | Sus cifras y su comportamiento |
 | **Ya en el juego, provisional:** llave de la Cueva (PN1-26c). La primera la da `q_coc_cerro`. Después la suelta 1 de cada 5 bichos de La Cocuyera, y nunca hacen falta más de 10 seguidos: media de 4,5 bichos frente a un peor caso de 44 sin protección. La Cocuyera tiene ahora unos 6 bichos. El guardián de la entrada se llama provisionalmente «Tito Farol». Medición en `work/claude-pn1-misiones/pn1-26c/llave-medida.txt` | PN1-26c | La densidad 18/ha, la probabilidad de 0,2, el umbral de 9, y el nombre y los textos del guardián |
+| **Listo para leer:** borrador de las misiones del 9 al 10, «El papel de la Piedra», en `work/claude-pn1-misiones/reb-9a10/BORRADOR.md`. Son tres misiones de nivel 9 que cierran el Acto I con Toña y Aurelio, y en la segunda eliges a quién das la libreta, lo que cambia cómo te saludan los dos PNJ. Hoy el paso del 9 al 10 tarda 25–35 min cazando de relleno, porque no hay ninguna misión de nivel 9 | REB-9A10 | Si sirve la idea, si la elección va o mejor una cadena lineal, y la XP y los objetos |
 | Mediciones del Comejenal Mayor | REB-18 | Si se activa en el juego normal |
 | Comparación de los siete hechizos hasta nivel 10 | PN1-17 | Qué hechizo va en cada nivel |
 | Medición de la Flecha de caza | FLECHA-MED | Su coste |
