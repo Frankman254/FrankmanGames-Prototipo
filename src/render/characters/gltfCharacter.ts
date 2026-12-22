@@ -36,6 +36,9 @@ import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
 import { SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
 import { cordClipFor } from './setCordsMath';
 import { RiderPose } from './riderPose';
+import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
+import { handGrips } from './gripPose';
+import { HandGrip } from './handGrip';
 import {
     SecondaryPhysics,
     DEFAULT_CHAIN_CONFIG,
@@ -95,10 +98,14 @@ export class GltfCharacter implements CharacterModel {
     private riderPose: RiderPose | null = null;
     private poseMount: string | undefined;
     private poseObserver: Observer<Scene> | null = null;
+    /** PERS-PUL-01: postura de las manos según el arma (héroes VRoid). */
+    private handGrip: HandGrip | null = null;
     private readonly sceneRef: Scene;
     /** Materiales teñibles con su color base y la ranura de la paleta que los tiñe. */
     private readonly tints: Array<{ mat: Tintable; base: Color3; slot: string; glows: boolean }> = [];
     private shade = 1;
+    /** PERS-PUL-01: luz propia de cada iris VRoid, que `setEmissive` suma en vez de pisar. */
+    private readonly irisGlow = new Map<unknown, Color3>();
     /** Físicas secundarias: huesos `fis_*` con muelle y amortiguación. */
     private secondaryPhys: SecondaryPhysics | null = null;
     /** Huesos `fis_*` por grupo de cadena (nombre → TransformNode). */
@@ -215,6 +222,17 @@ export class GltfCharacter implements CharacterModel {
                 if (name === 'player') {
                     for (const skeleton of inst.skeletons) skeleton.returnToRest();
                     this.riderPose = new RiderPose(this.root, this.joints);
+                }
+                // PERS-PUL-01: los dedos se cierran según el arma; los ejes se miden en reposo.
+                if (look && isVroidHero(entry.file)) {
+                    if (name !== 'player') for (const skeleton of inst.skeletons) skeleton.returnToRest();
+                    const grip = new HandGrip(this.joints);
+                    if (grip.ok) {
+                        grip.set(handGrips(look.weapon, look.offhand));
+                        this.handGrip = grip;
+                        if (!this.poseObserver)
+                            this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
+                    }
                 }
                 const p = this.pending ?? { state: 'idle' as AnimState, opts: {} };
                 this.pending = null;
@@ -599,7 +617,10 @@ export class GltfCharacter implements CharacterModel {
                 t.disableDepthWrite = true;
                 if (!slot.startsWith('brillo_')) mat.emissiveColor = GHOST_GLOW.clone();
             }
-            this.tints.push({ mat, base: mat.albedoColor.clone(), slot: key, glows });
+            // PERS-PUL-01: el iris VRoid es una textura oscura; la ganancia le devuelve el color.
+            const gain = paletteGain(key, this.entry.file);
+            if (gain !== 1) lightIris(mat as unknown as IrisMaterial);
+            this.tints.push({ mat, base: mat.albedoColor.scale(gain), slot: key, glows });
         }
         this.setShade(this.shade, true);
     }
@@ -639,7 +660,7 @@ export class GltfCharacter implements CharacterModel {
         for (const t of this.tints) {
             const rgb = palette[t.slot as keyof Palette];
             if (!rgb) continue;
-            t.base = new Color3(rgb[0], rgb[1], rgb[2]).toLinearSpace();
+            t.base = new Color3(rgb[0], rgb[1], rgb[2]).toLinearSpace().scale(paletteGain(t.slot, this.entry.file));
             if (t.glows && t.mat.emissiveColor) t.mat.emissiveColor = t.base.clone();
         }
         this.setShade(this.shade, true);
@@ -671,7 +692,9 @@ export class GltfCharacter implements CharacterModel {
                 emissiveColor?: { set(r: number, g: number, b: number): void };
             } | null;
             if (mat?.name.includes('brillo_')) continue;
-            if (this.entry.ghost) mat?.emissiveColor?.set(GHOST_GLOW.r + r, GHOST_GLOW.g + g, GHOST_GLOW.b + b);
+            const iris = mat && this.irisGlow.get(mat);
+            if (iris) mat.emissiveColor?.set(iris.r + r, iris.g + g, iris.b + b);
+            else if (this.entry.ghost) mat?.emissiveColor?.set(GHOST_GLOW.r + r, GHOST_GLOW.g + g, GHOST_GLOW.b + b);
             else mat?.emissiveColor?.set(r, g, b);
         }
     }
@@ -681,7 +704,14 @@ export class GltfCharacter implements CharacterModel {
         // (se llama en cada fotograma por enemigo).
         if (k === this.shade && !force) return;
         this.shade = k;
-        for (const { mat, base } of this.tints) mat.albedoColor = base.scale(k);
+        this.irisGlow.clear();
+        for (const { mat, base, slot } of this.tints) {
+            mat.albedoColor = base.scale(k);
+            if (paletteGain(slot, this.entry.file) === 1 || !mat.emissiveColor) continue;
+            const glow = base.scale(k * IRIS_SELF_LIGHT);
+            this.irisGlow.set(mat, glow);
+            mat.emissiveColor = glow.clone();
+        }
     }
 
     /** Pelvis a la silla: la distancia bajo la cadera se midió en las mallas VRoid en postura de jinete. */
@@ -709,6 +739,7 @@ export class GltfCharacter implements CharacterModel {
 
     private applyPoseAndSecondary(): void {
         if (this.pose) this.riderPose?.apply(this.poseMount, this.cur?.state === 'idle' && !this.gesture);
+        this.handGrip?.apply();
         // Cintas y falda del ajuar con piel, al compás del clip que suena.
         if (this.skinnedSets.length > 0) {
             const clip = this.cur && this.cur.key === this.cur.state ? cordClipFor(this.cur.state) : null;

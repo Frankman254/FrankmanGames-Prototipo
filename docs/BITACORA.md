@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-22 · PERS-PUL-01, pelo con sombrero, ojos y agarre de los seis héroes (Claude, «Héroes: pelo, ojos y agarre»)
+
+- Pelo: los sombreros (`palm_cap`, `iguanera_head`) ya conservaban el pelo; los seis héroes lo muestran sin atravesar el ala. La cabeza calva salía con las capuchas (`explorer_hood` del preset, `apprentice_cowl`), que `coversHair` trata como capucha. No se cambia sin el creador: queda propuesto en `ACCIONES_CREADOR.md`.
+- Ojos: la textura del iris VRoid es gris oscura (mediana 91 y 98 sRGB, ≈0,11 lineal) y oscurecía el color HEX hasta el negro. El material del iris tenía metálico 1. Ahora el color lleva una ganancia ×8,86 medida de las texturas, el iris recibe luz con metálico 0 y tiene una luz propia de 0,35 del color. Antes `setEmissive`, el destello de golpe, la ponía a cero cada fotograma; ya no (`eyeTint.ts`, `gltfCharacter.ts`).
+- Agarre: tabla pura `gripPose.ts` con 11 poses de dedos y muñeca para los 14 tipos que se empuñan (espada, hacha, maza, daga, mandoble, martillo, lanza, bastón, varita, orbe, arco con mano de cuerda, ballesta con índice estirado, escudo y rodela). `handGrip.ts` mide los ejes en reposo y aplica la pose después de la animación; los clips del cuerpo no cambian. Antes todos los clips dejaban el mismo puño (267° en índice y corazón); ahora el orbe abre la mano a 143° y la ballesta deja el índice a 131° y el corazón a 251°.
+- Pruebas: `tests/render/pers_pul_01_ojos.test.ts`, que mide las texturas reales de los seis GLB, y `tests/render/pers_pul_01_agarre.test.ts`, con todo tipo de `items.json` cubierto y ángulos anatómicos. `npm test` 6914 en verde, más typecheck y build (`validacion.txt`).
+- Electron, en `work/claude-pers-pul-01/`: `hoja_seis_heroes.jpg` muestra los seis con los dos sombreros y los ojos de cerca de día, de noche y a distancia de juego. También están `ojos_luz_propia_0.35_0.7_1.0.jpg` y `hoja_agarre_armas.jpg` con los 14 tipos de cerca, `agarre_antes_despues.jpg` y `agarre_medicion.txt`, `barrido_seis_heroes.log` (pelo y agarre medidos en los seis) y `capturas/` (191).
+
 ## 2026-12-22 · CDX-PN1-02 y CDX-PN1-03, estanque y taller de pescadores (Claude, «PN1 · Oficios y pesca»)
 
 - Kit del estanque: 14 piezas de Codex en `assets/models/estanque.glb` (unidas con `scripts/integrar_estanque.py`), colocadas por reglas (`data/art/estanque_kit.json`, `src/render/pondKit.ts`). Las orillas llevan un tinte frío: con los colores de Codex el barro salía rojo bajo el sol del juego. Se saltan las orillas que caían en la unión de dos lóbulos. Resultado: 99 copias, unos 251 000 triángulos y 74–100 FPS en el Mac.
