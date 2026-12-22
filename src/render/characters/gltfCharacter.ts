@@ -17,7 +17,7 @@ import {
 } from '@babylonjs/core';
 import type { AssetEntry } from '../../data/worldSchema';
 import { crossedEvents, type AnimEvent } from '../../world/anim';
-import { coversHair, modelPartsFor, type BodyType, type CharacterLook } from '../../world/look';
+import { modelPartsFor, type BodyType, type CharacterLook } from '../../world/look';
 import type { AnimState } from '../../world/rigs';
 import type { AssetCache } from '../assetCache';
 import type { CharacterModel, PlayOptions } from './characterModel';
@@ -39,6 +39,7 @@ import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
 import { handGrips } from './gripPose';
 import { HandGrip } from './handGrip';
+import { dropsHair, hoodHairDrops } from './headHair';
 import {
     SecondaryPhysics,
     DEFAULT_CHAIN_CONFIG,
@@ -348,7 +349,7 @@ export class GltfCharacter implements CharacterModel {
             if (this.disposed) return;
             if (!own) continue;
             const drop: readonly string[] =
-                w.slot === 'head' && coversHair(look.headKind)
+                w.slot === 'head' && dropsHair(look.headKind, this.entry.file)
                     ? [...WORN_PARTS.head, ...HAIR_PARTS]
                     : WORN_PARTS[w.slot];
             for (const m of [...this.meshes]) {
@@ -357,6 +358,15 @@ export class GltfCharacter implements CharacterModel {
                 this.meshes.splice(this.meshes.indexOf(m), 1);
                 m.dispose(false, false);
             }
+        }
+        // PERS-PUL-01: bajo capucha, el pelo aplastado si el modelo lo trae; si no, el normal.
+        const hooded = !!look.headItem && look.headKind === 'hood' && !dropsHair(look.headKind, this.entry.file);
+        const partOf = (m: AbstractMesh) => m.name.slice(m.name.indexOf(':') + 1).replace(/_primitive\d+$/, '');
+        const { drop: hairDrop } = hoodHairDrops(this.meshes.map(partOf), hooded);
+        for (const m of [...this.meshes]) {
+            if (!hairDrop.includes(partOf(m))) continue;
+            this.meshes.splice(this.meshes.indexOf(m), 1);
+            m.dispose(false, false);
         }
         const holders = new Set<Node>(worn.map((w) => w.joint));
         for (const slot of ['weapon', 'offhand'] as HeldSlot[]) {
