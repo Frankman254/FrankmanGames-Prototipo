@@ -3,6 +3,15 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · PN1-26c, llave y guardián de la Cueva de los Cocuyos (Claude)
+
+- La Cocuyera tenía un solo bicho: la zona mide unas 0,35 ha y la densidad era 3/ha. Con 18/ha (PROPUESTA) salen unos 6 duendes de nivel 4–6.
+- Llave de la Cueva (`cueva_key`). La sueltan los bichos nacidos en La Cocuyera con probabilidad 0,2 (`drops` de zona en `data/zones.json`, `rollZoneDrops` en `src/sim/zones.ts`). La Cueva la gasta al entrar.
+- Pregunta 40 (creador): la primera la da `q_coc_cerro` al aceptarse, y hay protección contra rachas: tras 9 bichos seguidos sin llave, el siguiente la suelta (`pity`, PROPUESTA). La racha se guarda con el personaje (`dropStreaks`). Medida con semillas: sin protección, media 5,0 y peor caso 44 bichos; con ella, media 4,5 y nunca más de 10 (`llave-medida.txt`).
+- Guardián «Tito Farol» (provisional) delante de la boca, en `entranceNpc`, como Berto en la Cripta; textos en inglés. En (272, 40) el arco lo tapaba y se movió a (270, 41.5).
+- Electron: 2 llaves en 65 s de caza; el guardián abre y se entra al piso 1 gastando una; con la racha puesta en 9, el primer bicho suelta la llave. Pruebas en `tests/rpg/pn1_26c_llaveCueva.test.ts`. Evidencia en `work/claude-pn1-misiones/pn1-26c/`.
+- El código y los datos entraron en `45d9d64d`, que hizo otra sesión llevándose también archivos ajenos.
+
 ## 2026-12-21 · XP-TOPE, tres alternativas de límite a la XP por muerte (Claude, «Oficios»)
 
 - Por qué pasa: la XP base del monstruo crece con su propio nivel y el bono por reto la multiplica hasta ×1,6. En grupo, el bono usa la suma de niveles del grupo. A nivel 9, un `baru_lookout` de nivel 45 da 19 282 XP (237 % de un nivel); tres quetzales de nivel 26, 30 087.

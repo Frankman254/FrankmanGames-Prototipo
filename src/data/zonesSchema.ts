@@ -36,6 +36,8 @@ export interface ZoneSpawnDef {
 export interface ZoneDropDef {
   itemId: string;
   chance: number;
+  /** PN1-26c: tras `pity` bichos seguidos sin soltarlo, el siguiente lo suelta seguro. Sin él, solo azar. */
+  pity?: number;
 }
 
 /** Grupos de monstruos: entre min y max miembros a menos de `radius` m del ancla. */
@@ -305,7 +307,11 @@ export function parseZones(raw: unknown, archetypes: Record<string, ArchetypeDef
             drops: c.arr(z, 'drops').map((d, k) => {
               const dc = c.child(`drops[${k}]`);
               const dobj = dc.obj(d);
-              return { itemId: dc.str(dobj, 'itemId'), chance: dc.num(dobj, 'chance', { min: 0, max: 1 }) };
+              return {
+                itemId: dc.str(dobj, 'itemId'),
+                chance: dc.num(dobj, 'chance', { min: 0, max: 1 }),
+                ...(dobj['pity'] === undefined ? {} : { pity: dc.num(dobj, 'pity', { int: true, min: 1 }) }),
+              };
             }),
           }),
     };

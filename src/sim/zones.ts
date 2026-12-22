@@ -205,9 +205,22 @@ export interface ZoneState {
 
 /** ¿Puede nacer esa entrada a esta hora? */
 /** PN1-26c: lo que suelta de más un monstruo de la zona al morir (cada entrada, su propia tirada). */
-export function rollZoneDrops(rng: Rng, z: LevelZoneDef | undefined): { itemId: string; quantity: number }[] {
+export function rollZoneDrops(
+    rng: Rng,
+    z: LevelZoneDef | undefined,
+    streaks?: Map<string, number>,
+): { itemId: string; quantity: number }[] {
     const out: { itemId: string; quantity: number }[] = [];
-    for (const d of z?.drops ?? []) if (rng.chance(d.chance)) out.push({ itemId: d.itemId, quantity: 1 });
+    if (!z) return out;
+    for (const d of z.drops ?? []) {
+        // PN1-26c (creador 2026-12-20): sin rachas largas de mala suerte. `streaks` cuenta, por zona y
+        // objeto, los bichos seguidos que no lo soltaron; al llegar a `pity`, el siguiente lo suelta.
+        const key = `${z.id}:${d.itemId}`;
+        const misses = streaks?.get(key) ?? 0;
+        const hit = (d.pity !== undefined && misses >= d.pity) || rng.chance(d.chance);
+        if (hit) out.push({ itemId: d.itemId, quantity: 1 });
+        streaks?.set(key, hit ? 0 : misses + 1);
+    }
     return out;
 }
 

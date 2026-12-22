@@ -932,6 +932,8 @@ export interface SaveData {
      * Solo se guarda `false`. Falta = ya la tiene (guardados anteriores y partidas de prueba).
      */
     fairyUnlocked?: boolean;
+    /** PN1-26c: bichos seguidos sin soltar el botín de zona, por «zona:objeto» (protección contra rachas). */
+    dropStreaks?: Record<string, number>;
 }
 
 /** HADA-02: aspecto del hada guía (id de `data/fairy.json` y color `#rrggbb`). */

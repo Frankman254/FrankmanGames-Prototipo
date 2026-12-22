@@ -107,6 +107,8 @@ export class Character extends Actor {
     fairy: FairyLookSave | null = null;
     /** PN1-02: ¿le acompaña ya el hada? Un personaje nuevo empieza sin ella (`Character.create`). */
     fairyUnlocked = true;
+    /** PN1-26c: racha sin botín de zona (la llave de la Cueva), por «zona:objeto». Se guarda. */
+    dropStreaks = new Map<string, number>();
 
     constructor(
         readonly content: RpgContent,
@@ -714,6 +716,7 @@ export class Character extends Actor {
             professions: this.professions.toSave(),
             ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
             ...(this.fairyUnlocked ? {} : { fairyUnlocked: false }),
+            ...(this.dropStreaks.size ? { dropStreaks: Object.fromEntries(this.dropStreaks) } : {}),
         };
     }
 
@@ -837,6 +840,8 @@ export class Character extends Actor {
         c.setActivePet(save.activePetItemUid);
         c.fairy = normalizeFairyLookSave(save.fairy);
         c.fairyUnlocked = save.fairyUnlocked !== false;
+        for (const [k, v] of Object.entries(save.dropStreaks ?? {}))
+            if (Number.isFinite(v) && v >= 0) c.dropStreaks.set(k, Math.floor(v));
         c.restore();
         return c;
     }

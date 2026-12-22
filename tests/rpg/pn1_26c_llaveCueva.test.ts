@@ -1,6 +1,7 @@
 // PN1-26c: la Cueva de los Cocuyos pide llave. La sueltan los bichos de La Cocuyera (botín propio de
 // la zona, `drops` en data/zones.json), la guarda un PNJ en la boca y q_coc_cerro da la primera.
-// Nombres, textos y cifras: PROPUESTA (la probabilidad espera la pregunta 40 de ACCIONES).
+// Nombres, textos y cifras: PROPUESTA. Pregunta 40 (creador 2026-12-20): se gasta al entrar, la primera
+// la da la misión y hay protección contra la mala racha (`pity`).
 import { describe, expect, it } from 'vitest';
 import zonesJson from '../../data/zones.json';
 import { loadGameData } from '../../src/data';
@@ -40,7 +41,7 @@ describe('PN1-26c · llave de la Cueva de los Cocuyos', () => {
     });
 
     it('La Cocuyera suelta la llave con su propia probabilidad, y ninguna otra zona la suelta', () => {
-        expect(cocuyera.drops).toEqual([{ itemId: KEY, chance: expect.any(Number) }]);
+        expect(cocuyera.drops).toEqual([{ itemId: KEY, chance: expect.any(Number), pity: expect.any(Number) }]);
         const chance = cocuyera.drops![0]!.chance;
         expect(chance).toBeGreaterThan(0);
         for (const z of data.zones.zones) if (z.id !== cocuyera.id) expect(z.drops ?? [], z.id).toEqual([]);
@@ -164,5 +165,73 @@ describe('PN1-26c · llave de la Cueva de los Cocuyos', () => {
         log.signal({ type: 'talk', npcId: 'cleta_coc_sab' });
         expect(log.turnIn('q_coc_cerro', 'cleta_coc_sab').ok).toBe(true);
         expect(h.inventory.count(KEY)).toBe(2);
+    });
+
+    describe('protección contra la mala racha (pregunta 40)', () => {
+        const drop = cocuyera.drops![0]!;
+        const PITY = drop.pity!;
+
+        /** Bichos que hacen falta hasta cada llave, en `keys` llaves seguidas, con o sin protección. */
+        function killsPerKey(seed: number, keys: number, pity: boolean): number[] {
+            const rng = new Rng(seed);
+            const z = pity ? cocuyera : { ...cocuyera, drops: [{ itemId: KEY, chance: drop.chance }] };
+            const streaks = new Map<string, number>();
+            const out: number[] = [];
+            let n = 0;
+            while (out.length < keys) {
+                n++;
+                if (rollZoneDrops(rng, z, streaks).length) {
+                    out.push(n);
+                    n = 0;
+                }
+            }
+            return out;
+        }
+
+        it('tras `pity` bichos seguidos sin llave, el siguiente la suelta seguro', () => {
+            const never = { ...cocuyera, drops: [{ itemId: KEY, chance: 0, pity: PITY }] };
+            const streaks = new Map<string, number>();
+            const rng = new Rng(1);
+            for (let i = 0; i < PITY; i++) expect(rollZoneDrops(rng, never, streaks)).toEqual([]);
+            expect(rollZoneDrops(rng, never, streaks)).toEqual([{ itemId: KEY, quantity: 1 }]);
+            expect(streaks.get(`sabanas_cocuyera:${KEY}`)).toBe(0);
+        });
+
+        it('la racha se guarda con el personaje', () => {
+            const { h } = hero();
+            h.dropStreaks.set(`sabanas_cocuyera:${KEY}`, 7);
+            const back = Character.fromSave(rpg, h.toSave(new Date(0)), new Rng(2));
+            expect(back.dropStreaks.get(`sabanas_cocuyera:${KEY}`)).toBe(7);
+        });
+
+        it('mide cuántos bichos hacen falta por llave, con y sin protección', () => {
+            const rows: string[] = [];
+            const SEEDS = 200;
+            const KEYS = 50;
+            const stats = (pity: boolean) => {
+                const all = Array.from({ length: SEEDS }, (_, s) => killsPerKey(1000 + s, KEYS, pity)).flat();
+                const sorted = [...all].sort((a, b) => a - b);
+                const pct = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!;
+                return {
+                    media: all.reduce((a, b) => a + b, 0) / all.length,
+                    p90: pct(0.9),
+                    p99: pct(0.99),
+                    peor: sorted[sorted.length - 1]!,
+                    mas10: all.filter((k) => k > 10).length / all.length,
+                };
+            };
+            const sin = stats(false);
+            const con = stats(true);
+            for (const [name, st] of [['sin protección', sin], [`con protección (pity ${PITY})`, con]] as const)
+                rows.push(
+                    `${name.padEnd(26)} media ${st.media.toFixed(2).padStart(5)} · p90 ${String(st.p90).padStart(2)} · p99 ${String(st.p99).padStart(2)} · peor ${String(st.peor).padStart(3)} · más de 10: ${(st.mas10 * 100).toFixed(1)} %`,
+                );
+            console.log(`Llave de la Cueva, probabilidad ${drop.chance}; ${SEEDS} semillas × ${KEYS} llaves\n${rows.join('\n')}`);
+            expect(sin.media).toBeGreaterThan(4.5);
+            expect(sin.media).toBeLessThan(5.5);
+            expect(sin.peor).toBeGreaterThan(PITY + 1);
+            expect(con.peor).toBeLessThanOrEqual(PITY + 1);
+            expect(con.media).toBeLessThan(sin.media);
+        });
     });
 });

@@ -3063,7 +3063,7 @@ export class World implements SessionWorld {
             const discovery = this.character.stats.get('discovery');
             const drop = rollLoot(this.rng, this.content, table, discovery);
             // PN1-26c: botín propio de la zona donde nació (la llave de la Cueva en La Cocuyera).
-            if (e.zoneId) drop.items.push(...rollZoneDrops(this.rng, this.zoneMap.get(e.zoneId)));
+            if (e.zoneId) drop.items.push(...rollZoneDrops(this.rng, this.zoneMap.get(e.zoneId), this.character.dropStreaks));
             if (this.content.spoils.lootMode === 'window') {
                 this.encounter.addKill(
                     rewardedXp,
