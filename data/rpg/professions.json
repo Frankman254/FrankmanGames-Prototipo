@@ -1,11 +1,11 @@
 {
-  "_comment": "Oficios. Todas las cifras son PROPUESTA (niveles, tiempos, recetas, experiencia). PN1-21 (2026-12-16): recetas de Forjatodo y Confeccionatodo de nivel 1 a 10, con recursos de los otros oficios (madera, mineral, fibras y peces) y botín de monstruos (hide); XP de receta nueva = 12 + 3·(nivel − 1).",
+  "_comment": "Oficios. Todas las cifras son PROPUESTA (niveles, tiempos, recetas, experiencia). PN1-21 (2026-12-16): recetas de Forjatodo y Confeccionatodo de nivel 1 a 10, con recursos de los otros oficios (madera, mineral, fibras y peces) y botín de monstruos (hide); XP de receta nueva = 12 + 3·(nivel − 1). PESCA-RITMO (creador, 2026-12-20, pregunta 8; 2026-12-21): fishingXp 10 → 25 para que el Pescador suba del 1 al 10 en unos 85 min, como el leñador (76), el campesino (85) y el minero (89); antes tardaba 203–206 min. No cambia cómo se pesca. Medido en work/claude-pesca-ritmo/.",
   "rules": {
     "maxLevel": 20,
     "xp": { "base": 20, "exponent": 1.5 },
     "gatherRange": 2,
     "stationRange": 5,
-    "fishingXp": 10,
+    "fishingXp": 25,
     "noXpGap": 60,
     "minigame": { "rounds": 3, "needleSpeed": 0.9, "bandHalfWidth": 0.12, "maxRollShift": 0.7 }
   },

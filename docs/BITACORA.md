@@ -35,6 +35,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Pruebas: `tests/sim/lobo01_caminos.test.ts` (mapa de prueba con y sin despeje; recorrido por los caminos de la rebanada sin monstruos a menos de 15 m ni a la vista, y lobos alfa a 40 m o más). `mundoClima` «nacen en grupos» pasa a tres semillas con el mismo umbral por semilla: con menos grupos junto al inicio, la semilla 5 sola sacaba cinco grupos de uno seguidos; el reparto de tamaños es el mismo (45 % de grupos de varios con despeje, 47 % sin él).
 - Electron: recorrido de 66 puntos (cada 20 m) por el camino principal del pueblo hacia el este, el de la Cocuyera, los dos que salen de la Fonda, el ramal de (437, 2) y los del este de (634, 244), a nivel 5: ningún monstruo en persecución, ninguno a menos de 16 m y ningún lobo alfa a menos de 60 m. Evidencia en `work/claude-reb14/lobo/` y `work/claude-reb14/cocuyos/shots/lobo-ruta-*.jpg`.
 
+## 2026-12-21 · PESCA-RITMO, el Pescador sube como los demás oficios (Claude, «Oficios»)
+
+- `data/rpg/professions.json`: `fishingXp` pasa de 10 a 25 por captura (`PROPUESTA`; creador, 2026-12-20, pregunta 8). No cambia cómo se pesca: siguen igual los bancos, la picada, los peces y la XP que baja con la distancia de nivel.
+- En el recorrido de oficios, el Pescador del 1 al 10 tarda 85 min (semilla 7) y 83 min (semilla 8); antes tardaba 206 y 203. Leñador 76, campesino 85 y minero 89. También se midieron 20 XP (110 min) y 30 XP (71 min).
+- Electron, partida de prueba en la orilla del muelle de Pedasol: la primera captura da «Pescador sube a nivel 2» (0 → 25 XP). `npm test` 6858 en verde; `typecheck` sin errores. Evidencia: `work/claude-pesca-ritmo/` (`NOTAS.md`, `capturas/`).
+
 ## 2026-12-21 · PN1-17, siete hechizos hasta nivel 10 comparados (Claude, «Oficios»)
 
 - Solo medición; `data/` no cambia. La propuesta (2 hechizos al nivel 1 y uno a los niveles 3, 5, 7, 9 y 10) se aplicó en memoria con el medidor de la rebanada (semillas 1–3) y con un banco por nivel de 8 semillas contra grupos de su nivel.
