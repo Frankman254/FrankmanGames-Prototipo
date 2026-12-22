@@ -889,6 +889,22 @@ function parsePet(id: string, o: Obj, r: Reader): PetDef {
         const a = ar.obj(o['aura']);
         p.aura = { every: ar.num(a, 'every', { min: 0.2 }), effect: parseEffect(ar.child('effect'), a['effect']) };
     }
+    if (o['skins'] !== undefined) {
+        const sr = r.child('skins');
+        const so = sr.obj(o['skins']);
+        const or = sr.child('options');
+        const raw = so['options'];
+        if (!Array.isArray(raw) || raw.length === 0) sr.fail('options', 'se esperaba una lista de aspectos');
+        const options = (raw as unknown[]).map((v, i) => {
+            const c = or.child(String(i));
+            const x = c.obj(v);
+            return { id: c.str(x, 'id'), name: c.str(x, 'name') };
+        });
+        if (new Set(options.map((s) => s.id)).size !== options.length) sr.fail('options', 'ids de aspecto repetidos');
+        const def = sr.str(so, 'default');
+        if (!options.some((s) => s.id === def)) sr.fail('default', `«${def}» no está entre los aspectos`);
+        p.skins = { default: def, options };
+    }
     if (behavior === 'fighter' && !p.attack) r.fail('attack', 'una mascota luchadora necesita ataque');
     if (behavior === 'guardian' && !p.aura) r.fail('aura', 'una mascota guardiana necesita aura');
     return p;

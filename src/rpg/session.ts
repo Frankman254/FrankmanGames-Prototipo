@@ -7,6 +7,7 @@ import { normalizeFairyLookSave, type CharacterSex, type FairyLookSave } from '.
 import { Actor } from './actor';
 import { Character, fail, OK } from './character';
 import { mountLookAllowed } from './mountColor';
+import { petSkinAllowed, petSkinOf, skinnedPetOf } from './petSkins';
 import type {
     DungeonSaveState,
     SavePlace,
@@ -386,6 +387,15 @@ export class GameSession implements GameSessionApi {
         const c = this.character;
         const inst = c.inventory.find(uid) ?? Object.values(c.equipment.slots).find((i) => i?.uid === uid) ?? null;
         if (!inst) return fail('No tienes ese objeto');
+        // MASC-SKINS: el amuleto de una mascota con aspectos guarda el elegido; el de por defecto no se guarda.
+        const pet = skinnedPetOf(this.content, this.content.items[inst.itemId]);
+        if (pet) {
+            if (!petSkinAllowed(pet, look)) return fail('Esa apariencia no está disponible');
+            if (petSkinOf(pet, inst.look) === look) return OK;
+            if (look === pet.skins!.default) delete inst.look;
+            else inst.look = look;
+            return this.done(OK);
+        }
         const mount = this.content.items[inst.itemId]?.mount;
         if (!mount || !mountLookAllowed(mount.variants, look)) return fail('Esa apariencia no está disponible');
         if ((inst.look ?? mount.variant) === look) return OK;

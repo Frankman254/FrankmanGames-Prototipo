@@ -44,6 +44,8 @@ export interface CharacterModel {
      * si el modelo no lo tiene (o no es GLB).
      */
     playNamed?(clip: string, onDone?: () => void, speed?: number): boolean;
+    /** MASC-SKINS: variante de material del GLB (`KHR_materials_variants`); sin variantes no hace nada. */
+    setVariant?(id: string | null): void;
     /**
      * Danza del hechizo `n` del enemigo (clips `spellClips` del GLB), acompasada al aviso; hace de
      * `cast` hasta que cambie el estado. Devuelve false si el modelo no tiene danzas.

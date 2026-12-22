@@ -11,13 +11,17 @@
     "archivist_owl": {
       "name": "Búho archivero", "description": "Cataloga todo lo que brilla y te lo trae.", "icon": "🦉",
       "behavior": "collector", "speed": 8, "followDistance": 1.5, "reach": 7, "maxHealth": 40,
-      "ownerBonus": [{ "stat": "pickupRadius", "op": "flat", "value": 2.5 }]
+      "ownerBonus": [{ "stat": "pickupRadius", "op": "flat", "value": 2.5 }],
+      "_skins": "MASC-SKINS (creador 2026-12-22): solo cosméticas, sin precio ni ventaja; id = variante KHR_materials_variants del GLB. Nombres y skin por defecto PROPUESTA.",
+      "skins": { "default": "B04", "options": [{ "id": "B01", "name": "Búho de anteojos" }, { "id": "B02", "name": "Búho canela" }, { "id": "B03", "name": "Lechuza dorada" }, { "id": "B04", "name": "Búho del manglar" }, { "id": "B05", "name": "Búho de ámbar" }, { "id": "B06", "name": "Búho plateado" }] }
     },
     "moss_turtle": {
       "name": "Tortuga de musgo", "description": "Lenta y paciente; su musgo cura.", "icon": "🐢",
       "behavior": "guardian", "speed": 5.5, "followDistance": 2, "maxHealth": 90,
       "aura": { "every": 4, "effect": { "type": "status", "statusId": "regeneration", "duration": 4 } },
-      "ownerBonus": [{ "stat": "resist.earth", "op": "flat", "value": 6 }]
+      "ownerBonus": [{ "stat": "resist.earth", "op": "flat", "value": 6 }],
+      "_skins": "MASC-SKINS (creador 2026-12-22): solo cosméticas, sin precio ni ventaja; id = variante KHR_materials_variants del GLB. Nombres y skin por defecto PROPUESTA.",
+      "skins": { "default": "T05", "options": [{ "id": "T01", "name": "Tortuga de brasas" }, { "id": "T02", "name": "Tortuga del manglar" }, { "id": "T03", "name": "Tortuga de la laguna" }, { "id": "T04", "name": "Tortuga orquídea" }, { "id": "T05", "name": "Tortuga de jade" }, { "id": "T06", "name": "Tortuga lunar" }] }
     },
     "spirit_wolf": {
       "name": "Lobo espectral", "description": "Aliado temporal de Espíritu lobuno.", "icon": "🐺",

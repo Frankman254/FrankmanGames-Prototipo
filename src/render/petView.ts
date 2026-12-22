@@ -2,9 +2,11 @@
 // data/assets.json): zorro de ceniza, búho archivero, tortuga de musgo y lobo
 // espectral translúcido. Animación según se mueva o ataque (la simulación no
 // emite un suceso de ataque de mascota: se detecta cuando rearma su enfriamiento).
+// MASC-SKINS: el búho y la tortuga traen seis aspectos en su GLB; se pone el del amuleto.
 import { Vector3, type AbstractMesh, type Scene } from '@babylonjs/core';
 import type { AnimationDataDef, AssetEntry, AssetManifest } from '../data/worldSchema';
 import type { Pet } from '../rpg/pets';
+import { petSkinOf } from '../rpg/petSkins';
 import type { World } from '../sim/world';
 import type { HeightField } from '../world/terrain';
 import type { AssetCache } from './assetCache';
@@ -14,6 +16,8 @@ import type { BurstPool } from './fx/particles';
 interface PetVisual {
     model: CharacterModel;
     lastCooldown: number;
+    /** MASC-SKINS: aspecto puesto (null: la mascota no tiene aspectos). */
+    skin: string | null;
 }
 
 export class PetView {
@@ -52,6 +56,17 @@ export class PetView {
         };
     }
 
+    /** MASC-SKINS: aspecto guardado en el amuleto que la invoca; sin él, el de por defecto. */
+    private skinOf(world: World, p: Pet): string | null {
+        if (!p.def.skins) return null;
+        const ch = world.character;
+        const uid = p.itemUid;
+        const inst = uid
+            ? (ch.inventory.find(uid) ?? Object.values(ch.equipment.slots).find((i) => i?.uid === uid) ?? null)
+            : null;
+        return petSkinOf(p.def, inst?.look);
+    }
+
     sync(world: World, alpha: number, frameSeconds: number): void {
         const seen = new Set<number>();
         for (const p of world.pets) {
@@ -68,7 +83,7 @@ export class PetView {
                 );
                 if (model.ready) void model.ready.then(() => this.shadows.addCasters(model.meshes));
                 else this.shadows.addCasters(model.meshes);
-                v = { model, lastCooldown: p.attackCooldown };
+                v = { model, lastCooldown: p.attackCooldown, skin: null };
                 this.visuals.set(p.id, v);
                 if (this.bursts) {
                     this.tmp.set(p.pos.x, this.ground.sample(p.pos.x, p.pos.y) + 0.3, p.pos.y);
@@ -83,6 +98,11 @@ export class PetView {
                         life: [0.4, 0.8],
                     });
                 }
+            }
+            const skin = this.skinOf(world, p);
+            if (skin !== v.skin) {
+                v.skin = skin;
+                v.model.setVariant?.(skin);
             }
             const x = p.prevPos.x + (p.pos.x - p.prevPos.x) * alpha;
             const z = p.prevPos.y + (p.pos.y - p.prevPos.y) * alpha;

@@ -134,6 +134,9 @@ const EXCEPTIONS: Record<string, string> = {
   'diablo_rojo.glb': 'Enemigo; sin validador de grupo asignado',
   'hechicero_volcan.glb': 'Enemigo; sin validador de grupo asignado',
   'zorro.glb': 'Enemigo; sin validador de grupo asignado',
+  // MASC-SKINS (creador, 2026-12-22): mascotas de Codex con seis aspectos; su validación está en la entrega
+  'buho_skins.glb': 'Mascota de Codex con KHR_materials_variants; validada en work/codex-mascotas-skins/ (validar.py), sin validador en scripts/blender/',
+  'tortuga_skins.glb': 'Mascota de Codex con KHR_materials_variants; validada en work/codex-mascotas-skins/ (validar.py), sin validador en scripts/blender/',
 };
 
 describe('JL-245: cobertura de validadores Blender para GLB', () => {

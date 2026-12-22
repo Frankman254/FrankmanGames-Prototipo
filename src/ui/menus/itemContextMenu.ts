@@ -1,4 +1,6 @@
 import { MOUNT_CAMO } from '../../rpg/mountColor';
+import { petSkinOf, petSkinOptions, skinnedPetOf } from '../../rpg/petSkins';
+import { tr } from '../../i18n';
 import { EQUIP_SLOTS, type CommandResult, type EquipmentView, type ItemInstance } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { button, clear, h } from './dom';
@@ -170,6 +172,42 @@ export function showItemContextMenu(
         );
         place();
     };
+    // MASC-SKINS: amuleto de una mascota con aspectos; uno por botón, el puesto queda marcado.
+    const showSkins = (): void => {
+        looksMenuOpen = true;
+        clear(menu);
+        const s = ctx.session();
+        const pet = skinnedPetOf(s.content, s.content.items[inst.itemId]);
+        const active = petSkinOf(pet, currentLook);
+        const grid = h('div.pet-skins', { role: 'group', 'aria-label': 'Apariencias disponibles' });
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px';
+        for (const o of petSkinOptions(pet)) {
+            const b = button(
+                tr(o.name),
+                () => {
+                    const r = s.setItemLook?.(inst.uid, o.id);
+                    if (r && !r.ok) {
+                        ctx.toast(r.reason, 'warn');
+                        return;
+                    }
+                    currentLook = o.id;
+                    showSkins();
+                },
+                'small',
+            );
+            b.dataset['skin'] = o.id;
+            b.setAttribute('aria-pressed', String(o.id === active));
+            if (o.id === active) b.style.cssText = 'outline:2px solid var(--gold, #d8a540);outline-offset:-2px';
+            grid.append(b);
+        }
+        menu.append(
+            h('strong', { text: 'Cambiar apariencia' }),
+            grid,
+            button('Volver', showOptions, 'small'),
+            button('Cerrar', close, 'small'),
+        );
+        place();
+    };
     const showOptions = (): void => {
         looksMenuOpen = false;
         clear(menu);
@@ -183,6 +221,7 @@ export function showItemContextMenu(
         if (actions.destroy) menu.append(actionButton('Destruir', actions.destroy));
         if ((def?.mount?.variants?.length ?? 0) > 1 && s.setItemLook)
             menu.append(button('Cambiar apariencia', showLooks, 'small'));
+        if (skinnedPetOf(s.content, def) && s.setItemLook) menu.append(button('Cambiar apariencia', showSkins, 'small'));
         menu.append(
             button('Información', () => showLines('Información del objeto', itemInformationLines(ctx, inst)), 'small'),
         );

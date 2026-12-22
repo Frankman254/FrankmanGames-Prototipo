@@ -549,6 +549,11 @@ export interface PetDef {
     maxHealth?: number;
     /** Añadido (rama A): radio de acción alrededor del dueño (fighter: busca enemigos; collector: busca botín). */
     reach?: number;
+    /**
+     * MASC-SKINS: aspectos elegibles (solo cosméticos). El id es la variante de material del GLB
+     * de la mascota; la elegida se guarda en `ItemInstance.look` del amuleto.
+     */
+    skins?: { default: string; options: { id: string; name: string }[] };
 }
 
 export interface LootTableDef {
@@ -618,6 +623,7 @@ export interface ItemInstance {
     /**
      * Apariencia elegida para esta copia: una de `ItemDef.mount.variants`, `camuflaje` (sigue la ropa del
      * jinete) o un color fijo `#rrggbb` (ver `mountColor.ts`); sin ella, la de por defecto.
+     * En el amuleto de una mascota con aspectos (MASC-SKINS), el id del aspecto (ver `petSkins.ts`).
      */
     look?: string;
 }
@@ -749,7 +755,7 @@ export interface GameSessionApi {
 
     equip(uid: string, slot?: EquipSlot): CommandResult;
     unequip(slot: EquipSlot): CommandResult;
-    /** Cambia la apariencia de una montura (en la mochila o puesta) a otra de sus variantes. Opcional. */
+    /** Cambia la apariencia de una montura (en la mochila o puesta) a otra de sus variantes, o el aspecto del amuleto de una mascota (MASC-SKINS). Opcional. */
     setItemLook?(uid: string, look: string): CommandResult;
     /** HADA-02: aspecto del hada guía de este personaje (null = por defecto). Opcional. */
     fairyLook?(): FairyLookSave | null;

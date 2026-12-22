@@ -9,6 +9,8 @@ import {
     Vector3,
     type AbstractMesh,
     type AnimationGroup,
+    type AssetContainer,
+    type Material,
     type Node,
     type Observer,
     type Scene,
@@ -105,6 +107,12 @@ export class GltfCharacter implements CharacterModel {
     private readonly skinnedSets: SkinnedSet[] = [];
     /** Inercia pendiente para aplicar en el observer. */
     private inertiaVec: Vec3 = { x: 0, y: 0, z: 0 };
+    /** MASC-SKINS: variante de material (`KHR_materials_variants`) pedida y la ya puesta. */
+    private variant: string | null = null;
+    private shownVariant: string | null = null;
+    /** Variante → material del archivo cargado, por nombre de malla (sin el prefijo de la copia). */
+    private variantTable: Map<string, Map<string, Material>> | null = null;
+    private readonly variantName: string;
 
     constructor(
         scene: Scene,
@@ -120,6 +128,7 @@ export class GltfCharacter implements CharacterModel {
         const [sy, sxz] = look?.bodyScale ?? [1, 1];
         this.height = entry.height * entry.scale * sy;
         this.sceneRef = scene;
+        this.variantName = name;
         this.root = new TransformNode(name, scene);
         this.inner = new TransformNode(`${name}:inner`, scene);
         this.inner.parent = this.root;
@@ -134,9 +143,8 @@ export class GltfCharacter implements CharacterModel {
             this.inner.scaling.x *= k;
             this.inner.scaling.z *= k;
         }
-        this.ready = cache
-            .instantiate(assetId, name)
-            .then((inst) => {
+        this.ready = Promise.all([cache.instantiate(assetId, name), cache.load(assetId)])
+            .then(([inst, container]) => {
                 if (this.disposed) {
                     inst.dispose();
                     return;
@@ -180,6 +188,8 @@ export class GltfCharacter implements CharacterModel {
                 }
                 // Físicas secundarias: buscar huesos `fis_*` y construir cadenas.
                 this.buildSecondaryPhysics();
+                this.variantTable = variantTableOf(container);
+                this.applyVariant();
                 this.applyPalette();
                 void this.holdGear(scene, name);
                 for (const [state, clip] of Object.entries(entry.clips)) {
@@ -594,6 +604,35 @@ export class GltfCharacter implements CharacterModel {
         this.setShade(this.shade, true);
     }
 
+    /**
+     * MASC-SKINS: pone la variante de material del GLB (`KHR_materials_variants`). Cada copia lleva
+     * su propio clon del material (las texturas se comparten con el archivo cargado), así que
+     * cambiarla o borrar la copia no toca a las demás. Sin variantes en el archivo no hace nada.
+     */
+    setVariant(id: string | null): void {
+        this.variant = id;
+        if (this.variantTable) this.applyVariant();
+    }
+
+    private applyVariant(): void {
+        const id = this.variant;
+        if (id === this.shownVariant || !this.variantTable) return;
+        const table = id ? this.variantTable.get(id) : undefined;
+        if (!table) return;
+        for (const m of this.meshes) {
+            const src = table.get(m.name.slice(m.name.indexOf(':') + 1));
+            if (!src) continue;
+            const old = m.material;
+            const mat = src.clone(`${this.variantName}:${src.name}`);
+            if (!mat) continue;
+            m.material = mat;
+            for (const t of this.tints) if (t.mat === (old as unknown as Tintable)) t.mat = mat as unknown as Tintable;
+            if (old && old !== mat && !this.meshes.some((o) => o.material === old)) old.dispose(false, true);
+        }
+        this.shownVariant = id;
+        this.setShade(this.shade, true);
+    }
+
     setColors(palette: Palette): void {
         this.palette = palette;
         // Aún cargando: `applyPalette` usará la nueva al terminar.
@@ -844,4 +883,24 @@ function freshWorld(node: Node): Matrix {
     for (let n: Node | null = node; n; n = n.parent) chain.push(n);
     for (let i = chain.length - 1; i >= 0; i--) chain[i]!.computeWorldMatrix(true);
     return node.getWorldMatrix().clone();
+}
+
+/**
+ * MASC-SKINS: tabla de variantes del archivo cargado (la deja el cargador de `KHR_materials_variants`
+ * en la raíz del glTF): variante → (nombre de malla → material). Vacía si el archivo no las trae.
+ */
+function variantTableOf(container: AssetContainer): Map<string, Map<string, Material>> {
+    const out = new Map<string, Map<string, Material>>();
+    for (const root of container.meshes) {
+        const meta = (root as unknown as { _internalMetadata?: { gltf?: Record<string, unknown> } })._internalMetadata?.gltf?.[
+            'KHR_materials_variants'
+        ] as { variants?: Record<string, Array<{ mesh: AbstractMesh; material: Material }>> } | undefined;
+        if (!meta?.variants) continue;
+        for (const [variant, entries] of Object.entries(meta.variants)) {
+            const byMesh = out.get(variant) ?? new Map<string, Material>();
+            for (const e of entries) byMesh.set(e.mesh.name.slice(e.mesh.name.indexOf(':') + 1), e.material);
+            out.set(variant, byMesh);
+        }
+    }
+    return out;
 }

@@ -3,6 +3,20 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-22 · MASC-SKINS, aspectos del búho y la tortuga (Claude, «Inicio y hada»)
+
+- Autorización del creador: «Sí, intégralas». `buho_skins.glb` y `tortuga_skins.glb` de Codex pasan a `assets/models/` y sus editables a `arte/blender/`, registrados antes en `PROCEDENCIA.md`. Se integran ya con los pesos corregidos de CDX-PUL-01a (`work/codex-cdxpul01/`); los hashes de las dos versiones están en `work/claude-pn1-inicio/masc-skins/hashes.txt`.
+- Sustituyen a `buho.glb` y `tortuga.glb` solo para las mascotas (el búho enemigo sigue igual). Cada uno tiene seis aspectos (`KHR_materials_variants`): B01–B06 y T01–T06, con B04 y T05 por defecto.
+- `data/rpg/pets.json` lista los aspectos con nombres provisionales. El elegido se guarda en el `look` del amuleto; sin él, o si es desconocido, sale el de por defecto. Lógica en `src/rpg/petSkins.ts` (más `setItemLook` y la carga en `character.ts`).
+- `gltfCharacter.ts` clona por instancia el material de la variante, y `petView.ts` lo cambia al vuelo. En la mochila, clic derecho en el amuleto › «Cambiar apariencia» muestra los seis con el puesto marcado.
+- Pruebas: `tests/rpg/masc_skins.test.ts`, con seis aspectos y su defecto, guardar y cargar, solo estético, ids ajenos rechazados y partida vieja.
+- Electron (`work/claude-pn1-inicio/masc-skins/RESUMEN.md`): los doce aspectos junto al jugador, el cambio desde el menú y la persistencia tras recargar. También una pelea con el búho fuera; ninguna de las dos mascotas ataca, y el clip «Atacar» solo se vio forzándolo.
+- Rendimiento: los FPS no cambian (114–119 con y sin mascota). Cada GLB se carga al invocar la mascota y suma unos 84 MB de texturas de vídeo, que siguen cargados hasta cerrar el juego; los modelos viejos no tenían texturas. Se propone una versión ligera de Codex.
+
+## 2026-12-22 · CDX-PUL-01a, pesos de las mascotas (Codex)
+
+- Entrega en `work/codex-cdxpul01/`: `buho_skins.glb`, `tortuga_skins.glb`, editables, `validacion.log`, comparativas de frente y perfil y capturas en Electron. Solo cambian los pesos de los vértices; se conservan seis skins y cinco clips por mascota, mallas y texturas. En una prueba de aleteo aislado ±35°, el desplazamiento máximo de la cabeza pasa de 19,2 cm a cero; el tronco pasa de 5,4 cm a cero. En la tortuga, el movimiento aislado del cuello deja de desplazar las patas delanteras y el caparazón. Verificados los dos GLB y las doce variantes con Babylon.js. Integra «Inicio y hada»; CDX-PUL-01b sigue pendiente.
+
 ## 2026-12-22 · CDX-PN1-01, signos de misión 3D sobre los PNJ (Claude, «PN1 · Misiones»)
 
 - Los tres sellos de Codex (`work/codex-cdxpn1-01/`) pasan a `assets/models/mision/` y sus editables a `arte/blender/`, registrados antes en `PROCEDENCIA.md`.
