@@ -1469,6 +1469,19 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
                     radius: sr.num(so, 'radius', { min: 0, max: 40, def: 4 }),
                 };
                 if (so['levelMax'] !== undefined) def.spawn.levelMax = sr.num(so, 'levelMax', { int: true, min: 1, max: 200 });
+                if (so['groups'] !== undefined) {
+                    const groups = sr.arr(so, 'groups').map((v, gi) => {
+                        const gr = sr.child(`groups[${gi}]`);
+                        const go = gr.obj(v);
+                        return {
+                            x: gr.num(go, 'x'),
+                            y: gr.num(go, 'y'),
+                            radius: gr.num(go, 'radius', { min: 0, max: 40, def: def.spawn!.radius }),
+                        };
+                    });
+                    if (groups.length === 0) sr.fail('groups', 'sin grupos');
+                    def.spawn.groups = groups;
+                }
             }
             return def;
         }

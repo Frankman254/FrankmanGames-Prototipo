@@ -1078,9 +1078,15 @@
           ],
           "count": 6,
           "spawn": {
-            "x": 252,
-            "y": 30,
-            "radius": 4
+            "_nota": "DUENDES-01 (creador, 2026-12-20, pregunta 11): dos grupos de tres, a 27 m uno del otro: en la orilla oeste de la charca y al sureste, tras el lóbulo. x, y y radius son el área de caza del mapa. levelMax 6: nunca pasan del nivel del jugador (a nivel 4 salen de nivel 4).",
+            "x": 240,
+            "y": 28,
+            "radius": 8,
+            "levelMax": 6,
+            "groups": [
+              { "x": 228, "y": 34, "radius": 3 },
+              { "x": 252, "y": 22, "radius": 3 }
+            ]
           },
           "text": "Duendes de la Cocuyera"
         }

@@ -705,10 +705,21 @@ export class QuestLog {
             const missing = o.required - a.progress[i]!;
             if (missing <= 0) return;
             a.spawned[i] = true;
-            const { x, y, radius, levelMax } = o.def.spawn;
-            if (levelMax === undefined) spawn(o.def.archetypes[0]!, missing, { x, y }, radius);
+            const { x, y, radius, levelMax, groups } = o.def.spawn;
             // REB-14 (creador, 2026-12-06: «Ambas cosas»): con tope de misión, tampoco pasan del nivel del jugador.
-            else spawn(o.def.archetypes[0]!, missing, { x, y }, radius, Math.min(levelMax, this.character.level));
+            const cap = levelMax === undefined ? undefined : Math.min(levelMax, this.character.level);
+            const archetype = o.def.archetypes[0]!;
+            const put = (n: number, at: { x: number; y: number }, r: number): void => {
+                if (n <= 0) return;
+                if (cap === undefined) spawn(archetype, n, at, r);
+                else spawn(archetype, n, at, r, cap);
+            };
+            if (!groups) put(missing, { x, y }, radius);
+            // DUENDES-01: repartidos por igual entre los grupos (6 en dos grupos → 3 y 3).
+            else
+                groups.forEach((g, gi) =>
+                    put(Math.floor((missing * (gi + 1)) / groups.length) - Math.floor((missing * gi) / groups.length), g, g.radius),
+                );
         });
     }
 

@@ -1941,6 +1941,8 @@
     },
     "duende_tirapiedras": {
       "_estado": "PROPUESTA",
+      "sightRange": 10,
+      "_vista": "DUENDES-01 (creador, 2026-12-20: «distancias de agresión razonables»): te ven a 10 m, no a los 14 del arquetipo de origen; así un grupo no despierta al de al lado.",
       "_rol": "Tirador de Pedasol y Sabanas. Hereda las cifras del arquetipo de origen.",
       "_origen": "ranged",
       "base": "ranged",
@@ -1948,6 +1950,8 @@
     },
     "duende_escondedor": {
       "_estado": "PROPUESTA",
+      "sightRange": 8,
+      "_vista": "DUENDES-01 (creador, 2026-12-20: «distancias de agresión razonables»): te ven a 8 m, no a los 12 del arquetipo de origen; así un grupo no despierta al de al lado.",
       "_rol": "Morralla que se esconde unos segundos después de atacar; reaparece por tiempo o cercanía.",
       "_origen": "melee",
       "base": "melee",
@@ -1956,6 +1960,8 @@
     },
     "duende_ladron": {
       "_estado": "PROPUESTA",
+      "sightRange": 8,
+      "_vista": "DUENDES-01 (creador, 2026-12-20: «distancias de agresión razonables»): te ven a 8 m, no a los 12 del arquetipo de origen; así un grupo no despierta al de al lado.",
       "_rol": "Morralla que roba botín del suelo y huye; al morir lo devuelve.",
       "_origen": "melee",
       "base": "melee",

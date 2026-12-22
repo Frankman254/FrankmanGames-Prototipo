@@ -1144,7 +1144,17 @@ export type QuestObjectiveDef =
           count: number;
           text: string;
           /** `levelMax`: tope de nivel de los que aparecen (REB-14, `a1_despertar` y `a1_piedra`), que además nunca pasa del nivel del jugador; sin él, el de la zona. */
-          spawn?: { x: number; y: number; radius: number; levelMax?: number };
+          /**
+           * `groups` (DUENDES-01, creador 2026-12-20): los que faltan se reparten por igual entre esos
+           * puntos, cada uno con su radio; `x`, `y` y `radius` quedan como el área de caza del mapa.
+           */
+          spawn?: {
+              x: number;
+              y: number;
+              radius: number;
+              levelMax?: number;
+              groups?: Array<{ x: number; y: number; radius: number }>;
+          };
       }
     /** Tener `count` en la mochila. `consume` = se entregan al terminar (si no, sólo se enseñan). */
     | { type: 'collect'; itemId: string; count: number; consume: boolean; text: string }

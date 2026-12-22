@@ -3,11 +3,13 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
-## 2026-12-21 · SAL-DESPEJE-01, salida de la Cripta despejada (Claude, coordinación de audio)
+## 2026-12-21 · DUENDES-01, los duendes de la Cocuyera en dos grupos de tres (Claude, «REB-14»)
 
-- Causa del fallo de `audioMazmorra` («música de Azuero restaurada, salida 1/3»): desde MUN-PERSIST-01 al salir se reanuda el mundo guardado, y un grupo de Azuero nacido con el jugador en Raspadura quedaba a 10–12 m de la salida (137.6, 156). Atacaba al aparecer: `field_fight` y vida de 80 a 41 en 6 s. La regla de 24 m solo miraba dónde estaba el jugador al nacer el grupo.
-- Creador: «Despejar la salida». `ZonePopulation.clearAround` (`src/sim/zones.ts`) retira los grupos que no pelean con el ancla a menos de `minSpawnDistance` y los manda a renacer, como el cambio al anochecer; `resumeOutdoor` (`src/main.ts`) lo llama tras colocar al jugador. Decisión en `docs/diseno/00_DECISIONES.md`.
-- Pruebas: `tests/sim/salDespeje01.test.ts` (3). Electron `audioMazmorra` sin tocar la prueba: 15/15, las tres salidas vuelven a `region:los_santos` (`work/claude-audpul01/salida/`, log y capturas `jl442-*.jpg`).
+- Antes: `q_coc_luces` ponía los 6 duendes en un círculo de 4 m, de nivel 4–6, sin tope por el nivel del jugador; los seis atacaban a la vez.
+- Ahora: el objetivo de matar admite `spawn.groups` (`src/rpg/contracts.ts`, `content.ts`, `quests.ts`), que reparte por igual a los que faltan. `q_coc_luces` pone 3 en (228, 34), en la orilla oeste de la charca, y 3 en (252, 22), al sureste; entre los dos hay 27 m. Lleva `levelMax` 6, y como en REB-14 nunca pasan del nivel del jugador. El área de caza del mapa pasa a (240, 28) con radio 8. Los duendes ven a 8 m (tirapiedras a 10), no a los 12–14 de su arquetipo de origen (`data/enemies.json`, `PROPUESTA`).
+- Medición (`work/claude-reb14/duendes/medir.ts`, bot de REB-02e, campo abierto). Se jugaron las 3 clases a nivel 4, 5 y 6, con 10 semillas. Perfil medio: con 6 juntos, 1 muerte de 90; con 3, ninguna. Peor perfil (sin equipo, sin mascota, esquiva mala): con 6 juntos morían 54 de 90 con la vista de antes (39 con la de 8 m); con 3 de nivel 4–6, 3 de 90 (vanguardia a nivel 4); con 3 topados al nivel del jugador, 0 de 180 (20 semillas). Tablas en `antes.log`, `despues-*.log` y `medicion-*.md`.
+- Electron, con un personaje nuevo a nivel 4: al aceptar salen dos grupos de tres de nivel 4 en esos dos puntos. Al llegar por el oeste ataca solo el duende más cercano y el grupo del este sigue quieto a 32–35 m (`work/claude-reb14/cocuyos/shots/duendes-02-pelea-oeste.jpg`).
+- Prueba: `tests/rpg/duendes01_grupos.test.ts` comprueba el reparto 3 y 3, la separación por encima de la vista más los radios, la vista y el tope de nivel.
 
 ## 2026-12-21 · PN1-26b (motor), escaleras iguales y salida al vencer al guardián (Claude, «REB-14»)
 
