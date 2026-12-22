@@ -48,7 +48,7 @@ import { Pet, type PetWorld } from '../rpg/pets';
 import { rewardXp, rollLoot } from '../rpg/progression';
 import { Encounter } from '../rpg/spoils';
 import type { SessionWorld } from '../rpg/session';
-import { COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss, type BossLair, type BossState } from './bossPhases';
+import { bossIsImmune, COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss, type BossLair, type BossState } from './bossPhases';
 import { compileSpell, type CompiledSpell } from '../rpg/spells';
 import { ChaserSystem } from './chasers';
 import { FishingManager, type FishingHost, type FishingState } from './fishing';
@@ -324,6 +324,8 @@ export class World implements SessionWorld {
     /** Actor RPG de cada enemigo de la simulación, por id. */
     readonly enemyActors = new Map<number, EnemyActor>();
     private readonly bossStates = new Map<number, BossState>();
+    /** REB-18: guardianes del escudo de fase de cada jefe (ids de enemigo). */
+    private readonly bossShields = new Map<number, number[]>();
     /** REB-18: guarida activa en este mundo (null = apagada o sin mundo abierto). */
     private bossLair: BossLair | null = null;
     /** Id del jefe que vive en la guarida; null mientras no ha salido. */
@@ -556,6 +558,8 @@ export class World implements SessionWorld {
                     rng: this.rng,
                     walkable: (p) => this.grid.walkable(p),
                     spawnBlocked: (p) => insideStreet(p.x, p.y) || insideLot(p.x, p.y),
+                    // LOBO-01: los monstruos de zona nacen lejos de los caminos (`pathClearance` en zones.json).
+                    ...(z.paths ? { pathDistance: (p: Vec2) => pathEdgeDistance(z.paths!, p.x, p.y) } : {}),
                     ...(z.shared ? { active: (p: Vec2) => z.shared!.isActive(p.x, p.y) } : {}),
                     playerPos: () => this.player.pos,
                     levelRange: (archetype) => this.levelRangeOf(archetype),
@@ -1828,6 +1832,11 @@ export class World implements SessionWorld {
 
     isImmune(a: Actor): boolean {
         if (a === this.character && this.character.spectral.active) return true;
+        // REB-18: el jefe con el nido cerrado no recibe daño mientras vivan sus guardianes.
+        if (a instanceof EnemyActor) {
+            const st = this.bossStates.get(a.id);
+            if (st && bossIsImmune(COMEJENAL_MAYOR_BOSS, st)) return true;
+        }
         return this.statusWith(a, 'immune') !== undefined;
     }
 
@@ -3823,16 +3832,69 @@ export class World implements SessionWorld {
                 this.bossStates.delete(id);
                 continue;
             }
+            // Con escudo cuentan sus guardianes vivos; sin él, todas las invocaciones (como antes).
+            const guards = (this.bossShields.get(id) ?? []).filter((g) => {
+                const m = this.enemies.get(g);
+                return m !== undefined && m.state !== 'dead';
+            });
+            this.bossShields.set(id, guards);
+            const shielded = COMEJENAL_MAYOR_BOSS.phases[state.phaseIndex]?.shield !== undefined;
             const result = updateBoss(
                 COMEJENAL_MAYOR_BOSS,
                 state,
                 dt,
                 enemy.health / enemy.def.maxHealth,
-                this.enemies.minionsOf(id),
+                shielded ? guards.length : this.enemies.minionsOf(id),
             );
             this.bossStates.set(id, result.state);
             enemy.bossPhaseIndex = result.state.phaseIndex;
+            // Con el nido cerrado no sale nadie más: el llamado espera a que se abra.
+            if (bossIsImmune(COMEJENAL_MAYOR_BOSS, result.state)) {
+                if (enemy.def.attack.summon) enemy.attackCooldown = Math.max(enemy.attackCooldown, 1);
+                enemy.def.spells.forEach((sp, k) => {
+                    if (sp.summon) enemy.spellCooldowns[k] = Math.max(enemy.spellCooldowns[k] ?? 0, 1);
+                });
+            }
+            for (const ev of result.events) if (ev.type === 'shield') this.spawnBossShield(enemy, ev.archetype, ev.count);
         }
+    }
+
+    /** REB-18: guardianes del escudo de fase que siguen vivos (para la interfaz y el medidor). */
+    bossGuards(bossId: number): readonly number[] {
+        return (this.bossShields.get(bossId) ?? []).filter((g) => {
+            const m = this.enemies.get(g);
+            return m !== undefined && m.state !== 'dead';
+        });
+    }
+
+    /**
+     * REB-18: el nido se cierra. Los rasos que siguen vivos vuelven a él (desaparecen sin dar nada) y
+     * salen los guardianes, ya en combate; cuentan como invocaciones del jefe (no dan XP).
+     */
+    private spawnBossShield(boss: Enemy, archetype: string, count: number): void {
+        for (const m of this.enemies.list) {
+            if (m.summonerId !== boss.id || m.state === 'dead') continue;
+            m.state = 'dead';
+            m.stateTime = 0;
+            m.path.length = 0;
+        }
+        const ids: number[] = [];
+        // Al nivel del jefe (no a la diferencia de nivel de base de su arquetipo, que los subiría dos niveles).
+        const lv = boss.level;
+        let made = 0;
+        for (let k = 0; k < count; k++) {
+            const ang = (k / count) * Math.PI * 2 + this.rng.range(-0.3, 0.3);
+            let p = { x: boss.pos.x + Math.cos(ang) * 2.5, y: boss.pos.y + Math.sin(ang) * 2.5 };
+            if (!this.grid.walkable(p)) p = copy(boss.pos);
+            const m = this.enemies.spawn(this.nextId++, archetype, p, boss.id, lv, boss.zoneId);
+            m.state = 'acquire';
+            m.stateTime = 0;
+            this.enemyActor(m);
+            ids.push(m.id);
+            made++;
+        }
+        this.bossShields.set(boss.id, ids);
+        if (made > 0) this.events.push({ type: 'summon', enemyId: boss.id, count: made });
     }
 
     tick(dt: number): void {

@@ -1513,6 +1513,8 @@
       "_reb18": "PROPUESTA (REB-18): cada fase suma un ataque avisado (minPhase). Cifras copiadas: Temblor = «Losa que tiembla» y Galería = «Lanza de osario» de crypt_warden; Derrumbe = «Derrumbe» de grave_brute. Nombres provisionales.",
       "base": "crypt_warden",
       "speed": 0,
+      "maxHealth": 630,
+      "_vida": "PROPUESTA (REB-18, 2026-12-21): 630 = 420 de crypt_warden ×1,5, junto con el nido que se cierra (bossPhases.ts). Medido en work/claude-reb18/; espera la decisión del creador antes de encender la guarida.",
       "attack": {
         "name": "Llamado del comejenal",
         "effect": "summon",

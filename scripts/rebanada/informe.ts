@@ -70,9 +70,9 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
         );
         L.push('');
         L.push(
-            '| Clase | Resultado | Intentos | Seg. de combate | Vida mínima | Fase alcanzada | Muertes | Pociones | Avisos del jefe | Daño recibido |',
+            '| Clase | Resultado | Intentos | Seg. de combate | Entra en fase (s) | Nido cerrado (s) | Vida mínima | Fase alcanzada | Muertes | Pociones | Avisos del jefe | Daño recibido |',
         );
-        L.push('|---|---|---|---|---|---|---|---|---|---|');
+        L.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
         for (const r of conJefe) {
             const j = r.jefe!;
             const av =
@@ -84,7 +84,7 @@ export function informe(rs: readonly ResultadoClase[], meta: { commit: string; f
                     .map(([n, v]) => `${n} ${Math.round(v)}`)
                     .join(', ') || '—';
             L.push(
-                `| ${r.classId} | ${j.ganado ? 'gana' : `**no gana**${j.nota ? ` (${j.nota})` : ''}`} | ${j.intentos} | ${j.segundos} | ${Math.round(j.vidaMin * 100)} % | ${j.faseMax} | ${j.muertes} | ${j.pociones} | ${av} | ${dr} |`,
+                `| ${r.classId} | ${j.ganado ? 'gana' : `**no gana**${j.nota ? ` (${j.nota})` : ''}`} | ${j.intentos} | ${j.segundos} | ${(j.fasesEn ?? []).join(' · ') || '—'} | ${j.segundosInmune ?? '—'} | ${Math.round(j.vidaMin * 100)} % | ${j.faseMax} | ${j.muertes} | ${j.pociones} | ${av} | ${dr} |`,
             );
         }
         L.push('');

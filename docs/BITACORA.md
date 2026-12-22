@@ -11,6 +11,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Electron, con un personaje nuevo a nivel 4: al aceptar salen dos grupos de tres de nivel 4 en esos dos puntos. Al llegar por el oeste ataca solo el duende más cercano y el grupo del este sigue quieto a 32–35 m (`work/claude-reb14/cocuyos/shots/duendes-02-pelea-oeste.jpg`).
 - Prueba: `tests/rpg/duendes01_grupos.test.ts` comprueba el reparto 3 y 3, la separación por encima de la vista más los radios, la vista y el tope de nivel.
 
+## 2026-12-21 · REB-18 parte 2, el nido del Comejenal Mayor se cierra (Claude, «Oficios»)
+
+- Al pasar a «dos bocas» y a «una boca», los rasos vuelven al nido y salen 2 y luego 3 comejenes soldado del nivel del jefe. Mientras vivan, el jefe no recibe daño ni invoca, y el nido se abre como mucho a los 20 y 25 s (`src/sim/bossPhases.ts` `shield`, `src/sim/world.ts` `spawnBossShield`). La vida `PROPUESTA` pasa de 420 a 630 (`data/enemies.json`). La guarida sigue apagada.
+- Banco del jefe, nivel 10, 8 semillas, bien jugado: Brasa 54–59 s, Tormentas 72–94 s, Manglar 21–35 s (diferencia de daño entre clases); a medio juego, Brasa y Tormentas pierden a veces. El medidor completo apunta a los guardianes y anota la entrada en cada fase y el tiempo con el nido cerrado (`work/claude-reb18/NOTAS.md`, parte 2; `final/s1`, `final/s2`).
+- Pruebas: `tests/sim/reb18_comejenalMayor.test.ts` (12). Electron en `work/claude-reb18/capturas2/`: guardianes ×2 y ×3, jefe que no recibe daño, nido abierto y escudo agotado. `npm test` en HEAD más estos cambios: `npmtest-limpio.txt`.
+
 ## 2026-12-21 · SAL-DESPEJE-01, salida de la Cripta despejada (Claude, coordinación de audio)
 
 - Causa del fallo de `audioMazmorra` («música de Azuero restaurada, salida 1/3»): desde MUN-PERSIST-01 al salir se reanuda el mundo guardado, y un grupo de Azuero nacido con el jugador en Raspadura quedaba a 10–12 m de la salida (137.6, 156). Atacaba al aparecer: `field_fight` y vida de 80 a 41 en 6 s. La regla de 24 m solo miraba dónde estaba el jugador al nacer el grupo.

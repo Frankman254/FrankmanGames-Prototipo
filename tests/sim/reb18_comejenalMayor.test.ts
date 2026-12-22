@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { loadWorldData } from '../../src/data/worldData';
-import { COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR } from '../../src/sim/bossPhases';
+import { bossIsImmune, COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss } from '../../src/sim/bossPhases';
 import type { Enemy } from '../../src/sim/enemies';
 import { Rng } from '../../src/sim/rng';
 import { World } from '../../src/sim/world';
@@ -100,6 +100,9 @@ describe('REB-18 · Comejenal mayor', () => {
         const w = arena();
         const boss = w.spawnEnemy(COMEJENAL_MAYOR_BOSS.id, BOSS, 10);
         toHealth(w, boss, 0.3);
+        // La fase «una boca» saca guardianes que matarían al personaje de nivel 1 de la prueba antes del
+        // derrumbe: aquí se mide solo el derrumbe (el escudo tiene sus propias pruebas, abajo).
+        for (const m of w.enemies.list.filter((e) => e.summonerId === boss.id)) w.enemies.remove(m.id);
         at(w, BOSS.x + 8, BOSS.y);
         w.player.invulnerable = 0;
         // Sin galería ni llamado listos, lo único que alcanza a 8 m es el derrumbe.
@@ -120,6 +123,71 @@ describe('REB-18 · Comejenal mayor', () => {
             if (id === COMEJENAL_MAYOR_BOSS.id) continue;
             for (const s of a.spells) expect(s.minPhase, `${id}: ${s.name}`).toBe(0);
         }
+    });
+});
+
+describe('REB-18 · el nido se cierra al romperse una boca', () => {
+    const guardianes = (w: World, boss: Enemy): Enemy[] =>
+        w.enemies.list.filter((e) => e.summonerId === boss.id && e.def.id === 'comejen_soldado' && e.state !== 'dead');
+    // `strike` mira `isImmune` antes de cualquier daño: inmune = ningún golpe le quita vida.
+    const inmune = (w: World, boss: Enemy): boolean => w.isImmune(w.enemyActor(boss));
+
+    it('updateBoss: al entrar en una fase con escudo lo anuncia y lo cuenta hacia atrás', () => {
+        const r = updateBoss(COMEJENAL_MAYOR_BOSS, createBossState(false), 0.1, 0.6, 0);
+        expect(r.events).toContainEqual({ type: 'shield', archetype: 'comejen_soldado', count: 2 });
+        expect(r.state.shieldSeconds).toBe(20);
+        // Antes de que el mundo ponga a los guardianes ya es inmune (cuenta los que van a salir).
+        expect(bossIsImmune(COMEJENAL_MAYOR_BOSS, r.state)).toBe(true);
+        const muertos = updateBoss(COMEJENAL_MAYOR_BOSS, r.state, 0.1, 0.6, 0);
+        expect(bossIsImmune(COMEJENAL_MAYOR_BOSS, muertos.state)).toBe(false);
+        const tarde = updateBoss(COMEJENAL_MAYOR_BOSS, r.state, 21, 0.6, 2);
+        expect(tarde.state.shieldSeconds).toBe(0);
+        expect(bossIsImmune(COMEJENAL_MAYOR_BOSS, tarde.state)).toBe(false);
+    });
+
+    it('a dos tercios salen 2 soldados y a un tercio 3; mientras viven, el jefe no recibe daño', () => {
+        const w = arena();
+        const boss = w.spawnEnemy(COMEJENAL_MAYOR_BOSS.id, BOSS, 10);
+        expect(inmune(w, boss)).toBe(false);
+        toHealth(w, boss, 0.6);
+        expect(guardianes(w, boss)).toHaveLength(2);
+        expect(inmune(w, boss)).toBe(true);
+        for (const g of guardianes(w, boss)) w.enemies.damage(g, g.health, () => {});
+        w.tick(DT);
+        expect(inmune(w, boss)).toBe(false);
+        toHealth(w, boss, 0.3);
+        expect(guardianes(w, boss)).toHaveLength(3);
+        expect(inmune(w, boss)).toBe(true);
+    });
+
+    it('al cerrarse el nido los rasos vuelven a él y no sale ninguno mientras está cerrado', () => {
+        const w = arena();
+        const boss = w.spawnEnemy(COMEJENAL_MAYOR_BOSS.id, BOSS, 10);
+        at(w, BOSS.x + 6, BOSS.y);
+        const rasos = (): Enemy[] =>
+            w.enemies.list.filter((e) => e.summonerId === boss.id && e.def.id === 'comejen_raso' && e.state !== 'dead');
+        for (let i = 0; i < Math.round(8 / DT) && rasos().length === 0; i++) w.tick(DT);
+        expect(rasos().length).toBeGreaterThan(0);
+        toHealth(w, boss, 0.6);
+        expect(rasos()).toHaveLength(0);
+        for (let i = 0; i < Math.round(12 / DT); i++) w.tick(DT);
+        expect(inmune(w, boss)).toBe(true);
+        expect(rasos()).toHaveLength(0);
+        // Guardianes al nivel del jefe y anotados como suyos.
+        expect(guardianes(w, boss).every((g) => g.level === boss.level)).toBe(true);
+        expect([...w.bossGuards(boss.id)].sort()).toEqual(guardianes(w, boss).map((g) => g.id).sort());
+    });
+
+    it('el escudo se abre solo al acabar su tiempo aunque vivan guardianes', () => {
+        const w = arena();
+        const boss = w.spawnEnemy(COMEJENAL_MAYOR_BOSS.id, BOSS, 10);
+        toHealth(w, boss, 0.6);
+        const max = COMEJENAL_MAYOR_BOSS.phases[1]!.shield!.maxSeconds;
+        for (let i = 0; i < Math.round((max - 1) / DT); i++) w.tick(DT);
+        expect(inmune(w, boss)).toBe(true);
+        for (let i = 0; i < Math.round(2 / DT); i++) w.tick(DT);
+        expect(guardianes(w, boss).length).toBeGreaterThan(0);
+        expect(inmune(w, boss)).toBe(false);
     });
 });
 

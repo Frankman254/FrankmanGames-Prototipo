@@ -131,13 +131,15 @@ describe('REB-05 · medidor de la rebanada', () => {
                 avisos: { Galería: 2 },
                 danoRecibido: { comejen_raso: 618.4 },
                 danoAlJefe: 80,
+                fasesEn: [0, 20, 45],
+                segundosInmune: 12,
                 nota: 'intento 3: 300 s sin acabar con él',
             },
         };
         const md2 = informe([conJefe], { commit: 'abc', fecha: '2026-12-01' });
         expect(md2).toContain('## Comejenal mayor (REB-18)');
         expect(md2).toContain(
-            '| x | **no gana** (intento 3: 300 s sin acabar con él) | 3 | 55 | 0 % | 1 | 3 | 2 | Galería ×2 | comejen_raso 618 |',
+            '| x | **no gana** (intento 3: 300 s sin acabar con él) | 3 | 55 | 0 · 20 · 45 | 12 | 0 % | 1 | 3 | 2 | Galería ×2 | comejen_raso 618 |',
         );
     });
 });

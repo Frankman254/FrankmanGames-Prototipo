@@ -110,6 +110,10 @@ export interface ResultadoJefe {
     danoRecibido: Record<string, number>;
     /** Daño que le hizo al jefe en el último intento. */
     danoAlJefe: number;
+    /** Segundo del último intento en que entró en cada fase (índice = fase). */
+    fasesEn: number[];
+    /** Segundos del último intento con el jefe inmune (nido cerrado por sus guardianes). */
+    segundosInmune: number;
     /** Lo que no salió (no llegó al claro, se acabó el tiempo). */
     nota: string | null;
 }
@@ -888,6 +892,8 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             avisos: {},
             danoRecibido: {},
             danoAlJefe: 0,
+            fasesEn: [0],
+            segundosInmune: 0,
             nota: null,
         };
         const claro = { x: JEFE.x, y: JEFE.y };
@@ -937,6 +943,8 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
             potionsBase = potionsAtStart();
             r.danoRecibido = {};
             r.danoAlJefe = 0;
+            r.fasesEn = [0];
+            r.segundosInmune = 0;
             while (clock - inicio < JEFE.segundosIntento) {
                 if (!w.player.alive || w.outcome === 'defeat') break;
                 if (jefe.state === 'dead' || !w.enemies.get(jefe.id)) {
@@ -944,8 +952,23 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
                     break;
                 }
                 // Al jefe: al caer él caen sus invocados (REB-02b); los rasos se reponen cada 5 s.
-                atacar(jefe);
+                // Con el nido cerrado (inmune) se remata al guardián con menos vida: así lo juega una persona.
+                const actor = w.enemyActors.get(jefe.id);
+                const inmune = actor !== undefined && w.isImmune(actor);
+                let blanco: Enemy = jefe;
+                if (inmune) {
+                    r.segundosInmune += DT;
+                    let mejor: Enemy | null = null;
+                    for (const g of w.bossGuards(jefe.id)) {
+                        const m = w.enemies.get(g);
+                        if (m && (!mejor || m.health < mejor.health)) mejor = m;
+                    }
+                    if (mejor) blanco = mejor;
+                }
+                atacar(blanco);
                 paso();
+                const fase = jefe.bossPhaseIndex ?? 0;
+                while (r.fasesEn.length <= fase) r.fasesEn.push(Math.round(clock - inicio));
                 for (const ev of sucesos) {
                     if (ev.type !== 'damage') continue;
                     const n = ev.effectiveAmount ?? ev.amount;
@@ -966,6 +989,7 @@ export function medirClase(opts: MedidorOpts, mundo: Mundo = crearMundo()): Resu
                 antes = jefe.state;
             }
             r.segundos = Math.round(clock - inicio);
+            r.segundosInmune = Math.round(r.segundosInmune);
             r.vidaMin = Math.round(vidaMin * 100) / 100;
             if (r.ganado) {
                 r.pociones += bot.counters.potions - potionsBase;
