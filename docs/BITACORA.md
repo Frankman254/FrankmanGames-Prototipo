@@ -3,6 +3,13 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · CARACTER-01, carácter de los monstruos (Claude, «REB-14»)
+
+- `data/enemies.json`: cada arquetipo puede llevar `temper`. Sin él (o con `aggressive`) ataca en cuanto te ve, como siempre; `respectful` no ataca a quien le saca `respectLevelGap` (3, PROPUESTA) niveles o más; `peaceful` no ataca nunca. No se hereda por `base`. `src/sim/enemies.ts` (`provokedBy`) lo mira solo en reposo: si le pegan, se defiende, y la cohesión de grupo de siempre suma al resto. La mascota (y el lobo invocado) no elige a un monstruo quieto que no atacaría a su dueño. El nivel llega en la referencia del jugador y de los compañeros (`src/sim/participants.ts`, `World`).
+- Propuesta aplicada: respetan al fuerte el Duende Tirapiedras y el Duende Escondedor (Pedasol y Cocuyera) y el Comején Raso; es pacífico el Talingo Carterista. Sin aplicar, para el creador: Sato Cimarrón (`melee`), tirapiedras de los llanos (`ranged`) y Curandero de Huesos (`summoner`) respetando al fuerte. Son base de casi todo el juego, y al probarlo fallaron 8 pruebas de otros sistemas (Baluarte, Represalia, hechizos a nivel 50, objetivo de Gallotes) que dan por hecho que atacan a un héroe de nivel alto. El Gallote Pelón sigue agresivo, como lo pide REB-02c. Vida, daño y XP no cambian.
+- Pruebas: `tests/sim/caracter01_caracter.test.ts` (agresivo, respetuoso con y sin margen, pacífico de nivel 30, cohesión de grupo, propuesta y lectura de datos).
+- Electron: con un Duende Tirapiedras de nivel 2 y el jugador a nivel 8, un Talingo Carterista de nivel 30 y el jugador a nivel 4, y un Sato Jefe de la Jauría de nivel 2. Evidencia en `work/claude-reb14/caracter/` y `work/claude-reb14/cocuyos/shots/caracter-*.jpg`.
+
 ## 2026-12-21 · HECHIZO-AVISO, el primer hechizo antes de la primera pelea (Claude, «Inicio y hada»)
 
 - Decisión del creador: «Sí, enseñarlo», anotada en `docs/diseno/00_DECISIONES.md`. PELEAS-01 midió que con solo golpes básicos se muere contra las tijeretas de `a1_despertar`.

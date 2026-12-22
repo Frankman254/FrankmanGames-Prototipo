@@ -3,6 +3,8 @@
   "_nota": "Arquetipos enemigos del Slice 01. Tiempos en s, distancias en m (range, preferredRange y retreatRange son distancias entre bordes), ángulos en grados. Formas del aviso: cone (length, angleDeg) y line (length, width) salen del enemigo hacia el jugador; circle (radius) se centra en el punto de invocación. look sólo lo usa el render. Un arquetipo con `base` copia ese arquetipo y sustituye sólo los campos que define (look y attack se mezclan campo a campo). `attack` es el ataque básico; `spells` son hechizos propios por prioridad (usa el primero listo y a su alcance, si no el básico). Cada hechizo: name, effect, shape, range, minRange (distancia mínima entre bordes), cooldown, telegraphSeconds, attackSeconds, recoverSeconds, damageMin/Max, element (si no, el de la ficha RPG), placement ('self' sale del enemigo, 'target' = círculo a los pies del jugador) y status { id, duration } que deja al conectar. Un arquetipo con `base` hereda `spells` salvo que defina los suyos. Combate táctico: effect 'trap' pone una trampa invisible a sus pies al terminar el aviso (trap: radius, duration, maxActive y minSpacing opcionales; hace damageMin/Max y status a quien la pise; no la usa si no cabe otra trampa allí). Los estados weariness, dazed y disoriented son los controles en tiempo real. `minLevel` (opcional, entero) en un hechizo: el monstruo sólo lo usa a partir de ese nivel (ver data/zones.json); los de nivel alto van al final para no cambiar la prioridad de los de siempre.",
   "repathSeconds": 0.5,
   "maxRepathsPerTick": 3,
+  "_caracter": "CARACTER-01 (creador, 2026-12-21). PROPUESTA. Cada arquetipo puede llevar temper: sin él (o aggressive) ataca en cuanto te ve; respectful no ataca a quien le saca respectLevelGap niveles o más; peaceful no ataca nunca. Los dos últimos se defienden si les pegan y su grupo se suma; la mascota no los provoca. No se hereda por base. Aplicado: respetan al fuerte el Duende Tirapiedras y el Duende Escondedor de Pedasol y la Cocuyera y el Comején Raso; es pacífico el Talingo Carterista (roba del suelo, no pelea). Propuesto sin aplicar, para el creador: que también respeten al fuerte Sato Cimarrón (melee), Duende Tirapiedras de los llanos (ranged) y Curandero de Huesos (summoner); son la base de casi todo el juego y varias pruebas dan por hecho que atacan a un héroe de nivel alto. El Gallote Pelón sigue agresivo: REB-02c lo hizo ir a por el compañero más débil. Siguen agresivos los jefes de jauría, veteranos, tramperos, el Aullador de Medianoche, el Duende Ladrón, los comejenes soldado y nido y los jefes.",
+  "respectLevelGap": 3,
   "archetypes": {
     "melee": {
       "_rol": "Cuerpo a cuerpo: se acerca y golpea en un cono delante de sí.",
@@ -1465,6 +1467,7 @@
       "look": { "color": [0.18, 0.17, 0.19] }
     },
     "comejen_raso": {
+      "temper": "respectful",
       "_origen": "night_sato",
       "_rol": "Comejenes de las Sabanas: morralla. Cifras heredadas de night_sato (nivel 6).",
       "base": "night_sato",
@@ -1924,6 +1927,7 @@
       "look": { "color": [0.2, 0.19, 0.17], "height": 0.9 }
     },
     "talingo_carterista": {
+      "temper": "peaceful",
       "_rol": "Morralla de aves. Cifras copiadas del arquetipo de origen.",
       "_origen": "melee",
       "base": "melee",
@@ -1942,6 +1946,7 @@
       "look": { "color": [0.1, 0.1, 0.09], "height": 1.05 }
     },
     "duende_tirapiedras": {
+      "temper": "respectful",
       "_estado": "PROPUESTA",
       "sightRange": 10,
       "_vista": "DUENDES-01 (creador, 2026-12-20: «distancias de agresión razonables»): te ven a 10 m, no a los 14 del arquetipo de origen; así un grupo no despierta al de al lado.",
@@ -1951,6 +1956,7 @@
       "look": { "color": [0.24, 0.39, 0.17], "height": 0.95 }
     },
     "duende_escondedor": {
+      "temper": "respectful",
       "_estado": "PROPUESTA",
       "sightRange": 8,
       "_vista": "DUENDES-01 (creador, 2026-12-20: «distancias de agresión razonables»): te ven a 8 m, no a los 12 del arquetipo de origen; así un grupo no despierta al de al lado.",

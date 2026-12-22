@@ -524,6 +524,10 @@ export class World implements SessionWorld {
                 get maxHealth() {
                     return ch.maxHealth;
                 },
+                // CARACTER-01: los que respetan al fuerte miran tu nivel.
+                get level() {
+                    return ch.level;
+                },
                 // F21: volando alto no te ven.
                 get hidden() {
                     return (world.slots[0]!.player.flight?.altitude ?? 0) >= FLIGHT.stealthAltitude;
@@ -755,6 +759,9 @@ export class World implements SessionWorld {
                 },
                 get maxHealth() {
                     return sl.player.maxHealth;
+                },
+                get level() {
+                    return ch.level;
                 },
             };
         });
@@ -3184,6 +3191,8 @@ export class World implements SessionWorld {
                 let bd = radius;
                 for (const e of w.enemies.list) {
                     if (e.state === 'dead') continue;
+                    // CARACTER-01: la mascota no provoca a quien, quieto, no atacaría a su dueño.
+                    if (e.state === 'idle' && !w.enemies.provokedBy(e, w.enemyCtx.player)) continue;
                     const d = dist(from, e.pos);
                     if (d <= bd) {
                         bd = d;
