@@ -469,6 +469,29 @@ export class ZonePopulation {
         }
     }
 
+    /**
+     * SAL-DESPEJE-01 (creador, 2026-12-21): al volver de un interior, los grupos que no
+     * pelean con el ancla a menos de `minSpawnDistance` de la salida se retiran y vuelven
+     * a nacer lejos del jugador, igual que el cambio de grupos al anochecer. Devuelve cuántos.
+     */
+    clearAround(at: Vec2): number {
+        const minD = this.map.def.minSpawnDistance;
+        let cleared = 0;
+        for (const z of this.zones) {
+            for (let gi = z.groups.length - 1; gi >= 0; gi--) {
+                const g = z.groups[gi]!;
+                if (g.members.length === 0 || dist(g.anchor, at) >= minD) continue;
+                if (g.members.some((id) => this.host.isEngaged(id))) continue;
+                for (const id of g.members) this.host.despawn(id);
+                g.members = [];
+                z.groups.splice(gi, 1);
+                z.respawnAt.push(this.time);
+                cleared++;
+            }
+        }
+        return cleared;
+    }
+
     /** Un grupo de la tabla alrededor de un punto de la zona lejos del jugador. */
     private spawnGroup(z: ZoneState): boolean {
         if (z.points.length === 0) return false;

@@ -1781,6 +1781,8 @@ function resumeOutdoor(at: { x: number; y: number }): World | null {
     a.world.reopen();
     a.world.elapseAway((performance.now() - a.since) / 1000);
     a.world.placePlayer(at);
+    // SAL-DESPEJE-01: la salida no queda pegada a un grupo que nació mientras estabas dentro o lejos.
+    a.world.population?.clearAround(a.world.player.pos);
     return a.world;
 }
 

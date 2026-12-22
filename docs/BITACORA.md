@@ -3,6 +3,12 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · SAL-DESPEJE-01, salida de la Cripta despejada (Claude, coordinación de audio)
+
+- Causa del fallo de `audioMazmorra` («música de Azuero restaurada, salida 1/3»): desde MUN-PERSIST-01 al salir se reanuda el mundo guardado, y un grupo de Azuero nacido con el jugador en Raspadura quedaba a 10–12 m de la salida (137.6, 156). Atacaba al aparecer: `field_fight` y vida de 80 a 41 en 6 s. La regla de 24 m solo miraba dónde estaba el jugador al nacer el grupo.
+- Creador: «Despejar la salida». `ZonePopulation.clearAround` (`src/sim/zones.ts`) retira los grupos que no pelean con el ancla a menos de `minSpawnDistance` y los manda a renacer, como el cambio al anochecer; `resumeOutdoor` (`src/main.ts`) lo llama tras colocar al jugador. Decisión en `docs/diseno/00_DECISIONES.md`.
+- Pruebas: `tests/sim/salDespeje01.test.ts` (3). Electron `audioMazmorra` sin tocar la prueba: 15/15, las tres salidas vuelven a `region:los_santos` (`work/claude-audpul01/salida/`, log y capturas `jl442-*.jpg`).
+
 ## 2026-12-21 · PN1-26b (motor), escaleras iguales y salida al vencer al guardián (Claude, «REB-14»)
 
 - Escaleras: la bajada alta usa el diseño de la subida del piso de abajo (`tallStairDesign('up', piso + 1)` en `withTallStairs`, `src/world/dungeon.ts`). En la Cueva las bajadas no cabían como altas: ahora buscan hasta 8 baldosas desde el centro de su sala, dejan una baldosa de margen detrás y pueden ocupar el borde de entrada que su propia sala reservaba; el centro sigue libre (RJ-13). En la Cripta siguen distintas 12 de las 99 bajadas (a los pisos 6, 8, 13, 27, 40, 46, 65, 76, 77, 82, 91 y 98): la del piso 5, que es a mano y corta, y las de pisos donde una de las dos escaleras no cabe alta. Antes no coincidía ninguna, porque cada piso alternaba el diseño por su número.

@@ -268,3 +268,7 @@ Responde a las preguntas 1–40 de [ACCIONES_CREADOR_HASTA_2026-12-20](../histor
 | Flecha de caza (38) | No se sube a 14. Medir rotaciones, recuperación, ataques básicos y XP entre los niveles 1–10 antes de proponer coste |
 | Guardián de la Cueva (39) | Original, nivel ~7, ataque en área avisado y una mecánica distintiva. Cifras y comportamiento al creador primero |
 | Llave de la Cueva (40) | Se gasta al entrar. La primera, garantizada por misión. Para repetir: medir el 20 % y proteger contra rachas sin llave |
+
+## Decisión del creador (2026-12-21): salida despejada
+
+**Al salir de cualquier interior** (banco, casa, cripta), los grupos de monstruos que no estén en combate y tengan su ancla a menos de `minSpawnDistance` (24 m, `PROPUESTA` de `data/zones.json`) de la salida se retiran y vuelven a nacer lejos, igual que el cambio de grupos al anochecer. Los que ya pelean se quedan. Respuesta literal: «Despejar la salida» (SAL-DESPEJE-01).
