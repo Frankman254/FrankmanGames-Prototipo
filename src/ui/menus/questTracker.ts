@@ -1,6 +1,7 @@
 // Seguimiento de la misión activa en el HUD (Slice 06): nombre, objetivos con
 // su progreso y, si está lista, a quién entregarla. Clic = abrir el diario.
 // RUMBO-01: arriba, la línea de rumbo de la historia (sin elementos nuevos en el HUD).
+// REB-19: debajo, el paso en curso del tutorial opcional, con el mismo formato.
 import { tr } from '../../i18n';
 import type { UiContext } from './context';
 import { h } from './dom';
@@ -27,15 +28,25 @@ export class QuestTracker {
     update(): void {
         const q = this.ctx.session().trackedQuest?.() ?? null;
         const rumbo = this.ctx.session().rumbo?.() ?? null;
+        const tut = this.ctx.session().tutorial?.() ?? null;
         const view = q ? questTrackerPresentation(q) : null;
-        const key = `${rumbo ?? ''}|${view?.key ?? ''}`;
+        const key = `${rumbo ?? ''}|${tut ? `${tut.step}/${tut.total}` : ''}|${view?.key ?? ''}`;
         if (key === this.key) return;
         this.key = key;
-        this.el.hidden = q === null && rumbo === null;
+        this.el.hidden = q === null && rumbo === null && tut === null;
         this.el.replaceChildren();
         if (rumbo !== null)
             this.el.appendChild(
                 h('div.qt-rumbo', null, h('span.qt-rumbo-label', { text: 'Rumbo' }), h('span', { text: rumbo })),
+            );
+        if (tut !== null)
+            this.el.appendChild(
+                h(
+                    'div.qt-rumbo.qt-tutorial',
+                    null,
+                    h('span.qt-rumbo-label', { text: `Tutorial ${tut.step}/${tut.total}` }),
+                    h('span', { text: tut.text }),
+                ),
             );
         this.el.classList.toggle('ready', q?.state === 'ready');
         if (!q || !view) return;

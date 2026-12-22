@@ -2,6 +2,7 @@
 // El naufragio son tarjetas sobre fondo negro al entrar en una partida nueva; la marca de la
 // orilla, una tarjeta breve al llegar a ella. Qué toca lo decide `src/rpg/rumbo.ts`; aquí solo
 // se pinta. Clic, Espacio o Intro siguen; Esc salta. Al terminar no vuelve a salir.
+// REB-19: la pregunta del tutorial es una tarjeta con dos botones; Esc elige el segundo (saltar).
 import { tr } from '../../i18n';
 import type { UiContext } from './context';
 import { h } from './dom';
@@ -19,7 +20,9 @@ export class StoryScenePanel {
         this.el.dataset['testid'] = 'story-scene';
         this.el.hidden = true;
         this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
-        this.el.addEventListener('click', () => this.next());
+        this.el.addEventListener('click', () => {
+            if (!this.scene?.choices) this.next();
+        });
         // En captura: mientras se lee, las teclas no llegan al juego.
         window.addEventListener('keydown', this.onKey, true);
     }
@@ -45,6 +48,16 @@ export class StoryScenePanel {
 
     private readonly onKey = (e: KeyboardEvent): void => {
         if (!this.scene) return;
+        if (this.scene.choices) {
+            // Ninguna tecla llega al juego. Intro, Espacio y Tab siguen siendo del navegador
+            // (activan o mueven el foco de los botones); Esc salta el tutorial.
+            e.stopImmediatePropagation();
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                this.finish(1);
+            }
+            return;
+        }
         if (e.key === 'Escape') this.finish();
         else if (e.key === ' ' || e.key === 'Enter') this.next();
         else return;
@@ -60,13 +73,13 @@ export class StoryScenePanel {
         } else this.finish();
     }
 
-    private finish(): void {
+    private finish(choice = 0): void {
         const s = this.scene;
         if (!s) return;
         this.scene = null;
         this.el.hidden = true;
         this.el.replaceChildren();
-        this.ctx.session().closeStoryScene?.(s.id);
+        this.ctx.session().closeStoryScene?.(s.id, choice);
     }
 
     private paint(): void {
@@ -78,6 +91,27 @@ export class StoryScenePanel {
         const dots = h('div.ss-dots');
         if (s.lines.length > 1)
             s.lines.forEach((_, i) => dots.appendChild(h(`span${i <= this.index ? '.on' : ''}` as 'span')));
+        if (s.choices) {
+            const buttons = s.choices.map((label, i) => {
+                const b = h(`button.ss-choice${i === 0 ? '.primary' : ''}` as 'button', { text: label });
+                b.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.finish(i);
+                });
+                return b;
+            });
+            this.el.replaceChildren(
+                h(
+                    'div.ss-card',
+                    null,
+                    h('p.ss-text', { text: s.lines[0]! }),
+                    h('div.ss-choices', null, ...buttons),
+                    h('div.ss-hint', { text: 'Esc para saltar' }),
+                ),
+            );
+            buttons[0]!.focus();
+            return;
+        }
         const hint =
             s.style === 'shipwreck'
                 ? tr(last ? 'Clic o Espacio para despertar' : 'Clic o Espacio para seguir · Esc para saltar')

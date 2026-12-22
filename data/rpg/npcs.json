@@ -456,6 +456,25 @@
                 "next": "marca"
               },
               {
+                "text": "¿Me enseñas lo básico?",
+                "conditions": [
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "flag",
+                      "flag": "tutorial.si"
+                    }
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "tutorial.si"
+                  }
+                ],
+                "next": "basico"
+              },
+              {
                 "text": "¿Cómo me oriento?",
                 "next": "help"
               }
@@ -490,6 +509,25 @@
                 "next": "marca"
               },
               {
+                "text": "¿Me enseñas lo básico?",
+                "conditions": [
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "flag",
+                      "flag": "tutorial.si"
+                    }
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "tutorial.si"
+                  }
+                ],
+                "next": "basico"
+              },
+              {
                 "text": "Lo haré.",
                 "next": null
               }
@@ -513,6 +551,25 @@
                   }
                 ],
                 "next": "marca"
+              },
+              {
+                "text": "¿Me enseñas lo básico?",
+                "conditions": [
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "flag",
+                      "flag": "tutorial.si"
+                    }
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "tutorial.si"
+                  }
+                ],
+                "next": "basico"
               },
               {
                 "text": "¿Dónde estoy?",
@@ -540,6 +597,25 @@
                 "next": "marca"
               },
               {
+                "text": "¿Me enseñas lo básico?",
+                "conditions": [
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "flag",
+                      "flag": "tutorial.si"
+                    }
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "tutorial.si"
+                  }
+                ],
+                "next": "basico"
+              },
+              {
                 "text": "¿Dónde estoy?",
                 "next": "help"
               }
@@ -565,8 +641,36 @@
                 "next": "marca"
               },
               {
+                "text": "¿Me enseñas lo básico?",
+                "conditions": [
+                  {
+                    "type": "not",
+                    "condition": {
+                      "type": "flag",
+                      "flag": "tutorial.si"
+                    }
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "tutorial.si"
+                  }
+                ],
+                "next": "basico"
+              },
+              {
                 "text": "¿Dónde estoy?",
                 "next": "help"
+              }
+            ]
+          },
+          "basico": {
+            "text": "Claro. Lo de siempre con quien llega del mar: ponte lo que traes en la mochila, acepta un encargo, gana una pelea y prueba un oficio. Te lo voy apuntando.",
+            "options": [
+              {
+                "text": "Entendido.",
+                "next": null
               }
             ]
           },

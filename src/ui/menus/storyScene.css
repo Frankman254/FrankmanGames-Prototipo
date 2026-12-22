@@ -70,6 +70,49 @@
 .story-scene.note .ss-hint {
     color: var(--ink-faint);
 }
+/* REB-19: la pregunta del tutorial, centrada sobre el juego oscurecido, con dos botones. */
+.story-scene.choice {
+    cursor: default;
+    background: rgba(0, 0, 0, 0.55);
+}
+.story-scene.choice .ss-card {
+    max-width: 540px;
+    padding: 20px 24px 14px;
+    border: 2px solid var(--gold-hi);
+    border-radius: var(--br-md, 8px);
+    background: rgb(var(--bg-rgb));
+    box-shadow: 0 0 22px rgba(var(--accent-hi-rgb), 0.45);
+}
+.story-scene.choice .ss-text {
+    color: var(--ink);
+}
+.story-scene .ss-choices {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+}
+.story-scene .ss-choice {
+    padding: 8px 18px;
+    border: 1px solid var(--gold);
+    border-radius: var(--br-sm, 6px);
+    background: transparent;
+    color: var(--ink);
+    font: var(--fs-md, 14px) var(--serif);
+    cursor: pointer;
+}
+.story-scene .ss-choice.primary {
+    background: var(--gold);
+    color: rgb(var(--bg-rgb));
+}
+.story-scene .ss-choice:hover,
+.story-scene .ss-choice:focus-visible {
+    outline: 2px solid var(--gold-hi);
+    outline-offset: 2px;
+}
+.story-scene.choice .ss-hint {
+    color: var(--ink-faint);
+}
 @keyframes story-scene-in {
     from {
         opacity: 0;
@@ -103,4 +146,9 @@
     font-variant: small-caps;
     letter-spacing: 0.04em;
     color: var(--gold);
+}
+
+/* REB-19: el paso del tutorial, con el formato de la línea de rumbo. */
+.quest-tracker .qt-rumbo + .qt-tutorial {
+    margin-top: 4px;
 }

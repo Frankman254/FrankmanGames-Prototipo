@@ -1,0 +1,40 @@
+{
+  "_estado": "PROPUESTA (REB-19, 2026-12-21): pasos, orden, textos y recompensas provisionales, pendientes del creador. El set de inicio que pidió el 2026-12-04 aún no existe: cada paso da un consumible que ya hay.",
+  "_nota": "Tutorial opcional (creador, 2026-12-04 y 2026-12-20, pregunta 4). Se elige al terminar el naufragio; saltarlo no quita nada: el kit de la clase sigue en la mochila y la tarjeta de EQUIPO-AVISO enseña a ponérselo. Eligio lo ofrece después a quien lo saltó. Los pasos van en orden fijo y se guardan como banderas de historia. check: arma (algo en la mano), prenda (algo en cabeza, torso, manos, pies, espalda o cintura), mision (questId aceptada o hecha), pelea (un enemigo vencido con el tutorial en marcha), oficio (cualquier oficio con experiencia).",
+  "prompt": "Eligio, el guardián de la isla, enseña lo básico a quien llega del mar: equiparse, aceptar un encargo, pelear y trabajar un oficio. ¿Quieres que te lo enseñe?",
+  "yes": { "label": "Sí, enséñame" },
+  "skip": { "label": "Saltar el tutorial" },
+  "steps": [
+    {
+      "id": "arma",
+      "check": "arma",
+      "text": "Ponte el arma: abre la mochila y haz doble clic en ella",
+      "reward": { "itemId": "minor_health_potion", "quantity": 1 }
+    },
+    {
+      "id": "prenda",
+      "check": "prenda",
+      "text": "Ponte también una prenda de la mochila",
+      "reward": { "itemId": "resource_tonic", "quantity": 1 }
+    },
+    {
+      "id": "mision",
+      "check": "mision",
+      "questId": "a1_despertar",
+      "text": "Habla con Eligio, junto al muelle, y acepta su encargo",
+      "reward": { "itemId": "minor_health_potion", "quantity": 1 }
+    },
+    {
+      "id": "pelea",
+      "check": "pelea",
+      "text": "Gana tu primera pelea contra un bicho de la isla",
+      "reward": { "itemId": "minor_health_potion", "quantity": 1 }
+    },
+    {
+      "id": "oficio",
+      "check": "oficio",
+      "text": "Prueba un oficio: tala un árbol, pesca o recoge una planta",
+      "reward": { "itemId": "resource_tonic", "quantity": 1 }
+    }
+  ]
+}

@@ -27,10 +27,15 @@ export const RUMBO: RumboDef = data;
 
 /** Escena de texto que la interfaz enseña y cierra con `closeStoryScene(id)`. */
 export interface StoryScene {
-    id: 'naufragio' | 'marca';
-    /** `shipwreck`: tarjetas sobre negro, una tras otra. `note`: tarjeta breve sobre el juego. */
-    style: 'shipwreck' | 'note';
+    id: 'naufragio' | 'marca' | 'tutorial';
+    /**
+     * `shipwreck`: tarjetas sobre negro, una tras otra. `note`: tarjeta breve sobre el juego.
+     * `choice` (REB-19): tarjeta con dos botones; `closeStoryScene(id, elegido)`.
+     */
+    style: 'shipwreck' | 'note' | 'choice';
     lines: readonly string[];
+    /** Sólo en `choice`: los dos botones; el segundo es también Esc. */
+    choices?: readonly [string, string];
 }
 
 type Has = (flag: string) => boolean;
@@ -61,6 +66,6 @@ export function pendingScene(has: Has, markReached: boolean, def: RumboDef = RUM
 }
 
 /** Bandera que deja cerrar cada escena. */
-export function flagForScene(id: StoryScene['id']): string {
+export function flagForScene(id: Exclude<StoryScene['id'], 'tutorial'>): string {
     return id === 'naufragio' ? RUMBO_FLAGS.naufragio : RUMBO_FLAGS.marca;
 }

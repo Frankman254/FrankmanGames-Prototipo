@@ -3,6 +3,23 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · REB-19, tutorial opcional sin bloqueos (Claude, «Inicio y hada»)
+
+- Al cerrar el naufragio de RUMBO-01 sale una tarjeta con dos botones: «Sí, enséñame» y «Saltar el tutorial». Esc salta.
+- Cinco pasos en orden fijo: ponerse el arma, ponerse una prenda, aceptar `a1_despertar`, ganar una pelea y probar un oficio.
+  - Cada paso da un consumible que ya existe y sale como «Tutorial n/5» bajo la línea de rumbo.
+  - Se guarda como banderas de historia y se retoma al cargar. Un paso posterior no cuenta si falta uno anterior.
+  - Lógica en `src/rpg/tutorial.ts`; datos en `data/rpg/tutorial.json` (`PROPUESTA`).
+- Saltarlo no quita nada: el kit de la clase sigue en la mochila y la tarjeta de EQUIPO-AVISO enseña a ponérselo. Eligio ofrece «¿Me enseñas lo básico?» a quien no lo hace.
+  - Sigue la regla del 2026-12-20 (pregunta 4) y no la del 2026-12-04 («inventario vacío»), que la contradice.
+- Pruebas: `tests/rpg/reb19_tutorial.test.ts` (11; las tres clases saltándolo llegan con arma). `tests/rpg/rumbo01.test.ts` contesta ahora la pregunta tras el naufragio.
+- Electron, partida nueva, Vanguardia de brasa, en `work/claude-reb19/shots/`:
+  - `reb19-si-*`: con tutorial;
+  - `reb19-no-*`: saltándolo.
+  - En las dos se pregunta, se equipa con doble clic en la pieza que brilla, se acepta el encargo y se llega a las tijeretas con Espada corta y Chaleco acolchado.
+  - Con tutorial, el seguimiento marca 4/5 al llegar.
+- Hallazgo para balance, sin tocar: con solo golpes básicos, la Vanguardia de nivel 1 muere en unos 12 s contra las dos tijeretas del encargo y las deja con 29 y 47 de 60 de vida. No probé con hechizos ni pociones bien usados.
+
 ## 2026-12-21 · DUENDES-01, los duendes de la Cocuyera en dos grupos de tres (Claude, «REB-14»)
 
 - Antes: `q_coc_luces` ponía los 6 duendes en un círculo de 4 m, de nivel 4–6, sin tope por el nivel del jugador; los seis atacaban a la vez.

@@ -822,9 +822,16 @@ export interface GameSessionApi {
     /** RUMBO-01: línea de rumbo del seguimiento de objetivos (null = la partida no lleva este inicio). */
     rumbo?(): string | null;
     /** RUMBO-01: escena de texto pendiente (naufragio al empezar, marca de la orilla); null = ninguna. */
-    storyScene?(): { id: 'naufragio' | 'marca'; style: 'shipwreck' | 'note'; lines: readonly string[] } | null;
-    /** RUMBO-01: la escena se vio o se saltó; no vuelve a salir. */
-    closeStoryScene?(id: 'naufragio' | 'marca'): void;
+    storyScene?(): {
+        id: 'naufragio' | 'marca' | 'tutorial';
+        style: 'shipwreck' | 'note' | 'choice';
+        lines: readonly string[];
+        choices?: readonly [string, string];
+    } | null;
+    /** RUMBO-01: la escena se vio o se saltó; no vuelve a salir. REB-19: `choice` = botón elegido (0 o 1). */
+    closeStoryScene?(id: 'naufragio' | 'marca' | 'tutorial', choice?: number): void;
+    /** REB-19: paso en curso del tutorial opcional (null = no se hace o ya terminó). */
+    tutorial?(): { text: string; step: number; total: number } | null;
     trackQuest?(questId: string | null): CommandResult;
     abandonQuest?(questId: string): CommandResult;
     /** «!» (misión disponible) o «?» (misión por entregar) sobre un PNJ. */

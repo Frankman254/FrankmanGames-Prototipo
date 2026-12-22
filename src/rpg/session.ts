@@ -50,6 +50,7 @@ import type { Vec2 } from '../sim/vec2';
 import { contentForSave } from './progressionConfig';
 import { equipHint, type EquipHint } from './equipHint';
 import { flagForScene, nearMark, pendingScene, rumboLine, RUMBO_FLAGS, type StoryScene } from './rumbo';
+import { needsChoice, stepFlag, stepsDone, TUTORIAL, TUTORIAL_FLAGS, tutorialLine } from './tutorial';
 
 /** Lo que la sesión pide al mundo cuando hay uno en marcha. */
 export interface SessionWorld {
@@ -200,6 +201,8 @@ export class GameSession implements GameSessionApi {
         switch (e.type) {
             case 'enemyKilled':
                 this.questLog.signal({ type: 'kill', archetype: e.archetype });
+                // REB-19: la primera pelea del tutorial cuenta sólo con el tutorial en marcha.
+                if (this.questLog.hasFlag(TUTORIAL_FLAGS.si)) this.questLog.setFlag(TUTORIAL_FLAGS.pelea);
                 break;
             case 'fished':
                 this.questLog.signal({ type: 'fish', itemId: e.itemId });
@@ -234,6 +237,33 @@ export class GameSession implements GameSessionApi {
         const p = this.character.pos;
         this.questLog.signal({ type: 'position', x: p.x, y: p.y, night: this.world.night === true });
         if (!this.markReached && nearMark(p)) this.markReached = true;
+        this.tutorialTick();
+    }
+
+    /** REB-19: da por hechos los pasos del tutorial que ya se cumplen, en orden, con su recompensa. */
+    private tutorialTick(): void {
+        const has = (f: string): boolean => this.questLog.hasFlag(f);
+        if (!has(TUTORIAL_FLAGS.si)) return;
+        const slots = this.character.equipment.slots;
+        const done = stepsDone(has, {
+            weapon: slots.weapon != null,
+            garment: (['head', 'chest', 'hands', 'feet', 'back', 'waist'] as const).some((s) => slots[s] != null),
+            questTaken: (id) => {
+                const st = this.questLog.state(id);
+                return st === 'active' || st === 'ready' || st === 'completed';
+            },
+            craft: Object.values(this.character.professions.toSave()).some((s) => s.level > 1 || s.xp > 0),
+        });
+        for (const s of done) {
+            this.questLog.setFlag(stepFlag(s));
+            if (s.reward) this.character.give(s.reward.itemId, s.reward.quantity);
+            this.character.emit({ type: 'message', text: 'Paso del tutorial hecho' });
+        }
+        if (done.length > 0) {
+            if (done[done.length - 1] === TUTORIAL.steps[TUTORIAL.steps.length - 1])
+                this.character.emit({ type: 'message', text: 'Tutorial terminado: el resto de la isla es tuyo' });
+            this.character.emit({ type: 'changed' });
+        }
     }
 
     /**
@@ -309,12 +339,29 @@ export class GameSession implements GameSessionApi {
 
     /** RUMBO-01: escena pendiente (el naufragio al empezar; la marca al llegar a ella). */
     storyScene(): StoryScene | null {
-        return pendingScene((f) => this.questLog.hasFlag(f), this.markReached);
+        const has = (f: string): boolean => this.questLog.hasFlag(f);
+        const s = pendingScene(has, this.markReached);
+        if (s?.id === 'naufragio') return s;
+        // REB-19: la pregunta del tutorial, justo al terminar el naufragio.
+        if (needsChoice(has))
+            return {
+                id: 'tutorial',
+                style: 'choice',
+                lines: [TUTORIAL.prompt],
+                choices: [TUTORIAL.yes.label, TUTORIAL.skip.label],
+            };
+        return s;
     }
 
-    closeStoryScene(id: StoryScene['id']): void {
-        this.questLog.setFlag(flagForScene(id));
+    closeStoryScene(id: StoryScene['id'], choice = 0): void {
+        if (id === 'tutorial') this.questLog.setFlag(choice === 0 ? TUTORIAL_FLAGS.si : TUTORIAL_FLAGS.no);
+        else this.questLog.setFlag(flagForScene(id));
         this.character.emit({ type: 'changed' });
+    }
+
+    /** REB-19: paso en curso del tutorial opcional. */
+    tutorial(): { text: string; step: number; total: number } | null {
+        return tutorialLine((f) => this.questLog.hasFlag(f));
     }
 
     unequip(slot: EquipSlot): CommandResult {

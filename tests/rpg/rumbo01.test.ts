@@ -61,12 +61,16 @@ describe('RUMBO-01 · partida', () => {
         expect(scene?.lines).toHaveLength(5);
         expect(s.rumbo()).toBe(RUMBO.rumbo.despertar.text);
         s.closeStoryScene('naufragio');
+        // REB-19: tras el naufragio, la pregunta del tutorial; contestada, ya no hay escena.
+        expect(s.storyScene()?.id).toBe('tutorial');
+        s.closeStoryScene('tutorial', 1);
         expect(s.storyScene()).toBeNull();
     });
 
     it('el naufragio no vuelve tras guardar y cargar; un guardado de antes no lo ve', () => {
         const s = f.newGame('ember_vanguard', 'Nueva', 1);
         s.closeStoryScene('naufragio');
+        s.closeStoryScene('tutorial', 1);
         const again = f.load(s.save(), 2);
         expect(again.storyScene()).toBeNull();
         expect(again.rumbo()).toBe(RUMBO.rumbo.despertar.text);
@@ -81,6 +85,7 @@ describe('RUMBO-01 · partida', () => {
     it('al llegar a la marca sale su texto una sola vez y el rumbo manda a Eligio', () => {
         const s = f.newGame('mangrove_hunter', 'Nueva', 1);
         s.closeStoryScene('naufragio');
+        s.closeStoryScene('tutorial', 1);
         walk(s, m.x + 20, m.y);
         expect(s.storyScene()).toBeNull();
         walk(s, m.x + 1, m.y);
@@ -99,6 +104,7 @@ describe('RUMBO-01 · partida', () => {
         const ask = '¿Y esa marca de la orilla?';
         const s = f.newGame('ember_vanguard', 'Nueva', 1);
         s.closeStoryScene('naufragio');
+        s.closeStoryScene('tutorial', 1);
         expect(s.talk('warden_igu')!.options.some((o) => o.text === ask)).toBe(false);
         s.endDialogue();
         walk(s, m.x, m.y);
