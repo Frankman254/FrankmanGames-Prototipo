@@ -1,7 +1,7 @@
 import type { LevelColorDef } from '../../data/zonesSchema';
 import { tr } from '../../i18n';
 import { levelColor } from '../../sim/zones';
-import type { MapLandmark } from './mapState';
+import type { MapLandmark, MapStone } from './mapState';
 
 /**
  * MAPA-MAZ-01: una marca en la boca de cada mazmorra del registro (`loadDungeons`), con su nombre en
@@ -33,4 +33,9 @@ export function mapEnemyMarkers(
     return enemies
         .filter((e) => e.state !== 'dead')
         .map((e) => ({ x: e.pos.x, y: e.pos.y, color: levelColor(e.level - playerLevel, colors) }));
+}
+
+/** UI-PUL-01: las Piedras Pintadas llegan al mapa con su nombre en el idioma del jugador. */
+export function mapStones(stones: readonly MapStone[]): MapStone[] {
+    return stones.map((s) => ({ ...s, name: tr(s.name) }));
 }

@@ -10,7 +10,7 @@ import { atlasToShape } from '../../world/pageContext';
 import { plotFade } from '../../world/shape';
 import { buildZoneShapes, type ZoneShapes } from './zoneShapes';
 import { MAP_DEF } from './mapData';
-import { mapEnemyMarkers } from './mapFeedLogic';
+import { mapEnemyMarkers, mapStones } from './mapFeedLogic';
 import { headingFromFacing, questTarget } from './mapLogic';
 import { buildMapBackdrop, buildMapImage, buildMapVectors, type MapBackdrop, type MapImage, type MapVectors } from './mapImage';
 import type { DungeonFeature, MapFrame, MapLandmark, MapStone, MapWorld } from './mapState';
@@ -155,7 +155,7 @@ export function buildMapFrame(i: MapFrameInput): MapFrame {
             marker: i.session.questLog?.markerState(n.npcId) ?? null,
         })),
         loot: w.loot.map((l) => ({ x: l.pos.x, y: l.pos.y })),
-        stones: i.stones.map((s) => ({ ...s })),
+        stones: mapStones(i.stones),
         landmarks: i.landmarks,
         quest: questTarget(q, q ? w.content.quests?.[q.id] : undefined, npcPos, i.waters, w.player.pos),
         route: i.showRoute === false ? null : playerRoute(w.player),
