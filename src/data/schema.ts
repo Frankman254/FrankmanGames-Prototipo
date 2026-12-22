@@ -366,17 +366,8 @@ export interface EnemyLookDef {
   height: number;
 }
 
-/**
- * CARACTER-01: cuándo ataca un monstruo que te ve. `respectful`: no ataca a quien le saca
- * `respectLevelGap` niveles o más; `peaceful`: nunca. Los dos se defienden si les pegan (y su
- * grupo se suma). Sin el campo, agresivo: ataca en cuanto te ve, como siempre.
- */
-export type EnemyTemper = 'respectful' | 'peaceful';
-
 export interface ArchetypeDef {
   id: string;
-  /** CARACTER-01; ausente = agresivo. */
-  temper?: EnemyTemper;
   maxHealth: number;
   radius: number;
   speed: number;
@@ -405,8 +396,6 @@ export interface ArchetypeDef {
 export interface EnemiesDef {
   repathSeconds: number;
   maxRepathsPerTick: number;
-  /** CARACTER-01: niveles que el jugador debe sacar a un monstruo `respectful` para que no le ataque. */
-  respectLevelGap?: number;
   archetypes: Record<string, ArchetypeDef>;
 }
 
@@ -509,10 +498,8 @@ export function parseEnemies(raw: unknown): EnemiesDef {
     // `damageScale` (familias de franjas altas): multiplica el daño del básico y de todos los hechizos, propios o heredados.
     const k = c.num(a, 'damageScale', { min: 0.01, max: 10000, def: 1 });
     const scaled = (at: EnemyAttackDef): EnemyAttackDef => (k === 1 || at.effect === 'summon' ? at : { ...at, damageMin: at.damageMin * k, damageMax: at.damageMax * k });
-    const temper = a['temper'] === undefined || a['temper'] === 'aggressive' ? undefined : (c.str(a, 'temper', ['aggressive', 'respectful', 'peaceful']) as EnemyTemper);
     archetypes[id] = {
       id,
-      ...(temper ? { temper } : {}),
       maxHealth: c.num(a, 'maxHealth', { min: 1 }),
       radius: c.num(a, 'radius', { min: 0.1, max: 3 }),
       speed: c.num(a, 'speed', { min: 0, max: 50 }),
@@ -552,12 +539,9 @@ export function parseEnemies(raw: unknown): EnemiesDef {
     }
   }
   if (Object.keys(archetypes).length === 0) r.fail('archetypes', 'no hay ningún arquetipo');
-  const respectful = Object.values(archetypes).some((a) => a.temper === 'respectful');
-  if (respectful && o['respectLevelGap'] === undefined) r.fail('respectLevelGap', 'hace falta con arquetipos "respectful"');
   return {
     repathSeconds: r.num(o, 'repathSeconds', { min: 0.05 }),
     maxRepathsPerTick: r.num(o, 'maxRepathsPerTick', { int: true, min: 1 }),
-    ...(o['respectLevelGap'] === undefined ? {} : { respectLevelGap: r.num(o, 'respectLevelGap', { int: true, min: 1, max: 100 }) }),
     archetypes,
   };
 }

@@ -93,6 +93,4 @@ export interface TargetRef {
     readonly hidden?: boolean;
     readonly health?: number;
     readonly maxHealth?: number;
-    /** CARACTER-01: nivel del personaje, para los monstruos que respetan al fuerte. Sin él, cuenta como no más fuerte. */
-    readonly level?: number;
 }
