@@ -18,6 +18,8 @@ import {
 import type { GameEvent } from '../sim/events';
 import type { World } from '../sim/world';
 import { staticMesh, staticTexture } from './staticModels';
+import { PondKit } from './pondKit';
+import { fishSpecies, PondFish } from './pondFish';
 
 /** Color del agua en la orilla (clara, deja ver el fondo) y en el centro (honda y oscura). */
 const SHALLOW = [0.32, 0.62, 0.58, 0.45] as const;
@@ -52,6 +54,11 @@ export function waterPointAlongRay(
     return best;
 }
 
+/** CDX-PN1-02: metros del jugador a un banco a los que sus peces llevan modelo. */
+const FISH_MODEL_RANGE = 45;
+/** Hondura del lomo de los peces modelados bajo la lámina de agua (m). */
+const FISH_DEPTH = 0.12;
+
 interface Ring {
     mesh: Mesh;
     ttl: number;
@@ -83,6 +90,11 @@ export class WaterView {
     private readonly shoalMat: StandardMaterial;
     private readonly fishMat: StandardMaterial;
     private visible = true;
+    /** CDX-PN1-02: orillas, rocas y plantas del kit de Codex; se monta con el primer `sync`. */
+    private kit: PondKit | null = null;
+    /** CDX-PN1-02: peces modelados en lugar de las siluetas, cerca del jugador. */
+    private readonly pondFish: PondFish;
+    private hand = { x: 0, z: 0 };
 
     constructor(
         private readonly scene: Scene,
@@ -123,12 +135,19 @@ export class WaterView {
         this.fishMat.diffuseColor = new Color3(0.02, 0.05, 0.08);
         this.fishMat.specularColor = Color3.Black();
         this.fishMat.alpha = 0.55;
+        this.pondFish = new PondFish(scene);
     }
 
     /** Borra los círculos de bancos (modo edición: el campo nuevo puede reusar ids). */
     clearShoalMarks(): void {
         for (const m of this.shoalMarks.values()) m.node.dispose(false, false);
         this.shoalMarks.clear();
+        this.pondFish.prune(new Set());
+    }
+
+    /** Copias y triángulos del kit del estanque, y peces modelados ahora (medida de coste). */
+    get kitStats(): { copies: number; triangles: number; fish: number } {
+        return { ...(this.kit?.stats ?? { copies: 0, triangles: 0 }), fish: this.pondFish.count };
     }
 
     /** Los discos de agua, uno por estanque (modo edición: se rehacen al cambiar la forma del terreno). */
@@ -206,6 +225,7 @@ export class WaterView {
     /** Círculos de los bancos de peces: aparecen, nadan y se quitan al agotarse. */
     private syncShoals(world: World): void {
         const seen = new Set<number>();
+        const modelled = new Set<number>();
         for (const s of world.shoals?.list ?? []) {
             if (s.respawn > 0) continue;
             seen.add(s.id);
@@ -227,9 +247,23 @@ export class WaterView {
             // PN1-20: con peces en la simulación, cada silueta es un pez y se esconde si huyó o lo pescaste.
             const live = world.shoals?.fish.filter((f) => f.shoalId === s.id) ?? [];
             if (live.length) {
+                // CDX-PN1-02: cerca del jugador, cada pez lleva el modelo de una especie que pica aquí a esta hora.
+                const near = this.visible && Math.hypot(s.x - this.hand.x, s.y - this.hand.z) < FISH_MODEL_RANGE;
+                const table = spot ? world.content.lootTables[world.night && spot.nightLootTable ? spot.nightLootTable : spot.lootTable] : undefined;
                 m.fish.forEach((mesh, i) => {
                     const f = live[i];
                     const shown = !!f && (f.state === 'swim' || f.state === 'lured' || f.state === 'hooked');
+                    if (f && near && table) {
+                        const species = fishSpecies(f.id, table.entries);
+                        if (species) {
+                            modelled.add(f.id);
+                            if (!shown) this.pondFish.hide(f.id);
+                            else if (this.pondFish.place(f.id, species, f.x, y - FISH_DEPTH, f.y, f.heading, f.state)) {
+                                mesh.setEnabled(false);
+                                return;
+                            }
+                        }
+                    }
                     mesh.setEnabled(shown);
                     if (!f || !shown) return;
                     mesh.position.set(f.x - s.x, 0, f.y - s.y);
@@ -244,6 +278,7 @@ export class WaterView {
                 f.rotation.y = -a;
             });
         }
+        this.pondFish.prune(modelled);
         for (const [id, m] of this.shoalMarks) {
             if (seen.has(id)) continue;
             m.node.dispose(false, false);
@@ -318,6 +353,7 @@ export class WaterView {
     setVisible(on: boolean): void {
         for (const s of this.surfaces) s.setEnabled(on);
         this.visible = on;
+        this.kit?.setVisible(on);
     }
 
     handleEvents(events: readonly GameEvent[]): void {
@@ -351,6 +387,9 @@ export class WaterView {
             if (r.ttl <= 0) r.mesh.setEnabled(false);
         }
 
+        this.hand = { x: hand.x, z: hand.z };
+        this.kit ??= new PondKit(this.scene, this.terrain, this.ground, world.fishingSpots);
+        this.kit.update(hand.x, hand.z);
         this.syncShoals(world);
 
         const f = world.fishing;

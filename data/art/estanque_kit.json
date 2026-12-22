@@ -1,0 +1,15 @@
+{
+  "_nota": "CDX-PN1-02 (integración, 2026-12-22): kit del estanque de Codex montado en los estanques de pesca de esta lista. Solo es arte: no cambia la pesca. `spot` es un id de data/rpg/fishing.json, que coincide con un estanque de data/terrain.json. Las orillas siguen la línea donde el terreno corta el agua; `segment` es el paso entre orillas (cada pieza mide 4 m). Las cantidades son por orilla, de media. `range` son los metros desde el centro a los que el kit se enciende.",
+  "ponds": [
+    {
+      "spot": "estanque_iguanera",
+      "segment": 3.5,
+      "range": 110,
+      "rocks": 0.4,
+      "pebbles": 0.5,
+      "reeds": 0.8,
+      "lilies": 0.25,
+      "pads": 0.3
+    }
+  ]
+}

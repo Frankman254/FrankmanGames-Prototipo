@@ -226,6 +226,7 @@ export type MarkerKind =
     | 'dungeon'
     | 'dock'
     | 'workshop'
+    | 'fishery'
     | 'boat';
 
 /** Un marcador centrado en (x, y); `s` es el tamaño base en píxeles. `angle` gira la flecha del jugador. */
@@ -264,6 +265,7 @@ const MARKER_ART: Partial<Record<MarkerKind, string>> = {
     dungeon: 'mazmorra',
     dock: 'muelle',
     workshop: 'taller',
+    fishery: 'taller_pescadores',
     boat: 'lancha',
 };
 const markerImages = new Map<string, HTMLImageElement>();
@@ -394,6 +396,7 @@ export function drawMarker(
             ctx.closePath();
             break;
         case 'workshop':
+        case 'fishery':
             ctx.rect(-s * 0.7, -s * 0.5, s * 1.4, s * 1.2);
             ctx.moveTo(-s * 0.3, -s * 0.5);
             ctx.lineTo(-s * 0.3, -s * 1.1);

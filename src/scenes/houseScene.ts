@@ -1,6 +1,6 @@
 // Interiores modelados en Blender (scripts/blender/interiores.py): dos tipos de casa y el
 // salón del castillo. Cada edificio del mapa lleva una puerta que se usa al llegar.
-import { MeshBuilder, TransformNode, type Mesh, type StandardMaterial } from '@babylonjs/core';
+import { AbstractMesh, MeshBuilder, TransformNode, type Mesh, type StandardMaterial } from '@babylonjs/core';
 import type { GameData } from '../data';
 import { goldOutline } from '../render/interactOutline';
 import { solidMaterial } from '../render/materials';
@@ -31,6 +31,8 @@ export type HouseHost = Omit<BankHost, 'onBank' | 'ground' | 'switchInside'> & {
     ground?: SwitchableHeightField;
     /** `outdoor`: zona al aire libre (CLA-BARR1), con cielo y sol en vez de la luz de interior. */
     switchInside(inside: boolean, outdoor?: boolean): void;
+    /** CDX-PN1-03: una mesa de oficio de una sala (la del taller de pescadores) abre ese oficio. */
+    onStation?(profession: string): void;
 };
 
 export interface HouseProp {
@@ -74,7 +76,7 @@ export function castleGate(p: HouseProp): HouseDoor {
 
 const REACH = 1.6;
 
-type RoomId = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo' | 'barriada' | 'navidad';
+type RoomId = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo' | 'barriada' | 'navidad' | 'pescadores';
 
 /** Casa del creador en el mapa (landmark `casa_creador` o `casa_creador_espejo`). */
 export interface CreatorHouseProp extends HouseProp {
@@ -100,6 +102,10 @@ interface Room {
     /** CLA-BARR1: esquina de la zona en el mundo, lejos del mapa; la rejilla va ahí. */
     origin?: Vec2;
     outdoor?: boolean;
+    /** CDX-PN1-03: dónde va el origen del GLB de `model` en la sala (por defecto, la esquina 0, 0). */
+    modelAt?: Vec2;
+    /** CDX-PN1-03: mesas de oficio: el nodo del GLB que se pulsa, dónde se planta el jugador y qué oficio abre. */
+    stations?: readonly { node: string; pos: Vec2; profession: string }[];
 }
 
 function casaRoom(espejo: boolean): Room {
@@ -182,9 +188,35 @@ export const ROOMS: Record<RoomId, Room> = {
         origin: { ...NAVIDAD.origen },
         outdoor: true,
     },
+    // CDX-PN1-03: taller de pescadores de Iguanera (work/codex-cdxpn1-03/). El GLB va centrado: su
+    // (x, z) de glTF queda en la sala en (x + 3.4, 2.75 − z). Las mesas y el sitio de cada una salen de
+    // sus nodos (`mesa_*_modelo` y los vacíos `mesa_*`); la salida, del vacío `salida`.
+    pescadores: {
+        name: 'Taller de pescadores',
+        width: 6.8,
+        depth: 5.5,
+        zoom: 9,
+        model: 'taller_pescadores_iguanera_interior',
+        modelAt: { x: 3.4, y: 2.75 },
+        solids: [
+            { x: 1.16, z: 4.31, w: 1.44, d: 0.86 },
+            { x: 5.14, z: 4.73, w: 2.0, d: 1.04 },
+            { x: 5.9, z: 2.23, w: 0.78, d: 1.82 },
+        ],
+        start: { x: 3.4, y: 1.5 },
+        exit: { mesh: { x: 3.4, y: 0.32 }, pos: { x: 3.4, y: 1.3 } },
+        stations: [
+            { node: 'mesa_clasificacion_modelo', pos: { x: 1.65, y: 3.54 }, profession: 'fisher' },
+            { node: 'mesa_preparacion_modelo', pos: { x: 5.14, y: 3.85 }, profession: 'fisher' },
+            { node: 'mesa_redes_modelo', pos: { x: 5.16, y: 2.23 }, profession: 'fisher' },
+        ],
+    },
 };
 
-type Target = { action: 'enter'; pos: Vec2; door: HouseDoor; room: RoomId } | { action: 'leave'; pos: Vec2 };
+type Target =
+    | { action: 'enter'; pos: Vec2; door: HouseDoor; room: RoomId }
+    | { action: 'leave'; pos: Vec2 }
+    | { action: 'station'; pos: Vec2; profession: string };
 
 /** Color (y textura de assets/textures/) de cada material de los interiores. */
 const MATERIALS: Record<string, { rgb: [number, number, number]; texture?: string; crisp?: boolean }> = {
@@ -248,6 +280,7 @@ const ROOM_PIECES: Record<RoomId, ReadonlyArray<readonly [string, string]>> = {
     casaEspejo: [],
     barriada: [],
     navidad: [],
+    pescadores: [],
 };
 
 export class HouseScene {
@@ -269,6 +302,7 @@ export class HouseScene {
         houses: readonly HouseProp[],
         castles: readonly HouseProp[] = [],
         creatorHouses: readonly CreatorHouseProp[] = [],
+        fisherHouses: readonly HouseProp[] = [],
     ) {
         const scene = host.view.scene;
         this.exterior = new TransformNode('house-exterior', scene);
@@ -280,7 +314,7 @@ export class HouseScene {
             m.parent = this.exterior;
             m.material = wood;
             // En las casas se ve la puerta del modelo, con su contorno; aquí solo se recibe el clic.
-            if (name === 'house-door' || name === 'creator-house-door') m.visibility = 0;
+            if (name === 'house-door' || name === 'creator-house-door' || name === 'fisher-house-door') m.visibility = 0;
             else goldOutline(m);
             this.targets.set(m, { action: 'enter', pos: d.outside, door: d, room });
         };
@@ -288,6 +322,8 @@ export class HouseScene {
         houses.forEach((p, i) => door('house-door', houseDoor(p), 1.2, 2.1, i % 2 === 0 ? 'hogar' : 'taller'));
         for (const p of castles) door('castle-gate', castleGate(p), 4.4, 4.6, 'salon');
         for (const p of creatorHouses) this.creatorDoor(door, p);
+        // CDX-PN1-03: la puerta del taller de pescadores tiene el paso de 1,35 m del modelo.
+        for (const p of fisherHouses) door('fisher-house-door', houseDoor(p), 1.35, 2.2, 'pescadores');
         for (const id of Object.keys(ROOMS) as RoomId[]) this.buildRoom(id);
         this.door = door;
     }
@@ -301,7 +337,12 @@ export class HouseScene {
     }
 
     /** Modo edición: las puertas siguen a casas y castillos movidos o nuevos. */
-    setHouses(houses: readonly HouseProp[], castles: readonly HouseProp[], creatorHouses: readonly CreatorHouseProp[] = []): void {
+    setHouses(
+        houses: readonly HouseProp[],
+        castles: readonly HouseProp[],
+        creatorHouses: readonly CreatorHouseProp[] = [],
+        fisherHouses: readonly HouseProp[] = [],
+    ): void {
         if (!this.door) return;
         for (const mesh of [...this.targets.keys()]) {
             if (mesh.parent === this.exterior) mesh.dispose();
@@ -310,6 +351,7 @@ export class HouseScene {
         houses.forEach((p, i) => this.door!('house-door', houseDoor(p), 1.2, 2.1, i % 2 === 0 ? 'hogar' : 'taller'));
         for (const p of castles) this.door!('castle-gate', castleGate(p), 4.4, 4.6, 'salon');
         for (const p of creatorHouses) this.creatorDoor(this.door, p);
+        for (const p of fisherHouses) this.door!('fisher-house-door', houseDoor(p), 1.35, 2.2, 'pescadores');
     }
 
     get inside(): boolean {
@@ -383,6 +425,7 @@ export class HouseScene {
         this.pending = null;
         w.player.path = [];
         if (target.action === 'enter') this.enter(target.door, target.room);
+        else if (target.action === 'station') this.host.onStation?.(target.profession);
         else this.leave();
     }
 
@@ -531,7 +574,7 @@ export class HouseScene {
             m.isPickable = false;
         }
         const room = ROOMS[id];
-        if (room.model) this.loadRoomModel(root, room.model);
+        if (room.model) this.loadRoomModel(root, room);
         const W = room.width;
         // La barriada y el mapa de Navidad salen por su piedra (buildBarriada, buildNavidad).
         if (room.outdoor) {
@@ -552,11 +595,13 @@ export class HouseScene {
      * El GLB va en coordenadas de la sala: Blender (X, Y) → (x, z) con el giro de 180° (el cargador de
      * glTF deja la X y la Y de Blender en −x y −z). Los muros que tapen al personaje se recortan.
      */
-    private loadRoomModel(root: TransformNode, model: string): void {
+    private loadRoomModel(root: TransformNode, room: Room): void {
         const scene = this.host.view.scene;
+        const model = room.model!;
         const turn = new TransformNode(`${root.name}-model`, scene);
         turn.parent = root;
         turn.rotation.y = Math.PI;
+        if (room.modelAt) turn.position.set(room.modelAt.x, 0, room.modelAt.y);
         void modelFile(scene, model)
             .then((c) => {
                 const entries = c.instantiateModelsToScene((n) => `${root.name}-${n}`, false, { doNotInstantiate: true });
@@ -568,6 +613,17 @@ export class HouseScene {
                         if (m.material) mats.add(m.material);
                     }
                 for (const m of mats) new OcclusionPlugin(m);
+                // CDX-PN1-03: las mesas de oficio se pulsan, con su contorno dorado.
+                for (const st of room.stations ?? []) {
+                    const node = entries.rootNodes.flatMap((n) => [n, ...n.getDescendants(false)]).find((n) => n.name === `${root.name}-${st.node}`);
+                    const meshes = node ? [...(node instanceof AbstractMesh ? [node] : []), ...node.getChildMeshes(false)] : [];
+                    if (meshes.length === 0) console.warn(`[casa] ${model}: falta la mesa ${st.node}`);
+                    for (const m of meshes) {
+                        m.isPickable = true;
+                        goldOutline(m);
+                        this.targets.set(m as Mesh, { action: 'station', pos: { ...st.pos }, profession: st.profession });
+                    }
+                }
             })
             .catch((e: unknown) => console.warn(`[casa] no se pudo cargar ${model}`, e));
     }

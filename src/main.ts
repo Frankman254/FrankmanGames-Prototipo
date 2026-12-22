@@ -91,7 +91,7 @@ import { CRYPT_DUNGEON_ID, loadDungeons } from './data/dungeonSchema';
 import { CryptScene } from './scenes/cryptScene';
 import { FireflyView } from './render/fireflyView';
 import { BANK_LOCATION, BankScene } from './scenes/bankScene';
-import { HouseScene } from './scenes/houseScene';
+import { HouseScene, houseDoor } from './scenes/houseScene';
 import { SwitchableHeightField } from './world/switchableGround';
 import { FALLBACK_TEXT, pointInZone, resolveInteriorPlace, resolvePlace, type PlaceWorld } from './world/placement';
 import { floorTitle, useDungeonKey } from './world/dungeon';
@@ -278,6 +278,8 @@ const streetView: StreetView | null = benchMode ? null : new StreetView(view.sce
 // RUMBO-01: la marca de la orilla de Iguanera (primera pista del Socio).
 const shoreMark: ShoreMarkView | null = benchMode ? null : new ShoreMarkView(view.scene, view.groundExact);
 let boats = parseBoats(stonesJson);
+/** CDX-PN1-03: el taller de pescadores de Iguanera (landmark de vegetation.json), con su interior. */
+const FISHER_HOUSE = 'taller_pescadores_iguanera_exterior';
 const landmarks = new LandmarkView(
     view.scene,
     view.groundExact,
@@ -299,6 +301,8 @@ if (!benchMode) {
             // 180° para que rotDeg cuente desde −Z, y se asienta en el suelo de su puerta de reja.
             if (isCasaCreador(p.model))
                 return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: casaCreadorDoor(p).door };
+            // CDX-PN1-03: el taller de pescadores también tiene la fachada en −Y de Blender.
+            if (p.model === FISHER_HOUSE) return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: houseDoor(p).door };
             return { ...landmarkPiece(p), x: p.x, y: p.y, rotDeg: p.rotDeg, ...(afloat ? { afloat: afloat.draft } : {}) };
         }),
         // PN1-06: tramos de muelle de Codex (CDX-VIEJO-02) sobre cada muelle, a la altura del tablado.
@@ -783,10 +787,15 @@ const houses: HouseScene | null = benchMode
               resumeOutdoor,
               nextSeed: () => data.loadTest.seed + ++runIndex,
               switchInside: switchInterior,
+              onStation: (profession) => {
+                  if (!world.player.alive || world.character.spectral.active) return;
+                  menus?.showProfessions(profession);
+              },
           },
           loadWorldData().vegetation.props.filter((p) => p.kind === 'house'),
           loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && p.model === 'castillo'),
           loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && isCasaCreador(p.model)),
+          loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && p.model === FISHER_HOUSE),
       );
 /**
  * Cajas sólidas que no salen de `buildProps` (el modo edición las rehace y se
@@ -1015,6 +1024,7 @@ function editorApply(
                             overworld.vegetation.props.filter((p) => p.kind === 'house'),
                             overworld.vegetation.props.filter((p) => p.kind === 'landmark' && p.model === 'castillo'),
                             overworld.vegetation.props.filter((p) => p.kind === 'landmark' && isCasaCreador(p.model)),
+                            overworld.vegetation.props.filter((p) => p.kind === 'landmark' && p.model === FISHER_HOUSE),
                         ),
                 },
                 files,
@@ -3054,6 +3064,7 @@ const LANDMARK_MODEL_TO_KIND: Record<string, string> = {
     lancha: 'boat',
     casa_creador: 'house',
     casa_creador_espejo: 'house',
+    [FISHER_HOUSE]: 'fishery',
 };
 
 /** Minimapa y mapa grande: jugador, cámara, marcadores, piedras de viaje y objetivo de la misión. */
@@ -3063,7 +3074,7 @@ function mapFrame(s: GameSession): MapFrame {
         .filter((p) => p.kind === 'landmark' && p.model)
         .map((p) => {
             const kind = LANDMARK_MODEL_TO_KIND[p.model!];
-            return kind ? { x: p.x, y: p.y, kind, name: p.model } : null;
+            return kind ? { x: p.x, y: p.y, kind, name: p.model === FISHER_HOUSE ? 'Taller de pescadores' : p.model } : null;
         })
         .filter((l): l is NonNullable<typeof l> => l !== null);
     // DUN-06: puntos de interés del piso de la cripta.

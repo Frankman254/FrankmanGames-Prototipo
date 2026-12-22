@@ -102,6 +102,7 @@
     { "kind": "house", "x": 250.41, "y": 234.29, "w": 6, "d": 6, "rotDeg": 0 },
     { "kind": "landmark", "model": "casa_creador_espejo", "x": 155, "y": 221, "w": 6.5, "d": 12, "rotDeg": 0 },
     { "kind": "landmark", "model": "casa_creador", "x": 165, "y": 221, "w": 6.5, "d": 12, "rotDeg": 0 },
+    { "_nota": "CDX-PN1-03: taller de pescadores de Iguanera, al norte del estanque (PN1-20), con la puerta al agua (+Y). Fuera de la arboleda de cedros de PN1-21 (720, 215), cuyos árboles le atravesaban la casa, y lo bastante lejos del agua para que su asiento (huella + 1 m + 5 m de caída) no toque la orilla.", "kind": "landmark", "model": "taller_pescadores_iguanera_exterior", "x": 748, "y": 188, "w": 7.6, "d": 7.2, "rotDeg": 180 },
     { "kind": "landmark", "model": "casa_creador_espejo", "x": 175, "y": 221, "w": 6.5, "d": 12, "rotDeg": 0 },
     { "kind": "landmark", "model": "casa_creador", "x": 185, "y": 221, "w": 6.5, "d": 12, "rotDeg": 0 },
     { "kind": "lamp", "x": 160, "y": 206.45, "w": 0.4, "d": 0.4, "rotDeg": 0 },

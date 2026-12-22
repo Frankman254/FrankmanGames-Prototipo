@@ -216,11 +216,11 @@ function classifyFamily(name: string): string {
   // Fauna (aves, mamíferos, marinos, insectos)
   if (/^(aguila|ave_|buho$|caiman|calamar|cangrejo|garza|jaguar|pecari|jabali|ostra|medusa|tiburon|tapir|neque|perla$|tortuga|rana_|sapo_|zancudo|alma|chitra|jiron|crestalba|quetzal|pavo|falcopama)/.test(base)) return 'fauna';
   // Estructuras del mundo
-  if (/^(casa|castillo|iglesia|lancha|trapiche|huacas)/.test(base)) return 'estructuras';
+  if (/^(casa|castillo|iglesia|lancha|trapiche|huacas|taller_)/.test(base)) return 'estructuras';
   // Props de mazmorra / decoración
   if (/^(cofre|pozo|estandarte|farola|prop_)/.test(base)) return 'props';
   // Catálogos / kits modulares
-  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada)/.test(base) ||
+  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada|estanque)/.test(base) ||
       /^(corotu|guayacan|arboles_bosque|arboles_costa)$/.test(base)) return 'catalogos';
   // Mazmorra
   if (/^mazmorra/.test(base)) return 'mazmorra';

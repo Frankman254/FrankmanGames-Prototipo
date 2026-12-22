@@ -10,7 +10,7 @@ const TEXTURES: Record<string, string> = import.meta.glob('/assets/textures/*.pn
     eager: true,
 });
 const STATIC_FILES: Record<string, string> = import.meta.glob(
-    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque,arboles_costa,vegetacion_codex,flora_laminas,piedra_viaje}.glb',
+    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque,arboles_costa,vegetacion_codex,flora_laminas,piedra_viaje,estanque}.glb',
     { query: '?url', import: 'default', eager: true },
 );
 
@@ -130,6 +130,7 @@ export async function loadStaticModels(): Promise<void> {
                 '/assets/models/vegetacion_codex.glb',
                 '/assets/models/flora_laminas.glb',
                 '/assets/models/piedra_viaje.glb',
+                '/assets/models/estanque.glb',
                 '/assets/models/objetos.glb',
                 '/assets/models/mazmorra.glb',
             ].includes(file);
@@ -139,6 +140,11 @@ export async function loadStaticModels(): Promise<void> {
 }
 
 /** Malla nueva con la geometría de una pieza. */
+/** Si la pieza está cargada (CDX-PN1-02: el estanque se queda sin kit si falta `estanque.glb`). */
+export function hasStaticPiece(piece: string): boolean {
+    return library.has(piece);
+}
+
 export function staticMesh(scene: Scene, piece: string, name = piece): Mesh {
     const g = library.get(piece);
     if (!g) throw new Error(`[modelos] falta la pieza ${piece}`);

@@ -134,6 +134,10 @@ const EXCEPTIONS: Record<string, string> = {
   'diablo_rojo.glb': 'Enemigo; sin validador de grupo asignado',
   'hechicero_volcan.glb': 'Enemigo; sin validador de grupo asignado',
   'zorro.glb': 'Enemigo; sin validador de grupo asignado',
+  // CDX-PN1-02 y CDX-PN1-03: validados por Codex en su entrega; el taller se aligera con scripts/blender/aligerar_taller_pescadores.py
+  'estanque.glb': 'Kit del estanque de Codex unido por scripts/integrar_estanque.py; validado en work/codex-cdxpn1-02/ (validar.py) y en tests/render/cdx_pn1_02_estanque.test.ts',
+  'taller_pescadores_iguanera_exterior.glb': 'Taller de Codex; validado en work/codex-cdxpn1-03/ (validar.py), aligerado con scripts/blender/aligerar_taller_pescadores.py',
+  'taller_pescadores_iguanera_interior.glb': 'Taller de Codex; validado en work/codex-cdxpn1-03/ (validar.py), aligerado con scripts/blender/aligerar_taller_pescadores.py',
   // MASC-SKINS (creador, 2026-12-22): mascotas de Codex con seis aspectos; su validación está en la entrega
   'buho_skins.glb': 'Mascota de Codex con KHR_materials_variants; validada en work/codex-mascotas-skins/ (validar.py), sin validador en scripts/blender/',
   'tortuga_skins.glb': 'Mascota de Codex con KHR_materials_variants; validada en work/codex-mascotas-skins/ (validar.py), sin validador en scripts/blender/',

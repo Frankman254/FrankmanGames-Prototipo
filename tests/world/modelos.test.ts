@@ -61,6 +61,10 @@ describe('assets/models', () => {
             'piedra_rebanada.glb',
             // CDX-BLENDER-02: la Piedra Pintada tallada de las Piedras de viaje, fija; el cristal lo anima el juego.
             'piedra_viaje.glb',
+            // CDX-PN1-02 y CDX-PN1-03: kit del estanque e interior y exterior del taller de pescadores, fijos.
+            'estanque.glb',
+            'taller_pescadores_iguanera_exterior.glb',
+            'taller_pescadores_iguanera_interior.glb',
         ];
         const missing = readdirSync(DIR).filter(
             (f) => f.endsWith('.glb') && !FIXED.includes(f) && clips(f).length === 0,

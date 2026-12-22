@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-22 · CDX-PN1-02 y CDX-PN1-03, estanque y taller de pescadores (Claude, «PN1 · Oficios y pesca»)
+
+- Kit del estanque: 14 piezas de Codex en `assets/models/estanque.glb` (unidas con `scripts/integrar_estanque.py`), colocadas por reglas (`data/art/estanque_kit.json`, `src/render/pondKit.ts`). Las orillas llevan un tinte frío: con los colores de Codex el barro salía rojo bajo el sol del juego. Se saltan las orillas que caían en la unión de dos lóbulos. Resultado: 99 copias, unos 251 000 triángulos y 74–100 FPS en el Mac.
+- Peces: los seis GLB de Codex (`assets/models/peces/`) siguen la IA de PN1-20 con sus clips de nadar, picar y huir (`src/render/pondFish.ts`). El hash que elige la especie tenía un sesgo (87 % en vez de 75 %) y se cambió; la prueba no se relajó.
+- Taller de pescadores: exterior en Iguanera al norte del estanque, con la puerta al agua, fuera de la arboleda de cedros de PN1-21 (en el primer sitio los cedros le atravesaban la casa y su asiento hundía la orilla). Tiene icono en el mapa y una sala `pescadores` cuyas tres mesas abren el oficio de Pescador. No hay recetas de pesca, así que no se añadió ninguna cifra. Los dos GLB pasaban del tope de estructuras (67 000 y 57 000 triángulos): `scripts/blender/aligerar_taller_pescadores.py` decima la cubierta, la utilería y las mesas desde los editables de Codex y los deja en 46 800 y 43 900, con los mismos nodos; antes y después en `work/claude-cdx-pn1-03/aligerar/`.
+- Registrados antes en `PROCEDENCIA.md` (FrankmanGames / Codex, licencia propia). Editables en `arte/blender/estanque/` y `arte/blender/taller_pescadores/`.
+- Pruebas: `tests/render/cdx_pn1_02_estanque.test.ts`, `tests/render/cdx_pn1_03_taller.test.ts`; los tres GLB nuevos entran en las listas de modelos fijos, validadores y familias de tope (catálogo el estanque, estructura el taller), y si falta `estanque.glb` el estanque sigue sin kit. Electron: `work/claude-cdx-pn1-02/capturas/` (día, noche y una perca) y `work/claude-cdx-pn1-03/capturas/` (exterior, entrada, interior, mesa con el oficio, salida y mapa).
+
 ## 2026-12-22 · MASC-SKINS, aspectos del búho y la tortuga (Claude, «Inicio y hada»)
 
 - Autorización del creador: «Sí, intégralas». `buho_skins.glb` y `tortuga_skins.glb` de Codex pasan a `assets/models/` y sus editables a `arte/blender/`, registrados antes en `PROCEDENCIA.md`. Se integran ya con los pesos corregidos de CDX-PUL-01a (`work/codex-cdxpul01/`); los hashes de las dos versiones están en `work/claude-pn1-inicio/masc-skins/hashes.txt`.
