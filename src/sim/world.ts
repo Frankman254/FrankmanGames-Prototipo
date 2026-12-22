@@ -560,8 +560,6 @@ export class World implements SessionWorld {
                     spawnBlocked: (p) => insideStreet(p.x, p.y) || insideLot(p.x, p.y),
                     // LOBO-01: los monstruos de zona nacen lejos de los caminos (`pathClearance` en zones.json).
                     ...(z.paths ? { pathDistance: (p: Vec2) => pathEdgeDistance(z.paths!, p.x, p.y) } : {}),
-                    // LOBO-01: los monstruos de zona nacen lejos de los caminos (`pathClearance` en zones.json).
-                    ...(z.paths ? { pathDistance: (p: Vec2) => pathEdgeDistance(z.paths!, p.x, p.y) } : {}),
                     ...(z.shared ? { active: (p: Vec2) => z.shared!.isActive(p.x, p.y) } : {}),
                     playerPos: () => this.player.pos,
                     levelRange: (archetype) => this.levelRangeOf(archetype),
