@@ -1,8 +1,10 @@
 // EQUIPO-AVISO (creador, 2026-12-20, pregunta 34): al recibir un arma o ropa, aviso
 // muy claro de equiparla, que se va al hacerlo.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLanguage } from '../../src/i18n';
 import { equipHint, equipHints } from '../../src/rpg/equipHint';
 import { RpgSessionFactory } from '../../src/rpg/session';
+import { equipHintTexts } from '../../src/ui/menus/equipHintText';
 import { content } from './helpers';
 
 const f = new RpgSessionFactory(content());
@@ -83,5 +85,25 @@ describe('EQUIPO-AVISO · aviso para equiparse', () => {
     it('la sesión lo expone para la interfaz', () => {
         const s = f.newGame('ember_vanguard', 'Nuevo', 1);
         expect(s.equipHint()).toEqual(equipHint(s.character));
+    });
+});
+
+describe('EQUIPO-AVISO · textos de la tarjeta en inglés (lo vio «Mapa»)', () => {
+    afterEach(() => setLanguage('es'));
+
+    it('en inglés, título, instrucciones y pieza salen en inglés', () => {
+        setLanguage('en');
+        const t = equipHintTexts('Espada corta', 2, false, 'B');
+        expect(t.title).toBe('Gear up: Short sword');
+        expect(t.how).toBe('Open the backpack (B) and double-click the glowing piece.');
+        expect(t.more).toBe('And 2 more pieces are waiting in the backpack.');
+        expect(equipHintTexts('Chaleco acolchado', 1, true, 'B').more).toBe('And 1 more piece is waiting in the backpack.');
+        expect(equipHintTexts('Chaleco acolchado', 0, true, 'B').how).not.toMatch(/[áéíóúñ]|pieza/);
+    });
+
+    it('en español no cambia', () => {
+        const t = equipHintTexts('Espada corta', 0, false, 'B');
+        expect(t.title).toBe('Equípate: Espada corta');
+        expect(t.more).toBeNull();
     });
 });

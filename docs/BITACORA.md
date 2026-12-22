@@ -31,6 +31,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
   - r13: diálogo sin la tarjeta de equipo.
   - Al recargar, el naufragio no vuelve. Esc lo salta.
 - Todos los textos son `PROPUESTA`. Los dos de la opción de Eligio («¿Y esa marca de la orilla?», «Mejor no la piso.») son míos.
+- Retoques de EQUIPO-AVISO pedidos por el coordinador. En inglés, la tarjeta salía en español: el nombre de la pieza no se traducía y la caché de la tarjeta no miraba el idioma. Ahora los textos salen de `src/ui/menus/equipHintText.ts`, con prueba en inglés en `tests/rpg/equipoAviso.test.ts`. Además, la tarjeta se oculta bajo la escena de la marca. Electron en inglés: `work/claude-rumbo01/shots/e1-tarjeta-ingles.jpg` y `e2-marca-sin-tarjeta.jpg`.
 
 ## 2026-12-21 · PRIN-NIVEL, la historia no se acaba por nivel (Claude, «Misiones»)
 
