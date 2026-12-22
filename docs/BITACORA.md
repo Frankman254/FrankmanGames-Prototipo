@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+
+## 2026-12-21 · XP-TOPE, tres alternativas de límite a la XP por muerte (Claude, «Oficios»)
+
+- Por qué pasa: la XP base del monstruo crece con su propio nivel y el bono por reto la multiplica hasta ×1,6. En grupo, el bono usa la suma de niveles del grupo. A nivel 9, un `baru_lookout` de nivel 45 da 19 282 XP (237 % de un nivel); tres quetzales de nivel 26, 30 087.
+- Alternativas en `src/rpg/xpCap.ts`, que el juego no usa: A, techo de un cuarto de nivel por muerte; B, por encima de jugador +3 la XP baja con el coste del nivel del monstruo; C, saturación suave hacia medio nivel. El medidor las aplica con `--tope-xp A|B|C`.
+- En la rebanada ninguna cambia el ritmo: semillas 1 y 2, del 1 al 10 en 50–58 min, principales 38–39 %. A y C solo recortan muertes del nivel 1, menos de 40 XP por partida; B no recorta nada.
+- Casos extremos a nivel 9 contra nivel 45: A 25 %, B 10 %, C 50 % de un nivel. Los retos de +2 y +3 quedan intactos desde el nivel 4. Recomendación para el creador: A + B; el límite es por muerte, no por combate.
+- Pruebas: `tests/rpg/xpTope.test.ts` (9), `tests/rebanada` (7). Tabla en `work/claude-pn1-oficios/xp-tope/TABLA.md`. No es jugable, así que no hay prueba en Electron.
 ## 2026-12-20 · CDX-PN1-04, conjunto inicial de Iguanera (Codex)
 
 - Diseño y modelado de las seis piezas en Blender, con ajuste a cada héroe y seis iconos originales. Los seis editables y las dos láminas UHD están en `work/codex-cdxpn1-04/`. Regeneración con `scripts/blender/set_iguanera.py` y respaldo del catálogo mediante `iguanera_respaldo.py` y `catalogo_iguanera.py`.
