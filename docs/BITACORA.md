@@ -35,6 +35,18 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Pruebas: `tests/sim/lobo01_caminos.test.ts` (mapa de prueba con y sin despeje; recorrido por los caminos de la rebanada sin monstruos a menos de 15 m ni a la vista, y lobos alfa a 40 m o más). `mundoClima` «nacen en grupos» pasa a tres semillas con el mismo umbral por semilla: con menos grupos junto al inicio, la semilla 5 sola sacaba cinco grupos de uno seguidos; el reparto de tamaños es el mismo (45 % de grupos de varios con despeje, 47 % sin él).
 - Electron: recorrido de 66 puntos (cada 20 m) por el camino principal del pueblo hacia el este, el de la Cocuyera, los dos que salen de la Fonda, el ramal de (437, 2) y los del este de (634, 244), a nivel 5: ningún monstruo en persecución, ninguno a menos de 16 m y ningún lobo alfa a menos de 60 m. Evidencia en `work/claude-reb14/lobo/` y `work/claude-reb14/cocuyos/shots/lobo-ruta-*.jpg`.
 
+## 2026-12-21 · PELEAS-01 y FLECHA-MED, peleas de la rebanada y Flecha de caza medidas (Claude, «Oficios»)
+
+- Solo medición; `data/` no cambia. Banco de peleas con las tres clases «preparadas», contra normales, grupos, élites y el jefe de su franja (niveles 1–10), en dos modos: hechizos y pociones, y solo golpes básicos.
+- Con hechizos, los normales caen en 1–3 s haciendo 0–4 % de daño, y las élites en 2–6 s: tienen el doble de vida que un normal. No hay esponjas. Con solo golpes básicos, la Tejedora tarda el doble que las otras dos clases.
+- `a1_despertar`, recién creado: con el kit puesto, solo básicos y sin esquivar, se muere a los 10–15 s (se confirma el hallazgo de «Inicio y hada»). Sin equipar es aún peor. Con hechizos, las tres clases ganan siempre en 4–12 s.
+- Flecha de caza, probada en memoria con costes 8, 10 y 12:
+  - en una pelea normal la Puntería no se acaba con ningún coste, y desde el nivel 5 la Flecha hace un cuarto o un tercio del daño;
+  - en oleadas seguidas se vacía a los 17–27 s con 8;
+  - subirla solo limpia menos y no cambia la subida del 1 al 10 (55–61 min con 8).
+  - Propuesta: mantener 8. Si se quiere que alterne antes, la palanca es la recuperación de Puntería, que es de 4,5 por segundo en todos los niveles.
+- Evidencia: `work/claude-peleas-01/NOTAS.md` y `work/claude-flecha-med/NOTAS.md`.
+
 ## 2026-12-21 · PESCA-RITMO, el Pescador sube como los demás oficios (Claude, «Oficios»)
 
 - `data/rpg/professions.json`: `fishingXp` pasa de 10 a 25 por captura (`PROPUESTA`; creador, 2026-12-20, pregunta 8). No cambia cómo se pesca: siguen igual los bancos, la picada, los peces y la XP que baja con la distancia de nivel.
