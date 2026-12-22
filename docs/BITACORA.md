@@ -3,6 +3,16 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-22 · CDX-PN1-01, signos de misión 3D sobre los PNJ (Claude, «PN1 · Misiones»)
+
+- Los tres sellos de Codex (`work/codex-cdxpn1-01/`) pasan a `assets/models/mision/` y sus editables a `arte/blender/`, registrados antes en `PROCEDENCIA.md`.
+- `src/render/npcView.ts` carga las tres mallas una vez y pone una copia por PNJ y estado (el estado sigue saliendo de `QuestLog.markerState`). El signo mira a la cámara y se inclina hacia ella para no verse aplastado desde arriba. Se mece ±24° y sube y baja unos 10 cm cada 2 s, con los números de los clips `giro` y `vaiven` del GLB animados por código y desfasados por PNJ. Mide ~1 m a escala 1,5 y va 25 cm más alto que el dibujo para no tapar el cartel. Mientras carga, sale el dibujo de antes.
+- Una vuelta entera, como pedía la orden, dejaba el signo de canto (una raya) la mitad del tiempo. Por eso se queda de frente y se mece, como en los clips de Codex.
+- Mapa y minimapa siguen con el dibujo de `questMarkerArt.ts`. Los PNG de 32, 64 y 128 de Codex no se usan todavía.
+- Pruebas: `tests/render/cdx_pn1_01_marcadores.test.ts` (archivos y procedencia, tamaño y centro de cada GLB, vaivén, orientación hacia la cámara, uso en la vista).
+- Electron: la pescadora Marina Junco y la sargento Odila Brezo con «?» apagado y «?» dorado, y con «!» las dos, de día y de noche. Odila se lee a unos 14 m del jugador con la cámara alejada al máximo. Evidencia en `work/claude-pn1-misiones/cdx-pn1-01/` (`lamina-estados.jpg` y las tomas `dia-*` y `noche-*-cerca`; las `*-lejos` quedaron tapadas por árboles).
+
+
 ## 2026-12-21 · CARACTER-01, carácter de los monstruos (Claude, «REB-14»)
 
 - `data/enemies.json`: cada arquetipo puede llevar `temper`. Sin él (o con `aggressive`) ataca en cuanto te ve, como siempre; `respectful` no ataca a quien le saca `respectLevelGap` (3, PROPUESTA) niveles o más; `peaceful` no ataca nunca. No se hereda por `base`. `src/sim/enemies.ts` (`provokedBy`) lo mira solo en reposo: si le pegan, se defiende, y la cohesión de grupo de siempre suma al resto. La mascota (y el lobo invocado) no elige a un monstruo quieto que no atacaría a su dueño. El nivel llega en la referencia del jugador y de los compañeros (`src/sim/participants.ts`, `World`).

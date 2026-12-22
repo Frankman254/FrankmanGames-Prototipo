@@ -57,6 +57,7 @@ Iguanera → lancha → Pedasol → Sabanas → Comejenal Mayor, más las mision
 | PN1-20 | «Oficios» | Bloqueada por CDX-PN1-02 | Estanque con su kit | — |
 | CDX-PN1-01…04 | Codex | Autorizada (creador, 2026-12-15 y 2026-12-16) | Marcadores de misión, kit del estanque y piezas de la isla; detalle en el histórico | Integra la sesión de la fila |
 | CDX-PN1-01 (integración) | Claude «PN1 · Misiones» | Hecha (2026-12-22) | Los signos «!», «?» dorado y «?» apagado de Codex flotan sobre los PNJ como mallas 3D de cara a la cámara, con el vaivén de sus clips. Mapa y minimapa siguen con el dibujo de `questMarkerArt` (no usan los PNG de Codex) | Revisión visual del creador |
+| CDX-PN1-01 (integración) | Claude «PN1 · Misiones» | Hecha (2026-12-22) | Los signos «!», «?» dorado y «?» apagado de Codex flotan sobre los PNJ como mallas 3D de cara a la cámara, con el vaivén de sus clips. Mapa y minimapa siguen con el dibujo de `questMarkerArt` (no usan los PNG de Codex) | Revisión visual del creador |
 | CDX-PN1-04 | Codex | Integrada para revisión visual (2026-12-20) | Set Iguanera: seis piezas ajustadas a los seis héroes VRoid, iconos propios y seis partidas de desarrollo. Balance y adquisición normales pendientes de aprobación | `work/codex-cdxpn1-04/`: láminas 4K, validación de rig y capturas en Electron |
 
 # P2 · Calidad visual y jugabilidad

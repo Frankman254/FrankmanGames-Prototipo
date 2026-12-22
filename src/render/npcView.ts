@@ -9,12 +9,23 @@ import {
     Mesh,
     MeshBuilder,
     StandardMaterial,
+    TransformNode,
     type AbstractMesh,
+    type AssetContainer,
     type Scene,
 } from '@babylonjs/core';
 import { language } from '../i18n';
 import type { NpcMarkerState } from '../rpg/contracts';
-import { drawQuestMarker } from './questMarkerArt';
+import {
+    drawQuestMarker,
+    QUEST_MARKER_MODELS,
+    QUEST_MARKER_SCALE,
+    questMarkerFacing,
+    questMarkerPhase,
+    questMarkerPose,
+    questMarkerTilt,
+} from './questMarkerArt';
+import { loadModelContainer } from './modelContainer';
 import type { World } from '../sim/world';
 import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import type { HeightField } from '../world/terrain';
@@ -27,7 +38,11 @@ interface NpcEls {
     sign: Mesh;
     /** Sólo los mercaderes. */
     coin: Mesh | null;
+    /** Signo dibujado: respaldo mientras no ha cargado la malla de su estado. */
     marker: Mesh;
+    /** CDX-PN1-01: una copia de la malla por estado, creada la primera vez que hace falta. */
+    marker3d: Partial<Record<NpcMarkerState, TransformNode>>;
+    phase: number;
     x: number;
     z: number;
     /** Nombre y oficio pintados en el cartel: si cambian, hay que rehacerlo. */
@@ -56,10 +71,18 @@ const ANIMATE_RANGE = 60;
  */
 const SIGN_LIFT = 1.15;
 
+const MARKER_URLS: Record<string, string> = import.meta.glob('/assets/models/mision/*.glb', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+});
+
 export class NpcView {
     private readonly npcs = new Map<string, NpcEls>();
     private readonly coinMat: StandardMaterial;
     private readonly markerMats: Record<NpcMarkerState, StandardMaterial>;
+    /** CDX-PN1-01: plantillas cargadas de los signos 3D (sin ellas, el dibujo). */
+    private readonly markerModels: Partial<Record<NpcMarkerState, AssetContainer>> = {};
     private time = 0;
     /** Idioma con el que se pintaron los carteles. */
     private signLanguage = language();
@@ -81,6 +104,16 @@ export class NpcView {
             ready: this.markerMaterial('ready'),
             active: this.markerMaterial('active'),
         };
+        for (const kind of Object.keys(QUEST_MARKER_MODELS) as NpcMarkerState[]) {
+            const url = MARKER_URLS[QUEST_MARKER_MODELS[kind]];
+            if (!url) continue;
+            loadModelContainer(url, scene).then(
+                (c) => {
+                    this.markerModels[kind] = c;
+                },
+                (e: unknown) => console.warn('[npcView] signo de misión sin cargar', kind, e),
+            );
+        }
     }
 
     /** Malla de un PNJ → su id (picking del clic). */
@@ -105,7 +138,10 @@ export class NpcView {
             els.model.root.setEnabled(on);
             els.model.setPaused?.(!on);
             els.sign.setEnabled(on);
-            if (!on) els.marker.setEnabled(false);
+            if (!on) {
+                els.marker.setEnabled(false);
+                for (const n of Object.values(els.marker3d)) n.setEnabled(false);
+            }
             els.coin?.setEnabled(on);
         }
     }
@@ -145,10 +181,23 @@ export class NpcView {
             const d2 = dx * dx + dz * dz;
             els.sign.isVisible = d2 < SIGN_RANGE * SIGN_RANGE;
             const mk = marker?.(n.npcId) ?? null;
-            els.marker.setEnabled(mk !== null);
+            const node = mk ? this.marker3dOf(n.npcId, els, mk) : null;
+            for (const [k, other] of Object.entries(els.marker3d)) if (k !== mk) other.setEnabled(false);
+            els.marker.setEnabled(mk !== null && node === null);
             if (mk) {
-                els.marker.material = this.markerMats[mk];
-                els.marker.position.set(els.x, top + SIGN_LIFT + 0.95 + Math.sin(this.time * 2.6) * 0.1, els.z);
+                const pose = questMarkerPose(this.time, els.phase);
+                // El 3D mide ~1 m: más alto que el dibujo, para no tapar el cartel del nombre.
+                const y = top + SIGN_LIFT + (node ? 1.2 : 0.95) + pose.bob;
+                if (node) {
+                    node.setEnabled(true);
+                    node.position.set(els.x, y, els.z);
+                    const cam = this.scene.activeCamera?.globalPosition;
+                    node.rotation.y = (cam ? questMarkerFacing(els.x, els.z, cam.x, cam.z) : 0) + pose.yaw;
+                    node.rotation.x = cam ? -questMarkerTilt(cam.y - y, Math.hypot(cam.x - els.x, cam.z - els.z)) : 0;
+                } else {
+                    els.marker.material = this.markerMats[mk];
+                    els.marker.position.set(els.x, y, els.z);
+                }
             }
             if (els.coin) {
                 els.coin.setEnabled(mk === null);
@@ -223,7 +272,34 @@ export class NpcView {
         marker.billboardMode = Mesh.BILLBOARDMODE_ALL;
         marker.isPickable = false;
         marker.setEnabled(false);
-        return { model, sign, coin, marker, x: 0, z: 0, signKey };
+        return { model, sign, coin, marker, marker3d: {}, phase: questMarkerPhase(id), x: 0, z: 0, signKey };
+    }
+
+    /**
+     * CDX-PN1-01: la copia de la malla de `kind` para este PNJ (null si aún no cargó). Los clips
+     * `giro` y `vaiven` del archivo no se usan: el giro y el vaivén van por código
+     * (`questMarkerPose`), sin un grupo de animación por PNJ. Materiales compartidos.
+     */
+    private marker3dOf(id: string, els: NpcEls, kind: NpcMarkerState): TransformNode | null {
+        const have = els.marker3d[kind];
+        if (have) return have;
+        const tpl = this.markerModels[kind];
+        if (!tpl) return null;
+        const inst = tpl.instantiateModelsToScene((name) => `npc-marker-${id}-${kind}:${name}`, false, {
+            doNotInstantiate: true,
+        });
+        for (const g of inst.animationGroups) {
+            g.stop();
+            g.dispose();
+        }
+        const holder = new TransformNode(`npc-marker3d-${id}-${kind}`, this.scene);
+        holder.scaling.setAll(QUEST_MARKER_SCALE);
+        for (const r of inst.rootNodes) {
+            r.parent = holder;
+            for (const m of r.getChildMeshes(false)) m.isPickable = false;
+        }
+        els.marker3d[kind] = holder;
+        return holder;
     }
 
     /**
@@ -307,6 +383,8 @@ export class NpcView {
         els.sign.dispose(false, false);
         els.coin?.dispose(false, false);
         els.marker.dispose(false, false);
+        // Los materiales son de la plantilla, compartidos: no se tiran con la copia.
+        for (const n of Object.values(els.marker3d)) n.dispose(false, false);
     }
 
     private nameOf(id: string): string {
