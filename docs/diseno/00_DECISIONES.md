@@ -272,3 +272,23 @@ Responde a las preguntas 1–40 de [ACCIONES_CREADOR_HASTA_2026-12-20](../histor
 ## Decisión del creador (2026-12-21): salida despejada
 
 **Al salir de cualquier interior** (banco, casa, cripta), los grupos de monstruos que no estén en combate y tengan su ancla a menos de `minSpawnDistance` (24 m, `PROPUESTA` de `data/zones.json`) de la salida se retiran y vuelven a nacer lejos, igual que el cambio de grupos al anochecer. Los que ya pelean se quedan. Respuesta literal: «Despejar la salida» (SAL-DESPEJE-01).
+
+## Decisión del creador (2026-12-21): enseñar el primer hechizo
+
+**Antes de la primera pelea** (las tijeretas de `a1_despertar`) el jugador aprende a lanzar el primer hechizo de su barra, con tutorial y sin él. Motivo: PELEAS-01 midió que con solo golpes básicos se muere en esa pelea y que con hechizos las tres clases ganan. Respuesta literal: «Sí, enseñarlo» (HECHIZO-AVISO). Cómo se enseña (paso del tutorial y tarjeta), sus textos y la recompensa del paso son `PROPUESTA`.
+
+## Decisión del creador (2026-12-21): carácter de los monstruos
+
+Respuesta literal: «deberian haber bichos que cuando son de nivel inferior al tuyo no te pueda agredir hasta que tu empieces a pegarles, y tambien deberian haber bichos que aunque sean de nivel alto no sean agresivos hesta que entremos en combate».
+
+- **Monstruos de nivel inferior:** algunos no atacan a quien los supera en nivel hasta que este les pega.
+- **Monstruos pacíficos:** algunos no atacan nunca hasta que se entra en combate con ellos, aunque sean de nivel alto.
+- Qué monstruos tienen cada carácter y cuántos niveles cuentan como «inferior» son `PROPUESTA` para el creador (CARACTER-01).
+
+## Decisión del creador (2026-12-21): RUMBO-01 sin compañero de travesía
+
+Respuesta literal: «creo que lo de compañero o compañera de protagonista esta muy copiado de genshin, debemos buscar otras alternativas de historia y narrativa basado en la historia de panama mezclada con fantasia. recuerda que al final será un mmorpg no un rpg simple».
+
+- **Se descarta** la dirección del compañero o compañera perdido en el naufragio (`work/claude-pn1-inicio/rumbo01/COMPANERO.md`).
+- **Se buscan alternativas** de historia y narrativa basadas en la historia de Panamá mezclada con fantasía, pensadas para un MMORPG: muchos jugadores en el mismo mundo, sin un destino personal único que solo vive uno.
+- Lo que ya está en el juego de RUMBO-01 paso 2 (la marca firmada «su socio» y la pregunta a Eligio) queda pendiente de rehacer cuando el creador elija una alternativa.
