@@ -815,6 +815,8 @@ export interface GameSessionApi {
     endDialogue?(): void;
     /** Diario: misiones activas, por entregar y completadas (no las bloqueadas ni las sin aceptar). */
     quests?(): QuestView[];
+    /** PRIN-NIVEL: la siguiente principal que solo espera nivel, con secundarias cercanas (null = ninguna). */
+    storyGate?(): StoryGateView | null;
     /** Misión seguida en el HUD (null = ninguna). */
     trackedQuest?(): QuestView | null;
     trackQuest?(questId: string | null): CommandResult;
@@ -1312,6 +1314,21 @@ export interface QuestView {
     objectives: QuestObjectiveView[];
     rewards: QuestRewardDef;
     tracked: boolean;
+}
+
+/**
+ * PRIN-NIVEL (creador, 2026-12-20, pregunta 35): la principal que pide más nivel sigue en el diario con
+ * su requisito y orienta hacia secundarias, para que nunca parezca que la historia terminó.
+ */
+export interface StoryGateView {
+    questId: string;
+    name: string;
+    chain: string | null;
+    minLevel: number;
+    level: number;
+    giver: { id: string; name: string };
+    /** Secundarias abiertas para ti, de la más cercana al PNJ de la principal a la más lejana. */
+    side: { id: string; name: string; state: QuestState; giver: { id: string; name: string } }[];
 }
 
 export type DialogueOptionKind = 'talk' | 'offer' | 'accept' | 'turnIn' | 'progress' | 'shop' | 'bye';

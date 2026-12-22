@@ -275,8 +275,9 @@
       "chain": "Acto I · La máscara que no se quitó",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "La Compañía compra lo que no tiene dueño en papel; las Piedras Pintadas no tienen papel.",
+      "_aurelio": "PRIN-NIVEL (creador 2026-12-20, pregunta 36): Aurelio se queda en la fonda (zona segura); el resumen y el último objetivo lo dicen.",
       "_familia": "Gallotes Pelones y Talingos Carteristas (REB-02c; REB-16, 2026-12-19): pican sobre el herido. Salen a nivel 5–7 (su rango), algo por debajo del 8 de la misión.",
-      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los gallotes que se las roban y habla con el ingeniero al final de la línea.",
+      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los gallotes que se las roban y vuelve a la fonda a hablar con el ingeniero, Aurelio, que come allí.",
       "giver": "fonda_sab",
       "turnIn": "topo_sab",
       "minLevel": 8,
@@ -331,7 +332,7 @@
         {
           "type": "talk",
           "npcId": "topo_sab",
-          "text": "Habla con el ingeniero de la Compañía"
+          "text": "Vuelve a la fonda y habla con Aurelio, el ingeniero de la Compañía"
         }
       ],
       "offerText": "Siéntate, que el sancocho no se come de pie. Desde la semana pasada pasan unos señores de camisa planchada con un trípode, clavan estacas y se van sin comer. Eso en mi fonda es sospechoso. Las estacas salen de aquí hacia el norte, una detrás de otra. Síguelas y dime qué están midiendo. Y ojo, que los gallotes les tienen el ojo puesto: arrancan las estacas a picotazos.",

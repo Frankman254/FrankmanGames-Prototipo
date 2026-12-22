@@ -3,6 +3,17 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · PRIN-NIVEL, la historia no se acaba por nivel (Claude, «Misiones»)
+
+- Preguntas 35 y 36 del creador. `QuestLog.storyGate()` busca la siguiente principal (cadena «Acto …») con sus requisitos hechos y sin el nivel. Devuelve su PNJ, el nivel pedido y el tuyo, y hasta tres secundarias disponibles o en curso, ordenadas por cercanía a ese PNJ. El diario la pinta arriba de «En curso» (`JournalPanel.gateCard`). Textos nuevos con su inglés en `en.ui.json`.
+- «Medidas ajenas»: Aurelio se queda en la fonda (pregunta 36). El resumen y el último objetivo ya mandan volver a la fonda; antes decían «al final de la línea». El marcador del mapa ya seguía la posición real del PNJ.
+- Pruebas: `tests/rpg/prin_nivel.test.ts` (6).
+- Electron, en `work/claude-pn1-misiones/prin-nivel/`:
+  - n01: nivel 4 en Pedasol, con «Piedras de día · Nivel 5» y tres encargos.
+  - n03: a nivel 5 la tarjeta desaparece y la misión está disponible.
+  - n04: nivel 6 en la fonda, con «Medidas ajenas · Nivel 8», «Las luces del potrero» primero.
+  - n05: nivel 8, con el objetivo «Vuelve a la fonda y habla con Aurelio» y el «?» apagado sobre Aurelio a su lado.
+
 ## 2026-12-21 · UI-PUL-01, menú a la izquierda, X del mapa libre y barra sin teclas (Claude, «Mapa e interfaz»)
 
 - «Más» se despliega a la izquierda, en la misma fila (`.sys-menu` en `row-reverse`, `.sys-more` en fila).

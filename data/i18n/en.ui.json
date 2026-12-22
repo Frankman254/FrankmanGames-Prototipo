@@ -555,5 +555,9 @@
   "Abre la mochila ({key}) y haz doble clic en la pieza que brilla.": "Open the backpack ({key}) and double-click the glowing piece.",
   "Haz doble clic en la pieza que brilla para ponértela.": "Double-click the glowing piece to put it on.",
   "Y {n} piezas más esperan en la mochila.": "And {n} more pieces are waiting in the backpack.",
-  "Y 1 pieza más espera en la mochila.": "And 1 more piece is waiting in the backpack."
+  "Y 1 pieza más espera en la mochila.": "And 1 more piece is waiting in the backpack.",
+  "en curso": "in progress",
+  "La historia sigue con {npc} cuando llegues a nivel {min} (tienes {level}).": "The story continues with {npc} when you reach level {min} (you are {level}).",
+  "Mientras tanto, estos encargos te dan experiencia:": "Meanwhile, these errands give you experience:",
+  "Mientras tanto, caza en las zonas de tu nivel.": "Meanwhile, hunt in the areas of your level."
 }

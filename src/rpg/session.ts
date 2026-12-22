@@ -27,6 +27,7 @@ import type {
     PlayerView,
     PrimaryStat,
     QuestView,
+    StoryGateView,
     QuickUseKind,
     SaveData,
     SessionEvent,
@@ -622,6 +623,11 @@ export class GameSession implements GameSessionApi {
 
     quests(): QuestView[] {
         return this.questLog.views();
+    }
+
+    /** PRIN-NIVEL: principal que solo espera nivel, con secundarias cercanas. */
+    storyGate(): StoryGateView | null {
+        return this.questLog.storyGate();
     }
 
     trackedQuest(): QuestView | null {

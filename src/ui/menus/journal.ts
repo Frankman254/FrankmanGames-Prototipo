@@ -3,8 +3,8 @@
 // abandonarla; y la lista de completadas. PN1-13: abre también desde el botón «Misiones» del
 // HUD y enseña las misiones por zona, las hechas y (en otro color) las que faltan.
 import zonesJson from '../../../data/zones.json';
-import { tr } from '../../i18n';
-import type { QuestView } from '../../rpg/contracts';
+import { tr, trf } from '../../i18n';
+import type { QuestView, StoryGateView } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { button, h } from './dom';
 import { Panel } from './panel';
@@ -23,7 +23,9 @@ export class JournalPanel extends Panel {
         const { open, done } = questJournalSections(s.quests?.() ?? []);
         this.body.replaceChildren();
         this.body.appendChild(h('h3', { text: tr('En curso') }));
-        if (open.length === 0)
+        const gate = s.storyGate?.() ?? null;
+        if (gate) this.body.appendChild(this.gateCard(gate));
+        if (open.length === 0 && !gate)
             this.body.appendChild(h('p.hint', { text: tr('Ninguna. Busca a los PNJ con «!» encima y háblales.') }));
         for (const q of open) this.body.appendChild(this.card(q));
         if (done.length > 0) {
@@ -74,6 +76,40 @@ export class JournalPanel extends Panel {
                 ),
             );
         }
+    }
+
+    /** PRIN-NIVEL: la principal que espera nivel, con su requisito y qué hacer mientras tanto. */
+    private gateCard(g: StoryGateView): HTMLElement {
+        const side = h('ul.journal-gate-side');
+        for (const q of g.side)
+            side.appendChild(
+                h('li', {
+                    text: `${tr(q.name)} · ${q.giver.name}${q.state === 'active' || q.state === 'ready' ? ` (${tr('en curso')})` : ''}`,
+                    'data-quest': q.id,
+                }),
+            );
+        return h(
+            'div.journal-quest.journal-gate' as 'div',
+            { 'data-quest': g.questId },
+            h(
+                'div.journal-head',
+                null,
+                h('span.journal-name', { text: tr(g.name) }),
+                h('span.journal-state', { text: trf('Nivel {level}', { level: g.minLevel }) }),
+            ),
+            g.chain ? h('div.journal-chain', { text: tr(g.chain) }) : null,
+            h('p.journal-summary', {
+                text: trf('La historia sigue con {npc} cuando llegues a nivel {min} (tienes {level}).', {
+                    npc: g.giver.name,
+                    min: g.minLevel,
+                    level: g.level,
+                }),
+            }),
+            g.side.length > 0
+                ? h('div.journal-meta', { text: tr('Mientras tanto, estos encargos te dan experiencia:') })
+                : h('div.journal-meta', { text: tr('Mientras tanto, caza en las zonas de tu nivel.') }),
+            g.side.length > 0 ? side : null,
+        );
     }
 
     private card(q: QuestView): HTMLElement {

@@ -28,7 +28,13 @@ import type {
     QuestSaveData,
     QuestState,
     QuestView,
+    StoryGateView,
 } from './contracts';
+
+/** Principal = cadena de un acto («Acto I · …»). */
+export function isMainQuest(d: Pick<QuestDef, 'chain'>): boolean {
+    return d.chain?.startsWith('Acto') ?? false;
+}
 
 // ─── Objetivos ──────────────────────────────────────────────────────────────
 
@@ -538,6 +544,46 @@ export class QuestLog {
             objectives,
             rewards: d.rewards,
             tracked: this.trackedId === questId,
+        };
+    }
+
+    /**
+     * PRIN-NIVEL: la siguiente principal que ya tiene sus requisitos y solo espera nivel, y hasta
+     * `max` secundarias que puedes hacer ya (disponibles o en curso), por cercanía a su PNJ.
+     */
+    storyGate(max = 3): StoryGateView | null {
+        const c = this.character;
+        const gate = Object.values(this.content.quests).find(
+            (d) =>
+                isMainQuest(d) &&
+                !this.completed.has(d.id) &&
+                !this.active.has(d.id) &&
+                (d.classes.length === 0 || d.classes.includes(c.classDef.id)) &&
+                d.requires.every((r) => this.completed.has(r)) &&
+                c.level < d.minLevel,
+        );
+        if (!gate) return null;
+        const npc = (id: string): { id: string; name: string } => ({ id, name: this.content.npcs[id]?.name ?? id });
+        const at = this.content.npcs[gate.giver]?.position;
+        const far = (id: string): number => {
+            const p = this.content.npcs[id]?.position;
+            return at && p ? Math.hypot(p.x - at.x, p.y - at.y) : Infinity;
+        };
+        const side = Object.values(this.content.quests)
+            .filter((d) => !isMainQuest(d))
+            .map((d) => ({ d, state: this.state(d.id) }))
+            .filter(({ state }) => state === 'available' || state === 'active' || state === 'ready')
+            .sort((a, b) => far(a.d.giver) - far(b.d.giver))
+            .slice(0, max)
+            .map(({ d, state }) => ({ id: d.id, name: d.name, state, giver: npc(d.giver) }));
+        return {
+            questId: gate.id,
+            name: gate.name,
+            chain: gate.chain,
+            minLevel: gate.minLevel,
+            level: c.level,
+            giver: npc(gate.giver),
+            side,
         };
     }
 
