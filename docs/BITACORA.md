@@ -20,6 +20,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - En la rebanada ninguna cambia el ritmo: semillas 1 y 2, del 1 al 10 en 50–58 min, principales 38–39 %. A y C solo recortan muertes del nivel 1, menos de 40 XP por partida; B no recorta nada.
 - Casos extremos a nivel 9 contra nivel 45: A 25 %, B 10 %, C 50 % de un nivel. Los retos de +2 y +3 quedan intactos desde el nivel 4. Recomendación para el creador: A + B; el límite es por muerte, no por combate.
 - Pruebas: `tests/rpg/xpTope.test.ts` (9), `tests/rebanada` (7). Tabla en `work/claude-pn1-oficios/xp-tope/TABLA.md`. No es jugable, así que no hay prueba en Electron.
+## 2026-12-21 · EQUIPO-AVISO y RUMBO-01 paso 1 (Claude, «Inicio y hada»)
+
+- EQUIPO-AVISO: al tener en la mochila arma o ropa que se puede poner en una casilla libre, sale abajo una tarjeta «Equípate: <pieza>» con su icono. Dice cómo abrir la mochila y cuántas piezas más esperan; con la mochila abierta, la pieza brilla. Un clic en la tarjeta abre la mochila. Se va sola al equiparse, y no avisa de anillos, amuletos, amuletos de fortuna, piezas de nivel superior ni casillas ocupadas. Es estado derivado (`src/rpg/equipHint.ts`), no se guarda. El código entró en master con `45d9d64d`; aquí se añade el singular («Y 1 pieza más espera…»). Textos de la tarjeta `PROPUESTA`.
+- Electron, partida nueva con la Vanguardia de Brasa: sale «Equípate: Espada corta», brilla en la mochila, el doble clic real la equipa, pasa al chaleco y, con todo puesto, la tarjeta desaparece. Evidencia: `work/claude-equipo-aviso/shots/` y `aviso.log`. Vitest `tests/rpg/equipoAviso.test.ts` 11/11.
+- RUMBO-01, paso 1: propuesta del compañero o compañera de travesía en `work/claude-pn1-inicio/rumbo01/COMPANERO.md`, a revisión del creador. Para el paso 2 se pidieron a «Misiones» los textos del naufragio, la primera pista y la línea de rumbo.
+
 ## 2026-12-20 · CDX-PN1-04, conjunto inicial de Iguanera (Codex)
 
 - Diseño y modelado de las seis piezas en Blender, con ajuste a cada héroe y seis iconos originales. Los seis editables y las dos láminas UHD están en `work/codex-cdxpn1-04/`. Regeneración con `scripts/blender/set_iguanera.py` y respaldo del catálogo mediante `iguanera_respaldo.py` y `catalogo_iguanera.py`.

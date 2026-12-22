@@ -1,7 +1,7 @@
 // EQUIPO-AVISO (creador, 2026-12-20, pregunta 34): tarjeta muy visible que pide
 // equipar el arma o la ropa recibidas. La decide `src/rpg/equipHint.ts`; aquí solo se
 // pinta. Se va sola al equipar. Clic = abrir la mochila, donde la pieza brilla.
-import { trf } from '../../i18n';
+import { tr, trf } from '../../i18n';
 import type { UiContext } from './context';
 import { h } from './dom';
 import { itemIcon } from './icons';
@@ -50,7 +50,7 @@ export class EquipHintCard {
             h('div.eh-how', { text: how }),
         );
         if (hint.more > 0)
-            text.appendChild(h('div.eh-more', { text: trf('Y {n} piezas más esperan en la mochila.', { n: hint.more }) }));
+            text.appendChild(h('div.eh-more', { text: hint.more === 1 ? tr('Y 1 pieza más espera en la mochila.') : trf('Y {n} piezas más esperan en la mochila.', { n: hint.more }) }));
         this.el.replaceChildren(icon, text);
         this.el.classList.toggle('bag-open', bagOpen);
     }
