@@ -11,6 +11,13 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Electron, con un personaje nuevo a nivel 4: al aceptar salen dos grupos de tres de nivel 4 en esos dos puntos. Al llegar por el oeste ataca solo el duende más cercano y el grupo del este sigue quieto a 32–35 m (`work/claude-reb14/cocuyos/shots/duendes-02-pelea-oeste.jpg`).
 - Prueba: `tests/rpg/duendes01_grupos.test.ts` comprueba el reparto 3 y 3, la separación por encima de la vista más los radios, la vista y el tope de nivel.
 
+## 2026-12-21 · LOBO-01, caminos seguros (Claude, «REB-14»)
+
+- `data/zones.json` gana `pathClearance` 15 (todas las zonas) y `pathClearance` 40 en las entradas del lobo alfa (Azuero, Canajagua, Sabanas). `src/sim/zones.ts` descarta, al barrer, los puntos a menos de 15 m de un camino; el grupo que lleva un lobo alfa solo nace donde el ancla queda a 40 m más su radio; los miembros tampoco se acercan. `World` pasa la distancia al borde del camino (`pathEdgeDistance`).
+- La densidad por hectárea se mantiene sobre el terreno que queda, así que hay menos monstruos de zona: Azuero conserva ~⅓ de sus puntos, Iguanera ~⅔, Sabanas ~¾; Gallotes y Canajagua, todos.
+- Pruebas: `tests/sim/lobo01_caminos.test.ts` (mapa de prueba con y sin despeje; recorrido por los caminos de la rebanada sin monstruos a menos de 15 m ni a la vista, y lobos alfa a 40 m o más). `mundoClima` «nacen en grupos» pasa a tres semillas con el mismo umbral por semilla: con menos grupos junto al inicio, la semilla 5 sola sacaba cinco grupos de uno seguidos; el reparto de tamaños es el mismo (45 % de grupos de varios con despeje, 47 % sin él).
+- Electron: recorrido de 66 puntos (cada 20 m) por el camino principal del pueblo hacia el este, el de la Cocuyera, los dos que salen de la Fonda, el ramal de (437, 2) y los del este de (634, 244), a nivel 5: ningún monstruo en persecución, ninguno a menos de 16 m y ningún lobo alfa a menos de 60 m. Evidencia en `work/claude-reb14/lobo/` y `work/claude-reb14/cocuyos/shots/lobo-ruta-*.jpg`.
+
 ## 2026-12-21 · REB-18 parte 2, el nido del Comejenal Mayor se cierra (Claude, «Oficios»)
 
 - Al pasar a «dos bocas» y a «una boca», los rasos vuelven al nido y salen 2 y luego 3 comejenes soldado del nivel del jefe. Mientras vivan, el jefe no recibe daño ni invoca, y el nido se abre como mucho a los 20 y 25 s (`src/sim/bossPhases.ts` `shield`, `src/sim/world.ts` `spawnBossShield`). La vida `PROPUESTA` pasa de 420 a 630 (`data/enemies.json`). La guarida sigue apagada.

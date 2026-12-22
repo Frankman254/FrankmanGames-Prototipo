@@ -27,6 +27,11 @@ export interface ZoneSpawnDef {
   levelBonus: number;
   /** Sólo nace a esa hora (`any` = siempre). */
   time: SpawnTime;
+  /**
+   * LOBO-01 (creador, 2026-12-20, pregunta 13): metros mínimos desde el borde de cualquier camino
+   * para que nazca este monstruo (el lobo alfa, lejos del camino). Sin él, el despeje general.
+   */
+  pathClearance?: number;
 }
 
 /**
@@ -126,6 +131,12 @@ export interface ZonesDef {
   combatClearance: number;
   /** Separación (m) de los puntos de muestra con los que se mide y se puebla cada zona. */
   sampleStep: number;
+  /**
+   * LOBO-01 (creador, 2026-12-20: «Los caminos entre misiones deben ser seguros»): ningún monstruo
+   * de zona nace a menos de estos metros del borde de un camino de `terrain.json`; fuera de la vista
+   * de quien va por él. 0 = sin despeje.
+   */
+  pathClearance: number;
   /** Segundos dentro de una zona nueva antes de anunciarla (evita parpadeos en el borde). */
   zoneDwellSeconds: number;
   /** Al anochecer, parte (0–1) de los grupos quietos y lejos del jugador se retira y vuelve con la tabla de noche. */
@@ -276,6 +287,7 @@ export function parseZones(raw: unknown, archetypes: Record<string, ArchetypeDef
         weight: cc.num(so, 'weight', { min: 0.001 }),
         levelBonus: cc.num(so, 'levelBonus', { int: true, min: -20, max: 20, def: 0 }),
         time: (so['time'] === undefined ? 'any' : cc.str(so, 'time', SPAWN_TIMES)) as SpawnTime,
+        ...(so['pathClearance'] === undefined ? {} : { pathClearance: cc.num(so, 'pathClearance', { min: 0, max: 200 }) }),
       };
     });
     if (spawns.length === 0) c.fail('spawns', 'una zona con franja necesita al menos un monstruo (o "safe": true)');
@@ -320,6 +332,7 @@ export function parseZones(raw: unknown, archetypes: Record<string, ArchetypeDef
     minSpawnDistance: r.num(o, 'minSpawnDistance', { min: 0, max: 200 }),
     combatClearance: r.num(o, 'combatClearance', { min: 0, max: 10, def: 1.5 }),
     sampleStep: r.num(o, 'sampleStep', { min: 0.5, max: 16 }),
+    pathClearance: r.num(o, 'pathClearance', { min: 0, max: 100, def: 0 }),
     zoneDwellSeconds: r.num(o, 'zoneDwellSeconds', { min: 0, max: 10, def: 0.6 }),
     nightSwap: r.num(o, 'nightSwap', { min: 0, max: 1, def: 0.35 }),
     scaling,

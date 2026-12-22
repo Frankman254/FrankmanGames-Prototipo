@@ -165,23 +165,25 @@ describe('mundo: validación de datos', () => {
 
 describe('mundo: grupos', () => {
     it('nacen en grupos de min..max miembros, juntos y en su zona', () => {
-        const w = new World(big, { zones: true, seed: 5 });
+        // Tres semillas: desde LOBO-01 nacen menos grupos junto al inicio (no junto a los caminos)
+        // y una sola semilla dependía de la suerte de las tiradas; el umbral es el mismo por semilla.
         let multi = 0;
-        for (const z of w.population!.zones) {
-            for (const g of z.groups) {
-                expect(g.members.length).toBeGreaterThanOrEqual(1);
-                expect(g.members.length).toBeLessThanOrEqual(z.def.group.max);
-                if (g.members.length > 1) multi++;
-                for (const id of g.members) {
-                    const e = w.enemies.get(id)!;
-                    expect(Math.hypot(e.pos.x - g.anchor.x, e.pos.y - g.anchor.y)).toBeLessThanOrEqual(
-                        z.def.group.radius + 1e-6,
-                    );
-                    expect(e.zoneId).toBe(z.def.id);
+        for (const w of [5, 6, 7].map((seed) => new World(big, { zones: true, seed })))
+            for (const z of w.population!.zones) {
+                for (const g of z.groups) {
+                    expect(g.members.length).toBeGreaterThanOrEqual(1);
+                    expect(g.members.length).toBeLessThanOrEqual(z.def.group.max);
+                    if (g.members.length > 1) multi++;
+                    for (const id of g.members) {
+                        const e = w.enemies.get(id)!;
+                        expect(Math.hypot(e.pos.x - g.anchor.x, e.pos.y - g.anchor.y)).toBeLessThanOrEqual(
+                            z.def.group.radius + 1e-6,
+                        );
+                        expect(e.zoneId).toBe(z.def.id);
+                    }
                 }
             }
-        }
-        expect(multi).toBeGreaterThan(5);
+        expect(multi).toBeGreaterThan(15);
     });
 
     it('cohesión: si un miembro entra en combate, el resto del grupo se suma', () => {

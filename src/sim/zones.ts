@@ -160,6 +160,8 @@ export interface ZoneHost {
     walkable(p: Vec2): boolean;
     /** Puntos donde no puede nacer un enemigo (calle, lotes, etc.). Opcional. */
     spawnBlocked?(p: Vec2): boolean;
+    /** LOBO-01: metros desde el punto al borde del camino más cercano (sin caminos: no se pide). */
+    pathDistance?(p: Vec2): number;
     playerPos(): Vec2;
     /** Rango de niveles propio de un arquetipo (F20); sin él, la franja de la zona. */
     levelRange?(archetype: string): LevelRange | null;
@@ -339,6 +341,7 @@ export class ZonePopulation {
                 if (!z || z.safe || !this.host.walkable(p)) continue;
                 if (this.host.active && !this.host.active(p)) continue;
                 if (this.host.spawnBlocked && this.host.spawnBlocked(p)) continue;
+                if (!this.clearOfPaths(p)) continue;
                 let list = byZone.get(z.id);
                 if (!list) byZone.set(z.id, (list = []));
                 list.push(p);
@@ -492,6 +495,12 @@ export class ZonePopulation {
         return cleared;
     }
 
+    /** LOBO-01: fuera del despeje de los caminos (`pathClearance`, y `extra` si el monstruo pide más). */
+    private clearOfPaths(p: Vec2, extra = 0): boolean {
+        const need = Math.max(this.map.def.pathClearance, extra);
+        return need <= 0 || !this.host.pathDistance || this.host.pathDistance(p) >= need;
+    }
+
     /** Un grupo de la tabla alrededor de un punto de la zona lejos del jugador. */
     private spawnGroup(z: ZoneState): boolean {
         if (z.points.length === 0) return false;
@@ -516,10 +525,13 @@ export class ZonePopulation {
                 )
             )
                 continue;
+            // LOBO-01: los que piden más despeje (el lobo alfa) solo nacen donde todo el grupo lo cumple.
+            const here = table.filter((s) => !s.pathClearance || this.clearOfPaths(anchor, s.pathClearance + gd.radius));
+            if (here.length === 0) continue;
             const size = Math.min(rng.int(gd.min, gd.max), Math.max(1, z.target - this.aliveIn(z)));
             const g: SpawnGroup = { members: [], levelTotal: 0, anchor, nocturnal: false, initialSize: size };
             for (let k = 0; k < size; k++) {
-                const entry = pickWeighted(rng, table)!;
+                const entry = pickWeighted(rng, here)!;
                 const p = k === 0 ? anchor : this.near(z, anchor, gd.radius);
                 const level = rollLevel(rng, z.def, entry.levelBonus, p, this.host.levelRange?.(entry.archetype));
                 g.members.push(this.host.spawn(entry.archetype, p, level, z.def.id));
@@ -539,7 +551,7 @@ export class ZonePopulation {
             const a = rng.next() * Math.PI * 2;
             const r = radius * Math.sqrt(rng.next());
             const p = { x: anchor.x + Math.cos(a) * r, y: anchor.y + Math.sin(a) * r };
-            if (this.host.walkable(p) && this.map.zoneAt(p) === z.def) return p;
+            if (this.host.walkable(p) && this.map.zoneAt(p) === z.def && this.clearOfPaths(p)) return p;
         }
         return { ...anchor };
     }
