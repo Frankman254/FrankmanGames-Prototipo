@@ -11,6 +11,7 @@ import {
     stepFlag,
     stepsDone,
     TUTORIAL,
+    SPELL_FLAG,
     TUTORIAL_FLAGS,
     tutorialLine,
     type TutorialFacts,
@@ -80,7 +81,7 @@ describe('REB-19 · lógica pura', () => {
     });
 
     it('los pasos van en orden: uno posterior no se da por hecho si falta uno anterior', () => {
-        const flags = new Set<string>([TUTORIAL_FLAGS.si, TUTORIAL_FLAGS.pelea]);
+        const flags = new Set<string>([TUTORIAL_FLAGS.si, TUTORIAL_FLAGS.pelea, SPELL_FLAG]);
         const has = (x: string) => flags.has(x);
         // Tiene la pelea y el oficio, pero no el arma: no avanza nada.
         expect(stepsDone(has, { ...none, craft: true })).toEqual([]);
@@ -100,6 +101,9 @@ describe('REB-19 · lógica pura', () => {
         expect(checks.indexOf('arma')).toBe(0);
         expect(checks.indexOf('arma')).toBeLessThan(checks.indexOf('pelea'));
         expect(checks.indexOf('prenda')).toBeLessThan(checks.indexOf('pelea'));
+        // HECHIZO-AVISO: el primer hechizo se aprende antes de la primera pelea.
+        expect(checks.indexOf('hechizo')).toBeGreaterThanOrEqual(0);
+        expect(checks.indexOf('hechizo')).toBeLessThan(checks.indexOf('pelea'));
         expect(checks).toContain('mision');
         expect(checks).toContain('oficio');
     });
@@ -131,7 +135,7 @@ describe('REB-19 · partida', () => {
         });
     }
 
-    it('con el tutorial: arma, prenda, encargo, pelea y oficio, cada uno con su recompensa', () => {
+    it('con el tutorial: arma, prenda, encargo, hechizo, pelea y oficio, cada uno con su recompensa', () => {
         const s = start('ember_vanguard', 0);
         const potions = () => s.character.inventory.count('minor_health_potion');
         expect(s.tutorial()).toEqual({ text: TUTORIAL.steps[0]!.text, step: 1, total: TUTORIAL.steps.length });
@@ -149,10 +153,15 @@ describe('REB-19 · partida', () => {
         tick(s);
         expect(s.tutorial()?.step).toBe(4);
 
+        // HECHIZO-AVISO: el golpe básico no cuenta; el primer hechizo de la barra, sí.
+        s.character.emit({ type: 'spellCast', spellId: s.character.spellbook.hotbar[0]! });
+        tick(s);
+        expect(s.tutorial()?.step).toBe(5);
+
         // La pelea cuenta al vencer a un enemigo con el tutorial en marcha.
         s.character.emit({ type: 'enemyKilled', archetype: 'sato' });
         tick(s);
-        expect(s.tutorial()?.step).toBe(5);
+        expect(s.tutorial()?.step).toBe(6);
 
         s.character.gainProfessionXp('woodcutter', 5);
         tick(s);

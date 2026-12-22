@@ -49,6 +49,7 @@ import type { HitSpec } from '../sim/damage';
 import type { Vec2 } from '../sim/vec2';
 import { contentForSave } from './progressionConfig';
 import { equipHint, type EquipHint } from './equipHint';
+import { SPELL_FLAG, spellHint, type SpellHint } from './spellHint';
 import { flagForScene, nearMark, pendingScene, rumboLine, RUMBO_FLAGS, type StoryScene } from './rumbo';
 import { needsChoice, stepFlag, stepsDone, TUTORIAL, TUTORIAL_FLAGS, tutorialLine } from './tutorial';
 
@@ -204,6 +205,13 @@ export class GameSession implements GameSessionApi {
                 // REB-19: la primera pelea del tutorial cuenta sólo con el tutorial en marcha.
                 if (this.questLog.hasFlag(TUTORIAL_FLAGS.si)) this.questLog.setFlag(TUTORIAL_FLAGS.pelea);
                 break;
+            case 'spellCast':
+                // HECHIZO-AVISO: la tarjeta se va y el paso del tutorial cuenta.
+                if (!this.questLog.hasFlag(SPELL_FLAG)) {
+                    this.questLog.setFlag(SPELL_FLAG);
+                    this.character.emit({ type: 'changed' });
+                }
+                break;
             case 'fished':
                 this.questLog.signal({ type: 'fish', itemId: e.itemId });
                 break;
@@ -330,6 +338,11 @@ export class GameSession implements GameSessionApi {
     /** EQUIPO-AVISO: arma o prenda de la mochila que va a un hueco vacío (null = nada). */
     equipHint(): EquipHint | null {
         return equipHint(this.character);
+    }
+
+    /** HECHIZO-AVISO: primer hechizo de la barra por lanzar (null = nada). */
+    spellHint(): SpellHint | null {
+        return spellHint(this.character, (f) => this.questLog.hasFlag(f), equipHint(this.character) !== null);
     }
 
     /** RUMBO-01: línea de rumbo del seguimiento de objetivos. */

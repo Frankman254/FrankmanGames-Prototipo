@@ -551,6 +551,8 @@
   "Quitar la última fila de hechizos": "Remove the last spell row",
   "Quitar la fila {n} de hechizos": "Remove spell row {n}",
   "Arrastra cada elemento por su asa. Fuera de este modo, Alt + arrastrar.": "Drag each element by its handle. Outside this mode, Alt + drag.",
+  "Lanza tu primer hechizo: {name}": "Cast your first spell: {name}",
+  "Pulsa {key}, apunta a un bicho con el ratón y haz clic.": "Press {key}, aim at a critter with the mouse and click.",
   "Equípate: {name}": "Gear up: {name}",
   "Abre la mochila ({key}) y haz doble clic en la pieza que brilla.": "Open the backpack ({key}) and double-click the glowing piece.",
   "Haz doble clic en la pieza que brilla para ponértela.": "Double-click the glowing piece to put it on.",

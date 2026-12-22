@@ -524,6 +524,10 @@ export class World implements SessionWorld {
                 get maxHealth() {
                     return ch.maxHealth;
                 },
+                // CARACTER-01: los que respetan al fuerte miran tu nivel.
+                get level() {
+                    return ch.level;
+                },
                 // F21: volando alto no te ven.
                 get hidden() {
                     return (world.slots[0]!.player.flight?.altitude ?? 0) >= FLIGHT.stealthAltitude;
@@ -755,6 +759,9 @@ export class World implements SessionWorld {
                 },
                 get maxHealth() {
                     return sl.player.maxHealth;
+                },
+                get level() {
+                    return ch.level;
                 },
             };
         });
@@ -1607,6 +1614,8 @@ export class World implements SessionWorld {
             ...(s.area.type !== 'single' && s.area.type !== 'self' ? { aim: copy(aim) } : {}),
             hand,
         });
+        // HECHIZO-AVISO: la sesión sabe que ya lanzó un hechizo (no el golpe básico).
+        if (s.id !== BASIC_ID) ch.emit({ type: 'spellCast', spellId: s.id });
         // Crítico compartido por lanzamiento (creador 2026-11-20: «un solo dado para el propio
         // hechizo y replicar el efecto a los enemigos en el área»): se tira UNA vez, al primer
         // impacto, y todos los blancos y todas las líneas de daño siguen ese veredicto.

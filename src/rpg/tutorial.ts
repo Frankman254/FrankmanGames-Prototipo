@@ -17,7 +17,10 @@ export const TUTORIAL_FLAGS = {
     pelea: 'tutorial.pelea',
 } as const;
 
-export type TutorialCheck = 'arma' | 'prenda' | 'mision' | 'pelea' | 'oficio';
+/** HECHIZO-AVISO: ya lanzó un hechizo alguna vez (lo pone la sesión, con o sin tutorial). */
+export const SPELL_FLAG = 'hechizo.lanzado';
+
+export type TutorialCheck = 'arma' | 'prenda' | 'mision' | 'hechizo' | 'pelea' | 'oficio';
 
 export interface TutorialStepDef {
     id: string;
@@ -89,6 +92,8 @@ function met(step: TutorialStepDef, has: Has, facts: TutorialFacts): boolean {
             return facts.garment;
         case 'mision':
             return step.questId !== undefined && facts.questTaken(step.questId);
+        case 'hechizo':
+            return has(SPELL_FLAG);
         case 'pelea':
             return has(TUTORIAL_FLAGS.pelea);
         case 'oficio':

@@ -69,3 +69,7 @@
         animation: none;
     }
 }
+/* HECHIZO-AVISO: misma tarjeta para el primer hechizo; no abre nada al hacer clic. */
+.spell-hint-card {
+    cursor: default;
+}

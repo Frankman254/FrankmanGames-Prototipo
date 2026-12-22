@@ -73,6 +73,7 @@ import type { Panel } from './panel';
 import { QuestTracker } from './questTracker';
 import { StoryScenePanel } from './storyScene';
 import { EquipHintCard } from './equipHintCard';
+import { SpellHintCard } from './spellHintCard';
 import {
     SLOT_COUNT,
     SaveStore,
@@ -507,6 +508,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let tracker: QuestTracker | null = null;
     let storyScene: StoryScenePanel | null = null;
     let equipHintCard: EquipHintCard | null = null;
+    let spellHintCard: SpellHintCard | null = null;
     let worldInfo: WorldInfo | null = null;
     let combatBar: CombatBar | null = null;
     let bossBar: BossBar | null = null;
@@ -879,6 +881,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         dialogue = new DialogueWindow(ctx);
         tracker = new QuestTracker(ctx, () => togglePanel('journal', true));
         equipHintCard = new EquipHintCard(ctx, () => togglePanel('inventory', true));
+        spellHintCard = new SpellHintCard(ctx);
         storyScene = new StoryScenePanel(ctx);
         worldInfo = new WorldInfo();
         combatBar = new CombatBar(ctx);
@@ -900,6 +903,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             combatBar.el,
             tracker.el,
             equipHintCard.el,
+            spellHintCard.el,
             storyScene.el,
             minimap.el,
             character.el,
@@ -944,6 +948,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         storyScene?.dispose();
         storyScene = null;
         equipHintCard = null;
+        spellHintCard = null;
         worldInfo = null;
         combatBar = null;
         bossBar = null;
@@ -1743,6 +1748,14 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     if (el.dataset['uid'] !== uid) el.classList.remove('equip-hint-target');
                 if (uid && inventory.isOpen)
                     inventory.el.querySelector<HTMLElement>(`.cell[data-uid="${CSS.escape(uid)}"]`)?.classList.add('equip-hint-target');
+            }
+            if (spellHintCard) {
+                // HECHIZO-AVISO: primer hechizo de la barra; se aparta como la de equipo.
+                spellHintCard.update();
+                spellHintCard.el.classList.toggle(
+                    'behind',
+                    (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false) || (inventory?.isOpen ?? false),
+                );
             }
             for (const p of panels()) p.flush();
             spoils?.flush();

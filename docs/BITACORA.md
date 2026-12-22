@@ -3,6 +3,20 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · HECHIZO-AVISO, el primer hechizo antes de la primera pelea (Claude, «Inicio y hada»)
+
+- Decisión del creador: «Sí, enseñarlo», anotada en `docs/diseno/00_DECISIONES.md`. PELEAS-01 midió que con solo golpes básicos se muere contra las tijeretas de `a1_despertar`.
+- Al lanzar un hechizo de la barra (no el golpe básico) el mundo avisa a la sesión (`spellCast`), que pone la bandera de historia `hechizo.lanzado`.
+- Con tutorial, hay un paso nuevo, el 4 de 6: «Lanza el primer hechizo de tu barra», que da un tónico. Va entre el encargo y la pelea. Si el hechizo se lanzó antes, cuenta al llegar al paso.
+- Sin tutorial, `src/rpg/spellHint.ts` decide una tarjeta con el estilo de EQUIPO-AVISO: «Lanza tu primer hechizo: Embestida · Pulsa Q, apunta a un bicho con el ratón y haz clic».
+  - Sale en la partida nueva cuando ya no queda arma ni prenda por ponerse. Con tutorial, solo acompaña su paso.
+  - Se aparta con la mochila, un diálogo o una escena abiertos, y se va para siempre al lanzar.
+- Textos en español e inglés y recompensa `PROPUESTA`. No se tocaron cifras de hechizos ni de enemigos, ni `quests.json`.
+- Pruebas: `tests/rpg/hechizo_aviso.test.ts` (7; las tres clases) y `tests/rpg/reb19_tutorial.test.ts`, que pasa a seis pasos.
+- Electron, partida nueva con la Vanguardia de brasa, en `work/claude-hechizo-aviso/shots/`:
+  - `hech-si-*`, con tutorial: «Tutorial 4/6» y la tarjeta junto a las tijeretas. Con Q y un clic sobre la tijereta sale Embestida, la tarjeta se va y el tutorial pasa a 5/6. Gana la pelea en 8,5 s y el encargo queda en 2/2.
+  - `hech-no-*`, saltándolo: la tarjeta sale nada más equiparse, antes del encargo. Con Q se va. Gana a las dos tijeretas (2/2) en 26 s, porque Embestida arrastró la pelea hasta un trampero.
+
 ## 2026-12-21 · REB-19, tutorial opcional sin bloqueos (Claude, «Inicio y hada»)
 
 - Al cerrar el naufragio de RUMBO-01 sale una tarjeta con dos botones: «Sí, enséñame» y «Saltar el tutorial». Esc salta.

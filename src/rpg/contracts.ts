@@ -708,6 +708,8 @@ export type SessionEvent =
     | { type: 'npcClip'; npcId: string; clip: string }
     /** El mundo avisa de un enemigo abatido por el jugador o sus aliados (objetivos de matar). */
     | { type: 'enemyKilled'; archetype: string }
+    /** HECHIZO-AVISO: el jugador lanzó un hechizo de su barra (no el golpe básico). */
+    | { type: 'spellCast'; spellId: string }
     /** Un guardián de piso de mazmorra ha caído. `floor` es el índice del piso (0 = primero). */
     | { type: 'guardianDefeated'; floor: number; archetype: string }
     /** El mundo avisa de una captura en la pesca (itemId null = sólo monedas). */
@@ -842,6 +844,8 @@ export interface GameSessionApi {
     spoils?(): SpoilsView | null;
     /** EQUIPO-AVISO (creador, 2026-12-20): arma o prenda de la mochila para un hueco vacío (null = nada). */
     equipHint?(): { uid: string; itemId: string; name: string; slot: EquipSlot; more: number } | null;
+    /** HECHIZO-AVISO (creador, 2026-12-21): primer hechizo de la barra que conviene lanzar (null = nada). */
+    spellHint?(): { slot: number; spellId: string; name: string } | null;
     /** Recoge del botín pendiente: un objeto por uid, 'gold' (monedas) o 'all'. Lo que no cabe se queda. */
     takeSpoils?(which: string): CommandResult;
     /** Cierra el botín: recoge lo que quepa y lo demás cae a los pies del jugador. */

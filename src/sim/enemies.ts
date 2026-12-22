@@ -293,6 +293,19 @@ export class EnemySystem {
      * su alcance de vista; ya en pelea, aunque no lo vea). Empate: el primero de la lista (el
      * jugador). Sin nadie válido devuelve un objetivo muerto y el enemigo vuelve a casa.
      */
+    /**
+     * CARACTER-01: ¿lo ataca este monstruo, quieto, al verlo? Agresivo (sin `temper`): sí.
+     * Pacífico: nunca. Respeta al fuerte: no si el objetivo le saca `respectLevelGap` niveles o más.
+     * Solo cuenta en reposo: si le pegan o su grupo pelea, se defiende como cualquiera.
+     */
+    provokedBy(e: Enemy, r: TargetRef): boolean {
+        const t = e.def.temper;
+        if (t === undefined) return true;
+        if (t === 'peaceful') return false;
+        const gap = this.def.respectLevelGap;
+        return gap === undefined || r.level === undefined || r.level - e.level < gap;
+    }
+
     targetOf(e: Enemy, ctx: EnemyContext): TargetRef {
         const list = ctx.players;
         if (!list) return ctx.player;
@@ -305,6 +318,7 @@ export class EnemySystem {
                 if (!valid(r)) continue;
                 const d = dist(e.pos, r.pos);
                 if (d > e.def.sightRange || !ctx.grid.lineOfSight(e.pos, r.pos)) continue;
+                if (e.state === 'idle' && !this.provokedBy(e, r)) continue;
                 const ratio =
                     r.health !== undefined && r.maxHealth !== undefined && r.maxHealth > 0
                         ? r.health / r.maxHealth
@@ -330,7 +344,8 @@ export class EnemySystem {
         for (const r of list) {
             if (!valid(r)) continue;
             const d = dist(e.pos, r.pos);
-            if (!engaged && (d > e.def.sightRange || !ctx.grid.lineOfSight(e.pos, r.pos))) continue;
+            if (!engaged && (d > e.def.sightRange || !this.provokedBy(e, r) || !ctx.grid.lineOfSight(e.pos, r.pos)))
+                continue;
             if (d < bd) {
                 bd = d;
                 best = r;
@@ -362,6 +377,7 @@ export class EnemySystem {
                     pl.alive &&
                     !pl.hidden &&
                     dist(e.pos, pl.pos) <= a.sightRange &&
+                    this.provokedBy(e, pl) &&
                     ctx.grid.lineOfSight(e.pos, pl.pos)
                 )
                     enter(e, 'acquire');
