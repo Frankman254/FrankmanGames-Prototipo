@@ -49,6 +49,7 @@ import type { HitSpec } from '../sim/damage';
 import type { Vec2 } from '../sim/vec2';
 import { contentForSave } from './progressionConfig';
 import { equipHint, type EquipHint } from './equipHint';
+import { flagForScene, nearMark, pendingScene, rumboLine, RUMBO_FLAGS, type StoryScene } from './rumbo';
 
 /** Lo que la sesión pide al mundo cuando hay uno en marcha. */
 export interface SessionWorld {
@@ -167,6 +168,8 @@ export class GameSession implements GameSessionApi {
     saveDecorator: ((save: SaveData) => SaveData) | null = null;
     /** DUN-02: estado de la mazmorra del guardado cargado, para que `main` lo restaure en CryptScene. */
     loadedDungeonState: DungeonSaveState | null = null;
+    /** RUMBO-01: el jugador pisó el radio de la marca de la orilla (no se guarda; la bandera sí). */
+    private markReached = false;
 
     constructor(
         readonly content: RpgContent,
@@ -230,6 +233,7 @@ export class GameSession implements GameSessionApi {
         this.reachTimer = REACH_CHECK_SECONDS;
         const p = this.character.pos;
         this.questLog.signal({ type: 'position', x: p.x, y: p.y, night: this.world.night === true });
+        if (!this.markReached && nearMark(p)) this.markReached = true;
     }
 
     /**
@@ -296,6 +300,21 @@ export class GameSession implements GameSessionApi {
     /** EQUIPO-AVISO: arma o prenda de la mochila que va a un hueco vacío (null = nada). */
     equipHint(): EquipHint | null {
         return equipHint(this.character);
+    }
+
+    /** RUMBO-01: línea de rumbo del seguimiento de objetivos. */
+    rumbo(): string | null {
+        return rumboLine((f) => this.questLog.hasFlag(f));
+    }
+
+    /** RUMBO-01: escena pendiente (el naufragio al empezar; la marca al llegar a ella). */
+    storyScene(): StoryScene | null {
+        return pendingScene((f) => this.questLog.hasFlag(f), this.markReached);
+    }
+
+    closeStoryScene(id: StoryScene['id']): void {
+        this.questLog.setFlag(flagForScene(id));
+        this.character.emit({ type: 'changed' });
     }
 
     unequip(slot: EquipSlot): CommandResult {
@@ -921,7 +940,10 @@ export class RpgSessionFactory implements GameSessionFactory {
         c.restore();
         c.sex = sex;
         c.appearance = appearance ? { ...appearance } : null;
-        return new GameSession(this.content, c, rng);
+        const s = new GameSession(this.content, c, rng);
+        // RUMBO-01: sólo la partida nueva empieza con el naufragio y la línea de rumbo.
+        s.questLog.setFlag(RUMBO_FLAGS.inicio);
+        return s;
     }
 
     load(save: SaveData, seed: number): GameSession {

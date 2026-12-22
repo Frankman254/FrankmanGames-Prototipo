@@ -1,0 +1,106 @@
+/* RUMBO-01: escenas de texto del inicio (naufragio sobre negro; marca de la orilla en tarjeta). */
+.story-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.story-scene[hidden] {
+    display: none;
+}
+.story-scene.shipwreck {
+    background: #000;
+}
+.story-scene.note {
+    /* Arriba, bajo el nombre de la zona: no tapa la marca ni el aviso de equipo. */
+    align-items: flex-start;
+    padding-top: calc(130px * var(--ui-scale, 1));
+    background: radial-gradient(ellipse at 50% 20%, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 55%);
+}
+.story-scene .ss-card {
+    max-width: 640px;
+    padding: 0 24px;
+    text-align: center;
+}
+.story-scene.note .ss-card {
+    max-width: 520px;
+    padding: 16px 22px 12px;
+    border: 2px solid var(--gold-hi);
+    border-radius: var(--br-md, 8px);
+    background: rgb(var(--bg-rgb));
+    box-shadow: 0 0 22px rgba(var(--accent-hi-rgb), 0.45);
+}
+.story-scene .ss-text {
+    margin: 0;
+    font: var(--fs-18, 18px) / 1.6 var(--serif);
+    color: #efe6cf;
+    animation: story-scene-in 1.1s ease-out both;
+}
+.story-scene.shipwreck .ss-text {
+    font-size: calc(22px * var(--ui-scale, 1));
+}
+.story-scene.note .ss-text {
+    color: var(--ink);
+    font-style: italic;
+}
+.story-scene .ss-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+}
+.story-scene .ss-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(239, 230, 207, 0.2);
+}
+.story-scene .ss-dots span.on {
+    background: rgba(239, 230, 207, 0.75);
+}
+.story-scene .ss-hint {
+    margin-top: 14px;
+    font-size: var(--fs-base, 13px);
+    color: rgba(239, 230, 207, 0.45);
+}
+.story-scene.note .ss-hint {
+    color: var(--ink-faint);
+}
+@keyframes story-scene-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .story-scene .ss-text {
+        animation: none;
+    }
+}
+
+/* La línea de rumbo, dentro del seguimiento de objetivos que ya existe. */
+.quest-tracker .qt-rumbo {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    font: italic var(--fs-md) var(--serif);
+    color: var(--ink);
+}
+.quest-tracker .qt-rumbo + .qt-name {
+    margin-top: 6px;
+}
+.quest-tracker .qt-rumbo-label {
+    flex: none;
+    font-style: normal;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+}

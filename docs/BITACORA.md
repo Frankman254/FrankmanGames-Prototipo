@@ -13,6 +13,25 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Ficha del guardián original (pregunta 39), sin activar: `work/claude-reb14/cocuyos/GUARDIAN.md`.
 - Se devuelve la entrada del 2026-12-20 «REB-14, el mundo vuelve tras reiniciarse la tarjeta gráfica», que `45d9d64d` borró sin querer.
 
+## 2026-12-21 · RUMBO-01 paso 2: naufragio, marca del Socio y línea de rumbo (Claude, «Inicio y hada»)
+
+- La partida nueva empieza con cinco tarjetas sobre negro, con los textos de «Misiones» (`work/claude-pn1-inicio/rumbo01/TEXTOS.md`). Clic, Espacio o Intro siguen; Esc salta. Al cerrarse no vuelven. Los guardados de antes no las ven ni llevan rumbo: todo cuelga de la bandera `rumbo.inicio`, que solo pone `newGame`.
+- Banderas de historia en `QuestLog`: se guardan con las misiones (`flags`) y sirven de condición (`flag`) y de acción (`setFlag`) en los diálogos. La lógica pura está en `src/rpg/rumbo.ts` y los datos en `data/rpg/rumbo.json`.
+- Marca de la orilla: una espiral en la arena mojada, en (598,213), a 0,26 m sobre el mar (`src/render/shoreMarkView.ts`). El punto de «Vuelve a la orilla donde te encontró» (650,215) está 7 m sobre el mar, tierra adentro; la marca va en la arena mojada más cercana. Al pisarla sale una tarjeta arriba con la firma «su socio».
+- Después de la marca, Eligio ofrece «¿Y esa marca de la orilla?» y contesta con la línea de «Misiones». La línea «Rumbo» del seguimiento de objetivos pasa por tres textos: mira la marca, pregúntale a Eligio, aprende la isla. No hay elementos nuevos en el HUD y no se nombra a la persona perdida.
+- De paso, la tarjeta de EQUIPO-AVISO se aparta mientras hay un diálogo o una escena abiertos, porque tapaba la ventana de Eligio.
+- Pruebas: `tests/rpg/rumbo01.test.ts` (9).
+- Electron, partida nueva, en `work/claude-rumbo01/shots/`:
+  - r1: las cinco tarjetas;
+  - r2: la línea de rumbo;
+  - r5: la marca en la arena;
+  - r9: la tarjeta de la marca;
+  - r10 y r11: Eligio con la pregunta y su respuesta;
+  - r12: rumbo final;
+  - r13: diálogo sin la tarjeta de equipo.
+  - Al recargar, el naufragio no vuelve. Esc lo salta.
+- Todos los textos son `PROPUESTA`. Los dos de la opción de Eligio («¿Y esa marca de la orilla?», «Mejor no la piso.») son míos.
+
 ## 2026-12-21 · PRIN-NIVEL, la historia no se acaba por nivel (Claude, «Misiones»)
 
 - Preguntas 35 y 36 del creador. `QuestLog.storyGate()` busca la siguiente principal (cadena «Acto …») con sus requisitos hechos y sin el nivel. Devuelve su PNJ, el nivel pedido y el tuyo, y hasta tres secundarias disponibles o en curso, ordenadas por cercanía a ese PNJ. El diario la pinta arriba de «En curso» (`JournalPanel.gateCard`). Textos nuevos con su inglés en `en.ui.json`.

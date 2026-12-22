@@ -1313,7 +1313,7 @@ function optList<T>(r: Reader, o: Obj, key: string, read: (rr: Reader, v: unknow
 
 function parseCondition(r: Reader, raw: unknown): DialogueCondition {
     const o = r.obj(raw);
-    const type = r.str(o, 'type', ['quest', 'level', 'hasItem', 'class', 'not']);
+    const type = r.str(o, 'type', ['quest', 'level', 'hasItem', 'class', 'not', 'flag']);
     switch (type) {
         case 'quest': {
             const st = o['states'] === undefined ? [r.str(o, 'state', QUEST_STATES)] : strList(r, o, 'states');
@@ -1334,6 +1334,8 @@ function parseCondition(r: Reader, raw: unknown): DialogueCondition {
             if (classes.length === 0) r.fail('classes', 'hace falta al menos una clase');
             return { type, classes };
         }
+        case 'flag':
+            return { type, flag: r.str(o, 'flag') };
         default:
             return { type: 'not', condition: parseCondition(r.child('condition'), o['condition']) };
     }
@@ -1341,9 +1343,10 @@ function parseCondition(r: Reader, raw: unknown): DialogueCondition {
 
 function parseAction(r: Reader, raw: unknown): DialogueAction {
     const o = r.obj(raw);
-    const type = r.str(o, 'type', ['acceptQuest', 'completeQuest', 'openShop', 'playClip', 'enterDungeon', 'leaveDungeon', 'boardBoat']);
+    const type = r.str(o, 'type', ['acceptQuest', 'completeQuest', 'openShop', 'playClip', 'enterDungeon', 'leaveDungeon', 'boardBoat', 'setFlag']);
     if (type === 'openShop' || type === 'leaveDungeon' || type === 'boardBoat') return { type };
     if (type === 'playClip') return { type, clip: r.str(o, 'clip') };
+    if (type === 'setFlag') return { type, flag: r.str(o, 'flag') };
     if (type === 'enterDungeon') {
         const floor = o.floor === undefined || o.floor === null ? null : r.num(o, 'floor');
         // PN1-26: `dungeon` = id de la mazmorra; sin él, la Cripta.

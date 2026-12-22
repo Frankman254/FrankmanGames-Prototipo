@@ -19,7 +19,8 @@
     pointer-events: auto;
     animation: equip-hint-pulse 1.6s ease-in-out infinite;
 }
-.equip-hint-card[hidden] {
+.equip-hint-card[hidden],
+.equip-hint-card.behind {
     display: none;
 }
 .equip-hint-card .eh-icon {

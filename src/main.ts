@@ -6,6 +6,7 @@ import { tr, trf } from './i18n';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
 import { casaCreadorDoor, isCasaCreador } from './world/casaCreador';
 import { StreetView } from './render/streetView';
+import { ShoreMarkView } from './render/shoreMarkView';
 import type { GameOptions } from './ui/menus/saveStore';
 import { loadWorldData } from './data/worldData';
 import { Matrix, SceneInstrumentation, Vector3 } from '@babylonjs/core';
@@ -274,6 +275,8 @@ const npcView = new NpcView(
 const zoneBorder = new ZoneBorderView(view.scene, view.heights);
 // CLA-CASA2: calle y lotes de la urbanización de las casas del creador.
 const streetView: StreetView | null = benchMode ? null : new StreetView(view.scene, view.groundExact);
+// RUMBO-01: la marca de la orilla de Iguanera (primera pista del Socio).
+const shoreMark: ShoreMarkView | null = benchMode ? null : new ShoreMarkView(view.scene, view.groundExact);
 let boats = parseBoats(stonesJson);
 const landmarks = new LandmarkView(
     view.scene,
@@ -731,6 +734,7 @@ function switchInterior(inside: boolean, outdoor = false): void {
     view.ambient.setVisible(!inside);
     landmarks.setVisible(!inside);
     streetView?.setVisible(!inside);
+    shoreMark?.setVisible(!inside);
     waterView.setVisible(!inside);
     fireflyView.setVisible(!inside);
     npcView.setVisible(!inside);

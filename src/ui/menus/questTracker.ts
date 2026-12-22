@@ -1,9 +1,11 @@
 // Seguimiento de la misión activa en el HUD (Slice 06): nombre, objetivos con
 // su progreso y, si está lista, a quién entregarla. Clic = abrir el diario.
+// RUMBO-01: arriba, la línea de rumbo de la historia (sin elementos nuevos en el HUD).
 import { tr } from '../../i18n';
 import type { UiContext } from './context';
 import { h } from './dom';
 import { questTrackerPresentation } from './questViewLogic';
+import './storyScene.css';
 
 export class QuestTracker {
     readonly el: HTMLElement;
@@ -24,16 +26,22 @@ export class QuestTracker {
     /** Cada fotograma: repinta sólo si cambió algo. */
     update(): void {
         const q = this.ctx.session().trackedQuest?.() ?? null;
+        const rumbo = this.ctx.session().rumbo?.() ?? null;
         const view = q ? questTrackerPresentation(q) : null;
-        const key = view?.key ?? '';
+        const key = `${rumbo ?? ''}|${view?.key ?? ''}`;
         if (key === this.key) return;
         this.key = key;
-        this.el.hidden = q === null;
+        this.el.hidden = q === null && rumbo === null;
+        this.el.replaceChildren();
+        if (rumbo !== null)
+            this.el.appendChild(
+                h('div.qt-rumbo', null, h('span.qt-rumbo-label', { text: 'Rumbo' }), h('span', { text: rumbo })),
+            );
+        this.el.classList.toggle('ready', q?.state === 'ready');
         if (!q || !view) return;
         const list = h('ul');
         for (const o of view.objectives) list.appendChild(h(`li${o.done ? '.done' : ''}` as 'li', { text: o.text }));
-        this.el.replaceChildren(h('div.qt-name', { text: view.name }), list);
+        this.el.append(h('div.qt-name', { text: view.name }), list);
         if (view.next) this.el.appendChild(h('div.qt-next', { text: view.next }));
-        this.el.classList.toggle('ready', q.state === 'ready');
     }
 }

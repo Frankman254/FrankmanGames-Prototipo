@@ -559,5 +559,9 @@
   "en curso": "in progress",
   "La historia sigue con {npc} cuando llegues a nivel {min} (tienes {level}).": "The story continues with {npc} when you reach level {min} (you are {level}).",
   "Mientras tanto, estos encargos te dan experiencia:": "Meanwhile, these errands give you experience:",
-  "Mientras tanto, caza en las zonas de tu nivel.": "Meanwhile, hunt in the areas of your level."
+  "Mientras tanto, caza en las zonas de tu nivel.": "Meanwhile, hunt in the areas of your level.",
+  "Rumbo": "Heading",
+  "Clic o Espacio para despertar": "Click or Space to wake up",
+  "Clic o Espacio para seguir · Esc para saltar": "Click or Space to go on · Esc to skip",
+  "Clic o Espacio para continuar": "Click or Space to continue"
 }

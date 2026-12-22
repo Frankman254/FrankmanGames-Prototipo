@@ -293,6 +293,8 @@ export class QuestLog {
     private readonly completed = new Set<string>();
     private trackedId: string | null = null;
     private refreshing = false;
+    /** RUMBO-01: banderas de historia (se guardan con las misiones). */
+    private readonly flags = new Set<string>();
 
     constructor(
         private readonly content: RpgContent,
@@ -623,6 +625,7 @@ export class QuestLog {
             })),
             completed: [...this.completed],
             tracked: this.trackedId,
+            ...(this.flags.size > 0 ? { flags: [...this.flags] } : {}),
         };
     }
 
@@ -631,7 +634,9 @@ export class QuestLog {
         this.active.clear();
         this.completed.clear();
         this.trackedId = null;
+        this.flags.clear();
         if (!data) return;
+        for (const f of data.flags ?? []) if (typeof f === 'string') this.flags.add(f);
         for (const id of data.completed ?? []) if (this.def(id)) this.completed.add(id);
         for (const q of data.active ?? []) {
             const d = this.def(q.questId);
@@ -667,7 +672,19 @@ export class QuestLog {
                 return k.classes.includes(this.character.classDef.id);
             case 'not':
                 return !this.holds(k.condition);
+            case 'flag':
+                return this.flags.has(k.flag);
         }
+    }
+
+    /** RUMBO-01: ¿está puesta esta bandera de historia? */
+    hasFlag(flag: string): boolean {
+        return this.flags.has(flag);
+    }
+
+    /** RUMBO-01: pone una bandera de historia (no se quitan). */
+    setFlag(flag: string): void {
+        this.flags.add(flag);
     }
 
     holdsAll(list: readonly DialogueCondition[]): boolean {
@@ -902,6 +919,7 @@ export class Conversation {
             }
             if (a.type === 'leaveDungeon') this.leave = true;
             if (a.type === 'boardBoat') this.board = true;
+            if (a.type === 'setFlag') this.log.setFlag(a.flag);
         }
         return next;
     }

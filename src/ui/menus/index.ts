@@ -71,6 +71,7 @@ import {
 import { modalPolicy, type ModalMode } from './modalPolicy';
 import type { Panel } from './panel';
 import { QuestTracker } from './questTracker';
+import { StoryScenePanel } from './storyScene';
 import { EquipHintCard } from './equipHintCard';
 import {
     SLOT_COUNT,
@@ -504,6 +505,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let minimapWalk: ((button: number, at: { x: number; y: number }) => void) | null = null;
     let dialogue: DialogueWindow | null = null;
     let tracker: QuestTracker | null = null;
+    let storyScene: StoryScenePanel | null = null;
     let equipHintCard: EquipHintCard | null = null;
     let worldInfo: WorldInfo | null = null;
     let combatBar: CombatBar | null = null;
@@ -877,6 +879,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         dialogue = new DialogueWindow(ctx);
         tracker = new QuestTracker(ctx, () => togglePanel('journal', true));
         equipHintCard = new EquipHintCard(ctx, () => togglePanel('inventory', true));
+        storyScene = new StoryScenePanel(ctx);
         worldInfo = new WorldInfo();
         combatBar = new CombatBar(ctx);
         bossBar = new BossBar();
@@ -897,6 +900,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             combatBar.el,
             tracker.el,
             equipHintCard.el,
+            storyScene.el,
             minimap.el,
             character.el,
             spellbook.el,
@@ -937,6 +941,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         bank = null;
         dialogue = null;
         tracker = null;
+        storyScene?.dispose();
+        storyScene = null;
         equipHintCard = null;
         worldInfo = null;
         combatBar = null;
@@ -1722,9 +1728,16 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     (inventory?.isOpen ?? false) || (tradeInventory?.isOpen ?? false),
                 );
             }
+            // RUMBO-01: naufragio al empezar y marca de la orilla.
+            storyScene?.update();
             if (equipHintCard && inventory) {
                 // EQUIPO-AVISO: tarjeta y pieza que brilla en la mochila.
                 equipHintCard.update(inventory.isOpen);
+                // Con un diálogo o una escena abiertos, la tarjeta se aparta: no los tapa.
+                equipHintCard.el.classList.toggle(
+                    'behind',
+                    (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false),
+                );
                 const uid = equipHintCard.uid;
                 for (const el of inventory.el.querySelectorAll<HTMLElement>('.equip-hint-target'))
                     if (el.dataset['uid'] !== uid) el.classList.remove('equip-hint-target');

@@ -1,0 +1,25 @@
+{
+  "_estado": "PROPUESTA (RUMBO-01, paso 2, 2026-12-21). Textos de «Misiones» (work/claude-pn1-inicio/rumbo01/TEXTOS.md), pendientes del visto del creador. La persona perdida no tiene nombre todavía.",
+  "_nota": "Inicio de la historia (dirección A). naufragio = tarjetas sobre fondo negro al empezar una partida nueva. marca = primera pista del Socio en la orilla de Iguanera (x, y en metros del mundo; radius = a qué distancia se lee; rotDeg = hacia dónde mira la firma). rumbo = línea del seguimiento de objetivos según el paso: al despertar, tras ver la marca y tras hablar con Eligio. Las banderas rumbo.* se guardan con las misiones.",
+  "naufragio": {
+    "lines": [
+      "El mar estaba picado y quedaba mucho para llegar a tierra firme.",
+      "Quien iba al timón tomó el paso corto, entre los arrecifes.",
+      "La lancha crujió una vez. Luego, solo agua.",
+      "Una voz muy educada, desde muy cerca: «Con su permiso, me quedo con una prenda».",
+      "Despiertas en la orilla de Iguanera. No hay nadie más."
+    ]
+  },
+  "marca": {
+    "x": 598,
+    "y": 213,
+    "radius": 3,
+    "rotDeg": 0,
+    "text": "Una espiral grabada en la arena mojada, limpia, como hecha con un dedo. El mar la lame y no la borra. Al lado, una firma pequeña y prolija: \"su socio\"."
+  },
+  "rumbo": {
+    "despertar": { "text": "Mira la marca de la orilla que la marea no borra" },
+    "marca": { "text": "Pregúntale a Eligio por la marca de la orilla" },
+    "eligio": { "text": "Aprende la isla y busca quien iba al timón" }
+  }
+}

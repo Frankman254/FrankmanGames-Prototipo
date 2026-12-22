@@ -819,6 +819,12 @@ export interface GameSessionApi {
     storyGate?(): StoryGateView | null;
     /** Misión seguida en el HUD (null = ninguna). */
     trackedQuest?(): QuestView | null;
+    /** RUMBO-01: línea de rumbo del seguimiento de objetivos (null = la partida no lleva este inicio). */
+    rumbo?(): string | null;
+    /** RUMBO-01: escena de texto pendiente (naufragio al empezar, marca de la orilla); null = ninguna. */
+    storyScene?(): { id: 'naufragio' | 'marca'; style: 'shipwreck' | 'note'; lines: readonly string[] } | null;
+    /** RUMBO-01: la escena se vio o se saltó; no vuelve a salir. */
+    closeStoryScene?(id: 'naufragio' | 'marca'): void;
     trackQuest?(questId: string | null): CommandResult;
     abandonQuest?(questId: string): CommandResult;
     /** «!» (misión disponible) o «?» (misión por entregar) sobre un PNJ. */
@@ -1229,7 +1235,9 @@ export type DialogueCondition =
     | { type: 'hasItem'; itemId: string; quantity: number }
     /** REB-04 · La clase del personaje es una de éstas (despertar por clase). */
     | { type: 'class'; classes: string[] }
-    | { type: 'not'; condition: DialogueCondition };
+    | { type: 'not'; condition: DialogueCondition }
+    /** RUMBO-01 · Bandera de historia puesta (se guarda con las misiones). */
+    | { type: 'flag'; flag: string };
 
 /** Lo que hace una opción además de saltar de nodo. */
 export type DialogueAction =
@@ -1252,7 +1260,9 @@ export type DialogueAction =
     /** CLA-CRIPTA2: sale de la cripta y vuelve al pueblo (el guía de la cripta). */
     | { type: 'leaveDungeon' }
     /** PN1-06: sube a la lancha atracada en este muelle (sólo el barquero). */
-    | { type: 'boardBoat' };
+    | { type: 'boardBoat' }
+    /** RUMBO-01: pone una bandera de historia (p. ej. ya preguntó a Eligio por la marca). */
+    | { type: 'setFlag'; flag: string };
 
 export interface DialogueOptionDef {
     text: string;
@@ -1348,6 +1358,8 @@ export interface QuestSaveData {
     active: { questId: string; progress: number[]; granted?: boolean[] }[];
     completed: string[];
     tracked: string | null;
+    /** RUMBO-01: banderas de historia (los guardados de antes no las traen). */
+    flags?: string[];
 }
 
 // ─── Energía y botín de fin de combate (añadido en `muerte-botin`) ──────────

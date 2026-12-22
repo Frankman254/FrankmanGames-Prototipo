@@ -440,6 +440,22 @@
             "text": "Bienvenido a Iguanera. Aquí se viene a aprender el mar y el monte antes de cruzar. Yo cuido la isla; Nena lleva la lancha.",
             "options": [
               {
+                "text": "¿Y esa marca de la orilla?",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "rumbo.marca"
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "rumbo.eligio"
+                  }
+                ],
+                "next": "marca"
+              },
+              {
                 "text": "¿Cómo me oriento?",
                 "next": "help"
               }
@@ -458,6 +474,22 @@
             "text": "Las espirales siguen ahí, mirando al continente. Si das con más, acuérdate de esta isla.",
             "options": [
               {
+                "text": "¿Y esa marca de la orilla?",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "rumbo.marca"
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "rumbo.eligio"
+                  }
+                ],
+                "next": "marca"
+              },
+              {
                 "text": "Lo haré.",
                 "next": null
               }
@@ -466,6 +498,22 @@
           "wake_ember": {
             "text": "¡Epa, despertaste! Te saqué del agua con la camisa todavía humeando. Olías a monte quemado, como cuando queman la caña en verano. No sé de dónde vienes, pero el mar no apaga lo que traes encima.",
             "options": [
+              {
+                "text": "¿Y esa marca de la orilla?",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "rumbo.marca"
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "rumbo.eligio"
+                  }
+                ],
+                "next": "marca"
+              },
               {
                 "text": "¿Dónde estoy?",
                 "next": "help"
@@ -476,6 +524,22 @@
             "text": "¡Epa, despertaste! Te saqué del agua y, fíjate, no estabas ni mojado: la lluvia te caía alrededor sin tocarte. Tienes unos hilos de luz entre los dedos que todavía no me explico.",
             "options": [
               {
+                "text": "¿Y esa marca de la orilla?",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "rumbo.marca"
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "rumbo.eligio"
+                  }
+                ],
+                "next": "marca"
+              },
+              {
                 "text": "¿Dónde estoy?",
                 "next": "help"
               }
@@ -485,8 +549,33 @@
             "text": "¡Epa, despertaste! Te saqué del agua agarrado a una raíz de mangle como si fuera tuya. Las fragatas te siguieron toda la mañana; a mí no me siguen ni los perros.",
             "options": [
               {
+                "text": "¿Y esa marca de la orilla?",
+                "conditions": [
+                  {
+                    "type": "flag",
+                    "flag": "rumbo.marca"
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "setFlag",
+                    "flag": "rumbo.eligio"
+                  }
+                ],
+                "next": "marca"
+              },
+              {
                 "text": "¿Dónde estoy?",
                 "next": "help"
+              }
+            ]
+          },
+          "marca": {
+            "text": "¿Esa marca? Las espirales de las Piedras miran al continente; esa mira al mar, como si esperara algo. La marea sube dos veces al día y no la toca. Yo no la pisaría.",
+            "options": [
+              {
+                "text": "Mejor no la piso.",
+                "next": null
               }
             ]
           }
