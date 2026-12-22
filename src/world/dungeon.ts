@@ -755,6 +755,8 @@ function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFlo
  */
 /** Distancia mínima entre una antorcha y la entrada de una escalera alta (J16). */
 const TALL_STAIR_TORCH_CLEARANCE = 2.2;
+/** Baldosas que se aleja del centro de su sala la entrada de una bajada alta (PN1-26b; la subida, 3). */
+const TALL_STAIR_DOWN_REACH = 8;
 
 function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
     const { cols, rows, cells, tileSize: ts } = f;
@@ -803,19 +805,30 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
         return n;
     };
     // Centros de sala y su borde de entrada (RJ-13) quedan libres; las antorchas, a más de 2 m.
-    const keep = new Set<number>();
-    for (const rm of f.rooms)
-        for (const q of roomKeepPoints(rm, ts))
-            for (const dx of [-0.8, 0, 0.8])
-                for (const dy of [-0.8, 0, 0.8]) {
-                    const k = cellOf({ x: q.x + dx, y: q.y + dy });
-                    keep.add(idx(k.c, k.r));
-                }
+    const keepWithout = (skip?: { c: number; r: number }): Set<number> => {
+        const out = new Set<number>();
+        for (const rm of f.rooms) {
+            const own = !!skip && skip.c >= rm.x0 && skip.c < rm.x0 + rm.w && skip.r >= rm.y0 && skip.r < rm.y0 + rm.h;
+            // En la sala de la bajada solo quedan libres las baldosas que tocan su centro (RJ-13).
+            const spread = own ? [-0.3, 0, 0.3] : [-0.8, 0, 0.8];
+            for (const q of own ? roomKeepPoints(rm, ts).slice(0, 1) : roomKeepPoints(rm, ts))
+                for (const dx of spread)
+                    for (const dy of spread) {
+                        const k = cellOf({ x: q.x + dx, y: q.y + dy });
+                        out.add(idx(k.c, k.r));
+                    }
+        }
+        return out;
+    };
+    const keep = keepWithout();
     const nearTorch = (c: number, r: number): boolean =>
         f.torches.some((t) => Math.hypot(t.x - (c + 0.5) * ts, t.y - (r + 0.5) * ts) <= TALL_STAIR_TORCH_CLEARANCE);
     const fit = (s: DungeonStairs, kind: 'up' | 'down', avoid: Set<number>): DungeonStairs => {
-        const design = tallStairDesign(kind, f.index);
+        // La bajada usa el diseño de la subida del piso de abajo: se sale y se llega por la misma pieza (PN1-26b).
+        const design = tallStairDesign(kind, kind === 'down' ? f.index + 1 : f.index);
         const home = cellOf(s);
+        // La bajada estaba en el centro de su sala: puede ocupar el borde de entrada que esa sala reservaba.
+        const keepHere = kind === 'down' ? keepWithout(home) : keep;
         const prefer = { dc: Math.round(Math.cos(s.rotation)), dr: Math.round(-Math.sin(s.rotation)) };
         const dirs = [
             prefer,
@@ -825,7 +838,8 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
         ];
         const anchors: Array<{ c: number; r: number }> = [];
         // En los pisos hechos a mano la escalera no se mueve de su baldosa.
-        for (let rad = 0; rad <= (keepPlace ? 0 : 3); rad++)
+        // La bajada busca más lejos: en las salas pequeñas de la Cueva de los Cocuyos no cabía a 3 baldosas.
+        for (let rad = 0; rad <= (keepPlace ? 0 : kind === 'down' ? TALL_STAIR_DOWN_REACH : 3); rad++)
             for (let dr = -rad; dr <= rad; dr++)
                 for (let dc = -rad; dc <= rad; dc++)
                     if (Math.max(Math.abs(dc), Math.abs(dr)) === rad) anchors.push({ c: home.c + dc, r: home.r + dr });
@@ -836,9 +850,11 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
                 const back = { c: anchor.c - dir.dc, r: anchor.r - dir.dr };
                 if (free(back.c, back.r) && nearTorch(back.c, back.r)) continue;
                 // La llegada (detrás de la entrada) necesita sitio alrededor para Chalo y Nina (JL-362).
+                // En una bajada se llega de vuelta desde abajo: basta un margen de una baldosa (PN1-26b).
                 let roomy = true;
-                for (let dr = -2; dr <= 2 && roomy; dr++)
-                    for (let dc = -2; dc <= 2 && roomy; dc++) {
+                const room = kind === 'down' ? 1 : 2;
+                for (let dr = -room; dr <= room && roomy; dr++)
+                    for (let dc = -room; dc <= room && roomy; dc++) {
                         const c = back.c + dc;
                         const r = back.r + dr;
                         // Sólo cuenta lo que queda detrás de la entrada; delante está la escalera.
@@ -853,7 +869,7 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
                         !doorNear.has(idx(k.c, k.r)) &&
                         !wet(k.c, k.r) &&
                         !avoid.has(idx(k.c, k.r)) &&
-                        !keep.has(idx(k.c, k.r)),
+                        !keepHere.has(idx(k.c, k.r)),
                 );
                 if (!ok) continue;
                 const set = new Set(p.cells.map((k) => idx(k.c, k.r)));
@@ -1691,4 +1707,41 @@ export function entranceExit(def: DungeonDef): Vec2 {
     const a = (def.entrance.facingDeg * Math.PI) / 180;
     const d = def.entrance.reach + 1;
     return { x: def.entrance.x + Math.cos(a) * d, y: def.entrance.y + Math.sin(a) * d };
+}
+
+/**
+ * PN1-26b (motor) · 2026-12-21: punto donde aparece el hilo de retorno al vencer al guardián.
+ * Baldosa de suelo libre a 2–6 baldosas de `from` (donde cayó el guardián y sale su cofre),
+ * sin obstáculos y a más de 1,5 m de cualquier cofre. Null si no hay sitio.
+ */
+export function guardianExitPoint(f: DungeonFloor, from: Vec2): Vec2 | null {
+    const ts = f.tileSize;
+    const c0 = Math.floor(from.x / ts);
+    const r0 = Math.floor(from.y / ts);
+    const blockedAt = (p: Vec2): boolean =>
+        f.obstacles.some((o) =>
+            o.round
+                ? Math.hypot(p.x - o.x, p.y - o.y) < o.w / 2 + 0.5
+                : Math.abs(p.x - o.x) < o.w / 2 + 0.5 && Math.abs(p.y - o.y) < o.d / 2 + 0.5,
+        );
+    for (let rad = 2; rad <= 6; rad++) {
+        let best: Vec2 | null = null;
+        let bestD = Infinity;
+        for (let dr = -rad; dr <= rad; dr++)
+            for (let dc = -rad; dc <= rad; dc++) {
+                if (Math.max(Math.abs(dc), Math.abs(dr)) !== rad) continue;
+                const c = c0 + dc;
+                const r = r0 + dr;
+                if (c < 0 || r < 0 || c >= f.cols || r >= f.rows || f.cells[r * f.cols + c] !== 1) continue;
+                const p = tileCenter(ts, c, r);
+                if (blockedAt(p) || f.chests.some((ch) => Math.hypot(ch.pos.x - p.x, ch.pos.y - p.y) < 1.5)) continue;
+                const d = Math.hypot(p.x - from.x, p.y - from.y);
+                if (d < bestD) {
+                    best = p;
+                    bestD = d;
+                }
+            }
+        if (best) return best;
+    }
+    return null;
 }

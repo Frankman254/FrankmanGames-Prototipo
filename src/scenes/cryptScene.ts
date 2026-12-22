@@ -26,6 +26,7 @@ import {
     floorGameData,
     floorTitle,
     generateFloor,
+    guardianExitPoint,
     inRoom,
     proximityDoors,
     type DungeonFloor,
@@ -88,6 +89,8 @@ export class CryptScene {
         downStairs: { x: number; y: number } | null;
         upStairs: { x: number; y: number } | null;
         arrivalFromAbove: { x: number; y: number };
+        /** Hilo de retorno junto al guardián vencido (PN1-26b). */
+        guardianExit: { x: number; y: number } | null;
         chests: { id: string; pos: { x: number; y: number } }[];
         opened: ReadonlySet<string>;
     } | null {
@@ -96,11 +99,17 @@ export class CryptScene {
             downStairs: this.floorData.downStairs ?? null,
             upStairs: this.floorData.upStairs ?? null,
             arrivalFromAbove: this.floorData.arrivalFromAbove,
+            guardianExit: this.guardianExit,
             chests: this.floorData.chests.map((c) => ({ id: c.id, pos: c.pos })),
             opened: this.opened,
         };
     }
     private floorView: DungeonFloorView | null = null;
+    /**
+     * PN1-26b (creador, 2026-12-20): al vencer al guardián aparece un hilo de retorno a su lado,
+     * para no tener que desandar la mazmorra. Null si el piso no lo tiene (todavía).
+     */
+    private guardianExit: Vec2 | null = null;
     /** PN1-26: boca de cada mazmorra en el mundo abierto, por id. */
     private readonly entrances = new Map<string, TransformNode>();
     /** PN1-26: mazmorra elegida (en la que se está o la última en la que se entró). */
@@ -384,7 +393,7 @@ export class CryptScene {
             }
             if (feature?.kind === 'up') pos = f.upStairs;
             else if (feature?.kind === 'down') pos = f.downStairs;
-            else if (feature?.kind === 'return') pos = f.arrivalFromAbove;
+            else if (feature?.kind === 'return') pos = feature.at ?? f.arrivalFromAbove;
             else if (feature?.kind === 'chest') {
                 const id = feature.id;
                 pos = f.chests.find((c) => c.id === id)?.pos ?? null;
@@ -811,6 +820,20 @@ export class CryptScene {
         v.rig.blockers = this.floorView.blockers;
         v.rig.blockerMode = 'inside';
         v.rig.distanceCap = this.def.camera.maxDistance;
+        this.guardianExit = null;
+        this.showGuardianExit();
+    }
+
+    /** PN1-26b: pone el hilo de retorno junto al guardián si ya cayó en este piso (también al volver). */
+    private showGuardianExit(): void {
+        const floor = this.floor;
+        if (floor === null || !this.floorData || this.guardianExit || !this.defeatedGuardians.has(floor)) return;
+        const guardian = this.floorData.spawns.find((s) => s.guardian);
+        if (!guardian) return;
+        const at = guardianExitPoint(this.floorData, guardian.pos);
+        if (!at) return;
+        this.guardianExit = at;
+        this.floorView?.addReturn(at, at);
     }
 
     /** ¿Hay enemigos peleando cerca del jugador? */
@@ -882,6 +905,7 @@ export class CryptScene {
                     this.floorData.chests.push({ id: chestId, pos: { ...guardianSpawn.pos } });
                     this.floorView?.addChest(chestId, guardianSpawn.pos);
                 }
+                this.showGuardianExit();
                 // Emitir el aviso «Piso N superado».
                 const floorNum = floor + 1;
                 world.character.emit({
@@ -913,6 +937,7 @@ export class CryptScene {
             this.floorData.chests.push({ id: chestId, pos: { ...guardianSpawn.pos } });
             this.floorView?.addChest(chestId, guardianSpawn.pos);
         }
+        this.showGuardianExit();
         const floorNum = floor + 1;
         this.host.world().character.emit({
             type: 'guardianDefeated',
@@ -928,6 +953,7 @@ export class CryptScene {
         this.floorView?.dispose();
         this.floorView = null;
         this.floorData = null;
+        this.guardianExit = null;
         this.baseBlocked = null;
         this.floor = null;
         for (const m of this.hiddenOutdoor) m.setEnabled(true);

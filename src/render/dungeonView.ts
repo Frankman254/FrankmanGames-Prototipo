@@ -38,7 +38,8 @@ import utileriaCriptaUrl from '/assets/models/utileria_cripta.glb?url';
 export type DungeonFeature =
     | { kind: 'up' }
     | { kind: 'down' }
-    | { kind: 'return' }
+    /** `at`: hilo que no está en la llegada (el que aparece al vencer al guardián, PN1-26b). */
+    | { kind: 'return'; at?: { x: number; y: number } }
     | { kind: 'chest'; id: string }
     | { kind: 'door'; id: string }
     | { kind: 'breakable'; id: string }
@@ -495,24 +496,7 @@ export class DungeonFloorView {
         }
 
         // Hilo de retorno: hebra luminosa junto a la llegada, permite volver a la superficie.
-        {
-            const ret = glow(scene, 'dReturnMat', [0.3, 0.85, 0.4]);
-            const arr = floor.arrivalFromAbove;
-            // Pequeño poste vertical junto al punto de llegada.
-            const post = MeshBuilder.CreateCylinder('d_returnPost', { height: 1.4, diameter: 0.08 }, scene);
-            post.parent = this.root;
-            post.position.set(arr.x, 0.7, arr.y);
-            post.material = ret;
-            goldOutline(post);
-            // Anillo base.
-            const ring = MeshBuilder.CreateTorus('d_returnRing', { diameter: 0.5, thickness: 0.06 }, scene);
-            ring.parent = this.root;
-            ring.position.set(arr.x, 0.03, arr.y);
-            ring.rotation.x = Math.PI / 2;
-            ring.material = ret;
-            ring.isPickable = false;
-            tagPickable([post], { kind: 'return' });
-        }
+        this.addReturn(floor.arrivalFromAbove);
 
         // Cofres: una caja invisible recibe el clic desde el primer momento, y el modelo llega después.
         for (const c of floor.chests) {
@@ -893,6 +877,28 @@ export class DungeonFloorView {
      * (DUN-07) Añade un cofre dinámicamente (recompensa del guardián).
      * `pos` es la posición en metros en el plano XZ.
      */
+    /**
+     * Hilo de retorno: poste luminoso con anillo que devuelve a la boca de la mazmorra. Uno junto
+     * a la llegada de cada piso; otro junto al guardián vencido (PN1-26b), con `at`.
+     */
+    addReturn(pos: { x: number; y: number }, at?: { x: number; y: number }): void {
+        if (this.disposed) return;
+        const scene = this.scene;
+        const ret = glow(scene, 'dReturnMat', [0.3, 0.85, 0.4]);
+        const post = MeshBuilder.CreateCylinder('d_returnPost', { height: 1.4, diameter: 0.08 }, scene);
+        post.parent = this.root;
+        post.position.set(pos.x, 0.7, pos.y);
+        post.material = ret;
+        goldOutline(post);
+        const ring = MeshBuilder.CreateTorus('d_returnRing', { diameter: 0.5, thickness: 0.06 }, scene);
+        ring.parent = this.root;
+        ring.position.set(pos.x, 0.03, pos.y);
+        ring.rotation.x = Math.PI / 2;
+        ring.material = ret;
+        ring.isPickable = false;
+        tagPickable([post], at ? { kind: 'return', at } : { kind: 'return' });
+    }
+
     addChest(id: string, pos: { x: number; y: number }): void {
         if (this.chests.has(id) || this.disposed) return;
         const scene = this.scene;

@@ -3067,6 +3067,7 @@ function mapFrame(s: GameSession): MapFrame {
               ...(fd.downStairs ? [{ kind: 'down' as const, x: fd.downStairs.x, y: fd.downStairs.y }] : []),
               ...(fd.upStairs ? [{ kind: 'up' as const, x: fd.upStairs.x, y: fd.upStairs.y }] : []),
               { kind: 'return' as const, x: fd.arrivalFromAbove.x, y: fd.arrivalFromAbove.y },
+              ...(fd.guardianExit ? [{ kind: 'return' as const, x: fd.guardianExit.x, y: fd.guardianExit.y }] : []),
               ...fd.chests.map((c) => ({
                   kind: 'chest' as const,
                   id: c.id,

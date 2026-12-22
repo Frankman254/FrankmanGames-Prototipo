@@ -3,6 +3,16 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-21 · PN1-26b (motor), escaleras iguales y salida al vencer al guardián (Claude, «REB-14»)
+
+- Escaleras: la bajada alta usa el diseño de la subida del piso de abajo (`tallStairDesign('up', piso + 1)` en `withTallStairs`, `src/world/dungeon.ts`). En la Cueva las bajadas no cabían como altas: ahora buscan hasta 8 baldosas desde el centro de su sala, dejan una baldosa de margen detrás y pueden ocupar el borde de entrada que su propia sala reservaba; el centro sigue libre (RJ-13). En la Cripta siguen distintas 12 de las 99 bajadas (a los pisos 6, 8, 13, 27, 40, 46, 65, 76, 77, 82, 91 y 98): la del piso 5, que es a mano y corta, y las de pisos donde una de las dos escaleras no cabe alta. Antes no coincidía ninguna, porque cada piso alternaba el diseño por su número.
+- Salida: al vencer al guardián aparece a su lado un hilo de retorno (`guardianExitPoint`, `DungeonView.addReturn`), que también sale en el mapa; lleva a la boca, como el de llegada. Se ve también al volver a un piso ya vencido.
+- WebGL: «GL_INVALID_VALUE: Program object expected» sale a ráfagas de 12 en el mismo milisegundo, al compilar los primeros sombreadores tras recargar la página; 1 de cada 3 o 4 arranques. No hay pérdida de contexto, así que no viene de 8e9b4a54. Una sonda que vigila todas las llamadas de programas de WebGL no vio ningún uso de un programa borrado durante una ráfaga: el aviso sale del proceso de la GPU. Sin efecto visible. No se arregla; queda la sonda en `work/claude-reb14/cocuyos/probe2.js`.
+- Pruebas: `tests/world/pn1_26b_escaleras.test.ts` (falla sin el cambio) y `tests/world/pn1_26b_salidaGuardian.test.ts`.
+- Electron, en la Cueva: escaleras antes y después (`esc-antes.jpg`; después, con el centro de cada sala libre, `esc-p*-final.jpg`); bajada por la escalera de terracota hasta su gemela del piso 2 (`bajar.jpg`); guardián del piso 3 vencido, hilo a 3 m y vuelta fuera, junto a la boca (`salida*.jpg`). Evidencia en `work/claude-reb14/cocuyos/`.
+- Ficha del guardián original (pregunta 39), sin activar: `work/claude-reb14/cocuyos/GUARDIAN.md`.
+- Se devuelve la entrada del 2026-12-20 «REB-14, el mundo vuelve tras reiniciarse la tarjeta gráfica», que `45d9d64d` borró sin querer.
+
 ## 2026-12-21 · PRIN-NIVEL, la historia no se acaba por nivel (Claude, «Misiones»)
 
 - Preguntas 35 y 36 del creador. `QuestLog.storyGate()` busca la siguiente principal (cadena «Acto …») con sus requisitos hechos y sin el nivel. Devuelve su PNJ, el nivel pedido y el tuyo, y hasta tres secundarias disponibles o en curso, ordenadas por cercanía a ese PNJ. El diario la pinta arriba de «En curso» (`JournalPanel.gateCard`). Textos nuevos con su inglés en `en.ui.json`.
@@ -45,6 +55,14 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - EQUIPO-AVISO: al tener en la mochila arma o ropa que se puede poner en una casilla libre, sale abajo una tarjeta «Equípate: <pieza>» con su icono. Dice cómo abrir la mochila y cuántas piezas más esperan; con la mochila abierta, la pieza brilla. Un clic en la tarjeta abre la mochila. Se va sola al equiparse, y no avisa de anillos, amuletos, amuletos de fortuna, piezas de nivel superior ni casillas ocupadas. Es estado derivado (`src/rpg/equipHint.ts`), no se guarda. El código entró en master con `45d9d64d`; aquí se añade el singular («Y 1 pieza más espera…»). Textos de la tarjeta `PROPUESTA`.
 - Electron, partida nueva con la Vanguardia de Brasa: sale «Equípate: Espada corta», brilla en la mochila, el doble clic real la equipa, pasa al chaleco y, con todo puesto, la tarjeta desaparece. Evidencia: `work/claude-equipo-aviso/shots/` y `aviso.log`. Vitest `tests/rpg/equipoAviso.test.ts` 11/11.
 - RUMBO-01, paso 1: propuesta del compañero o compañera de travesía en `work/claude-pn1-inicio/rumbo01/COMPANERO.md`, a revisión del creador. Para el paso 2 se pidieron a «Misiones» los textos del naufragio, la primera pista y la línea de rumbo.
+
+## 2026-12-20 · REB-14, el mundo vuelve tras reiniciarse la tarjeta gráfica (Claude)
+
+- El dibujo ya no se para: el fotograma que llega con el contexto recién perdido se descarta en vez de romper el bucle (`src/app/frameLoop.ts`). Con el contexto sano, un error sigue saliendo.
+- La vegetación vuelve: cada trozo que comparte índices con su especie toma el índice rehecho (`src/render/sharedGeometry.ts`). Sin esto, árboles, arbustos y hierba no salían.
+- Las piezas de modelo (rocas, casas) vuelven: sus mallas de origen viven fuera de la escena y Babylon no las rehace. Se suelta su búfer de instancias y se baja `_isActive`, que el fotograma perdido dejó en verdadero y las sacaba del dibujo para siempre (`src/render/contextRestore.ts`).
+- Sin guardar otra vez copias de mallas en memoria.
+- Electron, reinicio forzado con `WEBGL_lose_context`: las 98 mallas que se dibujaban antes se dibujan después, mismo aspecto (`shots/ctx-comparar.jpg`; sin el arreglo de la vegetación, `shots/ctx-sin-shared.jpg`). Pruebas: `tests/app/arq06_frameLoop.test.ts`, `tests/render/reb14_contexto.test.ts`, `tests/render/perf01_geometriaCompartida.test.ts`. Evidencia en `work/claude-reb14/principales/`.
 
 ## 2026-12-20 · CDX-PN1-04, conjunto inicial de Iguanera (Codex)
 
