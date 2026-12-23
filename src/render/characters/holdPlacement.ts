@@ -34,6 +34,26 @@ export const HOLD_MODES: Readonly<Record<string, HoldMode>> = {
 };
 
 /**
+ * Diagonal del mango en la palma, en grados desde el eje ancho de la mano (pulgar) hacia los
+ * nudillos. Un mango a 0° cruza recto y la punta sale por el pulgar; así, con el brazo caído, la
+ * espada se levantaba detrás del héroe y en el tajo la hoja quedaba fuera del golpe (revisión del
+ * coordinador, 2026-12-22). Inclinado, el mango sigue cruzando la palma de la base del índice al
+ * talón de la mano y la hoja sigue la dirección del brazo y del clip: abajo y adelante en reposo,
+ * con el tajo al atacar. Bastón, varita y lanza se inclinan más para apuntar al blanco.
+ */
+export const HOLD_TILT_DEG: Readonly<Record<string, number>> = {
+    sword: 70,
+    axe: 70,
+    mace: 70,
+    dagger: 70,
+    greatsword: 70,
+    hammer: 70,
+    spear: 80,
+    staff: 80,
+    wand: 80,
+};
+
+/**
  * El escudo va por fuera del dorso de la mano, sin atravesarla (metros): del hueco del puño al
  * dorso hay unos 4,5 cm, y la tabla empieza 2 cm por detrás del origen del modelo.
  */
@@ -78,13 +98,17 @@ const ortho = (b: V3, a: V3): V3 => norm(add(b, scale(a, -dot(a, b))));
  * vectorial, así la base es una rotación pura (determinante +1) en el espacio del hueso: el objeto
  * conserva la misma orientación de espejo que tenía pegado sin girar.
  */
-export function holdBasis(mode: HoldMode, a: HandAxes): HoldBasis {
+export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0): HoldBasis {
     switch (mode) {
         case 'fist': {
-            // Mango por la palma con la punta hacia el pulgar; el filo mira a los nudillos.
-            const y = norm(a.thumb);
-            const x = ortho(a.along, y);
-            return { x, y, z: cross(x, y), at: a.ring };
+            // Mango en diagonal por la palma, de la base del índice al talón de la mano: la punta
+            // sale entre el pulgar y los nudillos; el plano de la hoja es el de la palma.
+            const t = norm(a.thumb);
+            const al = ortho(a.along, t);
+            const r = (tiltDeg * Math.PI) / 180;
+            const y = norm(add(scale(t, Math.cos(r)), scale(al, Math.sin(r))));
+            const z = norm(cross(al, t));
+            return { x: cross(y, z), y, z, at: a.ring };
         }
         case 'bow': {
             // Las palas cruzan la palma; la cuerda queda del lado de la palma, hacia el arquero.
@@ -110,3 +134,6 @@ export function holdBasis(mode: HoldMode, a: HandAxes): HoldBasis {
 
 /** Modo de un tipo, o `null` si no se empuña (el objeto se queda como venía). */
 export const holdModeOf = (kind: string): HoldMode | null => HOLD_MODES[kind] ?? null;
+
+/** Diagonal del mango de un tipo, en grados (0 si cruza recto). */
+export const holdTiltOf = (kind: string): number => HOLD_TILT_DEG[kind] ?? 0;

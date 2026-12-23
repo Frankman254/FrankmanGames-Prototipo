@@ -6,7 +6,9 @@ import {
     ORB_LIFT,
     SHIELD_OUT,
     holdBasis,
+    HOLD_TILT_DEG,
     holdModeOf,
+    holdTiltOf,
     type HandAxes,
     type HoldMode,
     type V3,
@@ -34,8 +36,9 @@ describe('AGARRE-ARMAS-01 (b): colocación del arma en la mano VRoid', () => {
     });
 
     it('la base es una rotación pura: no estira ni espeja el objeto', () => {
-        for (const mode of ['fist', 'bow', 'shield', 'palm'] as HoldMode[]) {
-            const { x, y, z } = holdBasis(mode, HAND);
+        const cases: Array<[HoldMode, number]> = [['fist', 0], ['fist', 70], ['fist', 80], ['bow', 0], ['shield', 0], ['palm', 0]];
+        for (const [mode, tilt] of cases) {
+            const { x, y, z } = holdBasis(mode, HAND, tilt);
             for (const v of [x, y, z]) expect(len(v)).toBeCloseTo(1, 9);
             expect(dot(x, y)).toBeCloseTo(0, 9);
             expect(dot(y, z)).toBeCloseTo(0, 9);
@@ -51,6 +54,28 @@ describe('AGARRE-ARMAS-01 (b): colocación del arma en la mano VRoid', () => {
         // El filo mira a los nudillos.
         expect(dot(b.x, along)).toBeCloseTo(1, 9);
         expect(b.at).toEqual(HAND.ring);
+    });
+
+    it('inclinado, el mango sigue en la palma y la punta gira del pulgar hacia los nudillos', () => {
+        for (const tilt of [70, 80]) {
+            const b = holdBasis('fist', HAND, tilt);
+            const r = (tilt * Math.PI) / 180;
+            expect(dot(b.y, thumb)).toBeCloseTo(Math.cos(r), 9);
+            expect(dot(b.y, along)).toBeCloseTo(Math.sin(r), 9);
+            // El mango no sale de la palma: el eje queda en su plano, la cara de la hoja hacia la palma.
+            expect(dot(b.y, palm)).toBeCloseTo(0, 9);
+            expect(Math.abs(dot(b.z, palm))).toBeCloseTo(1, 9);
+            expect(b.at).toEqual(HAND.ring);
+        }
+    });
+
+    it('cada empuñadura tiene su diagonal y los demás tipos cruzan recto', () => {
+        for (const k of Object.keys(HOLD_TILT_DEG)) {
+            expect(holdModeOf(k)).toBe('fist');
+            expect(holdTiltOf(k)).toBeGreaterThan(0);
+            expect(holdTiltOf(k)).toBeLessThan(90);
+        }
+        for (const k of ['bow', 'shield', 'buckler', 'orb', 'crossbow', 'none']) expect(holdTiltOf(k)).toBe(0);
     });
 
     it('el arco cruza la palma con la cuerda hacia el lado de la palma', () => {

@@ -3,6 +3,15 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-22 · CDX-PUL-01c integrado: pelo bajo capucha (Claude)
+
+- Los seis GLB y `.blend` de Codex (`work/codex-cdxpul01/pelo-capucha/`) sustituyen a los de `assets/models/heroes_vroid/` y `arte/blender/heroes_vroid/`, con fila en PROCEDENCIA. Traen `Pelo_{short,long,bun}_capucha`; cuatro (cazador_f, centinela, centinela_f, oraculo_f) llevan además la revisión de anatomía y atuendo de CDX-PUL-01b. `headHair.hoodHairDrops` ya los toma sin cambiar código: bajo capucha queda la variante del corte elegido. En Electron, seis héroes × dos capuchas × frente, lado y espalda, antes y después (`work/claude-pers-pul-01/capucha01c/hoja_explorer_hood.jpg`, `hoja_apprentice_cowl.jpg`, `capturas.log`): el flequillo asoma y por detrás ningún mechón atraviesa la tela. `npm test` 6926 en verde (`test.txt`), typecheck y build.
+
+## 2026-12-22 · AGARRE-ARMAS-01 (b), mango en diagonal (Claude)
+
+- Revisión del coordinador: con el mango recto la espada se alzaba detrás del héroe en reposo y la hoja quedaba fuera del tajo. `HOLD_TILT_DEG` inclina el mango en la palma (70° armas de golpe, 80° bastón, varita y lanza) hacia los nudillos: sigue cruzando la palma y la hoja sigue al brazo y al clip. Antes/después de medio cuerpo en Electron, seis héroes, reposo y ataque, con espada, maza, hacha, bastón, varita y escudo: `work/claude-pers-pul-01/agarre-armas/medio2_<arma>.jpg`, cero errores (`medio3.log`).
+
+
 ## 2026-12-22 · AGARRE-ARMAS-01 (b), mango cruzando la palma (Claude)
 
 - Nuevo módulo puro `src/render/characters/holdPlacement.ts`; `HandGrip` mide en reposo los ejes de la mano y el hueco del puño de cada postura, y `holdGear` coloca el arma con esa base (rotación pura: mismo tamaño). Espada, hacha, maza, daga, mandoble, martillo, lanza, bastón y varita cruzan la palma con la punta por el lado del pulgar; el arco cruza la mano con la cuerda hacia la palma; el escudo va por fuera del dorso, de canto junto al cuerpo en reposo y al frente en guardia; el orbe sube desde la palma abierta. La ballesta conserva la colocación anterior: cruzada quedaba de pie y no apuntaba al golpear. Medido en los seis héroes (`medicion.log`, `resumen_medida.txt`): eje del mango a 90° de la mano, origen a 24–32 mm del nudillo medio; las articulaciones quedan a 10–40 mm del eje, dentro del radio actual del mango (≈31 mm), así que el puño rodeará el mango cuando Codex lo adelgace (parte a, pendiente). `attachHeld` ya centra un vacío `Grip_*` si llega. Evidencia antes/después en Electron, seis héroes × siete armas × reposo/ataque: `work/claude-pers-pul-01/agarre-armas/` (`hoja_<arma>.jpg` primer plano, `medio_<arma>.jpg` medio cuerpo, `antes_despues_cerca.jpg`), cero errores de consola. `npm test` 6924 en verde (`test.txt`), typecheck y build.

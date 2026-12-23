@@ -7,7 +7,7 @@
 // clip, que sí la mueve en cada fotograma.
 import { Matrix, Quaternion, TransformNode, Vector3, type Node } from '@babylonjs/core';
 import { FINGERS, GRIP_POSES, type Finger, type GripPose } from './gripPose';
-import { holdBasis, holdModeOf, type V3 } from './holdPlacement';
+import { holdBasis, holdModeOf, holdTiltOf, type V3 } from './holdPlacement';
 
 const DEG = Math.PI / 180;
 
@@ -201,7 +201,7 @@ export class HandGrip {
             ring: v3(this.ringCenter(hand, pose ?? GRIP_POSES.sword!, inv, a.along)),
             palmCenter: v3(a.palmCenter),
             unit: a.unit,
-        });
+        }, holdTiltOf(kind));
         const { x, y, z, at } = basis;
         return Matrix.FromValues(x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, at[0], at[1], at[2], 1);
     }
