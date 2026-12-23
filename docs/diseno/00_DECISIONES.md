@@ -292,3 +292,11 @@ Respuesta literal: «creo que lo de compañero o compañera de protagonista esta
 - **Se descarta** la dirección del compañero o compañera perdido en el naufragio (`work/claude-pn1-inicio/rumbo01/COMPANERO.md`).
 - **Se buscan alternativas** de historia y narrativa basadas en la historia de Panamá mezclada con fantasía, pensadas para un MMORPG: muchos jugadores en el mismo mundo, sin un destino personal único que solo vive uno.
 - Lo que ya está en el juego de RUMBO-01 paso 2 (la marca firmada «su socio» y la pregunta a Eligio) queda pendiente de rehacer cuando el creador elija una alternativa.
+
+## Decisión del creador (2026-12-23): ambiente de La Cocuyera
+
+Respuesta literal a «¿Qué ambientes activo en La Cocuyera?»: «A y C» (AUD-COCUYERA).
+
+- **A, noche en la charca:** ambiente de la zona de noche.
+- **C, Cueva de los Cocuyos:** ambiente dentro de la Cueva, sin el de fuera.
+- **B, día en la charca**, no se elige: de día sigue el ambiente actual.
