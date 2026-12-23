@@ -19,23 +19,33 @@ let inFlight = 0;
 export function assetsLoading(): number {
     return inFlight;
 }
-function track<T>(p: Promise<T>): Promise<T> {
+/** Cuenta `p` hasta que termine, o hasta que se llame a lo que deja en `open` (una sola vez). */
+function track<T>(p: Promise<T>, open: Set<() => void>): Promise<T> {
     inFlight++;
     const done = (): void => {
-        inFlight = Math.max(0, inFlight - 1);
+        if (open.delete(done)) inFlight--;
     };
+    open.add(done);
     p.then(done, done);
     return p;
 }
 
 export class AssetCache {
     private readonly containers = new Map<string, Promise<AssetContainer>>();
+    /** Cargas de esta escena que siguen contadas en `inFlight`. */
+    private readonly open = new Set<() => void>();
 
     constructor(
         private readonly scene: Scene,
         private readonly manifest: AssetManifest,
         private readonly urls: Record<string, string> = BUNDLED,
-    ) {}
+    ) {
+        // REB-06: al cerrar una escena, Babylon aborta sus descargas y esas promesas no terminan
+        // nunca. Sin esto, el velo de carga las esperaba hasta su tope durante toda la partida.
+        scene.onDisposeObservable.addOnce(() => {
+            for (const done of [...this.open]) done();
+        });
+    }
 
     url(id: string): string {
         const entry = this.manifest[id];
@@ -51,7 +61,7 @@ export class AssetCache {
         return getOrCreateAssetPromise(this.containers, id, () => {
             const url = this.url(id);
             const ext = url.slice(url.lastIndexOf('.')).toLowerCase();
-            const p = track(loadModelContainer(url, this.scene, ext === '.gltf' ? '.gltf' : '.glb'));
+            const p = track(loadModelContainer(url, this.scene, ext === '.gltf' ? '.gltf' : '.glb'), this.open);
             p.catch((e: unknown) => {
                 console.warn('[assets] no se pudo cargar', id, e);
             });
@@ -61,7 +71,10 @@ export class AssetCache {
 
     /** Copia nueva del modelo en la escena, con sus esqueletos, animaciones y materiales clonados. */
     instantiate(id: string, prefix = id): Promise<InstantiatedEntries> {
-        return track(this.load(id).then((c) => quietInstantiate(this.scene, c, prefix)));
+        return track(
+            this.load(id).then((c) => quietInstantiate(this.scene, c, prefix)),
+            this.open,
+        );
     }
 }
 

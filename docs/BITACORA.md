@@ -3,6 +3,12 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-23 · REB-06, velo de carga largo al pulsar «Jugar» pronto (Claude)
+
+- Causa: al salir del título con su personaje a medio cargar, Babylon aborta la descarga y esa promesa no termina nunca; el contador que mira el velo se quedaba en 2 toda la partida y cada velo agotaba su tope de 15 s. Ahora `AssetCache` descuenta sus cargas abiertas al cerrarse su escena. Los topes no cambian y lo que carga el mundo se sigue esperando.
+- Electron, cuatro veces cada caso: pronto, de 18,0–18,5 s a 8,7–11,3 s (lo que queda son los modelos del mundo); tarde, 5,4–6,4 s antes y 5,1–6,5 s después. Al levantarse el velo la escena está lista. Prueba: `tests/render/reb06_veloTitulo.test.ts`, falla sin el arreglo. Evidencia: `work/claude-reb14/velo-titulo/`.
+- Pendiente: los avisos de WebGL «Program object expected» y «deleted object» no van con este fallo (salieron en 1 de 5 intentos con la misma descarga abortada); origen sin identificar.
+
 ## 2026-12-23 · PN1-26, salida de la Cueva tras recargar dentro (Claude, coordinador)
 
 - Al recargar dentro de la Cueva y salir, el jugador y Tito Farol aparecían unos 16 m al oeste de la boca: `src/sim/world.ts` buscaba la celda libre más cercana cuando la página de la boca aún no estaba cargada. Ahora, sin página, se respeta el sitio pedido.
