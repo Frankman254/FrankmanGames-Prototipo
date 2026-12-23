@@ -9,15 +9,13 @@ import { StreetView } from './render/streetView';
 import { ShoreMarkView } from './render/shoreMarkView';
 import type { GameOptions } from './ui/menus/saveStore';
 import { loadWorldData } from './data/worldData';
-import { Matrix, SceneInstrumentation, Vector3 } from '@babylonjs/core';
+import { Matrix, Vector3 } from '@babylonjs/core';
 import { ArenaView } from './render/arenaView';
 import { connectPageWorker } from './render/pageSource';
-import { CHASER_RENDER_MODES, type ChaserRenderMode } from './render/chaserView';
+import { CHASER_RENDER_MODES } from './render/chaserView';
 import { GridView } from './render/gridView';
 import { LootView } from './render/lootView';
-import { OcclusionPlugin } from './render/occlusion';
 import { NpcView } from './render/npcView';
-import { CharacterCrowd } from './render/characters/benchCrowd';
 import { WaterView } from './render/waterView';
 import { GatherView, type GatherPick } from './render/gatherView';
 import { ZoneBorderView } from './render/zoneBorderView';
@@ -93,37 +91,16 @@ import { FireflyView } from './render/fireflyView';
 import { BANK_LOCATION, BankScene } from './scenes/bankScene';
 import { HouseScene, houseDoor } from './scenes/houseScene';
 import { SwitchableHeightField } from './world/switchableGround';
-import { FALLBACK_TEXT, pointInZone, resolveInteriorPlace, resolvePlace, type PlaceWorld } from './world/placement';
+import { FALLBACK_TEXT, resolveInteriorPlace, resolvePlace, type PlaceWorld } from './world/placement';
 import { floorTitle, useDungeonKey } from './world/dungeon';
 import { ZoneMap } from './sim/zones';
 import { DamageMeter } from './sim/damageMeter';
 import { computeDamageBreakdown, type SpellDamageLine, type SpellHitData } from './sim/damageBreakdown';
 import { DamageMeterView } from './ui/dev/damageMeterView';
-import {
-    addLevelCatalog,
-    addPowerKit,
-    LEVEL_CATALOG_FREE_SLOTS,
-    buildPresetSave,
-    loadPresets,
-    type PresetWorld,
-} from './dev/presets';
-import {
-    cryptSampleFloors,
-    cryptSampleGuardians,
-    dungeonCoverageProfiles,
-    guardianCoverageProfiles,
-    type GuardianCoverageProfile,
-    spellCatalogPresets,
-    setShowcasePresets,
-    testGold,
-    testKit,
-    tierProfiles,
-    type DungeonCoverageProfile,
-} from './dev/presetCoverage';
-import { withProgressionGains } from './rpg/progressionConfig';
-import { buildAcquisitionIndex } from '../scripts/balance/v3/acquisition';
-import { buildProfile, type BalanceProfile } from '../scripts/balance/v3/profiles';
-import type { DungeonSaveState, SaveData, SavePlace } from './rpg/contracts';
+import { createBench } from './dev/bench';
+import { LEVEL_CATALOG_FREE_SLOTS, type PresetWorld } from './dev/presets';
+import { devPresetsMenu } from './dev/presetsMenu';
+import type { DungeonSaveState, SavePlace } from './rpg/contracts';
 import { ResurrectorView } from './render/resurrectorView';
 import { UI_LAYER_Z } from './ui/menus/windows';
 import { LoadingScreen, type LoadingText } from './ui/loadingScreen';
@@ -878,7 +855,7 @@ const menus = benchMode
                   : {}),
           }),
           professions: { def: data.rpg.professions, items: data.rpg.items },
-          ...(!benchMode ? { devPresets: devPresetsMenu() } : {}),
+          ...(!benchMode ? { devPresets: devPresetsMenu({ data, dungeonDef, home: stonesDef.home, world: presetWorld() }) } : {}),
           // MUE-02: la interfaz pide entrar en un piso concreto de la cripta.
           // UI-06: el personaje en 3D en la mochila (motor aparte, sólo con la mochila abierta).
           preview3d: new CharacterPreview(overworld.characters, () =>
@@ -1511,238 +1488,6 @@ function presetWorld(): PresetWorld {
  * consumibles de su nivel (`testKit`, `testGold`); el catálogo de objetos de su nivel sigue
  * yendo al banco (creador, 2026-11-28).
  */
-function devPresetsMenu(): NonNullable<Parameters<typeof mountMenus>[1]>['devPresets'] {
-    const file = loadPresets();
-    const manualPresetsById = new Map(file.presets.map((p) => [p.id, p]));
-    const pw = presetWorld();
-    const acquisition = buildAcquisitionIndex(data);
-    const placeable = new Map<string, boolean>();
-    const tiers = tierProfiles(data, (zoneId) => {
-        let ok = placeable.get(zoneId);
-        if (ok === undefined)
-            placeable.set(zoneId, (ok = pointInZone(pw.zones, zoneId, pw.width, pw.depth, pw.walkable) !== null));
-        return ok;
-    });
-    const tiersById = new Map(tiers.map((p) => [p.id, p]));
-    const spellPresets = spellCatalogPresets(data, stonesDef.home);
-    const spellPresetsById = new Map(spellPresets.map((p) => [p.id, p]));
-    const diablicaPresets = setShowcasePresets(data, stonesDef.home, 'diablica_espeja');
-    const iguaneraPresets = setShowcasePresets(data, stonesDef.home, 'iguanera').flatMap((p) =>
-        (['masculino', 'femenino'] as const).map((sex) => ({
-            ...p, id: `${p.id}_${sex}`, name: `${p.name} · ${sex}`, sex, noKit: true,
-            description: 'Las seis piezas visuales de Iguanera, sin bonificaciones de prueba.',
-        })),
-    );
-    const setPresets = [...diablicaPresets, ...iguaneraPresets];
-    const setPresetsById = new Map(setPresets.map((p) => [p.id, p]));
-    const sampleFloors = new Set(cryptSampleFloors(dungeonDef));
-    const dungeonProfiles = dungeonCoverageProfiles(data, dungeonDef).filter((p) => sampleFloors.has(p.floor));
-    const guardianProfiles = cryptSampleGuardians(
-        guardianCoverageProfiles(data, dungeonDef),
-        Object.keys(data.rpg.classes),
-    );
-    const dungeonById = new Map<string, DungeonCoverageProfile | GuardianCoverageProfile>(
-        [...dungeonProfiles, ...guardianProfiles].map((p) => [p.profile.id, p]),
-    );
-    return {
-        groups: [
-            ...(file.presets.length
-                ? [
-                      {
-                          name: tr('Desarrollo'),
-                          entries: file.presets.map((p) => ({
-                              id: p.id,
-                              name: p.name,
-                              description: p.description,
-                              group: p.group,
-                              role: p.role,
-                              classId: p.classId,
-                              level: p.level,
-                              place:
-                                  p.place.kind === 'zone'
-                                      ? (pw.zones.get(p.place.zone)?.name ?? p.place.zone)
-                                      : (pw.dungeons[p.place.dungeon]?.title(p.place.floor) ??
-                                        `${p.place.dungeon} · piso ${p.place.floor + 1}`),
-                          })),
-                      },
-                  ]
-                : []),
-            tierGroup(tiers),
-            cryptGroup(dungeonProfiles, guardianProfiles),
-            spellCatalogGroup(spellPresets),
-            ...(diablicaPresets.length ? [setShowcaseGroup(diablicaPresets)] : []),
-            ...(iguaneraPresets.length ? [setShowcaseGroup(iguaneraPresets, 'Conjuntos · Iguanera')] : []),
-        ],
-        build: (id, progression) => {
-            const save = buildDevPreset(id, progression);
-            if (!save) return null;
-            // Creador (2026-11-28): todos los objetos de su nivel (al banco lo que no quepa).
-            return addLevelCatalog(withProgressionGains(data.rpg, progression), save);
-        },
-    };
-
-    function buildDevPreset(id: string, progression: Parameters<typeof withProgressionGains>[1]): SaveData | null {
-        const qaRpg = withProgressionGains(data.rpg, progression);
-        const qaData = { ...data, rpg: qaRpg };
-        const manualPreset = manualPresetsById.get(id);
-        if (manualPreset) return buildPresetSave(qaRpg, manualPreset, pw, file.allStones);
-        const spellPreset = spellPresetsById.get(id);
-        if (spellPreset) return buildPresetSave(qaRpg, spellPreset, pw, file.allStones);
-        const setPreset = setPresetsById.get(id);
-        if (setPreset) return buildPresetSave(qaRpg, setPreset, pw, file.allStones);
-        const kitted = (profile: BalanceProfile): SaveData => {
-            const built = buildProfile(qaData, profile, acquisition);
-            const ch = built.session.character;
-            ch.name = `${qaRpg.classes[profile.classId]!.name} ${profile.level}`;
-            for (const k of testKit(qaData, profile.level)) ch.give(k.itemId, k.quantity);
-            ch.gold = testGold(profile.level);
-            return addPowerKit(qaRpg, built.session.save());
-        };
-        const tier = tiersById.get(id);
-        if (tier)
-            return {
-                ...kitted(tier),
-                label: `Prueba · ${qaRpg.classes[tier.classId]!.name} ${tier.level}`,
-                place: coveragePlace(tier, pw),
-            };
-        const dungeon = dungeonById.get(id);
-        if (!dungeon) return null;
-        return {
-            ...kitted(dungeon.profile),
-            label: `Cripta · ${'guardian' in dungeon ? 'jefe del ' : ''}piso ${dungeon.floor + 1} · ${qaRpg.classes[dungeon.profile.classId]!.name}`,
-            place: {
-                scene: 'dungeon',
-                dungeon: 'crypt',
-                floor: dungeon.floor,
-                x: null,
-                y: null,
-                stone: pw.home,
-                knownStones: [...pw.stones],
-                timeOfDay: 0.25,
-                name: floorTitle(dungeonDef, dungeon.floor),
-            },
-        };
-    }
-}
-
-function tierGroup(
-    profiles: BalanceProfile[],
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    return {
-        name: tr('Por nivel · una partida por clase y tramo'),
-        entries: profiles.map((p) => ({
-            id: p.id,
-            name: `${data.rpg.classes[p.classId]!.name} ${p.level}`,
-            description: `Build equilibrada y equipo obtenible a nivel ${p.level} · ${testGold(p.level)} de oro · pociones, tónicos de recurso y llaves de su nivel.`,
-            group: 'coverage',
-            role: tr('prueba por nivel'),
-            classId: p.classId,
-            level: p.level,
-            place: p.band.zone ? p.band.label : (data.zones.zones.find((z) => z.id === stonesDef.home)?.name ?? stonesDef.home),
-        })),
-    };
-}
-
-function cryptGroup(
-    floors: DungeonCoverageProfile[],
-    guardians: GuardianCoverageProfile[],
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    const entries = [
-        ...floors.map((p) => ({
-            id: p.profile.id,
-            name: `Piso ${p.floor + 1} · ${data.rpg.classes[p.profile.classId]!.name}`,
-            description: `Nivel del piso ${p.floorLevelMin}–${p.floorLevelMax} · build ${p.profile.build} · equipo obtenible · pociones, tónicos y llaves.`,
-            role: `mazmorra · ${p.profile.build}`,
-            p,
-        })),
-        ...guardians.map((p) => ({
-            id: p.profile.id,
-            name: `Jefe piso ${p.floor + 1} · ${data.rpg.enemies[p.guardian.archetype]?.name ?? p.guardian.archetype} · ${data.rpg.classes[p.profile.classId]!.name}`,
-            description: `Guardián nivel ${p.guardian.level} (piso ${p.floorLevelMin}–${p.floorLevelMax}) · personaje a su nivel · pociones, tónicos y llaves.`,
-            role: tr('mazmorra · jefe'),
-            p,
-        })),
-    ].sort((a, b) => a.p.floor - b.p.floor);
-    return {
-        name: tr('Cripta · pisos y jefes de muestra'),
-        entries: entries.map(({ p, ...e }) => ({
-            ...e,
-            group: 'dungeon',
-            classId: p.profile.classId,
-            level: p.profile.level,
-            place: floorTitle(dungeonDef, p.floor),
-        })),
-    };
-}
-
-function spellCatalogGroup(
-    presets: ReturnType<typeof spellCatalogPresets>,
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    return {
-        name: tr('Catálogo completo · hechizos, iconos y efectos'),
-        entries: presets.map((p) => ({
-            id: p.id,
-            name: p.name,
-            description: p.description,
-            group: 'catalog',
-            role: p.role,
-            classId: p.classId,
-            level: p.level,
-            place: 'Villa Raspadura',
-        })),
-    };
-}
-
-
-function setShowcaseGroup(
-    presets: ReturnType<typeof setShowcasePresets>,
-    title = 'Conjuntos · Ajuar de la Diablica Espeja',
-): NonNullable<NonNullable<Parameters<typeof mountMenus>[1]>['devPresets']>['groups'][number] {
-    return {
-        name: tr(title),
-        entries: presets.map((p) => ({
-            id: p.id,
-            name: p.name,
-            description: p.description,
-            group: 'catalog',
-            role: p.role,
-            classId: p.classId,
-            level: p.level,
-            place: 'Villa Raspadura',
-        })),
-    };
-}
-
-
-function coveragePlace(profile: BalanceProfile, world: PresetWorld): SavePlace {
-    if (profile.band.zone && profile.band.territory === 'playable') {
-        const pos = pointInZone(world.zones, profile.band.zone.id, world.width, world.depth, world.walkable);
-        if (pos)
-            return {
-                scene: 'overworld',
-                dungeon: null,
-                floor: null,
-                x: pos.x,
-                y: pos.y,
-                stone: world.home,
-                knownStones: [...world.stones],
-                timeOfDay: 0.5,
-                name: profile.band.label,
-            };
-    }
-    return {
-        scene: 'overworld',
-        dungeon: null,
-        floor: null,
-        x: null,
-        y: null,
-        stone: world.home,
-        knownStones: [...world.stones],
-        timeOfDay: 0.5,
-        name: world.zones.get(world.home)?.name ?? world.home,
-    };
-}
-
 /**
  * F21 y PN1-01: la montura y el catálogo de pruebas ya no se dan solos (creador, 2026-12-15).
  * Se piden a mano: Opciones › Desarrollo, o `frankmangames.devMount` = "1" (el QA lo hace).
@@ -1877,157 +1622,21 @@ window.addEventListener('resize', () => view.resize());
  * Prueba de carga desde la consola: `await __game.bench(200, 'instanced', 5)`.
  * Pone `n` perseguidores, espera 1 s de calentamiento y mide `seconds`.
  */
-/**
- * Carga de efectos del Slice 02b para la medición: estados en los enemigos, las
- * cuatro mascotas, botín de todas las rarezas y diez impactos con número por
- * segundo (sucesos sintéticos sólo para el render). Devuelve cómo pararla.
- */
-function stageEffects(): () => void {
-    const c = world.content;
-    const looks = ['burn', 'chilled', 'stunned', 'static_charge', 'rooted'];
-    world.enemies.list.forEach((e, i) =>
-        world.enemyActor(e).statuses.apply(c.statuses[looks[i % looks.length]!]!, { duration: 60 }),
-    );
-    world.character.statuses.apply(c.statuses['shield']!, { duration: 60, shield: 50 });
-    const spawnPet = (world as unknown as { spawnPet(d: unknown, uid: null, ttl: number): void }).spawnPet.bind(world);
-    for (const id of Object.keys(c.pets)) spawnPet(c.pets[id]!, null, 600);
-    const itemIds = Object.keys(c.items);
-    for (let i = 0; i < 10; i++) {
-        // Lejos del alcance del jugador y del búho (que recoge botín), pero a la vista.
-        const at = { x: world.player.pos.x + Math.cos(i * 0.35) * 12, y: world.player.pos.y + Math.sin(i * 0.35) * 12 };
-        world.dropLoot(
-            at,
-            i < 8 ? { uid: `bench${i}`, itemId: itemIds[(i * 7) % itemIds.length]!, quantity: 1, rolled: [] } : null,
-            i < 8 ? 0 : 25,
-        );
-    }
-    const timer = setInterval(() => {
-        const alive = world.enemies.list.filter((e) => e.state !== 'dead');
-        const e = alive[Math.floor(Math.random() * alive.length)];
-        if (e)
-            view.handleEvents(world, [
-                {
-                    type: 'damage',
-                    sourceId: world.player.id,
-                    targetId: e.id,
-                    amount: 12,
-                    crit: Math.random() < 0.2,
-                    toPlayer: false,
-                    ability: 'spark',
-                },
-            ]);
-    }, 100);
-    return () => clearInterval(timer);
-}
-
-async function bench(
-    n: number,
-    mode: ChaserRenderMode,
-    seconds = 5,
-    timeOfDay: number | null = null,
-    characters = 0,
-    effects = false,
-    occlusion = true,
-    humans = 0,
-): Promise<Record<string, number | string>> {
-    OcclusionPlugin.setEnabled(occlusion);
-    // Con enemigos: mundo nuevo y el jugador se mantiene con vida (sólo en la
-    // medición), para que no acabe la partida a mitad de la ventana.
-    let keepAlive: ReturnType<typeof setInterval> | null = null;
-    if (characters > 0 || effects) {
-        newWorld(data.loadTest.seed + ++runIndex);
-        keepAlive = setInterval(() => {
-            if (world.player.alive) world.character.health = world.character.maxHealth;
-        }, 50);
-    }
-    world.spawnChasers(n);
-    // Enemigos animados (personajes procedurales) en corro alrededor del jugador.
-    const kinds = Object.keys(data.enemies.archetypes);
-    for (let i = 0; i < characters; i++) {
-        const a = (i / Math.max(1, characters)) * Math.PI * 2;
-        const r = 7 + (i % 3) * 2;
-        world.spawnEnemy(kinds[i % kinds.length]!, {
-            x: world.player.pos.x + Math.cos(a) * r,
-            y: world.player.pos.y + Math.sin(a) * r,
-        });
-    }
-    // Humanoides procedurales (jugador y PNJ con sus aspectos) en corro, sólo render.
-    const crowd =
-        humans > 0
-            ? new CharacterCrowd(
-                  view.scene,
-                  overworld.characters,
-                  view.assets,
-                  view.heights,
-                  { x: world.player.pos.x, z: world.player.pos.y },
-                  humans,
-                  view.atmosphere,
-                  benchAssets,
-              )
-            : null;
-    view.chasers.mode = mode;
-    if (timeOfDay !== null) {
-        world.timeOfDay = timeOfDay;
-        world.timeScale = 0;
-    } else world.timeScale = 1;
-    const stopEffects = effects ? stageEffects() : null;
-    const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-    await wait(1000);
-    perf.frame.clear();
-    perf.sim.clear();
-    perf.render.clear();
-    // Draw calls y mallas activas medidos durante la misma ventana.
-    const inst = new SceneInstrumentation(view.scene);
-    let drawCalls = 0;
-    let activeMeshes = 0;
-    let activeIndices = 0;
-    let samples = 0;
-    // Fotogramas de más de 33 ms en la ventana (tirones).
-    let longFrames = 0;
-    let lastFrame = performance.now();
-    const obs = view.scene.onAfterRenderObservable.add(() => {
-        const now = performance.now();
-        if (now - lastFrame > 33) longFrames++;
-        lastFrame = now;
-        drawCalls += inst.drawCallsCounter.current;
-        activeMeshes += view.scene.getActiveMeshes().length;
-        activeIndices += view.scene.getActiveIndices();
-        samples++;
-    });
-    await wait(seconds * 1000);
-    view.scene.onAfterRenderObservable.remove(obs);
-    stopEffects?.();
-    crowd?.dispose();
-    if (keepAlive) clearInterval(keepAlive);
-    inst.dispose();
-    const r2 = (v: number): number => Math.round(v * 1000) / 1000;
-    return {
-        n,
-        mode,
-        timeOfDay: timeOfDay ?? world.timeOfDay,
-        effects: effects ? 'sí' : 'no',
-        occlusion: occlusion ? 'sí' : 'no',
-        pets: world.pets.length,
-        loot: world.loot.length,
-        enemies: world.enemies.list.length,
-        humans,
-        drawCalls: Math.round(drawCalls / Math.max(1, samples)),
-        activeMeshes: Math.round(activeMeshes / Math.max(1, samples)),
-        activeTriangles: Math.round(activeIndices / 3 / Math.max(1, samples)),
-        frames: perf.frame.size,
-        fps: r2(1000 / perf.frame.mean()),
-        frameMeanMs: r2(perf.frame.mean()),
-        frameP95Ms: r2(perf.frame.percentile(95)),
-        frameMaxMs: r2(perf.frame.percentile(100)),
-        cpuMeanMs: r2(perf.sim.mean() + perf.render.mean()),
-        resolution: `${view.engine.getRenderWidth()}x${view.engine.getRenderHeight()}`,
-        longFrames,
-        simMeanMs: r2(perf.sim.mean()),
-        simP95Ms: r2(perf.sim.percentile(95)),
-        renderMeanMs: r2(perf.render.mean()),
-        renderP95Ms: r2(perf.render.percentile(95)),
-    };
-}
+const benchRunner = createBench(
+    {
+        get world() {
+            return world;
+        },
+        view,
+        data,
+        overworld,
+        perf,
+        canvas,
+        buildMs,
+        freshWorld: () => newWorld(data.loadTest.seed + ++runIndex),
+    },
+    { humansOnly: benchHumansOnly, assets: benchAssets, counts: benchCounts },
+);
 
 // Acceso de depuración desde la consola (sólo en `npm run dev`).
 if (import.meta.env.DEV) {
@@ -2076,7 +1685,7 @@ if (import.meta.env.DEV) {
             npcView,
             perf,
             clickLatency,
-            bench,
+            bench: benchRunner.bench,
             telemetry,
             restart,
             crypt,
@@ -2103,61 +1712,7 @@ if (import.meta.env.DEV) {
 }
 
 // `?bench=1` (Electron con `--bench`): batería fija y una línea `BENCH {json}`.
-if (benchMode) {
-    void (async () => {
-        // Mundo visual: mediodía (sombras del sol) y noche (farolas + luz del jugador).
-        const runs: Array<[number, ChaserRenderMode, number]> = [
-            [0, 'instanced', 0.5],
-            [20, 'instanced', 0.5],
-            [200, 'instanced', 0.5],
-            [200, 'meshes', 0.5],
-            [200, 'hidden', 0.5],
-            [0, 'instanced', 0.95],
-            [200, 'instanced', 0.95],
-        ];
-        const results = [];
-        // Corro de humanoides: compara la carga adicional sobre el personaje base constante.
-        if (benchHumansOnly) {
-            const rounds = benchCounts?.length
-                ? [benchCounts, [...benchCounts].reverse()]
-                : [
-                      [1, 10, 40],
-                      [40, 10, 1],
-                      [1, 10, 40],
-                  ];
-            for (let round = 0; round < rounds.length; round++) {
-                for (const humans of rounds[round]!) {
-                    Object.assign(window, { __benchCrowdState: { active: humans, results } });
-                    results.push({
-                        round: round + 1,
-                        ...(await bench(0, 'instanced', 5, 0.5, 0, false, true, humans)),
-                    });
-                }
-            }
-            Object.assign(window, { __benchCrowdState: { active: 0, results } });
-            console.log(
-                `BENCH ${JSON.stringify({ userAgent: navigator.userAgent, asset: benchAssets ?? ['player', 'npc'], results })}`,
-            );
-            return;
-        }
-        for (const [n, mode, t] of runs) results.push(await bench(n, mode, 5, t));
-        // Al final (los enemigos se quedan): 20 personajes animados + 200 perseguidores.
-        results.push(await bench(200, 'instanced', 5, 0.5, 20));
-        // Slice 02b: lo mismo con efectos (estados, mascotas, botín, impactos y números).
-        results.push(await bench(200, 'instanced', 5, 0.5, 20, true));
-        // Slice 02c: coste del recorte de oclusión (misma carga, recorte apagado).
-        results.push(await bench(200, 'instanced', 5, 0.5, 20, true, false));
-        // Personaje 3D: 24 humanoides procedurales animados (jugador y PNJ).
-        results.push(await bench(0, 'instanced', 5, 0.5, 0, false, true, 24));
-        const screen = {
-            canvasPx: [canvas.width, canvas.height],
-            cssPx: [canvas.clientWidth, canvas.clientHeight],
-            dpr: devicePixelRatio,
-            worldBuildMs: Math.round(buildMs),
-        };
-        console.log(`BENCH ${JSON.stringify({ userAgent: navigator.userAgent, screen, results })}`);
-    })();
-}
+if (benchMode) void benchRunner.battery();
 
 // U11: errores de la página y de la consola, a la información de desarrollo y a la consola oculta
 // (F8, en cualquier pantalla; los agentes de QA la leen con `window.__consola.text()`).
@@ -2556,6 +2111,8 @@ function syncAimPreview(): void {
     }
     const aim = cursorAim();
     const pv = world.previewSpell(aimed, aim);
+    // «Fuera de alcance» o «Sin línea de visión»: un pilar delante no es falta de distancia.
+    const outText = pv.outReason ? aimText(CAST_BLOCK_TEXT[pv.outReason]) : '';
     const engine = view.scene.getEngine();
     const w = engine.getRenderWidth();
     const h = engine.getRenderHeight();
@@ -2639,13 +2196,13 @@ function syncAimPreview(): void {
             ...toScreen(pv.casterTo.x, pv.casterTo.y, 0),
             title: aimText('Aquí caerías'),
             tone: pv.inRange ? 'self' : 'out',
-            ...(pv.inRange ? {} : { lines: [aimText('Fuera de alcance')] }),
+            ...(pv.inRange ? {} : { lines: [outText] }),
         });
     else if (!pv.inRange)
         cards.push({
             key: 'out',
             ...toScreen(aim.point.x, aim.point.y, 0.8),
-            title: aimText('Fuera de alcance'),
+            title: outText,
             tone: 'out',
         });
     aimGhosts.sync(ghosts);

@@ -17,47 +17,27 @@ import { Character } from '../rpg/character';
 import type { FishingSpotDef, RpgContent } from '../rpg/content';
 import type { EffectDef, GroundLootView, HotbarSlotState, ItemInstance, PetDef, StatusDef } from '../rpg/contracts';
 import {
-    BlinkEffect,
-    ChainEffect,
     chainTargets,
     createEffect,
-    CritChanceEffect,
-    CritDamageEffect,
-    DamageEffect,
-    DashEffect,
-    FixedDamageEffect,
-    KnockbackEffect,
-    PowerEffect,
-    PullEffect,
-    PushDamageEffect,
-    RecoilEffect,
-    SelfStackEffect,
-    selfStackStatusId,
-    StatusEffect,
-    SwapEffect,
-    TeleportEffect,
-    TrapEffect,
     type Effect,
     type EffectContext,
     type TrapSpec,
     type ZoneSpec,
 } from '../rpg/effects';
-import { cooldownSlow, dazeOf, hinderDuration, isDisoriented } from '../rpg/hinder';
+import { cooldownSlow, hinderDuration, isDisoriented } from '../rpg/hinder';
 import { EnemyActor } from '../rpg/enemy';
 import { Pet, type PetWorld } from '../rpg/pets';
 import { rewardXp, rollLoot } from '../rpg/progression';
 import { Encounter } from '../rpg/spoils';
 import type { SessionWorld } from '../rpg/session';
 import { bossIsImmune, COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss, type BossLair, type BossState } from './bossPhases';
-import { compileSpell, type CompiledSpell } from '../rpg/spells';
+import { type CompiledSpell } from '../rpg/spells';
 import { ChaserSystem } from './chasers';
 import { FishingManager, type FishingHost, type FishingState } from './fishing';
 import { TrapManager, type Trap, type TrapHost, type TrapView } from './traps';
 import { type CastBlock, type CombatState } from './combat';
 import { separate } from './crowd';
 import {
-    clampCritChance,
-    previewHit,
     resolveHit,
     type AttackerProfile,
     type DamagePreview,
@@ -68,19 +48,23 @@ import { EnemySystem, type Enemy, type EnemyContext } from './enemies';
 import { makePlayerBody, makeSlot, type PlayerSlot, type TargetRef } from './participants';
 import type { GameEvent } from './events';
 import { slide, stepAlongPath, type Mover } from './movement';
-import { buildZoneGrid, nearestSpotWithLOS, type NavGrid } from './navGrid';
+import { buildZoneGrid, type NavGrid } from './navGrid';
 import { Pathfinder } from './pathfinder';
 import { Rng } from './rng';
 import { shapeHitsCircle, type PlacedShape } from './shapes';
 import { SpatialHash } from './spatialHash';
 import { clamp, copy, dist, distSq, type Vec2 } from './vec2';
-import { Interaction, TALK_REACH, type InteractionHost } from './interaction';
+import { Casting, type CastingHost } from './casting';
+import { Displacement, type DisplacementHost } from './displacement';
+import { SpellPreviewer, type SpellPreview, type SpellPreviewHost } from './spellPreview';
+import { areaPoint, Targeting } from './targeting';
+import { Interaction, type InteractionHost } from './interaction';
 import type { LevelZoneDef, ZonesDef } from '../data/zonesSchema';
 import { levelRangeOf, sizeForLevel, type LevelRange } from './levelRange';
 import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, rollZoneDrops, ZoneMap, ZonePopulation } from './zones';
 import { isNight, WeatherSystem } from './weather';
 import { edgeDistance, evaluateTackle, type LockMode } from './lock';
-import { wallDistance, WallSystem, type Wall, type WallSpec } from './walls';
+import { WallSystem } from './walls';
 import { insideLot, insideStreet } from '../world/urbanizacion';
 import type { Element } from '../rpg/contracts';
 import {
@@ -89,6 +73,9 @@ import {
     loadReactions,
     type ElementalReaction,
 } from './reactions';
+
+/** Se importan de aquí desde antes de tener módulo propio (`targeting.ts`). */
+export { AIM_ASSIST_RADIUS, needsAim } from './targeting';
 
 export interface Body extends Mover {
     id: number;
@@ -143,29 +130,6 @@ export interface Aim {
 }
 
 /** Objeto o monedas en el suelo. */
-/** Lo que sufriría un enemigo si se lanzara el hechizo apuntado (`World.previewSpell`). */
-export interface SpellPreviewTarget {
-    id: number;
-    pos: Vec2;
-    radius: number;
-    name: string;
-    level: number;
-    health: number;
-    maxHealth: number;
-    damage: (DamagePreview & { immune: boolean }) | null;
-    /** Donde acabaría si el hechizo lo mueve. */
-    to: Vec2 | null;
-    statuses: { statusId: string; chance: number }[];
-}
-
-export interface SpellPreview {
-    spellId: string;
-    inRange: boolean;
-    /** Donde acabaría el lanzador si el hechizo lo mueve. */
-    casterTo: Vec2 | null;
-    targets: SpellPreviewTarget[];
-}
-
 export interface GroundLoot {
     id: number;
     pos: Vec2;
@@ -183,9 +147,6 @@ export interface Zone extends ZoneSpec {
     caster: Actor;
     tag: string;
 }
-
-/** Segundos de enfriamiento global mínimo al fallar un lanzamiento por embotamiento. */
-const DAZE_FAIL_GCD = 0.6;
 
 interface PendingHit {
     remaining: number;
@@ -207,35 +168,6 @@ interface RewindMark {
     pos: Vec2;
     health: number;
 }
-
-/** Mejora que, en un hechizo de un blanco, cae en el blanco (aliado) en vez de en el lanzador. */
-function passesToAlly(e: Effect): boolean {
-    return (
-        e instanceof PowerEffect ||
-        e instanceof CritChanceEffect ||
-        e instanceof CritDamageEffect ||
-        e instanceof FixedDamageEffect ||
-        (e instanceof StatusEffect && e.status.kind === 'buff')
-    );
-}
-
-/** ¿Hay que apuntar este hechizo (indicador en el suelo) o sale sobre el lanzador? */
-export function needsAim(s: CompiledSpell): boolean {
-    return s.area.type !== 'self';
-}
-
-const ATTACK_REPATH_SECONDS = 0.25;
-/**
- * Creador 2026-11-20 («el sistema debe ser más flexible al apuntar»): si el cursor no cae
- * sobre un enemigo, los hechizos de un objetivo toman el vivo más cercano al cursor dentro
- * de este radio (m, medido hasta el borde del enemigo). Fijación suave al estilo de los ARPG.
- */
-export const AIM_ASSIST_RADIUS = 2;
-/** Velocidad del proyectil del ataque básico con armas de alcance > 3 m (PROPUESTA). */
-const BASIC_PROJECTILE_SPEED = 20;
-const RANGED_WEAPON_REACH = 3;
-const BASIC_ID = 'basic';
-const MOVE_STEP = 0.25;
 
 export interface WorldOptions {
     /** Poner los enemigos de `data/encounter.json` (por defecto sí). */
@@ -382,7 +314,6 @@ export class World implements SessionWorld {
     private readonly enemyHash: SpatialHash;
     private readonly enemyCtx: EnemyContext;
     private readonly damageRules: DamageRules;
-    private readonly spellCache = new Map<string, CompiledSpell>();
     private readonly effectCache = new Map<EffectDef, Effect>();
     private readonly petWorld: PetWorld;
     private events: GameEvent[] = [];
@@ -538,7 +469,7 @@ export class World implements SessionWorld {
             },
             hitPlayer: (src, at, targetId) => this.hitPlayer(src, at, targetId),
             launchHoming: (src, at, targetId) => this.launchHoming(src, at, targetId),
-            castStart: (src) => this.dazeCheck(this.enemyActor(src)),
+            castStart: (src) => this.casting.dazeCheck(this.enemyActor(src)),
             canPlaceTrap: (src, at, pos) =>
                 this.trapSpot(this.enemyActor(src).team, pos, at.trap?.minSpacing ?? null) !== null,
             placeTrap: (src, at, pos) => this.placeEnemyTrap(src, at, pos),
@@ -1033,7 +964,7 @@ export class World implements SessionWorld {
         p.attackTarget = null;
         p.pickupTarget = null;
         // Combate v2: un hechizo con `castWhileMoving` se sigue cargando mientras se anda.
-        if (p.casting && !this.spell(p.casting.ability).def?.castWhileMoving) p.casting = null;
+        if (p.casting && !this.casting.spell(p.casting.ability).def?.castWhileMoving) p.casting = null;
         this.walkTo(t);
     }
 
@@ -1129,6 +1060,162 @@ export class World implements SessionWorld {
     }
 
     /** Adaptador de `World` al puerto de interacción (mismo patrón que `makeFishingHost`). */
+    // ─── Hechizos: objetivos, lanzamiento, desplazamientos y vista previa ─────
+
+    /** Adaptador único de `World` para los cuatro módulos; cada uno solo ve la interfaz que declara. */
+    private readonly combatHost = this.makeCombatHost();
+    private readonly targeting = new Targeting(this.combatHost);
+    private readonly displacement = new Displacement(this.combatHost);
+    private readonly casting = new Casting(this.combatHost, this.targeting);
+    private readonly previewer = new SpellPreviewer(this.combatHost, this.casting, this.targeting, this.displacement);
+
+    private makeCombatHost(): CastingHost & DisplacementHost & SpellPreviewHost {
+        const w = this;
+        return {
+            get grid() {
+                return w.grid;
+            },
+            get zone() {
+                return w.data.zone;
+            },
+            get rng() {
+                return w.rng;
+            },
+            get content() {
+                return w.content;
+            },
+            get playerRules() {
+                return w.data.player;
+            },
+            get damageRules() {
+                return w.damageRules;
+            },
+            get player() {
+                return w.player;
+            },
+            get character() {
+                return w.character;
+            },
+            get slot() {
+                return w.slots[w.active]!;
+            },
+            get active() {
+                return w.active;
+            },
+            get slots() {
+                return w.slots;
+            },
+            get pets() {
+                return w.pets;
+            },
+            get enemies() {
+                return w.enemies;
+            },
+            get walls() {
+                return w.walls;
+            },
+            get approachToCast() {
+                return w.approachToCast;
+            },
+            get selfBuffReach() {
+                return w.selfBuffReach;
+            },
+            enemyActor: (e) => w.enemyActor(e),
+            bodyOf: (a) => w.bodyOf(a),
+            radiusOf: (a) => w.radiusOf(a),
+            isImmune: (a) => w.isImmune(a),
+            levelScaled: (amount, source, target) => w.levelScaled(amount, source, target),
+            emit: (e) => w.events.push(e),
+            walkTo: (to) => w.walkTo(to),
+            stopFishing: () => w.stopFishing(),
+            trapSpot: (team, at, minSpacing) => w.trapSpot(team, at, minSpacing),
+            context: (caster, tag, aim, dir, critChance, critBonus, from, critRollFor) =>
+                w.context(caster, tag, aim, dir, critChance, critBonus, from, critRollFor),
+            strike: (source, target, hit, tag) => w.strike(source, target, hit, tag),
+            knockback: (t, from, distance) => w.displacement.knockback(t, from, distance),
+            deliverSingle: (caster, target, speed, reflectable, apply, ability) =>
+                w.deliverSingle(caster, target, speed, reflectable, apply, ability),
+            schedule: (delay, run) => {
+                w.pending.push({ remaining: delay, run });
+            },
+        };
+    }
+
+    /** Hechizo compilado con el rango que conoce el personaje (o el básico del arma). */
+    spell(id: string): CompiledSpell {
+        return this.casting.spell(id);
+    }
+
+    /** Ataque básico del arma equipada (o sin arma). */
+    basicAttack(): CompiledSpell {
+        return this.casting.basicAttack();
+    }
+
+    /** Resumen del hechizo para el HUD y el render. */
+    ability(id: string): AbilityDef {
+        return this.casting.ability(id);
+    }
+
+    /** Etiqueta legible de una fuente de daño (hechizo, estado, mascota…). */
+    labelOf(source: string): string {
+        return this.casting.labelOf(source);
+    }
+
+    /** Enfriamiento con la reducción del personaje. */
+    cooldownOf(s: CompiledSpell): number {
+        return this.casting.cooldownOf(s);
+    }
+
+    /** ¿Está el objetivo al alcance (distancia)? No incluye línea de visión. */
+    inRange(s: CompiledSpell, targetId: number | null, aim?: Vec2): boolean {
+        return this.targeting.inRange(s, targetId, aim);
+    }
+
+    /** ¿Hay línea de visión desde el jugador hasta el objetivo del hechizo? */
+    hasLineOfSight(s: CompiledSpell, targetId: number | null, aim?: Vec2): boolean {
+        return this.targeting.hasLineOfSight(s, targetId, aim);
+    }
+
+    /** Objetivo de un hechizo con este apuntado (ver `Targeting.targetFor`). */
+    targetFor(s: CompiledSpell, aim: Aim): number | null {
+        return this.targeting.targetFor(s, aim);
+    }
+
+    /** Motivo por el que no se puede lanzar ahora mismo, o null. */
+    checkCast(s: CompiledSpell, targetId: number | null, aim?: Vec2): CastBlock | null {
+        return this.casting.checkCast(s, targetId, aim);
+    }
+
+    /** ¿Desplaza al lanzador? (lo que la desorientación impide). */
+    movesCaster(s: CompiledSpell): boolean {
+        return this.casting.movesCaster(s);
+    }
+
+    /** Comprobación al empezar a apuntar (ver `Casting.precheckCast`). */
+    precheckCast(s: CompiledSpell): CastBlock | null {
+        return this.casting.precheckCast(s);
+    }
+
+    /** Lanza el hechizo del hueco `index` (0..5) de la barra. */
+    commandCastSlot(index: number, aim: Aim): CastBlock | null {
+        return this.casting.commandCastSlot(index, aim);
+    }
+
+    /** Lanza un hechizo conocido hacia el apuntado (ver `Casting.commandCast`). */
+    commandCast(spellId: string, aim: Aim): CastBlock | null {
+        return this.casting.commandCast(spellId, aim);
+    }
+
+    /** Daño esperado de un hechizo contra un enemigo, o null si no hace daño directo. */
+    previewDamage(spellId: string, targetId: number | null): (DamagePreview & { immune: boolean }) | null {
+        return this.previewer.previewDamage(spellId, targetId);
+    }
+
+    /** Qué haría el hechizo si se lanzara ahora con este apuntado, sin tocar nada. */
+    previewSpell(spellId: string, aim: Aim): SpellPreview {
+        return this.previewer.previewSpell(spellId, aim);
+    }
+
     private makeInteractionHost(): InteractionHost {
         const w = this;
         return {
@@ -1160,623 +1247,6 @@ export class World implements SessionWorld {
                 w.collect(lootId);
             },
         };
-    }
-
-    /** Hechizo compilado con el rango que conoce el personaje (o el básico del arma). */
-    spell(id: string): CompiledSpell {
-        if (id === BASIC_ID) return this.basicAttack();
-        const def = this.content.spells[id];
-        if (!def) throw new Error(`hechizo desconocido: ${id}`);
-        const rank = Math.max(1, this.character.spellbook.rank(id));
-        const key = `${id}:${rank}`;
-        let s = this.spellCache.get(key);
-        if (!s) {
-            s = compileSpell(this.content, def, rank);
-            this.spellCache.set(key, s);
-        }
-        if (this.selfBuffReach > 0 && s.area.type === 'self' && s.effects.length > 0 && s.effects.every(passesToAlly)) {
-            const ak = `${key}:aliado:${this.selfBuffReach}`;
-            let a = this.spellCache.get(ak);
-            if (!a) {
-                a = {
-                    ...s,
-                    area: { type: 'single' },
-                    range: Math.max(s.range, this.selfBuffReach),
-                    def: { ...def, allyTargetable: true },
-                };
-                this.spellCache.set(ak, a);
-            }
-            return a;
-        }
-        return s;
-    }
-
-    /**
-     * Ataque básico del arma equipada (o sin arma): un objetivo, sin GCD; gasta
-     * una carga (combate v2). Con dos armas alterna de mano en cada golpe
-     * (`Character.basicSwing`); el de la izquierda hace menos daño.
-     */
-    basicAttack(): CompiledSpell {
-        const swing = this.character.basicSwing();
-        const w = swing.def;
-        const weaponPower = w ? Math.max(0, this.character.stats.get('weaponPower')) : 0;
-        const key = `${BASIC_ID}:${swing.hand}:${swing.damage}:${swing.speed}:${w?.id ?? '-'}:${weaponPower}`;
-        let s = this.spellCache.get(key);
-        if (!s) {
-            const wd = w?.weapon ?? this.content.rules.unarmed;
-            const k = swing.damage;
-            const effect: EffectDef = {
-                type: 'damage',
-                min: wd.min * k,
-                max: wd.max * k,
-                element: wd.element,
-                scaling: this.content.rules.basicScaling * k,
-            };
-            s = {
-                id: BASIC_ID,
-                name: w ? `Ataque (${w.name})` : 'Ataque básico',
-                def: null,
-                rank: 1,
-                cost: this.basicCost(),
-                cooldown: 1 / (wd.speed * swing.speed),
-                globalCooldown: 0,
-                castTime: 0,
-                range: wd.range,
-                area: { type: 'single' },
-                projectileSpeed: wd.range > RANGED_WEAPON_REACH ? BASIC_PROJECTILE_SPEED : null,
-                critChance: 0,
-                critBonus: 0,
-                power: 1 + weaponPower / 100,
-                effects: [new DamageEffect(effect as Extract<EffectDef, { type: 'damage' }>)],
-            };
-            this.spellCache.set(key, s);
-        }
-        return s;
-    }
-
-    /**
-     * Resumen con la forma del Slice 01 para el HUD y el render (que dibujan
-     * áreas centradas en el jugador). `self` se presenta como `single`.
-     */
-    ability(id: string): AbilityDef {
-        const s = this.spell(id);
-        // Todas las líneas de daño del hechizo, no la primera: un multielemento
-        // suma su daño y comparte su crítico (el mismo `critChance` en cada línea).
-        const dmgs = s.effects.filter((e): e is DamageEffect => e instanceof DamageEffect);
-        const a = s.area;
-        return {
-            id: s.id,
-            label: s.name,
-            resourceCost: s.cost,
-            cooldown: this.cooldownOf(s),
-            globalCooldown: s.globalCooldown,
-            castTime: s.castTime,
-            range: s.range,
-            area:
-                a.type === 'self' || a.type === 'single'
-                    ? { type: 'single' }
-                    : a.type === 'circle'
-                      ? { type: 'circle', radius: a.radius }
-                      : a,
-            damageMin: dmgs.reduce((n, d) => n + d.def.min * s.power, 0),
-            damageMax: dmgs.reduce((n, d) => n + d.def.max * s.power, 0),
-            critChance: s.critChance,
-            critBonus: s.critBonus,
-        };
-    }
-
-    /** Etiqueta legible de una fuente de daño (hechizo, estado, mascota…). */
-    labelOf(source: string): string {
-        if (source === BASIC_ID) return this.basicAttack().name;
-        if (this.content.spells[source]) return this.content.spells[source]!.name;
-        const [kind, id] = source.split(':');
-        if (kind === 'status') return this.content.statuses[id!]?.name ?? source;
-        if (kind === 'pet') return this.content.pets[id!]?.name ?? source;
-        if (kind === 'item') return this.content.items[id!]?.name ?? source;
-        return source;
-    }
-
-    /** Enfriamiento con la reducción del personaje (tope 50 %; el básico no se reduce). */
-    cooldownOf(s: CompiledSpell): number {
-        if (s.id === BASIC_ID) return s.cooldown;
-        return s.cooldown * (1 - clamp(this.character.stats.get('cooldownReduction'), 0, 0.5));
-    }
-
-    private enemyById(id: number | null): Enemy | undefined {
-        const e = id === null ? undefined : this.enemies.get(id);
-        return e && e.state !== 'dead' && !e.hidden ? e : undefined;
-    }
-
-    /** HZ-BUG-01: hechizo de apoyo para uno mismo o un aliado (`allyTargetable`). */
-    private allyCast(s: CompiledSpell): boolean {
-        return s.area.type === 'single' && s.def?.allyTargetable === true;
-    }
-
-    /**
-     * HZ-BUG-01: ¿admite el hechizo de apoyo al propio lanzador? Sí, salvo que algo suyo vaya
-     * al objetivo alcanzado (Pluma de enlace: enlazarse con uno mismo no tiene sentido).
-     */
-    private selfCastable(s: CompiledSpell): boolean {
-        return !s.effects.some((e) => e.targeting === 'hit');
-    }
-
-    /** HZ-BUG-01: el lanzador o un aliado vivo (mascota o compañero) con ese id. */
-    private friendById(
-        id: number | null,
-    ): { actor: Actor; pos: Vec2; radius: number; self: boolean } | undefined {
-        if (id === null) return undefined;
-        const p = this.player;
-        if (id === p.id) return p.alive ? { actor: this.character, pos: p.pos, radius: p.radius, self: true } : undefined;
-        const pet = this.pets.find((x) => x.id === id && x.alive);
-        if (pet) return { actor: pet, pos: pet.pos, radius: pet.radius, self: false };
-        for (let k = 0; k < this.slots.length; k++) {
-            const sl = this.slots[k]!;
-            if (k !== this.active && sl.player.id === id && sl.player.alive)
-                return { actor: sl.character, pos: sl.player.pos, radius: sl.player.radius, self: false };
-        }
-        return undefined;
-    }
-
-    /**
-     * Blanco vivo de un hechizo de un objetivo: un enemigo o, si es de apoyo (HZ-BUG-01), el
-     * lanzador o un aliado. Undefined si no hay blanco válido.
-     */
-    private singleTarget(
-        s: CompiledSpell,
-        id: number | null,
-    ): { actor: Actor; pos: Vec2; radius: number; self: boolean } | undefined {
-        if (this.allyCast(s)) {
-            const f = this.friendById(id);
-            return f && (!f.self || this.selfCastable(s)) ? f : undefined;
-        }
-        const e = this.enemyById(id);
-        return e ? { actor: this.enemyActor(e), pos: e.pos, radius: e.radius, self: false } : undefined;
-    }
-
-    /** ¿Está el objetivo al alcance (distancia)? No incluye línea de visión. */
-    inRange(s: CompiledSpell, targetId: number | null, aim?: Vec2): boolean {
-        const p = this.player;
-        if (
-            (s.area.type === 'circle' && s.area.atTarget) ||
-            s.area.type === 'cross' ||
-            (s.area.type === 'star' && s.area.atTarget !== false) ||
-            (s.area.type === 'square' && s.area.atTarget)
-        )
-            return aim !== undefined && dist(p.pos, aim) <= s.range;
-        if (s.area.type !== 'single') return true;
-        const e = this.singleTarget(s, targetId);
-        // HZ-BUG-01: uno mismo siempre está al alcance, sea cual sea (o valga lo que valga) el alcance.
-        return Boolean(e && (e.self || dist(p.pos, e.pos) - p.radius - e.radius <= s.range));
-    }
-
-    /** ¿Hay línea de visión desde el jugador hasta el objetivo del hechizo? */
-    hasLineOfSight(s: CompiledSpell, targetId: number | null, aim?: Vec2): boolean {
-        const p = this.player;
-        if (
-            (s.area.type === 'circle' && s.area.atTarget) ||
-            s.area.type === 'cross' ||
-            (s.area.type === 'star' && s.area.atTarget !== false) ||
-            (s.area.type === 'square' && s.area.atTarget)
-        )
-            return aim !== undefined && this.grid.lineOfSight(p.pos, aim);
-        if (s.area.type !== 'single') return true;
-        const e = this.singleTarget(s, targetId);
-        return Boolean(e && (e.self || this.grid.lineOfSight(p.pos, e.pos)));
-    }
-
-    /** JL-66: clamping del punto aim al radio máximo del hechizo. Devuelve null si no aplica. */
-    private clampAimToRange(s: CompiledSpell, aim: Vec2): Vec2 | null {
-        const p = this.player;
-        // Solo para hechizos que apuntan al suelo (no single target).
-        if (s.area.type === 'single' || s.area.type === 'self') return null;
-        const d = dist(p.pos, aim);
-        if (d <= s.range) return null; // ya está en rango
-        // Proyecta el punto al borde del radio.
-        const angle = Math.atan2(aim.y - p.pos.y, aim.x - p.pos.x);
-        return {
-            x: p.pos.x + Math.cos(angle) * (s.range - p.radius),
-            y: p.pos.y + Math.sin(angle) * (s.range - p.radius),
-        };
-    }
-
-    /** Motivo por el que no se puede lanzar ahora mismo, o null. */
-    checkCast(s: CompiledSpell, targetId: number | null, aim?: Vec2): CastBlock | null {
-        if (this.character.spectral.active) return 'spectral';
-        const p = this.player;
-        if (!p.alive) return 'dead';
-        if (p.casting) return 'busy';
-        const control = this.character.control;
-        if (control === 'stun' || control === 'silence') return 'control';
-        if (this.movesCaster(s) && isDisoriented(this.character.statuses)) return 'disoriented';
-        if (s.area.type === 'single' && !this.singleTarget(s, targetId)) return 'target';
-        if (s.id === BASIC_ID && p.basicCharges < 1) return 'charges';
-        // Recurso, cooldown y GCD (orden de castBlock).
-        if (p.resource < s.cost) return 'resource';
-        if ((p.cooldowns[s.id] ?? 0) > 0) return 'cooldown';
-        if (p.gcd > 0 && !s.def?.offGlobalCooldown) return 'gcd';
-        // Alcance: distancia primero, luego línea de visión.
-        if (!this.inRange(s, targetId, aim)) return 'range';
-        if (!this.hasLineOfSight(s, targetId, aim)) return 'noLineOfSight';
-        const trap = s.effects.find((e): e is TrapEffect => e instanceof TrapEffect);
-        if (
-            trap &&
-            this.trapSpot(
-                this.character.team,
-                this.areaPoint(s.id, p.pos, aim ?? p.pos),
-                trap.def.minSpacing ?? null,
-            ) === null
-        )
-            return 'trapSpacing';
-        return null;
-    }
-
-    /** Combate táctico: ¿desplaza al lanzador? (lo que la desorientación impide). */
-    movesCaster(s: CompiledSpell): boolean {
-        return s.effects.some(
-            (e) =>
-                e instanceof DashEffect ||
-                e instanceof TeleportEffect ||
-                e instanceof BlinkEffect ||
-                e instanceof RecoilEffect ||
-                e instanceof SwapEffect,
-        );
-    }
-
-    /**
-     * Comprobación al empezar a apuntar (modos con indicador): lo que no va a
-     * cambiar por mover el cursor. El objetivo, el alcance y el GCD se miran al soltar.
-     */
-    precheckCast(s: CompiledSpell): CastBlock | null {
-        if (this.character.spectral.active) return 'spectral';
-        const p = this.player;
-        if (!p.alive) return 'dead';
-        if (p.casting) return 'busy';
-        const control = this.character.control;
-        if (control === 'stun' || control === 'silence') return 'control';
-        if (this.movesCaster(s) && isDisoriented(this.character.statuses)) return 'disoriented';
-        if (p.resource < s.cost) return 'resource';
-        if ((p.cooldowns[s.id] ?? 0) > 0) return 'cooldown';
-        return null;
-    }
-
-    /** Lanza el hechizo del hueco `index` (0..5) de la barra. */
-    commandCastSlot(index: number, aim: Aim): CastBlock | null {
-        const id = this.character.spellbook.hotbar[index] ?? null;
-        if (id === null && !this.player.alive) {
-            this.events.push({ type: 'castBlocked', ability: `slot${index + 1}`, reason: 'dead' });
-            return 'dead';
-        }
-        if (id === null) {
-            this.events.push({ type: 'castBlocked', ability: `slot${index + 1}`, reason: 'empty' });
-            return 'empty';
-        }
-        return this.commandCast(id, aim);
-    }
-
-    /**
-     * Lanza un hechizo conocido. Los de un objetivo usan el enemigo bajo el
-     * cursor o, si no hay, el último atacado; las áreas se orientan hacia el cursor.
-     */
-    commandCast(spellId: string, aim: Aim): CastBlock | null {
-        if (this.player.flight) {
-            this.events.push({ type: 'castBlocked', ability: spellId, reason: 'flying' });
-            return 'flying';
-        }
-        if (this.player.alive && spellId !== BASIC_ID && this.character.spellbook.rank(spellId) <= 0) {
-            this.events.push({ type: 'castBlocked', ability: spellId, reason: 'unknown' });
-            return 'unknown';
-        }
-        if (this.player.alive && spellId !== BASIC_ID && this.character.spellbook.equipBlock(spellId) !== null) {
-            this.events.push({ type: 'castBlocked', ability: spellId, reason: 'level' });
-            return 'level';
-        }
-        const s = this.spell(spellId);
-        const p = this.player;
-        this.stopFishing();
-        this.pendingCast = null;
-        const targetId = this.targetFor(s, aim);
-        const block = this.checkCast(s, targetId, aim.point);
-        if ((block === 'range' || block === 'noLineOfSight') && this.approachToCast) {
-            this.pendingCast = { spellId, targetId, point: copy(aim.point) };
-            p.attackTarget = null;
-            p.pickupTarget = null;
-            this.attackRepath = 0;
-            return null;
-        }
-        // JL-66: fallback de alcance — si está fuera de rango, el hechizo va al punto más lejano dentro del alcance.
-        if (block === 'range' && !this.approachToCast) {
-            const clamped = this.clampAimToRange(s, aim.point);
-            if (clamped) {
-                const newBlock = this.checkCast(s, targetId, clamped);
-                if (newBlock !== 'range') {
-                    aim = { point: clamped, targetId: aim.targetId };
-                    return this.commandCast(spellId, aim);
-                }
-            }
-        }
-        if (block) {
-            // CLA-COLA: si está ocupado o en GCD y le falta poco para quedar libre, la orden se
-            // guarda y sustituye a la que hubiera (la última pulsación manda).
-            const window = this.data.player.commandQueueWindow;
-            if ((block === 'busy' || block === 'gcd') && window > 0 && this.freeIn() <= window) {
-                this._castQueue.length = 0;
-                this._castQueue.push({ spellId, aim });
-                this.events.push({ type: 'castBlocked', ability: s.id, reason: 'queued' as CastBlock });
-                return 'queued' as CastBlock;
-            }
-            this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
-            return block;
-        }
-        const e = s.area.type === 'single' ? this.singleTarget(s, targetId) : undefined;
-        const to = e ? e.pos : aim.point;
-        const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
-        // El último atacado es un enemigo: un apoyo a uno mismo o a un aliado no lo cambia.
-        if (s.area.type === 'single' && !this.allyCast(s)) p.lastTarget = targetId;
-        p.attackTarget = null;
-        p.pickupTarget = null;
-        this.startCast(s, targetId, dir, copy(aim.point));
-        return null;
-    }
-
-    private startCast(s: CompiledSpell, targetId: number | null, dir: number, aim: Vec2): void {
-        const p = this.player;
-        p.facing = dir;
-        // Combate v2: con `castWhileMoving` el jugador no se para para lanzar.
-        if (!s.def?.castWhileMoving) {
-            p.path = [];
-            p.moveTarget = null;
-        }
-        // Combate táctico: embotado, el lanzamiento tarda más o falla.
-        const extra = this.dazeCheck(this.character);
-        if (extra === null) {
-            p.gcd = Math.max(p.gcd, s.globalCooldown, DAZE_FAIL_GCD);
-            p.gcdTotal = p.gcd;
-            this.events.push({ type: 'castBlocked', ability: s.id, reason: 'dazed' });
-            return;
-        }
-        const castTime = s.castTime + extra;
-        if (castTime > 0) {
-            p.casting = { ability: s.id, targetId, dir, aim, remaining: castTime };
-            return;
-        }
-        this.execute(s, targetId, dir, aim);
-    }
-
-    /**
-     * Embotamiento: lo consume el siguiente lanzamiento de `a`. Devuelve los
-     * segundos de más que tarda, o null si falla (`failChance`). 0 sin embotar.
-     * V4: Concentración (`castStability`, de Voluntad) reduce el fallo y retraso con tope del 75 %.
-     */
-    private dazeCheck(a: Actor): number | null {
-        const d = dazeOf(a.statuses);
-        if (!d?.hinder) return 0;
-        a.statuses.remove(d.id);
-        const stability = Math.min(75, Math.max(0, a.stats.get('castStability'))) / 100;
-        const baseFail = d.hinder.failChance ?? 0;
-        const effectiveFail = baseFail * (1 - stability);
-        if (effectiveFail > 0 && this.rng.chance(effectiveFail)) {
-            this.events.push({ type: 'dazeFail', targetId: a.id });
-            return null;
-        }
-        const baseDelay = d.hinder.castDelay ?? 0;
-        return baseDelay * (1 - stability);
-    }
-
-    /**
-     * Segundos que faltan para que el jugador pueda lanzar otra vez: lo que queda del
-     * lanzamiento en curso más el GCD que dejará, o el GCD que corre ahora.
-     */
-    private freeIn(): number {
-        const p = this.player;
-        if (!p.casting) return Math.max(0, p.gcd);
-        const gcdAfter = this.spell(p.casting.ability).globalCooldown;
-        return Math.max(p.gcd, p.casting.remaining + Math.max(0, gcdAfter));
-    }
-
-    /** JUG-06: intenta lanzar el primer hechizo de la cola si el jugador ya está libre. */
-    private _tryDequeue(): void {
-        if (this._castQueue.length === 0) return;
-        const p = this.player;
-        // Solo si no está ocupado ni en GCD.
-        if (p.casting || p.gcd > 0) return;
-        const next = this._castQueue.shift()!;
-        const s = this.spell(next.spellId);
-        let targetId = next.aim.targetId;
-        if (s.area.type === 'single' && targetId === null) targetId = this.targetFor(s, next.aim);
-        const block = this.checkCast(s, targetId, next.aim.point);
-        if (block) {
-            this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
-            // Si falló, intentar el siguiente en el siguiente tick.
-            return;
-        }
-        const e = s.area.type === 'single' ? this.singleTarget(s, targetId) : undefined;
-        const to = e ? e.pos : next.aim.point;
-        const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
-        if (s.area.type === 'single' && !this.allyCast(s)) p.lastTarget = targetId;
-        this.startCast(s, targetId, dir, copy(next.aim.point));
-    }
-
-    /** Paga el coste, arranca enfriamientos y aplica los efectos. Sin tirada de acierto. */
-    private execute(s: CompiledSpell, targetId: number | null, dir: number, aim: Vec2): void {
-        const p = this.player;
-        const ch = this.character;
-        p.resource -= s.cost;
-        let hand: 'weapon' | 'offhand' | undefined;
-        if (s.id === BASIC_ID) {
-            p.basicCharges -= 1;
-            if (p.basicRecharge <= 0) p.basicRecharge = this.data.player.basicAttack.rechargeSeconds;
-            const swing = ch.basicSwing();
-            hand = swing.hand;
-            ch.swung();
-        }
-        const cd = this.cooldownOf(s);
-        if (cd > 0) p.cooldowns[s.id] = cd;
-        // GCD-01 opción A: un hechizo libre no deja enfriamiento global.
-        if (s.globalCooldown > 0 && !s.def?.offGlobalCooldown) {
-            p.gcd = Math.max(p.gcd, s.globalCooldown);
-            p.gcdTotal = p.gcd;
-        }
-        this.events.push({
-            type: 'cast',
-            ability: s.id,
-            ...(s.area.type === 'single' ? { targetId } : {}),
-            ...(s.area.type !== 'single' && s.area.type !== 'self' ? { aim: copy(aim) } : {}),
-            hand,
-        });
-        // HECHIZO-AVISO: la sesión sabe que ya lanzó un hechizo (no el golpe básico).
-        if (s.id !== BASIC_ID) ch.emit({ type: 'spellCast', spellId: s.id });
-        // Crítico compartido por lanzamiento (creador 2026-11-20: «un solo dado para el propio
-        // hechizo y replicar el efecto a los enemigos en el área»): se tira UNA vez, al primer
-        // impacto, y todos los blancos y todas las líneas de daño siguen ese veredicto.
-        // Sin crítico en juego no se consume tirada (igual que antes).
-        const chance = clampCritChance(s.critChance + ch.stats.get('critChance'));
-        let castCrit: boolean | undefined;
-        const ctx = this.context(
-            ch,
-            s.id,
-            aim,
-            dir,
-            s.critChance,
-            s.critBonus,
-            undefined,
-            chance > 0 ? () => (castCrit ??= this.rng.next() < chance) : undefined,
-        );
-        const targets = this.targetsOf(s, targetId, aim, dir);
-        const self = s.effects.filter((e) => e.targeting === 'self');
-        const hit = s.effects.filter((e) => e.targeting === 'hit');
-        const chains = hit.filter((e): e is ChainEffect => e instanceof ChainEffect);
-        // HZ-04b-potenciadores: pushDamage — si hay knockback + pushDamage, envolver el handler.
-        const pushDmgEff = hit.find((e): e is PushDamageEffect => e instanceof PushDamageEffect);
-        const hasKnockback = hit.some((e) => e instanceof KnockbackEffect);
-        // HZ-04b-potenciadores: si hay pushDamage + knockback, crear contexto envuelto por objetivo.
-        const makePushDmgCtx = (target: Actor, power: number): EffectContext => {
-            return {
-                ...ctx,
-                knockback: (t: Actor, from: Vec2, d: number) => {
-                    const untraveled = this.knockback(t, from, d);
-                    if (t === target && untraveled > 1e-3 && t.alive && pushDmgEff) {
-                        // HZ-04e: perLevel escala el daño de empuje con el nivel del lanzador.
-                        const perLevel = pushDmgEff.def.perLevel ?? 0;
-                        const casterLevel = ch.level;
-                        const pushValue = pushDmgEff.def.value + perLevel * casterLevel;
-                        const dmg = Math.round(pushValue * untraveled * power);
-                        if (dmg > 0) {
-                            this.strike(ch, t, {
-                                min: dmg,
-                                max: dmg,
-                                element: s.def?.element ?? 'fire',
-                                scaling: 0,
-                                critChance: 0,
-                                critBonus: 0,
-                            }, s.id);
-                        }
-                    }
-                },
-            };
-        };
-        const struck = new Set(targets.map((t) => t.id));
-        // HZ-04b: usa las cargas anteriores del mismo hechizo; la carga de este lanzamiento
-        // queda disponible para el siguiente y caduca si no se vuelve a lanzar a tiempo.
-        const selfStackEff = self.find((e): e is SelfStackEffect => e instanceof SelfStackEffect);
-        let effectivePower = s.power;
-        if (selfStackEff) {
-            const stackStatus = ch.statuses.get(selfStackStatusId(s.id));
-            if (stackStatus && stackStatus.stacks > 0) {
-                effectivePower = s.power * (1 + (selfStackEff.def.percent * stackStatus.stacks) / 100);
-            }
-        }
-        const applyOne = (t: Actor, power: number, useCtx?: EffectContext): void => {
-            const c = useCtx ?? ctx;
-            for (const e of hit) if (t.alive) e.apply(c, t, power);
-        };
-        // HZ-04b: tras cada impacto, los rebotes repiten los efectos de impacto sobre los vecinos.
-        const applyTo = (t: Actor): void => {
-            const from = copy(t.pos);
-            const useCtx = pushDmgEff && hasKnockback ? makePushDmgCtx(t, effectivePower) : ctx;
-            applyOne(t, effectivePower, useCtx);
-            for (const c of chains) {
-                const jumps = chainTargets(
-                    c.def,
-                    from,
-                    struck,
-                    this.enemies.list.filter((e) => e.state !== 'dead' && !e.hidden).map((e) => this.enemyActor(e)),
-                );
-                jumps.forEach((j, i) => {
-                    struck.add(j.id);
-                    // Creador 2026-11-20 (Flecha de tuna): cada salto suma daño base.
-                    const grow = c.def.damagePerJump ? { ...ctx, baseBonus: c.def.damagePerJump * (i + 1) } : undefined;
-                    applyOne(j, s.power * c.falloff(i + 1), grow);
-                });
-            }
-        };
-        const applyHits = (): void => {
-            for (const t of targets) if (t.alive) applyTo(t);
-        };
-        const first = targets[0];
-        if (s.area.type === 'single' && first && hit.length > 0) {
-            // Combate v2: un hechizo de un objetivo es teledirigido (no se esquiva) y se puede reenviar.
-            this.deliverSingle(ch, first, s.projectileSpeed, s.id !== BASIC_ID, applyTo, s.id);
-        } else if (s.projectileSpeed && first && hit.length > 0) {
-            // Proyectil de área: el golpe llega cuando recorre la distancia; lo propio se aplica ya.
-            const delay = Math.max(0, dist(p.pos, first.pos) - p.radius) / s.projectileSpeed;
-            if (delay > 1e-6) this.pending.push({ remaining: delay, run: applyHits });
-            else applyHits();
-        } else {
-            applyHits();
-        }
-        // Los efectos self que no son selfStack se aplican al final (heal, shield, dash…).
-        // HZ-04e: los buffs con área 'single' pueden caer en un aliado apuntado.
-        const singleTarget = s.area.type === 'single' ? first : undefined;
-        for (const e of self) {
-            if (e instanceof SelfStackEffect) {
-                e.apply(ctx, ch, s.power);
-                continue;
-            }
-            // Si es un buff y el área es single, aplicar al objetivo (aliado o enemigo) en vez del lanzador.
-            const target = passesToAlly(e) && singleTarget !== undefined ? singleTarget : ch;
-            e.apply(ctx, target, s.power);
-        }
-    }
-
-    /**
-     * Actores vivos que alcanza un hechizo. Un área alcanza a todos los enemigos
-     * dentro y, con `friendlyFire`, también a las mascotas y aliados (nunca al lanzador).
-     */
-    private targetsOf(s: CompiledSpell, targetId: number | null, aim: Vec2, dir: number): Actor[] {
-        const a = s.area;
-        const p = this.player;
-        if (a.type === 'self') return [];
-        if (a.type === 'single') {
-            const e = this.singleTarget(s, targetId);
-            return e ? [e.actor] : [];
-        }
-        const shape: PlacedShape =
-            a.type === 'circle'
-                ? { def: { type: 'circle', radius: a.radius }, origin: a.atTarget ? copy(aim) : copy(p.pos), dir }
-                : a.type === 'cross'
-                  ? { def: a, origin: copy(aim), dir }
-                  : a.type === 'star'
-                    ? { def: a, origin: a.atTarget !== false ? copy(aim) : copy(p.pos), dir }
-                    : a.type === 'square'
-                      ? { def: a, origin: a.atTarget ? copy(aim) : copy(p.pos), dir }
-                      : { def: a, origin: copy(p.pos), dir };
-        const out: Actor[] = [];
-        for (const e of this.enemies.list)
-            if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius)) out.push(this.enemyActor(e));
-        if (s.def?.friendlyFire) out.push(...this.alliesIn(shape));
-        return out;
-    }
-
-    /** Mascotas y aliados vivos dentro de una forma (fuego amigo). */
-    private alliesIn(shape: PlacedShape): Actor[] {
-        const out: Actor[] = this.pets.filter((pet) => pet.alive && shapeHitsCircle(shape, pet.pos, pet.radius));
-        // GRP-01: los demás participantes también (nunca el lanzador, que es la plaza activa).
-        for (let k = 0; k < this.slots.length; k++) {
-            const sl = this.slots[k]!;
-            if (k === this.active || !sl.player.alive) continue;
-            if (shapeHitsCircle(shape, sl.player.pos, sl.player.radius)) out.push(sl.character);
-        }
-        return out;
     }
 
     // ─── Efectos ─────────────────────────────────────────────────────────────
@@ -1818,19 +1288,19 @@ export class World implements SessionWorld {
                 if (t instanceof Character) t.resource = Math.min(t.maxResource, t.resource + amount);
             },
             applyStatus: (t, def, duration, shield, opts) => w.applyStatus(caster, t, def, duration, shield, opts),
-            knockback: (t, from, distance) => w.knockback(t, from, distance),
-            dash: (distance) => w.dash(caster, dir, distance),
-            teleport: (maxDistance) => w.teleport(caster, aim, dir, maxDistance),
-            blink: (maxDistance) => w.blink(caster, aim, maxDistance),
-            swap: (t) => w.swap(caster, t),
-            pull: (t, distance) => w.pull(caster, t, distance),
-            recoil: (distance) => w.recoil(caster, aim, distance),
-            wall: (spec) => w.raiseWall(origin, dir, spec),
+            knockback: (t, from, distance) => w.displacement.knockback(t, from, distance),
+            dash: (distance) => w.displacement.dash(caster, dir, distance),
+            teleport: (maxDistance) => w.displacement.teleport(caster, aim, dir, maxDistance),
+            blink: (maxDistance) => w.displacement.blink(caster, aim, maxDistance),
+            swap: (t) => w.displacement.swap(caster, t),
+            pull: (t, distance) => w.displacement.pull(caster, t, distance),
+            recoil: (distance) => w.displacement.recoil(caster, aim, distance),
+            wall: (spec) => w.displacement.raiseWall(origin, dir, spec),
             summon: (pet, count, duration) => w.summon(pet, count, duration),
             zone: (spec) =>
                 w.addZone(caster, tag, aim, { ...spec, friendlyFire: w.content.spells[tag]?.friendlyFire ?? false }),
-            trap: (spec) => void w.placeTrap(caster, tag, w.areaPoint(tag, origin, aim), spec),
-            reveal: (radius, duration) => w.reveal(caster, w.areaPoint(tag, origin, aim), radius, duration),
+            trap: (spec) => void w.placeTrap(caster, tag, areaPoint(w.content, tag, origin, aim), spec),
+            reveal: (radius, duration) => w.reveal(caster, areaPoint(w.content, tag, origin, aim), radius, duration),
         };
     }
 
@@ -2038,7 +1508,7 @@ export class World implements SessionWorld {
                 const enemies = this.enemies.list.filter((e) => e.state !== 'dead').map((e) => this.enemyActor(e));
                 for (const e of enemies) {
                     if (dist(e.pos, target.pos) <= (reaction.radius ?? 3) && e.alive) {
-                        this.knockback(e, target.pos, reaction.knockback ?? 2);
+                        this.displacement.knockback(e, target.pos, reaction.knockback ?? 2);
                     }
                 }
                 this.events.push({
@@ -2181,7 +1651,7 @@ export class World implements SessionWorld {
             const b = this.bodyOf(a);
             if (!b) continue;
             const from = copy(b.pos);
-            this.place(a, b, mark.pos);
+            this.displacement.place(a, b, mark.pos);
             a.health = Math.min(a.maxHealth, Math.max(a.health, mark.health));
             this.events.push({ type: 'rewind', targetId: a.id, from, to: copy(mark.pos) });
         }
@@ -2196,172 +1666,6 @@ export class World implements SessionWorld {
         return null;
     }
 
-    private isStationaryEnemy(a: Actor): boolean {
-        return a instanceof EnemyActor && a.body.def.speed === 0;
-    }
-
-    /** Mueve en línea recta por pasos cortos, deslizando por paredes. */
-    private push(body: { pos: Vec2 }, dir: number, distance: number): void {
-        const n = Math.max(1, Math.ceil(distance / MOVE_STEP));
-        const sx = (Math.cos(dir) * distance) / n;
-        const sy = (Math.sin(dir) * distance) / n;
-        for (let i = 0; i < n; i++) body.pos = slide(this.grid, body.pos, { x: body.pos.x + sx, y: body.pos.y + sy });
-    }
-
-    /** Rumbo con el que un empujón aleja `pos` de `from`. */
-    private awayFrom(pos: Vec2, from: Vec2): number {
-        const dx = pos.x - from.x;
-        const dy = pos.y - from.y;
-        return dx * dx + dy * dy > 1e-9 ? Math.atan2(dy, dx) : this.player.facing;
-    }
-
-    /** Empuja a `t` desde `from` por `distance` metros. Devuelve la distancia no recorrida (0 si llegó). */
-    private knockback(t: Actor, from: Vec2, distance: number): number {
-        const b = this.bodyOf(t);
-        if (!b || !t.alive || this.isStationaryEnemy(t) || this.isImmune(t)) return 0;
-        const posBefore = copy(b.pos);
-        const dir = this.awayFrom(b.pos, from);
-        this.push(b, dir, distance);
-        const actual = dist(posBefore, b.pos);
-        b.path.length = 0;
-        return Math.max(0, distance - actual);
-    }
-
-    private dash(caster: Actor, dir: number, distance: number): void {
-        const b = this.bodyOf(caster);
-        if (!b) return;
-        this.push(b, dir, distance);
-        b.path.length = 0;
-        if (b === this.player) this.player.moveTarget = null;
-    }
-
-    /** Pone un cuerpo en `to` sin interpolar (teletransportes, intercambios, retroceso). */
-    private place(a: Actor, b: { pos: Vec2; path: Vec2[] }, to: Vec2): void {
-        const from = copy(b.pos);
-        b.pos = copy(to);
-        b.path.length = 0;
-        if (b === this.player) {
-            this.player.prevPos = copy(to);
-            this.player.moveTarget = null;
-        } else if ('prevPos' in b) {
-            (b as { prevPos: Vec2 }).prevPos = copy(to);
-        }
-        this.events.push({ type: 'teleport', from, to: copy(to), entityId: a.id });
-    }
-
-    /** Blink: al punto apuntado (como mucho `maxDistance`), sin línea de visión; si no se pisa, a la celda libre más cercana. */
-    private blink(caster: Actor, aim: Vec2, maxDistance: number): void {
-        const b = this.bodyOf(caster);
-        if (!b) return;
-        const to = this.blinkPoint(b.pos, aim, maxDistance);
-        if (to) this.place(caster, b, to);
-    }
-
-    private blinkPoint(from: Vec2, aim: Vec2, maxDistance: number): Vec2 | null {
-        const z = this.data.zone;
-        const d = dist(from, aim);
-        const k = d > maxDistance ? maxDistance / d : 1;
-        const ox = z.originX ?? 0;
-        const oy = z.originY ?? 0;
-        const to = {
-            x: clamp(from.x + (aim.x - from.x) * k, ox, ox + z.width),
-            y: clamp(from.y + (aim.y - from.y) * k, oy, oy + z.depth),
-        };
-        if (this.grid.walkable(to)) return to;
-        const cell = this.grid.nearestWalkable(to);
-        return cell === -1 ? null : this.grid.center(cell);
-    }
-
-    /** Intercambio de posiciones con el objetivo (no con uno inmune). */
-    private swap(caster: Actor, target: Actor): void {
-        if (caster === target || !target.alive || this.isStationaryEnemy(target) || this.isImmune(target)) return;
-        const a = this.bodyOf(caster);
-        const b = this.bodyOf(target);
-        if (!a || !b) return;
-        const pa = copy(a.pos);
-        this.place(caster, a, b.pos);
-        this.place(target, b, pa);
-    }
-
-    /** Atrae al objetivo hacia el lanzador hasta `distance` m, parándose al tocarlo. */
-    private pull(caster: Actor, target: Actor, distance: number): void {
-        if (caster === target || !target.alive || this.isStationaryEnemy(target) || this.isImmune(target)) return;
-        const c = this.bodyOf(caster);
-        const b = this.bodyOf(target);
-        if (!c || !b) return;
-        const move = this.pullDistance(b.pos, c.pos, this.radiusOf(caster) + this.radiusOf(target), distance);
-        if (move <= 0) return;
-        this.push(b, Math.atan2(c.pos.y - b.pos.y, c.pos.x - b.pos.x), move);
-        b.path.length = 0;
-    }
-
-    private pullDistance(pos: Vec2, to: Vec2, radii: number, distance: number): number {
-        return Math.min(distance, Math.max(0, dist(pos, to) - radii - 0.05));
-    }
-
-    /** El lanzador salta hacia atrás, lejos del punto apuntado (o de espaldas, si apunta a sus pies). */
-    private recoil(caster: Actor, aim: Vec2, distance: number): void {
-        const b = this.bodyOf(caster);
-        if (!b) return;
-        this.push(b, this.recoilDir(b.pos, aim, b === this.player ? this.player.facing : 0), distance);
-        b.path.length = 0;
-        if (b === this.player) this.player.moveTarget = null;
-    }
-
-    /**
-     * RD-06: levanta un muro donde estaba el lanzador, de cara a `dir`. Quien quede dentro sale
-     * hacia el lado en que estaba, y los enemigos vuelven a buscar camino para rodearlo.
-     */
-    private raiseWall(at: Vec2, dir: number, spec: WallSpec): void {
-        const w = this.walls.add(at, dir, spec);
-        const bodies: { pos: Vec2; path: Vec2[] }[] = this.enemies.list.filter((e) => e.state !== 'dead');
-        for (const s of this.slots) bodies.push(s.player);
-        for (const b of bodies) this.leaveWall(w, b);
-        for (const e of this.enemies.list) {
-            if (e.state === 'dead' || dist(e.pos, w.center) > 40) continue;
-            e.path.length = 0;
-            e.repathTimer = 0;
-        }
-    }
-
-    private leaveWall(w: Wall, b: { pos: Vec2; path: Vec2[] }): void {
-        if (this.grid.walkable(b.pos)) return;
-        const reach = w.thickness / 2 + this.grid.cellSize * 2 + 2;
-        if (wallDistance(w, b.pos) > reach) return;
-        const c = Math.cos(w.dir);
-        const s = Math.sin(w.dir);
-        const side = (b.pos.x - w.center.x) * c + (b.pos.y - w.center.y) * s >= 0 ? 1 : -1;
-        for (let d = MOVE_STEP; d <= w.thickness + 2 * reach; d += MOVE_STEP) {
-            const p = { x: b.pos.x + side * c * d, y: b.pos.y + side * s * d };
-            if (this.grid.walkable(p)) {
-                b.pos = p;
-                b.path.length = 0;
-                return;
-            }
-        }
-    }
-
-    private recoilDir(pos: Vec2, aim: Vec2, facing: number): number {
-        const dx = pos.x - aim.x;
-        const dy = pos.y - aim.y;
-        return dx * dx + dy * dy > 1e-6 ? Math.atan2(dy, dx) : facing + Math.PI;
-    }
-
-    /** Teletransporte hacia el punto apuntado (como mucho `maxDistance`), al último punto caminable con línea de visión. */
-    private teleport(caster: Actor, aim: Vec2, dir: number, maxDistance: number): void {
-        const b = this.bodyOf(caster);
-        if (!b) return;
-        this.place(caster, b, this.teleportPoint(copy(b.pos), aim, dir, maxDistance));
-    }
-
-    private teleportPoint(from: Vec2, aim: Vec2, dir: number, maxDistance: number): Vec2 {
-        for (let d = Math.min(maxDistance, dist(from, aim)); d > 0; d -= MOVE_STEP) {
-            const p = { x: from.x + Math.cos(dir) * d, y: from.y + Math.sin(dir) * d };
-            if (this.grid.walkable(p) && this.grid.lineOfSight(from, p)) return p;
-        }
-        return from;
-    }
-
     private summon(def: PetDef, count: number, duration: number): void {
         for (let i = 0; i < count; i++) this.spawnPet(def, null, duration);
     }
@@ -2371,12 +1675,6 @@ export class World implements SessionWorld {
     }
 
     // ─── Trampas (combate táctico) ────────────────────────────────────────────
-
-    /** Dónde cae un área que puede ir al cursor: el punto apuntado con círculo `atTarget`; si no, el origen (lanzador). */
-    private areaPoint(tag: string, origin: Vec2, aim: Vec2): Vec2 {
-        const a = this.content.spells[tag]?.area;
-        return a?.type === 'circle' && a.atTarget ? copy(aim) : copy(origin);
-    }
 
     /** El motor de trampas; `World` sólo delega los accesos y provee el puerto. */
     private readonly trapManager: TrapManager;
@@ -2564,7 +1862,7 @@ export class World implements SessionWorld {
     private forgetTackles(): void {
         const reach = this.content.tactics.lock.adjacentReach;
         for (const key of this.tackles) {
-            const e = this.enemyById(Number(key.slice(2)));
+            const e = this.targeting.enemyById(Number(key.slice(2)));
             if (!e || !this.player.alive || edgeDistance(e.pos, e.radius, this.player.pos, this.player.radius) > reach)
                 this.tackles.delete(key);
         }
@@ -2698,143 +1996,6 @@ export class World implements SessionWorld {
         );
     }
 
-    // ─── Vista previa (combate v2) ───────────────────────────────────────────
-
-    /**
-     * Daño esperado de un hechizo contra un enemigo: suma de sus efectos de daño
-     * directos tras resistencias y diferencia de nivel. null si no hace daño
-     * directo o el enemigo no existe.
-     */
-    previewDamage(spellId: string, targetId: number | null): (DamagePreview & { immune: boolean }) | null {
-        const e = this.enemyById(targetId);
-        if (!e) return null;
-        const s = this.spell(spellId);
-        const target = this.enemyActor(e);
-        const dmg = s.effects.filter((x): x is DamageEffect => x instanceof DamageEffect);
-        if (dmg.length === 0) return null;
-        // HZ-04b: incluir el bonus máximo de selfStack en la vista previa.
-        // min = sin cargas previas, max = con el máximo de cargas del hechizo.
-        const selfStackEff = s.effects.find((fx): fx is SelfStackEffect => fx instanceof SelfStackEffect);
-        const maxPowerMultiplier = selfStackEff
-            ? 1 + (selfStackEff.def.percent * selfStackEff.def.max) / 100
-            : 1;
-        const out = { min: 0, max: 0, critMin: 0, critMax: 0, critChance: 0, immune: this.isImmune(target) };
-        for (const d of dmg) {
-            // Min: sin bonus de selfStack (primer lanzamiento, 0 cargas previas).
-            const hitMin: HitSpec = {
-                min: d.def.min * s.power,
-                max: d.def.max * s.power,
-                element: d.def.element,
-                scaling: d.def.scaling ?? 0,
-                critChance: s.critChance,
-                critBonus: s.critBonus,
-            };
-            const pMin = previewHit(hitMin, this.profile(this.character), target.stats, this.damageRules);
-            // Max: con bonus máximo de selfStack.
-            const hitMax: HitSpec = {
-                min: d.def.min * s.power * maxPowerMultiplier,
-                max: d.def.max * s.power * maxPowerMultiplier,
-                element: d.def.element,
-                scaling: d.def.scaling ?? 0,
-                critChance: s.critChance,
-                critBonus: s.critBonus,
-            };
-            const pMax = previewHit(hitMax, this.profile(this.character), target.stats, this.damageRules);
-            const lv = (v: number): number => this.levelScaled(v, this.character, target);
-            out.min += lv(pMin.min);
-            out.max += lv(pMax.max);
-            out.critMin += lv(pMin.critMin);
-            out.critMax += lv(pMax.critMax);
-            out.critChance = Math.max(out.critChance, pMin.critChance);
-        }
-        return out;
-    }
-
-    /**
-     * Qué haría el hechizo si se lanzara ahora con este apuntado, sin tocar nada:
-     * a quién alcanza, cuánto daño, qué estados y dónde acaba cada cuerpo. Sigue
-     * el mismo orden que el lanzamiento real: primero lo que golpea y luego lo propio.
-     */
-    previewSpell(spellId: string, aim: Aim): SpellPreview {
-        const s = this.spell(spellId);
-        const p = this.player;
-        const targetId = this.targetFor(s, aim);
-        const first = s.area.type === 'single' ? this.singleTarget(s, targetId) : undefined;
-        const to = first ? first.pos : aim.point;
-        const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
-        const origin = copy(p.pos);
-        let caster = copy(p.pos);
-        let casterMoved = false;
-        const targets: SpellPreviewTarget[] = [];
-        for (const actor of this.targetsOf(s, targetId, aim.point, dir)) {
-            const e = this.enemies.get(actor.id);
-            if (!e) continue;
-            const immune = this.isImmune(actor);
-            const body = { pos: copy(e.pos) };
-            let moved = false;
-            const statuses: { statusId: string; chance: number }[] = [];
-            for (const fx of s.effects) {
-                if (fx.targeting !== 'hit') continue;
-                if (fx instanceof StatusEffect && !immune)
-                    statuses.push({ statusId: fx.def.statusId, chance: fx.def.chance ?? 1 });
-                if (immune) continue;
-                if (fx instanceof KnockbackEffect) {
-                    this.push(body, this.awayFrom(body.pos, origin), fx.def.distance);
-                    moved = true;
-                } else if (fx instanceof PullEffect) {
-                    const move = this.pullDistance(body.pos, caster, p.radius + e.radius, fx.def.distance);
-                    if (move > 0) {
-                        this.push(body, Math.atan2(caster.y - body.pos.y, caster.x - body.pos.x), move);
-                        moved = true;
-                    }
-                } else if (fx instanceof SwapEffect) {
-                    const had = copy(caster);
-                    caster = copy(body.pos);
-                    body.pos = had;
-                    moved = casterMoved = true;
-                }
-            }
-            targets.push({
-                id: e.id,
-                pos: copy(e.pos),
-                radius: e.radius,
-                name: this.content.enemies[e.def.id]?.name ?? e.def.id,
-                level: e.level,
-                health: e.health,
-                maxHealth: actor.maxHealth,
-                damage: this.previewDamage(s.id, e.id),
-                to: moved ? body.pos : null,
-                statuses,
-            });
-        }
-        const self = { pos: caster };
-        for (const fx of s.effects) {
-            if (fx.targeting !== 'self') continue;
-            if (fx instanceof DashEffect) {
-                this.push(self, dir, fx.def.distance);
-                casterMoved = true;
-            } else if (fx instanceof RecoilEffect) {
-                this.push(self, this.recoilDir(self.pos, aim.point, p.facing), fx.def.distance);
-                casterMoved = true;
-            } else if (fx instanceof BlinkEffect) {
-                const at = this.blinkPoint(self.pos, aim.point, fx.def.maxDistance);
-                if (at) {
-                    self.pos = at;
-                    casterMoved = true;
-                }
-            } else if (fx instanceof TeleportEffect) {
-                self.pos = this.teleportPoint(copy(self.pos), aim.point, dir, fx.def.maxDistance);
-                casterMoved = true;
-            }
-        }
-        return {
-            spellId: s.id,
-            inRange: this.inRange(s, targetId, aim.point) && this.hasLineOfSight(s, targetId, aim.point),
-            casterTo: casterMoved ? self.pos : null,
-            targets,
-        };
-    }
-
     // ─── Botín ───────────────────────────────────────────────────────────────
 
     /** Deja un objeto (o monedas) en el suelo cerca de `at`. */
@@ -2891,8 +2052,8 @@ export class World implements SessionWorld {
     castSlot(index: number): CastBlock | null {
         const id = this.character.spellbook.hotbar[index] ?? null;
         if (this.slotGate && id !== null && this.player.alive && this.character.spellbook.rank(id) > 0) {
-            const s = this.spell(id);
-            const block = this.precheckCast(s);
+            const s = this.casting.spell(id);
+            const block = this.casting.precheckCast(s);
             if (block) {
                 this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
                 return block;
@@ -2900,7 +2061,7 @@ export class World implements SessionWorld {
             if (this.slotGate(index, s)) return null;
         }
         const aim = this.aimProvider?.() ?? { point: copy(this.player.pos), targetId: null };
-        return this.commandCastSlot(index, aim);
+        return this.casting.commandCastSlot(index, aim);
     }
 
     /** `SessionWorld`: barrido del HUD por hueco (el mayor entre el enfriamiento propio y el GCD). */
@@ -2909,7 +2070,7 @@ export class World implements SessionWorld {
         const aim = this.aimProvider?.() ?? { point: copy(p.pos), targetId: null };
         return this.character.spellbook.hotbar.map((spellId) => {
             if (spellId === null) return { spellId, cooldownRemaining: 0, cooldownTotal: 0, affordable: true, inRange: true };
-            const s = this.spell(spellId);
+            const s = this.casting.spell(spellId);
             let remaining = p.cooldowns[s.id] ?? 0;
             let total = s.cooldown;
             if (p.gcd > remaining && p.gcdTotal > 0 && !s.def?.offGlobalCooldown) {
@@ -2923,11 +2084,11 @@ export class World implements SessionWorld {
             // Con `approachToCast` (el juego) ni el alcance ni la línea de visión rechazan la
             // pulsación: el personaje se acerca y lanza. El rojo solo avisaría de algo que no pasa
             // (creador 2026-11-24: «la barra sigue poniéndose roja»).
-            const targetId = this.aimedTarget(s, aim);
+            const targetId = this.targeting.aimedTarget(s, aim);
             const inRange =
                 this.approachToCast ||
-                (s.area.type === 'single' && !this.singleTarget(s, targetId)) ||
-                (this.inRange(s, targetId, aim.point) && this.hasLineOfSight(s, targetId, aim.point));
+                (s.area.type === 'single' && !this.targeting.singleTarget(s, targetId)) ||
+                (this.targeting.inRange(s, targetId, aim.point) && this.targeting.hasLineOfSight(s, targetId, aim.point));
             return {
                 spellId,
                 cooldownRemaining: remaining,
@@ -3301,7 +2462,7 @@ export class World implements SessionWorld {
                 for (const e of this.enemies.list)
                     if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius))
                         inside.push(this.enemyActor(e));
-                if (z.friendlyFire) inside.push(...this.alliesIn(shape));
+                if (z.friendlyFire) inside.push(...this.targeting.alliesIn(shape));
                 for (const t of inside)
                     for (const eff of z.effects) if (eff.targeting === 'hit' && t.alive) eff.apply(ctx, t, z.power);
             }
@@ -3378,15 +2539,15 @@ export class World implements SessionWorld {
 
         if (p.casting) {
             const c = p.casting;
-            const s = this.spell(c.ability);
+            const s = this.casting.spell(c.ability);
             c.remaining -= dt;
             if (c.remaining <= 0) {
                 p.casting = null;
-                const block = this.checkCast(s, c.targetId, c.aim);
+                const block = this.casting.checkCast(s, c.targetId, c.aim);
                 if (block) this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
-                else this.execute(s, c.targetId, c.dir, c.aim);
+                else this.casting.execute(s, c.targetId, c.dir, c.aim);
                 // JUG-06: al acabar el lanzamiento, intentar procesar la cola.
-                this._tryDequeue();
+                this.casting.tryDequeue();
             }
             // Combate v2: cargar andando si el hechizo lo permite.
             if (s.def?.castWhileMoving) this.walkPlayer(dt);
@@ -3394,14 +2555,14 @@ export class World implements SessionWorld {
         }
         // JUG-06: si el GCD acaba y hay cola, intentar procesarla.
         if (p.gcd <= 0 && this._castQueue.length > 0) {
-            this._tryDequeue();
+            this.casting.tryDequeue();
         }
         if (p.flight) {
             this.flightManager.tick(dt);
             return;
         }
-        if (p.attackTarget !== null) this.approachAndAttack(dt);
-        else if (this.pendingCast) this.approachAndCast(dt);
+        if (p.attackTarget !== null) this.casting.approachAndAttack(dt);
+        else if (this.pendingCast) this.casting.approachAndCast(dt);
         this.walkPlayer(dt);
     }
 
@@ -3440,146 +2601,6 @@ export class World implements SessionWorld {
             p.basicRecharge += b.rechargeSeconds;
         }
         if (p.basicCharges >= b.charges) p.basicRecharge = 0;
-    }
-
-    /** Recurso de la clase que cuesta cada golpe básico (`classCost` manda sobre `resourceCost`). */
-    private basicCost(): number {
-        const b = this.data.player.basicAttack;
-        return b.classCost[this.character.classDef.id] ?? b.resourceCost;
-    }
-
-    /**
-     * Ataque básico pendiente: acercarse hasta tener alcance y golpear. Con `autoRepeat` sigue
-     * golpeando al mismo objetivo al ritmo de las cargas y del arma; sin recurso para el
-     * siguiente golpe se suelta (ni golpe gratis ni persecución esperando a regenerar).
-     * Si el obstáculo está pegado al enemigo, busca la celda más cercana con línea de visión
-     * dentro del alcance (Q12).
-     */
-    private approachAndAttack(dt: number): void {
-        const p = this.player;
-        const e = this.enemyById(p.attackTarget);
-        if (!e) {
-            p.attackTarget = null;
-            return;
-        }
-        const basic = this.basicAttack();
-        if (p.resource < basic.cost) {
-            p.attackTarget = null;
-            p.path = [];
-            p.moveTarget = null;
-            this.events.push({ type: 'castBlocked', ability: BASIC_ID, reason: 'resource' });
-            return;
-        }
-        // En alcance y con línea de visión: atacar.
-        if (this.inRange(basic, e.id) && this.hasLineOfSight(basic, e.id)) {
-            p.path = [];
-            p.moveTarget = null;
-            p.facing = Math.atan2(e.pos.y - p.pos.y, e.pos.x - p.pos.x);
-            if (this.checkCast(basic, e.id) === null) {
-                if (!this.data.player.basicAttack.autoRepeat) p.attackTarget = null;
-                this.startCast(basic, e.id, p.facing, copy(e.pos));
-            }
-            return;
-        }
-        this.attackRepath -= dt;
-        if (this.attackRepath <= 0 || p.path.length === 0) {
-            // Q12: si ya está en distancia pero sin línea de visión, buscar la celda
-            // más cercana con visión dentro del alcance en vez de ir al enemigo.
-            if (this.inRange(basic, e.id) && !this.grid.lineOfSight(p.pos, e.pos)) {
-                const spot = nearestSpotWithLOS(this.grid, p.pos, e.pos, basic.range + p.radius + e.radius);
-                if (spot) {
-                    this.walkTo(spot);
-                } else {
-                    this.walkTo(e.pos);
-                }
-            } else {
-                this.walkTo(e.pos);
-            }
-            this.attackRepath = ATTACK_REPATH_SECONDS;
-        }
-    }
-
-    /**
-     * Objetivo de un hechizo: el enemigo bajo el cursor; si no hay y es de un blanco, el vivo más
-     * cercano al cursor a ≤ AIM_ASSIST_RADIUS de su borde; si tampoco, el último atacado.
-     */
-    targetFor(s: CompiledSpell, aim: Aim): number | null {
-        if (s.area.type !== 'single') return aim.targetId;
-        // HZ-BUG-01: un apoyo nunca cae en el último enemigo atacado.
-        if (this.allyCast(s)) return this.aimedTarget(s, aim);
-        return this.aimedTarget(s, aim) ?? this.player.lastTarget;
-    }
-
-    /** Lo que apunta el cursor (bajo él o por el imán), sin el último atacado. */
-    private aimedTarget(s: CompiledSpell, aim: Aim): number | null {
-        if (this.allyCast(s)) return this.aimedFriend(s, aim);
-        if (s.area.type !== 'single' || this.enemyById(aim.targetId)) return aim.targetId;
-        let best: number | null = null;
-        let bestD = AIM_ASSIST_RADIUS;
-        for (const e of this.enemies.list) {
-            if (e.state === 'dead') continue;
-            const d = dist(aim.point, e.pos) - e.radius;
-            if (d <= bestD) {
-                bestD = d;
-                best = e.id;
-            }
-        }
-        return best;
-    }
-
-    /**
-     * HZ-BUG-01: blanco de un apoyo. El aliado bajo el cursor; si no, el aliado más cercano al
-     * cursor a ≤ AIM_ASSIST_RADIUS de su borde; si tampoco, uno mismo (si el hechizo lo admite).
-     */
-    private aimedFriend(s: CompiledSpell, aim: Aim): number | null {
-        const under = this.friendById(aim.targetId);
-        if (under && !under.self) return aim.targetId;
-        let best: number | null = null;
-        let bestD = AIM_ASSIST_RADIUS;
-        const consider = (id: number, pos: Vec2, radius: number): void => {
-            const d = dist(aim.point, pos) - radius;
-            if (d <= bestD) {
-                bestD = d;
-                best = id;
-            }
-        };
-        for (const pet of this.pets) if (pet.alive) consider(pet.id, pet.pos, pet.radius);
-        for (let k = 0; k < this.slots.length; k++) {
-            const sl = this.slots[k]!;
-            if (k !== this.active && sl.player.alive) consider(sl.player.id, sl.player.pos, sl.player.radius);
-        }
-        if (best !== null) return best;
-        return this.selfCastable(s) && this.player.alive ? this.player.id : null;
-    }
-
-    /** Anda hasta tener alcance y visión para el hechizo pendiente y lo lanza. */
-    private approachAndCast(dt: number): void {
-        const p = this.player;
-        const pc = this.pendingCast!;
-        const s = this.spell(pc.spellId);
-        const e = s.area.type === 'single' ? this.singleTarget(s, pc.targetId) : undefined;
-        if (s.area.type === 'single' && !e) {
-            this.pendingCast = null;
-            return;
-        }
-        const point = e ? copy(e.pos) : pc.point;
-        if (this.inRange(s, pc.targetId, point) && this.hasLineOfSight(s, pc.targetId, point)) {
-            p.path = [];
-            p.moveTarget = null;
-            const block = this.checkCast(s, pc.targetId, point);
-            if (block === 'busy' || block === 'gcd') return; // espera quieto a poder lanzar
-            this.pendingCast = null;
-            this.commandCast(s.id, { point, targetId: pc.targetId });
-            return;
-        }
-        this.attackRepath -= dt;
-        if (this.attackRepath <= 0 || p.path.length === 0) {
-            const reach = s.range + (e ? p.radius + e.radius : 0);
-            const spot =
-                dist(p.pos, point) <= reach ? nearestSpotWithLOS(this.grid, p.pos, point, reach) : null;
-            this.walkTo(spot ?? point);
-            this.attackRepath = ATTACK_REPATH_SECONDS;
-        }
     }
 
     /** Muerte del jugador → derrota; ningún enemigo vivo → victoria. Una sola vez. */

@@ -9,6 +9,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Electron, cuatro veces cada caso: pronto, de 18,0–18,5 s a 8,7–11,3 s (lo que queda son los modelos del mundo); tarde, 5,4–6,4 s antes y 5,1–6,5 s después. Al levantarse el velo la escena está lista. Prueba: `tests/render/reb06_veloTitulo.test.ts`, falla sin el arreglo. Evidencia: `work/claude-reb14/velo-titulo/`.
 - Pendiente: los avisos de WebGL «Program object expected» y «deleted object» no van con este fallo (salieron en 1 de 5 intentos con la misma descarga abortada); origen sin identificar.
 
+## 2026-12-23 · ARQ-08, ARQ-09 y primera parte de ARQ-11 (Claude, coordinador)
+
+- `world.ts` pasa de 4.013 a 3.034 líneas: lanzamiento, objetivos, desplazamientos y vista previa salen a `src/sim/`. `main.ts` pasa de 3.156 a 2.713: partidas de prueba y banco salen a `src/dev/`. El recorrido 1–10 medido de las tres clases y la huella de combate (95 de 97 hechizos) son idénticos antes y después.
+- Dos arreglos vistos al probar en Electron: el fondo del prólogo no llegaba al borde derecho ni al inferior, y la ficha de apuntado decía «Fuera de alcance» cuando algo tapaba el tiro; ahora dice «Sin línea de visión».
+- Los recorridos de `qaElectron.mjs` hacían clic sobre el prólogo; `newGame` lo salta con Esc salvo en los de la isla. Escenario nuevo: `prologo`. Pendiente: `jr2ComejenNido` busca el nombre viejo de la zona («Sabanas de Los Santos»; hoy «El Comejenal»). Evidencia: `work/claude-arq-0809/`.
+
 ## 2026-12-23 · PN1-26, salida de la Cueva tras recargar dentro (Claude, coordinador)
 
 - Al recargar dentro de la Cueva y salir, el jugador y Tito Farol aparecían unos 16 m al oeste de la boca: `src/sim/world.ts` buscaba la celda libre más cercana cuando la página de la boca aún no estaba cargada. Ahora, sin página, se respeta el sitio pedido.

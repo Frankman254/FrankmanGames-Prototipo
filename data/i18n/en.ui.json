@@ -289,6 +289,7 @@
  "Hueco {key}: sin objeto utilizable": "Slot {key}: no usable item",
  "Hueco libre: arrastra aquí un hechizo del libro (K)": "Empty slot: drag a spell from the book here (K)",
  "Fuera de alcance": "Out of range",
+ "Sin línea de visión": "No line of sight",
  "Espectro · ": "Specter · ",
  "{set} ({count}/{total})": "{set} ({count}/{total})",
  "Total: {value}": "Total: {value}",

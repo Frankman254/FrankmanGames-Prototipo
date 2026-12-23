@@ -162,4 +162,23 @@ describe('J4a-fix: vista previa de apuntado considera línea de visión', () => 
         expect(combined).toBe(true);
         expect(w.checkCast(spell, e.id)).toBeNull();
     });
+
+    it('la vista previa dice por qué no se puede: tapado, lejos o nada', () => {
+        const w = arena();
+        const put = (x: number, y: number): void => {
+            w.player.pos = { x, y };
+            w.player.prevPos = { x, y };
+        };
+        const reason = (at: { x: number; y: number }) => {
+            const e = w.spawnEnemy('melee', at);
+            const pv = w.previewSpell('storm_swap', { point: e.pos, targetId: e.id });
+            expect(pv.inRange).toBe(pv.outReason === null);
+            return pv.outReason;
+        };
+        put(18, 20);
+        expect(reason({ x: 22, y: 20 })).toBe('noLineOfSight');
+        put(10, 10);
+        expect(reason({ x: 14, y: 10 })).toBeNull();
+        expect(reason({ x: 30, y: 10 })).toBe('range');
+    });
 });

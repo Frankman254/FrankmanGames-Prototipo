@@ -9,6 +9,11 @@
     pointer-events: auto;
     cursor: pointer;
 }
+/* `themes.css` deja 24 px de margen a los paneles de la capa; esta escena cubre toda la ventana. */
+.menus-root .layer > .story-scene:not(.screen):not(.modal-backdrop) {
+    max-width: none;
+    max-height: none;
+}
 .story-scene[hidden] {
     display: none;
 }

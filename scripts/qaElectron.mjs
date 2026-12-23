@@ -722,6 +722,13 @@ async function newGame(name, { island = false, crossed = false, devMount = false
     await until(`${S} && ${W}.character.name===${JSON.stringify(name)}`, 20000, 'partida');
     await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'escena lista');
     await sleep(800);
+    // RUMBO-01 y REB-19: el prólogo y la pregunta del tutorial tapan la pantalla. Quien no
+    // recorre la isla los salta con Esc, como un jugador; `island` los deja para su escenario.
+    if (!island)
+        for (let i = 0; i < 4 && (await js(`!!document.querySelector('.story-scene:not([hidden])')`)); i++) {
+            await key('Escape', 'Escape');
+            await sleep(150);
+        }
     return name;
 }
 
@@ -2037,6 +2044,29 @@ const scenarios = {
     },
 
     // Clic en el hechizo de la barra: se ve el daño y a dónde cae cada uno, sin lanzarlo.
+    /** RUMBO-01: el naufragio tapa toda la ventana y Esc lo salta. */
+    async prologo() {
+        await newGame('QA Prologo', { island: true });
+        const scene = `document.querySelector('.story-scene:not([hidden])')`;
+        await until(`${scene}?.dataset.scene`, 10000, 'prólogo');
+        for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+            await resize(w, h);
+            await sleep(300);
+            const r = await js(
+                `(() => { const r=${scene}.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight}; })()`,
+            );
+            check(
+                `Prólogo: cubre toda la ventana a ${w}×${h}`,
+                Math.abs(r.x) < 1 && Math.abs(r.y) < 1 && Math.abs(r.w - r.vw) < 1 && Math.abs(r.h - r.vh) < 1,
+                JSON.stringify(r),
+            );
+            await shot(`prologo-${w}`);
+        }
+        const first = await js(`${scene}.dataset.scene`);
+        await key('Escape', 'Escape');
+        await sleep(300);
+        check('Prólogo: Esc lo salta', (await js(`${scene}?.dataset.scene ?? null`)) !== first);
+    },
     async previa() {
         await newGame('QA Previa');
         await resize(1920, 1080);
@@ -2046,6 +2076,18 @@ const scenarios = {
         // Enemigos quietos cerca, dentro de la vista.
         await js(
             `(() => { const p=${W}.player.pos; globalThis.__qa=[[4,1.5],[3,-2],[5.5,-0.5]].map(([x,y])=>{ const e=${W}.spawnEnemy('melee',{x:p.x+x,y:p.y+y}); e.state='stagger'; e.stateTime=-1e9; return e.id; }); })()`,
+        );
+        // Un pilar de la plaza tapa al primero: la ficha lo dice, y luego se aparta el enemigo
+        // a un lado a la vista para que confirmar no obligue a caminar antes.
+        const reason = () =>
+            js(`${W}.previewSpell('storm_swap',{point:${W}.enemies.get(__qa[0]).pos,targetId:__qa[0]}).outReason`);
+        check('Previa: tras un pilar el motivo es la línea de visión', (await reason()) === 'noLineOfSight', String(await reason()));
+        await js(
+            `(() => { const w=${W}, p=w.player.pos, e=w.enemies.get(__qa[0]);
+              for (let i=0;i<24;i++) { const a=i*Math.PI/12, at={x:p.x+Math.cos(a)*4.2,y:p.y+Math.sin(a)*4.2};
+                if (!w.grid.walkable(at)) continue; e.pos.x=e.prevPos.x=at.x; e.pos.y=e.prevPos.y=at.y;
+                if (w.previewSpell('storm_swap',{point:e.pos,targetId:e.id}).inRange) return; }
+              throw new Error('Sin sitio a la vista'); })()`,
         );
         await sleep(600);
         const state = () =>

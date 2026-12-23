@@ -53,7 +53,24 @@ Dónde **no** va nada:
 - Ideas sin aprobar: `docs/propuestas/`. Dirección de diseño vigente: [docs/diseno](diseno/README.md).
 - Documentos vencidos: `docs/historico/`.
 
+## Tras ARQ-08 y ARQ-09 (2026-12-23)
+
+El combate salió de `World` a cuatro módulos que comparten un anfitrión (`makeCombatHost()`). `World` conserva la misma API pública y les delega.
+
+| Archivo | Líneas | Qué contiene |
+|---|---|---|
+| `src/sim/world.ts` | 3.034 (antes 4.013) | Estado, participantes, daño y estados, invocaciones, trampas, botín, mascotas, encuentros |
+| `src/sim/casting.ts` | 679 | Validar, encolar y lanzar hechizos; acercarse y atacar |
+| `src/sim/targeting.ts` | 240 | A quién alcanza un hechizo, alcance, línea de visión y ayuda al apuntar |
+| `src/sim/displacement.ts` | 209 | Empujar, atraer, saltar, parpadear e intercambiar |
+| `src/sim/spellPreview.ts` | 208 | Vista previa del hechizo apuntado |
+| `src/main.ts` | 2.713 (antes 3.156) | Primera parte de ARQ-11: las partidas de prueba pasaron a `src/dev/presetsMenu.ts` (269) y el banco `?bench` a `src/dev/bench.ts` (244) |
+
+Una mecánica nueva de hechizo toca `casting.ts` o `displacement.ts`, no `world.ts`.
+
 ## Mapa tras ARQ-01…06 (2026-12-13)
+
+Las cifras de `world.ts` y `main.ts` de esta tabla son las de esa fecha; las actuales están arriba.
 
 Medido con `wc -l` y `grep` sobre `master` después de ENG-01. Entre paréntesis, la auditoría de la mañana del mismo día (`work/claude-auditoria/INFORME.md`).
 
@@ -79,24 +96,24 @@ Dependencias, contadas por línea `import … from`:
 
 ### Lo que sigue siendo espagueti
 
-1. **`World` hace el combate entero.** Lanzar un hechizo recorre `checkCast` → `precheckCast` → `startCast` → `execute` → `targetsOf` → `dealDamage` → `applyStatus` dentro de la misma clase. Una mecánica nueva toca `world.ts` sí o sí, y es el archivo que más crece (+99 líneas hoy).
-2. **`main.ts` sigue siendo el sitio de todo lo que no tiene sitio.** Cambiar de lugar (exterior, cripta, banco, casa) son seis funciones que se llaman entre sí y comparten variables de módulo, y los menús de depuración viven al lado del juego.
+1. **`World` sigue siendo grande.** El lanzamiento, los objetivos y los desplazamientos ya salieron (ARQ-08 y ARQ-09); quedan dentro el daño, los estados, el botín, las recompensas y las mascotas (ARQ-10).
+2. **`main.ts` sigue siendo el sitio de todo lo que no tiene sitio.** Cambiar de lugar (exterior, cripta, banco, casa) son seis funciones que se llaman entre sí y comparten variables de módulo. Las partidas de prueba y el banco ya viven en `src/dev/`.
 3. **`ui` y `render` leen el `World` entero.** 14 archivos importan `sim/world`, así que cualquier campo público es contrato sin querer.
 4. **Ciclo `rpg` ↔ `sim` por utilidades.** `rng` y `vec2` están en `sim/` pero las usa `rpg/`.
 5. **`menus/index.ts` monta todos los paneles.** Añadir un panel obliga a tocar el constructor común y el `switch` de 20 casos.
 6. **Una prueba sin entorno.** `jl53_chatGrip` sigue copiando la lógica porque Vitest corre sin DOM.
 
-### Propuesta ARQ-07 en adelante (sin empezar; la autoriza el creador)
+### ARQ-07 en adelante (autorizadas por el creador el 2026-12-23: «trata de refactorizarlo»; ARQ-13 espera su visto bueno a la dependencia)
 
 Mismo método que ARQ-01…06: una extracción por entrega con el patrón de anfitrión, sin cambio de comportamiento ni de cifras, con el mismo número de pruebas o más y con Electron cuando toque la entrada o el combate.
 
 | Id | Qué | Por qué primero o después |
 |---|---|---|
 | ARQ-07 | `rng.ts` y `vec2.ts` pasan a `src/core/`, que no importa nada del juego; `sim` y `rpg` los importan de ahí | Rompe 13 de las 17 flechas `rpg→sim` moviendo archivos. Es la más barata y no toca lógica |
-| ARQ-08 | Lanzamiento de hechizos de `world.ts` a `src/sim/casting.ts` (`checkCast`…`execute`, `targetsOf`, alcance y línea de visión) | El trozo más grande y el que más crece. Necesita las pruebas de combate que ya existen como red |
-| ARQ-09 | Desplazamientos (`push`, `pull`, `dash`, `blink`, `swap`, `teleport`, `summon`) a `src/sim/displacement.ts` | Depende de ARQ-08 solo por el anfitrión |
+| ARQ-08 (hecha 2026-12-23) | Lanzamiento de hechizos de `world.ts` a `src/sim/casting.ts` (`checkCast`…`execute`, `targetsOf`, alcance y línea de visión) | El trozo más grande y el que más crece. Necesita las pruebas de combate que ya existen como red |
+| ARQ-09 (hecha 2026-12-23; `summon` se queda en `World`) | Desplazamientos (`push`, `pull`, `dash`, `blink`, `swap`, `teleport`, `summon`) a `src/sim/displacement.ts` | Depende de ARQ-08 solo por el anfitrión |
 | ARQ-10 | Botín y recompensas (`dropLoot`, `collect`, `tickLoot`, `rewardDeaths`) y mascotas (`spawnPet`, `syncPets`, `tickPets`) a módulos propios | Independiente de ARQ-08 |
-| ARQ-11 | Cambio de lugar de `main.ts` a `src/app/places.ts`, y los menús de depuración a `src/dev/` | La más arriesgada: toca guardado y escenas. Se prueba en Electron con las cuatro transiciones |
+| ARQ-11 (depuración hecha 2026-12-23; faltan los lugares) | Cambio de lugar de `main.ts` a `src/app/places.ts`, y los menús de depuración a `src/dev/` | La más arriesgada: toca guardado y escenas. Se prueba en Electron con las cuatro transiciones |
 | ARQ-12 | Una vista de solo lectura del `World` para `ui` y `render`, empezando por los 14 archivos que lo importan | Grande y gradual. Tiene más sentido cuando se decida el servidor (MUN-PERSIST-01) |
 | ARQ-13 | Entorno DOM para Vitest (happy-dom o jsdom, como dependencia de desarrollo registrada en `PROCEDENCIA.md`), y `jl53_chatGrip` prueba el componente real | Pequeña. Necesita que el creador apruebe la dependencia |
 | ARQ-14 | Cada panel de `menus/index.ts` se registra solo, y desaparece el `switch` | Cuando se añada el siguiente panel |
@@ -107,7 +124,7 @@ Cada punto es una tarea de [TAREAS](TAREAS.md), sección «Dirección de diseño
 
 | Problema | Medida | Tarea |
 |---|---|---|
-| Archivos que hacen demasiado | Ver «Mapa tras ARQ-01…06». `src/sim/world.ts` 3.853 líneas, `src/main.ts` 2.864, `src/rpg/content.ts` 2.032, `src/ui/menus/index.ts` 1.854 | D-43; propuesta ARQ-07 en adelante, abajo |
+| Archivos que hacen demasiado | Ver «Mapa tras ARQ-01…06». `src/sim/world.ts` 3.034 líneas, `src/main.ts` 2.713, `src/rpg/content.ts` 2.183, `src/ui/menus/index.ts` 1.947 (2026-12-23) | D-43; ARQ-07 y ARQ-10 en adelante |
 | Dependencias en ciclo o al revés | `sim` importa 32 veces de `rpg` y `rpg` 17 de `sim` (13 son `rng` y `vec2`). `data→render` cortado (ARQ-03, hecha 2026-12-13) | ARQ-07 (propuesta) |
 | ~~Pruebas sin orden~~ resuelto (2026-12-13) | Las sueltas pasaron a `tests/<sistema>/` (ARQ-04) y las que copiaban la lógica prueban ahora la función real (ARQ-05). Queda `jl53_chatGrip`, que necesita un entorno DOM | ARQ-04, ARQ-05; ARQ-13 (propuesta) |
 | Datos con pareja vieja | `data/zone.json` y `zones.json`; `data/dungeon.json` y `data/dungeons/`; `data/enemies.json` y `data/rpg/enemies.json` | D-42 |
