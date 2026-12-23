@@ -55,9 +55,11 @@ export const HOLD_TILT_DEG: Readonly<Record<string, number>> = {
 
 /**
  * El escudo va por fuera del dorso de la mano, sin atravesarla (metros): del hueco del puño al
- * dorso hay unos 4,5 cm, y la tabla empieza 2 cm por detrás del origen del modelo.
+ * dorso hay unos 4,5 cm, y la tabla empieza 2 cm por detrás del origen del modelo. Los 1,5 cm
+ * de más dejan dentro el puño ancho de la manga del oráculo, que asomaba por la cara del escudo
+ * (revisión del coordinador, 2026-12-23).
  */
-export const SHIELD_OUT = 0.065;
+export const SHIELD_OUT = 0.08;
 /** El orbe se posa en la palma: su peana mide unos 13 cm por debajo del origen (metros). */
 export const ORB_LIFT = 0.15;
 

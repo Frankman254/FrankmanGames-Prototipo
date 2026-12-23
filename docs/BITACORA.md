@@ -14,6 +14,11 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Al recargar dentro de la Cueva y salir, el jugador y Tito Farol aparecían unos 16 m al oeste de la boca: `src/sim/world.ts` buscaba la celda libre más cercana cuando la página de la boca aún no estaba cargada. Ahora, sin página, se respeta el sitio pedido.
 - Parche de «REB-14», aplicado por el coordinador. `tests/world/pn126_paginaSinCargar.test.ts` falla sin él. Electron: `work/claude-reb14/pn1-26-recorrido/shots/27-fuera-arreglado.jpg`.
 
+## 2026-12-23 · Lámina CDX-PJ-V2 de opciones y manga del oráculo (Claude)
+
+- Opciones reales del creador de personaje (`data/appearance.json`) en los seis VRoid, en Electron: caras, peinados de frente y de espaldas y ojos a busto; piel, color de pelo, ropa y ribete de cuerpo entero. Una lámina por grupo en `work/claude-pers-pul-01/lamina-pj-v2/opciones_*.jpg`, con la diferencia de píxeles de cada opción en `diferencias_opciones.json`. Lo que no cambia o se repite queda listado para el creador; no se aprueba nada.
+- El puño ancho de la manga del oráculo asomaba por la cara del escudo en reposo y al correr: `SHIELD_OUT` pasa de 0,065 a 0,08 m en `holdPlacement.ts`; en los otros cinco no se nota. Antes y después, seis héroes: `work/claude-pers-pul-01/escudo/separacion_escudo.jpg` y `separacion_rodela.jpg`. `npm test` 6946 en verde (`escudo/test2.txt`), typecheck y build.
+
 ## 2026-12-23 · AGARRE-ARMAS-01 (b), escudo del lado de fuera; lámina CDX-PJ-V2 (Claude)
 
 - Escudo: medido en Electron, la normal `palm` de `handGrip` apuntaba al dorso en las dos manos (los dedos se cierran hacia −palm, curl·palm = −0,95), así que el escudo y la rodela iban entre el brazo y el cuerpo con la cara hacia dentro. `HandGrip.measurePalm` cierra el corazón y `holdPlacement.palmToward` fija la palma real; el arco y el orbe conservan su colocación (cambio de signo sin efecto en pantalla) y el escudo pasa afuera: cara·afuera 0,98 en reposo, cara·frente 0,62 en guardia. Prueba nueva en `tests/render/agarre_armas_01_colocacion.test.ts`. Antes (9313a285) y después, seis héroes, reposo, ataque y lanzar: `work/claude-pers-pul-01/escudo/escudo_escudo.jpg` y `escudo_rodela.jpg`. El escudo del oráculo sale horizontal sobre la cabeza en su ataque porque el clip sube la mano por encima: no se toca sin tocar clips.
