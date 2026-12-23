@@ -3,6 +3,13 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-23 · AGARRE-ARMAS-01 (b), escudo del lado de fuera; lámina CDX-PJ-V2 (Claude)
+
+- Escudo: medido en Electron, la normal `palm` de `handGrip` apuntaba al dorso en las dos manos (los dedos se cierran hacia −palm, curl·palm = −0,95), así que el escudo y la rodela iban entre el brazo y el cuerpo con la cara hacia dentro. `HandGrip.measurePalm` cierra el corazón y `holdPlacement.palmToward` fija la palma real; el arco y el orbe conservan su colocación (cambio de signo sin efecto en pantalla) y el escudo pasa afuera: cara·afuera 0,98 en reposo, cara·frente 0,62 en guardia. Prueba nueva en `tests/render/agarre_armas_01_colocacion.test.ts`. Antes (9313a285) y después, seis héroes, reposo, ataque y lanzar: `work/claude-pers-pul-01/escudo/escudo_escudo.jpg` y `escudo_rodela.jpg`. El escudo del oráculo sale horizontal sobre la cabeza en su ataque porque el clip sube la mano por encima: no se toca sin tocar clips.
+- Ataque de los cazadores igual al reposo en `medio2_*`: fallo de la captura (`Disparar` dura 0,57 s, la toma esperaba 0,7 s y congelaba un grupo ya parado). En el juego el cazador anima su ataque, pero con el clip `Disparar` sea cual sea el arma. Captura corregida: `work/claude-pers-pul-01/escudo/ataque_espada.jpg`, `ataque_maza.jpg`, `ataque_baston.jpg`.
+- CDX-PJ-V2: lámina en Electron de los seis VRoid con los GLB de 9313a285 (frente, lado, espalda, cara, perfil, carrera, equipo y ataque): `work/claude-pers-pul-01/lamina-pj-v2/lamina_seis_9313a285.jpg`; revisión de anatomía y atuendo antes (67e8d064) y después en cazador_f, centinela, centinela_f y oraculo_f: `revision_anatomia_antes_despues.jpg`. Para decisión del creador; no se aprueba nada. `npm test` 6941 en verde (`escudo/test.txt`), typecheck y build.
+
+
 ## 2026-12-23 · PN1-26, recorrido completo de La Cocuyera en Electron (Claude)
 
 - Una sola partida con clics y teclas reales: duendes de fuera, llave, Tito Farol, tres pisos, Sato Aullador de Medianoche y salida por el hilo; icono en mapa y minimapa; guardar y recargar en el piso 3. Atajos: nivel 6, equipo común, pociones y traslado a la Fonda puestos por consola.

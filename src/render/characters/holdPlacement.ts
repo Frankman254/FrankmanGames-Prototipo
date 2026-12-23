@@ -65,7 +65,7 @@ export const ORB_LIFT = 0.15;
 export interface HandAxes {
     /** De la muñeca hacia los nudillos. */
     along: V3;
-    /** Normal de la palma, hacia donde se cierran los dedos. */
+    /** Normal de la palma, hacia donde se cierran los dedos (medida con `palmToward`). */
     palm: V3;
     /** A lo ancho de la palma, del meñique hacia el índice (lado del pulgar). */
     thumb: V3;
@@ -113,7 +113,7 @@ export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0): HoldBasis {
         case 'bow': {
             // Las palas cruzan la palma; la cuerda queda del lado de la palma, hacia el arquero.
             const y = norm(a.thumb);
-            const z = ortho(scale(a.palm, -1), y);
+            const z = ortho(a.palm, y);
             return { x: cross(y, z), y, z, at: a.ring };
         }
         case 'shield': {
@@ -124,8 +124,9 @@ export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0): HoldBasis {
             return { x: cross(y, z), y, z, at: add(a.ring, scale(z, SHIELD_OUT * a.unit)) };
         }
         case 'palm': {
-            // Mano abierta: el orbe sube desde la palma.
-            const y = norm(a.palm);
+            // Mano abierta. El orbe queda del lado del dorso, como estaba antes de medir la palma
+            // con los dedos (2026-12-23); si debe ir sobre la palma, es cambiar el signo aquí.
+            const y = norm(scale(a.palm, -1));
             const x = ortho(a.along, y);
             return { x, y, z: cross(x, y), at: add(a.palmCenter, scale(y, ORB_LIFT * a.unit)) };
         }
@@ -134,6 +135,17 @@ export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0): HoldBasis {
 
 /** Modo de un tipo, o `null` si no se empuña (el objeto se queda como venía). */
 export const holdModeOf = (kind: string): HoldMode | null => HOLD_MODES[kind] ?? null;
+
+/**
+ * Lado de la palma: `candidate` o su opuesta, la que apunta hacia donde se movió la punta del dedo
+ * al cerrarlo (`closeMove`). La normal que sale del índice y el meñique no dice por sí sola qué
+ * lado es la palma: en los VRoid, medida en Electron, apuntaba al dorso en las dos manos y el
+ * escudo quedaba entre el brazo y el cuerpo con la cara hacia dentro (revisión del coordinador,
+ * 2026-12-23). Lo que manda es hacia dónde se cierran los dedos de verdad.
+ */
+export function palmToward(candidate: V3, closeMove: V3): V3 {
+    return dot(candidate, closeMove) >= 0 ? candidate : scale(candidate, -1);
+}
 
 /** Diagonal del mango de un tipo, en grados (0 si cruza recto). */
 export const holdTiltOf = (kind: string): number => HOLD_TILT_DEG[kind] ?? 0;

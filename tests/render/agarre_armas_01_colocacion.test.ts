@@ -9,6 +9,7 @@ import {
     HOLD_TILT_DEG,
     holdModeOf,
     holdTiltOf,
+    palmToward,
     type HandAxes,
     type HoldMode,
     type V3,
@@ -78,10 +79,30 @@ describe('AGARRE-ARMAS-01 (b): colocación del arma en la mano VRoid', () => {
         for (const k of ['bow', 'shield', 'buckler', 'orb', 'crossbow', 'none']) expect(holdTiltOf(k)).toBe(0);
     });
 
+    // `palm` es ahora la palma de verdad (medida con los dedos). Hasta el 2026-12-23 era el dorso, y
+    // estas dos pruebas pedían el signo contrario con el mismo resultado en pantalla para arco y orbe.
     it('el arco cruza la palma con la cuerda hacia el lado de la palma', () => {
         const b = holdBasis('bow', HAND);
         expect(dot(b.y, thumb)).toBeCloseTo(1, 9);
-        expect(dot(b.z, palm)).toBeCloseTo(-1, 9);
+        expect(dot(b.z, palm)).toBeCloseTo(1, 9);
+    });
+
+    it('la palma es el lado hacia el que se cierran los dedos, no el que da el índice y el meñique', () => {
+        // Mano izquierda de un VRoid medida en Electron (2026-12-23): la normal candidata apuntaba al
+        // dorso y la punta del corazón, al cerrarse, iba al lado contrario (curl·palm = -0,95).
+        const candidate: V3 = [0, 0, 1];
+        const closeMove: V3 = [0.01, -0.03, -0.95];
+        expect(palmToward(candidate, closeMove)).toEqual([-0, -0, -1]);
+        expect(palmToward(candidate, [0, 0.2, 0.4])).toEqual(candidate);
+        // Con esa mano, el escudo mira afuera (lejos de donde se cierran los dedos) y va por fuera del
+        // dorso; con la normal sin comprobar quedaba al revés, entre el brazo y el cuerpo.
+        const hand: HandAxes = { ...HAND, palm: palmToward(candidate, closeMove), thumb: [1, 0, 0], along: [0, 1, 0] };
+        const b = holdBasis('shield', hand);
+        expect(dot(b.z, closeMove)).toBeLessThan(0);
+        const out: V3 = [b.at[0] - hand.ring[0], b.at[1] - hand.ring[1], b.at[2] - hand.ring[2]];
+        expect(dot(out, closeMove)).toBeLessThan(0);
+        const raw = holdBasis('shield', { ...hand, palm: candidate });
+        expect(dot(raw.z, closeMove)).toBeGreaterThan(0);
     });
 
     it('el escudo mira hacia el dorso de la mano y va por fuera de él', () => {
@@ -93,9 +114,9 @@ describe('AGARRE-ARMAS-01 (b): colocación del arma en la mano VRoid', () => {
         expect(dot(out, palm)).toBeLessThan(0);
     });
 
-    it('el orbe sube desde la palma abierta', () => {
+    it('el orbe se queda donde estaba, del lado del dorso (pendiente de revisión)', () => {
         const b = holdBasis('palm', HAND);
-        expect(dot(b.y, palm)).toBeCloseTo(1, 9);
+        expect(dot(b.y, palm)).toBeCloseTo(-1, 9);
         const up: V3 = [b.at[0] - HAND.palmCenter[0], b.at[1] - HAND.palmCenter[1], b.at[2] - HAND.palmCenter[2]];
         expect(len(up)).toBeCloseTo(ORB_LIFT * HAND.unit, 9);
     });

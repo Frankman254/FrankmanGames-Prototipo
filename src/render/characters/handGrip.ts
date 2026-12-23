@@ -7,7 +7,7 @@
 // clip, que sí la mueve en cada fotograma.
 import { Matrix, Quaternion, TransformNode, Vector3, type Node } from '@babylonjs/core';
 import { FINGERS, GRIP_POSES, type Finger, type GripPose } from './gripPose';
-import { holdBasis, holdModeOf, holdTiltOf, type V3 } from './holdPlacement';
+import { holdBasis, holdModeOf, holdTiltOf, palmToward, type V3 } from './holdPlacement';
 
 const DEG = Math.PI / 180;
 
@@ -130,9 +130,10 @@ export class HandGrip {
             }
             fingers.set(f, chain);
         }
+        const realPalm = this.measurePalm(fingers.get('middle') ?? [], palm, pos);
         return {
             wrist,
-            axes: localAxes(wrist, along, palm, thumb, w.add(pos(middle)).scale(0.5)),
+            axes: localAxes(wrist, along, realPalm, thumb, w.add(pos(middle)).scale(0.5)),
             flexAxis: toLocal(wrist, lateral),
             deviateAxis: toLocal(wrist, palm),
             fingers,
@@ -140,6 +141,29 @@ export class HandGrip {
             animated: (wrist.rotationQuaternion ?? Quaternion.Identity()).clone(),
             active: false,
         };
+    }
+
+    /**
+     * Normal de la palma comprobada: se cierra el corazón 60° con su propio eje de cierre, se mira
+     * hacia dónde va la punta y se deja el dedo como estaba. Los dedos ya se cierran bien; lo que
+     * fallaba era el signo de la normal para colocar escudo y arco.
+     */
+    private measurePalm(chain: Phalanx[], palm: Vector3, pos: (n: TransformNode) => Vector3): Vector3 {
+        const first = chain[0];
+        const tip = chain[chain.length - 1]?.node;
+        if (!first || !tip) return palm;
+        const before = pos(tip);
+        const q = first.node.rotationQuaternion!;
+        const saved = q.clone();
+        Quaternion.RotationAxisToRef(first.curlAxis, 60 * DEG, tmpQ);
+        first.rest.multiplyToRef(tmpQ, q);
+        for (const ph of chain) ph.node.computeWorldMatrix(true);
+        const after = pos(tip);
+        q.copyFrom(saved);
+        for (const ph of chain) ph.node.computeWorldMatrix(true);
+        const move = after.subtract(before);
+        const v = palmToward([palm.x, palm.y, palm.z], [move.x, move.y, move.z]);
+        return new Vector3(v[0], v[1], v[2]);
     }
 
     /** Postura de cada mano; `null` devuelve esa mano a lo que anima el clip. */
