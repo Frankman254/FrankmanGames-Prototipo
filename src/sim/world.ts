@@ -658,11 +658,22 @@ export class World implements SessionWorld {
         }
     }
 
+    /**
+     * Sitio pisable para `at`. Si su página del mapa aún no está cargada se confía en el sitio
+     * pedido: buscar la celda libre más cercana lo llevaría al borde de una página vecina.
+     */
+    private settle(at: Vec2): Vec2 {
+        if (this.grid.walkable(at)) return copy(at);
+        const shared = this.interior ? undefined : this.data.zone.shared;
+        if (shared && !shared.isActive(at.x, at.y)) return copy(at);
+        const cell = this.grid.nearestWalkable(at);
+        return cell < 0 ? copy(at) : this.grid.center(cell);
+    }
+
     /** MUN-PERSIST-01: el jugador reaparece en `at` (salida de un interior), sin órdenes pendientes. */
     placePlayer(at: Vec2): void {
         const p = this.player;
-        const cell = this.grid.walkable(at) ? -2 : this.grid.nearestWalkable(at);
-        const to = cell < 0 ? copy(at) : this.grid.center(cell);
+        const to = this.settle(at);
         p.pos = copy(to);
         p.prevPos = copy(to);
         p.path = [];
@@ -784,9 +795,7 @@ export class World implements SessionWorld {
             const ox = z.originX ?? 0;
             const oy = z.originY ?? 0;
             if (at.x < ox || at.y < oy || at.x > ox + z.width || at.y > oy + z.depth) return;
-            // -1: su página aún no existe (mundo por páginas); se queda en el sitio de los datos.
-            const cell = this.grid.walkable(at) ? -2 : this.grid.nearestWalkable(at);
-            this.npcs.push({ npcId, merchantId, pos: cell < 0 ? copy(at) : this.grid.center(cell) });
+            this.npcs.push({ npcId, merchantId, pos: this.settle(at) });
         };
         // Los mercaderes de pruebas (`devOnly`) no salen solos: solo `main.ts` los pone en desarrollo
         // con `placeDevNpc` (antes salían también en la versión empaquetada, y dos veces en desarrollo).
