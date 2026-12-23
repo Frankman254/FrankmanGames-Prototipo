@@ -3,6 +3,11 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-22 · AGARRE-ARMAS-01 (b), mango cruzando la palma (Claude)
+
+- Nuevo módulo puro `src/render/characters/holdPlacement.ts`; `HandGrip` mide en reposo los ejes de la mano y el hueco del puño de cada postura, y `holdGear` coloca el arma con esa base (rotación pura: mismo tamaño). Espada, hacha, maza, daga, mandoble, martillo, lanza, bastón y varita cruzan la palma con la punta por el lado del pulgar; el arco cruza la mano con la cuerda hacia la palma; el escudo va por fuera del dorso, de canto junto al cuerpo en reposo y al frente en guardia; el orbe sube desde la palma abierta. La ballesta conserva la colocación anterior: cruzada quedaba de pie y no apuntaba al golpear. Medido en los seis héroes (`medicion.log`, `resumen_medida.txt`): eje del mango a 90° de la mano, origen a 24–32 mm del nudillo medio; las articulaciones quedan a 10–40 mm del eje, dentro del radio actual del mango (≈31 mm), así que el puño rodeará el mango cuando Codex lo adelgace (parte a, pendiente). `attachHeld` ya centra un vacío `Grip_*` si llega. Evidencia antes/después en Electron, seis héroes × siete armas × reposo/ataque: `work/claude-pers-pul-01/agarre-armas/` (`hoja_<arma>.jpg` primer plano, `medio_<arma>.jpg` medio cuerpo, `antes_despues_cerca.jpg`), cero errores de consola. `npm test` 6924 en verde (`test.txt`), typecheck y build.
+
+
 ## 2026-12-22 · PERS-PUL-01, pelo con sombrero, ojos y agarre de los seis héroes (Claude, «Héroes: pelo, ojos y agarre»)
 
 - Pelo: los sombreros (`palm_cap`, `iguanera_head`) ya conservaban el pelo; los seis héroes lo muestran sin atravesar el ala. La cabeza calva salía con las capuchas (`explorer_hood` del preset, `apprentice_cowl`), que `coversHair` trata como capucha.

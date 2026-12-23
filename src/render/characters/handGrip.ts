@@ -5,8 +5,9 @@
 // igual para la mano izquierda que para la derecha. Los dedos se ponen en absoluto (reposo +
 // cierre), porque los clips del cuerpo los mueven a su aire; la muñeca se suma a lo que anima el
 // clip, que sí la mueve en cada fotograma.
-import { Quaternion, TransformNode, Vector3, type Node } from '@babylonjs/core';
-import { FINGERS, type Finger, type GripPose } from './gripPose';
+import { Matrix, Quaternion, TransformNode, Vector3, type Node } from '@babylonjs/core';
+import { FINGERS, GRIP_POSES, type Finger, type GripPose } from './gripPose';
+import { holdBasis, holdModeOf, type V3 } from './holdPlacement';
 
 const DEG = Math.PI / 180;
 
@@ -21,6 +22,8 @@ interface Phalanx {
 
 interface Hand {
     wrist: TransformNode;
+    /** Ejes y centro de la palma en el espacio de la muñeca, medidos en reposo (AGARRE-ARMAS-01). */
+    axes: { along: Vector3; palm: Vector3; thumb: Vector3; palmCenter: Vector3; unit: number };
     flexAxis: Vector3;
     deviateAxis: Vector3;
     fingers: Map<Finger, Phalanx[]>;
@@ -46,6 +49,20 @@ function toLocal(n: TransformNode, v: Vector3): Vector3 {
     const out = Vector3.Zero();
     v.rotateByQuaternionToRef(inv, out);
     return out.normalize();
+}
+
+/** Ejes de mundo de la mano al espacio local de la muñeca (con su escala y su espejo). */
+function localAxes(wrist: TransformNode, along: Vector3, palm: Vector3, thumb: Vector3, palmCenter: Vector3) {
+    wrist.computeWorldMatrix(true);
+    const inv = wrist.getWorldMatrix().clone().invert();
+    const alongL = Vector3.TransformNormal(along, inv);
+    return {
+        along: alongL.normalizeToNew(),
+        palm: Vector3.TransformNormal(palm, inv).normalize(),
+        thumb: Vector3.TransformNormal(thumb, inv).normalize(),
+        palmCenter: Vector3.TransformCoordinates(palmCenter, inv),
+        unit: alongL.length(),
+    };
 }
 
 export class HandGrip {
@@ -87,6 +104,9 @@ export class HandGrip {
         const ref = sag && Math.abs(Vector3.Dot(sag.normalize(), palm)) > 0.05 ? sag : new Vector3(0, -1, 0);
         if (Vector3.Dot(palm, ref) < 0) palm = palm.scale(-1);
         const lateral = Vector3.Cross(along, palm).normalize();
+        // A lo ancho de la palma, del meñique hacia el índice: por ahí sale la punta del arma.
+        const across = pos(index).subtract(pos(pinky));
+        const thumb = lateral.scale(Vector3.Dot(across, lateral) >= 0 ? 1 : -1);
         const fingers = new Map<Finger, Phalanx[]>();
         for (const f of FINGERS) {
             const chain: Phalanx[] = [];
@@ -112,6 +132,7 @@ export class HandGrip {
         }
         return {
             wrist,
+            axes: localAxes(wrist, along, palm, thumb, w.add(pos(middle)).scale(0.5)),
             flexAxis: toLocal(wrist, lateral),
             deviateAxis: toLocal(wrist, palm),
             fingers,
@@ -157,6 +178,67 @@ export class HandGrip {
             wq.multiplyToRef(tmpQ2, wq);
             hand.applied = (hand.applied ?? new Quaternion()).copyFrom(wq);
         }
+    }
+
+    /**
+     * AGARRE-ARMAS-01 (b): transformación local, en el hueso de la muñeca, que cruza el mango del
+     * objeto por la palma y lo centra en el hueco del puño de su postura. Se mide con el esqueleto
+     * en reposo; `null` si el tipo no se empuña o falta la mano.
+     */
+    holdMatrix(side: 'L' | 'R', kind: string): Matrix | null {
+        const hand = this.hands.get(side);
+        const mode = holdModeOf(kind);
+        if (!hand || !mode) return null;
+        const pose = side === 'R' && kind === 'bow' ? null : (GRIP_POSES[kind] ?? null);
+        hand.wrist.computeWorldMatrix(true);
+        const inv = hand.wrist.getWorldMatrix().clone().invert();
+        const v3 = (v: Vector3): V3 => [v.x, v.y, v.z];
+        const a = hand.axes;
+        const basis = holdBasis(mode, {
+            along: v3(a.along),
+            palm: v3(a.palm),
+            thumb: v3(a.thumb),
+            ring: v3(this.ringCenter(hand, pose ?? GRIP_POSES.sword!, inv, a.along)),
+            palmCenter: v3(a.palmCenter),
+            unit: a.unit,
+        });
+        const { x, y, z, at } = basis;
+        return Matrix.FromValues(x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, at[0], at[1], at[2], 1);
+    }
+
+    /**
+     * Centro del hueco del puño en el espacio de la muñeca: se cierran los dedos con la postura, se
+     * toma por cada dedo (índice a meñique) la media de sus articulaciones y de un punto de la palma
+     * tras el nudillo, y se devuelven los dedos como estaban.
+     */
+    private ringCenter(hand: Hand, pose: GripPose, inv: Matrix, alongL: Vector3): Vector3 {
+        const saved: Array<[TransformNode, Quaternion]> = [];
+        for (const f of FINGERS) {
+            (hand.fingers.get(f) ?? []).forEach((ph, i) => {
+                const q = ph.node.rotationQuaternion!;
+                saved.push([ph.node, q.clone()]);
+                Quaternion.RotationAxisToRef(ph.curlAxis, (pose.curl[f][i] ?? 0) * DEG, tmpQ);
+                ph.rest.multiplyToRef(tmpQ, q);
+            });
+        }
+        const along = alongL.normalizeToNew();
+        const sum = Vector3.Zero();
+        let n = 0;
+        for (const f of ['index', 'middle', 'ring', 'pinky'] as const) {
+            const chain = hand.fingers.get(f) ?? [];
+            if (chain.length === 0) continue;
+            const pts = chain.map((ph) => (ph.node.computeWorldMatrix(true), Vector3.TransformCoordinates(ph.node.getAbsolutePosition(), inv)));
+            const leaf = chain[chain.length - 1]!.node.getChildren((c) => c instanceof TransformNode, true)[0] as TransformNode | undefined;
+            if (leaf) pts.push((leaf.computeWorldMatrix(true), Vector3.TransformCoordinates(leaf.getAbsolutePosition(), inv)));
+            const seg = pts.length > 1 ? Vector3.Distance(pts[0]!, pts[1]!) : 0;
+            pts.push(pts[0]!.subtract(along.scale(seg)));
+            const c = pts.reduce((acc, p) => acc.addInPlace(p), Vector3.Zero()).scaleInPlace(1 / pts.length);
+            sum.addInPlace(c);
+            n++;
+        }
+        for (const [node, q] of saved) node.rotationQuaternion!.copyFrom(q);
+        for (const chain of hand.fingers.values()) for (const ph of chain) ph.node.computeWorldMatrix(true);
+        return n ? sum.scaleInPlace(1 / n) : Vector3.Zero();
     }
 
     private release(hand: Hand): void {

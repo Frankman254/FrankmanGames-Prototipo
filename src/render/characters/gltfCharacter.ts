@@ -25,6 +25,7 @@ import ajusteEquipo from '../../../data/art/ajusteEquipo.json';
 import {
     attachFitted,
     attachHeld,
+    HAND_JOINT,
     DESIGN_PARTS,
     HAIR_PARTS,
     heldJoint,
@@ -199,7 +200,6 @@ export class GltfCharacter implements CharacterModel {
                 this.variantTable = variantTableOf(container);
                 this.applyVariant();
                 this.applyPalette();
-                void this.holdGear(scene, name);
                 for (const [state, clip] of Object.entries(entry.clips)) {
                     const g = inst.animationGroups.find((a) => a.name.endsWith(clip));
                     if (g) this.groups.set(state as AnimState, g);
@@ -235,6 +235,8 @@ export class GltfCharacter implements CharacterModel {
                             this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
                     }
                 }
+                // Tras medir la mano: AGARRE-ARMAS-01 coloca el arma con esos ejes.
+                void this.holdGear(scene, name);
                 const p = this.pending ?? { state: 'idle' as AnimState, opts: {} };
                 this.pending = null;
                 this.play(p.state, p.opts);
@@ -332,8 +334,12 @@ export class GltfCharacter implements CharacterModel {
         }
         for (const slot of ['weapon', 'offhand'] as HeldSlot[]) {
             const item = slot === 'weapon' ? look.weaponItem : look.offhandItem;
-            const hand = this.joints.get(heldJoint(slot, look.weapon));
-            const own = item && fitted.has(item) ? true : item && hand ? await attachHeld(scene, item, hand, name) : false;
+            const joint = heldJoint(slot, look.weapon);
+            const hand = this.joints.get(joint);
+            // AGARRE-ARMAS-01 (b): en la mano VRoid el mango cruza la palma, centrado en el puño.
+            const kind = slot === 'weapon' ? look.weapon : look.offhand;
+            const hold = this.handGrip?.holdMatrix(joint === HAND_JOINT.offhand ? 'L' : 'R', kind) ?? undefined;
+            const own = item && fitted.has(item) ? true : item && hand ? await attachHeld(scene, item, hand, name, hold) : false;
             if (this.disposed) return;
             const keepDesign = !own && (slot === 'weapon' ? look.weapon !== 'none' : look.offhand !== 'none');
             if (keepDesign) continue;

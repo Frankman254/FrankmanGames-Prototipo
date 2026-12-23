@@ -90,6 +90,13 @@ export async function attachHeld(
     if (local) {
         copy.rotationQuaternion ??= new Quaternion();
         local.decompose(copy.scaling, copy.rotationQuaternion, copy.position);
+        // AGARRE-ARMAS-01: si el modelo marca el centro del agarre con un empty `Grip_<arma>`,
+        // es ese punto (no el origen) el que va donde dice `local`.
+        const grip = copy.getChildTransformNodes(true).find((n) => /(^|:)Grip_/.test(n.name));
+        if (grip) {
+            const off = Vector3.TransformNormal(grip.position.multiply(copy.scaling), BMatrix.FromQuaternionToRef(copy.rotationQuaternion, new BMatrix()));
+            copy.position.subtractInPlace(off);
+        }
     }
     copy.setEnabled(true);
     for (const m of copy.getChildMeshes(false)) m.isPickable = false;
