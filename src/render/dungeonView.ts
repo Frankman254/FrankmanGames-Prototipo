@@ -893,10 +893,19 @@ export class DungeonFloorView {
         const ring = MeshBuilder.CreateTorus('d_returnRing', { diameter: 0.5, thickness: 0.06 }, scene);
         ring.parent = this.root;
         ring.position.set(pos.x, 0.03, pos.y);
-        ring.rotation.x = Math.PI / 2;
         ring.material = ret;
         ring.isPickable = false;
-        tagPickable([post], at ? { kind: 'return', at } : { kind: 'return' });
+        if (!at) {
+            // El de la llegada queda a los pies de quien entra: sin caja, para no salir sin querer.
+            tagPickable([post], { kind: 'return' });
+            return;
+        }
+        // El poste mide 8 cm (unos 9 px): sin caja de clic había que acertarle justo (recorrido PN1-26).
+        const hit = MeshBuilder.CreateBox('d_returnHit', { width: 0.9, height: 1.5, depth: 0.9 }, scene);
+        hit.parent = this.root;
+        hit.position.set(pos.x, 0.75, pos.y);
+        hit.isVisible = false; // como la de los cofres: no se dibuja y sigue recibiendo el clic
+        tagPickable([post, hit], { kind: 'return', at });
     }
 
     addChest(id: string, pos: { x: number; y: number }): void {

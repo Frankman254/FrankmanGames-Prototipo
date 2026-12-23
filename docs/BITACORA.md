@@ -3,6 +3,12 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-23 · PN1-26, recorrido completo de La Cocuyera en Electron (Claude)
+
+- Una sola partida con clics y teclas reales: duendes de fuera, llave, Tito Farol, tres pisos, Sato Aullador de Medianoche y salida por el hilo; icono en mapa y minimapa; guardar y recargar en el piso 3. Atajos: nivel 6, equipo común, pociones y traslado a la Fonda puestos por consola.
+- Dos fallos propios arreglados: el hilo del guardián solo respondía sobre un poste de 8 cm (ahora, caja de clic de 0,9 m y aro tumbado; el de la llegada no la lleva, para no salir sin querer), y al cargar con el guardián ya vencido el hilo no salía. Pruebas: `tests/render/pn126_hiloRetorno.test.ts` y `tests/world/pn126_hiloRecarga.test.ts`.
+- Pendiente, de otros sistemas: tras recargar dentro de la cueva se sale unos 16 m al oeste de la boca (parche probado y sin aplicar), el velo de carga tarda unos 16 s si se pulsa «Jugar» antes de que cargue el personaje del título, y el jefe reaparece al recargar. Evidencia: `work/claude-reb14/pn1-26-recorrido/`.
+
 ## 2026-12-23 · AUD-COCUYERA, lechos A y C en el juego (Claude)
 
 - El creador eligió «A y C» de las muestras. `assets/audio/ambience/cocuyera_noche.ogg` (A) y `cueva_cocuyos.ogg` (C), Opus 96 kb/s, con fila en PROCEDENCIA. Lógica pura en `src/audio/ambienceBeds.ts`: un lecho de zona sustituye a la receta en vivo según su peso (A de noche en `sabanas_cocuyera`, agua incluida, porque A ya la trae); en un piso de mazmorra calla la receta de fuera y suena el lecho de esa mazmorra; todo se funde en `fadeSeconds` (2,5 s). `AmbienceBedPlayer` (en `players.ts`) carga y repite los lechos. La charca entra en la distancia al agua por `ponds`. `main.ts` solo pasa el id de la mazmorra a `place()`. Cifras (ganancia 0,3, fundido, charcas) PROPUESTA.

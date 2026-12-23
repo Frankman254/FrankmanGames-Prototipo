@@ -872,6 +872,8 @@ export class CryptScene {
         for (const id of state.broken) this.broken.add(id);
         for (const id of state.sprung) this.sprung.add(id);
         for (const f of state.defeatedGuardians ?? []) this.defeatedGuardians.add(f);
+        // El piso ya está montado (`enter` corre antes): sin esto, cargar con el guardián vencido lo deja sin hilo.
+        this.showGuardianExit();
     }
 
     /** Limpia el estado al salir a la superficie. */
