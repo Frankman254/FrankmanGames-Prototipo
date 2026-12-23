@@ -931,6 +931,7 @@ const audio = benchMode
               floor: crypt?.floor ?? null,
               zone: world.currentZone?.id ?? null,
               guardian: crypt?.guardianFloor ?? false,
+              dungeon: crypt?.inside ? crypt.def.id : null,
           }),
       });
 // Medidor de daño de las pruebas (tecla Fin): DPS hecho y recibido, golpe máximo, desglose y tiempo en matar.

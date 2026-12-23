@@ -6,5 +6,15 @@
   "birds": { "day": 0.55, "night": 0, "chirpsPerSecond": 0.9 },
   "crickets": { "day": 0, "night": 0.4, "rate": 26 },
   "wind": { "day": 0.18, "night": 0.32 },
-  "water": { "gain": 0.45, "waterRange": 16 }
+  "water": { "gain": 0.45, "waterRange": 16 },
+  "_lechos": "AUD-COCUYERA (creador, 2026-12-23, «A y C»). `ponds`: agua que no es de pesca y suena igual al acercarse (la charca de los cocuyos con su lóbulo, copia de data/terrain.json). `beds`: lechos grabados en bucle (assets/audio/ambience/<file>.ogg). Uno de zona (`zone` + `time` night|day|any) sustituye a la receta en vivo según su peso, agua incluida, porque ya la trae; uno de mazmorra (`dungeon`) suena en sus pisos, donde la receta de fuera calla. `gain` es lineal; `fadeSeconds` es el fundido de lechos y receta al cambiar de sitio.",
+  "ponds": [
+    { "x": 240, "y": 30, "radius": 6 },
+    { "x": 246, "y": 24, "radius": 3.5 }
+  ],
+  "fadeSeconds": 2.5,
+  "beds": [
+    { "id": "cocuyera_noche", "file": "cocuyera_noche", "zone": "sabanas_cocuyera", "time": "night", "gain": 0.3 },
+    { "id": "cueva_cocuyos", "file": "cueva_cocuyos", "dungeon": "cueva_cocuyos", "gain": 0.3 }
+  ]
 }

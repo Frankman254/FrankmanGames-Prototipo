@@ -94,6 +94,25 @@ export interface AmbienceDef {
     crickets: { day: number; night: number; rate: number };
     wind: { day: number; night: number };
     water: { gain: number; waterRange: number };
+    /** AUD-COCUYERA: agua que no es de pesca (charcas del terreno), círculos en metros. */
+    ponds: readonly { x: number; y: number; radius: number }[];
+    /** Fundido de lechos y receta al cambiar de sitio, en segundos. */
+    fadeSeconds: number;
+    beds: readonly AmbienceBedDef[];
+}
+
+/** Lechos grabados empaquetados (`assets/audio/ambience/<file>.ogg`). */
+export const AMBIENCE_BED_FILES = ['cocuyera_noche', 'cueva_cocuyos'] as const;
+export type AmbienceBedFile = (typeof AMBIENCE_BED_FILES)[number];
+
+/** Un lecho de zona (`zone` + `time`) o de mazmorra (`dungeon`). */
+export interface AmbienceBedDef {
+    id: string;
+    file: AmbienceBedFile;
+    zone: string | null;
+    dungeon: string | null;
+    time: 'night' | 'day' | 'any';
+    gain: number;
 }
 
 export interface AudioData {
@@ -333,6 +352,30 @@ export function parseAmbience(raw: unknown): AmbienceDef {
         crickets: g('crickets', ['day', 'night', 'rate']) as AmbienceDef['crickets'],
         wind: g('wind', ['day', 'night']) as AmbienceDef['wind'],
         water: g('water', ['gain', 'waterRange']) as AmbienceDef['water'],
+        ponds: (o['ponds'] === undefined ? [] : r.arr(o, 'ponds')).map((raw, i) => {
+            const c = r.child('ponds').child(i);
+            const v = c.obj(raw);
+            return { x: c.num(v, 'x'), y: c.num(v, 'y'), radius: c.num(v, 'radius', { min: 0.1, max: 200 }) };
+        }),
+        fadeSeconds: r.num(o, 'fadeSeconds', { min: 0.05, max: 30, def: 2.5 }),
+        beds: (o['beds'] === undefined ? [] : r.arr(o, 'beds')).map((raw, i) => {
+            const c = r.child('beds').child(i);
+            const v = c.obj(raw);
+            const zone = v['zone'] === undefined ? null : c.str(v, 'zone');
+            const dungeon = v['dungeon'] === undefined ? null : c.str(v, 'dungeon');
+            if ((zone === null) === (dungeon === null))
+                c.fail('zone', 'un lecho lleva `zone` o `dungeon`, uno de los dos');
+            return {
+                id: c.str(v, 'id'),
+                file: c.str(v, 'file', AMBIENCE_BED_FILES) as AmbienceBedFile,
+                zone,
+                dungeon,
+                time: (v['time'] === undefined
+                    ? 'any'
+                    : c.str(v, 'time', ['night', 'day', 'any'])) as AmbienceBedDef['time'],
+                gain: c.num(v, 'gain', { min: 0, max: 2 }),
+            };
+        }),
     };
 }
 

@@ -1,7 +1,7 @@
 // Música generativa y ambiente sobre el motor. La composición y las mezclas
 // son puras (score.ts); aquí sólo se programan notas y se ajustan ganancias.
 import { Rng } from '../sim/rng';
-import type { AmbienceDef, MusicDef, MusicLayer } from './data';
+import type { AmbienceBedFile, AmbienceDef, MusicDef, MusicLayer } from './data';
 import type { AudioEngine } from './engine';
 import {
     composeBar,
@@ -269,5 +269,74 @@ export class AmbiencePlayer {
         o.onended = (): void => g.disconnect();
         o.start(at);
         o.stop(at + pulses * period + 0.05);
+    }
+}
+
+/** AUD-COCUYERA: lechos de ambiente empaquetados (Opus en Ogg). */
+export const AMBIENCE_BED_URL: Readonly<Record<AmbienceBedFile, string>> = {
+    cocuyera_noche: new URL('../../assets/audio/ambience/cocuyera_noche.ogg?no-inline', import.meta.url).href,
+    cueva_cocuyos: new URL('../../assets/audio/ambience/cueva_cocuyos.ogg?no-inline', import.meta.url).href,
+};
+
+interface BedVoice {
+    gain: GainNode;
+    source: AudioBufferSourceNode | null;
+    loading: boolean;
+}
+
+/**
+ * Lechos grabados en bucle sobre el bus de ambiente. Cada uno se carga la primera vez que
+ * pide volumen y luego queda en bucle; su ganancia es su `gain` por el peso de
+ * `AmbienceLayers.beds` (los fundidos los decide `approachLayers`; aquí solo se alisan los saltos de cada cuadro).
+ */
+export class AmbienceBedPlayer {
+    private readonly voices = new Map<string, BedVoice>();
+
+    constructor(
+        private readonly e: AudioEngine,
+        private readonly def: AmbienceDef,
+        private readonly fetchFn: typeof fetch = fetch.bind(globalThis),
+    ) {}
+
+    /** Ids de los lechos con audio decodificado y sonando en bucle. */
+    get playing(): string[] {
+        return [...this.voices].filter(([, v]) => v.source !== null).map(([id]) => id);
+    }
+
+    update(beds: Record<string, number>): void {
+        const now = this.e.ctx.currentTime;
+        for (const bed of this.def.beds) {
+            const level = bed.gain * (beds[bed.id] ?? 0);
+            let voice = this.voices.get(bed.id);
+            if (!voice) {
+                if (level <= 0) continue;
+                const gain = this.e.ctx.createGain();
+                gain.gain.value = 0;
+                gain.connect(this.e.buses.ambience);
+                voice = { gain, source: null, loading: false };
+                this.voices.set(bed.id, voice);
+            }
+            if (level > 0 && !voice.source && !voice.loading) this.load(bed.file, voice);
+            voice.gain.gain.setTargetAtTime(level, now, 0.1);
+        }
+    }
+
+    private load(file: AmbienceBedFile, voice: BedVoice): void {
+        voice.loading = true;
+        void this.fetchFn(AMBIENCE_BED_URL[file])
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+            .then((bytes) => this.e.ctx.decodeAudioData(bytes))
+            .then((buffer) => {
+                const source = this.e.ctx.createBufferSource();
+                source.buffer = buffer;
+                source.loop = true;
+                source.connect(voice.gain);
+                source.start();
+                voice.source = source;
+            })
+            .catch((error: unknown) => console.warn(`[ambiente] no se pudo cargar ${file}`, error))
+            .finally(() => {
+                voice.loading = false;
+            });
     }
 }

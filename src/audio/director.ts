@@ -26,7 +26,8 @@ import { loadAudioData, type AudioData } from './data';
 import { AudioEngine } from './engine';
 import { loadFootsteps, loadSamples } from './samples';
 import { footstepSurface, pickVariant, stepAllowed, type Surface, type SurfaceProbe } from './surface';
-import { AmbiencePlayer, MusicPlayer } from './players';
+import { AmbienceBedPlayer, AmbiencePlayer, MusicPlayer } from './players';
+import { ambienceLayers, approachLayers, pondDistance, type AmbienceLayers } from './ambienceBeds';
 import { ambienceMix, moodTargets } from './score';
 import { StingerPlayer, dangerCrossed } from './stingers';
 import { ContextMusicPlayer, isOpenWorldContext, musicContext, type MusicContext } from './contextMusic';
@@ -60,7 +61,7 @@ export interface AudioMount {
     menus: MenusLike | null;
     session: () => SessionLike | null;
     /** Sitio actual para la música local de pruebas (ver `localMusic.ts`; sólo en desarrollo): piso de la mazmorra o null, y zona. */
-    place?: () => { floor: number | null; zone: string | null; guardian?: boolean };
+    place?: () => { floor: number | null; zone: string | null; guardian?: boolean; dungeon?: string | null };
 }
 
 const ENGAGED = new Set(['pursue', 'telegraph', 'attack', 'recover']);
@@ -77,6 +78,10 @@ export class AudioDirector {
     engine: AudioEngine | null = null;
     music: MusicPlayer | null = null;
     ambience: AmbiencePlayer | null = null;
+    /** AUD-COCUYERA: lechos grabados por sitio. */
+    ambienceBeds: AmbienceBedPlayer | null = null;
+    /** Capas de ambiente fundidas que sonaron en el último cuadro (para QA). */
+    ambienceLayers: AmbienceLayers | null = null;
     contextMusic: ContextMusicPlayer | null = null;
     stingers: StingerPlayer | null = null;
     private healthFrac = 1;
@@ -184,6 +189,7 @@ export class AudioDirector {
             this.applyVolumes();
             this.music = new MusicPlayer(this.engine, this.data.music);
             this.ambience = new AmbiencePlayer(this.engine, this.data.ambience);
+            this.ambienceBeds = new AmbienceBedPlayer(this.engine, this.data.ambience);
             this.contextMusic = new ContextMusicPlayer(this.engine);
             const music = this.contextMusic;
             this.stingers = new StingerPlayer(this.engine, (seconds) => music.duck(seconds));
@@ -225,6 +231,7 @@ export class AudioDirector {
         this.engine = null;
         this.music = null;
         this.ambience = null;
+        this.ambienceBeds = null;
         this.contextMusic = null;
         this.stingers = null;
         this.localMusic = null;
@@ -421,10 +428,25 @@ export class AudioDirector {
         if (dangerCrossed(this.healthFrac, health, threat > 0, world.player.alive)) this.stingers?.play('danger');
         this.healthFrac = health;
         const sunY = this.m.view.atmosphere.state.toSun[1];
-        const mix = ambienceMix(this.data.ambience, sunY, this.waterDistance(world));
+        const here = this.m.place?.() ?? { floor: null, zone: world.currentZone?.id ?? null, guardian: false };
+        // AUD-COCUYERA: las charcas del terreno (`ponds`) suenan como los estanques, solo fuera.
+        const outside = here.floor === null && !world.interior;
+        const water = Math.min(
+            this.waterDistance(world),
+            outside ? pondDistance(this.data.ambience, world.player.pos) : Infinity,
+        );
+        const mix = ambienceMix(this.data.ambience, sunY, water);
+        const place = {
+            zone: outside ? (world.currentZone?.id ?? null) : null,
+            dungeon: here.floor === null ? null : (here.dungeon ?? null),
+        };
+        const target = ambienceLayers(this.data.ambience, place, mix.day);
+        const layers = this.ambienceLayers
+            ? approachLayers(this.ambienceLayers, target, dt, this.data.ambience.fadeSeconds)
+            : target;
+        this.ambienceLayers = layers;
         this.music?.setZone(world.interior ? null : (world.currentZone?.id ?? null));
         this.music?.update(moodTargets(threat, world.fishing !== null), 1 - mix.day, dt);
-        const here = this.m.place?.() ?? { floor: null, zone: world.currentZone?.id ?? null, guardian: false };
         const screen = this.m.menus?.screen ?? 'game';
         const town = here.floor === null && (world.currentZone?.safe ?? false);
         const zone = here.floor === null ? here.zone : null;
@@ -444,7 +466,17 @@ export class AudioDirector {
             else this.localMusic.update(['__contexto_empaquetado__']);
         }
         this.contextMusic?.update(context, localMusicOverrides(context, this.localMusic?.active ?? false), here.floor);
-        this.ambience?.update(mix, dt);
+        this.ambience?.update(
+            {
+                ...mix,
+                birds: mix.birds * layers.outdoor,
+                crickets: mix.crickets * layers.outdoor,
+                wind: mix.wind * layers.outdoor,
+                water: mix.water * layers.water,
+            },
+            dt,
+        );
+        this.ambienceBeds?.update(layers.beds);
     }
 
     /** Distancia a la orilla del estanque más cercano. */

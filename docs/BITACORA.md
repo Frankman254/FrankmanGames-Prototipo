@@ -3,6 +3,12 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-23 · AUD-COCUYERA, lechos A y C en el juego (Claude)
+
+- El creador eligió «A y C» de las muestras. `assets/audio/ambience/cocuyera_noche.ogg` (A) y `cueva_cocuyos.ogg` (C), Opus 96 kb/s, con fila en PROCEDENCIA. Lógica pura en `src/audio/ambienceBeds.ts`: un lecho de zona sustituye a la receta en vivo según su peso (A de noche en `sabanas_cocuyera`, agua incluida, porque A ya la trae); en un piso de mazmorra calla la receta de fuera y suena el lecho de esa mazmorra; todo se funde en `fadeSeconds` (2,5 s). `AmbienceBedPlayer` (en `players.ts`) carga y repite los lechos. La charca entra en la distancia al agua por `ponds`. `main.ts` solo pasa el id de la mazmorra a `place()`. Cifras (ganancia 0,3, fundido, charcas) PROPUESTA.
+- Cambio en otros interiores: en la Cripta ya no suenan pájaros, grillos ni viento de fuera (ahora en silencio de ambiente, con su música). Banco y casas siguen igual.
+- Pruebas: `tests/audio/audCocuyera.test.ts` 11/11. Electron propio (puerto 9396): 16 muestras de capas y nivel del bus de ambiente en `work/claude-aud-cocuyera/juego/capas.json`, capturas 01–06, consola limpia. Orilla de día: agua 0,29 y bus −48,9 dBFS frente a −57,4 lejos; de noche A a 0,3 y receta y agua en vivo a 0; Cueva: C a 0,3, receta 0; Cripta: −106 dBFS.
+
 ## 2026-12-22 · CDX-PUL-01c integrado: pelo bajo capucha (Claude)
 
 - Los seis GLB y `.blend` de Codex (`work/codex-cdxpul01/pelo-capucha/`) sustituyen a los de `assets/models/heroes_vroid/` y `arte/blender/heroes_vroid/`, con fila en PROCEDENCIA. Traen `Pelo_{short,long,bun}_capucha`; cuatro (cazador_f, centinela, centinela_f, oraculo_f) llevan además la revisión de anatomía y atuendo de CDX-PUL-01b. `headHair.hoodHairDrops` ya los toma sin cambiar código: bajo capucha queda la variante del corte elegido. En Electron, seis héroes × dos capuchas × frente, lado y espalda, antes y después (`work/claude-pers-pul-01/capucha01c/hoja_explorer_hood.jpg`, `hoja_apprentice_cowl.jpg`, `capturas.log`): el flequillo asoma y por detrás ningún mechón atraviesa la tela. `npm test` 6926 en verde (`test.txt`), typecheck y build.
