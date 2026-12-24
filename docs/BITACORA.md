@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · ANIM-CARGA, personaje al instante y animaciones calmadas (Claude)
+
+- El modelo del personaje se carga antes que los del mundo: en la versión construida pasa de 6,5–6,8 s a 4,2–4,75 s, y ya está puesto cuando se quita el velo de carga (4,5–5,0 s). El velo lo espera 2,5 s como mucho.
+- La creación deja de lanzar golpes sola. Una columna de botones enseña Reposo, Caminar, Correr, Saludar, Atacar y Hechizo; el golpe y el hechizo van a menos de la mitad de velocidad y los cambios se funden.
+- Quieto, el personaje hace cuatro gestos (mirar, estirarse, llevarse la mano a la barbilla, soltar los hombros), también en el mundo, y los deja al andar. Son curvas propias que se suman al reposo; los GLB de los héroes no cambian.
+- Los clips sueltos (los emotes) entran y salen fundidos en vez de a golpe.
+- Pruebas: `tests/render/animCarga.test.ts`. Evidencia: `work/claude-lote24/qa/shots/mover/`.
+
 ## 2026-12-24 · SACO-01, saco de práctica y Patio de los Sacos (Claude)
 
 - Chelo Yute, en el centro de Villa Raspadura, lleva al Patio de los Sacos. Dentro, Tomasa Cabuya pone 1, 3, 5, 8 o ningún saco, del nivel del jugador. Se sale por la puerta o hablando con ella.

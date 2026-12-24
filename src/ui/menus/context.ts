@@ -1,4 +1,5 @@
 // Lo que comparten las pantallas y paneles de la interfaz.
+import type { PreviewMotion } from '../../world/previewMotion';
 import type { GameSessionApi, ItemInstance } from '../../rpg/contracts';
 import { fitsEquipSlot } from '../../rpg/items';
 import type { ConfirmGate } from './confirmGate';
@@ -64,6 +65,8 @@ export interface Preview3d {
     focus?(part: 'body' | 'face' | 'hair'): void;
     /** Enseña la espalda un momento (peinados) y vuelve solo. */
     showBack?(): void;
+    /** Enseña un movimiento: reposo, caminar, correr, saludar, atacar o lanzar. */
+    motion?(kind: PreviewMotion): void;
     /** Plataforma de presentación para el creador y la selección de personajes. */
     showcase?(): void;
     /** Suelta el lienzo y el motor (la de la creación se rehace cada vez). */

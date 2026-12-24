@@ -746,3 +746,30 @@
     box-sizing: border-box;
     width: 100%;
 }
+
+/* ANIM-CARGA: movimientos que se le pueden pedir al personaje. */
+.cr-moves {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.menus-root .front-screen .cr-moves .cr-move {
+    min-width: 74px;
+    padding: 4px 8px;
+    font-size: var(--fs-11);
+    opacity: 0.78;
+}
+.menus-root .front-screen .cr-moves .cr-move:hover,
+.menus-root .front-screen .cr-moves .cr-move.on {
+    opacity: 1;
+}
+.menus-root .front-screen .cr-moves .cr-move.on {
+    color: #ffedb9;
+    border-color: #ecc785;
+    background: #5b5a35;
+}

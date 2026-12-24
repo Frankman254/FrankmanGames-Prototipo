@@ -1,5 +1,5 @@
 // UI-06: el personaje en 3D dentro de la mochila, con lo que lleva puesto, respirando y con
-// algún gesto de vez en cuando; se gira arrastrando. Lienzo y motor propios (pequeños) para no
+// gestos de reposo tranquilos (`restGestures.ts`); se gira arrastrando. Lienzo y motor propios (pequeños) para no
 // tocar la escena del mundo: sólo dibuja mientras la mochila está abierta y a 30 FPS como mucho.
 // El aspecto sale de `playerLookSpec`, el mismo que usa la vista del mundo. La creación de
 // personaje usa la misma vista con `creationLookSpec` (clase, sexo y aspecto elegidos).
@@ -23,13 +23,19 @@ import stoneAlbedo from '/assets/textures/surfaces/piedra_clara.png?url';
 import stoneNormal from '/assets/textures/surfaces/piedra_clara_normal.png?url';
 import { disposeWhenSettled } from './disposeWhenSettled';
 import { AssetCache } from './assetCache';
+import { giveTurn, loadsFirst } from './modelContainer';
+import type { PreviewMotion } from '../world/previewMotion';
+import { WAVE } from './characters/restGestures';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
 import type { PlayerChars, PlayerLookSpec } from './characters/playerLook';
 
 const FRAME_MS = 1000 / 30;
-/** Cada cuánto hace un gesto (segundos, con algo de azar). */
-const GESTURE_EVERY = 7;
-const GESTURES = ['cast', 'attack'] as const;
+/** Cada cuánto saluda en el vestíbulo (segundos, con algo de azar). */
+const WAVE_EVERY = 18;
+/** Fundido entre movimientos: más largo que en combate, que aquí se mira de cerca. */
+const BLEND_SECONDS = 0.35;
+/** El golpe y el hechizo van al ritmo del combate (medio segundo): aquí se enseñan despacio. */
+const SHOW_SPEED: Readonly<Record<'attack' | 'cast', number>> = { attack: 0.3, cast: 0.45 };
 /** De frente, algo girado para que se vea el volumen. */
 const FRONT_ALPHA = 0.35;
 /** Segundos sin tocarlo tras los que vuelve poco a poco al frente. */
@@ -64,8 +70,9 @@ export class CharacterPreview {
     private running = false;
     private last = 0;
     private acc = 0;
-    private nextGesture = GESTURE_EVERY;
-    private gestureIx = 0;
+    private nextWave = WAVE_EVERY;
+    /** Movimiento elegido (creación): caminar y correr siguen hasta que se pida otro. */
+    private motionNow: PreviewMotion = 'idle';
     private dragging = false;
     private sinceDrag = RETURN_AFTER;
     /** Segundos que le quedan de espaldas (`showBack`). */
@@ -102,6 +109,7 @@ export class CharacterPreview {
         this.scene.detachControl();
         this.canvas.removeAttribute('tabindex');
         this.cache = new AssetCache(this.scene, chars.assets);
+        loadsFirst(this.scene);
         // +X local del modelo = hacia delante; alfa 0 pone la cámara delante de él.
         this.camera = new ArcRotateCamera('preview', FRONT_ALPHA, 1.42, 4.6, new Vector3(0, 0.95, 0), this.scene);
         this.camera.lowerBetaLimit = 1.0;
@@ -192,13 +200,13 @@ export class CharacterPreview {
             spec.assetId,
             'player',
             spec.entry,
-            this.chars.animation,
+            { ...this.chars.animation, blendSeconds: BLEND_SECONDS },
             this.cache,
             spec.palette,
             spec.look,
             spec.colors,
         );
-        m.play('idle');
+        m.play(this.motionNow === 'walk' || this.motionNow === 'run' ? this.motionNow : 'idle');
         this.latest = m;
         const frame = (): void => {
             if (this.model !== m) return;
@@ -225,6 +233,7 @@ export class CharacterPreview {
         };
         const markReady = (): void => {
             if (this.latest === m) this.canvas.setAttribute('aria-busy', 'false');
+            giveTurn();
         };
         if (this.model && m.ready) {
             // El viejo sigue a la vista mientras el nuevo carga.
@@ -353,6 +362,29 @@ export class CharacterPreview {
         this.focusPart = part;
     }
 
+    /** Enseña un movimiento. Caminar y correr no paran; los demás vuelven solos al reposo. */
+    motion(kind: PreviewMotion): void {
+        const m = this.model;
+        this.motionNow = kind;
+        this.nextWave = WAVE_EVERY;
+        if (!m) return;
+        m.stopGesture?.();
+        if (kind === 'wave') {
+            m.play('idle');
+            m.restGesture?.(WAVE.id);
+            this.motionNow = 'idle';
+        } else if (kind === 'attack' || kind === 'cast') m.play(kind, { restart: true, speed: SHOW_SPEED[kind] });
+        else m.play(kind);
+    }
+
+    /** Velocidad (m/s) a la que el clip en curso va a su ritmo natural. */
+    private stride(m: CharacterModel): number {
+        const run = m.runSpeed ?? 0;
+        if (m.state === 'run') return run;
+        if (m.state === 'walk') return run * (m.clipSeconds('run') / m.clipSeconds('walk'));
+        return 0;
+    }
+
     start(): void {
         if (this.running) return;
         this.running = true;
@@ -410,13 +442,14 @@ export class CharacterPreview {
         this.camera.beta += (BETA[this.focusPart] - this.camera.beta) * k;
         const m = this.model;
         if (m) {
-            this.nextGesture -= dt;
-            if (m.state !== 'idle' && m.finished) m.play('idle');
-            if (this.nextGesture <= 0 && m.state === 'idle') {
-                m.play(GESTURES[this.gestureIx++ % GESTURES.length]!);
-                this.nextGesture = GESTURE_EVERY + Math.random() * 3;
+            if (m.state === 'attack' || m.state === 'cast') {
+                if (m.finished) m.play((this.motionNow = 'idle'));
             }
-            m.update(dt, 0);
+            if (this.hasShowcase && this.motionNow === 'idle' && (this.nextWave -= dt) <= 0) {
+                this.motion('wave');
+                this.nextWave = WAVE_EVERY + Math.random() * 8;
+            }
+            m.update(dt, this.stride(m));
         }
         this.scene.render();
         this.frames++;
@@ -424,6 +457,7 @@ export class CharacterPreview {
 
     dispose(): void {
         this.stop();
+        giveTurn();
         this.pending?.dispose();
         this.pending = null;
         this.model?.dispose();

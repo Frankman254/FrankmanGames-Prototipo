@@ -5,6 +5,7 @@
 //   sexo con iconos encima; el nombre y «Empezar» debajo.
 // - Aspecto por pestañas: cuerpo (piel, altura, complexión), cara (cara, ojos, cejas), pelo
 //   (peinado y color) y ropa. Lo que el modelo aún no enseña se guarda y lo dice (COLA_OMP).
+import { PREVIEW_MOTIONS } from '../../../world/previewMotion';
 import type { CharacterSex, ClassDef, ContentDb, Element, SpellDef } from '../../../rpg/contracts';
 import { defaultAppearance, type Appearance } from '../../../rpg/appearance';
 import { validateName, NAME_MAX } from '../../../rpg/makeover';
@@ -114,6 +115,25 @@ export function creationScreen(
         preview ? preview.element : figure,
         preview ? h('span.front-model-loading', { text: 'Cargando personaje…', role: 'status' }) : null,
     );
+    if (preview?.motion) {
+        const moves = PREVIEW_MOTIONS.map(({ id, label }) =>
+            button(
+                label,
+                () => {
+                    preview.motion!(id);
+                    // Solo quedan marcados los que siguen hasta que se pide otro.
+                    const held = id === 'walk' || id === 'run' ? id : 'idle';
+                    moves.forEach((b, i) => {
+                        const on = PREVIEW_MOTIONS[i]!.id === held;
+                        b.classList.toggle('on', on);
+                        b.setAttribute('aria-pressed', String(on));
+                    });
+                },
+                `small cr-move${id === 'idle' ? ' on' : ''}`,
+            ),
+        );
+        stageView.append(h('div.cr-moves', { role: 'group', 'aria-label': tr('Movimientos') }, ...moves));
+    }
     const stageClass = h('div.cr-stage-class');
     const refresh = (): void => {
         if (preview) preview.refresh();

@@ -603,5 +603,6 @@
   "Nombre nuevo": "New name",
   "Vas a eliminar a {name}, {className} de nivel {level}, con todo lo que tiene. No se puede deshacer.": "You are about to delete {name}, level {level} {className}, with everything they own. This cannot be undone.",
   "Ya te llamas así": "That is already your name",
-  "No has cambiado nada": "You have not changed anything"
+  "No has cambiado nada": "You have not changed anything",
+  "Movimientos": "Moves"
 }

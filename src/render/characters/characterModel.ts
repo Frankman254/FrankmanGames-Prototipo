@@ -51,6 +51,8 @@ export interface CharacterModel {
      * `cast` hasta que cambie el estado. Devuelve false si el modelo no tiene danzas.
      */
     playSpell?(n: number, telegraphSeconds: number): boolean;
+    /** Gesto de reposo por id (`restGestures.ts`), sin esperar a que toque. Solo el jugador. */
+    restGesture?(id: string): boolean;
     /** Hay un clip suelto (`playNamed`) en curso: la vista no debe cambiar de estado. */
     readonly gesturing?: boolean;
     /** Detiene el clip suelto en curso y vuelve al estado base. */

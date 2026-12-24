@@ -617,5 +617,11 @@
  "Guardar la pócima": "Keep the draught",
  "Beber y cambiar": "Drink and change",
  "Como estaba": "As it was",
- "Pulsa para elegir: personaje u oficio": "Click to choose: character or profession"
+ "Pulsa para elegir: personaje u oficio": "Click to choose: character or profession",
+ "Reposo": "Idle",
+ "Caminar": "Walk",
+ "Correr": "Run",
+ "Saludar": "Wave",
+ "Atacar": "Attack",
+ "Hechizo": "Spell"
 }

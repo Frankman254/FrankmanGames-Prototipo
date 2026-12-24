@@ -42,6 +42,7 @@ import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
 import { handGrips } from './gripPose';
 import { HandGrip } from './handGrip';
+import { RestGestures } from './restGestures';
 import { dropsHair, hoodHairDrops } from './headHair';
 import { SecondaryPhysics, DEFAULT_CHAIN_CONFIG, type Vec3 } from './secondaryPhysics';
 
@@ -64,6 +65,14 @@ const GHOST_GLOW = new Color3(0.25, 0.35, 0.55);
 export function spellSpeed(t: number, seconds: number, telegraphSeconds: number): number {
     return Math.min(3, Math.max(0.25, (t * seconds) / Math.max(0.05, telegraphSeconds)));
 }
+/** Segundos de entrada y de salida de un clip suelto (saludo, máscara, emote). */
+const GESTURE_BLEND = 0.22;
+const MIN_WEIGHT = 0.001;
+export function gestureWeight(t: number, seconds: number): number {
+    const k = Math.min(1, Math.max(0, Math.min(t, seconds - t) / Math.min(GESTURE_BLEND, seconds / 2)));
+    // Nunca 0: Babylon da por parado un clip sin peso y no avanzaría jamás.
+    return Math.max(MIN_WEIGHT, k * k * (3 - 2 * k));
+}
 const BODY_WIDTH: Readonly<Record<BodyType, number>> = { slim: 0.9, average: 1, stout: 1.14 };
 
 /** Lo que baja el jinete sentado (la cadera queda sobre la silla), en altura del modelo. */
@@ -80,7 +89,7 @@ export class GltfCharacter implements CharacterModel {
     /** Todos los AnimationGroups del GLB por nombre de pista (para `playNamed`). */
     private readonly byName = new Map<string, AnimationGroup>();
     /** Clip suelto en curso (máscara, saludo): se reproduce una vez y devuelve al reposo. */
-    private gesture: { group: AnimationGroup; onDone?: () => void } | null = null;
+    private gesture: { group: AnimationGroup; onDone?: () => void; speed: number } | null = null;
     /** `playNamed` pedido antes de que el GLB terminara de cargar. */
     private pendingNamed: { clip: string; onDone?: () => void; speed?: number } | null = null;
     /** `spell`: el clip es una danza de hechizo (`spellClips`) que hace de `cast` hasta que cambie el estado. */
@@ -103,6 +112,8 @@ export class GltfCharacter implements CharacterModel {
     private poseObserver: Observer<Scene> | null = null;
     /** PERS-PUL-01: postura de las manos según el arma (héroes VRoid). */
     private handGrip: HandGrip | null = null;
+    /** ANIM-CARGA: gestos del personaje quieto (mirar alrededor, estirarse…). */
+    private rest: RestGestures | null = null;
     private readonly sceneRef: Scene;
     /** Materiales teñibles con su color base y la ranura de la paleta que los tiñe. */
     private readonly tints: Array<{ mat: Tintable; base: Color3; slot: string; glows: boolean }> = [];
@@ -225,6 +236,8 @@ export class GltfCharacter implements CharacterModel {
                 if (name === 'player') {
                     for (const skeleton of inst.skeletons) skeleton.returnToRest();
                     this.riderPose = new RiderPose(this.root, this.joints);
+                    const rest = new RestGestures(this.root, this.joints);
+                    if (rest.ok) this.rest = rest;
                 }
                 // PERS-PUL-01: los dedos se cierran según el arma; los ejes se miden en reposo.
                 if (look && isVroidHero(entry.file)) {
@@ -560,10 +573,11 @@ export class GltfCharacter implements CharacterModel {
         }
         this.setPaused(false);
         this.gesture?.group.stop();
-        this.cur.group.setWeightForAllAnimatables(0);
+        // Entra fundiéndose desde el reposo (`blendGesture`); antes aparecía de golpe.
+        this.cur.group.setWeightForAllAnimatables(1);
         g.start(false, v, g.from, g.to, false);
-        g.setWeightForAllAnimatables(1);
-        this.gesture = { group: g, onDone };
+        g.setWeightForAllAnimatables(MIN_WEIGHT);
+        this.gesture = { group: g, onDone, speed: v };
         return true;
     }
 
@@ -577,6 +591,11 @@ export class GltfCharacter implements CharacterModel {
         this.paused = on;
         if (on) this.cur.group.pause();
         else this.cur.group.restart();
+    }
+
+    /** Gesto de reposo por id, sin esperar a que toque. */
+    restGesture(id: string): boolean {
+        return this.rest?.start(id) ?? false;
     }
 
     get gesturing(): boolean {
@@ -593,6 +612,35 @@ export class GltfCharacter implements CharacterModel {
         }
     }
 
+    /** Apaga un poco más los estados anteriores (escalados por `share`) y devuelve el peso del actual. */
+    private fadePrevious(dt: number, share: number): number {
+        const step = this.blendSeconds > 0 ? dt / this.blendSeconds : 1;
+        let curW = 1;
+        this.fading = this.fading.filter((f) => {
+            f.w -= step;
+            if (f.w <= 0) {
+                f.group.stop();
+                return false;
+            }
+            f.group.setWeightForAllAnimatables(f.w * share);
+            curW = Math.min(curW, 1 - f.w);
+            return true;
+        });
+        return curW;
+    }
+
+    /** Peso del clip suelto: sube al empezar y baja antes de acabar, para que no dé tirones. */
+    private blendGesture(dt: number): void {
+        const { group, speed } = this.gesture!;
+        const fps = group.targetedAnimations[0]?.animation.framePerSecond ?? 60;
+        const seconds = (group.to - group.from) / fps / speed;
+        const t = this.normalized(group) * seconds;
+        const w = gestureWeight(t, seconds);
+        group.setWeightForAllAnimatables(w);
+        // El estado anterior sigue apagándose por debajo (saludar justo al dejar de correr).
+        this.cur!.group.setWeightForAllAnimatables((1 - w) * this.fadePrevious(dt, 1 - w));
+    }
+
     /** El clip suelto terminó: se apaga y el estado base recupera el peso. */
     private endGesture(): void {
         if (!this.gesture) return;
@@ -607,13 +655,14 @@ export class GltfCharacter implements CharacterModel {
         const out: AnimEvent[] = [];
         if (!this.cur) return out;
         const c = this.cur;
-        // Con un clip suelto en curso, el grupo base está a peso 0 y no se toca:
+        this.rest?.update(dt, c.state === 'idle' && !this.gesture && !this.pose);
+        // Con un clip suelto en curso, el grupo base solo cede su peso (`blendGesture`):
         // el gesto termina solo (no en bucle) y devuelve el peso al estado base.
         if (this.gesture) {
             if (!this.gesture.group.isPlaying) {
                 this.endGesture();
                 this.pendingNamed = null;
-            }
+            } else this.blendGesture(dt);
             return out;
         }
         if (c.state === 'run' || c.state === 'walk') {
@@ -627,18 +676,7 @@ export class GltfCharacter implements CharacterModel {
                     : this.entry.runSpeed;
             c.group.speedRatio = Math.min(this.entry.maxAnimRate, Math.max(0.3, moveSpeed / natural));
         }
-        const step = this.blendSeconds > 0 ? dt / this.blendSeconds : 1;
-        let curW = 1;
-        this.fading = this.fading.filter((f) => {
-            f.w -= step;
-            if (f.w <= 0) {
-                f.group.stop();
-                return false;
-            }
-            f.group.setWeightForAllAnimatables(f.w);
-            curW = Math.min(curW, 1 - f.w);
-            return true;
-        });
+        const curW = this.fadePrevious(dt, 1);
         c.group.setWeightForAllAnimatables(this.fading.length > 0 ? curW : SOLO);
         const t = this.normalized(c.group);
         const wrapped = t < c.last;
@@ -791,6 +829,7 @@ export class GltfCharacter implements CharacterModel {
 
     private applyPoseAndSecondary(): void {
         if (this.pose) this.riderPose?.apply(this.poseMount, this.cur?.state === 'idle' && !this.gesture);
+        this.rest?.apply();
         this.handGrip?.apply();
         // Cintas y falda del ajuar con piel, al compás del clip que suena.
         if (this.skinnedSets.length > 0) {

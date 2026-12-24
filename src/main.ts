@@ -105,11 +105,14 @@ import { ResurrectorView } from './render/resurrectorView';
 import { UI_LAYER_Z } from './ui/menus/windows';
 import { LoadingScreen, type LoadingText } from './ui/loadingScreen';
 import { assetsLoading } from './render/assetCache';
+import { giveTurn, holdTurn } from './render/modelContainer';
 import { regionAt } from './world/atlas';
 import { FAIRY } from './render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from './render/fairyLook';
 
 const SIM_HZ = 60;
+/** Tope que esperan los modelos del mundo a que esté puesto el personaje del título. */
+const TITLE_FIRST_MS = 6000;
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const perfEl = document.getElementById('perf')!;
@@ -157,6 +160,8 @@ function applyCameraMode(): void {
     view.rig.mode = world?.interior ? 'manual' : cameraMode;
 }
 const buildStart = performance.now();
+// ANIM-CARGA: el personaje del título carga antes que los modelos del mundo.
+holdTurn(TITLE_FIRST_MS);
 const overworld = buildOverworld(loadWorldData());
 // Mazmorra: el suelo de todas las vistas puede pasar a ser un plano (pisos de la cripta).
 const ground = new SwitchableHeightField(overworld.heights);
@@ -896,6 +901,8 @@ const menus = benchMode
               }
           },
       });
+// Sin personaje en el título no hay a quién esperar.
+if (!document.querySelector('.roster-stage canvas')) giveTurn();
 const audio = benchMode
     ? null
     : mountAudio({
