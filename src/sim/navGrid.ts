@@ -3,7 +3,7 @@
 // menos de ese radio del obstáculo, así que cualquier punto de una celda libre
 // (no sólo su centro) es válido para un actor de ese radio y el personaje puede
 // pararse en el borde de la celda, pegado a la pared sin atravesarla.
-import { dist, type Vec2 } from './vec2';
+import { dist, type Vec2 } from '../core/vec2';
 
 export interface RectObstacle {
     /** Centro del rectángulo en el plano XZ. */

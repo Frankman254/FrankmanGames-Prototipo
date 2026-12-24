@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { PetDef } from '../../src/rpg/contracts';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { needsAim, World } from '../../src/sim/world';
 import {
     SPELL_ACCESS_DEFAULTS,

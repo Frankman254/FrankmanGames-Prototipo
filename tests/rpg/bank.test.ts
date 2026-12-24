@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BankStorage } from '../../src/rpg/bank';
 import { Inventory, ItemFactory } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content } from './helpers';
 
 function setup(maxWeight = 5) {

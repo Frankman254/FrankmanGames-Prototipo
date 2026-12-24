@@ -9,7 +9,7 @@ import loot from '../../data/rpg/loot.json';
 import { loadGameData } from '../../src/data';
 import { EQUIP_SLOTS, type EquipmentView } from '../../src/rpg/contracts';
 import { ItemFactory } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { itemTooltip } from '../../src/ui/menus/format';
 
 const ROOT = join(__dirname, '..', '..');

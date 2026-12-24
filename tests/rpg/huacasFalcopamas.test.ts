@@ -12,7 +12,7 @@ import { dungeonCoverageProfiles, setShowcasePresets } from '../../src/dev/prese
 import { Character } from '../../src/rpg/character';
 import { HUACA_SLOTS } from '../../src/rpg/contracts';
 import { slotsFor } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { ZoneMap } from '../../src/sim/zones';
 
 const data = loadGameData();

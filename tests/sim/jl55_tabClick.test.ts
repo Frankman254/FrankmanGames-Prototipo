@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { FlightManager, type FlightHost } from '../../src/sim/flight';
 import { NavGrid } from '../../src/sim/navGrid';
-import { copy, type Vec2 } from '../../src/sim/vec2';
+import { copy, type Vec2 } from '../../src/core/vec2';
 
 describe('JL-55: clic en el aire durante vuelo', () => {
     function makeGrid() {

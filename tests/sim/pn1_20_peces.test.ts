@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ShoalField, type FishRules, type ShoalRules } from '../../src/sim/shoals';
 import { FishingManager, type FishingHost } from '../../src/sim/fishing';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import type { GameEvent } from '../../src/sim/events';
 import type { Player } from '../../src/sim/world';
 import type { Character } from '../../src/rpg/character';

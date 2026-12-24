@@ -7,7 +7,7 @@
 // del lado de la salida, como en las otras casas).
 import plantaJson from '../../data/casa_creador_planta.json';
 import type { RectObstacle } from '../sim/navGrid';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 interface Hueco {
     tipo: string;

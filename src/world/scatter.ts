@@ -7,8 +7,8 @@
 // editor sólo cambia lo que hay alrededor, no el bosque entero. Por eso las
 // `exclusions` (ejemplares quitados a mano) siguen apuntando al mismo árbol.
 import type { RectObstacle } from '../sim/navGrid';
-import { Rng } from '../sim/rng';
-import type { Vec2 } from '../sim/vec2';
+import { Rng } from '../core/rng';
+import type { Vec2 } from '../core/vec2';
 import { fbm, type FbmDef } from './noise';
 import { type HeightField, type TerrainDef } from './terrain';
 import { pathEdgeDistance } from '../sim/paths';

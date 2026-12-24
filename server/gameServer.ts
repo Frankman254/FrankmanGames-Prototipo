@@ -5,8 +5,8 @@
 import { Character } from '../src/rpg/character';
 import { Pet } from '../src/rpg/pets';
 import type { GameEvent } from '../src/sim/events';
-import { Rng } from '../src/sim/rng';
-import { distSq, type Vec2 } from '../src/sim/vec2';
+import { Rng } from '../src/core/rng';
+import { distSq, type Vec2 } from '../src/core/vec2';
 import type { ServerConfig } from './config';
 import { MapDirectory, type Land, type MapCopy } from './maps';
 import {

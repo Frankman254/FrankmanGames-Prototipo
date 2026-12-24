@@ -1,4 +1,4 @@
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 export interface LabRules {
     cadence: { enabled: boolean; maximum: number; regeneration: number; basicCost: number; strongCost: number };

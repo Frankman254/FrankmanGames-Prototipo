@@ -2,7 +2,7 @@
 // Envuelve al `Character`; si hay un mundo enlazado, los consumibles usan su
 // contexto de efectos y lo que se tira cae al suelo.
 import type { Appearance } from './appearance';
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import { normalizeFairyLookSave, type CharacterSex, type FairyLookSave } from './contracts';
 import { Actor } from './actor';
 import { Character, fail, OK } from './character';
@@ -47,7 +47,7 @@ import { applyCraftQuality, professionRewardXp, type ProfessionView } from './pr
 import { fishCatalog, type FishCatalogEntry } from './fishCatalog';
 import { CAST_BLOCK_TEXT, type CastBlock } from '../sim/combat';
 import type { HitSpec } from '../sim/damage';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import { contentForSave } from './progressionConfig';
 import { equipHint, type EquipHint } from './equipHint';
 import { SPELL_FLAG, spellHint, type SpellHint } from './spellHint';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
-import { distSq } from '../../src/sim/vec2';
+import { distSq } from '../../src/core/vec2';
 import { Bot } from '../../server/bot';
 import { loadServerConfig, type ServerConfig } from '../../server/config';
 import { GameServer } from '../../server/gameServer';

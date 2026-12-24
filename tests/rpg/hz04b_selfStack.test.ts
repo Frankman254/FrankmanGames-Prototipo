@@ -4,8 +4,8 @@ import type { StatusDef } from '../../src/rpg/contracts';
 import type { EffectContext, TrapSpec, ZoneSpec } from '../../src/rpg/effects';
 import { SelfStackEffect, createEffect } from '../../src/rpg/effects';
 import type { HitSpec } from '../../src/sim/damage';
-import { Rng } from '../../src/sim/rng';
-import type { Vec2 } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import type { Vec2 } from '../../src/core/vec2';
 import { content as loadContent, hero } from '../rpg/helpers';
 
 /** Contexto que aplica los estados al actor real (no solo los registra). */

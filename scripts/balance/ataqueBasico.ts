@@ -12,7 +12,7 @@
 import type { GameData } from '../../src/data';
 import type { BasicAttackDef } from '../../src/data/schema';
 import type { LevelZoneDef } from '../../src/data/zonesSchema';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { PlayerBot } from './bot';
 import { buildData, FIELD_CENTER, openField, rawData } from './data';

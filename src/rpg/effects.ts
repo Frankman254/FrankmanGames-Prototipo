@@ -6,8 +6,8 @@
 // Los efectos calculan sus números y piden al contexto (el mundo, o la sesión
 // fuera de combate) que los aplique: así se testean con un contexto falso.
 import type { HitSpec } from '../sim/damage';
-import type { Rng } from '../sim/rng';
-import type { Vec2 } from '../sim/vec2';
+import type { Rng } from '../core/rng';
+import type { Vec2 } from '../core/vec2';
 import type { Actor } from './actor';
 import type { EffectDef, Element, PetDef, StatusDef, StatId } from './contracts';
 import type { RpgContent } from './content';

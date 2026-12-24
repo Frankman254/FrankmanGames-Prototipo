@@ -6,7 +6,7 @@ import { Character } from '../../src/rpg/character';
 import { DEV_CRESTALBA_ID, DEV_DIOSTEDE_ID } from '../../src/rpg/devMount';
 import { customMountColors, isCustomMountLook, MOUNT_CAMO } from '../../src/rpg/mountColor';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 const palette = JSON.parse(readFileSync('data/art/diostede_variantes.json', 'utf8')) as {

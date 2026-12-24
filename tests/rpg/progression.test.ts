@@ -13,7 +13,7 @@ import {
 } from '../../src/rpg/progression';
 import { RpgSessionFactory } from '../../src/rpg/session';
 import { DEFAULT_POINT_COSTS, statCapitalForUnits, statPointCost } from '../../src/rpg/statCapital';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from './helpers';
 
 describe('XP y niveles', () => {

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { RpgSessionFactory } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { MemoryStore, SaveStore } from '../../src/ui/menus/saveStore';
 import { prepareSpells } from '../levels';

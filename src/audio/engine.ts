@@ -3,7 +3,7 @@
 // recetas de data/audio/sfx.json (osciladores o ruido, filtro, envolvente y
 // paneo). Algunos sonidos tienen además una muestra WAV generada por código
 // (`playBuffer`, ver src/audio/samples.ts); la receta queda de respaldo.
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import { BUSES, type Bus, type LayerDef, type MixDef, type SoundDef } from './data';
 import { variation } from './score';
 

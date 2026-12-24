@@ -2,9 +2,9 @@
 // El módulo es puro (sin DOM ni Babylon): recibe un `FishingHost` estrecho y
 // guarda todo el estado de pesca. `World` sigue siendo quien orquesta (comandos,
 // sueltas, bonificación) a través del puerto; el contrato externo no cambia.
-import type { Rng } from './rng';
-import type { Vec2 } from './vec2';
-import { distSq } from './vec2';
+import type { Rng } from '../core/rng';
+import type { Vec2 } from '../core/vec2';
+import { distSq } from '../core/vec2';
 import { waterCircles, waterDistance } from './navGrid';
 import type { GameEvent } from './events';
 import type { Player } from './world';

@@ -8,7 +8,7 @@ import { elementOf } from '../render/fx/spellFx';
 import type { Element as GameElement, SessionEvent } from '../rpg/contracts';
 import type { GameEvent } from '../sim/events';
 import type { World } from '../sim/world';
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import { parseBoats } from '../world/boats';
 import stonesJson from '../../data/stones.json';
 import type { Overworld } from '../world/overworld';

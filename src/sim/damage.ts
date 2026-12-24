@@ -12,7 +12,7 @@
 //      datos, 50 %) y no se erosiona.
 //   6. redondeo hacia abajo en cada paso; mínimo 1
 import type { Element, PrimaryStat, StatId } from '../rpg/contracts';
-import type { Rng } from './rng';
+import type { Rng } from '../core/rng';
 
 export interface StatSource {
     get(stat: StatId): number;

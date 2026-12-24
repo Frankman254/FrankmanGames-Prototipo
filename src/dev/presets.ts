@@ -24,7 +24,7 @@ import { isPowerKitItem } from '../rpg/devMount';
 import { slotsFor } from '../rpg/items';
 import { requiredLevel } from '../rpg/spells';
 import { allocatedStatCapital, type PointCost, type PointCosts } from '../rpg/statCapital';
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import type { ZoneMap } from '../sim/zones';
 import { pointInZone } from '../world/placement';
 

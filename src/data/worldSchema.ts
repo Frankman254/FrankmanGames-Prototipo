@@ -3,7 +3,7 @@
 // Todo número aquí es PROPUESTA.
 import type { DetailDef, DetailRange } from '../world/detail';
 import type { NavPaint } from '../sim/navGrid';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import type { AnimEventDef } from '../world/anim';
 import type { LightingDef, Rgb } from '../world/dayNight';
 import { ANIM_EVENT_TYPES, ANIM_STATES, PROCEDURAL_MODELS, type AnimState, type ProceduralModel } from '../world/rigs';

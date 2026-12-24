@@ -12,7 +12,7 @@ import {
     stepAllowed,
     type SurfaceProbe,
 } from '../../src/audio/surface';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const DIR = 'src/audio/sfx/pasos';
 

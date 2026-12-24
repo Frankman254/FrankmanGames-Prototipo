@@ -7,7 +7,7 @@
 //  · Tienda: minutos de granja o de pesca que cuesta cada objeto.
 import type { GameData } from '../../src/data';
 import { xpToNext } from '../../src/rpg/progression';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { PlayerBot } from './bot';
 import { pondField } from './data';

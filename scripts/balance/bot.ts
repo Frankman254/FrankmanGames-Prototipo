@@ -16,10 +16,10 @@ import type { Character } from '../../src/rpg/character';
 import type { EffectDef, SpellDef } from '../../src/rpg/contracts';
 import type { GameSession } from '../../src/rpg/session';
 import type { Enemy } from '../../src/sim/enemies';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { shapeHitsCircle, type PlacedShape } from '../../src/sim/shapes';
 import type { CompiledSpell } from '../../src/rpg/spells';
-import { clamp, dist, type Vec2 } from '../../src/sim/vec2';
+import { clamp, dist, type Vec2 } from '../../src/core/vec2';
 import type { Aim, World } from '../../src/sim/world';
 import { isMelee } from './gear';
 

@@ -17,8 +17,8 @@ import type {
     ZonesDef,
 } from '../data/zonesSchema';
 import { ELEMENTS, type StatBlock, type StatId } from '../rpg/contracts';
-import type { Rng } from './rng';
-import { dist, type Vec2 } from './vec2';
+import type { Rng } from '../core/rng';
+import { dist, type Vec2 } from '../core/vec2';
 
 /** curva(n) = (1 + linear·(n−1)) · (1 + compound)^(n−1). */
 export function levelCurve(c: LevelCurveDef, level: number): number {

@@ -1,7 +1,7 @@
 // Movimiento de actores sobre la rejilla: seguir un camino y deslizar contra
 // paredes cuando un empuje (separación, retroceso) intenta meterlos en ellas.
 import type { NavGrid } from './navGrid';
-import { copy, type Vec2 } from './vec2';
+import { copy, type Vec2 } from '../core/vec2';
 
 export interface Mover {
     pos: Vec2;

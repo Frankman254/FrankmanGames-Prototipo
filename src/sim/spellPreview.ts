@@ -19,7 +19,7 @@ import type { Casting } from './casting';
 import { previewHit, type DamagePreview, type DamageRules, type HitSpec } from './damage';
 import type { Displacement } from './displacement';
 import type { Targeting, TargetingHost } from './targeting';
-import { copy, distSq, type Vec2 } from './vec2';
+import { copy, distSq, type Vec2 } from '../core/vec2';
 import type { Aim } from './world';
 
 /** Lo que sufriría un enemigo si se lanzara el hechizo apuntado (`World.previewSpell`). */

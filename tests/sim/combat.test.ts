@@ -3,9 +3,9 @@ import { loadGameData, type GameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { canCast, castBlock, slotView } from '../../src/sim/combat';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 import { prepareSpells } from '../levels';
 
 const DT = 1 / 60;

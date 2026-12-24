@@ -3,7 +3,7 @@
 // Esta prueba complementa verificando los datos, el parser y el World completo.
 import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { gameData, withOverworldGameData } from '../fixtures/overworld';
 

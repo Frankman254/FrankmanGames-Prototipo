@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { FightMode } from '../../src/sim/fights';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { splitXp, xpFractions } from '../../src/sim/sharing';
 import type { GameEvent } from '../../src/sim/events';
 import { World, type Aim } from '../../src/sim/world';

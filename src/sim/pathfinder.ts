@@ -2,7 +2,7 @@
 // línea de visión. Reutiliza sus buffers entre búsquedas (muchos actores
 // re-planifican cada pocos ticks).
 import type { NavGrid } from './navGrid';
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 const SQRT2 = Math.SQRT2;
 /** Lado de la ventana de búsqueda (celdas de 0,5 m: 512 m). */

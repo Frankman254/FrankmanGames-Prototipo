@@ -8,7 +8,7 @@ import {
     updateBoss,
     validateBossDef,
 } from '../../src/sim/bossPhases';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 
 const DT = 1 / 60;

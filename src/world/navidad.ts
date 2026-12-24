@@ -5,7 +5,7 @@
 // (zona + `origen`). Las piezas son nodos de assets/models/navidad.glb (NAV-02).
 import navidadJson from '../../data/navidad.json';
 import type { RectObstacle } from '../sim/navGrid';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 /** Piedra Pintada del mapa del mundo que lleva al mapa de Navidad (data/stones.json). */
 export const NAVIDAD_STONE = 'navidad';

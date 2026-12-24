@@ -6,7 +6,7 @@ import { loadWorldData } from '../../src/data/worldData';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
 import { waterDistance } from '../../src/sim/navGrid';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { ShoalField } from '../../src/sim/shoals';
 import { World } from '../../src/sim/world';
 

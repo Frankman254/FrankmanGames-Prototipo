@@ -8,7 +8,7 @@
 // el hueco de una bajada coincide con baldosas enteras. Las espirales esperan a que Codex fije por
 // dónde se entra a su tambor.
 
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 export type TallStairKind = 'up' | 'down';
 

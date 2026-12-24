@@ -6,7 +6,7 @@ import { Character } from '../../src/rpg/character';
 import { parseRpgContent, type RpgContent } from '../../src/rpg/content';
 import type { SessionEvent } from '../../src/rpg/contracts';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const archetypes = Object.keys(loadGameData().enemies.archetypes);
 

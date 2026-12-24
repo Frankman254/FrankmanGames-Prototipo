@@ -3,7 +3,7 @@
 // navegación. Así lo respetan sin código propio el A* (los enemigos lo rodean), la línea de visión
 // (no se dispara a través), `slide` (nadie lo atraviesa) y el jugador. Al caducar se desmarca.
 import type { NavGrid } from './navGrid';
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 export interface WallSpec {
     /** Largo, de punta a punta, perpendicular a `dir` (m). */

@@ -3,7 +3,7 @@ import { loadGameData, rpgRawFiles } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { parseRpgContent } from '../../src/rpg/content';
 import { Shop } from '../../src/rpg/shop';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 type StockMerchant = { stock: { itemId: string }[] };
 

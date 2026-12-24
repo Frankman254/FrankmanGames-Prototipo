@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { AIM_ASSIST_RADIUS, World } from '../../src/sim/world';
 import { prepareSpells } from '../levels';
 

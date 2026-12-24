@@ -13,7 +13,7 @@ import {
     pairKey,
 } from '../../src/sim/reactions';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { prepareSpells } from '../levels';
 

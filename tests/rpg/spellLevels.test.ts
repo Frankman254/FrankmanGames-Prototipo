@@ -7,7 +7,7 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { SessionEvent, SpellDef } from '../../src/rpg/contracts';
 import { requiredLevel } from '../../src/rpg/spells';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { reachLevel } from '../levels';
 import { content, hero, session } from './helpers';

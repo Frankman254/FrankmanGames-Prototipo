@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { SpatialHash } from '../../src/sim/spatialHash';
 import { World } from '../../src/sim/world';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 
 describe('Rng', () => {
     it('es reproducible con la misma semilla', () => {

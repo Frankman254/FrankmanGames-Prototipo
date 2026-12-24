@@ -2,8 +2,8 @@
 // El módulo es puro (sin DOM ni Babylon): recibe un `InteractionHost` estrecho y guarda el estado
 // de la conversación. `World` sigue siendo quien expone los comandos; el contrato externo no cambia.
 import type { Character } from '../rpg/character';
-import type { Vec2 } from './vec2';
-import { dist } from './vec2';
+import type { Vec2 } from '../core/vec2';
+import { dist } from '../core/vec2';
 import type { Player } from './world';
 
 /** Distancia (m) a la que se habla con un PNJ. */

@@ -17,7 +17,7 @@ import {
 import { slotsFor, kindOf } from '../../src/rpg/items';
 import { xpToNext } from '../../src/rpg/progression';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import {
     resolveHit,
     previewHit,

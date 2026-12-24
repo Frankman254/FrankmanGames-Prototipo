@@ -3,7 +3,7 @@ import { loadGameData, rpgRawFiles } from '../../src/data';
 import { parseRpgContent } from '../../src/rpg/content';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 
 const DT = 1 / 60;

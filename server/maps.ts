@@ -6,7 +6,7 @@ import { loadGameData, type GameData } from '../src/data';
 import { loadWorldData } from '../src/data/worldData';
 import stonesJson from '../data/stones.json';
 import type { Character } from '../src/rpg/character';
-import type { Vec2 } from '../src/sim/vec2';
+import type { Vec2 } from '../src/core/vec2';
 import { World } from '../src/sim/world';
 import { buildOverworld, withOverworldZone, type Overworld } from '../src/world/overworld';
 import { prepareStoneArrival, type StoneDef } from '../src/world/stones';

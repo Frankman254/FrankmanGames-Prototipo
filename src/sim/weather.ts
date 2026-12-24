@@ -9,7 +9,7 @@
 import type { Element } from '../rpg/contracts';
 import type { WeatherDef } from '../data/weatherSchema';
 import { WEATHER_KINDS, type LevelZoneDef, type WeatherKind } from '../data/zonesSchema';
-import type { Rng } from './rng';
+import type { Rng } from '../core/rng';
 
 /** ¿Es de noche a la hora `t` (0 = medianoche, 0,5 = mediodía)? */
 export function isNight(def: WeatherDef, t: number): boolean {

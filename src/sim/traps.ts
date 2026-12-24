@@ -3,8 +3,8 @@
 // y guarda la lista de trampas. `World` sigue siendo quien orquesta (contexto de
 // efectos, actores enemigos, caché de efectos de ataque) a través del puerto;
 // el contrato externo (`traps`, `trapSpot`, `placeTrap`, `visibleTraps`) no cambia.
-import type { Vec2 } from './vec2';
-import { copy, dist } from './vec2';
+import type { Vec2 } from '../core/vec2';
+import { copy, dist } from '../core/vec2';
 import type { GameEvent } from './events';
 import type { Actor, Team } from '../rpg/actor';
 import type { Effect, EffectContext, TrapSpec } from '../rpg/effects';

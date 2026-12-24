@@ -3,7 +3,7 @@ import { loadGameData } from '../../src/data';
 import { Energy, ENERGY_SOURCE } from '../../src/rpg/energy';
 import type { EnergyDef } from '../../src/rpg/energy';
 import { Encounter, distribute, shares } from '../../src/rpg/spoils';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 describe('Pulso', () => {
     const def = (): EnergyDef => loadGameData().rpg.energy;

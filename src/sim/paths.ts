@@ -2,7 +2,7 @@
 // la vez el terreno (visual, `world/terrain`), la colocación de
 // recursos (`sim/world`) y el mapa 2D. Pura: sin DOM ni render. Vive en `sim`
 // porque `world/` ya importa de aquí (p. ej. `Rng`, `NavGrid`), nunca al revés.
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 export interface PathDef {
     width: number;

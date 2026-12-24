@@ -3,7 +3,7 @@
 // Uso: npx vite-node scripts/balance/hz04cMedida.ts
 import { buildData, FIELD_CENTER, openField, rawData } from './data';
 import { DT, makeSessionAt, SKILLS } from './scenarios';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { PlayerBot } from './bot';
 

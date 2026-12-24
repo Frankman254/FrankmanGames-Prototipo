@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { ItemInstance, SaveData } from '../../src/rpg/contracts';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 function fresh(): { content: ReturnType<typeof loadGameData>['rpg']; c: Character } {
     const content = loadGameData().rpg;

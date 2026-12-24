@@ -4,7 +4,7 @@ import { loadWorldData } from '../../src/data/worldData';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { waterPointAlongRay } from '../../src/render/waterView';
 

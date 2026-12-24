@@ -4,10 +4,10 @@ import { parseEnemies } from '../../src/data/schema';
 import enemiesJson from '../../data/enemies.json';
 import { resolveHit } from '../../src/sim/damage';
 import type { EnemyState } from '../../src/sim/enemies';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { shapeHitsCircle } from '../../src/sim/shapes';
 import { World } from '../../src/sim/world';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 
 const DT = 1 / 60;
 

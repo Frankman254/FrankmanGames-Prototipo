@@ -7,8 +7,8 @@ import { loadGameData, type GameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
-import { dist } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import { dist } from '../../src/core/vec2';
 import { World, type Missile } from '../../src/sim/world';
 import { prepareSpells } from '../levels';
 

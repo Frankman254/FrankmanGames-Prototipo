@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { CastInput } from '../../src/sim/castModes';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { needsAim, World } from '../../src/sim/world';
 import { DEFAULT_OPTIONS, loadOptions, MemoryStore, normalizeOptions, saveOptions } from '../../src/ui/menus/saveStore';
 import { prepareSpells } from '../levels';

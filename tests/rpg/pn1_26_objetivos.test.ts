@@ -8,7 +8,7 @@ import { parseRpgContent, type RpgContent } from '../../src/rpg/content';
 import type { QuestObjectiveDef } from '../../src/rpg/contracts';
 import { createObjective } from '../../src/rpg/quests';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 const archetypes = Object.keys(data.enemies.archetypes);

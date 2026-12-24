@@ -4,7 +4,7 @@ import { loadGameData, rpgRawFiles } from '../../src/data';
 import { parseRpgContent } from '../../src/rpg/content';
 import { Character } from '../../src/rpg/character';
 import { Shop } from '../../src/rpg/shop';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const archetypes = Object.keys(loadGameData().enemies.archetypes);
 const content = parseRpgContent(rpgRawFiles(), archetypes);

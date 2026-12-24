@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { TrapManager, type Trap, type TrapHost } from '../../src/sim/traps';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 import type { Actor, Team } from '../../src/rpg/actor';
 import type { Effect, EffectContext, TrapSpec } from '../../src/rpg/effects';
 import type { GameEvent } from '../../src/sim/events';

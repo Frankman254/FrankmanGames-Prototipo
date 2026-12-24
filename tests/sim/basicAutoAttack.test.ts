@@ -7,7 +7,7 @@ import type { BasicAttackDef } from '../../src/data/schema';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 
 const DT = 1 / 60;

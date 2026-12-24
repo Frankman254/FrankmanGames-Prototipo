@@ -1,7 +1,7 @@
 // Objetos: la definición (`ItemDef`) es el prototipo; `ItemInstance` es la
 // copia con sus tiradas. Inventario por peso con pilas, y equipo con
 // huecos y bonos de set.
-import type { Rng } from '../sim/rng';
+import type { Rng } from '../core/rng';
 import {
     EQUIP_SLOTS,
     HUACA_SLOTS,

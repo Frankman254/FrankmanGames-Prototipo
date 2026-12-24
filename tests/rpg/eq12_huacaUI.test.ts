@@ -7,7 +7,7 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { HUACA_SLOTS, type EquipSlot } from '../../src/rpg/contracts';
 import { slotsFor } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { resolveDrop, applyDrop, type DragSource, type DropTarget } from '../../src/ui/menus/dragModel';
 
 const data = loadGameData();

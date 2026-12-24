@@ -2,7 +2,7 @@
 // que corresponde al nivel, no en rango 1.
 import { describe, it, expect } from 'vitest';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from '../rpg/helpers';
 
 describe('D-01a-fix: learnSpell aplica rango automático por nivel', () => {

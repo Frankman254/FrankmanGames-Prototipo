@@ -9,7 +9,7 @@ import { parseWeather } from '../../src/data/weatherSchema';
 import { parseZones } from '../../src/data/zonesSchema';
 import { Character } from '../../src/rpg/character';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { isNight, WeatherSystem } from '../../src/sim/weather';
 import { World } from '../../src/sim/world';
 import { useDungeonKey } from '../../src/world/dungeon';

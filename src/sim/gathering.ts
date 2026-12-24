@@ -9,9 +9,9 @@ import type { RpgContent } from '../rpg/content';
 import type { ItemInstance } from '../rpg/contracts';
 import { professionRewardXp } from '../rpg/professions';
 import type { GameEvent } from './events';
-import { Rng } from './rng';
+import { Rng } from '../core/rng';
 import type { Player } from './world';
-import { dist, type Vec2 } from './vec2';
+import { dist, type Vec2 } from '../core/vec2';
 
 export interface GatherNodeRules {
     itemId: string;

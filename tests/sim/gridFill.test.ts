@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { bagCellCount, rowsThatFit } from '../../src/ui/menus/gridFill';
 
 describe('C04: casillas de la mochila según la ventana', () => {

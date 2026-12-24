@@ -4,7 +4,7 @@ import type { LoadTestDef } from '../data/schema';
 import { stepAlongPath } from './movement';
 import type { NavGrid } from './navGrid';
 import type { Pathfinder } from './pathfinder';
-import { copy, distSq, type Vec2 } from './vec2';
+import { copy, distSq, type Vec2 } from '../core/vec2';
 
 export interface Chaser {
     id: number;

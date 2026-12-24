@@ -1,7 +1,7 @@
 // Revisión de la música generada: cada nota en su escala, duraciones y voces con tope.
 // Sirve de criterio ejecutable (scripts/checkMusic.ts y tests/audio.test.ts), también para
 // revisar lo que proponga un agente: no vale decir «validado», vale que esto pase.
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import type { MusicDef } from './data';
 import { composeBar, nextChord } from './score';
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { forceDeath, exhaustPulse, forceDeathAndExhaust } from '../../src/rpg/devDeath';
 import { Character } from '../../src/rpg/character';
 import { Energy } from '../../src/rpg/energy';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content } from '../rpg/helpers';
 
 describe('T15: herramientas de desarrollo para muerte y Pulso', () => {

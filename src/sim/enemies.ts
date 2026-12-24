@@ -15,9 +15,9 @@ import { slide, stepAlongPath } from './movement';
 import { nearestSpotWithLOS } from './navGrid';
 import type { NavGrid } from './navGrid';
 import type { Pathfinder } from './pathfinder';
-import type { Rng } from './rng';
+import type { Rng } from '../core/rng';
 import { shapeHitsCircle, type PlacedShape } from './shapes';
-import { copy, dist, distSq, type Vec2 } from './vec2';
+import { copy, dist, distSq, type Vec2 } from '../core/vec2';
 import { scaleArchetype } from './zones';
 
 export type EnemyState = 'idle' | 'acquire' | 'pursue' | 'telegraph' | 'attack' | 'recover' | 'stagger' | 'dead';

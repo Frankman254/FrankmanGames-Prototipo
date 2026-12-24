@@ -4,7 +4,7 @@ import { ChaserSystem } from '../../src/sim/chasers';
 import { NavGrid } from '../../src/sim/navGrid';
 import { Pathfinder } from '../../src/sim/pathfinder';
 import type { LoadTestDef } from '../../src/data/schema';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 
 const DEF: LoadTestDef = {
     seed: 42,

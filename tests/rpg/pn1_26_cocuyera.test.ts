@@ -7,7 +7,7 @@ import { Character } from '../../src/rpg/character';
 import type { RpgContent } from '../../src/rpg/content';
 import { GameSession } from '../../src/rpg/session';
 import { ZoneMap } from '../../src/sim/zones';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 const rpg: RpgContent = data.rpg;

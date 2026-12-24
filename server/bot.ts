@@ -1,7 +1,7 @@
 // Cliente simulado: no sabe nada del `World`, solo lo que le llega por la red. Pasea y pelea con
 // lo que ve, como haría un jugador con el juego conectado.
 import type { RpgContent } from '../src/rpg/content';
-import { Rng } from '../src/sim/rng';
+import { Rng } from '../src/core/rng';
 import {
     decodeServer,
     encodeClient,

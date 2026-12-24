@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NavGrid } from '../../src/sim/navGrid';
 import { SpatialHash } from '../../src/sim/spatialHash';
 import { Body, separate } from '../../src/sim/crowd';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 import type { RectObstacle } from '../../src/sim/navGrid';
 
 function makeGrid(w = 20, d = 20, cellSize = 1, obstacles: RectObstacle[] = []) {

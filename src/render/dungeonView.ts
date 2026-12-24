@@ -26,7 +26,7 @@ import { quietInstantiate } from './assetCache';
 import { disposeWithHalo, goldOutline } from './interactOutline';
 import { staticMesh as libraryMesh, staticTexture } from './staticModels';
 import type { DungeonDef, Rgb } from '../data/dungeonSchema';
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import type { DungeonFloor, DungeonStairs, DungeonTorch } from '../world/dungeon';
 import type { HeightField } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';

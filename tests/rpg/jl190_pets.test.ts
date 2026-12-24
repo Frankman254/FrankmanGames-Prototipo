@@ -12,7 +12,7 @@ import {
     shouldApplyGuardianAura,
     type PetWorld,
 } from '../../src/rpg/pets';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from '../rpg/helpers';
 
 // ─── PetDef de prueba ────────────────────────────────────────────────────────

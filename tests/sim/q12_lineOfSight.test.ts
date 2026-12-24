@@ -3,7 +3,7 @@ import { loadGameData } from '../../src/data';
 import { CAST_BLOCK_TEXT } from '../../src/sim/combat';
 import { nearestSpotWithLOS } from '../../src/sim/navGrid';
 import { World } from '../../src/sim/world';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 
 const DT = 1 / 60;
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { buildCompendium } from '../../src/rpg/compendium';
 import { clampToRange, levelRangeOf, sizeForLevel } from '../../src/sim/levelRange';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { rollLevel } from '../../src/sim/zones';
 

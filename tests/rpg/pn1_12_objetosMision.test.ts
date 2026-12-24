@@ -6,7 +6,7 @@ import { loadGameData, rpgRawFiles } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { parseRpgContent, type RpgContent } from '../../src/rpg/content';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { bagGroupOf } from '../../src/ui/menus/bagView';
 
 const rpg: RpgContent = loadGameData().rpg;

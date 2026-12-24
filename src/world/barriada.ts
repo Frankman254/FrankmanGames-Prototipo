@@ -5,7 +5,7 @@
 // Todo lo que devuelve está en metros del mundo (zona + `origen`).
 import barriadaJson from '../../data/barriada.json';
 import type { RectObstacle } from '../sim/navGrid';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import { PLANTA, casaCreadorDoor, type CasaModel } from './casaCreador';
 import type { Losa, Pieza } from './urbanizacion';
 

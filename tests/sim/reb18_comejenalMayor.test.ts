@@ -5,7 +5,7 @@ import { Character } from '../../src/rpg/character';
 import { loadWorldData } from '../../src/data/worldData';
 import { bossIsImmune, COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss } from '../../src/sim/bossPhases';
 import type { Enemy } from '../../src/sim/enemies';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { buildOverworld, withOverworldZone } from '../../src/world/overworld';
 

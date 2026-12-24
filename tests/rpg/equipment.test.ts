@@ -20,7 +20,7 @@ import {
     slotsFor,
 } from '../../src/rpg/items';
 import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { content, fillInventory, hero } from './helpers';
 

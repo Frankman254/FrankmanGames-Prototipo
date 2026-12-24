@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { rollLevel, ZoneMap } from '../../src/sim/zones';
 
 const data = loadGameData();

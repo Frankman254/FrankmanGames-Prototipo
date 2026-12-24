@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import type { GameEvent } from '../../src/sim/events';
 import type { CastBlock } from '../../src/sim/combat';

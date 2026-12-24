@@ -7,8 +7,8 @@ import type { PetDef, StatusDef } from '../../src/rpg/contracts';
 import type { EffectContext, TrapSpec, ZoneSpec } from '../../src/rpg/effects';
 import { GameSession } from '../../src/rpg/session';
 import type { HitSpec } from '../../src/sim/damage';
-import { Rng } from '../../src/sim/rng';
-import type { Vec2 } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import type { Vec2 } from '../../src/core/vec2';
 
 let cached: RpgContent | null = null;
 export function content(): RpgContent {

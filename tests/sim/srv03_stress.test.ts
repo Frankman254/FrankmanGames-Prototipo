@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { FightMode } from '../../src/sim/fights';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { FIELD_CENTER, openField } from '../../scripts/balance/data';
 

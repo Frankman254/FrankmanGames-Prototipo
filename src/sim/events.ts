@@ -1,7 +1,7 @@
 // Sucesos de la simulación para el render, el HUD y la telemetría. `World`
 // los acumula y quien dibuja los recoge con `drainEvents()`.
 import type { CastBlock } from './combat';
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 type GameEventBody =
     | {

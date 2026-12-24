@@ -6,7 +6,7 @@ import weatherJson from '../../data/weather.json';
 import { loadGameData } from '../../src/data';
 import { Pathfinder } from '../../src/sim/pathfinder';
 import { levelRangeOf } from '../../src/sim/levelRange';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { rollLevel, ZoneMap } from '../../src/sim/zones';
 import { fireflyAt, fireflyGlow, loadFireflies, swarmFireflies } from '../../src/world/fireflies';
 import { buildOverworld } from '../../src/world/overworld';

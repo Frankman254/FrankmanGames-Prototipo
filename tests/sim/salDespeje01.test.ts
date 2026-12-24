@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { World } from '../../src/sim/world';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 import { withOverworldGameData } from '../fixtures/overworld';
 
 // SAL-DESPEJE-01 (creador, 2026-12-21, «Despejar la salida»): al salir de un interior,

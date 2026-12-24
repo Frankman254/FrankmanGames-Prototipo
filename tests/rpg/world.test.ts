@@ -5,8 +5,8 @@ import { Character } from '../../src/rpg/character';
 import { rewardXp } from '../../src/rpg/progression';
 import { GameSession } from '../../src/rpg/session';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
-import { dist } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import { dist } from '../../src/core/vec2';
 import { World } from '../../src/sim/world';
 import { prepareSpells } from '../levels';
 

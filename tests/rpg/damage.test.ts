@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StatSheet } from '../../src/rpg/stats';
 import { previewHit, resolveHit, type AttackerProfile, type DamageRules } from '../../src/sim/damage';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, fixedRng } from './helpers';
 
 const rules = (): DamageRules => ({ elementStat: content().rules.elementStat, resistCap: 50 });

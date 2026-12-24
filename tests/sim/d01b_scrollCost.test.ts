@@ -2,7 +2,7 @@
 // Si tiene menos, el pergamino no se gasta y se muestra cuántos faltan.
 import { describe, it, expect } from 'vitest';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from '../rpg/helpers';
 
 describe('D-01b: Coste en pergaminos para subir rango', () => {

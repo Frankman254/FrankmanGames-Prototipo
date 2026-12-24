@@ -1,6 +1,6 @@
 // Música generativa y ambiente sobre el motor. La composición y las mezclas
 // son puras (score.ts); aquí sólo se programan notas y se ajustan ganancias.
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import type { AmbienceBedFile, AmbienceDef, MusicDef, MusicLayer } from './data';
 import type { AudioEngine } from './engine';
 import {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { equipmentSources, ItemFactory, setCounts, type EquipMap } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, session } from './helpers';
 import { itemTooltip } from '../../src/ui/menus/format';
 import type { EquipmentView } from '../../src/rpg/contracts';

@@ -1,4 +1,4 @@
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 export type DesignedTile = '#' | '.' | 'U' | 'N' | 'D' | 'B' | 'C' | 'L' | 'P' | 'T' | 'K' | 'S';
 

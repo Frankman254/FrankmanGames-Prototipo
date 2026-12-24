@@ -5,8 +5,8 @@
  * conectado). Lógica pura, sin Babylon.
  */
 import type { DungeonDecorDef, DungeonDecorPieceDef } from '../data/dungeonSchema';
-import { Rng } from '../sim/rng';
-import type { Vec2 } from '../sim/vec2';
+import { Rng } from '../core/rng';
+import type { Vec2 } from '../core/vec2';
 
 export interface DungeonDecor {
     /** Nodo de mazmorra.glb (`d_caja`, `d_velas`…). */

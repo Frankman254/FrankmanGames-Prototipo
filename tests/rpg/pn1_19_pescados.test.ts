@@ -6,7 +6,7 @@ import { Character } from '../../src/rpg/character';
 import { fishCatalog, fishTableForLevel, isFish } from '../../src/rpg/fishCatalog';
 import { ITEM_KIND_GROUP, kindOf } from '../../src/rpg/items';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData().rpg;
 const fishIds = Object.keys(data.items).filter((id) => isFish(data, id));

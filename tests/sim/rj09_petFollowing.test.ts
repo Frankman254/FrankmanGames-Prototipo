@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
-import { dist } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import { dist } from '../../src/core/vec2';
 import { World } from '../../src/sim/world';
 import { prepareSpells } from '../levels';
 

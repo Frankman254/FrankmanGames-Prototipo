@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { equipmentSources, itemMods, ItemFactory, rollQuality } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { fillInventory, content, hero, session } from './helpers';
 
 describe('tiradas de objetos', () => {

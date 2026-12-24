@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { shapeHitsCircle } from '../../src/sim/shapes';
 import type { PlacedShape } from '../../src/sim/shapes';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 
 const origin: Vec2 = { x: 0, y: 0 };
 const dir = 0; // apunta a +X

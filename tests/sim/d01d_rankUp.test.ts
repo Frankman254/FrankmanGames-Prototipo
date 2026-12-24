@@ -1,7 +1,7 @@
 // D-01d: Aviso al subir un rango — pruebas del evento rankUp.
 import { describe, it, expect } from 'vitest';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from '../rpg/helpers';
 
 describe('D-01d: evento rankUp separado de learned', () => {

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { migrateSave } from '../../src/ui/menus/saveStore';
 
 const fixturesDir = join(__dirname, '..', 'fixtures');

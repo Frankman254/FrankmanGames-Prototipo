@@ -12,7 +12,7 @@ import {
     type AbstractMesh,
     type Scene,
 } from '@babylonjs/core';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import { ringFraction, type DetailDef, type VegetationRing } from '../world/detail';
 import type { Overworld } from '../world/overworld';
 import { INSTANCE_STRIDE, pageKey, type PageData } from '../world/pages';

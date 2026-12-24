@@ -1,4 +1,4 @@
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 export type LabShape =
     | { type: 'ring'; innerRadius: number; outerRadius: number }

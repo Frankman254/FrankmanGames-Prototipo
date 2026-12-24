@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { World } from '../../src/sim/world';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 
 describe('JL-482: separación de perseguidores bajo carga', () => {
     it('no deja solapes mayores de 5 cm en el escenario de 200 perseguidores', () => {

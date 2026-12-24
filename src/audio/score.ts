@@ -1,7 +1,7 @@
 // Parte pura de la música y el ambiente: mezcla de estados de ánimo (calma,
 // tensión, pesca) con fundido, ganancia de cada capa, y un compositor
 // generativo con semilla que escribe compás a compás sobre una escala modal.
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import { MOODS, MUSIC_LAYERS, type AmbienceDef, type Mood, type MusicDef, type MusicLayer } from './data';
 
 export type MoodWeights = Record<Mood, number>;

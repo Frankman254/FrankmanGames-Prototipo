@@ -4,7 +4,7 @@ import { Character } from '../../src/rpg/character';
 import { compileSpell } from '../../src/rpg/spells';
 import { rankAtLevel } from '../../src/rpg/spellRank';
 import { xpToNext } from '../../src/rpg/progression';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 

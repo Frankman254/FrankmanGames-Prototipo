@@ -3,7 +3,7 @@
 // seguidas. Puro: recibe lo que necesita del mundo en `SurfaceProbe`.
 import type { PathDef } from '../sim/paths';
 import { pathEdgeDistance } from '../sim/paths';
-import type { Rng } from '../sim/rng';
+import type { Rng } from '../core/rng';
 import { pondReach, type PondShape } from '../world/pondShape';
 
 export const SURFACES = ['grass', 'path', 'sand', 'wood', 'stone', 'water'] as const;

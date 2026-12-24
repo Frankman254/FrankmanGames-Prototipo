@@ -5,8 +5,8 @@
 // Solo mide (GroupLedger): no reparte XP ni botín nuevos.
 import type { GameData } from '../../src/data';
 import { GroupLedger } from '../../src/sim/groupLedger';
-import { Rng } from '../../src/sim/rng';
-import type { Vec2 } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import type { Vec2 } from '../../src/core/vec2';
 import { World } from '../../src/sim/world';
 import type { GameSession } from '../../src/rpg/session';
 import { PlayerBot } from './bot';

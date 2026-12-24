@@ -7,8 +7,8 @@
 // del círculo, uno se acerca al corcho al lanzar, pica, y si tiras pronto o tarde
 // huye y vuelve pasado un rato. Contra el abuso, cada captura añade presión al
 // estanque y la presión alarga la reaparición del banco.
-import { Rng } from './rng';
-import type { Vec2 } from './vec2';
+import { Rng } from '../core/rng';
+import type { Vec2 } from '../core/vec2';
 import { waterCircles, waterDistance } from './navGrid';
 
 export interface ShoalRules {

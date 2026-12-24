@@ -14,7 +14,7 @@ import {
 } from '../../src/rpg/effects';
 import { compileSpell } from '../../src/rpg/spells';
 import { previewHit, resolveHit, type HitSpec } from '../../src/sim/damage';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { RecordingContext, fixedRng } from '../rpg/helpers';
 
 const rpg = loadGameData().rpg;

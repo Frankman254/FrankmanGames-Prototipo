@@ -4,7 +4,7 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { SessionEvent } from '../../src/rpg/contracts';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { sessionChatLines } from '../../src/ui/sessionChat';
 
 const rpg = loadGameData().rpg;

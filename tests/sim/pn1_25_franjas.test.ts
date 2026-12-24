@@ -1,7 +1,7 @@
 // PN1-25: las franjas 3–6, 5–7 y 7–10 de la rebanada se encuentran y se anuncian.
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { rollLevel, ZoneMap } from '../../src/sim/zones';
 
 const data = loadGameData();

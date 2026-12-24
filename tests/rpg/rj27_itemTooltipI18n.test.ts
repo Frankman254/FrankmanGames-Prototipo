@@ -3,7 +3,7 @@ import { language, setLanguage, tr } from '../../src/i18n';
 import { loadGameData } from '../../src/data';
 import { EQUIP_SLOTS, type EquipmentView } from '../../src/rpg/contracts';
 import { ItemFactory } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { itemTooltip, type TipLine } from '../../src/ui/menus/format';
 
 const rpg = loadGameData().rpg;

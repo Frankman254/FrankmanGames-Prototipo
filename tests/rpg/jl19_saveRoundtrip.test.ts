@@ -6,7 +6,7 @@ import { Character } from '../../src/rpg/character';
 import { slotsFor } from '../../src/rpg/items';
 import type { EquipSlot, PrimaryStat, SaveData } from '../../src/rpg/contracts';
 import { EQUIP_SLOTS, PRIMARY_STATS } from '../../src/rpg/contracts';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 const content = data.rpg;

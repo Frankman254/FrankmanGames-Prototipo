@@ -36,7 +36,7 @@ import {
     profileIdForZone,
     variation,
 } from '../../src/audio/score';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadAudioData();
 

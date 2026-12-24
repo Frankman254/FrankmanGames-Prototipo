@@ -3,7 +3,7 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import type { RpgContent } from '../../src/rpg/content';
 import { QuestLog } from '../../src/rpg/quests';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 // DUENDES-01 (creador, 2026-12-20, pregunta 11): «Divide los seis duendes en dos grupos de tres,
 // con distancias de agresión razonables». Antes salían los seis juntos en un círculo de 4 m.

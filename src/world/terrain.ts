@@ -1,6 +1,6 @@
 // Terreno de la zona: altura (sólo visual; la simulación sigue en el plano XZ)
 // y mapa de mezcla (splatmap) hierba/tierra/camino. Puro: sin DOM ni render.
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import { pathEdgeDistance, type PathDef } from '../sim/paths';
 import { fbm, type FbmDef } from './noise';
 import type { WorldBounds, WorldShape } from './shape';

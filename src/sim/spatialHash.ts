@@ -1,6 +1,6 @@
 // Rejilla uniforme de cubos para consultas de vecinos. Se reconstruye cada tick
 // con un conteo por cubo (sin asignar memoria en régimen estable).
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 /**
  * Cubos por eje como máximo. Un mundo más ancho da la vuelta (dos sitios a `MAX_AXIS` cubos

@@ -5,7 +5,7 @@ import type { Element, PrimaryStat } from './contracts';
 import { StatSheet, type DerivedRule } from './stats';
 import { StatusSet, type Control } from './status';
 import type { HinderLog } from './hinder';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 export type Team = 'player' | 'enemy';
 

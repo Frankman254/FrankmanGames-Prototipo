@@ -6,7 +6,7 @@ import { Character } from '../../src/rpg/character';
 import type { SessionEvent } from '../../src/rpg/contracts';
 import { Encounter } from '../../src/rpg/spoils';
 import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { fillInventory, content, session } from './helpers';
 

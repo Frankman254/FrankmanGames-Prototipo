@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { CombatLog } from '../../src/ui/combatLog';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import type { GameEvent } from '../../src/sim/events';
 import type { ChatPart } from '../../src/ui/chatLog';
 

@@ -5,7 +5,7 @@ import zonesJson from '../../data/zones.json';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { questZoneId, questZoneSections, type QuestZoneRef } from '../../src/ui/menus/questZones';
 import { systemIcon } from '../../src/ui/menus/systemIcons';
 

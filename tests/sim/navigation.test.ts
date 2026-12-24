@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NavGrid } from '../../src/sim/navGrid';
 import { Pathfinder } from '../../src/sim/pathfinder';
 import { stepAlongPath, slide } from '../../src/sim/movement';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 
 /** Comprueba que cada tramo del camino es recto sobre celdas libres. */
 function pathIsClear(g: NavGrid, from: Vec2, path: Vec2[]): boolean {

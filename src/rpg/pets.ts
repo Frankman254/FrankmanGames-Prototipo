@@ -1,8 +1,8 @@
 // Mascotas y aliados invocados. `Pet` es un actor que sigue a su dueño; lo
 // que hace además lo decide su `PetBehavior` (registro por nombre en datos).
 // Las mascotas todavía no reciben golpes: los enemigos sólo apuntan al jugador.
-import type { Rng } from '../sim/rng';
-import { copy, dist, type Vec2 } from '../sim/vec2';
+import type { Rng } from '../core/rng';
+import { copy, dist, type Vec2 } from '../core/vec2';
 import { Actor } from './actor';
 import type { PetDef } from './contracts';
 import type { RpgContent } from './content';

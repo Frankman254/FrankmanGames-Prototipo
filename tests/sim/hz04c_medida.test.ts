@@ -13,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildData, FIELD_CENTER, openField, rawData } from '../../scripts/balance/data';
 import { DT, makeSessionAt, SKILLS } from '../../scripts/balance/scenarios';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { PlayerBot } from '../../scripts/balance/bot';
 

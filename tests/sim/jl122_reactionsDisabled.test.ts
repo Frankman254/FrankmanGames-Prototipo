@@ -10,7 +10,7 @@ import {
     ELEMENTAL_MARKS,
     loadReactions,
 } from '../../src/sim/reactions';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import type { GameEvent } from '../../src/sim/events';
 

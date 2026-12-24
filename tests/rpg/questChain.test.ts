@@ -8,7 +8,7 @@ import { loadWorldData } from '../../src/data/worldData';
 import { Character } from '../../src/rpg/character';
 import type { DialogueOptionKind, SessionEvent } from '../../src/rpg/contracts';
 import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { buildOverworld, withOverworldZone } from '../../src/world/overworld';
 

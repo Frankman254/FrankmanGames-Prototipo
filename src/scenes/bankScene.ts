@@ -12,7 +12,7 @@ import { quietInstantiate } from '../render/assetCache';
 import { staticMesh, staticTexture } from '../render/staticModels';
 import { loadWorldData } from '../data/worldData';
 import { World } from '../sim/world';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 import { BANK_LOCATION } from '../world/bankSite';
 

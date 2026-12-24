@@ -15,7 +15,7 @@ import type { WaterView } from '../render/waterView';
 import { rollLoot } from '../rpg/progression';
 import { World } from '../sim/world';
 import { buildZoneGrid, type NavGrid } from '../sim/navGrid';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import {
     applyDoors,
     breakableLootTable,

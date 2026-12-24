@@ -20,7 +20,7 @@ import type { FxDef } from '../../data/fxSchema';
 import type { SpellSignature } from '../../data/spellFxTypes';
 import type { Element } from '../../rpg/contracts';
 import { isQuietHeal, type GameEvent } from '../../sim/events';
-import type { Vec2 } from '../../sim/vec2';
+import type { Vec2 } from '../../core/vec2';
 import type { World } from '../../sim/world';
 import type { HeightField } from '../../world/terrain';
 import { shapeMesh } from '../enemyView';

@@ -10,7 +10,7 @@ import type { LegacySaveDataV1, LegacySaveDataV2, SaveData, SavePlace } from '..
 import { RpgSessionFactory } from '../../src/rpg/session';
 import { DamageMeter } from '../../src/sim/damageMeter';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { ZoneMap } from '../../src/sim/zones';
 import {

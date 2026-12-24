@@ -11,7 +11,7 @@ import { BarriadaView } from '../render/barriadaView';
 import { NavidadView } from '../render/navidadView';
 import { NavGrid } from '../sim/navGrid';
 import { World } from '../sim/world';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import {
     CASA_CELL,
     CASA_NAV_RADIUS,

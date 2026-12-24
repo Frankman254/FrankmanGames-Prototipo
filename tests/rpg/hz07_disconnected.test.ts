@@ -7,7 +7,7 @@ import { Reader } from '../../src/data/validate';
 import { compileSpell } from '../../src/rpg/spells';
 import { RecordingContext, hero, content } from '../rpg/helpers';
 import type { Actor } from '../../src/rpg/actor';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 describe('HZ-07: Hechizos desconectados', () => {
     const c = content();

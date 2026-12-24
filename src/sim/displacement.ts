@@ -10,7 +10,7 @@ import type { GameEvent } from './events';
 import { slide } from './movement';
 import type { NavGrid } from './navGrid';
 import type { PlayerSlot } from './participants';
-import { clamp, copy, dist, type Vec2 } from './vec2';
+import { clamp, copy, dist, type Vec2 } from '../core/vec2';
 import { wallDistance, type Wall, type WallSpec, type WallSystem } from './walls';
 import type { Player } from './world';
 

@@ -5,8 +5,8 @@
 import { describe, it, expect } from 'vitest';
 import { FishingManager } from '../../src/sim/fishing';
 import type { FishingHost } from '../../src/sim/fishing';
-import { Rng } from '../../src/sim/rng';
-import type { Vec2 } from '../../src/sim/vec2';
+import { Rng } from '../../src/core/rng';
+import type { Vec2 } from '../../src/core/vec2';
 import type { GameEvent } from '../../src/sim/events';
 import type { Player } from '../../src/sim/world';
 import type { Character } from '../../src/rpg/character';

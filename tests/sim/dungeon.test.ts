@@ -20,7 +20,7 @@ import {
     proximityDoors,
     type DungeonFloor,
 } from '../../src/world/dungeon';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 
 const data = loadGameData();
 const def = loadDungeon(data);

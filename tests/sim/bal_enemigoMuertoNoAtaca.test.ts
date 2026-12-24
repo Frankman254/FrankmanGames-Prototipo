@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { EnemySystem, type EnemyContext } from '../../src/sim/enemies';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 
 describe('enemigo muerto por su propio golpe', () => {

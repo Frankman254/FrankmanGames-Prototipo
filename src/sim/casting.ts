@@ -36,9 +36,9 @@ import { clampCritChance, type HitSpec } from './damage';
 import type { GameEvent } from './events';
 import { nearestSpotWithLOS } from './navGrid';
 import type { PlayerSlot } from './participants';
-import type { Rng } from './rng';
+import type { Rng } from '../core/rng';
 import { areaPoint, type Targeting, type TargetingHost } from './targeting';
-import { clamp, copy, dist, distSq, type Vec2 } from './vec2';
+import { clamp, copy, dist, distSq, type Vec2 } from '../core/vec2';
 import type { Aim } from './world';
 
 /** Id del ataque básico del arma (no es un hechizo de `spells.json`). */

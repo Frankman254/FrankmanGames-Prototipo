@@ -6,8 +6,8 @@
 // o en un mapa compartido (`WorldOptions.shared`), donde la 0 queda vacía y nadie la usa.
 import type { LevelZoneDef } from '../data/zonesSchema';
 import type { Character } from '../rpg/character';
-import type { Vec2 } from './vec2';
-import { copy } from './vec2';
+import type { Vec2 } from '../core/vec2';
+import { copy } from '../core/vec2';
 import type { Aim, Player } from './world';
 
 export interface PlayerSlot {

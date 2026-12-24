@@ -11,9 +11,9 @@ import type { Enemy, EnemySystem } from './enemies';
 import type { GameEvent } from './events';
 import { FightBook, type FightMode } from './fights';
 import type { PlayerSlot } from './participants';
-import type { Rng } from './rng';
+import type { Rng } from '../core/rng';
 import { ContributionLedger, splitXp, xpFractions } from './sharing';
-import { dist, type Vec2 } from './vec2';
+import { dist, type Vec2 } from '../core/vec2';
 
 export interface SharedOptions {
     /** Jugadores que caben en este mapa. */

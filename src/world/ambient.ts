@@ -5,7 +5,7 @@
 // Puro y determinista: no sabe de render ni de DOM. El mismo trozo sale siempre igual.
 import type { RectObstacle } from '../sim/navGrid';
 import { pathEdgeDistance, type PathDef } from '../sim/paths';
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 import type { VegetationRing } from './detail';
 import { fbm, type FbmDef } from './noise';
 import { biomeAt, type BiomeDef, type PropDef } from './scatter';

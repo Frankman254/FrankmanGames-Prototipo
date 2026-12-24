@@ -21,7 +21,7 @@ import { SpellFx } from '../../src/render/fx/spellFx';
 import { StatusFx } from '../../src/render/fx/statusFx';
 import { bodyLookFor } from '../../src/render/fx/statusVisual';
 import type { GameEvent } from '../../src/sim/events';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { shapeHitsCircle } from '../../src/sim/shapes';
 import { World } from '../../src/sim/world';
 

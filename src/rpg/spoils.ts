@@ -3,7 +3,7 @@
 // enemigos tienen agro; ella decide cuándo acabó el combate y qué le toca a
 // cada participante. Hoy sólo participa el jugador (sus mascotas cuentan para
 // él); el modelo ya admite varios para el cooperativo.
-import type { Rng } from '../sim/rng';
+import type { Rng } from '../core/rng';
 import type { ItemInstance } from './contracts';
 import { weightedPick } from './progression';
 

@@ -1,7 +1,7 @@
 // PN1-26: luciérnagas (cocuyos) de ambiente. Puro: sin DOM ni render.
 // Cada enjambre reparte sus luces con una semilla fija; cada luz deriva alrededor de su sitio
 // y parpadea con su propio periodo. El brillo de todas sube al anochecer y baja al amanecer.
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 
 export interface FireflySwarm {
     id: string;

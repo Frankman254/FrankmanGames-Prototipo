@@ -10,7 +10,7 @@ import type { Enemy, EnemySystem } from './enemies';
 import type { NavGrid } from './navGrid';
 import type { PlayerSlot } from './participants';
 import { shapeHitsCircle, type PlacedShape } from './shapes';
-import { copy, dist, type Vec2 } from './vec2';
+import { copy, dist, type Vec2 } from '../core/vec2';
 import type { Aim, Player } from './world';
 
 /**

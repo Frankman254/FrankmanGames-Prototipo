@@ -3,7 +3,7 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { buildCompendium } from '../../src/rpg/compendium';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { buildMapFrame } from '../../src/ui/map/mapFeed';
 

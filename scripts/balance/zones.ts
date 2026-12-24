@@ -5,7 +5,7 @@
 import type { GameData } from '../../src/data';
 import type { LevelZoneDef } from '../../src/data/zonesSchema';
 import type { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { rollLevel } from '../../src/sim/zones';
 import { PlayerBot } from './bot';

@@ -3,10 +3,10 @@
 import { describe, it, expect } from 'vitest';
 import { loadGameData, type GameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World, type Aim } from '../../src/sim/world';
 import type { GameEvent } from '../../src/sim/events';
-import { dist } from '../../src/sim/vec2';
+import { dist } from '../../src/core/vec2';
 import { openField, FIELD_CENTER } from '../../scripts/balance/data';
 import { makeGroupLab } from '../../scripts/balance/grupo';
 import { PlayerBot } from '../../scripts/balance/bot';

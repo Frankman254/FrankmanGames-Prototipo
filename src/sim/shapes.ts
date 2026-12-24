@@ -1,7 +1,7 @@
 // Áreas de efecto sobre el plano XZ y su prueba contra un círculo (un actor).
 // Las mismas formas sirven para los avisos enemigos y las habilidades.
 import type { ShapeDef } from '../data/schema';
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 /** Forma colocada: `origin` es el vértice del cono / inicio de la línea / centro del círculo. */
 export interface PlacedShape {

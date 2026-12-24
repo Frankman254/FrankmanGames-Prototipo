@@ -8,7 +8,7 @@ import type { QuestDef } from '../../src/rpg/contracts';
 import { xpToNext } from '../../src/rpg/progression';
 import { createObjective, QuestLog } from '../../src/rpg/quests';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { ZoneMap } from '../../src/sim/zones';
 import { overworld } from '../fixtures/overworld';
 import questsJson from '../../data/rpg/quests.json';

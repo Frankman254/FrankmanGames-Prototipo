@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { rankAtLevel, effectiveRank, type SpellRankConfig } from '../../src/rpg/spellRank';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from './helpers';
 
 const cfg: SpellRankConfig = {

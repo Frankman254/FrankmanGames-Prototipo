@@ -4,7 +4,7 @@ import { loadDungeon } from '../../src/data/dungeonSchema';
 import { Character } from '../../src/rpg/character';
 import type { SessionEvent } from '../../src/rpg/contracts';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { waterCircles, waterDistance } from '../../src/sim/navGrid';
 import { World } from '../../src/sim/world';
 import { cryptStaffSpots, floorGameData, generateFloor } from '../../src/world/dungeon';

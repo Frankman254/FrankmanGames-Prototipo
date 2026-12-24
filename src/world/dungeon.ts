@@ -13,8 +13,8 @@ import type { FishingSpotDef } from '../rpg/content';
 import { waterDistance, type NavGrid, type RectObstacle } from '../sim/navGrid';
 import { placeDecor, type DungeonDecor } from './dungeonDecor';
 import { placeTallStair, tallStairDesign, type TallStairPlacement } from './tallStairs';
-import { Rng } from '../sim/rng';
-import type { Vec2 } from '../sim/vec2';
+import { Rng } from '../core/rng';
+import type { Vec2 } from '../core/vec2';
 import designedDungeonJson from '../../data/dungeons/cripta-tulivieja.json';
 import {
     parseRows,

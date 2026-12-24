@@ -23,7 +23,7 @@ import { GameSession, RpgSessionFactory } from '../../src/rpg/session';
 import { capKillXp, type XpCapRule } from '../../src/rpg/xpCap';
 import { COMEJENAL_MAYOR_LAIR } from '../../src/sim/bossPhases';
 import type { Enemy } from '../../src/sim/enemies';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import {
     boatFare,

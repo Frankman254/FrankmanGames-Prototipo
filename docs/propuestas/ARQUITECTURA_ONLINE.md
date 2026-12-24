@@ -38,7 +38,7 @@ se conecte, y necesita permiso del creador.
 
 ## 1. Qué hay hoy y qué se puede reutilizar
 
-Lectura de `src/sim/*`, `src/rpg/*`, `src/rpg/session.ts`, `src/rpg/contracts.ts` y `src/sim/rng.ts`:
+Lectura de `src/sim/*`, `src/rpg/*`, `src/rpg/session.ts`, `src/rpg/contracts.ts` y `src/core/rng.ts`:
 
 **Se puede llevar al servidor tal cual:**
 - `src/sim` y `src/rpg` **no usan DOM, Babylon, `Math.random`, `Date.now` ni

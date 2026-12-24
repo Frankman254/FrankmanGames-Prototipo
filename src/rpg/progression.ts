@@ -1,5 +1,5 @@
 // Experiencia, niveles y botín ponderado. Funciones puras sobre los datos.
-import type { Rng } from '../sim/rng';
+import type { Rng } from '../core/rng';
 import type { ContentDb, LootTableDef } from './contracts';
 
 export type RewardProximity = ContentDb['progression']['rewardProximity'];

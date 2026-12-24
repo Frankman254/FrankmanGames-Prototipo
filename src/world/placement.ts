@@ -4,7 +4,7 @@
 // guardado ya no existe, la Piedra Pintada conocida más cercana.
 import type { SavePlace } from '../rpg/contracts';
 import type { ZoneMap } from '../sim/zones';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 /** Lo que hay hoy en el mundo, para decidir. */
 export interface PlaceWorld {

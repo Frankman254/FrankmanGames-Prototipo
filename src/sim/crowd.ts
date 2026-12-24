@@ -2,7 +2,7 @@
 import { slide } from './movement';
 import type { NavGrid } from './navGrid';
 import type { SpatialHash } from './spatialHash';
-import type { Vec2 } from './vec2';
+import type { Vec2 } from '../core/vec2';
 
 export interface Body {
     pos: Vec2;

@@ -4,7 +4,7 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { addLevelCatalog } from '../../src/dev/presets';
 import { grantAllItems, missingItems } from '../../src/rpg/devItems';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 

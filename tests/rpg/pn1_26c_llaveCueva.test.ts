@@ -9,7 +9,7 @@ import { loadDungeons } from '../../src/data/dungeonSchema';
 import { parseZones } from '../../src/data/zonesSchema';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { rollZoneDrops, ZoneMap } from '../../src/sim/zones';
 import { useDungeonKey } from '../../src/world/dungeon';

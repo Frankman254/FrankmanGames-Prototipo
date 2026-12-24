@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import zonesJson from '../../data/zones.json';
 import { loadGameData } from '../../src/data';
 import { ZoneMap } from '../../src/sim/zones';
-import type { Vec2 } from '../../src/sim/vec2';
-import { dist } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
+import { dist } from '../../src/core/vec2';
 
 const data = loadGameData();
 const map = new ZoneMap(data.zones);

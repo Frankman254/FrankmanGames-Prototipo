@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Inventory, ItemFactory } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content, hero } from './helpers';
 
 function setup(maxWeight = 5) {

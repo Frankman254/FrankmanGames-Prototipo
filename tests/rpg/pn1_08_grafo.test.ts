@@ -6,7 +6,7 @@ import { parseRpgContent, type RpgContent } from '../../src/rpg/content';
 import type { QuestDef } from '../../src/rpg/contracts';
 import { linearPhases, phaseErrors, walkQuest, type QuestPhaseDef } from '../../src/rpg/questGraph';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const rpg: RpgContent = loadGameData().rpg;
 

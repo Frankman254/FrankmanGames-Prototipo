@@ -4,7 +4,7 @@ import { Character } from '../../src/rpg/character';
 import { applyCraftQuality, needleAt, ProfessionLog, professionXpToNext, strikeScore } from '../../src/rpg/professions';
 import { rewardXp } from '../../src/rpg/progression';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 
 const DT = 1 / 60;

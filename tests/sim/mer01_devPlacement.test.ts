@@ -2,7 +2,7 @@
 // versión empaquetada y dos veces en desarrollo); solo `placeDevNpc`, que `main.ts` llama en desarrollo.
 import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import { withOverworldGameData } from '../fixtures/overworld';
 

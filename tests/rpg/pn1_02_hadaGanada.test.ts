@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
 import { RpgSessionFactory } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content } from './helpers';
 
 /** Objeto de prueba con el uso que dará la cadena de PN1-26. */

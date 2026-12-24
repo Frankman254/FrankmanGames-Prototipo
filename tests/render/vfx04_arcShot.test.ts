@@ -8,7 +8,7 @@ import { loadFx, parseFx } from '../../src/data/fxSchema';
 import fxJson from '../../data/fx.json';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
 import type { GameEvent } from '../../src/sim/events';
 import { arcApex, arcPoint, arcSeconds, arcTangent, groundDistance } from '../../src/render/fx/arcShot';

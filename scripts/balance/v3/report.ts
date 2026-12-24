@@ -2,7 +2,7 @@ import presetsJson from '../../../data/dev/presets.json';
 import type { GameData } from '../../../src/data';
 import type { EffectDef } from '../../../src/rpg/contracts';
 import { previewHit } from '../../../src/sim/damage';
-import { Rng } from '../../../src/sim/rng';
+import { Rng } from '../../../src/core/rng';
 import { rollLoot } from '../../../src/rpg/progression';
 import { buildAcquisitionIndex, acquisitionSummary, obtainableSources } from './acquisition';
 import {

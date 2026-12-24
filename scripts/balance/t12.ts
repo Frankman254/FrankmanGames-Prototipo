@@ -3,7 +3,7 @@
 import { loadGameData } from '../../src/data';
 import { rewardProximityMultiplier, rewardXp, xpToNext } from '../../src/rpg/progression';
 import { professionXpToNext, type RecipeDef, type GatherNodeDef } from '../../src/rpg/professions';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const SEEDS = 32;
 const LEVELS = [1, 5, 10, 20, 40, 60, 80, 100] as const;

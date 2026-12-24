@@ -3,7 +3,7 @@
 import { loadGameData } from '../src/data';
 import { FrameStats } from '../src/sim/frameStats';
 import { World } from '../src/sim/world';
-import { dist } from '../src/sim/vec2';
+import { dist } from '../src/core/vec2';
 
 declare const process: { argv: string[] };
 

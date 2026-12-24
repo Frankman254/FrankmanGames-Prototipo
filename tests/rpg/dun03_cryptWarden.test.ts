@@ -4,7 +4,7 @@ import type { DialogueAction, SessionEvent } from '../../src/rpg/contracts';
 import { Conversation, QuestLog } from '../../src/rpg/quests';
 import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const rpg = loadGameData().rpg;
 

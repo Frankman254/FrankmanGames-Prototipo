@@ -4,7 +4,7 @@
 import { mountLookAllowed } from './mountColor';
 import { petSkinAllowed, skinnedPetOf } from './petSkins';
 import { defaultAppearance, normalizeAppearance, type Appearance } from './appearance';
-import type { Rng } from '../sim/rng';
+import type { Rng } from '../core/rng';
 import type { CharacterSex } from './contracts';
 import { Actor } from './actor';
 import {
@@ -44,7 +44,7 @@ import { allocatedStatCapital, statPointCost, type PointCost, type PointCosts } 
 import { Spellbook, hotbarFillOrder } from './spells';
 import { effectiveRank, rankAtLevel } from './spellRank';
 import { blockToMods, SHEET_ORDER, type Mod, type StatSheet } from './stats';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 import { SpectralState } from './spectral';
 import { ProfessionLog } from './professions';
 import { progressionGainsOf } from './progressionConfig';

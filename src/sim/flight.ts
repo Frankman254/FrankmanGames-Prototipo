@@ -4,7 +4,7 @@
 // se puede volar y quién escucha el aterrizaje; el contrato externo no cambia.
 import type { NavGrid } from './navGrid';
 import type { Player } from './world';
-import { clamp, copy, type Vec2 } from './vec2';
+import { clamp, copy, type Vec2 } from '../core/vec2';
 
 /** Vuelo (cifras PROPUESTA): subida y bajada en m/s, techo en m y velocidad sobre la de la montura. */
 export const FLIGHT = { climb: 6, sink: 2.5, ceiling: 40, speedFactor: 1.25, stealthAltitude: 8 } as const;

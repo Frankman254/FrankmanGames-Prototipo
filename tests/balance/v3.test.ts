@@ -13,7 +13,7 @@ import { migrationCapital, previewV1Migration } from '../../scripts/balance/v3/m
 import { buildProfile, generateProfiles, profileCoverage } from '../../scripts/balance/v3/profiles';
 import { Character } from '../../src/rpg/character';
 import type { LegacySaveDataV1 } from '../../src/rpg/contracts';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = buildData(rawData());
 

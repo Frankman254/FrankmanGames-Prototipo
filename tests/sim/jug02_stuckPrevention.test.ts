@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { NavGrid } from '../../src/sim/navGrid';
 import { Pathfinder } from '../../src/sim/pathfinder';
 import { stepAlongPath } from '../../src/sim/movement';
-import type { Vec2 } from '../../src/sim/vec2';
+import type { Vec2 } from '../../src/core/vec2';
 
 /** Sala 20×20 con una esquina de pared en (10,10) que obliga a rodear. */
 function cornerGrid(): NavGrid {

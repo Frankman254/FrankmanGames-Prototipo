@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { DEV_FALCOPAMA_ID, DEV_FALCOPAMA_V2_ID, DEV_ONLY_ITEM_IDS, grantDevMount } from '../../src/rpg/devMount';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
 

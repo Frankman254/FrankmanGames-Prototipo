@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
 import type { EquipSlot, ItemInstance } from '../../src/rpg/contracts';
 import { slotsFor } from '../../src/rpg/items';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 import { content } from '../rpg/helpers';
 
 function placeablePieces(

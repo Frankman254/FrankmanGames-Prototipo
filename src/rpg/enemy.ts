@@ -6,7 +6,7 @@ import { Actor } from './actor';
 import type { EnemyInfoDef, StatBlock } from './contracts';
 import type { RpgContent } from './content';
 import { blockToMods } from './stats';
-import type { Vec2 } from '../sim/vec2';
+import type { Vec2 } from '../core/vec2';
 
 /** Lo que el actor necesita del enemigo de la simulación. */
 export interface EnemyBody {

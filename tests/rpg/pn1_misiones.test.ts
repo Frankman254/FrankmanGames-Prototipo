@@ -7,7 +7,7 @@ import type { RpgContent } from '../../src/rpg/content';
 import type { QuestDef, QuestObjectiveDef, SessionEvent } from '../../src/rpg/contracts';
 import type { QuestLog, QuestSignal } from '../../src/rpg/quests';
 import { GameSession } from '../../src/rpg/session';
-import { Rng } from '../../src/sim/rng';
+import { Rng } from '../../src/core/rng';
 
 const rpg: RpgContent = loadGameData().rpg;
 
