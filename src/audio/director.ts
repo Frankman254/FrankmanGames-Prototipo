@@ -52,6 +52,8 @@ export interface VolumeOptions {
     sfxVolume: number;
     ambienceVolume: number;
     uiVolume: number;
+    /** CRIT-SON-01: timbre del crítico propio (sufijo de `crit_ring_*`; «clasico» es `crit_ring`). */
+    critSound?: string;
 }
 
 export interface AudioMount {
@@ -123,14 +125,18 @@ export class AudioDirector {
     constructor(private readonly m: AudioMount) {
         if (m.menus) this.vol = { ...m.menus.options };
         m.menus?.onOptions((o) => {
+            const newCrit = o.critSound !== this.vol.critSound;
             this.vol = {
                 volume: o.volume,
                 musicVolume: o.musicVolume,
                 sfxVolume: o.sfxVolume,
                 ambienceVolume: o.ambienceVolume,
                 uiVolume: o.uiVolume,
+                critSound: o.critSound,
             };
             this.applyVolumes();
+            // Al elegirlo se oye: así se comparan sin salir a pelear.
+            if (newCrit) this.play({ sound: 'crit_ring' }, this.m.world());
         });
         // Sucesos: se leen al pasar por la vista, sin cambiarla.
         const view = m.view;
@@ -299,8 +305,10 @@ export class AudioDirector {
         this.play({ sound }, this.m.world());
     }
 
-    play(c: Cue, world: World): void {
+    play(cue: Cue, world: World): void {
         const e = this.engine;
+        const crit = this.vol.critSound ?? 'campanas';
+        const c = cue.sound === 'crit_ring' && crit !== 'clasico' ? { ...cue, sound: `crit_ring_${crit}` } : cue;
         // HZ-06: throttle de 1.5 s para curas suaves repetitivas.
         if (c.sound === 'heal_soft') {
             const now = performance.now() / 1000;

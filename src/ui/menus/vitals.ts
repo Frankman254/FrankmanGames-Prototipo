@@ -8,12 +8,13 @@ import { h } from './dom';
 import { formatStatValue, statLabel } from './format';
 
 export const VITAL_DESIGNS = [
-    { id: 'tablas', name: 'Tablas' },
-    { id: 'tambores', name: 'Tambores' },
-    { id: 'totumas', name: 'Totumas' },
-    { id: 'aros', name: 'Aros' },
-    { id: 'mola', name: 'Mola' },
-    { id: 'cifras', name: 'Cifras vivas' },
+    { id: 'corazon', name: 'Corazón y gota' },
+    { id: 'partido', name: 'Corazón partido' },
+    { id: 'esferas', name: 'Esferas' },
+    { id: 'espejos', name: 'Espejos' },
+    { id: 'tembleque', name: 'Tembleque' },
+    { id: 'abanico', name: 'Abanico' },
+    { id: 'canas', name: 'Cañas' },
 ] as const;
 export type VitalDesign = (typeof VITAL_DESIGNS)[number]['id'];
 
@@ -48,7 +49,7 @@ export interface VitalChoice {
 }
 
 const KEY = 'frankmangames.vitals';
-const DEFAULT: VitalChoice = { design: 'tablas', figures: ['cooldownReduction', 'moveSpeed'] };
+const DEFAULT: VitalChoice = { design: 'corazon', figures: ['cooldownReduction', 'moveSpeed'] };
 
 /** Lee la elección guardada; lo que no exista vuelve a lo de serie. */
 export function parseVitalChoice(raw: string | null): VitalChoice {
@@ -78,13 +79,15 @@ class Gauge {
     private readonly now = h('b');
     private readonly max = h('small');
     private painted = '';
+    private still = 0;
 
     constructor(kind: 'hp' | 'res') {
         this.el = h(
             `div.vital.${kind}`,
             null,
             h('i.vital-shell'),
-            h('i.vital-fill'),
+            h('i.vital-fill', null, h('i.vital-liquid')),
+            h('i.vital-glass'),
             h('div.vital-txt', null, this.now, this.max),
         );
     }
@@ -96,6 +99,10 @@ class Gauge {
         const p = part(value, max);
         this.el.style.setProperty('--p', p.toFixed(4));
         this.el.classList.toggle('low', p <= 0.25);
+        // El oleaje solo corre mientras la cifra cambia: en reposo la barra no gasta.
+        this.el.classList.add('moving');
+        window.clearTimeout(this.still);
+        this.still = window.setTimeout(() => this.el.classList.remove('moving'), 1200);
         this.now.textContent = String(value);
         this.max.textContent = ` / ${max}`;
     }

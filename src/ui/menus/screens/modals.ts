@@ -21,6 +21,7 @@ import {
     SHADOW_LEVELS,
     SLOT_COUNT,
     LABEL_MAX,
+    CRIT_SOUNDS,
     LOADING_STYLES,
     MENU_STYLES,
     THEMES,
@@ -209,6 +210,7 @@ type PickKey =
     | 'theme'
     | 'menuStyle'
     | 'loadingStyle'
+    | 'critSound'
     | 'decor'
     | 'font'
     | 'fpsCap'
@@ -456,6 +458,15 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 range('Volumen general', 'volume', pct),
                 range('Música', 'musicVolume', pct),
                 range('Efectos', 'sfxVolume', pct),
+                select('Sonido del crítico', 'critSound', CRIT_SOUNDS, (v) =>
+                    ({
+                        campanas: 'Trininín de campanillas',
+                        voz: 'Trininín cantado',
+                        marimba: 'Trininín de marimba',
+                        acordeon: 'Trininín de acordeón',
+                        clasico: 'Campanada (el de antes)',
+                    })[v],
+                ),
                 range('Ambiente', 'ambienceVolume', pct),
                 range('Interfaz', 'uiVolume', pct),
             ],

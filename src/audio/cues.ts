@@ -77,9 +77,9 @@ export function cuesForEvent(e: GameEvent, ctx: CueContext): Cue[] {
             const periodic = e.ability !== null && (e.ability.startsWith('status:') || e.ability.startsWith('pet:'));
             const out: Cue[] = [at(`impact_${el}`, p, { gain: periodic ? 0.45 : e.crit ? 0.5 : 1 })];
             // Combate v2: el crítico tiene su golpe propio (más grave si te lo hacen a ti).
-            // El golpe del elemento se aparta y, si lo haces tú, una campanada lo corona.
+            // El golpe del elemento se aparta y, si lo haces tú, el «¡trininín!» suena sobre ti, como el «!» dorado (CRIT-SON-01).
             if (e.crit) out.push(at(e.toPlayer ? 'crit_taken' : 'crit', p));
-            if (e.crit && !e.toPlayer) out.push(at('crit_ring', p, { delay: 0.05 }));
+            if (e.crit && !e.toPlayer) out.push(at('crit_ring', me, { delay: 0.05 }));
             if (e.toPlayer) out.push({ sound: 'hurt' });
             return out;
         }

@@ -4,8 +4,8 @@ import { formatStatValue, statLabel } from '../../src/ui/menus/format';
 
 describe('UI-LOTE-24: diseño de la vida y el recurso', () => {
     it('sin elección, o con una rota, enseña enfriamiento y velocidad', () => {
-        for (const raw of [null, '', '{', '5', '{"design":"nada","figures":["pulso"]}'])
-            expect(parseVitalChoice(raw)).toEqual({ design: 'tablas', figures: ['cooldownReduction', 'moveSpeed'] });
+        for (const raw of [null, '', '{', '5', '{"design":"tablas","figures":["pulso"]}'])
+            expect(parseVitalChoice(raw)).toEqual({ design: 'corazon', figures: ['cooldownReduction', 'moveSpeed'] });
     });
 
     it('recuerda cada diseño y no pasa de tres cifras', () => {

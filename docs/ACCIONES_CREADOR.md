@@ -1,6 +1,6 @@
 # Acciones del creador
 
-Actualizado: 2026-12-20. Las preguntas 1–40 ya están respondidas:
+Actualizado: 2026-12-24. Las preguntas 1–40 ya están respondidas:
 - las preguntas, en [historico/ACCIONES_CREADOR_HASTA_2026-12-20](historico/ACCIONES_CREADOR_HASTA_2026-12-20.md);
 - tu respuesta íntegra, en [historico/RESPUESTA_CREADOR_2026-12-20](historico/RESPUESTA_CREADOR_2026-12-20.md);
 - lo que decide, en [diseno/00_DECISIONES](diseno/00_DECISIONES.md#actualización-del-creador-2026-12-20-rumbo-de-la-rebanada-1-10);
@@ -56,8 +56,11 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Ya en el juego, provisional:** distancias de empujar y atraer, habilidades de los monstruos, Lluvia de flechas con 16 s de enfriamiento y Baldazo de guarapo con 5,5 s, y la campanada del crítico, que aquí no se puede escuchar | HZ-CONTROL, CRIT-TEXTO | Si las distancias se sienten bien y si la campanada te gusta |
 | **Ya en el juego, provisional:** Pócima del bautizo (150), Pócima de tintes (150) y Pócima de otra piel (300), en la botica | POCIMAS-ASPECTO | Nombres, precios y dónde se consiguen |
 | **Ya en el juego, provisional:** Patio de los Sacos, con Chelo Yute y Tomasa Cabuya, y el modelo del saco y de la sala | SACO-01 | Nombres, sitio y aspecto |
-| **Para elegir:** la barra de abajo ya no enseña el Pulso y tiene seis diseños: Tablas, Tambores, Totumas, Aros, Mola y Cifras vivas. Haz clic en tu vida para cambiarlos y para elegir hasta tres cifras | UI-LOTE-24 | Qué diseño y qué cifras quedan de serie |
-| **Decisión nueva:** al llegar a la Piedra de Villa Raspadura, un árbol tapa al personaje | UI-LOTE-24 | Si despejo la llegada de esa Piedra y de las demás |
+| **Para elegir:** siete diseños nuevos de vida y recurso: Corazón y gota (el de serie), Corazón partido, Esferas, Espejos, Tembleque, Abanico y Cañas. Haz clic en tu vida para cambiarlos y para elegir hasta tres cifras | VITAL-02 | Qué diseño y qué cifras quedan de serie |
+| **Para elegir:** cuatro sonidos de crítico «¡trininín!» (campanillas, cantado, marimba y acordeón) y la campanada de antes, en Opciones › Sonido; suenan al elegirlos | CRIT-SON-01 | Cuál queda de serie |
+| **Ya en el juego, provisional:** cuatro hechizos del Cazador tardan más en volver, para cumplir tu regla de daño por enfriamiento: Carcaj final 27,5 s (antes 20), Horno de mangle 12,5 s (antes 9), Flecha de relámpago 10 s (antes 8) y Flecha de pólvora 8 s (antes 7) | BAR-02 | Si las cifras te sirven |
+| **Decisión nueva:** ya no hay un árbol encima del personaje al llegar a la Piedra de Villa Raspadura. Las demás Piedras no se han revisado | VILLA-01 | Si reviso y despejo también las demás |
+| **Decisión nueva:** con aguacero, la luz azulada pone la piedra de un azul muy fuerte | VILLA-01 | Si lo suavizo |
 
 # Probar en el juego
 

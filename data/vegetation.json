@@ -84,7 +84,7 @@
     { "kind": "landmark", "model": "estandarte", "x": 138, "y": 128, "w": 0.6, "d": 0.6, "rotDeg": 270 },
     { "kind": "landmark", "model": "pozo", "x": 138, "y": 137, "w": 2.2, "d": 2.2, "rotDeg": 0 },
     { "kind": "landmark", "model": "trapiche", "x": 157, "y": 100, "w": 8, "d": 8, "rotDeg": 180 },
-    { "kind": "landmark", "model": "iglesia", "x": 113, "y": 103.5, "w": 13, "d": 10, "rotDeg": 270 },
+    { "kind": "landmark", "model": "iglesia", "x": 113, "y": 103.5, "w": 13, "d": 10, "rotDeg": 90 },
     { "kind": "log", "node": "tronco_recto",   "x": 90,  "y": 101, "w": 6, "d": 1,   "rotDeg": 0 },
     { "kind": "log", "node": "tronco_curvo",    "x": 168, "y": 160, "w": 1, "d": 5,   "rotDeg": 90 },
     { "kind": "log", "node": "tronco_musgoso",  "x": 60,  "y": 170, "w": 7, "d": 1.2, "rotDeg": 0 },
@@ -121,7 +121,7 @@
     { "kind": "landmark", "model": "caminos_rurales", "node": "camino_poste_simple", "x": 337.5, "y": 156, "w": 0.35, "d": 0.35, "rotDeg": 180 },
     { "kind": "landmark", "model": "caminos_rurales", "node": "camino_poste_simple", "x": 337.5, "y": 170, "w": 0.35, "d": 0.35, "rotDeg": 270 }
   ],
-  "exclusions": [{ "kind": "indio_desnudo", "x": 45.06, "y": 48.58 }],
+  "exclusions": [{ "kind": "indio_desnudo", "x": 45.06, "y": 48.58 }, { "kind": "indio_desnudo", "x": 139.36, "y": 103.39 }],
   "placements": [
     { "_nota": "REB-03 provisional: el corotú enorme y solo de Sabanas (hito), un corotú corriente a escala 4 hasta que haya modelo propio.", "kind": "corotu", "x": 300, "y": 152, "scale": 4, "rotDeg": 30 }
   ]

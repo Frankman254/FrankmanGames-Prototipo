@@ -231,6 +231,76 @@ function partials(sec, freqs, gains, trem = 0) {
     return b;
 }
 
+/** Parciales de una campanilla y de una tabla de marimba respecto a su nota. */
+const BELL = [[1, 1], [2.76, 0.42], [5.4, 0.16]];
+const BAR = [[1, 1], [3.93, 0.3], [9.2, 0.07]];
+
+/** Golpe afinado: los parciales agudos se apagan antes. */
+function strike(sec, f, ratios, curve) {
+    const x = mix(
+        sec,
+        ratios.map(([r, g]) => [shape(osc(sec, f * r, f * r), 0.0015, curve * Math.sqrt(r)), g]),
+    );
+    const fade = 0.03 * RATE; // la cola acaba en cero: sin chasquido
+    for (let i = 0; i < x.length; i++) x[i] *= Math.min(1, (x.length - 1 - i) / fade);
+    return x;
+}
+
+/** Lengüeta de acordeón: dos sierras apenas desafinadas (batido) por un paso bajo. */
+function reed(sec, f) {
+    const x = mix(sec, [
+        [osc(sec, f * 0.996, f * 0.996, 'saw'), 0.5],
+        [osc(sec, f * 1.005, f * 1.005, 'saw'), 0.5],
+        [osc(sec, f / 2, f / 2, 'saw'), 0.25],
+    ]);
+    const y = biquad(x, 'lowpass', 4200, 0.8);
+    const n = y.length;
+    for (let i = 0; i < n; i++) y[i] *= Math.min(1, i / (0.006 * RATE)) * Math.min(1, (n - i) / (0.014 * RATE));
+    return y;
+}
+
+/**
+ * Voz cantada por formantes: «tri-ni-nín». Un pulso de garganta pasa por las resonancias de la «i»;
+ * la «n» las cierra (queda el zumbido nasal) y la «tr» es ruido y un trino de lengua.
+ */
+function voice() {
+    // [inicio, fin de la consonante, fin, nota]
+    const syl = [[0.02, 0.09, 0.19, 392], [0.19, 0.225, 0.32, 523], [0.32, 0.36, 0.74, 698]];
+    const src = buf(0.86);
+    const open = buf(0.86);
+    let ph = 0;
+    let o = 0;
+    for (let i = 0; i < src.length; i++) {
+        const t = i / RATE;
+        const k = t < syl[1][0] ? 0 : t < syl[2][0] ? 1 : 2;
+        const [, c, e, f] = syl[k];
+        const slide = 1 + 0.03 * Math.exp(-(t - syl[k][0]) * 40) * -1;
+        const vib = k === 2 && t > 0.46 ? 1 + 0.014 * Math.sin(2 * Math.PI * 6.2 * t) : 1;
+        ph += (f * slide * vib) / RATE;
+        const p = ph % 1;
+        const glottis = p < 0.6 ? Math.sin((Math.PI * p) / 0.6) ** 2 : 0;
+        const trill = k === 0 && t < c ? (Math.sin(2 * Math.PI * 30 * t) > -0.2 ? 0.8 : 0.1) : 1;
+        const amp = t < syl[0][0] ? 0 : t < e ? 1 : 0;
+        const target = t < c || t > 0.7 ? 0.12 : 1;
+        o += (target - o) * 0.0016;
+        const env2 = k === 2 ? Math.min(1, Math.max(0, (0.76 - t) / 0.16)) : 1;
+        src[i] = (glottis - 0.3) * trill * (amp || Math.max(0, 1 - (t - e) / 0.02)) * env2;
+        open[i] = o;
+    }
+    const vowel = mix(0.86, [
+        [biquad(src, 'bandpass', 420, 2.2), 0.9],
+        [biquad(src, 'bandpass', 2450, 7), 3],
+        [biquad(src, 'bandpass', 3250, 8), 2],
+    ]);
+    const nasal = biquad(src, 'lowpass', 420, 1.2);
+    const out = buf(0.86);
+    for (let i = 0; i < out.length; i++) out[i] = vowel[i] * open[i] + nasal[i] * 0.35 * (1 - open[i] * 0.6);
+    return mix(0.86, [
+        [out, 1],
+        [click(0.022, 161, 3400), 0.35],
+    ]);
+}
+
 /** Arranque: chasquido de ruido muy corto por encima de `hp` Hz. */
 function click(sec, seed, hp) {
     return shape(biquad(noise(sec, seed), 'highpass', hp, 0.8), 0.0002, 9);
@@ -382,6 +452,44 @@ export const RECIPES = {
             ]),
             { size: 0.9, wet: 0.2 },
         ),
+    // CRIT-SON-01, «¡trininín!»: redoble corto, dos notas de subida y la última más alta y larga.
+    // Cuatro timbres para que el creador elija (Opciones › Sonido).
+    crit_trinin_campanas_01: () =>
+        room(
+            mix(1.05, [
+                ...[0, 0.026, 0.052].map((d, k) => [strike(0.12, 1568, BELL, 7), 0.3 + k * 0.08, d]),
+                [strike(0.3, 1568, BELL, 6), 0.6, 0.078],
+                [strike(0.3, 2093, BELL, 6), 0.7, 0.165],
+                [strike(0.78, 2637, BELL, 4.5), 1, 0.252],
+                [strike(0.7, 3136, BELL, 5), 0.4, 0.262],
+            ]),
+            { size: 0.9, wet: 0.2 },
+        ),
+    crit_trinin_marimba_01: () =>
+        room(
+            mix(0.8, [
+                ...[0, 0.03, 0.06].map((d, k) => [strike(0.1, 784, BAR, 6), 0.4 + k * 0.1, d]),
+                [strike(0.26, 784, BAR, 7), 0.8, 0.09],
+                [strike(0.26, 1047, BAR, 7), 0.85, 0.18],
+                [strike(0.5, 1319, BAR, 5), 1, 0.27],
+                [strike(0.5, 1568, BAR, 5), 0.6, 0.275],
+                [click(0.006, 151, 2500), 0.2, 0.27],
+            ]),
+            { size: 0.7, wet: 0.16 },
+        ),
+    crit_trinin_acordeon_01: () =>
+        room(
+            mix(0.85, [
+                ...[0, 0.034, 0.068].map((d) => [reed(0.03, 784), 0.6, d]),
+                [reed(0.075, 784), 0.75, 0.102],
+                [reed(0.075, 1047), 0.8, 0.19],
+                [reed(0.42, 1319), 1, 0.28],
+                [reed(0.42, 1568), 0.6, 0.28],
+                [reed(0.42, 1047), 0.45, 0.28],
+            ]),
+            { size: 0.7, wet: 0.14 },
+        ),
+    crit_trinin_voz_01: () => room(voice(), { size: 0.8, wet: 0.16 }),
     // Esquiva: soplo rápido, tela que aletea y un roce de pie.
     evade_whoosh_01: () =>
         room(
@@ -659,6 +767,10 @@ const LAYERED = new Set([
     'hit_blade_heavy_01',
     'hit_blunt_01',
     'hit_critical_01',
+    'crit_trinin_campanas_01',
+    'crit_trinin_marimba_01',
+    'crit_trinin_acordeon_01',
+    'crit_trinin_voz_01',
     'evade_whoosh_01',
     'cast_physical_01',
     'spell_heal_01',

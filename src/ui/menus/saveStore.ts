@@ -545,6 +545,7 @@ export const DEV_PROGRESSION_PROFILES = ['productivo', 'anterior-5-5-5', 'histor
 export type DevProgressionProfile = (typeof DEV_PROGRESSION_PROFILES)[number];
 
 export const MENU_STYLES = ['clasico', 'tallado', 'limpio'] as const;
+export const CRIT_SOUNDS = ['campanas', 'voz', 'marimba', 'acordeon', 'clasico'] as const;
 export const LOADING_STYLES = ['clasico', 'postal', 'panoramico'] as const;
 
 export interface GameOptions {
@@ -646,6 +647,8 @@ export interface GameOptions {
     volume: number;
     musicVolume: number;
     sfxVolume: number;
+    /** CRIT-SON-01: cómo suena el crítico propio. */
+    critSound: (typeof CRIT_SOUNDS)[number];
     ambienceVolume: number;
     uiVolume: number;
 }
@@ -781,6 +784,7 @@ export const DEFAULT_OPTIONS: GameOptions = {
     volume: 0.8,
     musicVolume: 0.8,
     sfxVolume: 1,
+    critSound: 'campanas',
     ambienceVolume: 0.7,
     uiVolume: 0.6,
 };
@@ -886,6 +890,7 @@ export function normalizeOptions(raw: unknown): GameOptions {
         volume: num('volume'),
         musicVolume: num('musicVolume'),
         sfxVolume: num('sfxVolume'),
+        critSound: pick('critSound', CRIT_SOUNDS),
         ambienceVolume: num('ambienceVolume'),
         uiVolume: num('uiVolume'),
     };

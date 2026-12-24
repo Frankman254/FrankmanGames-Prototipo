@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-24 · Corazón, «¡trininín!» y la iglesia (Claude coordinador)
+
+- VITAL-02: siete diseños nuevos de vida y recurso, vistos a 1920×1080 y 1366×768. El líquido solo se mueve cuando cambia la cifra. `work/claude-lote25/qa/shots/dise/`.
+- CRIT-SON-01: cuatro sonidos de crítico a elegir; suenan sobre quien lanza.
+- VILLA-01: la iglesia mira a la plaza. Antes y después en `work/claude-lote25/qa/shots/villa_antes/` y `villa/`.
+- Observado y sin tocar: con aguacero, la luz ambiental azulada tiñe de azul intenso la piedra.
+
 ## 2026-12-24 · Cinco barras y conjuntos (Claude coordinador)
 
 - BAR-02: 50 huecos en cinco filas, acceso con la mano izquierda y botón para colocar lo que falta. Visto en Electron, también a 1366×768: `work/claude-lote25/qa/shots/mano/`.
