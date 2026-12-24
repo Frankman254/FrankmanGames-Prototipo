@@ -15,6 +15,7 @@
   "fadeSeconds": 2.5,
   "beds": [
     { "id": "cocuyera_noche", "file": "cocuyera_noche", "zone": "sabanas_cocuyera", "time": "night", "gain": 0.3 },
-    { "id": "cueva_cocuyos", "file": "cueva_cocuyos", "dungeon": "cueva_cocuyos", "gain": 0.3 }
+    { "id": "cueva_cocuyos", "file": "cueva_cocuyos", "dungeon": "cueva_cocuyos", "gain": 0.3 },
+    { "id": "navidad_plaza", "file": "navidad_plaza", "zone": "navidad", "time": "any", "gain": 0.3 }
   ]
 }

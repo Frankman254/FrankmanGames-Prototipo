@@ -906,7 +906,7 @@ const audio = benchMode
           session: () => session,
           place: () => ({
               floor: crypt?.floor ?? null,
-              zone: world.currentZone?.id ?? null,
+              zone: houses?.inNavidad ? 'navidad' : (world.currentZone?.id ?? null),
               guardian: crypt?.guardianFloor ?? false,
               dungeon: crypt?.inside ? crypt.def.id : null,
           }),

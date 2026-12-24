@@ -23,6 +23,7 @@ export type MusicContext =
     | 'crypt'
     | 'guardian'
     | 'field_fight'
+    | 'navidad'
     | `region:${RegionTrack}`;
 /** Canciones propias de la mazmorra: misterio, desesperanza y combate, normal y rápida (work/claude-audpul01/mazmorra_v1/). */
 export const DUNGEON_TRACKS = [
@@ -115,6 +116,8 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
         import.meta.url,
     ).href,
     guardian: new URL('../../assets/audio/music/guardian/musica1_propia.ogg?no-inline', import.meta.url).href,
+    // PROPUESTA (2026-12-24): «Nochebuena en el portal», mapa de Navidad.
+    navidad: new URL('../../assets/audio/music/navidad/nochebuena_en_el_portal.ogg?no-inline', import.meta.url).href,
     field_fight: new URL('../../assets/audio/music/region/campo_pelea.ogg?no-inline', import.meta.url).href,
     'region:los_santos': new URL('../../assets/audio/music/region/los_santos.ogg?no-inline', import.meta.url).href,
     'region:herrera': new URL('../../assets/audio/music/region/herrera.ogg?no-inline', import.meta.url).href,
@@ -159,6 +162,12 @@ export class DungeonPlaylist {
 const CROSSFADE_DURATION = 2.0;
 /** Constante de tiempo exponencial para setTargetAtTime (segundos). 5 constantes ≈ CROSSFADE_DURATION para llegar al 99 %. */
 const CROSSFADE_TC = CROSSFADE_DURATION / 5;
+/** Si se vuelve a una canción antes de este tiempo (s), sigue donde iba: una pelea no la rebobina. */
+export const RESUME_SECONDS = 120;
+/** Las que siempre empiezan por su entrada. */
+const FROM_START: ReadonlySet<string> = new Set(['title', 'guardian', 'town_fight', 'field_fight']);
+/** Pistas decodificadas que se guardan a la vez: dos minutos en estéreo ocupan unos 46 MB. */
+export const MAX_BUFFERS = 4;
 /** Nivel de la música de fondo mientras suena un aviso (victoria, derrota, peligro). */
 export const DUCK_LEVEL = 0.25;
 
@@ -185,6 +194,8 @@ export function musicContext(
         const own = zone ? TOWN_TRACK[zone] : undefined;
         return own ? `town:${own}` : 'town';
     }
+    // El mapa de Navidad es un sitio aparte (scenes/houseScene.ts), no una zona del mundo.
+    if (zone === 'navidad') return 'navidad';
     // Creador (2026-11-22): cada región con su música propia, y pelea en el camino fuera de los pueblos.
     const region = zone ? REGION_TRACK[zone] : undefined;
     if (region) return fighting ? 'field_fight' : `region:${region}`;
@@ -196,6 +207,8 @@ interface Playing {
     track: TrackId;
     source: AudioBufferSourceNode;
     gain: GainNode;
+    /** Reloj del contexto en el que la canción habría empezado desde cero. */
+    zero: number;
 }
 
 export class ContextMusicPlayer {
@@ -209,6 +222,10 @@ export class ContextMusicPlayer {
     private cryptFloor: number | null | undefined = undefined;
     private cryptTrack: TrackId | null = null;
     private switchSeq = 0;
+    /** Hay una pista pedida que aún se descarga o decodifica. */
+    private loading = false;
+    /** Dónde se quedó cada canción y cuándo se dejó. */
+    private readonly left = new Map<TrackId, { offset: number; at: number }>();
 
     constructor(
         private readonly engine: AudioEngine,
@@ -232,7 +249,7 @@ export class ContextMusicPlayer {
     duck(seconds: number): void {
         const ctx = this.engine.ctx;
         this.duckUntil = Math.max(this.duckUntil, ctx.currentTime + seconds);
-        const level = this.current && !this.overridden ? 0 : 1;
+        const level = (this.current || this.loading) && !this.overridden ? 0 : 1;
         this.engine.musicIn.gain.setTargetAtTime(level * DUCK_LEVEL, ctx.currentTime, 0.05);
         this.current?.gain.gain.setTargetAtTime(this.overridden ? 0 : DUCK_LEVEL, ctx.currentTime, 0.05);
     }
@@ -254,7 +271,8 @@ export class ContextMusicPlayer {
             this.wanted = id;
             void this.switchTo(id);
         }
-        const packaged = this.current?.id === id && !overridden;
+        // Mientras carga la siguiente sigue la que sonaba: ni silencio ni un asomo de la partitura generativa.
+        const packaged = (this.loading || this.current?.id === id) && !overridden;
         const now = this.engine.ctx.currentTime;
         const ducked = now < this.duckUntil;
         const full = ducked ? DUCK_LEVEL : 1;
@@ -265,7 +283,11 @@ export class ContextMusicPlayer {
 
     private buffer(track: TrackId): Promise<AudioBuffer | null> {
         let pending = this.buffers.get(track);
-        if (!pending) {
+        // Al reinsertar, el orden del mapa es el de uso: la primera es la más antigua.
+        if (pending) {
+            this.buffers.delete(track);
+            this.buffers.set(track, pending);
+        } else {
             const url = TRACK_URL[track];
             pending = (url ? this.fetchFn(url) : Promise.reject(new Error('pista solo de desarrollo')))
                 .then((response) =>
@@ -277,6 +299,10 @@ export class ContextMusicPlayer {
                     return null;
                 });
             this.buffers.set(track, pending);
+            for (const old of this.buffers.keys()) {
+                if (this.buffers.size <= MAX_BUFFERS) break;
+                if (old !== track && old !== this.current?.track) this.buffers.delete(old);
+            }
         }
         return pending;
     }
@@ -284,8 +310,10 @@ export class ContextMusicPlayer {
     private async switchTo(id: MusicContext | null): Promise<void> {
         const seq = ++this.switchSeq;
         const track = id === 'crypt' ? this.cryptTrack : id;
+        this.loading = track !== null;
         const buffer = track ? await this.buffer(track) : null;
         if (this.wanted !== id || seq !== this.switchSeq) return;
+        this.loading = false;
         const ctx = this.engine.ctx;
         const now = ctx.currentTime;
         const old = this.current;
@@ -293,6 +321,8 @@ export class ContextMusicPlayer {
             // Fundido de salida: la pista anterior baja a 0 en CROSSFADE_DURATION.
             old.gain.gain.setTargetAtTime(0, now, CROSSFADE_TC);
             old.source.stop(now + CROSSFADE_DURATION);
+            const total = old.source.buffer?.duration ?? 0;
+            if (total > 0) this.left.set(old.track, { offset: (now - old.zero) % total, at: now });
             this.current = null;
         }
         if (!buffer || !id || !track) return;
@@ -303,8 +333,10 @@ export class ContextMusicPlayer {
         gain.gain.value = 0;
         source.connect(gain);
         gain.connect(this.engine.buses.music);
-        source.start();
-        this.current = { id, track, source, gain };
+        const pause = this.left.get(track);
+        const offset = pause && !FROM_START.has(id) && now - pause.at < RESUME_SECONDS ? pause.offset : 0;
+        source.start(now, offset);
+        this.current = { id, track, source, gain, zero: now - offset };
         // Aplica enseguida el estado actual sin esperar al próximo fotograma.
         const audible = !this.overridden;
         this.engine.musicIn.gain.setTargetAtTime(audible || this.overridden ? 0 : 1, now, CROSSFADE_TC);

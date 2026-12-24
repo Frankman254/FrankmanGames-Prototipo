@@ -437,7 +437,8 @@ export class AudioDirector {
         );
         const mix = ambienceMix(this.data.ambience, sunY, water);
         const place = {
-            zone: outside ? (world.currentZone?.id ?? null) : null,
+            // El mapa de Navidad cuenta como interior, pero trae su propio lecho.
+            zone: outside ? (world.currentZone?.id ?? null) : here.zone === 'navidad' ? 'navidad' : null,
             dungeon: here.floor === null ? null : (here.dungeon ?? null),
         };
         const target = ambienceLayers(this.data.ambience, place, mix.day);

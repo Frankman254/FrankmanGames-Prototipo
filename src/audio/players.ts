@@ -276,6 +276,7 @@ export class AmbiencePlayer {
 export const AMBIENCE_BED_URL: Readonly<Record<AmbienceBedFile, string>> = {
     cocuyera_noche: new URL('../../assets/audio/ambience/cocuyera_noche.ogg?no-inline', import.meta.url).href,
     cueva_cocuyos: new URL('../../assets/audio/ambience/cueva_cocuyos.ogg?no-inline', import.meta.url).href,
+    navidad_plaza: new URL('../../assets/audio/ambience/navidad_plaza.ogg?no-inline', import.meta.url).href,
 };
 
 interface BedVoice {

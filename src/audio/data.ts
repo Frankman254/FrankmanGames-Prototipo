@@ -102,7 +102,7 @@ export interface AmbienceDef {
 }
 
 /** Lechos grabados empaquetados (`assets/audio/ambience/<file>.ogg`). */
-export const AMBIENCE_BED_FILES = ['cocuyera_noche', 'cueva_cocuyos'] as const;
+export const AMBIENCE_BED_FILES = ['cocuyera_noche', 'cueva_cocuyos', 'navidad_plaza'] as const;
 export type AmbienceBedFile = (typeof AMBIENCE_BED_FILES)[number];
 
 /** Un lecho de zona (`zone` + `time`) o de mazmorra (`dungeon`). */
