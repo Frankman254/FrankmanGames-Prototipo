@@ -54,13 +54,16 @@ Dónde **no** va nada:
 - Ideas sin aprobar: `docs/propuestas/`. Dirección de diseño vigente: [docs/diseno](diseno/README.md).
 - Documentos vencidos: `docs/historico/`.
 
-## Tras ARQ-08 y ARQ-09 (2026-12-23)
+## Tras ARQ-07…10 (2026-12-24)
 
 El combate salió de `World` a cuatro módulos que comparten un anfitrión (`makeCombatHost()`). `World` conserva la misma API pública y les delega.
 
 | Archivo | Líneas | Qué contiene |
 |---|---|---|
-| `src/sim/world.ts` | 3.034 (antes 4.013) | Estado, participantes, daño y estados, invocaciones, trampas, botín, mascotas, encuentros |
+| `src/sim/world.ts` | 3.053 (llegó a 4.013) | Estado, participantes, daño y estados, trampas, encuentros, tacleo |
+| `src/sim/loot.ts` | 259 | Botín del suelo, robo, recogida, y XP y botín por cada muerte (ARQ-10) |
+| `src/sim/petKeeper.ts` | 194 | Mascotas e invocados: aparición, dueño y vista del mundo de cada una (ARQ-10) |
+| `src/core/` | — | `rng.ts` y `vec2.ts`; no importa nada del juego (ARQ-07) |
 | `src/sim/casting.ts` | 679 | Validar, encolar y lanzar hechizos; acercarse y atacar |
 | `src/sim/targeting.ts` | 240 | A quién alcanza un hechizo, alcance, línea de visión y ayuda al apuntar |
 | `src/sim/displacement.ts` | 209 | Empujar, atraer, saltar, parpadear e intercambiar |
@@ -89,7 +92,7 @@ Dependencias, contadas por línea `import … from`:
 | De → a | Veces | Detalle |
 |---|---|---|
 | `sim` → `rpg` | 32 | `contracts` 9, `character` 5, `content` 4, `progression` 3. Es lo esperable: la simulación aplica las reglas RPG |
-| `rpg` → `sim` | 17 | `rng` 7, `vec2` 6, `damage` 2, `shoals` 1, `combat` 1. Este es el ciclo: 13 de las 17 son utilidades puras que no son de la simulación |
+| `rpg` → `sim` | 4 | `damage` 2, `shoals` 1, `combat` 1 (eran 17 antes de ARQ-07) |
 | `ui` → `rpg` | 53 | 36 son `contracts` (tipos y vistas); el resto, `items` 5, `compendium` 2 y sueltas |
 | `ui` → `sim` | 23 | Hay 14 archivos de `ui/` y `render/` que importan `sim/world` directamente |
 | `render` → `sim` | 29 | Lectura de estado para dibujar |
@@ -97,10 +100,10 @@ Dependencias, contadas por línea `import … from`:
 
 ### Lo que sigue siendo espagueti
 
-1. **`World` sigue siendo grande.** El lanzamiento, los objetivos y los desplazamientos ya salieron (ARQ-08 y ARQ-09); quedan dentro el daño, los estados, el botín, las recompensas y las mascotas (ARQ-10).
+1. **`World` sigue siendo grande.** El lanzamiento, los objetivos y los desplazamientos ya salieron (ARQ-08 y ARQ-09); el botín, las recompensas y las mascotas también (ARQ-10). Quedan dentro el daño y los estados.
 2. **`main.ts` sigue siendo el sitio de todo lo que no tiene sitio.** Cambiar de lugar (exterior, cripta, banco, casa) son seis funciones que se llaman entre sí y comparten variables de módulo. Las partidas de prueba y el banco ya viven en `src/dev/`.
 3. **`ui` y `render` leen el `World` entero.** 14 archivos importan `sim/world`, así que cualquier campo público es contrato sin querer.
-4. **Ciclo `rpg` ↔ `sim` por utilidades.** `rng` y `vec2` están en `sim/` pero las usa `rpg/`.
+4. ~~Ciclo `rpg` ↔ `sim` por utilidades~~ resuelto (ARQ-07): quedan 4 importaciones de `rpg` a `sim` (`damage`, `combat` y `shoals`).
 5. **`menus/index.ts` monta todos los paneles.** Añadir un panel obliga a tocar el constructor común y el `switch` de 20 casos.
 6. **Una prueba sin entorno.** `jl53_chatGrip` sigue copiando la lógica porque Vitest corre sin DOM.
 
@@ -110,10 +113,10 @@ Mismo método que ARQ-01…06: una extracción por entrega con el patrón de anf
 
 | Id | Qué | Por qué primero o después |
 |---|---|---|
-| ARQ-07 | `rng.ts` y `vec2.ts` pasan a `src/core/`, que no importa nada del juego; `sim` y `rpg` los importan de ahí | Rompe 13 de las 17 flechas `rpg→sim` moviendo archivos. Es la más barata y no toca lógica |
+| ARQ-07 (hecha 2026-12-24) | `rng.ts` y `vec2.ts` pasan a `src/core/`, que no importa nada del juego; `sim` y `rpg` los importan de ahí | Rompe 13 de las 17 flechas `rpg→sim` moviendo archivos. Es la más barata y no toca lógica |
 | ARQ-08 (hecha 2026-12-23) | Lanzamiento de hechizos de `world.ts` a `src/sim/casting.ts` (`checkCast`…`execute`, `targetsOf`, alcance y línea de visión) | El trozo más grande y el que más crece. Necesita las pruebas de combate que ya existen como red |
 | ARQ-09 (hecha 2026-12-23; `summon` se queda en `World`) | Desplazamientos (`push`, `pull`, `dash`, `blink`, `swap`, `teleport`, `summon`) a `src/sim/displacement.ts` | Depende de ARQ-08 solo por el anfitrión |
-| ARQ-10 | Botín y recompensas (`dropLoot`, `collect`, `tickLoot`, `rewardDeaths`) y mascotas (`spawnPet`, `syncPets`, `tickPets`) a módulos propios | Independiente de ARQ-08 |
+| ARQ-10 (hecha 2026-12-24) | Botín y recompensas (`dropLoot`, `collect`, `tickLoot`, `rewardDeaths`) y mascotas (`spawnPet`, `syncPets`, `tickPets`) a módulos propios | Independiente de ARQ-08 |
 | ARQ-11 (depuración hecha 2026-12-23; faltan los lugares) | Cambio de lugar de `main.ts` a `src/app/places.ts`, y los menús de depuración a `src/dev/` | La más arriesgada: toca guardado y escenas. Se prueba en Electron con las cuatro transiciones |
 | ARQ-12 | Una vista de solo lectura del `World` para `ui` y `render`, empezando por los 14 archivos que lo importan | Grande y gradual. Tiene más sentido cuando se decida el servidor (MUN-PERSIST-01) |
 | ARQ-13 | Entorno DOM para Vitest (happy-dom o jsdom, como dependencia de desarrollo registrada en `PROCEDENCIA.md`), y `jl53_chatGrip` prueba el componente real | Pequeña. Necesita que el creador apruebe la dependencia |
@@ -125,8 +128,8 @@ Cada punto es una tarea de [TAREAS](TAREAS.md), sección «Dirección de diseño
 
 | Problema | Medida | Tarea |
 |---|---|---|
-| Archivos que hacen demasiado | Ver «Mapa tras ARQ-01…06». `src/sim/world.ts` 3.034 líneas, `src/main.ts` 2.713, `src/rpg/content.ts` 2.183, `src/ui/menus/index.ts` 1.947 (2026-12-23) | D-43; ARQ-07 y ARQ-10 en adelante |
-| Dependencias en ciclo o al revés | `sim` importa 32 veces de `rpg` y `rpg` 17 de `sim` (13 son `rng` y `vec2`). `data→render` cortado (ARQ-03, hecha 2026-12-13) | ARQ-07 (propuesta) |
+| Archivos que hacen demasiado | Ver «Mapa tras ARQ-01…06». `src/sim/world.ts` 3.053 líneas, `src/main.ts` 2.713, `src/rpg/content.ts` 2.183, `src/ui/menus/index.ts` 1.947 (2026-12-23) | D-43; ARQ-11 en adelante |
+| Dependencias en ciclo o al revés | `sim` importa 32 veces de `rpg` y `rpg` 4 de `sim` (desde ARQ-07). `data→render` cortado (ARQ-03, hecha 2026-12-13) | Resuelto |
 | ~~Pruebas sin orden~~ resuelto (2026-12-13) | Las sueltas pasaron a `tests/<sistema>/` (ARQ-04) y las que copiaban la lógica prueban ahora la función real (ARQ-05). Queda `jl53_chatGrip`, que necesita un entorno DOM | ARQ-04, ARQ-05; ARQ-13 (propuesta) |
 | Datos con pareja vieja | `data/zone.json` y `zones.json`; `data/dungeon.json` y `data/dungeons/`; `data/enemies.json` y `data/rpg/enemies.json` | D-42 |
 | Un solo archivo por tipo de contenido: dos agentes chocan al editarlo | `spells.json`, `enemies.json`, `quests.json` | D-44 (solo si hay choques reales) |

@@ -3,6 +3,11 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · ARQ-07 y ARQ-10, botín y mascotas fuera de `world.ts` (Claude)
+
+- `rng` y `vec2` viven en `src/core/`; botín y recompensas en `src/sim/loot.ts`; mascotas en `src/sim/petKeeper.ts`. Sin cambio de comportamiento ni de cifras.
+- Huella idéntica antes y después: 12 min simulados con las tres clases, los 97 hechizos de clase, 239 botines, 122 recogidas y 18 mascotas. Evidencia: `work/claude-arq-0809/h3-antes.txt` y `h3-despues.txt`.
+
 ## 2026-12-24 · HZ-PUL-FX, los 108 hechizos con efecto propio (Claude)
 
 - Antes 72 hechizos usaban el efecto genérico de su elemento. Ahora cada uno tiene su firma en `data/spell-fx.json` (`signatures`, PROPUESTA), con piezas compartidas de 3 mallas. El área dibujada sale de la forma que hace daño; las embestidas se pintan desde donde salieron; las curaciones son verdes; cada potenciador tiene su símbolo.

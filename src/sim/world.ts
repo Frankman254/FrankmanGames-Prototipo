@@ -26,8 +26,7 @@ import {
 } from '../rpg/effects';
 import { cooldownSlow, hinderDuration, isDisoriented } from '../rpg/hinder';
 import { EnemyActor } from '../rpg/enemy';
-import { Pet, type PetWorld } from '../rpg/pets';
-import { rewardXp, rollLoot } from '../rpg/progression';
+import { Pet } from '../rpg/pets';
 import { Encounter } from '../rpg/spoils';
 import type { SessionWorld } from '../rpg/session';
 import { bossIsImmune, COMEJENAL_MAYOR_BOSS, COMEJENAL_MAYOR_LAIR, createBossState, updateBoss, type BossLair, type BossState } from './bossPhases';
@@ -60,6 +59,8 @@ import { Displacement, type DisplacementHost } from './displacement';
 import { SpellPreviewer, type SpellPreview, type SpellPreviewHost } from './spellPreview';
 import { areaPoint, Targeting } from './targeting';
 import { Interaction, type InteractionHost } from './interaction';
+import { LootSystem, type LootHost } from './loot';
+import { PetKeeper, type PetHost } from './petKeeper';
 import type { LevelZoneDef, ZonesDef } from '../data/zonesSchema';
 import { levelRangeOf, sizeForLevel, type LevelRange } from './levelRange';
 import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, rollZoneDrops, ZoneMap, ZonePopulation } from './zones';
@@ -275,7 +276,6 @@ export class World implements SessionWorld {
     /** El jefe de la guarida ya cayó en este mundo (vuelve con el mundo siguiente). */
     private lairCleared = false;
     readonly loot: GroundLoot[] = [];
-    private readonly stolenLoot = new Map<number, { item: ItemInstance | null; gold: number }>();
     /** Combate en curso para el botín de fin de combate (`data/rpg/spoils.json`). */
     readonly encounter: Encounter;
     /** Sucesos ya contados por `encounter` (índice en `events`). */
@@ -323,10 +323,6 @@ export class World implements SessionWorld {
     private readonly enemyCtx: EnemyContext;
     private readonly damageRules: DamageRules;
     private readonly effectCache = new Map<EffectDef, Effect>();
-    /** Lo que ve cada mascota: el mundo desde la plaza de su dueño. */
-    private readonly petWorlds = new Map<PlayerSlot, PetWorld>();
-    /** Dueño de cada mascota y de cada invocado. */
-    private readonly petOwners = new WeakMap<Pet, PlayerSlot>();
     private events: GameEvent[] = [];
     private nextId = 1;
     private get attackRepath(): number {
@@ -492,7 +488,7 @@ export class World implements SessionWorld {
             canPlaceTrap: (src, at, pos) =>
                 this.trapSpot(this.enemyActor(src).team, pos, at.trap?.minSpacing ?? null) !== null,
             placeTrap: (src, at, pos) => this.placeEnemyTrap(src, at, pos),
-            stealLoot: (src, radius) => this.stealGroundLoot(src, radius),
+            stealLoot: (src, radius) => this.lootSystem.steal(src, radius),
             newId: () => this.nextId++,
             emit: (e) => this.events.push(e),
         };
@@ -551,7 +547,7 @@ export class World implements SessionWorld {
                 this.spawnEnemy(s.archetype, p);
             }
         }
-        this.syncPets();
+        this.petKeeper.sync();
         // HZ-04b: cargar reacciones elementales.
         const { byPair } = loadReactions();
         this.reactionByPair = byPair;
@@ -678,7 +674,7 @@ export class World implements SessionWorld {
         const slot = this.slots[k]!;
         const ch = slot.character;
         this.sharedPlay.forget(slot);
-        const gone = (a: Actor): boolean => a === ch || (a instanceof Pet && this.petOwners.get(a) === slot);
+        const gone = (a: Actor): boolean => a === ch || (a instanceof Pet && this.petKeeper.ownerOf(a) === slot);
         const drop = <T>(list: T[], out: (x: T) => boolean): void => {
             for (let i = list.length - 1; i >= 0; i--) if (out(list[i]!)) list.splice(i, 1);
         };
@@ -688,7 +684,7 @@ export class World implements SessionWorld {
         drop(this.loot, (l) => l.ownerId === id);
         drop(this.pets, (pet) => gone(pet));
         this.rewinds.delete(ch);
-        this.petWorlds.delete(slot);
+        this.petKeeper.forget(slot);
         for (const e of this.enemies.list) if (e.targetId === id) e.targetId = null;
         this.slots.splice(k, 1);
         this.refreshTargetRefs();
@@ -750,7 +746,7 @@ export class World implements SessionWorld {
 
     /** Participante al que pertenece un actor: él mismo o el dueño de esa mascota. */
     private ownerOf(a: Actor): PlayerSlot | null {
-        if (a instanceof Pet) return this.petOwners.get(a) ?? null;
+        if (a instanceof Pet) return this.petKeeper.ownerOf(a);
         return this.slots.find((s) => s.character === a) ?? null;
     }
 
@@ -780,8 +776,8 @@ export class World implements SessionWorld {
             ownerOf: (a) => w.ownerOf(a),
             runAs: (slot, fn) => w.runAs(slot, fn),
             emit: (e) => w.events.push(e),
-            groupInfo: (e, level, near) => w.combatGroupInfo(e, level, near),
-            rollDrop: (e, a, discovery) => w.rollDrop(a, discovery),
+            groupInfo: (e, level, near) => w.lootSystem.groupInfo(e, level, near),
+            rollDrop: (e, a, discovery) => w.lootSystem.roll(a, discovery),
             rollZoneDrop: (e, slot) =>
                 e.zoneId ? rollZoneDrops(w.rng, w.zoneMap.get(e.zoneId), slot.character.dropStreaks) : [],
             dropFor: (slot, at, item, gold) => {
@@ -1017,7 +1013,7 @@ export class World implements SessionWorld {
     private levelOf(a: Actor): number | null {
         if (a === this.character) return this.character.level;
         if (a instanceof EnemyActor) return a.level;
-        if (a instanceof Pet) return (this.petOwners.get(a) ?? this.slots[0]!).character.level;
+        if (a instanceof Pet) return (this.petKeeper.ownerOf(a) ?? this.slots[0]!).character.level;
         const k = this.slotIndexOf(a);
         if (k >= 0) return this.slots[k]!.character.level;
         return null;
@@ -1220,6 +1216,113 @@ export class World implements SessionWorld {
     }
 
     /** Adaptador de `World` al puerto de interacción (mismo patrón que `makeFishingHost`). */
+    // ─── Botín y mascotas ─────────────────────────────────────────────────────
+
+    private readonly lootSystem = new LootSystem(this.makeLootHost());
+    private readonly petKeeper = new PetKeeper(this.makePetHost());
+
+    private makeLootHost(): LootHost {
+        const w = this;
+        return {
+            get grid() {
+                return w.grid;
+            },
+            get rng() {
+                return w.rng;
+            },
+            get content() {
+                return w.content;
+            },
+            get player() {
+                return w.player;
+            },
+            get character() {
+                return w.character;
+            },
+            get enemies() {
+                return w.enemies;
+            },
+            get population() {
+                return w.population;
+            },
+            get zoneMap() {
+                return w.zoneMap;
+            },
+            get encounter() {
+                return w.encounter;
+            },
+            get sharedPlay() {
+                return w.sharedPlay;
+            },
+            get loot() {
+                return w.loot;
+            },
+            dropLoot: (at, item, gold) => w.dropLoot(at, item, gold),
+            newId: () => w.nextId++,
+            enemyActor: (e) => w.enemyActor(e),
+            emit: (e) => w.events.push(e),
+            tickArrivals: (r) => w.interaction.tickArrivals(r),
+            forEachPlayer: (fn) => {
+                fn();
+                if (w.sharedPlay) for (let k = 1; k < w.slots.length; k++) w.inSlot(k, fn);
+            },
+        };
+    }
+
+    private makePetHost(): PetHost {
+        const w = this;
+        return {
+            get grid() {
+                return w.grid;
+            },
+            get pathfinder() {
+                return w.pathfinder;
+            },
+            get rng() {
+                return w.rng;
+            },
+            get content() {
+                return w.content;
+            },
+            get time() {
+                return w.time;
+            },
+            get petRespawnSeconds() {
+                return w.data.player.petRespawnSeconds;
+            },
+            get player() {
+                return w.player;
+            },
+            get slot() {
+                return w.slots[w.active]!;
+            },
+            get slots() {
+                return w.slots;
+            },
+            get enemies() {
+                return w.enemies;
+            },
+            get pets() {
+                return w.pets;
+            },
+            get loot() {
+                return w.loot;
+            },
+            newId: () => w.nextId++,
+            enemyActor: (e) => w.enemyActor(e),
+            emit: (e) => w.events.push(e),
+            inSlot: (k, fn) => w.inSlot(k, fn),
+            runAs: (slot, fn) => w.runAs(slot, fn),
+            targetRefOf: (slot) => w.targetRefs?.[w.slots.indexOf(slot)] ?? w.enemyCtx.player,
+            mayHurt: (caster, target) => w.mayHurt(caster, target),
+            canCollect: (l) => w.lootSystem.canCollect(l),
+            collect: (id, byPet) => w.collect(id, byPet),
+            dealDamage: (source, target, hit, tag) => w.dealDamage(source, target, hit, tag),
+            applyStatus: (source, target, def, duration) => w.applyStatus(source, target, def, duration),
+            context: (caster, tag, aim, dir) => w.context(caster, tag, aim, dir),
+        };
+    }
+
     // ─── Hechizos: objetivos, lanzamiento, desplazamientos y vista previa ─────
 
     /** Adaptador único de `World` para los cuatro módulos; cada uno solo ve la interfaz que declara. */
@@ -1846,7 +1949,7 @@ export class World implements SessionWorld {
     }
 
     private summon(def: PetDef, count: number, duration: number): void {
-        for (let i = 0; i < count; i++) this.spawnPet(def, null, duration);
+        for (let i = 0; i < count; i++) this.petKeeper.spawn(def, null, duration);
     }
 
     private addZone(caster: Actor, tag: string, at: Vec2, spec: ZoneSpec): void {
@@ -2131,7 +2234,7 @@ export class World implements SessionWorld {
     private blockBodies(): void {
         for (const pet of this.pets) {
             if (!pet.alive) continue;
-            const p = (this.petOwners.get(pet) ?? this.slots[0]!).player;
+            const p = (this.petKeeper.ownerOf(pet) ?? this.slots[0]!).player;
             for (const e of this.enemies.list)
                 if (e.state !== 'dead' && !e.hidden) e.pos = this.pushOut(e.pos, e.radius, pet.pos, pet.radius);
             if (p.alive) pet.pos = this.pushOut(pet.pos, pet.radius, p.pos, p.radius);
@@ -2189,39 +2292,22 @@ export class World implements SessionWorld {
 
     /** Deja un objeto (o monedas) en el suelo cerca de `at`. */
     dropLoot(at: Vec2, item: ItemInstance | null, gold = 0): GroundLoot {
-        const s = this.content.rules.lootScatter;
-        let pos = { x: at.x + this.rng.range(-s, s), y: at.y + this.rng.range(-s, s) };
-        if (!this.grid.walkable(pos) || !this.grid.lineOfSight(at, pos))
-            pos = this.grid.walkable(at) ? copy(at) : this.grid.center(this.grid.nearestWalkable(at));
-        const l: GroundLoot = { id: this.nextId++, pos, item, gold, age: 0 };
-        this.loot.push(l);
-        this.events.push({ type: 'lootDrop', lootId: l.id });
-        return l;
+        return this.lootSystem.drop(at, item, gold);
+    }
+
+    /** Recoge un botín para el personaje. Devuelve si desapareció del suelo. */
+    collect(lootId: number, byPet = false): boolean {
+        return this.lootSystem.collect(lootId, byPet);
+    }
+
+    /** Vista del botín del suelo (render, interfaz). */
+    lootView(): GroundLootView[] {
+        return this.lootSystem.view();
     }
 
     /** `SessionWorld`: lo que se tira del inventario cae junto al jugador. */
     dropToGround(inst: ItemInstance): void {
         this.dropLoot(this.player.pos, inst);
-    }
-
-    /** El duende toma el botín más cercano dentro de su radio y conserva su contenido. */
-    private stealGroundLoot(enemy: Enemy, radius: number): boolean {
-        let closest = -1;
-        let distance = radius;
-        for (let i = 0; i < this.loot.length; i++) {
-            const loot = this.loot[i]!;
-            if (!loot.item && loot.gold <= 0) continue;
-            const d = dist(enemy.pos, loot.pos);
-            if (d <= distance) {
-                closest = i;
-                distance = d;
-            }
-        }
-        if (closest < 0) return false;
-        const [loot] = this.loot.splice(closest, 1);
-        if (!loot || (!loot.item && loot.gold <= 0)) return false;
-        this.stolenLoot.set(enemy.id, { item: loot.item, gold: loot.gold });
-        return true;
     }
 
     /** Apuntado actual (cursor); lo pone `main.ts` para que la barra lance desde la interfaz. */
@@ -2294,179 +2380,6 @@ export class World implements SessionWorld {
         return pet ? { health: pet.health, maxHealth: pet.maxHealth } : null;
     }
 
-    private canCollect(l: GroundLoot): boolean {
-        if (l.ownerId !== undefined && l.ownerId !== this.player.id) return false;
-        return l.item === null || this.character.inventory.canAdd(l.item);
-    }
-
-    /** Recoge un botín para el personaje. Devuelve si desapareció del suelo. */
-    collect(lootId: number, byPet = false): boolean {
-        if (this.character.spectral.active) return false;
-        const i = this.loot.findIndex((x) => x.id === lootId);
-        if (i < 0) return false;
-        const l = this.loot[i]!;
-        if (l.ownerId !== undefined && l.ownerId !== this.player.id) return false;
-        if (l.item) {
-            const left = this.character.pickUp(l.item);
-            if (left <= 0) {
-                // Se recogió todo.
-            } else if (left < l.item.quantity) {
-                // Recogida parcial: el item ya tiene la cantidad restante en l.item.quantity
-                // (pickUp la modificó). Se queda en el suelo con la cantidad reducida.
-                this.events.push({ type: 'lootPickup', lootId, byPet });
-                return false;
-            } else {
-                // No cupo nada.
-                return false;
-            }
-        } else {
-            this.character.addGold(l.gold);
-        }
-        this.loot.splice(i, 1);
-        this.events.push({ type: 'lootPickup', lootId, byPet });
-        return true;
-    }
-
-    /** Vista del botín del suelo (render, interfaz). */
-    lootView(): GroundLootView[] {
-        return this.loot.map((l) => ({
-            id: l.id,
-            x: l.pos.x,
-            y: l.pos.y,
-            item: l.item,
-            gold: l.gold,
-            rarity: l.item ? this.content.items[l.item.itemId]!.rarity : 'common',
-        }));
-    }
-
-    private tickLoot(dt: number): void {
-        const life = this.content.rules.lootLifetime;
-        for (let i = this.loot.length - 1; i >= 0; i--) {
-            const l = this.loot[i]!;
-            l.age += dt;
-            if (l.age >= life) this.loot.splice(i, 1);
-        }
-        this.collectNearby();
-        if (this.sharedPlay) for (let k = 1; k < this.slots.length; k++) this.inSlot(k, () => this.collectNearby());
-    }
-
-    /** Lo que el participante activo tiene a sus pies, y lo que haya ido a buscar. */
-    private collectNearby(): void {
-        const p = this.player;
-        if (!p.alive) return;
-        const r = this.character.stats.get('pickupRadius');
-        for (const l of [...this.loot]) {
-            if (dist(p.pos, l.pos) <= r && this.canCollect(l)) this.collect(l.id);
-        }
-        this.interaction.tickArrivals(r);
-    }
-
-    /** Grupo efectivo de combate para la recompensa de XP (manada de spawn o enemigos que atacan a la vez). */
-    private combatGroupInfo(killedEnemy: Enemy, fallbackLevel: number, near: Vec2 = this.player.pos): { levelTotal: number; count: number } {
-        const pop = this.population?.groupInfo(killedEnemy.id);
-        if (pop && pop.count > 1) return pop;
-        const active = this.enemies.list.filter(
-            (o) =>
-                o.id === killedEnemy.id ||
-                (o.state !== 'idle' && o.state !== 'dead' && !o.returning && dist(o.pos, near) <= 24),
-        );
-        if (active.length > 1) {
-            const levelTotal = active.reduce((sum, o) => sum + (o.level ?? this.enemies.baseLevel(o.def.id)), 0);
-            return { levelTotal, count: active.length };
-        }
-        return { levelTotal: pop?.levelTotal ?? fallbackLevel, count: 1 };
-    }
-
-    /** XP y botín de cada enemigo muerto, una sola vez. Las invocaciones no dan recompensa. */
-    private rewardDeaths(): void {
-        for (const e of this.enemies.list) {
-            if (e.state !== 'dead') continue;
-            const loot = this.stolenLoot.get(e.id);
-            if (!loot) continue;
-            this.stolenLoot.delete(e.id);
-            this.dropLoot(e.pos, loot.item, loot.gold);
-        }
-        if (this.sharedPlay) return this.sharedPlay.rewardDeaths();
-        if (this.character.spectral.active) return;
-        for (const e of this.enemies.list) {
-            if (e.state !== 'dead') continue;
-            const a = this.enemyActor(e);
-            if (a.rewarded) continue;
-            a.rewarded = true;
-            a.statuses.clear();
-            if (!this.player.alive) continue;
-            this.character.emit({ type: 'enemyKilled', archetype: e.def.id });
-
-            // INV-01: si es una invocación, no da XP, oro ni botín.
-            const isSummon = e.summonerId !== null;
-
-            // INV-01: al morir el invocador, sus esbirros vivos mueren en el mismo tic.
-            if (!isSummon) {
-                for (const m of this.enemies.list) {
-                    if (m.summonerId === e.id && m.state !== 'dead') {
-                        m.state = 'dead';
-                        m.stateTime = 0;
-                        m.path.length = 0;
-                    }
-                }
-            }
-
-            if (isSummon) continue;
-
-            let rewardedXp = 0;
-            if (a.xp > 0) {
-                const before = this.character.level;
-                const gInfo = this.combatGroupInfo(e, a.level);
-                const gained = rewardXp(
-                    a.xp,
-                    before,
-                    gInfo.levelTotal,
-                    this.content.progression.rewardProximity,
-                    gInfo.count,
-                    this.content.progression.groupXpCurve,
-                );
-                rewardedXp = gained;
-                this.character.gainXp(gained);
-                this.events.push({ type: 'xp', amount: gained });
-                for (let l = before + 1; l <= this.character.level; l++)
-                    this.events.push({ type: 'levelUp', level: l });
-            }
-            const drop = this.rollDrop(a, this.character.stats.get('discovery'));
-            if (!drop) continue;
-            // PN1-26c: botín propio de la zona donde nació (la llave de la Cueva en La Cocuyera).
-            if (e.zoneId) drop.items.push(...rollZoneDrops(this.rng, this.zoneMap.get(e.zoneId), this.character.dropStreaks));
-            if (this.content.spoils.lootMode === 'window') {
-                this.encounter.addKill(
-                    rewardedXp,
-                    drop.gold,
-                    drop.items.map((it) => this.character.items.create(it.itemId, it.quantity)),
-                );
-                continue;
-            }
-            if (drop.gold > 0) this.dropLoot(e.pos, null, drop.gold);
-            for (const it of drop.items) this.dropLoot(e.pos, this.character.items.create(it.itemId, it.quantity));
-        }
-    }
-
-    /** Tirada de botín de un enemigo, o null si no tiene tabla. Nivel alto: más monedas y alguna tirada más. */
-    private rollDrop(a: EnemyActor, discovery: number): ReturnType<typeof rollLoot> | null {
-        const base = a.info.lootTable ? this.content.lootTables[a.info.lootTable] : undefined;
-        if (!base) return null;
-        const table =
-            a.goldScale === 1 && a.extraLootRolls === 0
-                ? base
-                : {
-                      ...base,
-                      rolls: base.rolls + a.extraLootRolls,
-                      gold: {
-                          ...base.gold,
-                          min: Math.round(base.gold.min * a.goldScale),
-                          max: Math.round(base.gold.max * a.goldScale),
-                      },
-                  };
-        return rollLoot(this.rng, this.content, table, discovery);
-    }
-
     /** Participante al que cuenta lo que hace un cuerpo: el jugador y sus mascotas, para el jugador. */
     private participantOf(id: number): string | null {
         if (id === this.player.id || this.pets.some((p) => p.id === id)) return `player:${this.player.id}`;
@@ -2516,129 +2429,6 @@ export class World implements SessionWorld {
                 })),
             },
         });
-    }
-
-    // ─── Mascotas ────────────────────────────────────────────────────────────
-
-    private spawnPet(def: PetDef, itemUid: string | null, ttl: number | null): Pet {
-        const o = this.player.pos;
-        let pos = { x: o.x - Math.cos(this.player.facing) * 1.2, y: o.y - Math.sin(this.player.facing) * 1.2 };
-        if (!this.grid.walkable(pos)) pos = copy(o);
-        const pet = new Pet(this.content, def, pos, itemUid, ttl);
-        pet.id = this.nextId++;
-        this.petOwners.set(pet, this.slots[this.active]!);
-        this.pets.push(pet);
-        this.events.push({ type: 'petSpawn', petId: def.id, entityId: pet.id });
-        return pet;
-    }
-
-    /** La mascota activa del mundo sigue al amuleto activo del personaje. */
-    private syncPets(): void {
-        const slot = this.slots[this.active]!;
-        const ch = slot.character;
-        const mine = (pet: Pet): boolean => this.petOwners.get(pet) === slot;
-        if (ch.spectral.active) {
-            for (let i = this.pets.length - 1; i >= 0; i--) if (mine(this.pets[i]!)) this.pets.splice(i, 1);
-            return;
-        }
-        const want = ch.activePetId();
-        const uid = ch.activePetItemUid;
-        const cur = this.pets.find((p) => p.itemUid !== null && mine(p));
-        if (cur && (!want || cur.itemUid !== uid || cur.def.id !== want || !this.player.alive))
-            this.pets.splice(this.pets.indexOf(cur), 1);
-        if (
-            want &&
-            uid &&
-            this.player.alive &&
-            this.time >= slot.petRespawnAt &&
-            !this.pets.some((p) => p.itemUid === uid && mine(p))
-        )
-            this.spawnPet(this.content.pets[want]!, uid, null);
-    }
-
-    /** El mundo tal como lo ve la mascota de esa plaza. */
-    private petWorldOf(slot: PlayerSlot): PetWorld {
-        let pw = this.petWorlds.get(slot);
-        if (!pw) this.petWorlds.set(slot, (pw = this.makePetWorld(slot)));
-        return pw;
-    }
-
-    private makePetWorld(slot: PlayerSlot): PetWorld {
-        const w = this;
-        const ownerRef = (): TargetRef => w.targetRefs?.[w.slots.indexOf(slot)] ?? w.enemyCtx.player;
-        return {
-            rng: this.rng,
-            owner: slot.character,
-            nearestEnemy(from, radius) {
-                let best: EnemyActor | null = null;
-                let bd = radius;
-                for (const e of w.enemies.list) {
-                    if (e.state === 'dead' || !w.mayHurt(slot.character, e)) continue;
-                    // CARACTER-01: la mascota no provoca a quien, quieto, no atacaría a su dueño.
-                    if (e.state === 'idle' && !w.enemies.provokedBy(e, ownerRef())) continue;
-                    const d = dist(from, e.pos);
-                    if (d <= bd) {
-                        bd = d;
-                        best = w.enemyActor(e);
-                    }
-                }
-                return best;
-            },
-            nearestLoot(from, radius) {
-                let best: GroundLoot | null = null;
-                let bd = radius;
-                for (const l of w.loot) {
-                    const d = dist(from, l.pos);
-                    if (d <= bd && w.canCollect(l)) {
-                        bd = d;
-                        best = l;
-                    }
-                }
-                return best;
-            },
-            collectLoot(id) {
-                w.collect(id, true);
-            },
-            petAttack(pet, target) {
-                const a = pet.def.attack!;
-                w.dealDamage(
-                    pet,
-                    target,
-                    { min: a.min, max: a.max, element: a.element, scaling: 0, critChance: 0, critBonus: 0 },
-                    `pet:${pet.def.id}`,
-                );
-                // La tirada sólo ocurre con efecto: sin él, la secuencia aleatoria no cambia.
-                const on = a.onHit;
-                if (on && pet.onHitCooldown <= 0 && target.alive && w.rng.next() < on.chance) {
-                    const status = w.content.statuses[on.statusId]!;
-                    pet.onHitCooldown = on.cooldown;
-                    w.applyStatus(pet, target, status, on.duration ?? status.duration);
-                }
-            },
-            petEffect(pet, effect, target) {
-                effect.apply(w.context(pet, `pet:${pet.def.id}`, copy(pet.pos), pet.facing), target, 1);
-            },
-            moveTowards(pet, to, dt) {
-                if (w.grid.lineOfSight(pet.pos, to)) pet.path = [copy(to)];
-                else if (pet.path.length === 0) pet.path = w.pathfinder.findPath(pet.pos, to);
-                stepAlongPath(pet, dt, 1, w.grid);
-            },
-        };
-    }
-
-    private tickPets(dt: number): void {
-        for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.syncPets());
-        for (const pet of [...this.pets]) {
-            const owner = this.petOwners.get(pet) ?? this.slots[0]!;
-            if (pet.expired || !owner.player.alive || !pet.alive) {
-                // La del amuleto que cae (fuego amigo) tarda en volver.
-                if (!pet.alive && pet.itemUid !== null)
-                    owner.petRespawnAt = this.time + this.data.player.petRespawnSeconds;
-                this.pets.splice(this.pets.indexOf(pet), 1);
-                continue;
-            }
-            this.runAs(owner, () => pet.tick(this.petWorldOf(owner), dt));
-        }
     }
 
     // ─── Tiempo ──────────────────────────────────────────────────────────────
@@ -2953,7 +2743,7 @@ export class World implements SessionWorld {
         this.fishingManager.stop();
     }
 
-    /** Adaptador de `World` al puerto de pesca (mismo patrón que `makePetWorld`). */
+    /** Adaptador de `World` al puerto de pesca (mismo patrón que `makePetHost`). */
     private makeFishingHost(): FishingHost {
         const w = this;
         return {
@@ -3214,7 +3004,7 @@ export class World implements SessionWorld {
                 else separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), q, still);
             }
         }
-        this.tickPets(dt);
+        this.petKeeper.tick(dt);
         if (this.lockMode === 'body' && !this.character.spectral.active) this.blockBodies();
         if (this.slots.length > 1) this.separateParticipants();
         for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.forgetTackles());
@@ -3228,7 +3018,7 @@ export class World implements SessionWorld {
                 if (e?.state === 'dead') this.reactionTracker?.clear(id);
             }
         }
-        this.rewardDeaths();
+        this.lootSystem.rewardDeaths();
         if (this.interior) this.removeCorpses();
         if (this.population) {
             this.removeCorpses();
@@ -3236,7 +3026,7 @@ export class World implements SessionWorld {
             if (!this.sharedPlay) this.trackZone(dt);
             else for (let k = 1; k < this.slots.length; k++) this.inSlot(k, () => this.trackZone(dt));
         }
-        this.tickLoot(dt);
+        this.lootSystem.tick(dt);
         this.tickFishing(dt);
         this.tickGathering(dt);
         this.checkOutcome();

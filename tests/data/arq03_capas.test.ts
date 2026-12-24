@@ -31,6 +31,11 @@ describe('capas sin render', () => {
         });
     }
 
+    it('src/core no importa nada del juego (ARQ-07)', () => {
+        const bad = files('src/core').flatMap((f) => imports(f).filter((i) => !i.startsWith('./')));
+        expect(bad).toEqual([]);
+    });
+
     it('el tipo del perfil visual se valida desde data/', () => {
         expect(imports('src/data/spellFxSchema.ts')).toContain('./spellFxTypes');
     });
