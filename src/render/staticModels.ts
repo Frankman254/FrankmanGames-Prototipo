@@ -116,6 +116,16 @@ export function registerStaticGlb(data: ArrayBuffer, linearVertexColors = false)
     }
 }
 
+/** Añade una pieza ya leída (kits de mazmorra, que se cargan al hacer falta). */
+export function registerStaticPiece(name: string, g: StaticGeometry): void {
+    library.set(name, g);
+}
+
+/** Geometría de una pieza (de sólo lectura), o undefined si no está cargada. */
+export function staticGeometry(piece: string): Readonly<StaticGeometry> | undefined {
+    return library.get(piece);
+}
+
 /** Se llama una vez al arrancar, antes de crear la escena. */
 export async function loadStaticModels(progress?: (fraction: number) => void): Promise<void> {
     const files = Object.entries(STATIC_FILES);

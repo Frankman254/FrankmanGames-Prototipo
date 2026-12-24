@@ -8,6 +8,8 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 ## Combate y mazmorra (2026-12-24)
 
+- Los diez temas de la cripta usan los kits de Codex (`mazmorra_<tema>.glb` en `assets/models/`): suelo, muros, esquinas, puertas, antorcha y adornos propios, repetidos cada diez pisos. El kit se carga al entrar en el piso y el del siguiente se adelanta. Montaje en `src/render/dungeonKit.ts`; adornos por tema en `data/dungeon.json` (`decor.byTheme`).
+- El recorte que deja ver al personaje solo quita lo que está entre él y la cámara; antes borraba también la pared a su espalda. Vale para toda la partida, también para árboles y casas.
 - El suelo de la cripta recibe la luz de las antorchas y del personaje. El mapa del piso tiene el norte arriba y se arrastra entero, con la flecha.
 - La ficha de un hechizo distingue el daño base del daño final. El daño es `(base + 0,4 × (característica + Potencia)) × (1 + afinidad)` más los daños fijos, menos la resistencia: las características suman, no multiplican la base.
 - El crítico enseña un «!» dorado sobre quien lanza y un número dorado más grande en quien recibe. Los empujes se dibujan deslizando. Los hechizos de los enemigos tienen efecto por elemento.

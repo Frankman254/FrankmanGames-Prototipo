@@ -981,7 +981,7 @@ function decorate(
         cols,
         rows,
         tileSize: ts,
-        decor: def.decor,
+        decor: { ...def.decor, pieces: def.decor.byTheme[def.floors[index]?.theme ?? ''] ?? def.decor.pieces },
         tables,
         allowed: (c, r) => {
             if (doorNear.has(r * cols + c) || !extra(c, r)) return false;
@@ -1671,6 +1671,9 @@ export function chestLootTable(base: LootTableDef, index: number, chest: Dungeon
  */
 export const CRYPT_WARDEN_NPC = 'crypt_warden';
 
+/** Metros libres que se buscan alrededor de cada PNJ de la cripta. */
+const STAFF_ROOM = 1.6;
+
 /**
  * CLA-CRIPTA2: sitios para los `n` PNJ de la cripta (`crypt: true`) cerca de `arrival`, en suelo
  * caminable, separados de los objetos reservados y sin pisarse entre ellos.
@@ -1683,17 +1686,29 @@ export function cryptStaffSpots(
 ): Vec2[] {
     const radii = [2.5, 3.5, 4.5, 5.5];
     const out: Vec2[] = [];
-    for (const radius of radii) {
-        for (let step = 0; step < 16; step++) {
-            if (out.length >= n) return out;
-            const angle = (step * Math.PI) / 8;
-            const p = { x: arrival.x + Math.cos(angle) * radius, y: arrival.y + Math.sin(angle) * radius };
-            if (
-                walkable(p) &&
-                reserved.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= 1) &&
-                out.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= 1.5)
-            )
-                out.push(p);
+    /** Con hueco alrededor: nadie se queda plantado en la boca de un pasillo ni entre un adorno y el muro. */
+    const roomy = (p: Vec2): boolean => {
+        for (let k = 0; k < 8; k++) {
+            const a = (k * Math.PI) / 4;
+            if (!walkable({ x: p.x + Math.cos(a) * STAFF_ROOM, y: p.y + Math.sin(a) * STAFF_ROOM })) return false;
+        }
+        return true;
+    };
+    // Primero los sitios holgados; si no alcanzan, cualquiera caminable.
+    for (const fits of [roomy, () => true]) {
+        for (const radius of radii) {
+            for (let step = 0; step < 16; step++) {
+                if (out.length >= n) return out;
+                const angle = (step * Math.PI) / 8;
+                const p = { x: arrival.x + Math.cos(angle) * radius, y: arrival.y + Math.sin(angle) * radius };
+                if (
+                    walkable(p) &&
+                    fits(p) &&
+                    reserved.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= 1) &&
+                    out.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= 1.5)
+                )
+                    out.push(p);
+            }
         }
     }
     return out;

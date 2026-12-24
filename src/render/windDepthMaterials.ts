@@ -18,11 +18,14 @@ import {
 } from '@babylonjs/core';
 import { GRASS_FLEX, WIND_SWAY_GLSL, windMaterialSetting, windParams, type WindSetting } from './windPlugin';
 import {
+    OCCLUSION_ALL_UNIFORMS,
     OCCLUSION_CUT_GLSL,
     OCCLUSION_FRAGMENT_UNIFORMS,
     OCCLUSION_UNIFORM_NAMES,
     OcclusionPlugin,
+    OCCLUSION_SLOPE_UNIFORM,
     readOcclusionCircles,
+    readOcclusionSlope,
 } from './occlusion';
 
 const DECL_ANCHOR = 'uniform mat4 viewProjection;uniform vec2 depthValues;';
@@ -128,6 +131,8 @@ class WindDepthMaterial extends ShaderMaterial {
             const c = occ[i]!;
             effect.setFloat4(OCCLUSION_UNIFORM_NAMES[i]!, c.x, c.y, c.z, c.w);
         }
+        const k = readOcclusionSlope();
+        effect.setFloat4(OCCLUSION_SLOPE_UNIFORM, k.x, k.y, 0, 0);
     }
 }
 
@@ -176,7 +181,7 @@ function materialFor(
             // El motor añade world0..3 y el define INSTANCES/THIN_INSTANCES por sí
             // mismo para las trozos instanciados; 'position' es el único fijo.
             attributes: ['position'],
-            uniforms: ['world', 'viewProjection', 'depthValues', 'windParams', ...OCCLUSION_UNIFORM_NAMES],
+            uniforms: ['world', 'viewProjection', 'depthValues', 'windParams', ...OCCLUSION_ALL_UNIFORMS],
             defines: depth.isPacked ? ['PACKED'] : [],
             samplers: [],
         },
@@ -214,7 +219,7 @@ export function bindWindDepthMaterials(depth: DepthRenderer, scene: Scene): Wind
             },
             {
                 attributes: ['position'],
-                uniforms: ['world', 'viewProjection', 'depthValues', ...OCCLUSION_UNIFORM_NAMES],
+                uniforms: ['world', 'viewProjection', 'depthValues', ...OCCLUSION_ALL_UNIFORMS],
                 defines: depth.isPacked ? ['PACKED'] : [],
                 samplers: [],
             },

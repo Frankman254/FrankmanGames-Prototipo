@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-24 · Los diez kits de mazmorra, en el juego (Claude coordinador)
+
+- CDX-MAZ-01…10 integrados. Los diez temas vistos en Electron junto a antorchas, adornos y muros: `work/claude-lote26/qa/shots/cripta/dp*.jpg` y `ep*.jpg`. En el Mac, entre 96 (piso 96) y 120 fps.
+- Ajustes al montarlos: saturación rebajada, suelo de `losa` aclarado (su piedra venía oscura y volvía a tapar la luz), puertas y escaleras altas teñidas con la piedra del tema. La pieza `bajada` de los kits no se usa: siguen las bajadas del juego.
+- Al revisarlos se vio que el recorte de oclusión borraba la pared a la espalda del personaje. Corregido en `src/render/occlusion.ts` con prueba.
+- Con los adornos nuevos, Chalo y Nina cerraban el paso en el piso 96 (lo vio la prueba JL-362). Ahora eligen primero un sitio con 1,6 m libres alrededor.
+- Se cambiaron tres pruebas porque los adornos ahora dependen del tema.
+- El recorte se vio también en el campo, delante y detrás de un árbol: `work/claude-lote26/qa/shots/cripta/b1.jpg`…`b6.jpg`.
+- Sin comprobar: Windows y memoria frente a la versión anterior.
+
 ## 2026-12-24 · Corazón, «¡trininín!» y la iglesia (Claude coordinador)
 
 - VITAL-02: siete diseños nuevos de vida y recurso, vistos a 1920×1080 y 1366×768. El líquido solo se mueve cuando cambia la cifra. `work/claude-lote25/qa/shots/dise/`.

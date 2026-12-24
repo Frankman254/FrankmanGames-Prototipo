@@ -39,11 +39,15 @@ describe('DUN-ANCHO-01: nada más estrecho que tres baldosas', () => {
 });
 
 describe('DUN-OBST-01: utilería que no corta el paso', () => {
-    it('casi todos los pisos tienen utilería y las piezas son del kit base', () => {
-        const pieces = new Set(def.decor.pieces.map((p) => p.piece));
+    it('casi todos los pisos tienen utilería y las piezas son las de su tema', () => {
         const withDecor = floors.filter((f) => f.decor.length > 0).length;
         expect(withDecor).toBeGreaterThanOrEqual(floors.length * 0.9);
-        for (const f of floors) for (const d of f.decor) expect(pieces.has(d.piece) || d.piece === 'd_velas').toBe(true);
+        for (const f of floors) {
+            // CDX-MAZ (2026-12-24): cada tema con kit propio trae sus adornos.
+            const own = def.decor.byTheme[def.floors[f.index]!.theme] ?? def.decor.pieces;
+            const pieces = new Set(own.map((p) => p.piece));
+            for (const d of f.decor) expect(pieces.has(d.piece) || d.piece === 'd_velas', d.piece).toBe(true);
+        }
     });
 
     it('cada pieza está sobre suelo y es determinista', () => {

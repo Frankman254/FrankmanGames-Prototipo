@@ -24,7 +24,17 @@ import {
 import { loadModelContainer } from './modelContainer';
 import { quietInstantiate } from './assetCache';
 import { disposeWithHalo, goldOutline } from './interactOutline';
-import { staticMesh as libraryMesh, staticTexture } from './staticModels';
+import { hasStaticPiece, staticMesh as libraryMesh, staticTexture } from './staticModels';
+import {
+    buildKitShell,
+    kitFlame,
+    kitMaterial,
+    kitUpStairs,
+    muteColors,
+    loadDungeonKit,
+    readyDungeonKit,
+    type DungeonKit,
+} from './dungeonKit';
 import type { DungeonDef, Rgb } from '../data/dungeonSchema';
 import { Rng } from '../core/rng';
 import type { DungeonFloor, DungeonStairs, DungeonTorch } from '../world/dungeon';
@@ -175,6 +185,20 @@ function staticMesh(scene: Scene, piece: string, name = piece): Mesh {
 /** Medidas de las piezas en `scripts/blender/mazmorra.py`. */
 const MODEL_TILE = 1.5;
 const MODEL_WALL_HEIGHT = 3.2;
+/** Altura de las antorchas, en fracción del muro. */
+const TORCH_HEIGHT = 0.62;
+/** Madera de las hojas con los kits: menos encendida, a juego con sus colores. */
+const KIT_DOOR_WOOD: Rgb = [0.36, 0.28, 0.21];
+/** Techo de roca con los kits: oscuro y cálido, que la luz del cielo ya lo enfría. */
+function kitCapColor(kit: DungeonKit): Rgb {
+    const l = (kit.stone[0] + kit.stone[1] + kit.stone[2]) / 3;
+    return [l * 0.24, l * 0.2, l * 0.15];
+}
+
+/** Grueso de los postes de puerta del kit base (m). */
+const DOOR_POST = 0.32;
+/** Lo que baja el pie de la lámpara de los kits para que su llama quede donde la de la antorcha (m). */
+const KIT_LAMP_DROP = 0.2;
 
 function textured(m: StandardMaterial, tex: Texture): StandardMaterial {
     m.diffuseTexture = tex;
@@ -279,6 +303,12 @@ export class DungeonFloorView {
     private readonly chests = new Map<string, ChestEls>();
     private readonly doorEls = new Map<string, DoorEls>();
     private readonly leaves: Leaf[] = [];
+    /** Postes y dinteles del kit base. */
+    private readonly doorFrames: Mesh[] = [];
+    private leafScaleY = 1;
+    private upStairs: Mesh | null = null;
+    private readonly tallStairs: Array<{ mesh: Mesh; mat: StandardMaterial }> = [];
+    private doorWood: StandardMaterial | null = null;
     private leafMesh: Mesh | null = null;
     private readonly breakIndex = new Map<
         string,
@@ -290,7 +320,11 @@ export class DungeonFloorView {
     private readonly woodMats: Matrix[] = [];
     private readonly chestClips: AnimationGroup[] = [];
     private disposed = false;
-    private readonly torchRig: TorchRig;
+    private torchRig!: TorchRig;
+    /** Suelo, muros y lámparas: con el kit del tema o, mientras se lee, con el kit base. */
+    private shell: TransformNode;
+    /** Piedra que se tiñe a juego con el kit (escaleras, orillas, postes): su factor sobre el muro. */
+    private readonly stoneMats: Array<{ mat: StandardMaterial; k: number }> = [];
     private time = 0;
 
     constructor(
@@ -305,158 +339,32 @@ export class DungeonFloorView {
         const wh = def.wallHeight;
         const th = floor.theme;
         this.root = new TransformNode(`dungeon-${floor.index}`, scene);
+        this.lamps = floor.torches.map((t) => {
+            // Luz más adelantada que la llama, para iluminar la sala.
+            const pos = torchPosition(t, 0.5);
+            return { x: pos.x, y: wh * TORCH_HEIGHT + 0.4, z: pos.z };
+        });
+        this.blockers = floor.wallRects.map((r) => ({ x: r.x, z: r.y, hw: r.w / 2, hd: r.d / 2, top: wh }));
+        const kit = readyDungeonKit(th.kit);
+        this.shell = this.buildShell(def, floor, kit);
+        if (!kit && th.kit !== undefined)
+            void loadDungeonKit(th.kit).then((k) => {
+                if (this.disposed || !k) return;
+                this.torchRig.dispose();
+                disposeWithHalo(this.shell);
+                this.shell = this.buildShell(def, floor, k);
+                this.applyKit(k, floor);
+                this.buildDecor(floor, true);
+            });
         const own = (m: Mesh): Mesh => {
             m.parent = this.root;
             return m;
         };
 
-        // Suelo: una baldosa por celda con un poco de variación de tono por instancia.
-        const rng = new Rng(floor.index * 31 + 5);
-        const floorTiles: Array<{ x: number; y: number; z: number }> = [];
-        // Bajo el agua de los estanques no hay losas: se ve el fondo oscuro.
-        const wet = (x: number, z: number): boolean =>
-            floor.pools.some((p) => waterDistance(p, { x, y: z }) < -ts * 0.35);
-        // El hueco de una escalera alta de bajada tampoco lleva losas.
-        const pit = new Set((floor.downStairs?.tall?.cells ?? []).map((k) => k.r * floor.cols + k.c));
-        for (let r = 0; r < floor.rows; r++)
-            for (let c = 0; c < floor.cols; c++)
-                if (
-                    floor.cells[r * floor.cols + c] &&
-                    !pit.has(r * floor.cols + c) &&
-                    !wet((c + 0.5) * ts, (r + 0.5) * ts)
-                )
-                    floorTiles.push({ x: (c + 0.5) * ts, y: 0, z: (r + 0.5) * ts });
-        const tile = own(staticMesh(scene, 'd_baldosa', 'dFloor'));
-        // El color del tema va en el material, como en los muros: Babylon recorta la luz a 1 antes de
-        // multiplicar por el color de la instancia, y con el tema en la instancia el suelo llegaba al
-        // tope siendo casi negro y ninguna antorcha podía aclararlo.
-        tile.material = textured(mat(scene, 'dFloorMat', th.floor), staticTexture(scene, th.floorTex ?? 'baldosa'));
-        const pieceScale = ts / MODEL_TILE;
-        tile.thinInstanceSetBuffer(
-            'matrix',
-            matrices(floorTiles.map((t) => ({ ...t, sx: pieceScale, sz: pieceScale }))),
-            16,
-            true,
-        );
-        const colors = new Float32Array(floorTiles.length * 4);
-        floorTiles.forEach((_, i) => {
-            const k = 1 + rng.range(-th.floorVariation, th.floorVariation);
-            colors.set([k, k, k, 1], i * 4);
-        });
-        tile.thinInstanceSetBuffer('color', colors, 4, true);
-        tile.receiveShadows = true;
-        tile.isPickable = false;
-        // Junta oscura bajo las baldosas.
-        // Con escalera alta de bajada, la junta rodea su hueco en cuatro franjas.
-        const underMat = mat(scene, 'dUnderMat', [th.floor[0] * 0.35, th.floor[1] * 0.35, th.floor[2] * 0.35]);
-        const pitCells = floor.downStairs?.tall?.cells ?? [];
-        const hole = pitCells.length
-            ? {
-                  x0: Math.min(...pitCells.map((k) => k.c)) * ts,
-                  x1: (Math.max(...pitCells.map((k) => k.c)) + 1) * ts,
-                  z0: Math.min(...pitCells.map((k) => k.r)) * ts,
-                  z1: (Math.max(...pitCells.map((k) => k.r)) + 1) * ts,
-              }
-            : null;
-        const strips = hole
-            ? [
-                  { x0: 0, x1: floor.width, z0: 0, z1: hole.z0 },
-                  { x0: 0, x1: floor.width, z0: hole.z1, z1: floor.depth },
-                  { x0: 0, x1: hole.x0, z0: hole.z0, z1: hole.z1 },
-                  { x0: hole.x1, x1: floor.width, z0: hole.z0, z1: hole.z1 },
-              ]
-            : [{ x0: 0, x1: floor.width, z0: 0, z1: floor.depth }];
-        for (const [i, r] of strips.entries()) {
-            if (r.x1 - r.x0 <= 0 || r.z1 - r.z0 <= 0) continue;
-            const under = own(
-                MeshBuilder.CreateGround(
-                    i ? `dUnder${i}` : 'dUnder',
-                    { width: r.x1 - r.x0, height: r.z1 - r.z0 },
-                    scene,
-                ),
-            );
-            under.position.set((r.x0 + r.x1) / 2, -0.02, (r.z0 + r.z1) / 2);
-            under.material = underMat;
-            under.isPickable = false;
-        }
-
-        // Muros (CDX-MAZ-00b): sólo la cara de roca que linda con una celda transitable,
-        // con hiladas continuas entre módulos; sin caras internas que delaten el montaje
-        // al ver entre muros. Textura sin juntas en todos los temas: las juntas van en la geometría
-        // y el color del tema (`th.wall`) la tiñe. Por eso `wallTex` del tema ya no se usa en el muro.
-        const wallMat = textured(mat(scene, 'dWallMat', th.wall, true), staticTexture(scene, 'muro_piedra'));
-        wallMat.unfreeze();
-        wallMat.backFaceCulling = false;
-        wallMat.twoSidedLighting = true;
-        wallMat.freeze();
-        const wall = own(staticMesh(scene, 'd_muro_cara', 'dWall'));
-        wall.material = wallMat;
-        const exposed = floor.wallTiles.flatMap(({ c, r }) =>
-            ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).flatMap(([dx, dz]) => {
-                const column = c + dx;
-                const row = r + dz;
-                if (column < 0 || row < 0 || column >= floor.cols || row >= floor.rows || floor.cells[row * floor.cols + column] !== 1)
-                    return [];
-                return [yawMatrix((c + 0.5) * ts, 0, (r + 0.5) * ts, yawOf(dx, dz), pieceScale, wh / MODEL_WALL_HEIGHT, pieceScale)];
-            }),
-        );
-        wall.thinInstanceSetBuffer('matrix', packMatrices(exposed), 16, true);
-        wall.isPickable = false;
-        wall.receiveShadows = true;
-        const cap = own(staticMesh(scene, 'd_remate', 'dWallTop'));
-        cap.material = mat(scene, 'dWallTopMat', th.wallTop, true);
-        cap.thinInstanceSetBuffer(
-            'matrix',
-            matrices(
-                floor.wallTiles.map((t) => ({
-                    x: (t.c + 0.5) * ts,
-                    y: wh + 0.01,
-                    z: (t.r + 0.5) * ts,
-                    sx: pieceScale,
-                    sz: pieceScale,
-                })),
-            ),
-            16,
-            true,
-        );
-        cap.isPickable = false;
-        this.blockers = floor.wallRects.map((r) => ({ x: r.x, z: r.y, hw: r.w / 2, hd: r.d / 2, top: wh }));
-
-        // Antorchas: soporte quieto y fuego animado por instancias (TorchRig:
-        // nucleo, halo, humo y chispa; 4 draw calls por piso). La luz real la
-        // ponen las mas cercanas en la atmosfera, con su propio parpadeo.
-        // Contrato O9: ancla en el plano de pared exacto, yaw = atan2(ny, nx),
-        // offset frontal 0 (la malla lo lleva). La luz sigue con offset 0.5 m.
-        const torchY = wh * 0.62;
-        const _TORCH_BRACKET_OFFSET = 0; // O9: el modelo ya no necesita asomarse
-        const TORCH_FLAME_OFFSET = 0.22; // CDX-MAZ-00b: la llama sobre la mecha (anclas.json)
-        const TORCH_LAMP_OFFSET = 0.5; // luz más delante para iluminar la sala
-        const bracket = own(staticMesh(scene, 'd_antorcha', 'dTorch'));
-        bracket.material = mat(scene, 'dTorchMat', [0.22, 0.16, 0.1], true);
-        bracket.thinInstanceSetBuffer(
-            'matrix',
-            packMatrices(
-                floor.torches.map((t) => torchBracketMatrix(t, torchY)),
-            ),
-            16,
-            true,
-        );
-        bracket.isPickable = false;
-        this.torchRig = new TorchRig(scene, floor.torches, torchY + 0.36, floor.theme.torchColor ?? def.light.torch.color, TORCH_FLAME_OFFSET);
-        this.torchRig.attachTo(this.root);
-        this.lamps = floor.torches.map((t) => {
-            const pos = torchPosition(t, TORCH_LAMP_OFFSET);
-            return { x: pos.x, y: torchY + 0.4, z: pos.z };
-        });
-
         // Escaleras: subida = peldaños que suben hacia un arco; bajada = boca negra con marco.
         // Solo si hay una escalera baja: con las dos altas quedaba sin malla y no se borraba nunca.
         let stoneMat: StandardMaterial | null = null;
-        const stone = (): StandardMaterial =>
-            (stoneMat ??= textured(
-                mat(scene, 'dStairMat', th.wall.map((v) => Math.min(1, v * 1.25)) as Rgb),
-                staticTexture(scene, 'muro'),
-            ));
+        const stone = (): StandardMaterial => (stoneMat ??= this.stone('dStairMat', th.wall, 1.25));
         // Escaleras altas de Codex (CDX-MAZ-00): se recorren; el fondo negro tapa el final.
         const tallStair = (s: DungeonStairs, kind: 'up' | 'down'): void => {
             const t = s.tall!;
@@ -465,7 +373,9 @@ export class DungeonFloorView {
             stairs.position.set(t.origin.x, 0, t.origin.y);
             stairs.rotation.y = t.rotation;
             stairs.scaling.set(t.scale[0], 1, t.scale[1]);
-            stairs.material = mat(scene, `dTall-${kind}Mat`, [1, 1, 1]);
+            const tallMat = mat(scene, `dTall-${kind}Mat`, [1, 1, 1]);
+            stairs.material = tallMat;
+            this.tallStairs.push({ mesh: stairs, mat: tallMat });
             stairs.receiveShadows = true;
             const back = own(staticMesh(scene, t.design.backdrop, `dTallBack-${kind}`));
             back.position.copyFrom(stairs.position);
@@ -484,8 +394,8 @@ export class DungeonFloorView {
             stairs.rotation.y = s.rotation;
             stairs.material = stone();
             goldOutline(stairs);
-            const parts: Mesh[] = [stairs];
-            tagPickable(parts, { kind: 'up' });
+            tagPickable([stairs], { kind: 'up' });
+            this.upStairs = stairs;
         }
         if (floor.downStairs?.tall) tallStair(floor.downStairs, 'down');
         else if (floor.downStairs) {
@@ -537,18 +447,276 @@ export class DungeonFloorView {
         this.buildDoors(floor, openDoors);
         this.buildBreakables(floor, broken);
         this.buildProps(floor);
-        this.buildDecor(floor);
+        this.buildDecor(floor, false);
+        if (kit) this.applyKit(kit, floor);
     }
 
-    /** Utilería del kit base (DUN-OBST-01): una malla con thin instances por pieza. */
-    private buildDecor(floor: DungeonFloor): void {
+    /** Suelo, muros, remates y antorchas del piso. */
+    private buildShell(def: DungeonDef, floor: DungeonFloor, kit: DungeonKit | null): TransformNode {
+        const scene = this.scene;
+        const ts = floor.tileSize;
+        const wh = def.wallHeight;
+        const th = floor.theme;
+        const shell = new TransformNode(`dShell-${floor.index}`, scene);
+        shell.parent = this.root;
+        const own = (m: Mesh): Mesh => {
+            m.parent = shell;
+            return m;
+        };
+
+        // Suelo: una baldosa por celda con un poco de variación de tono por instancia.
+        const rng = new Rng(floor.index * 31 + 5);
+        const floorTiles: Array<{ x: number; y: number; z: number }> = [];
+        // Bajo el agua de los estanques no hay losas: se ve el fondo oscuro.
+        const wet = (x: number, z: number): boolean =>
+            floor.pools.some((p) => waterDistance(p, { x, y: z }) < -ts * 0.35);
+        // El hueco de una escalera alta de bajada tampoco lleva losas.
+        const pit = new Set((floor.downStairs?.tall?.cells ?? []).map((k) => k.r * floor.cols + k.c));
+        for (let r = 0; r < floor.rows; r++)
+            for (let c = 0; c < floor.cols; c++)
+                if (
+                    floor.cells[r * floor.cols + c] &&
+                    !pit.has(r * floor.cols + c) &&
+                    !wet((c + 0.5) * ts, (r + 0.5) * ts)
+                )
+                    floorTiles.push({ x: (c + 0.5) * ts, y: 0, z: (r + 0.5) * ts });
+        const pieceScale = ts / MODEL_TILE;
+        if (!kit) {
+            const tile = own(staticMesh(scene, 'd_baldosa', 'dFloor'));
+            // El color del tema va en el material, como en los muros: Babylon recorta la luz a 1 antes de
+            // multiplicar por el color de la instancia, y con el tema en la instancia el suelo llegaba al
+            // tope siendo casi negro y ninguna antorcha podía aclararlo.
+            tile.material = textured(mat(scene, 'dFloorMat', th.floor), staticTexture(scene, th.floorTex ?? 'baldosa'));
+            tile.thinInstanceSetBuffer(
+                'matrix',
+                matrices(floorTiles.map((t) => ({ ...t, sx: pieceScale, sz: pieceScale }))),
+                16,
+                true,
+            );
+            const colors = new Float32Array(floorTiles.length * 4);
+            floorTiles.forEach((_, i) => {
+                const k = 1 + rng.range(-th.floorVariation, th.floorVariation);
+                colors.set([k, k, k, 1], i * 4);
+            });
+            tile.thinInstanceSetBuffer('color', colors, 4, true);
+            tile.receiveShadows = true;
+            tile.isPickable = false;
+        }
+        // Junta oscura bajo las baldosas.
+        // Con escalera alta de bajada, la junta rodea su hueco en cuatro franjas.
+        const underMat = mat(scene, 'dUnderMat', [th.floor[0] * 0.35, th.floor[1] * 0.35, th.floor[2] * 0.35]);
+        const pitCells = floor.downStairs?.tall?.cells ?? [];
+        const hole = pitCells.length
+            ? {
+                  x0: Math.min(...pitCells.map((k) => k.c)) * ts,
+                  x1: (Math.max(...pitCells.map((k) => k.c)) + 1) * ts,
+                  z0: Math.min(...pitCells.map((k) => k.r)) * ts,
+                  z1: (Math.max(...pitCells.map((k) => k.r)) + 1) * ts,
+              }
+            : null;
+        const strips = hole
+            ? [
+                  { x0: 0, x1: floor.width, z0: 0, z1: hole.z0 },
+                  { x0: 0, x1: floor.width, z0: hole.z1, z1: floor.depth },
+                  { x0: 0, x1: hole.x0, z0: hole.z0, z1: hole.z1 },
+                  { x0: hole.x1, x1: floor.width, z0: hole.z0, z1: hole.z1 },
+              ]
+            : [{ x0: 0, x1: floor.width, z0: 0, z1: floor.depth }];
+        for (const [i, r] of strips.entries()) {
+            if (r.x1 - r.x0 <= 0 || r.z1 - r.z0 <= 0) continue;
+            const under = own(
+                MeshBuilder.CreateGround(
+                    i ? `dUnder${i}` : 'dUnder',
+                    { width: r.x1 - r.x0, height: r.z1 - r.z0 },
+                    scene,
+                ),
+            );
+            // Las juntas de los kits son de verdad (11 cm): el fondo va por debajo.
+            under.position.set((r.x0 + r.x1) / 2, kit ? -0.12 : -0.02, (r.z0 + r.z1) / 2);
+            under.material = underMat;
+            under.isPickable = false;
+        }
+
+        // Muros (CDX-MAZ-00b): sólo la cara de roca que linda con una celda transitable,
+        // con hiladas continuas entre módulos; sin caras internas que delaten el montaje
+        // al ver entre muros. Textura sin juntas en todos los temas: las juntas van en la geometría
+        // y el color del tema (`th.wall`) la tiñe. Por eso `wallTex` del tema ya no se usa en el muro.
+        if (!kit) {
+            const wallMat = textured(mat(scene, 'dWallMat', th.wall, true), staticTexture(scene, 'muro_piedra'));
+            wallMat.unfreeze();
+            wallMat.backFaceCulling = false;
+            wallMat.twoSidedLighting = true;
+            wallMat.freeze();
+            const wall = own(staticMesh(scene, 'd_muro_cara', 'dWall'));
+            wall.material = wallMat;
+            const exposed = floor.wallTiles.flatMap(({ c, r }) =>
+                (
+                    [
+                        [1, 0],
+                        [-1, 0],
+                        [0, 1],
+                        [0, -1],
+                    ] as const
+                ).flatMap(([dx, dz]) => {
+                    const column = c + dx;
+                    const row = r + dz;
+                    if (
+                        column < 0 ||
+                        row < 0 ||
+                        column >= floor.cols ||
+                        row >= floor.rows ||
+                        floor.cells[row * floor.cols + column] !== 1
+                    )
+                        return [];
+                    return [
+                        yawMatrix(
+                            (c + 0.5) * ts,
+                            0,
+                            (r + 0.5) * ts,
+                            yawOf(dx, dz),
+                            pieceScale,
+                            wh / MODEL_WALL_HEIGHT,
+                            pieceScale,
+                        ),
+                    ];
+                }),
+            );
+            wall.thinInstanceSetBuffer('matrix', packMatrices(exposed), 16, true);
+            wall.isPickable = false;
+            wall.receiveShadows = true;
+        }
+        const cap = own(staticMesh(scene, 'd_remate', 'dWallTop'));
+        cap.material = mat(scene, 'dWallTopMat', kit ? kitCapColor(kit) : th.wallTop, true);
+        cap.thinInstanceSetBuffer(
+            'matrix',
+            matrices(
+                floor.wallTiles.map((t) => ({
+                    x: (t.c + 0.5) * ts,
+                    y: wh + 0.01,
+                    z: (t.r + 0.5) * ts,
+                    sx: pieceScale,
+                    sz: pieceScale,
+                })),
+            ),
+            16,
+            true,
+        );
+        cap.isPickable = false;
+
+        // Antorchas: soporte quieto y fuego animado por instancias (TorchRig:
+        // nucleo, halo, humo y chispa; 4 draw calls por piso). La luz real la
+        // ponen las mas cercanas en la atmosfera, con su propio parpadeo.
+        // Contrato O9: ancla en el plano de pared exacto, yaw = atan2(ny, nx),
+        // offset frontal 0 (la malla lo lleva). La luz sigue con offset 0.5 m.
+        const torchY = wh * TORCH_HEIGHT;
+        const TORCH_FLAME_OFFSET = 0.22; // CDX-MAZ-00b: la llama sobre la mecha (anclas.json)
+        if (kit) {
+            const lampY = torchY - KIT_LAMP_DROP;
+            buildKitShell(scene, shell, kit, floor, wh, floorTiles, lampY);
+            const flame = kitFlame(kit);
+            this.torchRig = new TorchRig(
+                scene,
+                floor.torches,
+                lampY + flame.height,
+                th.torchColor ?? def.light.torch.color,
+                flame.offset,
+            );
+            this.torchRig.attachTo(shell);
+            return shell;
+        }
+        const bracket = own(staticMesh(scene, 'd_antorcha', 'dTorch'));
+        bracket.material = mat(scene, 'dTorchMat', [0.22, 0.16, 0.1], true);
+        bracket.thinInstanceSetBuffer(
+            'matrix',
+            packMatrices(floor.torches.map((t) => torchBracketMatrix(t, torchY))),
+            16,
+            true,
+        );
+        bracket.isPickable = false;
+        this.torchRig = new TorchRig(
+            scene,
+            floor.torches,
+            torchY + 0.36,
+            floor.theme.torchColor ?? def.light.torch.color,
+            TORCH_FLAME_OFFSET,
+        );
+        this.torchRig.attachTo(shell);
+
+        return shell;
+    }
+
+    /** Material de piedra suelta que `tintStone` pone a juego con el kit cuando está. */
+    private stone(name: string, wall: Rgb, k: number, occluding = false): StandardMaterial {
+        const m = textured(
+            mat(this.scene, name, wall.map((v) => Math.min(1, v * k)) as Rgb, occluding),
+            staticTexture(this.scene, 'muro'),
+        );
+        this.stoneMats.push({ mat: m, k });
+        return m;
+    }
+
+    /** Lo que el kit cambia fuera de suelo y muros: escalera corta de subida, puertas y piedra suelta. */
+    private applyKit(kit: DungeonKit, floor: DungeonFloor): void {
+        // Las escaleras altas conservan su dibujo, con la piedra del tema.
+        for (const t of this.tallStairs) {
+            muteColors(t.mesh, 0.15);
+            this.stoneMats.push({ mat: t.mat, k: 1.35 });
+        }
+        if (this.doorWood) {
+            this.doorWood.unfreeze();
+            this.doorWood.diffuseColor = new Color3(...KIT_DOOR_WOOD);
+            this.doorWood.freeze();
+        }
+        this.tintStone(kit);
+        const up = floor.upStairs;
+        if (!up.tall) {
+            this.upStairs?.dispose();
+            const stairs = kitUpStairs(this.scene, kit, up);
+            stairs.parent = this.root;
+            goldOutline(stairs);
+            tagPickable([stairs], { kind: 'up' });
+            this.upStairs = stairs;
+        }
+        // El marco del kit ya trae jambas y dintel: sobran los postes y las hojas llegan hasta él.
+        for (const m of this.doorFrames) m.dispose();
+        this.doorFrames.length = 0;
+        for (const l of this.leaves) {
+            l.x -= Math.cos(l.closed) * DOOR_POST;
+            l.z += Math.sin(l.closed) * DOOR_POST;
+            l.width += DOOR_POST;
+        }
+        this.leafScaleY = 1.1;
+        for (const d of this.doorEls.values())
+            for (const i of d.leaves)
+                this.leafMesh?.thinInstanceSetMatrixAt(i, this.leafMatrix(this.leaves[i]!, d.t), true);
+    }
+
+    /** Piedra suelta (escalera, orilla, postes de puerta) del color de los muros del kit. */
+    private tintStone(kit: DungeonKit): void {
+        for (const { mat: m, k } of this.stoneMats) {
+            m.unfreeze();
+            m.diffuseColor = new Color3(...(kit.stone.map((v) => Math.min(1, v * k)) as Rgb));
+            m.freeze();
+        }
+    }
+
+    /** Utilería del piso (DUN-OBST-01): una malla con thin instances por pieza. `late`: sólo la del kit recién leído. */
+    private buildDecor(floor: DungeonFloor, late: boolean): void {
         const byPiece = new Map<string, typeof floor.decor>();
         for (const d of floor.decor) byPiece.set(d.piece, [...(byPiece.get(d.piece) ?? []), d]);
+        const kit = readyDungeonKit(floor.theme.kit);
+        let kitMat: StandardMaterial | null = null;
         for (const [piece, list] of byPiece) {
+            const ofKit = piece.startsWith('dz_');
+            // La del kit espera a que se lea; el resto ya está puesta.
+            if (ofKit ? !hasStaticPiece(piece) : late) continue;
             // La utilería lleva el color que pintó el modelista en COLOR_0.
             const mesh = libraryMesh(this.scene, piece, `dDecor-${piece}`);
             mesh.parent = this.root;
-            mesh.material = mat(this.scene, `dDecor-${piece}Mat`, [1, 1, 1]);
+            mesh.material =
+                ofKit && kit
+                    ? (kitMat ??= kitMaterial(this.scene, kit, 'dKitDecorMat', false))
+                    : mat(this.scene, `dDecor-${piece}Mat`, [1, 1, 1]);
             mesh.thinInstanceSetBuffer(
                 'matrix',
                 rotatedMatrices(list.map((d) => ({ x: d.pos.x, y: d.y, z: d.pos.y, rot: d.rotation }))),
@@ -563,31 +731,33 @@ export class DungeonFloorView {
     /** Piezas decorativas de utilería (crip_* de utileria_cripta.glb). */
     private buildProps(floor: DungeonFloor): void {
         if (floor.props.length === 0) return;
-        void cryptPropModel(this.scene).then((container) => {
-            if (this.disposed) {
+        void cryptPropModel(this.scene)
+            .then((container) => {
+                if (this.disposed) {
+                    container.dispose();
+                    return;
+                }
+                const nodeMap = new Map<string, AbstractMesh>();
+                for (const mesh of container.meshes) {
+                    nodeMap.set(mesh.name, mesh);
+                }
+                for (const prop of floor.props) {
+                    const node = nodeMap.get(prop.piece);
+                    if (!node) continue;
+                    const root = new TransformNode(`dProp-${prop.piece}-${hashId(String(prop.pos.x))}`, this.scene);
+                    root.parent = this.root;
+                    root.position.set(prop.pos.x, 0, prop.pos.y);
+                    root.rotation.y = prop.rotation;
+                    root.scaling.setAll(prop.scale);
+                    const clone = node.clone(prop.piece + '-' + floor.index, root) as AbstractMesh;
+                    clone.receiveShadows = true;
+                    clone.isPickable = false;
+                }
                 container.dispose();
-                return;
-            }
-            const nodeMap = new Map<string, AbstractMesh>();
-            for (const mesh of container.meshes) {
-                nodeMap.set(mesh.name, mesh);
-            }
-            for (const prop of floor.props) {
-                const node = nodeMap.get(prop.piece);
-                if (!node) continue;
-                const root = new TransformNode(`dProp-${prop.piece}-${hashId(String(prop.pos.x))}`, this.scene);
-                root.parent = this.root;
-                root.position.set(prop.pos.x, 0, prop.pos.y);
-                root.rotation.y = prop.rotation;
-                root.scaling.setAll(prop.scale);
-                const clone = node.clone(prop.piece + '-' + floor.index, root) as AbstractMesh;
-                clone.receiveShadows = true;
-                clone.isPickable = false;
-            }
-            container.dispose();
-        }).catch((e: unknown) => {
-            console.warn('[dungeon] no se pudo cargar utileria_cripta.glb', e);
-        });
+            })
+            .catch((e: unknown) => {
+                console.warn('[dungeon] no se pudo cargar utileria_cripta.glb', e);
+            });
     }
 
     /** Estanques: agua oscura a ras de suelo con un corro de piedras de orilla. */
@@ -605,7 +775,11 @@ export class DungeonFloorView {
             // Un disco por círculo del estanque (principal y lóbulos); las piedras de orilla solo
             // donde el borde de un círculo no queda dentro del agua de otro.
             waterCircles(p).forEach((c, ci) => {
-                const disc = MeshBuilder.CreateDisc(`dPool-${p.id}-${ci}`, { radius: c.radius, tessellation: 48 }, this.scene);
+                const disc = MeshBuilder.CreateDisc(
+                    `dPool-${p.id}-${ci}`,
+                    { radius: c.radius, tessellation: 48 },
+                    this.scene,
+                );
                 disc.parent = this.root;
                 disc.rotation.x = Math.PI / 2;
                 disc.position.set(c.x, 0.012, c.y);
@@ -628,10 +802,7 @@ export class DungeonFloorView {
         const th = floor.theme;
         const rim = staticMesh(this.scene, 'd_estanque_piedra', 'dPoolRim');
         rim.parent = this.root;
-        rim.material = textured(
-            mat(this.scene, 'dPoolRimMat', th.wall.map((v) => Math.min(1, v * 1.1)) as Rgb),
-            staticTexture(this.scene, 'muro'),
-        );
+        rim.material = this.stone('dPoolRimMat', th.wall, 1.1);
         rim.thinInstanceSetBuffer('matrix', packMatrices(rimMats), 16, true);
         rim.isPickable = false;
         rim.receiveShadows = true;
@@ -662,13 +833,13 @@ export class DungeonFloorView {
                     yawMatrix(d.x + u.x * s * (half - 0.16), 0, d.y + u.z * s * (half - 0.16), yaw, 1, 1, depth),
                 );
             lintels.push(yawMatrix(d.x, 0, d.y, yaw, d.span, 1, (ts + 0.24) / 0.52));
-            const width = half - 0.32;
+            const width = half - DOOR_POST;
             const first = this.leaves.length;
             for (const s of [-1, 1]) {
                 // Bisagra junto al poste; cerrada apunta al centro del hueco y abierta, hacia dentro de la sala.
                 this.leaves.push({
-                    x: d.x + u.x * s * (half - 0.32),
-                    z: d.y + u.z * s * (half - 0.32),
+                    x: d.x + u.x * s * (half - DOOR_POST),
+                    z: d.y + u.z * s * (half - DOOR_POST),
                     closed: yawOf(-u.x * s, -u.z * s),
                     open: yawOf(n.x, n.z),
                     width,
@@ -679,10 +850,7 @@ export class DungeonFloorView {
             this.doorEls.set(d.id, { leaves: [first, first + 1], t, target: t });
         }
         const th = floor.theme;
-        const stone = textured(
-            mat(this.scene, 'dDoorStone', th.wall.map((v) => Math.min(1, v * 1.2)) as Rgb, true),
-            staticTexture(this.scene, 'muro'),
-        );
+        const stone = this.stone('dDoorStone', th.wall, 1.2, true);
         for (const [piece, list] of [
             ['d_puerta_poste', posts],
             ['d_puerta_dintel', lintels],
@@ -692,10 +860,12 @@ export class DungeonFloorView {
             m.material = stone;
             m.thinInstanceSetBuffer('matrix', packMatrices(list), 16, true);
             m.isPickable = false;
+            this.doorFrames.push(m);
         }
         const leaf = staticMesh(this.scene, 'd_puerta_hoja', 'dDoorLeaf');
         leaf.parent = this.root;
-        leaf.material = mat(this.scene, 'dDoorWood', [0.42, 0.27, 0.15], true);
+        this.doorWood = mat(this.scene, 'dDoorWood', [0.42, 0.27, 0.15], true);
+        leaf.material = this.doorWood;
         const leafT = (i: number): number => [...this.doorEls.values()].find((d) => d.leaves.includes(i))?.t ?? 0;
         leaf.thinInstanceSetBuffer(
             'matrix',
@@ -717,7 +887,7 @@ export class DungeonFloorView {
         while (delta > Math.PI) delta -= 2 * Math.PI;
         while (delta < -Math.PI) delta += 2 * Math.PI;
         const e = t * t * (3 - 2 * t);
-        return yawMatrix(l.x, 0, l.z, l.closed + delta * e, l.width, 1, 1);
+        return yawMatrix(l.x, 0, l.z, l.closed + delta * e, l.width, this.leafScaleY, 1);
     }
 
     /** Jarras, barriles y cajas (thin instances con clic) y sus cascotes al romperse.
@@ -957,6 +1127,8 @@ export class DungeonFloorView {
         this.torchRig.dispose();
         for (const g of this.chestClips) g.dispose();
         disposeWithHalo(this.root);
+        // La piedra que el kit dejó sin malla (postes, escalera base).
+        for (const { mat: m } of this.stoneMats) m.dispose(false, true);
     }
 }
 
@@ -964,7 +1136,12 @@ export class DungeonFloorView {
  * Boca de la cripta en el mundo abierto: dos pilares, dintel, losa de bajada
  * oscura y unas piedras alrededor. Toda la pieza responde al clic.
  */
-export function buildCryptEntrance(scene: Scene, def: DungeonDef, ground: HeightField, name = 'cryptEntrance'): TransformNode {
+export function buildCryptEntrance(
+    scene: Scene,
+    def: DungeonDef,
+    ground: HeightField,
+    name = 'cryptEntrance',
+): TransformNode {
     const e = def.entrance;
     const root = new TransformNode(name, scene);
     root.position.set(e.x, ground.sample(e.x, e.y), e.y);

@@ -60,6 +60,7 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Para elegir:** cuatro sonidos de crítico «¡trininín!» (campanillas, cantado, marimba y acordeón) y la campanada de antes, en Opciones › Sonido; suenan al elegirlos | CRIT-SON-01 | Cuál queda de serie |
 | **Ya en el juego, provisional:** cuatro hechizos del Cazador tardan más en volver, para cumplir tu regla de daño por enfriamiento: Carcaj final 27,5 s (antes 20), Horno de mangle 12,5 s (antes 9), Flecha de relámpago 10 s (antes 8) y Flecha de pólvora 8 s (antes 7) | BAR-02 | Si las cifras te sirven |
 | **Decisión nueva:** ya no hay un árbol encima del personaje al llegar a la Piedra de Villa Raspadura. Las demás Piedras no se han revisado | VILLA-01 | Si reviso y despejo también las demás |
+| **Ya en el juego, provisional:** los diez kits de mazmorra de Codex, uno por piso y vuelta a empezar cada diez: cripta de losa, osario, casona, bodega, bosque, mina, túnel, pantano, huaca y lava | CDX-MAZ-01…10 | Si apruebas el aspecto de cada tema, sus adornos y el color de las puertas |
 | **Decisión nueva:** con aguacero, la luz azulada pone la piedra de un azul muy fuerte | VILLA-01 | Si lo suavizo |
 
 # Probar en el juego

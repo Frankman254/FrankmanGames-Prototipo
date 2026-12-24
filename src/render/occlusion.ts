@@ -23,25 +23,41 @@ export const MAX_OCCLUSION_CIRCLES = 4;
 const circles: Vector4[] = Array.from({ length: MAX_OCCLUSION_CIRCLES }, () => new Vector4(0, 0, 0, 0));
 /** Mismos círculos, pero con profundidad lineal como la textura de PaintStyle. */
 const paintCircles: Vector4[] = Array.from({ length: MAX_OCCLUSION_CIRCLES }, () => new Vector4(0, 0, 0, 0));
+/**
+ * Pendiente del plano vertical que pasa por el personaje (profundidad por píxel hacia arriba): x con
+ * la profundidad del búfer, y con la lineal. Lo que queda más allá de ese plano está DETRÁS del
+ * personaje aunque su parte alta quede más cerca de la cámara (la pared a su espalda) y no se recorta.
+ */
+const slope = new Vector4(0, 0, 0, 0);
+export function readOcclusionSlope(): Readonly<Vector4> {
+    return slope;
+}
+export const OCCLUSION_SLOPE_UNIFORM = 'occSlope';
 /** Acceso de lectura a los círculos screen-space (para inyectarlos en el pase de profundidad). */
 export function readOcclusionCircles(): readonly Vector4[] {
     return circles;
 }
 export const OCCLUSION_UNIFORM_NAMES = circles.map((_, i) => `occCircle${i}`);
-export const OCCLUSION_FRAGMENT_UNIFORMS = OCCLUSION_UNIFORM_NAMES.map((name) => `uniform vec4 ${name};`).join('\n');
+/** Todo lo que un pase con recorte tiene que enlazar: los círculos y la pendiente. */
+export const OCCLUSION_ALL_UNIFORMS = [...OCCLUSION_UNIFORM_NAMES, OCCLUSION_SLOPE_UNIFORM];
+export const OCCLUSION_FRAGMENT_UNIFORMS = OCCLUSION_ALL_UNIFORMS.map((name) => `uniform vec4 ${name};`).join('\n');
 export const OCCLUSION_CUT_GLSL = `
   // 1 = recortar del todo; 0 = no tocar. c.z = radio en píxeles, c.w = profundidad del personaje.
-  float occlusionCutAt(vec4 c, float depth) {
+  // k = pendiente del plano vertical del personaje: por encima de su centro, lo que pasa de ese plano está detrás.
+  float occlusionCutSlope(vec4 c, float depth, float k) {
     if (c.z <= 0.0 || depth >= c.w) return 0.0;
+    if (depth >= c.w + k * max(0.0, gl_FragCoord.y - c.y)) return 0.0;
     float d = length(gl_FragCoord.xy - c.xy) / c.z;
     return 1.0 - smoothstep(0.65, 1.0, d);
   }
-  float occlusionCut(vec4 c) { return occlusionCutAt(c, gl_FragCoord.z); }
+  float occlusionCutAt(vec4 c, float depth) { return occlusionCutSlope(c, depth, occSlope.y); }
+  float occlusionCut(vec4 c) { return occlusionCutSlope(c, gl_FragCoord.z, occSlope.x); }
 `;
 
 /** Comparte los mismos círculos con otros pases, especialmente el contorno de pintura. */
 export function bindOcclusionUniforms(effect: Pick<Effect, 'setVector4'>): void {
     paintCircles.forEach((c, i) => effect.setVector4(OCCLUSION_UNIFORM_NAMES[i]!, c));
+    effect.setVector4(OCCLUSION_SLOPE_UNIFORM, slope);
 }
 
 const occludingMaterials = new WeakSet<Material>();
@@ -95,13 +111,14 @@ export class OcclusionPlugin extends MaterialPluginBase {
 
     override getUniforms(): { ubo: Array<{ name: string; size: number; type: string }>; fragment: string } {
         return {
-            ubo: OCCLUSION_UNIFORM_NAMES.map((name) => ({ name, size: 4, type: 'vec4' })),
+            ubo: OCCLUSION_ALL_UNIFORMS.map((name) => ({ name, size: 4, type: 'vec4' })),
             fragment: `#ifdef OCCLUSION_CUT\n${OCCLUSION_FRAGMENT_UNIFORMS}\n#endif\n`,
         };
     }
 
     override bindForSubMesh(ubo: UniformBuffer): void {
         circles.forEach((c, i) => ubo.updateVector4(`occCircle${i}`, c));
+        ubo.updateVector4(OCCLUSION_SLOPE_UNIFORM, slope);
     }
 
     override getCustomCode(shaderType: string): { [pointName: string]: string } | null {
@@ -190,6 +207,8 @@ export class OcclusionController {
         const h = this.engine.getRenderHeight();
         camera.getViewMatrix().multiplyToRef(camera.getProjectionMatrix(), viewProj);
         const step = this.fadeSeconds > 0 ? dt / this.fadeSeconds : 1;
+        const reverse = this.engine.useReverseDepthBuffer;
+        let sloped = false;
         for (let i = 0; i < MAX_OCCLUSION_CIRCLES; i++) {
             const t = targets[i];
             const c = circles[i]!;
@@ -211,7 +230,10 @@ export class OcclusionController {
             const clipZ = clip.z;
             // Radio en píxeles: la distancia en pantalla de un punto a `radius` metros por encima.
             Vector4.TransformCoordinatesFromFloatsToRef(t.x, t.y + t.radius, t.z, viewProj, clip);
-            const ry = clip.w > 0 ? Math.abs(clip.y / clip.w - ny) * 0.5 * h : 0;
+            const up = clip.w > 0 ? (clip.y / clip.w - ny) * 0.5 * h : 0;
+            const ry = Math.abs(up);
+            const dz = clip.w > 0 ? (clip.z / clip.w - nz) * 0.5 : 0;
+            const dClipZ = clip.z - clipZ;
             c.x = (nx * 0.5 + 0.5) * w;
             c.y = (ny * 0.5 + 0.5) * h;
             c.z = ry * this.strength[i]!;
@@ -223,11 +245,16 @@ export class OcclusionController {
             // DepthRenderer(false) guarda vDepthMetric, no gl_FragCoord.z. Se reproduce
             // aquí su conversión para que el árbol y el personaje sean comparables.
             const ortho = camera.mode === Camera.ORTHOGRAPHIC_CAMERA;
-            const reverse = this.engine.useReverseDepthBuffer;
             const half = this.engine.isNDCHalfZRange;
             const min = ortho ? (!reverse && half ? 0 : 1) : reverse && half ? camera.minZ : half ? 0 : camera.minZ;
             const max = ortho ? (reverse && half ? 0 : 1) : reverse && half ? 0 : camera.maxZ;
             pc.w = ((reverse ? -clipZ : clipZ) + min) / (min + max) - 1e-4;
+            // Una sola pendiente para todos: la del primero (el jugador); entre personajes cercanos casi no cambia.
+            if (!sloped && up > 0) {
+                sloped = true;
+                slope.x = dz / up;
+                slope.y = (reverse ? -dClipZ : dClipZ) / (min + max) / up;
+            }
         }
     }
 }

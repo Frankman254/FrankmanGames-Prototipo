@@ -44,6 +44,8 @@ export interface DungeonDecorDef {
   /** Piezas por cada 100 baldosas de suelo. */
   per100Cells: number;
   pieces: DungeonDecorPieceDef[];
+  /** Adornos del kit de cada tema (CDX-MAZ): sustituyen a `pieces` en sus pisos. */
+  byTheme: Record<string, DungeonDecorPieceDef[]>;
 }
 
 export interface DungeonSpawnDef {
@@ -298,17 +300,26 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
   const themeCycle = cyc.map((_, i) => r.child('themeCycle').str(cyc as unknown as Record<string, unknown>, String(i), Object.keys(themes)));
   const dc = r.child('decor');
   const dv = o['decor'] === undefined ? { per100Cells: 0, pieces: [] } : dc.obj(o['decor']);
-  const decor: DungeonDecorDef = {
-    per100Cells: dc.num(dv, 'per100Cells', { min: 0, max: 20, def: 0 }),
-    pieces: (dv['pieces'] === undefined ? [] : dc.arr(dv, 'pieces')).map((raw, i) => {
-      const pc2 = dc.child(`pieces[${i}]`);
+  const decorPieces = (list: readonly unknown[], where: string): DungeonDecorPieceDef[] =>
+    list.map((raw, i) => {
+      const pc2 = dc.child(`${where}[${i}]`);
       const pv = pc2.obj(raw);
       const fpc = pc2.child('footprint');
       const fp = pc2.arr(pv, 'footprint');
       if (fp.length !== 2) pc2.fail('footprint', 'se esperaba [ancho, fondo]');
       const footprint: [number, number] = [fpc.num(fp as unknown as Record<string, unknown>, '0', { min: 0.05, max: 1.5 }), fpc.num(fp as unknown as Record<string, unknown>, '1', { min: 0.05, max: 1.5 })];
       return { piece: pc2.str(pv, 'piece'), weight: pc2.num(pv, 'weight', { min: 0.01 }), solid: pv['solid'] === true, corner: pv['corner'] === true, footprint, lift: pc2.num(pv, 'lift', { min: 0, max: 5, def: 0 }) };
-    }),
+    });
+  const byThemeRaw = dv['byTheme'] === undefined ? {} : dc.child('byTheme').obj(dv['byTheme']);
+  const byTheme: Record<string, DungeonDecorPieceDef[]> = {};
+  for (const id of Object.keys(byThemeRaw)) {
+    if (!themes[id]) dc.fail('byTheme', `tema desconocido: ${id}`);
+    byTheme[id] = decorPieces(dc.child('byTheme').arr(byThemeRaw, id), `byTheme.${id}`);
+  }
+  const decor: DungeonDecorDef = {
+    per100Cells: dc.num(dv, 'per100Cells', { min: 0, max: 20, def: 0 }),
+    pieces: dv['pieces'] === undefined ? [] : decorPieces(dc.arr(dv, 'pieces'), 'pieces'),
+    byTheme,
   };
 
   const floors = r.arr(o, 'floors').map((raw, i): DungeonFloorDef => {

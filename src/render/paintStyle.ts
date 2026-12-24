@@ -9,6 +9,7 @@ import { Effect, PostProcess, type Camera, type DepthRenderer, type Scene } from
 import { bindWindDepthMaterials, type WindDepthSync } from './windDepthMaterials';
 import {
     bindOcclusionUniforms,
+    OCCLUSION_ALL_UNIFORMS,
     OCCLUSION_CUT_GLSL,
     OCCLUSION_FRAGMENT_UNIFORMS,
     OCCLUSION_UNIFORM_NAMES,
@@ -163,7 +164,7 @@ export class PaintStyle {
                 'depthRange',
                 'gradeMode',
                 'grade',
-                ...OCCLUSION_UNIFORM_NAMES,
+                ...OCCLUSION_ALL_UNIFORMS,
             ],
             ['depthSampler'],
             1,

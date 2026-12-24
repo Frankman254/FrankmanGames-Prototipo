@@ -6,6 +6,7 @@
 import type { TransformNode } from '@babylonjs/core';
 import { goldOutline } from '../render/interactOutline';
 import type { GameData } from '../data';
+import { loadDungeonKit } from '../render/dungeonKit';
 import { CRYPT_DUNGEON_ID, themedLight, type DungeonDef } from '../data/dungeonSchema';
 import type { DungeonFloorMapDef, ManualObject } from '../data/dungeonFloorMap';
 import type { ArenaView } from '../render/arenaView';
@@ -815,6 +816,8 @@ export class CryptScene {
         this.floor = f.index;
         this.floorData = f;
         this.floorView = new DungeonFloorView(v.scene, this.def, f, this.opened, this.openedDoors, this.broken);
+        // El piso siguiente ya tiene su kit leído cuando se baje.
+        void loadDungeonKit(this.def.themes[this.def.floors[f.index + 1]?.theme ?? '']?.kit);
         this.host.ground.flatHeight = 0;
         v.atmosphere.setInterior(themedLight(this.def.light, f.theme), this.floorView.lamps);
         v.rig.blockers = this.floorView.blockers;

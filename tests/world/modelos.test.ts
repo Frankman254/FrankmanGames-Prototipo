@@ -26,6 +26,17 @@ describe('assets/models', () => {
         // Piezas fijas y catálogos estáticos para instanciar desde datos.
         const FIXED = [
             'mazmorra.glb',
+            // CDX-MAZ-01…10: kits de mazmorra por tema.
+            'mazmorra_losa.glb',
+            'mazmorra_osario.glb',
+            'mazmorra_casona.glb',
+            'mazmorra_bodega.glb',
+            'mazmorra_bosque.glb',
+            'mazmorra_mina.glb',
+            'mazmorra_tunel.glb',
+            'mazmorra_pantano.glb',
+            'mazmorra_huaca.glb',
+            'mazmorra_lava.glb',
             'vegetacion.glb',
             'vegetacion_lod.glb',
             'corotu.glb',

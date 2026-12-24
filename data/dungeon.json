@@ -16,7 +16,7 @@
   "tileSize": 1.5,
   "wallHeight": 3.2,
   "corridorWidth": 3,
-  "_themeCycle": "DUN-TEMA-01 (creador, 2026-12-09): el piso n (1 = el primero) usa el tema (n − 1) mod 10 de esta lista y cada diez pisos vuelve a empezar. Los monstruos siguen por tramo de nivel. Mientras Codex no entregue el kit mazmorra_<tema>.glb, el tema usa el kit base con sus colores. Nombres PROPUESTA.",
+  "_themeCycle": "DUN-TEMA-01 (creador, 2026-12-09): el piso n (1 = el primero) usa el tema (n − 1) mod 10 de esta lista y cada diez pisos vuelve a empezar. Los monstruos siguen por tramo de nivel. Cada tema con `kit` se dibuja con su kit de Blender (CDX-MAZ-01…10); sin él, el kit base con sus colores. Nombres PROPUESTA.",
   "themeCycle": [
     "losa",
     "osario",
@@ -29,9 +29,97 @@
     "huaca",
     "lava"
   ],
-  "_decor": "DUN-OBST-01 (creador, 2026-12-09): obstáculos y adornos del kit base repartidos con semilla junto a los muros. `per100Cells` piezas por cada 100 baldosas de suelo; las sólidas bloquean su baldosa y nunca cortan el camino entre escaleras, cofres y puertas. `corner` va sólo en rincones. PROPUESTA. `footprint` [ancho, fondo] en metros sale de work/codex-cdxmaz00/geometria.json; `lift` sube la pieza (la telaraña cuelga en el rincón alto).",
+  "_decor": "DUN-OBST-01 (creador, 2026-12-09): obstáculos y adornos del kit base repartidos con semilla junto a los muros. `per100Cells` piezas por cada 100 baldosas de suelo; las sólidas bloquean su baldosa y nunca cortan el camino entre escaleras, cofres y puertas. `corner` va sólo en rincones. `byTheme` sustituye la lista por los adornos del kit de cada tema (2026-12-24). PROPUESTA. `footprint` [ancho, fondo] en metros sale de work/codex-cdxmaz00/geometria.json; `lift` sube la pieza (la telaraña cuelga en el rincón alto).",
   "decor": {
     "per100Cells": 1.6,
+    "byTheme": {
+      "losa": [
+        {"piece": "dz_losa_prop_lapida", "weight": 2, "solid": true, "footprint": [0.83, 0.67]},
+        {"piece": "dz_losa_prop_columna", "weight": 2, "solid": true, "footprint": [0.71, 0.69]},
+        {"piece": "dz_losa_prop_brasero", "weight": 2, "solid": true, "footprint": [0.92, 0.91]},
+        {"piece": "dz_losa_prop_cascotes", "weight": 1.5, "solid": false, "footprint": [1.13, 0.93]},
+        {"piece": "dz_losa_prop_urna", "weight": 2, "solid": true, "footprint": [0.56, 0.56]},
+        {"piece": "dz_losa_prop_osario", "weight": 2, "solid": true, "footprint": [0.94, 0.62]},
+        {"piece": "d_telarana", "weight": 1.5, "solid": false, "corner": true, "footprint": [1.06, 0.59], "lift": 2.1}
+      ],
+      "osario": [
+        {"piece": "dz_osario_prop_urna", "weight": 2, "solid": true, "footprint": [0.7, 0.68]},
+        {"piece": "dz_osario_prop_fragmentos", "weight": 1.5, "solid": false, "footprint": [0.69, 0.5]},
+        {"piece": "dz_osario_prop_relicario", "weight": 2, "solid": true, "footprint": [0.82, 0.64]},
+        {"piece": "dz_osario_prop_velas", "weight": 1.5, "solid": false, "footprint": [0.42, 0.32]},
+        {"piece": "dz_osario_prop_cofre", "weight": 2, "solid": true, "footprint": [0.97, 0.72]},
+        {"piece": "dz_osario_prop_ofrenda", "weight": 1.5, "solid": false, "footprint": [0.53, 0.52]},
+        {"piece": "d_telarana", "weight": 1.5, "solid": false, "corner": true, "footprint": [1.06, 0.59], "lift": 2.1}
+      ],
+      "casona": [
+        {"piece": "dz_casona_prop_candelabro", "weight": 2, "solid": true, "footprint": [0.5, 0.56]},
+        {"piece": "dz_casona_prop_aparador", "weight": 2, "solid": true, "footprint": [1.39, 0.75]},
+        {"piece": "dz_casona_prop_baul", "weight": 2, "solid": true, "footprint": [0.94, 0.7]},
+        {"piece": "dz_casona_prop_silla", "weight": 2, "solid": true, "footprint": [0.65, 1.1]},
+        {"piece": "dz_casona_prop_espejo", "weight": 2, "solid": true, "footprint": [1.04, 0.42]},
+        {"piece": "dz_casona_prop_maleta", "weight": 1.5, "solid": false, "footprint": [0.62, 0.36]},
+        {"piece": "d_telarana", "weight": 1.5, "solid": false, "corner": true, "footprint": [1.06, 0.59], "lift": 2.1}
+      ],
+      "bodega": [
+        {"piece": "dz_bodega_prop_tonel", "weight": 2, "solid": true, "footprint": [0.81, 0.73]},
+        {"piece": "dz_bodega_prop_sacos", "weight": 2, "solid": true, "footprint": [0.92, 0.59]},
+        {"piece": "dz_bodega_prop_caja", "weight": 2, "solid": true, "footprint": [0.79, 0.74]},
+        {"piece": "dz_bodega_prop_polea", "weight": 2, "solid": true, "footprint": [0.67, 0.45]},
+        {"piece": "dz_bodega_prop_cuerda", "weight": 1.5, "solid": false, "footprint": [0.77, 0.49]},
+        {"piece": "dz_bodega_prop_farol", "weight": 1.5, "solid": false, "footprint": [0.32, 0.31]},
+        {"piece": "d_telarana", "weight": 1.5, "solid": false, "corner": true, "footprint": [1.06, 0.59], "lift": 2.1}
+      ],
+      "bosque": [
+        {"piece": "dz_bosque_prop_tocon", "weight": 2, "solid": true, "footprint": [1.05, 1.07]},
+        {"piece": "dz_bosque_prop_hongos", "weight": 1.5, "solid": false, "footprint": [0.73, 0.6]},
+        {"piece": "dz_bosque_prop_tronco", "weight": 2, "solid": true, "footprint": [1.37, 0.61]},
+        {"piece": "dz_bosque_prop_nido", "weight": 2, "solid": true, "footprint": [0.99, 0.89]},
+        {"piece": "dz_bosque_prop_farol", "weight": 2, "solid": true, "footprint": [0.68, 0.33]},
+        {"piece": "dz_bosque_prop_losa", "weight": 2, "solid": true, "footprint": [1.09, 0.67]}
+      ],
+      "mina": [
+        {"piece": "dz_mina_prop_vagoneta", "weight": 2, "solid": true, "footprint": [0.94, 0.7]},
+        {"piece": "dz_mina_prop_pico", "weight": 1.5, "solid": false, "footprint": [0.88, 0.54]},
+        {"piece": "dz_mina_prop_pala", "weight": 1.5, "solid": false, "footprint": [0.95, 0.33]},
+        {"piece": "dz_mina_prop_cofre", "weight": 2, "solid": true, "footprint": [0.7, 0.56]},
+        {"piece": "dz_mina_prop_farol", "weight": 2, "solid": true, "footprint": [0.57, 0.39]},
+        {"piece": "dz_mina_prop_mineral", "weight": 2, "solid": true, "footprint": [0.72, 0.76]},
+        {"piece": "d_telarana", "weight": 1.5, "solid": false, "corner": true, "footprint": [1.06, 0.59], "lift": 2.1}
+      ],
+      "tunel": [
+        {"piece": "dz_tunel_prop_tuberia", "weight": 2, "solid": true, "footprint": [1.27, 0.51]},
+        {"piece": "dz_tunel_prop_barril", "weight": 2, "solid": true, "footprint": [0.47, 0.47]},
+        {"piece": "dz_tunel_prop_barrera", "weight": 2, "solid": true, "footprint": [1.17, 0.49]},
+        {"piece": "dz_tunel_prop_poste", "weight": 2, "solid": true, "footprint": [0.66, 0.51]},
+        {"piece": "dz_tunel_prop_escombro", "weight": 1.5, "solid": false, "footprint": [0.92, 0.81]},
+        {"piece": "dz_tunel_prop_rejilla", "weight": 1.5, "solid": false, "footprint": [0.96, 0.64]},
+        {"piece": "d_telarana", "weight": 1.5, "solid": false, "corner": true, "footprint": [1.06, 0.59], "lift": 2.1}
+      ],
+      "pantano": [
+        {"piece": "dz_pantano_prop_mangle", "weight": 2, "solid": true, "footprint": [1.4, 1.12]},
+        {"piece": "dz_pantano_prop_tocon", "weight": 2, "solid": true, "footprint": [0.85, 0.9]},
+        {"piece": "dz_pantano_prop_tablones", "weight": 1.5, "solid": false, "footprint": [1.01, 0.66]},
+        {"piece": "dz_pantano_prop_canas", "weight": 2, "solid": true, "footprint": [0.89, 0.81]},
+        {"piece": "dz_pantano_prop_jaula", "weight": 2, "solid": true, "footprint": [0.7, 0.61]},
+        {"piece": "dz_pantano_prop_farol", "weight": 2, "solid": true, "footprint": [0.69, 0.34]}
+      ],
+      "huaca": [
+        {"piece": "dz_huaca_prop_guardian", "weight": 2, "solid": true, "footprint": [0.84, 0.65]},
+        {"piece": "dz_huaca_prop_vasija", "weight": 2, "solid": true, "footprint": [0.6, 0.6]},
+        {"piece": "dz_huaca_prop_brasero", "weight": 2, "solid": true, "footprint": [0.74, 0.72]},
+        {"piece": "dz_huaca_prop_ofrenda", "weight": 1.5, "solid": false, "footprint": [0.65, 0.65]},
+        {"piece": "dz_huaca_prop_friso", "weight": 2, "solid": true, "footprint": [1.3, 0.52]},
+        {"piece": "dz_huaca_prop_cuenco", "weight": 2, "solid": true, "footprint": [0.72, 0.72]}
+      ],
+      "lava": [
+        {"piece": "dz_lava_prop_yunque", "weight": 2, "solid": true, "footprint": [1.12, 0.61]},
+        {"piece": "dz_lava_prop_brasero", "weight": 2, "solid": true, "footprint": [1.06, 0.84]},
+        {"piece": "dz_lava_prop_cadena", "weight": 2, "solid": true, "footprint": [0.79, 0.61]},
+        {"piece": "dz_lava_prop_escoria", "weight": 2, "solid": true, "footprint": [1.0, 1.19]},
+        {"piece": "dz_lava_prop_canal", "weight": 2, "solid": true, "footprint": [1.24, 0.84]},
+        {"piece": "dz_lava_prop_crisol", "weight": 2, "solid": true, "footprint": [0.79, 0.68]}
+      ]
+    },
     "pieces": [
       {
         "piece": "d_caja",
