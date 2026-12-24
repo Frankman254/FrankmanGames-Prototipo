@@ -40,6 +40,10 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Decisión nueva:** peleas en el servidor. Hoy, al pegar a un monstruo su manada queda para ti y tu grupo; los demás la ven, pero no pueden pegarle ni ser golpeados. El fuego amigo alcanza solo a tu grupo | SRV-02 | Si te gusta así, o prefieres que cualquiera entre en cualquier pelea (ya funciona; se cambia en `data/servidor.json`). Los jefes del mundo, ¿abiertos a todos? |
 | **Decisión nueva:** copias del mapa. Se abre otra con 40 jugadores, con un tope de 50 por copia y 4 copias; los del mismo grupo van juntos | SRV-03 | Si las cifras te sirven y si el jugador puede elegir copia |
 | **Decisión nueva:** al cargar la partida, la zona de inicio nace con el doble de monstruos de lo que piden los datos (en La Iguanera, 23 en vez de 11). Al morir y volver, sale el número correcto. No lo toqué porque cambia el ritmo de la rebanada | SRV-01 | Si corrijo el inicio a 11, o subo los datos para que siempre haya 23 |
+| **Listo para oír:** música y ambiente de la plaza de Navidad, «Nochebuena en el portal» (nombre provisional), en `work/claude-navidad-musica/musica/salida/nochebuena_en_el_portal.mp3` y `navidad_plaza.mp3`. También se corrigió el corte al repetir del guardián y de la fiesta del pueblo | AUD-PUL-02 | Si te gustan el tema, el nombre y el volumen |
+| **Ya en el juego, provisional:** plaza de Navidad con bosque, empedrado, puestos y luz de noche. Los modelos viejos (casas, árbol, nacimiento) siguen hasta que Codex los rehaga; el encargo está en su cola | NAV-PUL-01, CDX-NAV-02 | Si te gusta el aspecto. Falta que lances a Codex |
+| **Ya en el juego, provisional:** los 108 hechizos tienen efecto visual propio. Antes y después en `work/claude-fx-hechizos/laminas/` | HZ-PUL-FX | Cuáles cambiarías |
+| **Ya en el juego, provisional:** ficha de personaje nueva, antes y después en `work/claude-ui-ficha/lamina-antes-despues.png` | UI-FICHA-01 | Si te gusta el orden |
 
 # Probar en el juego
 

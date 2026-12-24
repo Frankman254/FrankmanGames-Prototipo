@@ -3,6 +3,24 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · HZ-PUL-FX, los 108 hechizos con efecto propio (Claude)
+
+- Antes 72 hechizos usaban el efecto genérico de su elemento. Ahora cada uno tiene su firma en `data/spell-fx.json` (`signatures`, PROPUESTA), con piezas compartidas de 3 mallas. El área dibujada sale de la forma que hace daño; las embestidas se pintan desde donde salieron; las curaciones son verdes; cada potenciador tiene su símbolo.
+- Electron: los 108 capturados antes y después. Con 10 lanzadores simulados el fotograma no empeora (11,0 y 9,8 ms de mediana, con unos 2 ms de variación entre rondas). Tras 600 lanzamientos no crecen mallas, materiales ni sistemas; antes sí. Evidencia: `work/claude-fx-hechizos/laminas/`.
+- Pendiente: verlo con varios jugadores reales y en Windows.
+
+## 2026-12-24 · UI-FICHA-01, ficha de personaje (Claude)
+
+- Personaje vivo y nivel arriba, ocho características con icono y efecto en palabras, y lo derivado en ofensa, defensa y utilidad; lo que está a cero va plegado. Al apuntar «+» o «Todo» se ve antes → después con el cálculo real del juego. Reglas y cifras no cambian.
+- Electron: en las 8 características lo prometido coincide con el personaje; sin desbordes a 1280×720 y 1920. Evidencia: `work/claude-ui-ficha/lamina-antes-despues.png` y `final/`.
+- Pendiente: el escenario `criticoV3` se corta en la barra de hechizos porque busca `.hud-hotbar`, que ya no existe; ya fallaba antes. Lo de la ficha pasa.
+
+## 2026-12-24 · NAV-PUL-01, AUD-PUL-02 y LUZ-04, plaza de Navidad, música y luz de noche (Claude)
+
+- Navidad: camino, empedrado, bosque, cerca, puestos, fogatas, bombillos y luz de noche. Electron: mediana 8,3 ms igual que antes, p95 de 9,3 a 10,1 ms, triángulos de 82k a 407k. Los modelos los rehace Codex (CDX-NAV-02). Evidencia: `work/claude-navidad-musica/qa/`.
+- Música: tema propio «Nochebuena en el portal» y ambiente para el mapa (PROPUESTA); bucles del guardián y del pueblo sin hueco; la canción sigue donde iba tras una pelea. Comprobado con medidas y en Electron, no de oído. Evidencia: `work/claude-navidad-musica/musica/salida/`.
+- LUZ-04: de noche el héroe salía negro junto a un farol, en todo el juego. Los modelos usaban una caída de luz distinta a la del suelo; ahora es la misma. Evidencia: `work/claude-arq-0809/qa-nav/shots/hoja.jpg`.
+
 ## 2026-12-24 · SRV-01…03, servidor local con varios jugadores (Claude, coordinador)
 
 - `npm run server -- 45 90` abre un servidor local con bots que se ven y pelean en el mapa del juego. Cada pelea es de un grupo; XP y botín se reparten por ayuda. Al llenarse un mapa se abre otra copia. Sustituye a la PoC anterior (`server/pocServer.ts`), que no tenía combate entre jugadores.
