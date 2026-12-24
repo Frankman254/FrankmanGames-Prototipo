@@ -17,6 +17,14 @@
         "resist.air": -12
       }
     },
+    "saco_practica": {
+      "name": "Saco de práctica",
+      "level": 1,
+      "xp": 0,
+      "lootTable": null,
+      "element": "earth",
+      "stats": {}
+    },
     "sato_grande": {
       "name": "Sato Grande",
       "level": 1,

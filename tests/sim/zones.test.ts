@@ -83,7 +83,7 @@ describe('zonas: datos', () => {
         for (const n of [...Object.values(data.rpg.npcs), ...Object.values(data.rpg.merchants)]) {
             // CLA-CRIPTA2: «dentro de la mazmorra deberia haber un Npc…»: los `crypt` no salen fuera.
             // PN1-26c (creador 2026-12-20): el guardián de la Cueva de los Cocuyos, en su boca de La Cocuyera.
-            if (n.id === 'crypt_warden' || n.id === 'cueva_warden' || n.crypt) continue;
+            if (n.id === 'crypt_warden' || n.id === 'cueva_warden' || n.crypt || ('practice' in n && n.practice)) continue;
             expect(map.zoneAt(n.position)?.safe, n.id).toBe(true);
         }
         const first = map.zoneAt(terrainJson.playerStart)!;

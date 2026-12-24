@@ -384,6 +384,8 @@ export interface ArchetypeDef {
   id: string;
   /** CARACTER-01; ausente = agresivo. */
   temper?: EnemyTemper;
+  /** SACO-01: saco de práctica: no ataca ni muere, y vuelve entero a su sitio al dejar de pegarle. */
+  training?: true;
   maxHealth: number;
   radius: number;
   speed: number;
@@ -529,6 +531,7 @@ export function parseEnemies(raw: unknown): EnemiesDef {
     archetypes[id] = {
       id,
       ...(temper ? { temper } : {}),
+      ...(a['training'] === true ? { training: true as const } : {}),
       maxHealth: c.num(a, 'maxHealth', { min: 1 }),
       radius: c.num(a, 'radius', { min: 0.1, max: 3 }),
       speed: c.num(a, 'speed', { min: 0, max: 50 }),

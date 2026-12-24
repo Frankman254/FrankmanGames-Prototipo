@@ -1175,6 +1175,29 @@
         ]
       }
     },
+    "saco_practica": {
+      "kind": "gltf",
+      "file": "assets/models/saco_practica.glb",
+      "yawDeg": 90,
+      "runSpeed": 1.6,
+      "height": 1.9,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Caminar",
+        "run": "Caminar",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
     "comejen_nido": {
       "kind": "gltf",
       "file": "assets/models/comejen_nido.glb",
@@ -3275,6 +3298,19 @@
           "trim": [0.722, 0.337, 0.122],
           "hair": [0.612, 0.408, 0.22],
           "gear": [0.173, 0.094, 0.051]
+        }
+      }
+    },
+    "enemy.saco_practica": {
+      "template": "saco_practica",
+      "scale": 1,
+      "palettes": {
+        "default": {
+          "skin": [0.725, 0.561, 0.345],
+          "cloth": [0.659, 0.196, 0.165],
+          "trim": [0.937, 0.886, 0.769],
+          "hair": [0.851, 0.71, 0.42],
+          "gear": [0.357, 0.227, 0.133]
         }
       }
     },

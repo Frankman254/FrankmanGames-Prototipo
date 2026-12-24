@@ -126,7 +126,10 @@ export class PetKeeper {
                 for (const e of w.enemies.list) {
                     if (e.state === 'dead' || !w.mayHurt(slot.character, e)) continue;
                     // CARACTER-01: la mascota no provoca a quien, quieto, no atacaría a su dueño.
-                    if (e.state === 'idle' && !w.enemies.provokedBy(e, ownerRef())) continue;
+                    // SACO-01: al saco de práctica solo le pega mientras su dueño lo tiene de blanco.
+                    if (e.def.training) {
+                        if (slot.player.attackTarget !== e.id) continue;
+                    } else if (e.state === 'idle' && !w.enemies.provokedBy(e, ownerRef())) continue;
                     const d = dist(from, e.pos);
                     if (d <= bd) {
                         bd = d;

@@ -83,7 +83,7 @@ export interface CompendiumSources {
         >;
         merchants: Record<string, { name: string; stock: readonly { itemId: string }[] }>;
     };
-    archetypes: Record<string, { maxHealth: number; speed: number; attack: { range: number } }>;
+    archetypes: Record<string, { training?: true; maxHealth: number; speed: number; attack: { range: number } }>;
     zones: readonly {
         id: string;
         name: string;
@@ -119,7 +119,7 @@ export function buildCompendium(sources: CompendiumSources): Compendium {
         }
     }
     const droppedBy = new Map<string, string[]>();
-    const creatures = Object.entries(content.enemies).map(([id, e]): CompendiumCreature => {
+    const creatures = Object.entries(content.enemies).filter(([id]) => !archetypes[id]?.training).map(([id, e]): CompendiumCreature => {
         const table = e.lootTable ? content.lootTables[e.lootTable] : undefined;
         const seen = new Set<string>();
         const drops: CompendiumDrop[] = [];

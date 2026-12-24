@@ -1450,7 +1450,11 @@ function currentPlace(): SavePlace {
               ? 'Villa Raspadura'
               : worldInfo().zone;
     // JL-254: guardar la sala si el jugador está dentro de una casa (no la barriada).
-    const houseRoom = houses?.inside && !houses.inBarriada && !houses.inNavidad ? (houses.currentRoom ?? null) : null;
+    // SACO-01: tampoco el templo de práctica: se carga junto a quien lleva a él.
+    const houseRoom =
+        houses?.inside && !houses.inBarriada && !houses.inNavidad && !houses.inPractice
+            ? (houses.currentRoom ?? null)
+            : null;
     return {
         scene: inside ? 'dungeon' : 'overworld',
         dungeon: inside ? crypt!.def.id : null,
@@ -1957,6 +1961,17 @@ menus?.onSession((s) => {
             // Con la charla abierta el mundo no acepta órdenes de andar, y «Vamos.» la cierra.
             world.setDialogue(null);
             if (b) orderBoat(b);
+        }
+        if (e.type === 'practice' && houses) {
+            const room = houses;
+            const order = e.order;
+            // Cambiar de mundo dentro de la charla la dejaría a medias: se cierra antes.
+            menus?.closeDialogue();
+            if (order === 'enter') {
+                if (!room.inside && room.enterPractice({ ...world.player.pos })) npcView.setVisible(true);
+            } else if (order === 'leave') {
+                if (room.inPractice) room.leave();
+            } else room.setBags(order.bags);
         }
         if (e.type === 'npcClip') npcView.playGesture(e.npcId, e.clip);
         // DUN-07: recompensa del guardián.

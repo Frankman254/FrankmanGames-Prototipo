@@ -2195,6 +2195,24 @@
       "base": "melee",
       "stealLootRadius": 2.5,
       "look": { "color": [0.16, 0.28, 0.2], "height": 0.86 }
+    },
+    "saco_practica": {
+      "_estado": "PROPUESTA",
+      "_rol": "SACO-01 (creador, 2026-12-24): saco de boxeo del templo de práctica. training: no ataca ni muere; se rellena al vaciarse y vuelve a su sitio a los 4 s. Su ataque no se usa.",
+      "training": true,
+      "maxHealth": 1500,
+      "radius": 0.45,
+      "speed": 1.6,
+      "sightRange": 0,
+      "leashRange": 40,
+      "acquireSeconds": 1,
+      "preferredRange": 0,
+      "retreatRange": 0,
+      "staggerDamage": 0,
+      "staggerSeconds": 0,
+      "corpseSeconds": 0,
+      "look": { "mesh": "cylinder", "color": [0.72, 0.56, 0.35], "height": 1.9 },
+      "attack": { "effect": "damage", "range": 0, "cooldown": 1, "telegraphSeconds": 1, "attackSeconds": 0, "recoverSeconds": 1, "shape": { "type": "circle", "radius": 0.5 }, "damageMin": 0, "damageMax": 0 }
     }
   }
 }

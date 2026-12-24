@@ -51,6 +51,7 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Ya en el juego, provisional:** lo que pediste el 2026-12-24 de vitalidad, potencia, puntería y fichas. Son tuyas las cifras de Ojo de halcón. Son propuestas mías: 5 de vida por nivel (para que nadie pierda vida al quitar el multiplicador de Vitalidad), coste +2 % por nivel, Ojo de halcón con 6 s de duración y 16 de enfriamiento, y cinco enfriamientos del Cazador más largos. Capturas en `work/claude-lote24/qa/shots/bloque1/` | HZ-POTENCIA | Si las cifras propuestas te sirven al jugar |
 | **Ya en el juego, provisional:** distancias de empujar y atraer, habilidades de los monstruos, Lluvia de flechas con 16 s de enfriamiento y Baldazo de guarapo con 5,5 s, y la campanada del crítico, que aquí no se puede escuchar | HZ-CONTROL, CRIT-TEXTO | Si las distancias se sienten bien y si la campanada te gusta |
 | **Ya en el juego, provisional:** Pócima del bautizo (150), Pócima de tintes (150) y Pócima de otra piel (300), en la botica | POCIMAS-ASPECTO | Nombres, precios y dónde se consiguen |
+| **Ya en el juego, provisional:** Patio de los Sacos, con Chelo Yute y Tomasa Cabuya, y el modelo del saco y de la sala | SACO-01 | Nombres, sitio y aspecto |
 
 # Probar en el juego
 

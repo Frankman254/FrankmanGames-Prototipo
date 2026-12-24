@@ -7,7 +7,9 @@ const comp = buildCompendium({ content: data.rpg, archetypes: data.enemies.arche
 
 describe('compendio', () => {
     it('lista todas las criaturas, objetos y zonas de los datos', () => {
-        expect(comp.creatures).toHaveLength(Object.keys(data.rpg.enemies).length);
+        // SACO-01: el saco de práctica no es una criatura que se encuentre por ahí.
+        const criaturas = Object.keys(data.rpg.enemies).filter((id) => !data.enemies.archetypes[id]!.training);
+        expect(comp.creatures.map((c) => c.id).sort()).toEqual(criaturas.sort());
         expect(comp.items).toHaveLength(Object.keys(data.rpg.items).length);
         expect(comp.zones).toHaveLength(data.zones.zones.length);
     });

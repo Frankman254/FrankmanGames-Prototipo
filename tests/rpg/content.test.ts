@@ -38,15 +38,17 @@ describe('contenido RPG', () => {
             ),
         ).toHaveLength(3);
         expect(Object.keys(c.enemies).length).toBeGreaterThanOrEqual(6);
-        for (const e of Object.values(c.enemies)) expect(e.lootTable).not.toBeNull();
+        // SACO-01: el saco de práctica no suelta nada.
+        for (const [id, e] of Object.entries(c.enemies))
+            if (id !== 'saco_practica') expect(e.lootTable, id).not.toBeNull();
     });
 
-    it('mantiene las 73 fichas actuales cuando no tienen familia', () => {
+    it('mantiene las 74 fichas actuales cuando no tienen familia', () => {
         const enemies = content().enemies;
         const existing = Object.fromEntries(Object.entries(enemies).filter(([id]) => !newArchetypes.includes(id)));
 
-        // PN1-14 añade sato_grande.
-        expect(Object.keys(existing)).toHaveLength(73);
+        // PN1-14 añade sato_grande; SACO-01, saco_practica.
+        expect(Object.keys(existing)).toHaveLength(74);
         expect(Object.values(existing).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);
     });
 

@@ -2,7 +2,7 @@
 # los cuatro comejenes y, con `-- duendes`, los tres duendes. Comprueba los cinco clips, el presupuesto
 # de data/art/fabrica.json (criatura o jefe), UV, pesos, materiales por ranura de paleta, la altura
 # prevista y que la malla apoye en el suelo (z mínima cerca de 0) en cada clip.
-#   Blender -b --factory-startup --python scripts/blender/validar_comejenes.py [-- comejenes|duendes]
+#   Blender -b --factory-startup --python scripts/blender/validar_comejenes.py [-- comejenes|duendes|practica]
 import json
 import os
 import sys
@@ -26,6 +26,8 @@ GRUPOS = {
         'duende_escondedor': ('criatura', 0.70, 1.00),
         'duende_ladron': ('criatura', 0.72, 1.02),
     },
+    # SACO-01: el saco del templo de práctica.
+    'practica': {'saco_practica': ('criatura', 1.7, 2.0)},
 }
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 grupo = args[0] if args else 'comejenes'

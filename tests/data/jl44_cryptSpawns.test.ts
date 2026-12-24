@@ -6,7 +6,7 @@ const enemies = enemiesJson.enemies as Record<string, {
     name: string;
     level: number;
     xp: number;
-    lootTable: string;
+    lootTable: string | null;
     element: string;
     stats?: Record<string, number>;
 }>;

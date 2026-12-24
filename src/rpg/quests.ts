@@ -23,6 +23,7 @@ import type {
     NpcDef,
     NpcMarker,
     NpcMarkerState,
+    PracticeOrder,
     QuestDef,
     QuestObjectiveDef,
     QuestSaveData,
@@ -775,6 +776,8 @@ export interface DialogueStep {
     leaveDungeon: boolean;
     /** PN1-06: la opción pedía subir a la lancha. */
     boardBoat?: boolean;
+    /** SACO-01: orden al templo de práctica. */
+    practice?: PracticeOrder;
 }
 
 const OFFER = '@offer:';
@@ -796,6 +799,7 @@ export class Conversation {
     private enterDungeonId: string | undefined = undefined;
     private leave = false;
     private board = false;
+    private practice: PracticeOrder | undefined = undefined;
 
     constructor(
         private readonly content: RpgContent,
@@ -849,6 +853,7 @@ export class Conversation {
         this.enterDungeonId = undefined;
         this.leave = false;
         this.board = false;
+        this.practice = undefined;
         const next = o.run();
         const openShop = this.shop;
         const clip = this.clip;
@@ -857,6 +862,7 @@ export class Conversation {
         const id = {
             ...(this.enterDungeonId === undefined ? {} : { enterDungeonId: this.enterDungeonId }),
             ...(this.board ? { boardBoat: true } : {}),
+            ...(this.practice === undefined ? {} : { practice: this.practice }),
         };
         if (next === null) return { view: null, openShop, clip, enterDungeon, ...id, leaveDungeon };
         this.node = next;
@@ -930,6 +936,7 @@ export class Conversation {
             }
             if (a.type === 'leaveDungeon') this.leave = true;
             if (a.type === 'boardBoat') this.board = true;
+            if (a.type === 'practice') this.practice = a.order;
             if (a.type === 'setFlag') this.log.setFlag(a.flag);
         }
         return next;

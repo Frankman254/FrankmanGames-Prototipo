@@ -887,7 +887,7 @@ export class World implements SessionWorld {
         for (const m of Object.values(this.content.merchants))
             if (!m.devOnly && !m.crypt) place(m.id, m.id, m.position);
         for (const n of Object.values(this.content.npcs))
-            if (n.merchantId === null && !n.crypt) place(n.id, null, this.npcAt.get(n.id) ?? n.position);
+            if (n.merchantId === null && !n.crypt && !n.practice) place(n.id, null, this.npcAt.get(n.id) ?? n.position);
     }
 
     /**
@@ -946,6 +946,12 @@ export class World implements SessionWorld {
                       this.seed,
                   )
                 : null;
+    }
+
+    /** SACO-01: retira un enemigo en el acto, sin muerte ni recompensa. */
+    removeEnemy(id: number): void {
+        this.enemies.remove(id);
+        this.enemyActors.delete(id);
     }
 
     /** Modo edición: la zona `zoneId` ya no existe; sus monstruos quietos se retiran. */

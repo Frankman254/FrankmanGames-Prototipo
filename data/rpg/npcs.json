@@ -1872,6 +1872,153 @@
           }
         }
       }
+    },
+    "practice_guide": {
+      "name": "Chelo Yute",
+      "title": "Aprendiz del Patio de los Sacos",
+      "position": {
+        "x": 134.5,
+        "y": 126.5
+      },
+      "look": "default",
+      "model": "npc.guardia_h",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "¿Un hechizo nuevo y nadie a quien tirárselo? En el Patio de los Sacos pegas todo lo que quieras: los sacos no se quejan ni devuelven el golpe.",
+            "options": [
+              {
+                "text": "Llévame al patio.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "enter"
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "¿Qué se hace allá?",
+                "next": "what"
+              }
+            ]
+          },
+          "what": {
+            "text": "La maestra Tomasa te pone uno, tres, cinco u ocho sacos. El piso tiene aros pintados cada dos metros, para que veas hasta dónde llega lo tuyo. Allá no se gana experiencia ni botín.",
+            "options": [
+              {
+                "text": "Llévame al patio.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "enter"
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "practice_master": {
+      "name": "Tomasa Cabuya",
+      "title": "Maestra del Patio de los Sacos",
+      "position": {
+        "x": 17.4,
+        "y": 4.6
+      },
+      "look": "elder",
+      "practice": true,
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Los rellené yo misma, así que pega sin pena. ¿Con cuántos sacos quieres probar?",
+            "options": [
+              {
+                "text": "Con uno.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "bags",
+                    "bags": 1
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Con tres, bien juntos.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "bags",
+                    "bags": 3
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Con cinco.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "bags",
+                    "bags": 5
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Con ocho, en corro.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "bags",
+                    "bags": 8
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Quítalos todos.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "bags",
+                    "bags": 0
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Quiero volver al pueblo.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "leave"
+                  }
+                ],
+                "next": null
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "_pjh02": "PJ-H02 (2026-11-29): `model` elige el cuerpo nuevo (hombre o mujer) y la ropa por oficio, entradas `npc.*` de data/assets.json; también en los mercaderes con diálogo."

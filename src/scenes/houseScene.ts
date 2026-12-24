@@ -22,6 +22,7 @@ import {
     casaRoomStart,
 } from '../world/casaCreador';
 import { BARRIADA, barriadaInicio, barriadaPiedra, barriadaSolids } from '../world/barriada';
+import { BAG_ARCHETYPE, PRACTICA, bagSpots, practicaSolids } from '../world/practica';
 import { NAVIDAD, navidadInicio, navidadPiedra, navidadSolids } from '../world/navidad';
 import { surfaceHeight, type Platform } from '../world/steps';
 import type { SwitchableHeightField } from '../world/switchableGround';
@@ -76,7 +77,7 @@ export function castleGate(p: HouseProp): HouseDoor {
 
 const REACH = 1.6;
 
-type RoomId = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo' | 'barriada' | 'navidad' | 'pescadores';
+type RoomId = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo' | 'barriada' | 'navidad' | 'pescadores' | 'practica';
 
 /** Casa del creador en el mapa (landmark `casa_creador` o `casa_creador_espejo`). */
 export interface CreatorHouseProp extends HouseProp {
@@ -211,6 +212,17 @@ export const ROOMS: Record<RoomId, Room> = {
             { node: 'mesa_redes_modelo', pos: { x: 5.16, y: 2.23 }, profession: 'fisher' },
         ],
     },
+    // SACO-01: templo de práctica (src/world/practica.ts), al que lleva Chelo desde Villa Raspadura.
+    practica: {
+        name: 'Patio de los Sacos',
+        width: PRACTICA.ancho,
+        depth: PRACTICA.fondo,
+        zoom: 16,
+        model: 'templo_practica_interior',
+        solids: practicaSolids(),
+        start: { ...PRACTICA.inicio },
+        exit: { mesh: { x: PRACTICA.ancho / 2, y: 0.2 }, pos: { x: PRACTICA.ancho / 2, y: 1.5 } },
+    },
 };
 
 type Target =
@@ -281,6 +293,7 @@ const ROOM_PIECES: Record<RoomId, ReadonlyArray<readonly [string, string]>> = {
     barriada: [],
     navidad: [],
     pescadores: [],
+    practica: [],
 };
 
 export class HouseScene {
@@ -474,6 +487,27 @@ export class HouseScene {
     /** NAV-03: viaje de la Piedra Pintada `navidad`; al salir se vuelve a `back`. */
     enterNavidad(back: Vec2): boolean {
         return this.enter({ door: back, outside: { ...back }, rotDeg: 0 }, 'navidad');
+    }
+
+    /** SACO-01: lleva al templo de práctica, con un saco puesto; al salir se vuelve a `back`. */
+    enterPractice(back: Vec2): boolean {
+        if (!this.enter({ door: back, outside: { ...back }, rotDeg: 0 }, 'practica')) return false;
+        const w = this.host.world();
+        for (const n of Object.values(w.content.npcs)) if (n.practice) w.placeInteriorNpc(n.id, null, PRACTICA.maestra);
+        this.setBags(1);
+        return true;
+    }
+
+    /** SACO-01: cambia los sacos del patio por `count`, del nivel del jugador. */
+    setBags(count: number): void {
+        if (this.room !== 'practica') return;
+        const w = this.host.world();
+        for (const e of w.enemies.list.filter((x) => x.def.training)) w.removeEnemy(e.id);
+        for (const at of bagSpots(count)) w.spawnEnemy(BAG_ARCHETYPE, at, w.character.level);
+    }
+
+    get inPractice(): boolean {
+        return this.room === 'practica';
     }
 
     /**

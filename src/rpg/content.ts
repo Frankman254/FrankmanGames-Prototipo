@@ -4,6 +4,7 @@
 // Todo número es PROPUESTA y vive en los JSON.
 import { MAKEOVER_PARTS, type MakeoverPart } from './makeover';
 import { Reader } from '../data/validate';
+import { MAX_BAGS } from '../world/practica';
 import type { FishRules, ShoalRules } from '../sim/shoals';
 import { DEFAULT_POINT_COSTS, type PointCost } from './statCapital';
 import type { GatherNodeDef, ProfessionsDef, RecipeDef } from './professions';
@@ -1401,9 +1402,16 @@ function parseCondition(r: Reader, raw: unknown): DialogueCondition {
 
 function parseAction(r: Reader, raw: unknown): DialogueAction {
     const o = r.obj(raw);
-    const type = r.str(o, 'type', ['acceptQuest', 'completeQuest', 'openShop', 'playClip', 'enterDungeon', 'leaveDungeon', 'boardBoat', 'setFlag']);
+    const type = r.str(o, 'type', ['acceptQuest', 'completeQuest', 'openShop', 'playClip', 'enterDungeon', 'leaveDungeon', 'boardBoat', 'setFlag', 'practice']);
     if (type === 'openShop' || type === 'leaveDungeon' || type === 'boardBoat') return { type };
     if (type === 'playClip') return { type, clip: r.str(o, 'clip') };
+    if (type === 'practice') {
+        const order = r.str(o, 'order', ['enter', 'leave', 'bags']);
+        if (order !== 'bags') return { type, order: order as 'enter' | 'leave' };
+        const bags = r.num(o, 'bags');
+        if (!Number.isInteger(bags) || bags < 0 || bags > MAX_BAGS) r.fail('bags', `se esperaba un entero de 0 a ${MAX_BAGS}`);
+        return { type, order: { bags } };
+    }
     if (type === 'setFlag') return { type, flag: r.str(o, 'flag') };
     if (type === 'enterDungeon') {
         const floor = o.floor === undefined || o.floor === null ? null : r.num(o, 'floor');
@@ -1490,6 +1498,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
         const model = o['model'] === undefined ? undefined : r.str(o, 'model');
         const crypt = flag(r, o, 'crypt');
         checkLeaveDungeon(crypt);
+        const practice = flag(r, o, 'practice');
         return {
             id,
             name: r.str(o, 'name'),
@@ -1500,6 +1509,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
             merchantId: null,
             dialogue,
             ...(crypt ? { crypt: true } : {}),
+            ...(practice ? { practice: true } : {}),
         };
     };
 }

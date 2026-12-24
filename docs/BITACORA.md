@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · SACO-01, saco de práctica y Patio de los Sacos (Claude)
+
+- Chelo Yute, en el centro de Villa Raspadura, lleva al Patio de los Sacos. Dentro, Tomasa Cabuya pone 1, 3, 5, 8 o ningún saco, del nivel del jugador. Se sale por la puerta o hablando con ella.
+- El saco no ataca, no muere (se rellena), no da experiencia ni pone en combate, y no tiene resistencias. Si lo empujan se queda donde cae y a los 4 s vuelve entero a su sitio. La mascota solo le pega si es el blanco de su dueño.
+- La arena tiene aros cada 2 m para medir alcances. Con 3 y 5 sacos alcanza hasta el salto más corto (Flecha de tuna, 2 m).
+- Nueve pruebas que contaban o recorrían criaturas y PNJ saben ya que el saco no es una criatura y que la maestra vive dentro; ningún tope ni regla cambia para el resto.
+- Electron: empujar 2 m y volver, atraer, saltar por los tres, área, cambiar los sacos y salir por las dos vías. Evidencia: `work/claude-lote24/qa/shots/saco/`.
+
 ## 2026-12-24 · POCIMAS-ASPECTO y UI-LOTE-24, cambiar o eliminar el personaje (Claude)
 
 - Tres pócimas en la botica (`rename_draught`, `dye_draught`, `body_draught`): nombre, colores, y sexo con cara, cejas, peinado y figura. Abren una ventana con el personaje en 3D y sólo se gastan al confirmar un cambio real.

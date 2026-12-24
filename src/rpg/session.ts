@@ -732,6 +732,7 @@ export class GameSession implements GameSessionApi {
             });
         if (step.leaveDungeon) this.character.emit({ type: 'leaveDungeon' });
         if (step.boardBoat) this.character.emit({ type: 'boardBoat' });
+        if (step.practice !== undefined) this.character.emit({ type: 'practice', order: step.practice });
         this.character.emit({ type: 'changed' });
         return step.view;
     }

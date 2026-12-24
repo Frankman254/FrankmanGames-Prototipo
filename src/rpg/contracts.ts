@@ -779,7 +779,12 @@ export type SessionEvent =
     /** CLA-CRIPTA2: el guía de la cripta devuelve al pueblo sin pociones. */
     | { type: 'leaveDungeon' }
     /** PN1-06: el barquero invita a subir a su lancha. */
-    | { type: 'boardBoat' };
+    | { type: 'boardBoat' }
+    /** SACO-01: el templo de práctica: entrar, salir o cambiar cuántos sacos hay. */
+    | { type: 'practice'; order: PracticeOrder };
+
+/** SACO-01: orden al templo de práctica. */
+export type PracticeOrder = 'enter' | 'leave' | { bags: number };
 
 /** Lo que la interfaz usa. La lógica lo implementa en `src/rpg/session.ts`. */
 export interface GameSessionApi {
@@ -1327,6 +1332,8 @@ export type DialogueAction =
     | { type: 'leaveDungeon' }
     /** PN1-06: sube a la lancha atracada en este muelle (sólo el barquero). */
     | { type: 'boardBoat' }
+    /** SACO-01: templo de práctica: entrar, salir o poner `bags` sacos (0 = ninguno). */
+    | { type: 'practice'; order: PracticeOrder }
     /** RUMBO-01: pone una bandera de historia (p. ej. ya preguntó a Eligio por la marca). */
     | { type: 'setFlag'; flag: string };
 
@@ -1366,6 +1373,8 @@ export interface NpcDef {
     dialogue: DialogueDef;
     /** CLA-CRIPTA2: vive dentro de la cripta (ver `MerchantDef.crypt`). */
     crypt?: boolean;
+    /** SACO-01: vive dentro del templo de práctica. */
+    practice?: boolean;
 }
 
 export type NpcMarker = 'available' | 'ready';

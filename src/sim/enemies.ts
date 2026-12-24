@@ -119,6 +119,11 @@ export interface EnemyLevels {
     size?(archetype: string, level: number): number;
 }
 
+/** SACO-01: segundos sin golpes ni empujones hasta que el saco se recompone y vuelve a su sitio. */
+export const TRAINING_RESET_SECONDS = 4;
+/** El saco mira a la entrada del patio. */
+const TRAINING_FACING = -Math.PI / 2;
+
 export class EnemySystem {
     readonly list: Enemy[] = [];
     private readonly scaled = new Map<string, ArchetypeDef>();
@@ -167,7 +172,7 @@ export class EnemySystem {
             prevPos: copy(pos),
             radius: a.radius,
             speed: a.speed,
-            facing: 0,
+            facing: a.training ? TRAINING_FACING : 0,
             path: [],
             home: copy(pos),
             health: a.maxHealth,
@@ -222,6 +227,14 @@ export class EnemySystem {
      */
     damage(e: Enemy, amount: number, emit: (ev: GameEvent) => void): void {
         if (e.state === 'dead') return;
+        if (e.def.training) {
+            // El saco no muere: al vaciarse se rellena, para seguir probando sin parar.
+            e.health = e.health > amount ? e.health - amount : e.def.maxHealth;
+            e.stateTime = 0;
+            e.returning = false;
+            e.path.length = 0;
+            return;
+        }
         e.health = Math.max(0, e.health - amount);
         if (e.health <= 0) {
             enter(e, 'dead');
@@ -282,6 +295,10 @@ export class EnemySystem {
             }
             if (e.fleeing) {
                 this.flee(e, dt, ctx);
+                continue;
+            }
+            if (e.def.training) {
+                this.settleTraining(e, dt, ctx, useRepath);
                 continue;
             }
             this.think(e, dt, ctx, useRepath);
@@ -407,6 +424,26 @@ export class EnemySystem {
             case 'stagger':
                 if (e.stateTime >= a.staggerSeconds) enter(e, 'pursue');
                 return;
+        }
+    }
+
+    /** SACO-01: quieto mientras le pegan; tras una pausa recupera la vida y camina a su sitio. */
+    private settleTraining(e: Enemy, dt: number, ctx: EnemyContext, useRepath: () => boolean): void {
+        const away = distSq(e.pos, e.home) > 0.01;
+        if (!away && e.health >= e.def.maxHealth) e.stateTime = 0;
+        if (e.stateTime < TRAINING_RESET_SECONDS) return;
+        e.health = e.def.maxHealth;
+        if (!away) return;
+        e.returning = true;
+        if (e.path.length === 0 && useRepath()) e.path = ctx.pathfinder.findPath(e.pos, e.home);
+        if (e.path.length > 0) stepAlongPath(e, dt, 1, ctx.grid);
+        // Ya en su sitio, o sin forma de acercarse más.
+        if (distSq(e.pos, e.home) < 0.25 || e.path.length === 0) {
+            if (distSq(e.pos, e.home) < 1) e.pos = copy(e.home);
+            e.returning = false;
+            e.path.length = 0;
+            e.stateTime = 0;
+            e.facing = TRAINING_FACING;
         }
     }
 

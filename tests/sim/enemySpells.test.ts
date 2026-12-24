@@ -17,6 +17,11 @@ describe('hechizos de enemigos', () => {
     it('todos los arquetipos tienen hechizos propios con nombre y estados que existen', () => {
         const data = loadGameData();
         for (const a of Object.values(data.enemies.archetypes)) {
+            // SACO-01: el saco de práctica no ataca.
+            if (a.training) {
+                expect(a.spells).toHaveLength(0);
+                continue;
+            }
             expect(a.spells.length, a.id).toBeGreaterThan(0);
             for (const sp of a.spells) {
                 expect(sp.name.length).toBeGreaterThan(0);

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import enemiesJson from '../../data/rpg/enemies.json';
 
-const enemies = enemiesJson.enemies as Record<string, {
-    element?: string;
-    stats?: Record<string, number>;
-}>;
+type Ficha = { element?: string; stats?: Record<string, number> };
+// SACO-01: el saco de práctica no es una criatura: sin resistencias a propósito, para medir el daño limpio.
+const { saco_practica: saco, ...criaturas } = enemiesJson.enemies;
+const enemies = criaturas as Record<string, Ficha>;
 
 const AFINIDADES: Record<string, { resist: string[]; weak: string }> = {
     water:     { resist: ['water', 'lightning', 'frost'],  weak: 'fire' },
@@ -77,6 +77,10 @@ describe('JL-43 resistencias por elemento — tabla de afinidades', () => {
                 }
             }
         }
+    });
+
+    it('SACO-01: el saco de práctica no resiste ni es débil a nada', () => {
+        expect(saco.stats).toEqual({});
     });
 
     it('todo valor de resistencia está entre −15 y +20', () => {
