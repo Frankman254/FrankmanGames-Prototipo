@@ -24,7 +24,7 @@ import { ChaserView } from './chaserView';
 import { EnemyView } from './enemyView';
 import { levelColor } from '../sim/zones';
 import { loadFx } from '../data/fxSchema';
-import { loadSpellFx } from '../data/spellFxSchema';
+import { loadBodyLooks, loadSpellFx, loadSpellSignatures } from '../data/spellFxSchema';
 import { SpellFx } from './fx/spellFx';
 import { StatusFx } from './fx/statusFx';
 import { FloatingText } from './fx/floatingText';
@@ -221,6 +221,7 @@ export class ArenaView {
             () => this.cursorGround(),
             (out) => this.player.model.socket('handR', out),
             spellProfiles,
+            loadSpellSignatures(),
         );
 
         this.marker = new MoveMarker(this.scene);
@@ -256,6 +257,8 @@ export class ArenaView {
             fx,
             this.heights,
             (id) => this.enemies.heightOf(id) ?? this.heightOfOther(id),
+            this.spellFx.signature?.pieces ?? null,
+            loadBodyLooks(),
         );
         this.floating = new FloatingText(this.scene, fx, this.spellFx.bursts);
         this.reactions = new ReactionFx(this.scene, this.floating);
@@ -481,7 +484,9 @@ export class ArenaView {
               : variant !== baseLook.variant
                 ? { ...baseLook, variant }
                 : baseLook;
-        const rideKey = mount ? `${mount.itemId}#${variant ?? ''}#${colors ? Object.values(colors).join(',') : ''}` : null;
+        const rideKey = mount
+            ? `${mount.itemId}#${variant ?? ''}#${colors ? Object.values(colors).join(',') : ''}`
+            : null;
         const ride = this.mountView.sync(
             rideKey,
             look,
@@ -497,12 +502,19 @@ export class ArenaView {
         // Con las mallas VRoid y un asiento calibrado, se apoya la pelvis directamente en el anclaje animado.
         // Los demás modelos mantienen la medición del lomo por rayos y el seatDrop de cada montura.
         const riderOffset = this.mountView.riderOffset();
-        const calibrated = !!look && riderOffset.calibrated && this.player.model.riderContact?.(this.seatContact) === true;
-        const seat = look ? calibrated ? this.seatContact.y : this.player.model.height * (look.seatDrop ?? RIDE_SEAT_DROP) : 0;
+        const calibrated =
+            !!look && riderOffset.calibrated && this.player.model.riderContact?.(this.seatContact) === true;
+        const seat = look
+            ? calibrated
+                ? this.seatContact.y
+                : this.player.model.height * (look.seatDrop ?? RIDE_SEAT_DROP)
+            : 0;
         let seatFix = 0;
         if (look && rideKey) {
             const key = `${rideKey}|${this.playerLookKey}`;
-            seatFix = calibrated ? this.riderSeat.calibrated(key) : this.riderSeat.update(`${key}|ray`, () => this.measureSeat());
+            seatFix = calibrated
+                ? this.riderSeat.calibrated(key)
+                : this.riderSeat.update(`${key}|ray`, () => this.measureSeat());
         } else if (this.riderSeat.settled) this.riderSeat.reset();
         // CLA-OFI-01: recolectando o pescando, el avatar hace el gesto del oficio.
         const g = world.gathering;

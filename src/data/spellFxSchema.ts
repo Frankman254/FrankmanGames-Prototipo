@@ -1,7 +1,26 @@
 // Validación de perfiles visuales por hechizo (data/spell-fx.json).
 import spellFxJson from '../../data/spell-fx.json';
 import { ELEMENTS, type Element } from '../rpg/contracts';
-import type { SpellFxProfile } from './spellFxTypes';
+import {
+  AIR_PATTERNS,
+  BODY_FORMS,
+  GROUND_MOTIONS,
+  GROUND_PATTERNS,
+  PIECE_CURVES,
+  PIECE_FORMS,
+  PIECE_PLACES,
+  type AirPattern,
+  type BodyForm,
+  type BodyLook,
+  type GroundMotion,
+  type GroundPattern,
+  type PieceCurve,
+  type PieceDef,
+  type PieceForm,
+  type PiecePlace,
+  type SpellFxProfile,
+  type SpellSignature,
+} from './spellFxTypes';
 import { Reader } from './validate';
 
 export function parseSpellFx(raw: unknown): Record<string, SpellFxProfile> {
@@ -212,4 +231,124 @@ function readRange(parent: any, obj: any, key: string): [number, number] {
 
 export function loadSpellFx(): Record<string, SpellFxProfile> {
   return parseSpellFx(spellFxJson);
+}
+
+// ── HZ-PUL-FX: firmas de los hechizos y piezas de los estados ───────────────
+
+function parsePiece(c: Reader, raw: unknown): PieceDef {
+  const o = c.obj(raw);
+  const form = c.str(o, 'form', PIECE_FORMS) as PieceForm;
+  const width = c.num(o, 'width', { min: 0.02, max: 6, def: 0.5 });
+  return {
+    form,
+    pattern: c.str(o, 'pattern', form === 'mark' ? GROUND_PATTERNS : AIR_PATTERNS) as AirPattern | GroundPattern,
+    count: c.num(o, 'count', { int: true, min: 1, max: 40, def: 1 }),
+    width,
+    height: c.num(o, 'height', { min: 0.02, max: 8, def: width }),
+    seconds: c.num(o, 'seconds', { min: 0.05, max: 4, def: 0.6 }),
+    delay: c.num(o, 'delay', { min: 0, max: 3, def: 0 }),
+    place: c.str({ place: 'center', ...o }, 'place', PIECE_PLACES) as PiecePlace,
+    ...(o['radius'] !== undefined ? { radius: c.num(o, 'radius', { min: 0, max: 8 }) } : {}),
+    speed: c.num(o, 'speed', { min: -20, max: 20, def: 0 }),
+    rise: c.num(o, 'rise', { min: -20, max: 20, def: 0 }),
+    lift: c.num(o, 'lift', { min: 0, max: 6, def: 0 }),
+    curve: c.str({ curve: 'pop', ...o }, 'curve', PIECE_CURVES) as PieceCurve,
+    sweep: c.num(o, 'sweep', { min: 10, max: 360, def: 360 }),
+    ...(o['color'] !== undefined ? { color: readRgb(c, o, 'color') } : {}),
+    alpha: c.num(o, 'alpha', { min: 0.05, max: 1, def: 1 }),
+  };
+}
+
+function parsePieces(r: Reader, o: Record<string, unknown>, key: string): PieceDef[] {
+  if (o[key] === undefined) return [];
+  return r.arr(o, key).map((x, i) => parsePiece(r.child(key).child(i), x));
+}
+
+/** Firma visual por hechizo. Las medidas del área no van aquí: salen del hechizo. */
+export function parseSpellSignatures(raw: unknown): Record<string, SpellSignature> {
+  const root = new Reader('spell-fx.json').child('signatures');
+  const all = root.obj((raw as Record<string, unknown>)['signatures']);
+  const out: Record<string, SpellSignature> = {};
+  for (const [id, value] of Object.entries(all)) {
+    const r = root.child(id);
+    const o = r.obj(value);
+    const sig: SpellSignature = {
+      color: readRgb(r, o, 'color'),
+      cast: parsePieces(r, o, 'cast'),
+      land: parsePieces(r, o, 'land'),
+      hit: parsePieces(r, o, 'hit'),
+    };
+    if (o['area'] !== undefined) {
+      const c = r.child('area');
+      const a = c.obj(o['area']);
+      sig.area = {
+        pattern: c.str(a, 'pattern', GROUND_PATTERNS) as GroundPattern,
+        motion: c.str(a, 'motion', GROUND_MOTIONS) as GroundMotion,
+        front: c.num(a, 'front', { min: 0.02, max: 1, def: 0.35 }),
+        seconds: c.num(a, 'seconds', { min: 0.2, max: 3, def: 0.8 }),
+        alpha: c.num(a, 'alpha', { min: 0.1, max: 1, def: 0.9 }),
+      };
+    }
+    if (o['link'] !== undefined) {
+      const c = r.child('link');
+      const l = c.obj(o['link']);
+      sig.link = {
+        pattern: c.str(l, 'pattern', AIR_PATTERNS) as AirPattern,
+        width: c.num(l, 'width', { min: 0.05, max: 2 }),
+        seconds: c.num(l, 'seconds', { min: 0.05, max: 2 }),
+        chain: l['chain'] === true,
+      };
+    }
+    if (o['shot'] !== undefined) {
+      const c = r.child('shot');
+      const s = c.obj(o['shot']);
+      sig.shot = {
+        pattern: c.str(s, 'pattern', AIR_PATTERNS) as AirPattern,
+        width: c.num(s, 'width', { min: 0.05, max: 2 }),
+        length: c.num(s, 'length', { min: 0.05, max: 3 }),
+        arc: s['arc'] === true,
+      };
+    }
+    out[id] = sig;
+  }
+  return out;
+}
+
+/** Lo que lleva encima quien tiene cada estado (`bodies`). */
+export function parseBodyLooks(raw: unknown): Record<string, BodyLook> {
+  const root = new Reader('spell-fx.json').child('bodies');
+  const all = root.obj((raw as Record<string, unknown>)['bodies']);
+  const out: Record<string, BodyLook> = {};
+  for (const [id, value] of Object.entries(all)) {
+    const r = root.child(id);
+    const o = r.obj(value);
+    out[id] = {
+      color: readRgb(r, o, 'color'),
+      pieces: r.arr(o, 'pieces').map((x, i) => {
+        const c = r.child('pieces').child(i);
+        const p = c.obj(x);
+        const width = c.num(p, 'width', { min: 0.05, max: 3, def: 0.3 });
+        return {
+          form: c.str(p, 'form', BODY_FORMS) as BodyForm,
+          pattern: c.str(p, 'pattern', AIR_PATTERNS) as AirPattern,
+          count: c.num(p, 'count', { int: true, min: 1, max: 12, def: 1 }),
+          width,
+          height: c.num(p, 'height', { min: 0.05, max: 3, def: width }),
+          radius: c.num(p, 'radius', { min: 0, max: 2, def: 0.6 }),
+          lift: c.num(p, 'lift', { min: 0, max: 1.5, def: 0.5 }),
+          speed: c.num(p, 'speed', { min: -8, max: 8, def: 1.5 }),
+          alpha: c.num(p, 'alpha', { min: 0.05, max: 1, def: 0.85 }),
+        };
+      }),
+    };
+  }
+  return out;
+}
+
+export function loadSpellSignatures(): Record<string, SpellSignature> {
+  return parseSpellSignatures(spellFxJson);
+}
+
+export function loadBodyLooks(): Record<string, BodyLook> {
+  return parseBodyLooks(spellFxJson);
 }

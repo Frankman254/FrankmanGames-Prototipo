@@ -17,7 +17,9 @@ import type { World } from '../../sim/world';
 import type { Rgb } from '../../world/dayNight';
 import type { HeightField } from '../../world/terrain';
 import { glowMaterial, retire, trail } from './particles';
-import { statusVisualFor } from './statusVisual';
+import type { BodyLook } from '../../data/spellFxTypes';
+import type { AirLook, FxPieces } from './fxPieces';
+import { bodyLookFor, statusVisualFor } from './statusVisual';
 
 interface Visual {
     node: TransformNode;
@@ -48,6 +50,9 @@ export class StatusFx {
         private readonly ground: HeightField,
         /** Altura del modelo de cada entidad (para colocar estrellas y burbujas). */
         private readonly heightOf: (id: number) => number,
+        /** HZ-PUL-FX: piezas compartidas y qué lleva encima cada estado; sin ellas, el camino de mallas. */
+        private readonly pieces: FxPieces | null = null,
+        private readonly looks: Record<string, BodyLook> = {},
     ) {}
 
     private build(kind: StatusVisual, color: Rgb, h: number, key: string): Visual {
@@ -183,6 +188,18 @@ export class StatusFx {
                 height: this.heightOf(p.id),
                 statuses: world.character.statuses.list,
             });
+        // Los demás jugadores del mundo compartido.
+        for (const id of world.participantIds?.() ?? []) {
+            const o = id === p.id ? undefined : world.participant(id);
+            if (o?.player.alive)
+                out.push({
+                    id,
+                    x: o.player.pos.x,
+                    z: o.player.pos.y,
+                    height: this.heightOf(id),
+                    statuses: o.character.statuses.list,
+                });
+        }
         for (const e of world.enemies.list) {
             if (e.state === 'dead') continue;
             const a = world.enemyActors.get(e.id);
@@ -207,7 +224,14 @@ export class StatusFx {
         const seen = new Set<string>();
         for (const b of this.bearers(world)) {
             const gy = this.ground.sample(b.x, b.z);
+            let crowns = 0;
             for (const s of b.statuses) {
+                const body = this.pieces ? bodyLookFor(s.def.id, this.looks) : null;
+                if (body) {
+                    // Lo de los demás, más tenue: la pantalla es de quien juega.
+                    crowns += this.wear(body, b, gy, s.stacks, crowns, b.id === world.player.id ? 1 : 0.65);
+                    continue;
+                }
                 const look = statusVisualFor(s.def, this.fx.statuses);
                 if (!look) continue;
                 const key = `${b.id}:${s.def.id}`;
@@ -245,6 +269,74 @@ export class StatusFx {
             this.remove(v);
             this.visuals.delete(key);
         }
+    }
+
+    /** Piezas de un estado alrededor del cuerpo; se reescriben cada fotograma. Devuelve cuántas coronas puso. */
+    private wear(look: BodyLook, b: Bearer, gy: number, stacks: number, crown: number, dim: number): number {
+        const fx = this.pieces!;
+        let crowns = 0;
+        const t = this.time + b.id * 0.7;
+        const h = Math.max(1, b.height);
+        for (const p of look.pieces) {
+            const air: AirLook = {
+                pat: p.pattern,
+                color: look.color,
+                alpha: p.alpha * dim,
+                seconds: 1e4,
+                delay: -1,
+                curve: 'still',
+            };
+            // Con acumulaciones, una pieza por golpe acumulado.
+            const n = stacks > 1 && p.form !== 'band' ? Math.min(6, Math.max(p.count, stacks)) : p.count;
+            if (p.form === 'band') {
+                fx.curtain(b.x, gy + h * p.lift, b.z, p.radius, p.height, air, t * p.speed, Math.PI * 2, true, 0.2);
+                continue;
+            }
+            if (p.form === 'crown') {
+                const dx = (crown + crowns) * (p.width + 0.06);
+                const bob = Math.sin(t * 2.4) * 0.04;
+                fx.card(b.x + dx, gy + h + 0.32 + bob, b.z, p.width, p.height, false, air, [0, 0, 0], 0, true, 0.5);
+                crowns++;
+                continue;
+            }
+            for (let i = 0; i < n; i++) {
+                const turn = (i / n) * Math.PI * 2;
+                if (p.form === 'orbit') {
+                    const a = turn + t * p.speed;
+                    fx.card(
+                        b.x + Math.cos(a) * p.radius,
+                        gy + h * p.lift + Math.sin(t * 2 + i) * 0.05,
+                        b.z + Math.sin(a) * p.radius,
+                        p.width,
+                        p.height,
+                        false,
+                        air,
+                        [0, 0, 0],
+                        0,
+                        true,
+                        i * 0.17,
+                    );
+                } else {
+                    // Sube desde los pies, se apaga arriba y vuelve a empezar.
+                    const k = (t * p.speed * 0.6 + i / n) % 1;
+                    const a = turn + 0.8;
+                    fx.card(
+                        b.x + Math.cos(a) * p.radius,
+                        gy + 0.1 + h * p.lift * k,
+                        b.z + Math.sin(a) * p.radius,
+                        p.width,
+                        p.height,
+                        false,
+                        { ...air, alpha: air.alpha * Math.sin(Math.PI * k) },
+                        [0, 0, 0],
+                        0,
+                        true,
+                        i * 0.17,
+                    );
+                }
+            }
+        }
+        return crowns;
     }
 
     private remove(v: Visual): void {

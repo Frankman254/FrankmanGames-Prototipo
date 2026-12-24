@@ -7,6 +7,7 @@ import {
     StandardMaterial,
     TransformNode,
     Vector3,
+    type LinesMesh,
     type Mesh,
     type ParticleSystem,
     type Scene,
@@ -56,7 +57,6 @@ export function ringBurst(scene: Scene, at: Vector3, def: RingDef, _bursts: Burs
         },
         scene,
     );
-    ring.position.copyFrom(at);
     const mat = glowMaterial(scene, `fxRing:${def.color.join(',')}`, def.color, def.alpha, true);
     ring.material = mat;
     ring.isPickable = false;
@@ -71,7 +71,7 @@ export function ringBurst(scene: Scene, at: Vector3, def: RingDef, _bursts: Burs
         mat,
         ttl: def.duration,
         total: def.duration,
-        grow: def.growTo - def.diameter,
+        grow: def.growTo / def.diameter - 1,
         alpha: def.alpha,
         rotateSpeed: def.rotateSpeed,
     };
@@ -113,8 +113,13 @@ export function coneMesh(scene: Scene, at: Vector3, def: ConeMeshDef, direction:
         scene,
     );
     // El cono nace a lo largo de Y: se tumba hacia la dirección
-    cone.position.set(at.x, at.y + def.height / 2, at.z);
-    cone.rotation.set(Math.PI / 2, -direction, 0);
+    // Punta en el lanzador y base hacia delante, tumbado sobre el suelo.
+    cone.position.set(
+        at.x + (Math.cos(direction) * def.height) / 2,
+        at.y,
+        at.z + (Math.sin(direction) * def.height) / 2,
+    );
+    cone.rotation.set(-Math.PI / 2, Math.PI / 2 - direction, 0);
     const mat = glowMaterial(scene, `fxCone:${def.color.join(',')}`, def.color, def.alpha, true);
     cone.material = mat;
     cone.isPickable = false;
@@ -230,7 +235,7 @@ export class ProfileFxManager {
 
     /** Ejecuta la fase de anticipación de un perfil. */
     playAnticipation(profile: SpellFxProfile, handPos: Vector3, playerPos: Vector3): void {
-        const at = new Vector3(playerPos.x, this.ground(playerPos.x, playerPos.y) + 0.1, playerPos.y);
+        const at = new Vector3(playerPos.x, this.ground(playerPos.x, playerPos.z) + 0.1, playerPos.z);
 
         // Destello en la mano
         this.bursts.burst(handPos, profile.anticipation.handBurst);
@@ -390,6 +395,10 @@ export class ProfileFxManager {
                     fx.mat.alpha = fx.alpha * (1 - k);
                 }
             }
+
+            // Las líneas no tienen material propio que apagar: se apagan por su propio alfa.
+            if (fx.mesh && !fx.mat && fx.alpha !== undefined)
+                (fx.mesh as unknown as LinesMesh).alpha = fx.alpha * (1 - k);
 
             if (fx.ttl > 0) return true;
 

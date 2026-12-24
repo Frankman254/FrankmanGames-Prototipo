@@ -17,6 +17,7 @@ import {
 import { TransformNode as Node } from '@babylonjs/core';
 import type { ShapeDef } from '../../data/schema';
 import type { FxDef } from '../../data/fxSchema';
+import type { SpellSignature } from '../../data/spellFxTypes';
 import type { Element } from '../../rpg/contracts';
 import { isQuietHeal, type GameEvent } from '../../sim/events';
 import type { Vec2 } from '../../sim/vec2';
@@ -27,6 +28,7 @@ import { devVisual } from '../devVisual';
 import { arcApex, arcPoint, arcSeconds, arcTangent, groundDistance } from './arcShot';
 import { getAimSkin } from './aimSkins';
 import { BurstPool, glowMaterial, retire, trail } from './particles';
+import { SignatureFx, type CasterPose } from './spellSignature';
 import { ProfileFxManager, StaticSpellProfileRegistry } from './spellProfile';
 import type { SpellProfileRegistry } from './spellProfile';
 
@@ -136,6 +138,17 @@ export class SpellFx {
     private readonly profileRegistry: SpellProfileRegistry | null;
     /** Gestor de efectos activos de perfil (null = sin perfiles). */
     private readonly profileManager: ProfileFxManager | null;
+    /** Piezas compartidas (null = sin firmas: todo por el camino genérico). */
+    readonly signature: SignatureFx | null;
+    private world: World | null = null;
+    /** Zonas y trampas pintadas con piezas: hueco de su marca y hora a la que acaba. */
+    private readonly marks = new Map<number, { slot: number; end: number; next: number }>();
+    private readonly trapMarks = new Map<number, { slot: number; end: number }>();
+    /**
+     * Dónde estaba cada lanzador en el fotograma anterior. Las cargas y los saltos ya lo han movido
+     * cuando llega el suceso, y el área real sale del sitio desde el que lanzó.
+     */
+    private readonly stood = new Map<number, Vec2>();
 
     constructor(
         private readonly scene: Scene,
@@ -147,7 +160,17 @@ export class SpellFx {
         private readonly hand: (out: Vector3) => Vector3,
         /** Perfiles por spell ID (opcional). */
         profiles?: Record<string, any>,
+        /** HZ-PUL-FX: firma por spell ID; el hechizo que la tiene se pinta con las piezas compartidas. */
+        signatures?: Record<string, SpellSignature>,
     ) {
+        this.signature = signatures
+            ? new SignatureFx(
+                  scene,
+                  signatures,
+                  (x, z) => this.ground.sample(x, z),
+                  (id, out) => (this.world ? this.entityPos(this.world, id, out, 1) : null),
+              )
+            : null;
         this.bursts = new BurstPool(scene, 24, 160);
         if (profiles && Object.keys(profiles).length > 0) {
             this.profileRegistry = new StaticSpellProfileRegistry(profiles);
@@ -176,7 +199,11 @@ export class SpellFx {
         const p = world.player;
         let pos: Vec2 | undefined;
         if (id === p.id) pos = p.pos;
-        else pos = world.enemies.get(id)?.pos ?? world.pets.find((x) => x.id === id)?.pos;
+        else
+            pos =
+                world.participant?.(id)?.player.pos ??
+                world.enemies.get(id)?.pos ??
+                world.pets.find((x) => x.id === id)?.pos;
         if (!pos) return null;
         return out.set(pos.x, this.ground.sample(pos.x, pos.y) + lift, pos.y);
     }
@@ -198,9 +225,13 @@ export class SpellFx {
     }
 
     handleEvents(world: World, events: readonly GameEvent[]): void {
+        this.world = world;
         for (const e of events) {
-            if (e.type === 'cast') this.onCast(world, e.ability, e.targetId, e.aim);
-            else if (e.type === 'homing') {
+            if (e.type === 'cast') {
+                const sig = this.signature?.get(e.ability) ?? null;
+                if (sig) this.onSignatureCast(world, sig, e);
+                else this.onCast(world, e.ability, e.targetId, e.aim);
+            } else if (e.type === 'homing') {
                 // Proyectiles teledirigidos que no salen de un lanzamiento del jugador: reenvíos y flechas rastreadoras.
                 if (this.entityPos(world, e.sourceId, this.tmp, 1.2))
                     this.launch(this.tmp.clone(), e.targetId, e.speed, elementOf(world, e.ability));
@@ -226,9 +257,10 @@ export class SpellFx {
                         life: [0.3, 0.7],
                     });
                 }
-            } else if (e.type === 'damage') this.onImpact(world, e.targetId, e.ability, e.crit, e.toPlayer);
+            } else if (e.type === 'damage') this.onDamage(world, e);
             else if (e.type === 'heal' && !isQuietHeal(e)) {
-                if (this.entityPos(world, e.targetId, this.tmp, 0.2))
+                if (this.entityPos(world, e.targetId, this.tmp, 0.2)) {
+                    this.signature?.heal(this.tmp.x, this.tmp.z, e.targetId === world.player.id);
                     this.bursts.burst(this.tmp, {
                         count: 14,
                         color: [0.4, 1, 0.5],
@@ -239,8 +271,106 @@ export class SpellFx {
                         speed: [0.5, 1.5],
                         life: [0.5, 0.9],
                     });
+                }
             }
         }
+    }
+
+    /** Quién lanzó: `actor` si el suceso lo trae (varios jugadores); si no, el de esta pantalla. */
+    private poseOf(world: World, e: { actor?: number }): CasterPose {
+        const own = e.actor === undefined || e.actor === world.player.id;
+        const p = own ? world.player : (world.participant?.(e.actor!)?.player ?? world.player);
+        const at = this.stood.get(p.id) ?? p.pos;
+        const hand = own
+            ? this.hand(new Vector3())
+            : new Vector3(
+                  p.pos.x + Math.cos(p.facing) * 0.4,
+                  this.ground.sample(p.pos.x, p.pos.y) + 1.1,
+                  p.pos.y + Math.sin(p.facing) * 0.4,
+              );
+        return { x: at.x, z: at.y, dir: p.facing, hand, own };
+    }
+
+    /** HZ-PUL-FX: lanzamiento con firma. El área sale del hechizo y del sitio desde el que se lanzó. */
+    private onSignatureCast(
+        world: World,
+        sig: SpellSignature,
+        e: Extract<GameEvent, { type: 'cast' }> & { actor?: number },
+    ): void {
+        const s = world.spell(e.ability);
+        const who = this.poseOf(world, e);
+        const a = s.area;
+        const p = world.player;
+        const from = { x: who.x, y: who.z };
+        const aim = e.aim ??
+            (s.castTime > 0 && who.own ? this.castingAim : null) ??
+            (who.own ? this.cursor() : null) ?? { x: who.x + Math.cos(who.dir), y: who.z + Math.sin(who.dir) };
+        const col = this.fx.elements[elementOf(world, e.ability)];
+        this.bursts.burst(who.hand, {
+            count: Math.round(col.particles * (who.own ? 0.5 : 0.25)),
+            color: sig.color,
+            core: col.core,
+            radius: 0.08,
+            speed: [0.5, 2],
+            size: [0.05, 0.14],
+            life: [0.15, 0.32],
+            gravity: 0,
+        });
+        const shape: ShapeDef | null = hasAreaShape(a.type) ? (a as ShapeDef) : null;
+        const at = shape ? this.areaOrigin(a, aim, { pos: from }) : from;
+        const swept = a.type === 'line' || a.type === 'cone';
+        const dist = Math.hypot(at.x - who.x, at.y - who.z);
+        const travel =
+            !shape || swept
+                ? 0
+                : this.fx.arcShot.spells.includes(e.ability)
+                  ? arcSeconds(dist, this.fx.arcShot)
+                  : s.projectileSpeed
+                    ? dist / s.projectileSpeed
+                    : 0;
+        const targetId =
+            a.type !== 'single' ? null : e.targetId === undefined ? (p.lastTarget ?? p.attackTarget) : e.targetId;
+        const kinds = s.effects.map((x) => (x as { def?: { type?: string } }).def?.type);
+        const harmless = !kinds.includes('damage');
+        // Si sólo deja una zona, manda la zona: se pinta donde actúa de verdad (`syncZones`).
+        const zoneOnly = kinds.length > 0 && kinds.every((k) => k === 'zone');
+        this.signature!.cast(
+            e.ability,
+            sig,
+            who,
+            zoneOnly ? null : shape,
+            { x: at.x, z: at.y },
+            travel,
+            targetId === null ? null : { id: targetId, speed: s.projectileSpeed },
+            harmless,
+            swept ? s.projectileSpeed : null,
+        );
+    }
+
+    /** Daño: con firma, sus piezas y unas chispas de su color; sin ella, el camino genérico. */
+    private onDamage(world: World, e: Extract<GameEvent, { type: 'damage' }>): void {
+        const sig = e.toPlayer ? null : (this.signature?.get(e.ability) ?? null);
+        if (!sig || e.ability === null) {
+            this.onImpact(world, e.targetId, e.ability, e.crit, e.toPlayer);
+            return;
+        }
+        if (!this.entityPos(world, e.targetId, this.tmp, 1)) return;
+        const own = e.sourceId === world.player.id;
+        const src = this.stood.get(e.sourceId);
+        const dir = src ? Math.atan2(this.tmp.z - src.y, this.tmp.x - src.x) : world.player.facing;
+        const { x, y, z } = this.tmp;
+        this.signature!.hit(e.ability, sig, e.targetId, dir, e.crit, own);
+        const col = this.fx.elements[elementOf(world, e.ability)];
+        this.bursts.burst(this.tmp.set(x, y, z), {
+            count: Math.round(col.particles * (e.crit ? 1.1 : 0.6) * (own ? 1 : 0.5)),
+            color: sig.color,
+            core: col.core,
+            radius: 0.15,
+            speed: [1.5, e.crit ? 5 : 3.5],
+            size: [0.06, 0.16],
+            gravity: -4,
+            life: [0.18, 0.4],
+        });
     }
 
     private onCast(world: World, ability: string, targetId?: number | null, castAim?: Vec2): void {
@@ -645,6 +775,14 @@ export class SpellFx {
 
     sync(world: World, frameSeconds: number): void {
         this.time += frameSeconds;
+        this.world = world;
+        this.signature?.sync(frameSeconds);
+        this.stood.clear();
+        const ids = world.participantIds?.() ?? [world.player.id];
+        for (const id of ids) {
+            const at = id === world.player.id ? world.player.pos : world.participant(id)?.player.pos;
+            if (at) this.stood.set(id, { x: at.x, y: at.y });
+        }
         if (world.player.casting) this.castingAim = world.player.casting.aim;
         this.syncRangeRing(world);
         this.syncAim(world);
@@ -729,7 +867,11 @@ export class SpellFx {
             const sink = Math.min(1, Math.max(0, (w.duration - w.age) / 0.4));
             const k = Math.max(0.02, Math.min(rise, sink));
             m.scaling.y = k;
-            m.position.set(w.center.x, this.ground.sample(w.center.x, w.center.y) + (WALL_HEIGHT * k) / 2 - 0.05, w.center.y);
+            m.position.set(
+                w.center.x,
+                this.ground.sample(w.center.x, w.center.y) + (WALL_HEIGHT * k) / 2 - 0.05,
+                w.center.y,
+            );
         }
         for (const [id, m] of this.walls) {
             if (seen.has(id)) continue;
@@ -778,6 +920,11 @@ export class SpellFx {
                 ring.isPickable = false;
                 v = { ring, mat, own: t.own };
                 this.traps.set(t.id, v);
+                const sig = t.own ? this.signature?.get(t.tag) : null;
+                if (sig && !this.trapMarks.has(t.id)) {
+                    const slot = this.signature!.trap(sig, t.x, t.y, t.radius);
+                    this.trapMarks.set(t.id, { slot, end: this.signature!.pieces.endOf(slot) });
+                }
             }
             v.ring.position.set(t.x, this.ground.sample(t.x, t.y) + 0.07, t.y);
             v.mat.alpha = t.own ? 0.22 : 0.45 + 0.25 * Math.sin(this.time * 6 + t.id);
@@ -787,6 +934,27 @@ export class SpellFx {
             v.ring.dispose();
             v.mat.dispose();
             this.traps.delete(id);
+            const m = this.trapMarks.get(id);
+            if (m) this.signature?.pieces.endArea(m.slot, m.end);
+            this.trapMarks.delete(id);
+        }
+    }
+
+    /** Zona con firma: una marca que dura lo que la zona y, de cuando en cuando, sus piezas. */
+    private syncMark(sig: SpellSignature, world: World, z: World['zones'][number]): void {
+        const fx = this.signature!;
+        const own = z.caster.id === world.player.id;
+        const m = this.marks.get(z.id);
+        if (!m) {
+            // Dos zonas del mismo hechizo en el mismo sitio (daño y estado) son una sola a la vista.
+            const twin = world.zones.some(
+                (o) => o.id < z.id && o.tag === z.tag && Math.hypot(o.pos.x - z.pos.x, o.pos.y - z.pos.y) < 0.1,
+            );
+            const slot = twin ? -1 : fx.zone(sig, z.pos.x, z.pos.y, z.radius, z.remaining, own);
+            this.marks.set(z.id, { slot, end: slot < 0 ? 0 : fx.pieces.endOf(slot), next: this.time + 0.7 });
+        } else if (m.slot >= 0 && this.time >= m.next && z.remaining > 0.7) {
+            m.next = this.time + 0.55;
+            fx.linger(sig, z.pos.x, z.pos.y, z.radius, own);
         }
     }
 
@@ -796,6 +964,11 @@ export class SpellFx {
             seen.add(z.id);
             let v = this.zones.get(z.id);
             const y = this.ground.sample(z.pos.x, z.pos.y);
+            const sig = this.signature?.get(z.tag);
+            if (sig) {
+                this.syncMark(sig, world, z);
+                continue;
+            }
             if (!v) {
                 const el = elementOf(world, z.tag);
                 const col = this.fx.elements[el];
@@ -835,6 +1008,12 @@ export class SpellFx {
             v.ring.position.set(z.pos.x, y + 0.08, z.pos.y);
             v.mat.alpha = 0.18 + 0.1 * Math.sin(this.time * 9 + z.id);
         }
+        if (this.signature)
+            for (const [id, m] of this.marks) {
+                if (seen.has(id)) continue;
+                this.signature.pieces.endArea(m.slot, m.end);
+                this.marks.delete(id);
+            }
         for (const [id, v] of this.zones) {
             if (seen.has(id)) continue;
             retire(v.sparks);
@@ -983,7 +1162,10 @@ export class SpellFx {
         this.rangeRing?.setEnabled(false);
         this.aimFx?.node.setEnabled(false);
         this.aimFx?.marker.setEnabled(false);
-        for (const f of this.flashes) f.node.dispose(false, false);
+        for (const f of this.flashes) {
+            f.mat.dispose();
+            f.node.dispose(false, false);
+        }
         for (const p of this.projectiles) {
             p.trail.dispose();
             p.mesh.dispose();
@@ -994,7 +1176,12 @@ export class SpellFx {
             v.sparks.dispose();
             v.disc.dispose();
             v.ring.dispose();
+            v.mat.dispose();
         }
+        this.marks.clear();
+        this.trapMarks.clear();
+        this.stood.clear();
+        this.signature?.reset();
         this.zones.clear();
         for (const v of this.traps.values()) {
             v.ring.dispose();
