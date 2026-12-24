@@ -104,8 +104,10 @@ describe('mundo: franjas y familias', () => {
         const melee = data.enemies.archetypes['melee']!;
         const k = (enemiesJson.archetypes as Record<string, { damageScale?: number }>)['chame_crab']!.damageScale!;
         expect(a.attack.damageMin).toBeCloseTo(melee.attack.damageMin * k);
-        expect(a.spells.map((s) => s.name)).toEqual(melee.spells.map((s) => s.name));
-        expect(a.spells[0]!.damageMax).toBeCloseTo(melee.spells[0]!.damageMax * k);
+        // HZ-CONTROL: delante de lo heredado va su habilidad propia.
+        const inherited = a.spells.slice(1);
+        expect(inherited.map((s) => s.name)).toEqual(melee.spells.map((s) => s.name));
+        expect(inherited[0]!.damageMax).toBeCloseTo(melee.spells[0]!.damageMax * k);
     });
 });
 

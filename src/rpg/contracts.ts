@@ -158,7 +158,7 @@ export type EffectDef =
           /** Daño adicional por nivel del lanzador (se suma a amount). */ perLevel?: number;
       }
     /** `perRank` (también en dash, pull y recoil): metros que suma cada rango por encima del 1. */
-    | { type: 'knockback'; distance: number; perRank?: number }
+    | { type: 'knockback'; distance: number; perRank?: number; /** Desde el centro del área, no desde el lanzador. */ fromCenter?: true }
     | { type: 'dash'; distance: number; perRank?: number }
     | { type: 'teleport'; maxDistance: number }
     | { type: 'restoreResource'; amount: number; /** % del recurso máximo, además de `amount` (BAL-RECURSO). */ percent?: number }
@@ -171,7 +171,7 @@ export type EffectDef =
     /** Lanzador y objetivo intercambian sus posiciones. */
     | { type: 'swap' }
     /** El objetivo es atraído hacia el lanzador (como mucho `distance`; se para al tocarlo). */
-    | { type: 'pull'; distance: number; perRank?: number }
+    | { type: 'pull'; distance: number; perRank?: number; /** Hacia el centro del área, no hacia el lanzador. */ toCenter?: true }
     /** El lanzador sale despedido `distance` en sentido contrario al punto apuntado. */
     | { type: 'recoil'; distance: number; perRank?: number }
     /**

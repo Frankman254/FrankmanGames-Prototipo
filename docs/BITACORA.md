@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · HZ-CONTROL, empujar, atraer y habilidades de los monstruos (Claude)
+
+- Cazador: empujan Disparo perforante, Flecha de pólvora (desde el centro), Estrella de vendaval, Púa de mangle y Carcaj final. Pluma de garza es la que manda lejos: 2 m a rango 1 y 5 m a rango 6. Flecha de estero junta al grupo en el centro y Resaca atrae más con el rango. También Hombro de río y Remolino de agua.
+- Monstruos: 69 habilidades propias (`traitSpells`) según lo que es cada uno: salta y golpea en área, embiste, jala o aparta. Las embestidas y saltos que ya existían ahora mueven el cuerpo. Todas avisan y se esquivan.
+- Enfriamientos que obliga a subir la regla del 2026-12-09, porque los monstruos se juntan más: Lluvia de flechas 12 → 16 s y Baldazo de guarapo 5 → 5,5 s.
+- Tres pruebas comparaban listas de hechizos con las del monstruo de origen; ahora separan las habilidades propias.
+- Electron: rana 7 m de salto, coletazo 4 m, gancho 5 m, Pluma de garza 5 m. Evidencia: `work/claude-lote24/qa/shots/control/`.
+
 ## 2026-12-24 · HZ-POTENCIA, vitalidad, potencia, puntería y fichas (Claude)
 
 - Vitalidad: 1 punto = 1 de vida. Para no restar vida a los personajes hechos, cada nivel da 5 de vida en las tres clases (`PROPUESTA`).

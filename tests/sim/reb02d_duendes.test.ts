@@ -36,7 +36,8 @@ describe('REB-02d · duendes', () => {
             expect(archetype.radius, id).toBe(source.radius);
             expect(archetype.speed, id).toBe(source.speed);
             expect(archetype.attack, id).toEqual(source.attack);
-            expect(archetype.spells, id).toEqual(source.spells);
+            // HZ-CONTROL: puede llevar además habilidades propias, delante de las heredadas.
+            expect(archetype.spells.slice(-source.spells.length), id).toEqual(source.spells);
             expect(info.level, id).toBe(sourceInfo.level);
             expect(info.xp, id).toBe(sourceInfo.xp);
             expect(info.lootTable, id).toBe(sourceInfo.lootTable);

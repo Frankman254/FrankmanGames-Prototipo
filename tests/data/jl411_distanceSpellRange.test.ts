@@ -61,12 +61,19 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
             { enemyId: 'trapper', spellName: 'Polvo de pimienta', spellRange: 3.5, basicRange: 11 },
             { enemyId: 'trapper', spellName: 'Boleadoras', spellRange: 9, basicRange: 11 },
             { enemyId: 'trapper', spellName: 'Grito desorientador', spellRange: 10, basicRange: 11 },
+            // HZ-CONTROL (creador, 2026-12-24): habilidades propias, de cerca a propósito.
+            { enemyId: 'chame_heron', spellName: 'Picotazo en picada', spellRange: 9, basicRange: 11 },
+            { enemyId: 'boquete_quetzal', spellName: 'Vuelo rasante', spellRange: 9, basicRange: 11 },
+            { enemyId: 'boquete_owl', spellName: 'Caída silenciosa', spellRange: 10, basicRange: 11 },
+            { enemyId: 'bocas_pirate', spellName: 'Gancho de abordaje', spellRange: 10, basicRange: 11 },
+            { enemyId: 'ancon_pavo', spellName: 'Grito que espanta', spellRange: 5, basicRange: 11 },
             {
                 enemyId: 'espejo_cascabelero',
                 spellName: 'Rebote de cascabel',
                 spellRange: 7,
                 basicRange: 11,
             },
+            { enemyId: 'duende_tirapiedras', spellName: 'Pedrada pesada', spellRange: 9, basicRange: 11 },
         ]);
     });
 });

@@ -140,6 +140,16 @@ export class Displacement {
         b.path.length = 0;
     }
 
+    /** Atrae al objetivo hacia un punto del suelo (el centro de un área), sin pasarse. */
+    pullTo(target: Actor, to: Vec2, distance: number): void {
+        const b = this.host.bodyOf(target);
+        if (!b || !target.alive || this.isStationaryEnemy(target) || this.host.isImmune(target)) return;
+        const move = Math.min(distance, dist(b.pos, to));
+        if (move <= 1e-3) return;
+        this.push(b, Math.atan2(to.y - b.pos.y, to.x - b.pos.x), move);
+        b.path.length = 0;
+    }
+
     pullDistance(pos: Vec2, to: Vec2, radii: number, distance: number): number {
         return Math.min(distance, Math.max(0, dist(pos, to) - radii - 0.05));
     }

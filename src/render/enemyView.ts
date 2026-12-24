@@ -19,7 +19,7 @@ import {
 } from '@babylonjs/core';
 import type { ShapeDef } from '../data/schema';
 import type { AnimationDataDef, AssetEntry, AssetManifest } from '../data/worldSchema';
-import type { Enemy, EnemyState } from '../sim/enemies';
+import { ENEMY_MOVE_SECONDS, moveSecondsLeft, type Enemy, type EnemyState } from '../sim/enemies';
 import type { PlacedShape } from '../sim/shapes';
 import type { AnimEvent } from '../world/anim';
 import type { AssetCache } from './assetCache';
@@ -60,6 +60,8 @@ interface TelegraphVisual {
 }
 
 const BAR_WIDTH = 1;
+/** Altura (m) del arco de un salto. */
+const LEAP_HEIGHT = 1.8;
 const HEALTH_TEXT_W = 256;
 const HEALTH_TEXT_H = 48;
 const HEALTH_FONT_SIZE = 28;
@@ -395,7 +397,10 @@ export class EnemyView {
             m.root.setEnabled(!gone && !e.hidden);
             v.proxy.isPickable = !dead && !e.hidden;
             const gy = this.groundY(x, z);
-            m.root.position.set(x, gy, z);
+            const left = e.current.move === 'leap' ? moveSecondsLeft(e) : null;
+            const k = left === null ? 0 : 1 - left / ENEMY_MOVE_SECONDS;
+            // HZ-CONTROL: el salto dibuja un arco; la simulación sólo sabe del suelo.
+            m.root.position.set(x, gy + 4 * k * (1 - k) * LEAP_HEIGHT, z);
             m.root.rotation.y = -e.facing;
             if (e.state !== v.lastState) this.enterState(e, v);
             v.lastState = e.state;

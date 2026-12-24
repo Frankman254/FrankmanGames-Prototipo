@@ -1443,7 +1443,7 @@
     },
     "powder_arrow": {
       "name": "Flecha de pólvora",
-      "description": "Una flecha con carga de pólvora que estalla donde cae: daña a todos en un círculo y los deja ardiendo.",
+      "description": "Una flecha con carga de pólvora que estalla donde cae: daña a todos en un círculo, los aparta del centro y los deja ardiendo.",
       "icon": "💥",
       "element": "fire",
       "classId": "mangrove_hunter",
@@ -1467,6 +1467,12 @@
           "perLevel": 0.4,
           "element": "fire",
           "scaling": 0.4
+        },
+        {
+          "type": "knockback",
+          "distance": 1,
+          "perRank": 0.2,
+          "fromCenter": true
         },
         {
           "type": "status",
@@ -1597,7 +1603,7 @@
     },
     "gale_star": {
       "name": "Estrella de vendaval",
-      "description": "Estrella de viento que daña en múltiples direcciones.",
+      "description": "Estrella de viento: daña en varias direcciones y se lleva a los enemigos lejos de ti.",
       "icon": "✦",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -1621,6 +1627,11 @@
           "perLevel": 0.13,
           "element": "air",
           "scaling": 0.28
+        },
+        {
+          "type": "knockback",
+          "distance": 2,
+          "perRank": 0.4
         }
       ],
       "maxRank": 6,
@@ -1639,7 +1650,7 @@
     },
     "piercing_shot": {
       "name": "Disparo perforante",
-      "description": "Disparo en línea recta que perfora al objetivo.",
+      "description": "Disparo en línea recta que atraviesa a todos y los aparta un poco.",
       "icon": "➶",
       "element": "water",
       "classId": "mangrove_hunter",
@@ -1663,6 +1674,11 @@
           "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
+        },
+        {
+          "type": "knockback",
+          "distance": 1,
+          "perRank": 0.2
         }
       ],
       "maxRank": 6,
@@ -1875,7 +1891,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 12,
       "resourceCost": 24,
-      "cooldown": 12,
+      "cooldown": 16,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 12,
@@ -2246,7 +2262,7 @@
     },
     "waterspout": {
       "name": "Remolino de agua",
-      "description": "Lanza un remolino de agua que empapa a los enemigos.",
+      "description": "Lanza un remolino de agua que empapa a los enemigos y los junta en el centro.",
       "icon": "🌊",
       "element": "water",
       "classId": "storm_weaver",
@@ -2272,6 +2288,12 @@
           "scaling": 0.4
         },
         {
+          "type": "pull",
+          "distance": 1.5,
+          "perRank": 0.3,
+          "toCenter": true
+        },
+        {
           "type": "status",
           "statusId": "soaked",
           "duration": 4
@@ -2293,7 +2315,7 @@
     },
     "estuary_arrow": {
       "name": "Flecha de estero",
-      "description": "Flecha de estero que empapa a los enemigos en un área.",
+      "description": "Flecha de estero: la corriente junta a los enemigos en el centro del área y los empapa.",
       "icon": "🌊",
       "element": "water",
       "classId": "mangrove_hunter",
@@ -2317,6 +2339,12 @@
           "perLevel": 0.3,
           "element": "water",
           "scaling": 0.4
+        },
+        {
+          "type": "pull",
+          "distance": 1.5,
+          "perRank": 0.3,
+          "toCenter": true
         },
         {
           "type": "status",
@@ -2425,7 +2453,7 @@
       "classId": "ember_vanguard",
       "unlockLevel": 30,
       "resourceCost": 14,
-      "cooldown": 5,
+      "cooldown": 5.5,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 0,
@@ -2901,7 +2929,7 @@
     },
     "river_shoulder": {
       "name": "Hombro de río",
-      "description": "Carga de agua que empuja y atrae a los enemigos.",
+      "description": "Carga de agua que golpea y empuja a los enemigos.",
       "icon": "🌊",
       "element": "water",
       "classId": "ember_vanguard",
@@ -2926,6 +2954,11 @@
           "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
+        },
+        {
+          "type": "knockback",
+          "distance": 2,
+          "perRank": 0.2
         },
         {
           "type": "dash",
@@ -3729,7 +3762,8 @@
       "effects": [
         {
           "type": "pull",
-          "distance": 3
+          "distance": 3,
+          "perRank": 0.6
         }
       ],
       "maxRank": 6,
@@ -3747,7 +3781,7 @@
     },
     "heron_feather": {
       "name": "Pluma de garza",
-      "description": "Flecha que hiela y marca al objetivo para un golpe crítico.",
+      "description": "Flecha que hiela al objetivo y lo manda hacia atrás. Cuanto más rango, más lejos lo manda.",
       "icon": "🪶",
       "element": "frost",
       "classId": "mangrove_hunter",
@@ -3769,6 +3803,11 @@
           "perLevel": 0.5,
           "element": "frost",
           "scaling": 0.4
+        },
+        {
+          "type": "knockback",
+          "distance": 2,
+          "perRank": 0.6
         },
         {
           "type": "status",
@@ -3960,7 +3999,7 @@
     },
     "final_quiver": {
       "name": "Carcaj final",
-      "description": "El último recurso del cazador: estrella de viento devastadora.",
+      "description": "El último recurso del cazador: estrella de viento devastadora que barre a todos hacia atrás.",
       "icon": "🏹",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -3984,6 +4023,11 @@
           "perLevel": 0.28,
           "element": "air",
           "scaling": 0.4
+        },
+        {
+          "type": "knockback",
+          "distance": 3,
+          "perRank": 0.4
         }
       ],
       "maxRank": 6,
@@ -4720,6 +4764,12 @@
           "perLevel": 0.4,
           "element": "earth",
           "scaling": 0.4
+        },
+        {
+          "type": "knockback",
+          "distance": 1,
+          "perRank": 0.2,
+          "fromCenter": true
         },
         {
           "type": "status",

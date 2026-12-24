@@ -391,6 +391,7 @@ export class EnemySystem {
             case 'pursue':
                 return this.pursue(e, dt, ctx, useRepath);
             case 'telegraph':
+                this.moveInTelegraph(e, dt, ctx);
                 if (e.stateTime >= e.current.telegraphSeconds + e.telegraphExtra) {
                     this.resolve(e, ctx);
                     // El golpe puede matarlo (espinas, reflejo): un muerto no vuelve a atacar.
@@ -556,6 +557,22 @@ export class EnemySystem {
         ctx.emit({ type: 'telegraph', enemyId: e.id });
     }
 
+    /** HZ-CONTROL: salto o embestida. Se desplaza al final del aviso, para que el golpe caiga donde aterriza. */
+    private moveInTelegraph(e: Enemy, dt: number, ctx: EnemyContext): void {
+        const t = e.telegraph;
+        const left = moveSecondsLeft(e);
+        if (!t || left === null || e.speed <= 0) return;
+        // El salto cae pegado a quien estaba en el centro, no encima.
+        const gap = e.radius + 0.4;
+        let to = { x: t.origin.x - Math.cos(e.facing) * gap, y: t.origin.y - Math.sin(e.facing) * gap };
+        if (e.current.move === 'charge') {
+            const reach = t.def.type === 'line' ? Math.max(0, t.def.length - e.radius) : 0;
+            to = { x: t.origin.x + Math.cos(t.dir) * reach, y: t.origin.y + Math.sin(t.dir) * reach };
+        }
+        const k = Math.min(1, dt / Math.max(dt, left + dt));
+        e.pos = slide(ctx.grid, e.pos, { x: e.pos.x + (to.x - e.pos.x) * k, y: e.pos.y + (to.y - e.pos.y) * k });
+    }
+
     private resolve(e: Enemy, ctx: EnemyContext): void {
         const at = e.current;
         const t = e.telegraph;
@@ -607,6 +624,16 @@ export class EnemySystem {
         }
         if (made > 0) ctx.emit({ type: 'summon', enemyId: e.id, count: made });
     }
+}
+
+/** Segundos que dura en el aire un salto (o la carrera de una embestida), al final del aviso. */
+export const ENEMY_MOVE_SECONDS = 0.4;
+
+/** Lo que le queda de salto o embestida a un enemigo; null si aún no ha arrancado o su ataque no lo mueve. */
+export function moveSecondsLeft(e: Enemy): number | null {
+    if (e.state !== 'telegraph' || !e.current.move) return null;
+    const left = e.current.telegraphSeconds + e.telegraphExtra - e.stateTime;
+    return left <= ENEMY_MOVE_SECONDS ? Math.max(0, left) : null;
 }
 
 function enter(e: Enemy, s: EnemyState): void {

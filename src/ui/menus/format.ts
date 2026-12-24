@@ -474,7 +474,7 @@ export function effectText(
         case 'shield':
             return `escudo de ${n(e.amount + lv(e))} durante ${trim(e.duration, 1)} s`;
         case 'knockback':
-            return `empuja ${trim(rankDistance(e, rank), 1)} m`;
+            return `empuja ${trim(rankDistance(e, rank), 1)} m${e.fromCenter ? ' desde el centro' : ''}`;
         case 'dash':
             return `carga ${trim(rankDistance(e, rank), 1)} m`;
         case 'teleport':
@@ -494,7 +494,7 @@ export function effectText(
         case 'swap':
             return 'cambia el sitio con el objetivo';
         case 'pull':
-            return `atrae ${trim(rankDistance(e, rank), 1)} m`;
+            return `atrae ${trim(rankDistance(e, rank), 1)} m${e.toCenter ? ' hacia el centro' : ''}`;
         case 'recoil':
             return `salta ${trim(rankDistance(e, rank), 1)} m hacia atrás`;
         case 'wall':

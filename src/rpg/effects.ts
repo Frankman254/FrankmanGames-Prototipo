@@ -73,7 +73,8 @@ export interface EffectContext {
     /** Combate v2: desplazamientos. */
     blink(maxDistance: number): void;
     swap(target: Actor): void;
-    pull(target: Actor, distance: number): void;
+    /** Con `to`, hacia ese punto en vez de hacia el lanzador. */
+    pull(target: Actor, distance: number, to?: Vec2): void;
     recoil(distance: number): void;
     /** RD-06: muro sólido temporal donde estaba el lanzador (opcional: las sesiones sin mundo no lo tienen). */
     wall?(spec: { length: number; thickness: number; duration: number }): void;
@@ -247,7 +248,7 @@ export class KnockbackEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext, target: Actor): void {
-        ctx.knockback(target, ctx.origin, rankDistance(this.def, this.rank ?? 1));
+        ctx.knockback(target, this.def.fromCenter ? ctx.aim : ctx.origin, rankDistance(this.def, this.rank ?? 1));
     }
 }
 
@@ -300,7 +301,7 @@ export class PullEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext, target: Actor): void {
-        ctx.pull(target, rankDistance(this.def, this.rank ?? 1));
+        ctx.pull(target, rankDistance(this.def, this.rank ?? 1), this.def.toCenter ? ctx.aim : undefined);
     }
 }
 

@@ -358,6 +358,13 @@ export interface EnemyAttackDef extends DamageDef {
   trap: EnemyTrapDef | null;
   /** Combate v2: proyectil teledirigido a un objetivo (no se esquiva andando; sí con inmunidad o reenvío). */
   homing: boolean;
+  /**
+   * HZ-CONTROL: el cuerpo se mueve al final del aviso. `leap` cae en el centro del área fijada
+   * (`placement: 'target'`); `charge` recorre su línea. null = golpea sin moverse.
+   */
+  move: 'leap' | 'charge' | null;
+  /** HZ-CONTROL: metros que aparta al jugador al conectar; en negativo, lo atrae. 0 = no lo mueve. */
+  push: number;
 }
 
 export interface EnemyLookDef {
@@ -428,6 +435,8 @@ function resolveVariants(r: Reader, archRaw: Record<string, unknown>): Record<st
     delete merged['base'];
     // CARACTER-01: el carácter es de cada monstruo; una variante no hereda el de su base.
     if (a['temper'] === undefined) delete merged['temper'];
+    // HZ-CONTROL: `traitSpells` también es de cada monstruo; va antes que lo heredado.
+    if (a['traitSpells'] === undefined) delete merged['traitSpells'];
     for (const k of ['look', 'attack']) {
       if (a[k] !== undefined) merged[k] = { ...c.child(k).obj(b[k]), ...c.child(k).obj(a[k]) };
     }
@@ -472,6 +481,9 @@ function parseEnemyAttack(ac: Reader, raw: unknown, named = false): EnemyAttackD
   const shape = parseShape(ac.child('shape'), at['shape']);
   const placement = at['placement'] === undefined ? 'self' : (ac.str(at, 'placement', ['self', 'target']) as 'self' | 'target');
   if (placement === 'target' && shape.type !== 'circle') ac.fail('placement', '"target" sólo vale para círculos');
+  const move = at['move'] === undefined ? null : (ac.str(at, 'move', ['leap', 'charge']) as 'leap' | 'charge');
+  if (move === 'leap' && placement !== 'target') ac.fail('move', '"leap" necesita placement "target"');
+  if (move === 'charge' && shape.type !== 'line') ac.fail('move', '"charge" necesita una línea');
   return {
     name: named ? ac.str(at, 'name') : at['name'] === undefined ? '' : ac.str(at, 'name'),
     effect,
@@ -491,6 +503,8 @@ function parseEnemyAttack(ac: Reader, raw: unknown, named = false): EnemyAttackD
     summon,
     trap,
     homing: at['homing'] === true,
+    move,
+    push: ac.num(at, 'push', { min: -10, max: 10, def: 0 }),
     ...parseDamage(ac, at, effect === 'summon' ? 0 : undefined),
   };
 }
@@ -532,7 +546,9 @@ export function parseEnemies(raw: unknown): EnemiesDef {
         height: lc.num(look, 'height', { min: 0.2, max: 6 }),
       },
       attack: scaled(parseEnemyAttack(c.child('attack'), a['attack'])),
-      spells: a['spells'] === undefined ? [] : c.arr(a, 'spells').map((sp, i) => scaled(parseEnemyAttack(c.child(`spells.${i}`), sp, true))),
+      spells: (['traitSpells', 'spells'] as const).flatMap((k) =>
+        a[k] === undefined ? [] : c.arr(a, k).map((sp, i) => scaled(parseEnemyAttack(c.child(`${k}.${i}`), sp, true))),
+      ),
       hide:
         a['hide'] === undefined
           ? null

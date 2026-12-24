@@ -1561,7 +1561,8 @@ export class World implements SessionWorld {
             teleport: (maxDistance) => w.displacement.teleport(caster, aim, dir, maxDistance),
             blink: (maxDistance) => w.displacement.blink(caster, aim, maxDistance),
             swap: (t) => w.displacement.swap(caster, t),
-            pull: (t, distance) => w.displacement.pull(caster, t, distance),
+            pull: (t, distance, to) =>
+                to ? w.displacement.pullTo(t, to, distance) : w.displacement.pull(caster, t, distance),
             recoil: (distance) => w.displacement.recoil(caster, aim, distance),
             wall: (spec) => w.displacement.raiseWall(origin, dir, spec),
             summon: (pet, count, duration) => w.summon(pet, count, duration),
@@ -2267,6 +2268,10 @@ export class World implements SessionWorld {
             critBonus: at.critBonus,
         };
         const dealt = this.strike(actor, target, hit, enemyTag(src, at));
+        if (dealt > 0 && at.push !== 0 && target.alive && target !== actor) {
+            if (at.push < 0) this.displacement.pull(actor, target, -at.push);
+            else this.displacement.knockback(target, src.pos, at.push);
+        }
         if (dealt > 0 && at.status && target.alive) {
             const def = this.content.statuses[at.status.id];
             if (def) this.applyStatus(actor, target, def, at.status.duration ?? def.duration);

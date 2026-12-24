@@ -442,7 +442,12 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
             return e;
         }
         case 'knockback':
-            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }), ...perRankDistance(r, o) };
+            return {
+                type,
+                distance: r.num(o, 'distance', { min: 0.1, max: 20 }),
+                ...perRankDistance(r, o),
+                ...(o['fromCenter'] === true ? { fromCenter: true } : {}),
+            };
         case 'dash':
             return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }), ...perRankDistance(r, o) };
         case 'teleport':
@@ -457,7 +462,12 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
         case 'swap':
             return { type };
         case 'pull':
-            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }), ...perRankDistance(r, o) };
+            return {
+                type,
+                distance: r.num(o, 'distance', { min: 0.1, max: 30 }),
+                ...perRankDistance(r, o),
+                ...(o['toCenter'] === true ? { toCenter: true } : {}),
+            };
         case 'recoil':
             return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }), ...perRankDistance(r, o) };
         case 'wall':
