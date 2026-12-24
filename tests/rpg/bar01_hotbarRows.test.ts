@@ -5,9 +5,10 @@ import json from '../../data/ui/keybindings.json';
 import { content } from '../rpg/helpers';
 
 describe('BAR-01: barra de hechizos configurable', () => {
-    it('hotbarSize es 30', () => {
-        expect(content().progression.hotbarSize).toBe(30);
-        expect(HOTBAR_SLOTS).toBe(30);
+    // BAR-02 (creador, 2026-12-24): «las 3 barras permitidas de hechizos son insuficientes […] o agregar mas barras».
+    it('hotbarSize es 50: cinco filas de diez', () => {
+        expect(content().progression.hotbarSize).toBe(50);
+        expect(HOTBAR_SLOTS).toBe(50);
     });
 
     it('hotbarFillOrder con 3 filas intercala [0, 10, 20, 1, 11, 21, ...]', () => {

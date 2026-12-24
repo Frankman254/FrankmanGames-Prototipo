@@ -1398,7 +1398,7 @@ input[type='search'] {
 .doll.has-3d {
     /* Hueco: lo que dejen seis filas en el alto (menos el texto y el botón de abajo), sin
        comerse más de un 22 % del ancho por lado para que el personaje siga mandando. */
-    --slot: clamp(40px, min(calc((100cqh - 112px) / 6 - 4px), 22cqw), 132px);
+    --slot: clamp(40px, min(calc((100cqh - 262px) / 6 - 4px), 22cqw), 132px);
     flex: 1 1 auto;
     width: 100%;
     height: auto;
@@ -1419,8 +1419,13 @@ input[type='search'] {
     align-self: stretch;
 }
 .inv-layout:has(.doll.has-3d) .eq-hands,
-.inv-layout:has(.doll.has-3d) .eq-open-stats {
+.inv-layout:has(.doll.has-3d) .eq-open-stats,
+.inv-layout:has(.doll.has-3d) .loadouts {
     flex: none;
+}
+/* CONJ-01: aquí el alto es del personaje; la explicación queda al pasar el ratón por el título. */
+.equip-col .loadouts .hint {
+    display: none;
 }
 .doll .cell {
     width: var(--cell);

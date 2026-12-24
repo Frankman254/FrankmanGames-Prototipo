@@ -86,7 +86,7 @@ export function installSpellAccess(host: SpellAccessHost): void {
     const down = (code: string, e: Event): boolean => {
         if (!accessState.owns(code)) return false;
         if (!host.playing()) return false;
-        const what = accessState.down(code);
+        const what = accessState.down(code, performance.now());
         if (what === 'wheel') openWheel();
         host.markRow(accessState.activeRow());
         e.preventDefault();
@@ -95,7 +95,7 @@ export function installSpellAccess(host: SpellAccessHost): void {
     };
     const up = (code: string, e: Event): void => {
         if (!accessState.owns(code)) return;
-        const what = accessState.up(code);
+        const what = accessState.up(code, performance.now());
         if (what === 'wheel' && spellAccess().wheelReleaseCasts) closeWheel(true);
         host.markRow(accessState.activeRow());
         e.preventDefault();
@@ -146,8 +146,7 @@ export function installSpellAccess(host: SpellAccessHost): void {
         if (wheel) select(wheelSector(e.clientX - wheel.cx, e.clientY - wheel.cy, wheel.slots.length));
     });
     window.addEventListener('blur', () => {
-        if (accessState.layerHeld) accessState.up(spellAccess().layerKey);
-        if (accessState.wheelOpen) accessState.up(spellAccess().wheelKey);
+        accessState.blur();
         closeWheel(false);
         host.markRow(accessState.activeRow());
     });

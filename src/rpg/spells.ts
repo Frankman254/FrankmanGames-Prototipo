@@ -81,6 +81,21 @@ export class Spellbook {
         }
     }
 
+    /** Pone en huecos libres todo lo aprendido y usable que falta en la barra, por nivel de desbloqueo. */
+    fillMissing(): { placed: number; left: number } {
+        const missing = [...this.known.keys()]
+            .filter((id) => !this.hotbar.includes(id) && this.equipBlock(id) === null)
+            .sort((a, b) => requiredLevel(this.content.spells[a]!) - requiredLevel(this.content.spells[b]!));
+        let placed = 0;
+        for (const id of missing) {
+            const free = this.firstFreeSlot();
+            if (free < 0) break;
+            this.hotbar[free] = id;
+            placed++;
+        }
+        return { placed, left: missing.length - placed };
+    }
+
     /** Aprende (rango 1, y a la barra si hay hueco y el nivel lo permite) o sube un rango. */
     learn(spellId: string): LearnResult {
         const def = this.content.spells[spellId];

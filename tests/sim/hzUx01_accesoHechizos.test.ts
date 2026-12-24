@@ -20,22 +20,23 @@ import { prepareSpells } from '../levels';
 const opts = (p: Partial<SpellAccess>): SpellAccess => ({ ...SPELL_ACCESS_DEFAULTS, ...p });
 
 describe('HZ-UX-01: modos de acceso a los hechizos', () => {
-    it('fijo (por defecto) no desvía nada y no se queda ninguna tecla', () => {
-        const st = new SpellAccessState();
-        expect(st.opts.mode).toBe('fijo');
+    // BAR-02 (creador, 2026-12-24): de serie, «mano»; «fijo» sigue como opción (ver bar02_manoIzquierda).
+    it('fijo no desvía nada y no se queda ninguna tecla', () => {
+        const st = new SpellAccessState(opts({ mode: 'fijo' }));
+        expect(SPELL_ACCESS_DEFAULTS.mode).toBe('mano');
         expect(st.owns('Backquote')).toBe(false);
         expect(st.press(3, 'KeyR')).toBe(3);
         expect(st.press(25, 'KeyX')).toBe(25);
     });
 
-    it('páginas: la tecla pasa 1 → 2 → 3 → 1 y Q…P lanzan la fila activa; soltar usa el mismo hueco', () => {
+    it('páginas: la tecla pasa 1 → 2 → … → 5 → 1 y Q…P lanzan la fila activa; soltar usa el mismo hueco', () => {
         const st = new SpellAccessState(opts({ mode: 'pagina', pageKey: 'Backquote' }));
         expect(st.down('Backquote')).toBe('page');
         expect(st.activeRow()).toBe(1);
         expect(st.down('Backquote')).toBe('page');
         expect(st.press(0, 'KeyQ')).toBe(20);
         // La página cambia antes de soltar: se suelta el hueco que se pulsó.
-        st.down('Backquote');
+        for (let i = 0; i < 3; i++) st.down('Backquote');
         expect(st.activeRow()).toBe(0);
         expect(st.release(0, 'KeyQ')).toBe(20);
         // Las teclas de la fila 2 (A…Ñ) no se desvían.
@@ -81,9 +82,9 @@ describe('HZ-UX-01: modos de acceso a los hechizos', () => {
 
     it('lo guardado se sanea: modos y teclas desconocidos vuelven al valor por defecto', () => {
         const v = sanitizeSpellAccess({ mode: 'magia', pageKey: 'F13', layerRow: 9, selfBuffReach: -3 });
-        expect(v.mode).toBe('fijo');
+        expect(v.mode).toBe('mano');
         expect(v.pageKey).toBe(SPELL_ACCESS_DEFAULTS.pageKey);
-        expect(v.layerRow).toBe(2);
+        expect(v.layerRow).toBe(4);
         expect(v.selfBuffReach).toBe(0);
         expect(sanitizeSpellAccess(null)).toEqual(SPELL_ACCESS_DEFAULTS);
     });

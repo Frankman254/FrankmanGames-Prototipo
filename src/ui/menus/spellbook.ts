@@ -7,12 +7,14 @@ import type { SpellDef } from '../../rpg/contracts';
 import { rankLadder, type RankLadderStep } from '../../rpg/spellRank';
 import type { UiContext } from './context';
 import { artIcon } from './artIcons';
-import { clear, h } from './dom';
+import { button, clear, h } from './dom';
 import { finalDamage } from './characterLogic';
 import { spellTooltip } from './format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from './icons';
 import { Panel } from './panel';
 import { rankTable, type RankRow } from './spellRanks';
+import { slotKeyLabel } from '../spellAccess';
+import { renderLoadoutBar } from './loadoutBar';
 
 /** Datos estáticos de reacciones — se leen de reactions.json en build. */
 const REACTIONS_DATA = typeof import.meta !== 'undefined'
@@ -81,6 +83,9 @@ export class SpellbookPanel extends Panel {
     private readonly spellsContent = h('div.spell-tab-content');
     private readonly reactionsContent = h('div.spell-tab-content');
     private readonly search = h('input.spell-search', { type: 'search', placeholder: 'Buscar…' });
+    /** CONJ-01: conjuntos de equipo y barra. */
+    private readonly loadoutBox = h('div.loadouts');
+    private readonly fillButton = button('Colocar los que faltan', () => this.fillBar(), 'small spell-fill');
     private activeTab: 'spells' | 'reactions' = 'spells';
     /** Hechizo abierto en la tabla de rangos; null = la lista. */
     private detailId: string | null = null;
@@ -98,7 +103,8 @@ export class SpellbookPanel extends Panel {
 
         this.body.append(
             this.tabs,
-            h('div.spell-tools', null, this.search),
+            this.loadoutBox,
+            h('div.spell-tools', null, this.search, this.fillButton),
             this.spellsContent,
             this.reactionsContent,
             h('p.hint', {
@@ -106,6 +112,21 @@ export class SpellbookPanel extends Panel {
             }),
         );
         this.setTab('spells');
+    }
+
+    /** BAR-02: los hechizos sueltos, a los huecos libres, sin arrastrarlos uno a uno. */
+    private fillBar(): void {
+        const r = this.ctx.session().fillHotbar?.();
+        if (!r) return;
+        this.ctx.toast(
+            r.placed === 0 && r.left === 0
+                ? tr('Ya tienes todos tus hechizos en la barra')
+                : r.left > 0
+                  ? trf('{placed} hechizos a la barra; {left} no caben', { placed: r.placed, left: r.left })
+                  : trf('{placed} hechizos a la barra', { placed: r.placed }),
+            r.left > 0 ? 'warn' : 'info',
+        );
+        this.renderSpells();
     }
 
     private setTab(tab: 'spells' | 'reactions'): void {
@@ -133,6 +154,8 @@ export class SpellbookPanel extends Panel {
     }
 
     render(): void {
+        // No repintar mientras se escribe el nombre.
+        if (!this.loadoutBox.contains(document.activeElement)) renderLoadoutBar(this.ctx, this.loadoutBox);
         this.renderSpells();
         this.renderReactions();
     }
@@ -188,7 +211,7 @@ export class SpellbookPanel extends Panel {
                 const pips = h('div.pips');
                 for (let i = 1; i <= sp.maxRank; i++) pips.appendChild(h(`i${rank && i <= rank ? '.on' : ''}` as 'i'));
                 if (rank && !levelLocked) icon.appendChild(pips);
-                const keyLabel = slot >= 0 ? this.ctx.keys.label(`hotbar${slot + 1}` as 'hotbar1') : '';
+                const keyLabel = slot >= 0 ? slotKeyLabel(slot, (i) => this.ctx.keys.label(`hotbar${i + 1}` as 'hotbar1')) : '';
                 // Atajo sin tecla (BAR-01): label devuelve '' → sin insignia.
                 if (keyLabel) icon.appendChild(h('div.on-bar', { text: keyLabel, title: 'En la barra' }));
 

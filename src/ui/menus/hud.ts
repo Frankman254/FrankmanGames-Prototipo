@@ -18,6 +18,7 @@ import { spellCost } from '../../rpg/spells';
 import { spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
+import { accessState, handLabel, thirdRowLabel } from '../spellAccess';
 import { unusedHotbarRows } from './hotbarRows';
 import {
     addRow,
@@ -164,7 +165,7 @@ export class GameHud {
         bar.appendChild(h('div.hud-above', null, this.statusRow, this.petBox));
         const row = h('div.hud-slots');
         const keys = this.ctx.keys;
-        // BAR-01: hasta 3 filas de 10 huecos, con control de visibilidad.
+        // BAR-01: hasta 5 filas de 10 huecos, con control de visibilidad.
         this.rowsContainer = h('div.hud-slot-rows');
         const rowEls = this.rowEls;
         for (let r = 0; r * HOTBAR_ROW < HOTBAR_SLOTS; r++) {
@@ -831,12 +832,30 @@ export class GameHud {
      */
     markAccessRow(row: number): void {
         const lines = this.rowEls;
+        const hand = accessState.opts.mode === 'mano';
+        this.rowsContainer.classList.toggle('hand', hand);
         for (let r = 0; r < lines.length; r++) {
             const line = lines[r]!;
-            line.classList.toggle('access-active', row > 0 && r === row);
-            line.classList.toggle('access-shown', row > 0 && r === row && !rowVisible(this.rowStates, this.unusedRows, r));
+            const on = hand ? accessState.rowsHeld === r >= 2 : row > 0 && r === row;
+            line.classList.toggle('access-active', on && (!hand || accessState.rowsHeld));
+            line.classList.toggle('access-off', hand && !on);
+            line.classList.toggle(
+                'access-shown',
+                on && (!hand || (r > 1 && this.unusedRows[r] !== true)) && !rowVisible(this.rowStates, this.unusedRows, r),
+            );
+        }
+        if (hand) {
+            // Media fila bajo la mano izquierda (Q–T, A–G, Z–B): un filo dorado que cambia de mitad con Alt.
+            const near = accessState.swapped ? 1 : 0;
+            this.slots.forEach((slot, i) => {
+                slot.root.classList.toggle('near', Math.floor((i % HOTBAR_ROW) / (HOTBAR_ROW / 2)) === near);
+                const el = slot.root.querySelector('.key');
+                if (el) el.textContent = handLabel(accessState, i, (k) => this.slots[k]!.key, thirdRowLabel);
+            });
+            return;
         }
         this.slots.forEach((slot, i) => {
+            slot.root.classList.remove('near');
             const r = Math.floor(i / HOTBAR_ROW);
             const label = row > 0 && (r === row || r === 0) ? (r === row ? this.slots[i - r * HOTBAR_ROW]!.key : '') : slot.key;
             const el = slot.root.querySelector('.key');

@@ -12,6 +12,7 @@
 
 // ─── Estadísticas ───────────────────────────────────────────────────────────
 
+import type { LoadoutSave, LoadoutView } from './loadouts';
 import type { Appearance } from './appearance';
 import type { MakeoverChange, MakeoverPart } from './makeover';
 import type { SpectralSaveData } from './spectral';
@@ -812,6 +813,14 @@ export interface GameSessionApi {
     /** `by` añadido en `equipo-objetos` (por defecto 'category', el orden de siempre). */
     sortInventory(by?: InventorySortKey): CommandResult;
     assignHotbar(index: number, spellId: string | null): CommandResult;
+    /** BAR-02: pone en huecos libres los hechizos aprendidos que no están en la barra. */
+    fillHotbar?(): { placed: number; left: number };
+    /** CONJ-01: conjuntos de equipo y barra (null = vacío). */
+    loadouts?(): (LoadoutView | null)[];
+    saveLoadout?(index: number, name?: string): CommandResult;
+    useLoadout?(index: number): CommandResult;
+    renameLoadout?(index: number, name: string): CommandResult;
+    clearLoadout?(index: number): CommandResult;
     spendStatPoint(stat: PrimaryStat): CommandResult;
     /** Gasta hasta `budget` puntos libres en una característica (Infinity = todos los que alcancen). */
     spendStatPoints(stat: PrimaryStat, budget: number): CommandResult;
@@ -1003,6 +1012,8 @@ export interface SaveData {
     fairyUnlocked?: boolean;
     /** PN1-26c: bichos seguidos sin soltar el botín de zona, por «zona:objeto» (protección contra rachas). */
     dropStreaks?: Record<string, number>;
+    /** CONJ-01: conjuntos de equipo y barra. Falta = ninguno. */
+    loadouts?: (LoadoutSave | null)[];
 }
 
 /** HADA-02: aspecto del hada guía (id de `data/fairy.json` y color `#rrggbb`). */

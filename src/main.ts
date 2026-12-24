@@ -1101,9 +1101,9 @@ function aimingSpell(): string | null {
 window.addEventListener('keyup', (e) => {
     const a = menus?.keys.action(e.code);
     const hot = a ? hotbarIndex(a) : null;
-    if (hot === null) return;
     // HZ-UX-01: se suelta el hueco que lanzó esta tecla (en páginas o capa puede ser otra fila).
     const slot = accessState.release(hot, e.code);
+    if (slot === null) return;
     if (castInput.release(slot).kind === 'cast' && !(menus?.keyboardCaptured ?? false)) fireSlot(slot);
 });
 // Esc mientras se apunta cancela (y no abre la pausa): va antes que la interfaz.
@@ -1834,7 +1834,8 @@ input.onMiddleClick(() => menus?.pressBinding('MouseMiddle'));
 const FLIGHT_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space']);
 if (menus)
     menus.keyFilter = (code) =>
-        !!world.player.flight && (FLIGHT_KEYS.has(code) || /^hotbar/.test(menus.keys.action(code) ?? ''));
+        !!world.player.flight && 
+        (FLIGHT_KEYS.has(code) || /^hotbar/.test(menus.keys.action(code) ?? '') || accessState.thirdRowSlot(code) !== null);
 menus?.onAction((a) => {
     const framing: Partial<Record<Action, FramingId>> = {
         cameraDefault: 'default',

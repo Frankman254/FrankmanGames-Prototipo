@@ -30,7 +30,7 @@
   "healthPerLevel": 20,
   "inventoryWeightPerLevel": 30,
   "resistCap": 50,
-  "hotbarSize": 30,
+  "hotbarSize": 50,
   "inventorySize": 30,
   "inventoryMaxWeight": 1500,
   "defaultItemWeight": 1000,

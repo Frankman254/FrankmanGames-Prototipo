@@ -20,10 +20,10 @@ describe('atajos de teclado', () => {
     const map = new KeyMap(parseKeybindings(json));
 
     it('el JSON del repo es válido y cubre todas las acciones', () => {
-        // BAR-01: la fila 3 (hotbar21-30) sale sin tecla por defecto; el resto sí tiene.
+        // BAR-01: las filas 3 a 5 (hotbar21-50) salen sin tecla propia: se lanzan con Mayús y Alt (BAR-02, creador, 2026-12-24).
         // JL-101: castModeNext sale sin tecla por defecto; el jugador la asigna en Opciones.
         for (const a of ACTIONS) {
-            if (/^hotbar(2[1-9]|30)$/.test(a) || a === 'castModeNext') {
+            if (/^hotbar(2[1-9]|[34]\d|50)$/.test(a) || a === 'castModeNext') {
                 expect(kb[a].length).toBe(0);
             } else {
                 expect(kb[a].length).toBeGreaterThan(0);
@@ -38,13 +38,13 @@ describe('atajos de teclado', () => {
         expect(new Set(codes).size).toBe(codes.length);
     });
 
-    it('la barra son tres filas: QWERTYUIOP, ASDFGHJKLÑ y fila 3 sin tecla', () => {
+    it('la barra son cinco filas: QWERTYUIOP, ASDFGHJKLÑ y las otras tres sin tecla propia', () => {
         const row1 = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP'];
         const row2 = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
         [...row1, ...row2].forEach((code, i) => expect(map.action(code)).toBe(`hotbar${i + 1}`));
-        // BAR-01: 30 slots, fila 3 sin tecla por defecto.
-        expect(HOTBAR_SLOTS).toBe(30);
-        for (let i = 21; i <= 30; i++) expect(map.label(`hotbar${i}` as Action)).toBe('');
+        // BAR-02: 50 huecos.
+        expect(HOTBAR_SLOTS).toBe(50);
+        for (let i = 21; i <= 50; i++) expect(map.label(`hotbar${i}` as Action)).toBe('');
         for (let i = 1; i <= 9; i++) expect(map.action(`Digit${i}`)).toBe(`itembar${i}`);
         expect(map.action('Digit0')).toBe('itembar10');
         expect(map.action('F9')).toBe('restartArena');

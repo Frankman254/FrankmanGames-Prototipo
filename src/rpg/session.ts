@@ -1,6 +1,7 @@
 // La sesión de juego que usa la interfaz (`GameSessionApi`) y su fábrica.
 // Envuelve al `Character`; si hay un mundo enlazado, los consumibles usan su
 // contexto de efectos y lo que se tira cae al suelo.
+import { LOADOUT_COUNT, applyLoadout, captureLoadout, cleanLoadoutName, loadoutView, type LoadoutView } from './loadouts';
 import { appearanceKey, defaultAppearance, type Appearance } from './appearance';
 import { mergeAppearance, validateName, type MakeoverChange } from './makeover';
 import { Rng } from '../core/rng';
@@ -57,6 +58,8 @@ import { needsChoice, stepFlag, stepsDone, TUTORIAL, TUTORIAL_FLAGS, tutorialLin
 
 /** Lo que la sesión pide al mundo cuando hay uno en marcha. */
 export interface SessionWorld {
+    /** CONJ-01: en combate no se cambia de conjunto. Falta = fuera de combate. */
+    readonly inCombat?: boolean;
     /** Contexto de efectos con el personaje como lanzador (consumibles). */
     effectContext(tag: string): EffectContext;
     /** Deja un objeto en el suelo junto al jugador. */
@@ -574,6 +577,54 @@ export class GameSession implements GameSessionApi {
     assignHotbar(index: number, spellId: string | null): CommandResult {
         const err = this.character.spellbook.assign(index, spellId);
         return this.done(err ? fail(err) : OK);
+    }
+
+    fillHotbar(): { placed: number; left: number } {
+        const r = this.character.spellbook.fillMissing();
+        this.done(OK);
+        return r;
+    }
+
+    // ─── CONJ-01: conjuntos de equipo y barra ────────────────────────────────
+
+    loadouts(): (LoadoutView | null)[] {
+        return this.character.loadouts.map((l) => (l ? loadoutView(this.character, l) : null));
+    }
+
+    saveLoadout(index: number, name = ''): CommandResult {
+        if (index < 0 || index >= LOADOUT_COUNT) return fail('Ese conjunto no existe');
+        this.character.loadouts[index] = captureLoadout(this.character, cleanLoadoutName(name, index));
+        return this.done(OK);
+    }
+
+    useLoadout(index: number): CommandResult {
+        const c = this.character;
+        const l = c.loadouts[index];
+        if (!l) return fail('Ese conjunto está vacío');
+        if (c.spectral.active) return fail('Recupera tu forma viva para cambiar de equipo');
+        if (this.world?.inCombat) return fail('No puedes cambiar de conjunto en combate');
+        const r = applyLoadout(c, l);
+        c.emit({
+            type: 'message',
+            text:
+                r.missingPieces + r.missingSpells > 0
+                    ? `${l.name}: faltan ${r.missingPieces} piezas y ${r.missingSpells} hechizos`
+                    : `Te pones ${l.name}`,
+        });
+        return this.done(OK);
+    }
+
+    renameLoadout(index: number, name: string): CommandResult {
+        const l = this.character.loadouts[index];
+        if (!l) return fail('Ese conjunto está vacío');
+        l.name = cleanLoadoutName(name, index);
+        return this.done(OK);
+    }
+
+    clearLoadout(index: number): CommandResult {
+        if (!this.character.loadouts[index]) return fail('Ese conjunto está vacío');
+        this.character.loadouts[index] = null;
+        return this.done(OK);
     }
 
     spendStatPoint(stat: PrimaryStat): CommandResult {

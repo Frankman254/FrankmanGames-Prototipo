@@ -48,6 +48,7 @@ import type { Vec2 } from '../core/vec2';
 import { SpectralState } from './spectral';
 import { ProfessionLog } from './professions';
 import { progressionGainsOf } from './progressionConfig';
+import { normalizeLoadouts, type LoadoutSave } from './loadouts';
 
 export type Hand = 'weapon' | 'offhand';
 
@@ -509,6 +510,9 @@ export class Character extends Actor {
 
     // ─── Equipo ───────────────────────────────────────────────────────────────
 
+    /** CONJ-01: conjuntos de equipo y barra guardados (null = vacío). */
+    loadouts: (LoadoutSave | null)[] = normalizeLoadouts(null);
+
     canEquip(def: ItemDef, slot?: EquipSlot): CommandResult {
         const options = slotsFor(def);
         if (options.length === 0) return fail('No se puede equipar');
@@ -718,6 +722,7 @@ export class Character extends Actor {
             ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
             ...(this.fairyUnlocked ? {} : { fairyUnlocked: false }),
             ...(this.dropStreaks.size ? { dropStreaks: Object.fromEntries(this.dropStreaks) } : {}),
+            ...(this.loadouts.some(Boolean) ? { loadouts: structuredClone(this.loadouts) } : {}),
         };
     }
 
@@ -845,6 +850,7 @@ export class Character extends Actor {
         c.setActivePet(save.activePetItemUid);
         c.fairy = normalizeFairyLookSave(save.fairy);
         c.fairyUnlocked = save.fairyUnlocked !== false;
+        c.loadouts = normalizeLoadouts(save.loadouts);
         for (const [k, v] of Object.entries(save.dropStreaks ?? {}))
             if (Number.isFinite(v) && v >= 0) c.dropStreaks.set(k, Math.floor(v));
         c.restore();

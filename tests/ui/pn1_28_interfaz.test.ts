@@ -21,11 +21,12 @@ describe('PN1-28: «+» y «−» en la barra de hechizos', () => {
     const none = [false, false, false];
 
     it('lee lo guardado antes (número de filas) y lo nuevo (una cifra por fila)', () => {
-        expect(parseRowStates(null, 3)).toEqual([1, 1, 0]);
+        // BAR-02 (creador, 2026-12-24): de serie se ven todas las filas con hechizos, no solo dos.
+        expect(parseRowStates(null, 3)).toEqual([1, 1, 1]);
         expect(parseRowStates('1', 3)).toEqual([1, 0, 0]);
         expect(parseRowStates('3', 3)).toEqual([1, 1, 1]);
         expect(parseRowStates('102', 3)).toEqual([1, 0, 2]);
-        expect(parseRowStates('basura', 3)).toEqual([1, 1, 0]);
+        expect(parseRowStates('basura', 3)).toEqual([1, 1, 1]);
         // La fila 1 no se puede quitar ni guardada.
         expect(parseRowStates('000', 3)[0]).toBe(1);
         expect(serializeRowStates([1, 0, 2])).toBe('102');

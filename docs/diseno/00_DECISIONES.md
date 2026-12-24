@@ -317,3 +317,9 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Puntería y demás recursos:** el coste de los hechizos debe notarse también a nivel alto. Cuánto sube es `PROPUESTA`.
 - **Hechizos andando:** «si dale todos». Ningún hechizo instantáneo para al personaje. Para más adelante, sin fecha: hechizos con tiempo de lanzamiento que se puedan interrumpir.
 - **Fichas:** todo hechizo dice sus cifras, también las del crítico, y se comparan todos sus rangos.
+
+## Decisión del creador (2026-12-24): más barras y conjuntos
+
+- **Barras:** «las 3 barras permitidas de hechizos son insuficientes para la cantidad total de hechizos del juego por clase». Pasan a cinco filas, con acceso desde la mano izquierda.
+- **Conjuntos:** «tendriamos que agregar sistema de conjuntos de objetos y hechizos». Cinco por personaje; el número es `PROPUESTA`.
+- **Crítico:** «la animacion del critico solo debe salir encima del personaje que lanza el hechizo no en el que lo recibe».

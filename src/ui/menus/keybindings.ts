@@ -3,7 +3,7 @@
 // acción. Lógica pura (sin DOM) para poder testearla.
 
 /** Huecos de la barra de hechizos: hasta 3 filas de 10 (QWERTYUIOP / ASDFGHJKLÑ / ZXCVBNM,./). */
-export const HOTBAR_SLOTS = 30;
+export const HOTBAR_SLOTS = 50;
 export const HOTBAR_ROW = 10;
 
 const HOTBAR_ACTIONS = [
@@ -37,6 +37,26 @@ const HOTBAR_ACTIONS = [
     'hotbar28',
     'hotbar29',
     'hotbar30',
+    'hotbar31',
+    'hotbar32',
+    'hotbar33',
+    'hotbar34',
+    'hotbar35',
+    'hotbar36',
+    'hotbar37',
+    'hotbar38',
+    'hotbar39',
+    'hotbar40',
+    'hotbar41',
+    'hotbar42',
+    'hotbar43',
+    'hotbar44',
+    'hotbar45',
+    'hotbar46',
+    'hotbar47',
+    'hotbar48',
+    'hotbar49',
+    'hotbar50',
 ] as const;
 
 /** Barra de objetos: la fila numérica completa, de 1 a 0. */
@@ -125,20 +145,23 @@ export const HOLD_ACTIONS: ReadonlySet<Action> = new Set<Action>([
     'cameraZoomOut',
 ]);
 
+const ROW_TITLES = [
+    'Hechizos · fila 1',
+    'Hechizos · fila 2',
+    'Hechizos · fila 3',
+    'Hechizos · fila 4',
+    'Hechizos · fila 5',
+];
+
 /** Nombre de cada acción en la pantalla de atajos, agrupado. */
 export const ACTION_GROUPS: { title: string; actions: { action: Action; label: string }[] }[] = [
-    {
-        title: 'Hechizos · fila 1',
-        actions: HOTBAR_ACTIONS.slice(0, HOTBAR_ROW).map((a, i) => ({ action: a, label: `Hueco ${i + 1}` })),
-    },
-    {
-        title: 'Hechizos · fila 2',
-        actions: HOTBAR_ACTIONS.slice(HOTBAR_ROW, HOTBAR_ROW * 2).map((a, i) => ({ action: a, label: `Hueco ${HOTBAR_ROW + i + 1}` })),
-    },
-    {
-        title: 'Hechizos · fila 3',
-        actions: HOTBAR_ACTIONS.slice(HOTBAR_ROW * 2).map((a, i) => ({ action: a, label: `Hueco ${HOTBAR_ROW * 2 + i + 1}` })),
-    },
+    ...ROW_TITLES.map((title, r) => ({
+        title,
+        actions: HOTBAR_ACTIONS.slice(r * HOTBAR_ROW, (r + 1) * HOTBAR_ROW).map((a, i) => ({
+            action: a,
+            label: `Hueco ${r * HOTBAR_ROW + i + 1}`,
+        })),
+    })),
     {
         title: 'Objetos · fila numérica',
         actions: ITEMBAR_ACTIONS.map((a, i) => ({ action: a, label: `Objeto ${i === 9 ? 0 : i + 1}` })),

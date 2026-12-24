@@ -42,6 +42,7 @@ import {
 import { RARITY_COLOR, itemIcon, kindIcon, namedIcon } from './icons';
 import { Panel } from './panel';
 import { renderFairyLookBox } from './fairyLookBox';
+import { renderLoadoutBar } from './loadoutBar';
 import { itemInformationLines, looksMenuOpen, showItemContextMenu } from './itemContextMenu';
 
 /** Silueta de hueco vacío. */
@@ -189,6 +190,8 @@ export class InventoryPanel extends Panel {
     /** HADA-02: skin y color del hada guía. */
     private readonly fairyBox: HTMLElement;
     private readonly weight: HTMLElement;
+    /** CONJ-01: conjuntos de equipo y barra. */
+    private readonly loadoutBox = h('div.loadouts');
     private filter: BagViewFilter = { ...BAG_FILTER_DEFAULT };
     /** U18: orden automático; de fábrica, por fecha de llegada. */
     private sortBy: BagSort = 'date';
@@ -268,6 +271,7 @@ export class InventoryPanel extends Panel {
                       this.doll,
                       this.huacas,
                       this.hands,
+                      this.loadoutBox,
                       onStats ? button('Características', onStats, 'small eq-open-stats') : null,
                       this.fairyBox,
                   ),
@@ -338,6 +342,7 @@ export class InventoryPanel extends Panel {
             this.renderDoll();
             this.hands.textContent = tr(handsSummary(this.ctx.session().content, this.ctx.session().equipment()));
             renderFairyLookBox(this.ctx, this.fairyBox);
+            if (!this.loadoutBox.contains(document.activeElement)) renderLoadoutBar(this.ctx, this.loadoutBox);
         }
         this.renderBag();
     }

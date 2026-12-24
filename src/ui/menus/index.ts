@@ -1658,7 +1658,17 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             e.preventDefault();
             return;
         }
-        const a = keys.action(e.code);
+        // BAR-02: con la tecla de filas mantenida, Z…- lanzan la fila 5 y los números 1–5 cambian de conjunto.
+        const five = screen === 'game' ? accessState.thirdRowSlot(e.code) : null;
+        const kit = screen === 'game' && accessState.rowsHeld ? /^Digit([1-5])$/.exec(e.code) : null;
+        if (kit && session?.useLoadout && !dialogue?.npcId) {
+            e.preventDefault();
+            if (e.repeat || modalPolicy(screen, modals.map((m) => m.mode)).keyboardCaptured) return;
+            const r = session.useLoadout(Number(kit[1]) - 1);
+            if (!r.ok) toast(r.reason, 'warn');
+            return;
+        }
+        const a = five !== null ? (`hotbar${five + 1}` as Action) : keys.action(e.code);
         if (!a) return;
         e.preventDefault();
         if (e.repeat) return;

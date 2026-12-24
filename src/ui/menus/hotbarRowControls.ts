@@ -4,7 +4,8 @@
 //
 // Lógica pura de qué filas de la barra de hechizos se ven. Cada fila tiene un estado:
 //   0 = quitada por el jugador (−),
-//   1 = de serie: se ve si tiene hechizos o los tiene alguna de después (UI-PUL-04),
+//   1 = de serie: se ve si tiene hechizos o los tiene alguna de después (UI-PUL-04). BAR-02 (creador,
+//       2026-12-24): todas las filas empiezan así; un hechizo no se queda escondido en una fila oculta,
 //   2 = añadida por el jugador (+): se ve aunque esté vacía.
 // La fila 1 siempre se ve. Antes los botones 1, 2 y 3 subían un contador, pero una fila vacía
 // seguía escondida por UI-PUL-04 y el botón parecía no hacer nada.
@@ -13,7 +14,7 @@ export type RowState = 0 | 1 | 2;
 
 /** Lo guardado: «2» (número de filas, versión anterior) o una cifra por fila («120»). */
 export function parseRowStates(raw: string | null, rows: number): RowState[] {
-    const out: RowState[] = Array.from({ length: rows }, (_, r) => (r < 2 ? 1 : 0));
+    const out: RowState[] = Array.from({ length: rows }, () => 1);
     if (raw === null) return out;
     if (/^[1-9]$/.test(raw)) {
         const n = Number(raw);

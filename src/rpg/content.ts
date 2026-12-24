@@ -1912,7 +1912,7 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
         healthPerLevel: pr.num(po, 'healthPerLevel', { min: 0, max: 100, def: 0 }),
         inventoryWeightPerLevel: pr.num(po, 'inventoryWeightPerLevel', { min: 0, max: 1000, def: 0 }),
         resistCap: pr.num(po, 'resistCap', { min: 0, max: 100 }),
-        hotbarSize: pr.num(po, 'hotbarSize', { int: true, min: 1, max: 30 }),
+        hotbarSize: pr.num(po, 'hotbarSize', { int: true, min: 1, max: 50 }),
         inventorySize: pr.num(po, 'inventorySize', { int: true, min: 4, max: 200 }),
         inventoryMaxWeight: pr.num(po, 'inventoryMaxWeight', { min: 1, def: 150 }),
         defaultItemWeight: pr.num(po, 'defaultItemWeight', { min: 0.01, def: 1 }),

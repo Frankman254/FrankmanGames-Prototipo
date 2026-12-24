@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-24 · Cinco barras y conjuntos (Claude coordinador)
+
+- BAR-02: 50 huecos en cinco filas, acceso con la mano izquierda y botón para colocar lo que falta. Visto en Electron, también a 1366×768: `work/claude-lote25/qa/shots/mano/`.
+- CONJ-01: cinco conjuntos de equipo y hechizos por personaje, con Mayús+1–5.
+- Al caber todos los hechizos, la prueba de enfriamientos midió cuatro del Cazador que incumplían la regla del creador. Se sube su espera; mediciones en `work/claude-lote25/qa/cd/`.
+
 ## 2026-12-24 · Crítico, empujes, hechizos de enemigos y recurso a nivel 200 (Claude coordinador)
 
 - CRIT-PUL-02: «!» dorado con ondas solo sobre quien lanza; quien recibe solo enseña el número dorado y más grande. Fuera la estrella, la palabra y el estallido. `work/claude-lote25/qa/shots/crit/hoja.jpg`.
