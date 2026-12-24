@@ -271,11 +271,14 @@ export class SignatureFx {
         blessing: boolean,
         /** m/s del frente en líneas y conos con proyectil (null = al instante). */
         frontSpeed: number | null,
+        /** Dónde ha quedado el lanzador si el hechizo lo ha trasladado: la salida se repite allí. */
+        arrived: { x: number; z: number } | null = null,
     ): void {
         const c = sig.color;
         // Forma propia del lanzador para las piezas de salida: si el área sale de él, la misma.
         for (const p of sig.cast)
             this.piece(p, c, who.x, who.z, who.dir, who.own, 0, at.x === who.x && at.z === who.z ? shape : null, 0);
+        if (arrived) for (const p of sig.cast) this.piece(p, c, arrived.x, arrived.z, who.dir, who.own, 0, null, 0);
         if (shape && sig.area) {
             const reach = shapeReach(shape);
             const front = frontSpeed ? reach / frontSpeed : sig.area.seconds * sig.area.front;

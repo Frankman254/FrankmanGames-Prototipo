@@ -270,6 +270,44 @@ describe('piezas compartidas', () => {
         end();
     });
 
+    /** Centros (x) de las piezas de aire escritas. */
+    const airXs = (scene: Scene): number[] => {
+        const data = scene.getMeshByName('fxPiecesAir')!.getVertexBuffer('position')!.getData() as Float32Array;
+        const out: number[] = [];
+        for (let o = 0; o < data.length; o += 21 * 4) if (data[o + 11]! > 0) out.push(data[o]!);
+        return out;
+    };
+
+    it('un apoyo con un enemigo seleccionado se pinta sobre el lanzador, no sobre el enemigo', () => {
+        const { world, scene, fx, end } = stage();
+        const foe = world.spawnEnemy('melee', { x: 46, y: 40 });
+        fx.sync(world, 0.016);
+        fx.handleEvents(world, [{ type: 'cast', ability: 'null_veil', targetId: foe.id }]);
+        const xs = airXs(scene);
+        expect(xs.length).toBeGreaterThan(0);
+        for (const x of xs) expect(Math.abs(x - 40)).toBeLessThan(2);
+        end();
+    });
+
+    it('el trueque se ve también donde reaparece el lanzador', () => {
+        const { world, scene, fx, end } = stage();
+        fx.sync(world, 0.016);
+        world.player.pos = { x: 47, y: 40 };
+        fx.handleEvents(world, [{ type: 'cast', ability: 'storm_swap', targetId: null }]);
+        expect(airXs(scene).some((x) => Math.abs(x - 47) < 0.1)).toBe(true);
+        end();
+    });
+
+    it('una trampa no pinta su golpe al ponerla', () => {
+        const { world, scene, fx, end } = stage();
+        fx.sync(world, 0.016);
+        fx.handleEvents(world, [{ type: 'cast', ability: 'bramble_snare', targetId: null, aim: { x: 46, y: 40 } }]);
+        const xs = airXs(scene);
+        expect(xs.length).toBeGreaterThan(0);
+        for (const x of xs) expect(Math.abs(x - 46)).toBeLessThan(2);
+        end();
+    });
+
     it('los potenciadores se dibujan sin crear mallas y desaparecen con el estado', () => {
         const { world, scene, fx, status, end } = stage();
         const step = (): number => {

@@ -63,11 +63,11 @@ void main(){
   float t=now+sd*17.0; vec2 q=p; if(motion==5){ float s=sin(age*2.2+r*0.4),c=cos(age*2.2+r*0.4); q=mat2(c,-s,s,c)*p; }
   float a=0.3,h=0.0,solid=0.55; vec2 flow=p-(r>0.01?p/r:vec2(0.0))*age*0.9;
   if(pat==0){ float n=fbm(flow*1.9+sd*9.0+vec2(0.0,-t*0.5)); float m=smoothstep(0.36,0.72,n); a=0.22+0.7*m; h=smoothstep(0.55,0.85,n); solid=0.45; }
-  else if(pat==1){ vec2 c=cell(q*1.7+sd*9.0); float e=smoothstep(0.10,0.0,c.y); a=0.3+0.28*c.x+0.6*e; h=0.25+0.75*e; solid=0.6; }
-  else if(pat==2){ float w=sin((r*5.5-age*7.0)+fbm(p*1.3+sd)*4.0); float f=smoothstep(0.72,0.98,w); a=0.34+0.22*w*w+0.5*f; h=f; solid=0.7; }
+  else if(pat==1){ vec2 c=cell(q*1.7+sd*9.0); float e=smoothstep(0.07,0.0,c.y); a=0.42+0.25*c.x+0.45*e; h=-0.45+0.35*c.x+1.1*e; solid=0.75; }
+  else if(pat==2){ float w=sin((r*5.5-age*7.0)+fbm(p*1.3+sd)*4.0); float f=smoothstep(0.72,0.98,w); a=0.38+0.2*w*w+0.4*f; h=f*0.75-0.2*(1.0-w)*0.5; solid=0.75; }
   else if(pat==3){ vec2 c=cell(q*1.25+sd*9.0); float e=smoothstep(0.13,0.02,c.y); float n=fbm(p*3.0+sd); a=0.38+0.25*n+0.4*e; h=n*0.45-e*1.1; solid=0.95; }
-  else if(pat==4){ float s=sin(an*3.0+r*3.4-age*9.0+fbm(p+sd)*2.0); if(shape==2) s=sin(p.y*7.0+fbm(vec2(p.x*0.8-age*5.0,p.y*2.0)+sd)*5.0); float f=smoothstep(0.62,0.98,s); a=0.1+0.6*f; h=0.4+f*0.6; solid=0.35; }
-  else if(pat==5){ float fl=floor(t*14.0); vec2 w=p*1.35+vec2(fbm(p*2.2+fl),fbm(p*2.2-fl))*1.1; float e=smoothstep(0.09,0.0,cell(w+sd*9.0).y); a=0.16+0.95*e*(0.6+0.4*h21(vec2(fl,sd))); h=e; solid=0.25; }
+  else if(pat==4){ float s=sin(an*3.0+r*3.4-age*9.0+fbm(p+sd)*2.0); if(shape==2) s=sin(p.y*7.0+fbm(vec2(p.x*0.8-age*5.0,p.y*2.0)+sd)*5.0); float f=smoothstep(0.62,0.98,s); a=0.1+0.6*f; h=f*0.55; solid=0.35; }
+  else if(pat==5){ float fl=floor(t*14.0); vec2 w=p*1.35+vec2(fbm(p*2.2+fl),fbm(p*2.2-fl))*1.1; float e=smoothstep(0.09,0.0,cell(w+sd*9.0).y); a=0.16+0.95*e*(0.6+0.4*h21(vec2(fl,sd))); h=e*0.55; solid=0.25; }
   else if(pat==6){ // Greca de mola: franjas concéntricas escalonadas, como tela recortada.
     float g=floor(an*2.5465+0.5)/2.5465; float off=step(0.5,fract(an*1.2732+age*0.15))*0.12; float b=fract((u+off)*3.0+0.1); float f=step(0.62,b); float f2=step(0.3,b)*step(b,0.42); a=0.2+0.6*f+0.4*f2; h=f2; solid=0.6; }
   else if(pat==7){ float w=abs(sin(an*4.0+fbm(p*1.6+sd*5.0)*5.0+r*1.2)); float e=smoothstep(0.3,0.05,w)*step(0.08,u); a=0.25+0.7*e; h=fbm(p*4.0)*0.3*e-0.7*(1.0-e); solid=1.0; }
@@ -78,14 +78,14 @@ void main(){
   float n2=fbm(p*2.3+sd*3.0); float out1=1.0-smoothstep(0.0,0.25,(k-0.55)*2.4-n2*0.9);
   float body=a*reveal*out1;
   // Línea del borde real: visible toda la vida, más viva la propia.
-  float bw=mix(0.045,0.075,max(vDims.w,0.0)); float edge=smoothstep(bw+0.03,bw,-d)*(1.0-smoothstep(0.7,1.0,k))*min(1.0,age*14.0);
+  float bw=mix(0.035,0.055,max(vDims.w,0.0)); float edge=smoothstep(bw+0.03,bw,-d)*(1.0-smoothstep(0.7,1.0,k))*min(1.0,age*14.0);
   edge*=step(-0.5,vDims.w); if(vDims.w<-0.5) body*=smoothstep(0.0,A*0.45,-d);
   float dash=pat==6?1.0:0.75+0.25*step(0.35,fract((shape==2?p.x*1.4:an*max(A,0.6)*1.2)+sd));
   h=clamp(h+hot*0.9,-1.0,1.0);
-  vec3 core=mix(vColor.rgb,vec3(1.0),0.72); vec3 dark=vColor.rgb*0.28;
+  vec3 core=mix(vColor.rgb,vec3(1.0),0.5); vec3 dark=vColor.rgb*0.28;
   vec3 col=h>0.0?mix(vColor.rgb,core,h):mix(vColor.rgb,dark,-h);
   body=clamp(body*(1.0+hot*0.7),0.0,1.0); float al=max(body*0.8,edge*dash*mix(0.6,0.95,max(vDims.w,0.0)))*vColor.a;
-  col=mix(col,core,edge*0.65);
+  col=mix(col,core,edge*0.45);
   gl_FragColor=vec4(col*al,al*mix(solid,0.8,edge));
 }`;
 
@@ -131,10 +131,11 @@ void main(){
   bool glyph=false; float g=9.0; // g = distancia con signo del glifo
   if(pat==0){ a=pow(max(0.0,1.0-r),1.8); h=a; solid=0.0; }
   else if(pat==1){ float f=floor(t*22.0); float z=uv.y*7.0; float x=(mix(h21(vec2(floor(z),f)),h21(vec2(floor(z)+1.0,f)),fract(z))-0.5)*1.1*smoothstep(0.0,0.12,uv.y)*smoothstep(1.0,0.88,uv.y); float dd=abs(p.x-x); a=ln(dd,0.2)+0.5*smoothstep(0.75,0.0,dd); h=ln(dd,0.2); solid=0.25; fade=1.0-smoothstep(0.35,1.0,k); }
-  else if(pat==2){ float n=fbm(vec2(uv.x*3.0+sd*7.0,uv.y*2.2-t*2.6)); float w=(1.0-uv.y)*0.95+(n-0.5)*0.9; float m=w-abs(p.x)*0.85-uv.y*0.25; a=smoothstep(0.02,0.16,m)*smoothstep(0.0,0.08,uv.y+0.02); h=smoothstep(0.2,0.7,m); solid=0.55; }
+  else if(pat==2){ float y=uv.y; float sway=(sin(y*5.0-t*7.0+sd*20.0)*0.22+(fbm(vec2(sd*9.0,y*2.6-t*2.4))-0.5)*0.7)*y; float x=p.x-sway; float w=0.8*pow(max(0.0,sin(3.1416*pow(clamp(y,0.0,1.0),0.55))),0.8)*(1.0-0.35*y); float side=0.34*sqrt(max(0.0,1.0-pow((y-0.24)/0.24,2.0))); float m=max(w-abs(x),max(side-abs(p.x-0.42),side*0.8-abs(p.x+0.45))); m+=(fbm(vec2(uv.x*4.0+sd*7.0,y*3.0-t*3.0))-0.5)*0.22*step(0.0,m); a=smoothstep(0.0,0.12,m); h=smoothstep(0.12,0.42,m)*(1.0-y*0.7)-0.25*y; solid=0.6; }
   else if(pat==3){ float n=fbm(vec2(uv.x*4.0+sd*5.0,uv.y*3.0-t*3.2)); float w=0.42+0.5*uv.y*uv.y; float m=w-abs(p.x)+ (n-0.5)*0.4; float top=smoothstep(1.0,0.72,uv.y+(n-0.5)*0.35); a=smoothstep(0.0,0.1,m)*top; h=smoothstep(0.55,0.75,n)+smoothstep(0.7,0.95,uv.y)*0.5; solid=0.85; }
   else if(pat==4){ float y=uv.y+sin(uv.x*6.283+sd*6.0)*0.07; float s1=sin(uv.x*9.0-t*9.0+y*14.0+sd*9.0); float l=smoothstep(0.5,1.0,s1)*smoothstep(0.0,0.2,uv.y)*smoothstep(1.0,0.5,uv.y); a=l*0.9; h=0.3+l*0.6; solid=0.4; }
-  else if(pat==5||pat==30){ float w=(1.0-uv.y); float jag=pat==30?(vn(vec2(uv.y*7.0+sd*31.0,sd*9.0))-0.5)*0.35:0.0; float m=w*0.92+jag*w-abs(p.x); a=smoothstep(0.0,0.05,m); float face=step((vn(vec2(uv.y*4.0,sd*7.0))-0.5)*0.3,p.x); float rim=1.0-smoothstep(0.05,0.13,m); h=pat==5?mix(0.75,0.05,face)-rim*0.9:mix(0.2,-0.4,face)-rim*0.6; solid=1.0; fade=1.0-smoothstep(0.85,1.0,k); }
+  else if(pat==30){ float y=uv.y*2.0-1.0; vec2 q=vec2(p.x,y); float m=9.0; for(int i=0;i<7;i++){ float b=(float(i)+h21(vec2(float(i),sd))*0.7)*0.8976; vec2 n=vec2(cos(b),sin(b)); m=min(m,0.68+0.26*h21(vec2(sd,float(i)+3.0))-dot(q,n)); } a=smoothstep(0.0,0.05,m); float f1=dot(q,vec2(0.5,0.86))+(h21(vec2(sd,9.0))-0.5)*0.3; float f2=dot(q,vec2(0.92,-0.3))+0.1; h=f1>0.22?0.32:(f2>0.0?-0.6:-0.15); h-=(1.0-smoothstep(0.05,0.12,m))*0.7; solid=1.0; fade=1.0-smoothstep(0.85,1.0,k); }
+  else if(pat==5){ float w=(1.0-uv.y); float m=w*0.92-abs(p.x); a=smoothstep(0.0,0.05,m); float face=step((vn(vec2(uv.y*4.0,sd*7.0))-0.5)*0.3,p.x); float rim=1.0-smoothstep(0.05,0.13,m); h=mix(0.75,0.05,face)-rim*0.9; solid=1.0; fade=1.0-smoothstep(0.85,1.0,k); }
   else if(pat==6){ float sh=ln(abs(p.x),0.13)*step(0.1,uv.y)*step(uv.y,0.84); float hd=smoothstep(0.0,0.04,(1.0-uv.y)*2.6-abs(p.x)*1.0)*step(0.74,uv.y); float fl=smoothstep(0.0,0.1,0.75-abs(p.x)-abs(uv.y-0.13-abs(p.x)*0.10)*6.0); a=max(max(sh,hd),fl); h=hd*0.9+fl*0.5; solid=1.0; float tr=ln(abs(p.x),0.5)*(1.0-uv.y)*0.35; a=max(a,tr); fade=1.0-smoothstep(0.85,1.0,k); }
   else if(pat==7){ float w=uv.y<0.38?sqrt(max(0.0,1.0-pow((uv.y-0.38)/0.38,2.0))):1.0-smoothstep(0.38,1.0,uv.y); float m=w*0.8-abs(p.x); a=smoothstep(0.0,0.14,m); h=smoothstep(0.5,0.1,length(p-vec2(-0.25,-0.35)))+0.15; solid=0.8; fade=1.0-smoothstep(0.8,1.0,k); }
   else if(pat==8){ float bend=p.x+0.22*p.y*p.y; float w=0.42*sqrt(max(0.0,1.0-p.y*p.y)); float m=w-abs(bend); a=smoothstep(0.0,0.06,m); float rib=ln(abs(bend),0.07); float brb=step(0.7,fract(p.y*5.0+abs(bend)*3.0)); h=rib*0.9+0.25-brb*0.35; solid=1.0; }
@@ -164,8 +165,9 @@ void main(){
   else if(pat==31){ float z=fract(uv.x*14.0)*2.0-1.0; float m=(1.0-uv.y)*0.95-abs(z+ (uv.y*0.6)); a=smoothstep(0.0,0.1,m); h=step(0.0,z)*0.55-0.35; solid=1.0; }
   else if(pat==32){ glyph=true; float y=p.y+sin(p.x*5.0-t*12.0)*0.13; g=length(vec2(p.x*0.62,y*1.9))-0.5; g=min(g,max(abs(y)-(-p.x-0.55)*0.9,max(-p.x-0.98,p.x+0.5))); h=step(length(vec2(p.x-0.45,y-0.06)),0.08); }
   else if(pat==33){ glyph=true; float fl=sin(t*16.0)*0.35; vec2 q=vec2(abs(p.x),p.y-abs(p.x)*fl); g=max(abs(q.y-0.12*sin(q.x*3.1))-0.17*(1.0-q.x),q.x-0.95); g=min(g,length(p*vec2(2.6,1.2))-0.46); }
+  else if(pat==35){ float w=(1.0-uv.y); float jag=(vn(vec2(uv.y*7.0+sd*31.0,sd*9.0))-0.5)*0.35; float m=w*0.8+0.12*step(uv.y,0.9)*w+jag*w-abs(p.x+sin(uv.y*4.0+sd*6.0)*0.12*uv.y); a=smoothstep(0.0,0.05,m); float face=step((vn(vec2(uv.y*4.0,sd*7.0))-0.5)*0.4,p.x); h=mix(0.25,-0.45,face)-(1.0-smoothstep(0.05,0.13,m))*0.6; solid=1.0; fade=1.0-smoothstep(0.85,1.0,k); }
   else { float dd=abs(p.x); a=ln(dd,0.4)+0.4*smoothstep(1.0,0.0,dd); h=ln(dd,0.4); a*=0.65+0.35*sin(uv.y*30.0-t*18.0); solid=0.3; }
-  vec3 core=mix(vColor.rgb,vec3(1.0),0.75); vec3 dark=vColor.rgb*0.22;
+  vec3 core=mix(vColor.rgb,vec3(1.0),0.62); vec3 dark=vColor.rgb*0.22;
   if(glyph){ float in1=smoothstep(0.03,-0.03,g); float rim=smoothstep(0.17,0.08,g); a=max(in1,rim*0.75); float hh=h; h=in1>0.5?(0.3+hh*0.7):-0.9; solid=0.95; }
   h=clamp(h,-1.0,1.0); vec3 col=h>0.0?mix(vColor.rgb,core,h):mix(vColor.rgb,dark,-h);
   float al=clamp(a,0.0,1.0)*fade*vColor.a; if(al<0.004) discard;

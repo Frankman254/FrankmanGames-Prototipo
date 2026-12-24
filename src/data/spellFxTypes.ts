@@ -192,6 +192,7 @@ export const AIR_PATTERNS = [
     'fish',
     'bird',
     'link',
+    'spike',
 ] as const;
 export type AirPattern = (typeof AIR_PATTERNS)[number];
 

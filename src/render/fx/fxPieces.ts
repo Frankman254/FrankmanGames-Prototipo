@@ -486,7 +486,7 @@ export class FxPieces {
         live = false,
         seed = Math.random(),
     ): void {
-        const n = Math.max(4, Math.min(20, Math.round((sweep * Math.max(radius, 0.8)) / 0.55)));
+        const n = Math.max(4, Math.min(24, Math.round((sweep * Math.max(radius, 0.8)) / (live ? 0.45 : 0.36))));
         this.same(x, y, z);
         for (let k = 0; k < n; k++) {
             const q = this.take(live, look);

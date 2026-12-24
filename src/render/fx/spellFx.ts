@@ -328,10 +328,15 @@ export class SpellFx {
                   : s.projectileSpeed
                     ? dist / s.projectileSpeed
                     : 0;
-        const targetId =
+        let targetId =
             a.type !== 'single' ? null : e.targetId === undefined ? (p.lastTarget ?? p.attackTarget) : e.targetId;
+        // Un apoyo con un enemigo seleccionado recae en el lanzador: se pinta donde actúa.
+        if (targetId !== null && s.def?.allyTargetable && world.enemies.get(targetId)) targetId = null;
+        const now = who.own ? p.pos : null;
+        const arrived = now && !shape && Math.hypot(now.x - who.x, now.y - who.z) > 0.5 ? { x: now.x, z: now.y } : null;
         const kinds = s.effects.map((x) => (x as { def?: { type?: string } }).def?.type);
-        const harmless = !kinds.includes('damage');
+        // Una trampa tampoco golpea al lanzarse: su golpe llega cuando alguien la pisa.
+        const harmless = !kinds.includes('damage') && !kinds.includes('trap');
         // Si sólo deja una zona, manda la zona: se pinta donde actúa de verdad (`syncZones`).
         const zoneOnly = kinds.length > 0 && kinds.every((k) => k === 'zone');
         this.signature!.cast(
@@ -344,6 +349,7 @@ export class SpellFx {
             targetId === null ? null : { id: targetId, speed: s.projectileSpeed },
             harmless,
             swept ? s.projectileSpeed : null,
+            arrived,
         );
     }
 
