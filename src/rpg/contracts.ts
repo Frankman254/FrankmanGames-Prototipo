@@ -41,7 +41,10 @@ export type StatId =
     | 'maxResource'
     | 'healthRegen'
     | 'resourceRegen'
-    | 'power' // % de daño de todo
+    /** Potencia (creador, 2026-12-24): +N a cada característica elemental; 300 de potencia pega como +300 en las seis. */
+    | 'power'
+    /** % de daño de los monstruos (nivel y rango). Nunca lo dan hechizos ni objetos: los jugadores usan `power`. */
+    | 'damagePercent'
     | 'weaponPower' // % de daño sólo para ataques básicos con arma
     | 'experienceGain' // % de XP de personaje; sólo equipo especializado y con coste de combate
     | 'critChance' // 0..1
@@ -135,15 +138,28 @@ export type EffectDef =
           scaling?: number;
           /** Curación adicional por nivel del lanzador (se suma a min/max antes de power). */ perLevel?: number;
       }
-    | { type: 'status'; statusId: string; duration?: number; chance?: number }
+    /**
+     * `rankModifiers` sustituye los modificadores del estado por cifras escritas por rango;
+     * `rankCounter` hace lo mismo con el % que devuelve una contra. Con ellos el crítico suma lo
+     * que diga `crit` en vez de multiplicar.
+     */
+    | {
+          type: 'status';
+          statusId: string;
+          duration?: number;
+          chance?: number;
+          rankModifiers?: RankModifier[];
+          rankCounter?: RankValues;
+      }
     | {
           type: 'shield';
           amount: number;
           duration: number;
           /** Daño adicional por nivel del lanzador (se suma a amount). */ perLevel?: number;
       }
-    | { type: 'knockback'; distance: number }
-    | { type: 'dash'; distance: number }
+    /** `perRank` (también en dash, pull y recoil): metros que suma cada rango por encima del 1. */
+    | { type: 'knockback'; distance: number; perRank?: number }
+    | { type: 'dash'; distance: number; perRank?: number }
     | { type: 'teleport'; maxDistance: number }
     | { type: 'restoreResource'; amount: number; /** % del recurso máximo, además de `amount` (BAL-RECURSO). */ percent?: number }
     | { type: 'summon'; archetype: string; count: number; duration: number }
@@ -155,9 +171,9 @@ export type EffectDef =
     /** Lanzador y objetivo intercambian sus posiciones. */
     | { type: 'swap' }
     /** El objetivo es atraído hacia el lanzador (como mucho `distance`; se para al tocarlo). */
-    | { type: 'pull'; distance: number }
+    | { type: 'pull'; distance: number; perRank?: number }
     /** El lanzador sale despedido `distance` en sentido contrario al punto apuntado. */
-    | { type: 'recoil'; distance: number }
+    | { type: 'recoil'; distance: number; perRank?: number }
     /**
      * RD-06 (experimental): muro sólido temporal donde estaba el lanzador, de cara al punto
      * apuntado. Bloquea el paso y la línea de visión; los enemigos lo rodean. Ver `src/sim/walls.ts`.
@@ -203,8 +219,8 @@ export type EffectDef =
      */
     | { type: 'selfStack'; percent: number; max: number; duration: number }
     /**
-     * HZ-04b-potenciadores: más potencia de daño (stat `power`, en %).
-     * `value` = % de daño extra; `duration` = segundos que dura el buff.
+     * HZ-04b-potenciadores: más potencia (stat `power`, +N a cada elemento).
+     * `value` = puntos de potencia; `duration` = segundos que dura el buff.
      */
     | { type: 'power'; value: number; duration: number }
     /**
@@ -243,6 +259,20 @@ export type EffectDef =
      * `percent` % del daño que recibe el objetivo durante `duration` s.
      */
     | { type: 'shareDamage'; percent: number; duration: number };
+
+/**
+ * Valor escrito rango a rango, sin fórmula: `values[r − 1]` en el rango r (el último vale para los
+ * que falten) y `crit` se SUMA si el lanzamiento es crítico (una cifra, o una por rango).
+ */
+export interface RankValues {
+    values: number[];
+    crit?: number | number[];
+}
+
+export interface RankModifier extends RankValues {
+    stat: StatId;
+    op: 'flat' | 'percent';
+}
 
 export interface SpellDef {
     id: string;
@@ -603,6 +633,8 @@ export interface ContentDb {
         defaultItemWeight?: number;
         weightUnit?: string;
         /** Factores de rango automático por maxRank (opcional; sin él, todo queda en rango 1). */
+        /** Lo que sube el coste de recurso de los hechizos por nivel del lanzador (0,025 = +2,5 % por nivel sobre 1). */
+        spellCostPerLevel?: number;
         spellRankFactors?: { [maxRank: string]: number[] | undefined };
     };
 }

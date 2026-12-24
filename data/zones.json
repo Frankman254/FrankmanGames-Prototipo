@@ -40,7 +40,7 @@
     "gold": { "linear": 0.04, "compound": 0 },
     "extraLootRollEvery": 6,
     "flatPerLevel": {
-      "power": 0.3,
+      "damagePercent": 0.3,
       "critChance": 0.0005,
       "critBonus": 0.002,
       "resist.*": 0.25

@@ -798,6 +798,14 @@
     "buff_power": {"color": [1, 0.45, 0.2], "pieces": [{"form": "rise", "pattern": "chevron", "count": 3, "width": 0.26, "radius": 0.5, "lift": 0.9, "speed": 1}, {"form": "band", "pattern": "flame", "height": 0.28, "radius": 0.6, "lift": 0, "speed": 0.8, "alpha": 0.7}]},
     "buff_critChance": {"color": [1, 0.85, 0.3], "pieces": [{"form": "crown", "pattern": "sight", "width": 0.52}, {"form": "orbit", "pattern": "star", "count": 2, "width": 0.18, "radius": 0.6, "lift": 0.6, "speed": 2.4}]},
     "buff_critBonus": {"color": [1, 0.7, 0.35], "pieces": [{"form": "orbit", "pattern": "star", "count": 2, "width": 0.2, "radius": 0.62, "lift": 0.35, "speed": -2.4}]},
-    "buff_elementalDamage": {"color": [0.7, 0.95, 0.9], "pieces": [{"form": "band", "pattern": "link", "height": 0.12, "radius": 0.65, "lift": 0.3, "speed": 2}, {"form": "orbit", "pattern": "glow", "count": 3, "width": 0.24, "radius": 0.65, "lift": 0.3, "speed": 2}]}
+    "buff_elementalDamage": {"color": [0.7, 0.95, 0.9], "pieces": [{"form": "band", "pattern": "link", "height": 0.12, "radius": 0.65, "lift": 0.3, "speed": 2}, {"form": "orbit", "pattern": "glow", "count": 3, "width": 0.24, "radius": 0.65, "lift": 0.3, "speed": 2}]},
+    "forge_fervor": {"color": [1, 0.45, 0.15], "pieces": [{"form": "band", "pattern": "flame", "height": 0.32, "radius": 0.66, "lift": 0, "speed": 1, "alpha": 0.8}, {"form": "orbit", "pattern": "shard", "count": 3, "width": 0.16, "height": 0.4, "radius": 0.6, "lift": 0.6, "speed": 2}]},
+    "woven_power": {"color": [0.7, 0.6, 1], "pieces": [{"form": "band", "pattern": "chain", "height": 0.18, "radius": 0.7, "lift": 0.3, "speed": 1.6}, {"form": "rise", "pattern": "burst", "count": 2, "width": 0.24, "radius": 0.45, "lift": 0.9, "speed": 1}]},
+    "anvil_rhythm": {"color": [1, 0.7, 0.3], "pieces": [{"form": "crown", "pattern": "clock", "width": 0.42}, {"form": "band", "pattern": "mola", "height": 0.2, "radius": 0.7, "lift": 0, "speed": 1.8}]},
+    "charged_loom": {"color": [0.98, 0.88, 0.4], "pieces": [{"form": "band", "pattern": "bolt", "height": 0.4, "radius": 0.65, "lift": 0.1, "speed": 2.4, "alpha": 0.8}, {"form": "crown", "pattern": "burst", "width": 0.42}]},
+    "gale_tempo": {"color": [0.75, 1, 0.95], "pieces": [{"form": "band", "pattern": "wind", "height": 0.6, "radius": 0.66, "lift": 0.05, "speed": 4, "alpha": 0.75}, {"form": "crown", "pattern": "clock", "width": 0.4}]},
+    "steady_aim": {"color": [0.55, 0.85, 0.5], "pieces": [{"form": "crown", "pattern": "sight", "width": 0.52}, {"form": "band", "pattern": "link", "height": 0.12, "radius": 0.65, "lift": 0.3, "speed": 1}]},
+    "macabre_shot": {"color": [0.78, 0.35, 0.95], "pieces": [{"form": "crown", "pattern": "mask", "width": 0.52}, {"form": "band", "pattern": "smoke", "height": 0.6, "radius": 0.7, "lift": 0.05, "speed": 1.2, "alpha": 0.6}]},
+    "hunt_drum": {"color": [1, 0.55, 0.25], "pieces": [{"form": "crown", "pattern": "drum", "width": 0.45}, {"form": "band", "pattern": "mola", "height": 0.2, "radius": 0.8, "lift": 0, "speed": 2.4}]}
   }
 }

@@ -11,6 +11,7 @@ import { clear, h } from './dom';
 import { spellTooltip } from './format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from './icons';
 import { Panel } from './panel';
+import { rankTable, type RankRow } from './spellRanks';
 
 /** Datos estáticos de reacciones — se leen de reactions.json en build. */
 const REACTIONS_DATA = typeof import.meta !== 'undefined'
@@ -80,6 +81,8 @@ export class SpellbookPanel extends Panel {
     private readonly reactionsContent = h('div.spell-tab-content');
     private readonly search = h('input.spell-search', { type: 'search', placeholder: 'Buscar…' });
     private activeTab: 'spells' | 'reactions' = 'spells';
+    /** Hechizo abierto en la tabla de rangos; null = la lista. */
+    private detailId: string | null = null;
 
     constructor(ctx: UiContext, onClose: () => void) {
         super(ctx, 'Libro de hechizos', 'panel-spellbook', onClose);
@@ -98,7 +101,7 @@ export class SpellbookPanel extends Panel {
             this.spellsContent,
             this.reactionsContent,
             h('p.hint', {
-                text: 'Arrastra un hechizo a la barra. Tu clase empieza con 3 y aprende más al subir de nivel; los pergaminos enseñan otros elementos a cualquier nivel, pero sólo van a la barra con el nivel que piden.',
+                text: 'Pulsa un hechizo para comparar sus rangos o arrástralo a la barra. Tu clase empieza con 3 y aprende más al subir de nivel; los pergaminos enseñan otros elementos a cualquier nivel, pero sólo van a la barra con el nivel que piden.',
             }),
         );
         this.setTab('spells');
@@ -112,7 +115,7 @@ export class SpellbookPanel extends Panel {
         this.spellsContent.style.display = tab === 'spells' ? '' : 'none';
         this.reactionsContent.style.display = tab === 'reactions' ? '' : 'none';
         // Mostrar/ocultar buscador solo en pestaña Hechizos.
-        this.search.parentElement!.style.display = tab === 'spells' ? '' : 'none';
+        this.search.parentElement!.style.display = tab === 'spells' && !this.detailId ? '' : 'none';
     }
 
     /** Oculta lo que no coincide; el buscador sobrevive a los repintados del libro. */
@@ -139,6 +142,12 @@ export class SpellbookPanel extends Panel {
         const book = s.spellbook();
         const resName = s.content.classes[p.classId]?.resource.name ?? 'Recurso';
         clear(this.spellsContent);
+        const open = this.detailId ? s.content.spells[this.detailId] : undefined;
+        this.search.parentElement!.style.display = open || this.activeTab !== 'spells' ? 'none' : '';
+        if (open) {
+            this.renderRanks(open, book.known.find((k) => k.spellId === open.id)?.rank);
+            return;
+        }
 
         const known = new Map(book.known.map((k) => [k.spellId, k.rank]));
         const all = Object.values(s.content.spells);
@@ -224,6 +233,12 @@ export class SpellbookPanel extends Panel {
                         critChance,
                     }),
                 );
+                card.addEventListener('click', () => {
+                    this.detailId = sp.id;
+                    this.ctx.tooltip.hide();
+                    this.renderSpells();
+                    this.body.scrollTop = 0;
+                });
                 if (rank && !levelLocked)
                     this.ctx.drag.draggable(
                         card,
@@ -235,6 +250,62 @@ export class SpellbookPanel extends Panel {
             this.spellsContent.appendChild(h('section.spell-section', null, h('h3', { text: sec.title }), list));
         }
         this.applySearch();
+    }
+
+    /** Todos los rangos de un hechizo en columnas, con lo que da el crítico en cada uno. */
+    private renderRanks(sp: SpellDef, rank: number | undefined): void {
+        const s = this.ctx.session();
+        const p = s.player();
+        const resName = s.content.classes[p.classId]?.resource.name ?? 'Recurso';
+        const cfg = s.content.progression.spellRankFactors;
+        const maxLevel = s.content.progression.maxLevel;
+        const steps = cfg && maxLevel ? rankLadder({ unlockLevel: sp.unlockLevel, maxRank: sp.maxRank }, maxLevel, cfg) : [];
+        const t = rankTable(sp, s.content, resName, { level: p.level, classId: p.classId });
+
+        const back = h('button.btn.spell-ranks-back', { type: 'button', text: 'Volver a los hechizos' });
+        back.addEventListener('click', () => {
+            this.detailId = null;
+            this.renderSpells();
+        });
+        const icon = h('div.spell-icon');
+        icon.innerHTML = spellIcon(sp);
+
+        const head = h('tr', null, h('th', { text: 'Rango' }));
+        for (let r = 1; r <= sp.maxRank; r++) {
+            const step = steps[r - 1];
+            const cell = h(`th${r === rank ? '.current' : ''}` as 'th', null, h('b', { text: String(r) }));
+            if (step) cell.append(h('small', { text: trf('nv. {level}', { level: step.level }) }));
+            head.append(cell);
+        }
+        const body = h('tbody');
+        const add = (title: string, rows: RankRow[], cls = ''): void => {
+            if (!rows.length) return;
+            const span = String(sp.maxRank + 1);
+            body.append(h(`tr.group${cls}` as 'tr', null, h('td', { colspan: span, text: title })));
+            for (const row of rows) {
+                const label = h(row.cells.length ? 'th' : 'td', { text: row.label });
+                if (row.color) label.style.color = row.color;
+                if (!row.cells.length) label.setAttribute('colspan', span);
+                const tr = h('tr', null, label);
+                row.cells.forEach((c, i) => tr.append(h(`td${i + 1 === rank ? '.current' : ''}` as 'td', { text: c })));
+                body.append(tr);
+            }
+        };
+        add('Lanzarlo', t.facts);
+        add('Efecto', t.effects);
+        add('Si sale crítico', t.crit, '.crit');
+
+        this.spellsContent.append(
+            back,
+            h(
+                'div.spell-ranks-head',
+                null,
+                icon,
+                h('div', null, h('div.spell-name', { text: sp.name }), h('p', { text: sp.description })),
+            ),
+            h('table.spell-ranks', null, h('thead', null, head), body),
+            h('p.hint', { text: trf('Cifras a tu nivel ({level}), sin contar tus características.', { level: p.level }) }),
+        );
     }
 
     private renderReactions(): void {

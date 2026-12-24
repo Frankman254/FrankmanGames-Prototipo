@@ -9,7 +9,7 @@ import type { HitSpec } from '../sim/damage';
 import type { Rng } from '../core/rng';
 import type { Vec2 } from '../core/vec2';
 import type { Actor } from './actor';
-import type { EffectDef, Element, PetDef, StatusDef, StatId } from './contracts';
+import type { EffectDef, Element, PetDef, RankValues, StatusDef, StatId } from './contracts';
 import type { RpgContent } from './content';
 
 /** Id del estado que representa un escudo (requerido en `statuses.json`). */
@@ -89,6 +89,8 @@ export type Targeting = 'self' | 'hit';
 
 export abstract class Effect {
     abstract readonly targeting: Targeting;
+    /** Rango del hechizo (lo fija `compileSpell`); lo usan los efectos con cifras escritas por rango. */
+    rank?: number;
     /** `power` multiplica los números del efecto (rango del hechizo: 1 + %·(rango − 1)). */
     abstract apply(ctx: EffectContext, target: Actor, power: number): void;
 }
@@ -140,6 +142,61 @@ export class HealEffect extends Effect {
     }
 }
 
+/** Valor de una tabla por rango, con lo que suma el crítico. */
+export function rankValue(v: RankValues, rank: number, crit = false): number {
+    const at = (list: number[]): number => list[Math.min(list.length, Math.max(1, rank)) - 1] ?? 0;
+    const extra = !crit || v.crit === undefined ? 0 : Array.isArray(v.crit) ? at(v.crit) : v.crit;
+    // A la diezmilésima: 0,05 + 0,02 no debe leerse 0,07000000000000001.
+    return Math.round((at(v.values) + extra) * 1e4) / 1e4;
+}
+
+/** Metros de un desplazamiento a un rango. */
+export function rankDistance(d: { distance: number; perRank?: number }, rank: number): number {
+    return Math.round((d.distance + (d.perRank ?? 0) * (Math.max(1, rank) - 1)) * 100) / 100;
+}
+
+/**
+ * El estado tal y como lo deja un hechizo a un rango, con o sin crítico, y lo que dura. Regla única
+ * para el combate y para la ficha: lo que se lee es lo que se aplica.
+ */
+export function statusAtRank(
+    e: Extract<EffectDef, { type: 'status' }>,
+    status: StatusDef,
+    rank: number,
+    power: number,
+    crit: boolean,
+): { status: StatusDef; duration: number } {
+    const base = e.duration ?? status.duration;
+    if (e.rankModifiers || e.rankCounter)
+        return {
+            status: {
+                ...status,
+                ...(e.rankModifiers
+                    ? {
+                          // Los que valen 0 sin crítico (Disparo macabro) no son un beneficio: no se listan.
+                          modifiers: e.rankModifiers
+                              .map((m) => ({ stat: m.stat, op: m.op, value: rankValue(m, rank, crit) }))
+                              .filter((m) => m.value !== 0),
+                      }
+                    : {}),
+                ...(e.rankCounter ? { counter: { percent: rankValue(e.rankCounter, rank, crit) } } : {}),
+            },
+            duration: base,
+        };
+    const mult = (crit ? 1.5 : 1) * power;
+    return {
+        status:
+            mult !== 1 && status.modifiers.length > 0
+                ? {
+                      ...status,
+                      // A la milésima: el crítico y el enfriamiento van en fracciones (0,1); una décima las falsea.
+                      modifiers: status.modifiers.map((m) => ({ ...m, value: Math.round(m.value * mult * 1000) / 1000 })),
+                  }
+                : status,
+        duration: Math.round(base * (crit ? 1.5 : 1)),
+    };
+}
+
 export class StatusEffect extends Effect {
     readonly targeting: Targeting;
     constructor(
@@ -154,19 +211,8 @@ export class StatusEffect extends Effect {
         const chance = this.def.chance ?? 1;
         if (chance < 1 && !ctx.rng.chance(chance)) return;
         const isCrit = ctx.critRollFor ? (ctx.critRollFor(target) ?? false) : false;
-        const durMult = isCrit ? 1.5 : 1;
-        const effMult = (isCrit ? 1.5 : 1) * power;
-        const statusToApply =
-            effMult !== 1 && this.status.modifiers && this.status.modifiers.length > 0
-                ? {
-                      ...this.status,
-                      modifiers: this.status.modifiers.map((m) => ({
-                          ...m,
-                          value: Math.round(m.value * effMult * 10) / 10,
-                      })),
-                  }
-                : this.status;
-        ctx.applyStatus(target, statusToApply, Math.round((this.def.duration ?? this.status.duration) * durMult));
+        const { status, duration } = statusAtRank(this.def, this.status, this.rank ?? 1, power, isCrit);
+        ctx.applyStatus(target, status, duration);
     }
 }
 
@@ -201,7 +247,7 @@ export class KnockbackEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext, target: Actor): void {
-        ctx.knockback(target, ctx.origin, this.def.distance);
+        ctx.knockback(target, ctx.origin, rankDistance(this.def, this.rank ?? 1));
     }
 }
 
@@ -211,7 +257,7 @@ export class DashEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext): void {
-        ctx.dash(this.def.distance);
+        ctx.dash(rankDistance(this.def, this.rank ?? 1));
     }
 }
 
@@ -254,7 +300,7 @@ export class PullEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext, target: Actor): void {
-        ctx.pull(target, this.def.distance);
+        ctx.pull(target, rankDistance(this.def, this.rank ?? 1));
     }
 }
 
@@ -265,7 +311,7 @@ export class RecoilEffect extends Effect {
         super();
     }
     apply(ctx: EffectContext): void {
-        ctx.recoil(this.def.distance);
+        ctx.recoil(rankDistance(this.def, this.rank ?? 1));
     }
 }
 

@@ -49,14 +49,14 @@ describe('computeDamageBreakdown', () => {
 
     it('power aporta su % del daño', () => {
         const stats = makeStats({ intellect: 10, power: 20 });
-        // scaling=1, roll promedio 10 → base = 10 + 1*10 = 20. × (1 + 20/100) = 24.
+        // scaling=1, roll promedio 10 → base = 10 + 1*10 = 20. Potencia 20 suma 20 más (1:1) = 40.
         const hits: HitSpec[] = [{ min: 5, max: 15, element: 'fire' as Element, scaling: 1, critChance: 0, critBonus: 0 }];
         const spells = [{ spellId: 'spark', name: 'Spark', hits }];
         const lines = computeDamageBreakdown(spells, stats, null, [], 0, RULES);
         expect(lines).toHaveLength(1);
-        // Con power=0: base = 20. Con power=20: base = 24. Contribución = (24-20)/24 ≈ 16.7%.
-        expect(lines[0]!.powerContribution).toBeGreaterThan(10);
-        expect(lines[0]!.powerContribution).toBeLessThan(25);
+        // Con power=0: base = 20. Con power=20: base = 40. Contribución = (40-20)/40 = 50 %.
+        expect(lines[0]!.powerContribution).toBeGreaterThan(45);
+        expect(lines[0]!.powerContribution).toBeLessThan(55);
     });
 
     it('afinidad de clase aporta su % del daño', () => {

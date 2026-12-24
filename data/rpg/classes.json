@@ -31,7 +31,11 @@
         "resist.earth": 5,
         "will": 0
       },
-      "statsPerLevel": { "maxResource": 0.4 },
+      "statsPerLevel": {
+        "maxResource": 2.6,
+        "resourceRegen": 0.09,
+        "maxHealth": 5
+      },
       "affinity": [
         "fire",
         "earth"
@@ -130,7 +134,11 @@
         "pickupRadius": 1.5,
         "will": 0
       },
-      "statsPerLevel": { "maxResource": 0.4 },
+      "statsPerLevel": {
+        "maxResource": 2.7,
+        "resourceRegen": 0.1,
+        "maxHealth": 5
+      },
       "affinity": [
         "lightning",
         "frost"
@@ -229,7 +237,11 @@
         "pickupRadius": 1.5,
         "will": 0
       },
-      "statsPerLevel": { "maxResource": 0.4 },
+      "statsPerLevel": {
+        "maxResource": 2.5,
+        "resourceRegen": 0.09,
+        "maxHealth": 5
+      },
       "affinity": [
         "air",
         "water"

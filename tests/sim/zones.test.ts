@@ -119,7 +119,7 @@ describe('zonas: escalado por nivel', () => {
         expect(hi.spells.map((x) => x.name)).toEqual(melee.spells.map((x) => x.name));
         expect(hi.staggerDamage).toBeGreaterThan(melee.staggerDamage);
         const st = levelStatBlock(12, 1, s);
-        expect(st.power).toBeCloseTo(11 * s.flatPerLevel['power']!);
+        expect(st.damagePercent).toBeCloseTo(11 * s.flatPerLevel['damagePercent']!);
         expect((st as Record<string, number>)['armor']).toBeUndefined(); // combate v2: la clave antigua se ignora
         expect(st['resist.fire']).toBeCloseTo(11 * s.flatPerLevel['resist.*']!);
         const r = rewardScale(12, 1, s);
@@ -149,7 +149,7 @@ describe('zonas: escalado por nivel', () => {
         expect(e.health).toBe(e.def.maxHealth);
         expect(a.maxHealth).toBe(e.def.maxHealth);
         expect(e.def.maxHealth).toBeGreaterThan(melee.maxHealth * 1.5);
-        expect(a.stats.get('power')).toBeCloseTo(9 * s.flatPerLevel['power']!);
+        expect(a.stats.get('damagePercent')).toBeCloseTo(9 * s.flatPerLevel['damagePercent']!);
         const xpBase = data.rpg.enemies['melee']!.xp;
         a.takeDamage(1e6);
         w.tick(DT);

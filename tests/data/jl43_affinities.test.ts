@@ -104,13 +104,13 @@ describe('JL-43 resistencias por elemento — tabla de afinidades', () => {
     });
 
     it('las estadísticas no-resist no se tocaron', () => {
-        // Verificar que power, critChance, critBonus, etc. siguen intactos
+        // Verificar que damagePercent, critChance, critBonus, etc. siguen intactos
         // en algunos enemigos representativos
         const melee = enemies['melee']!;
         // melee no tenía stats no-resist, pero otros sí
         const ashAlpha = enemies['ash_alpha']!;
         if (ashAlpha.stats) {
-            expect(ashAlpha.stats.power).toBeDefined();
+            expect(ashAlpha.stats.damagePercent).toBeDefined();
             expect(ashAlpha.stats.critChance).toBeDefined();
             expect(ashAlpha.stats.critBonus).toBeDefined();
         }

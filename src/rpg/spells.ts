@@ -4,7 +4,7 @@
 // que pide (`unlockLevel`, PROPUESTA).
 import type { AreaDef, ContentDb, SpellDef } from './contracts';
 import type { RpgContent } from './content';
-import { BonusVsStatusEffect, createEffect, type Effect } from './effects';
+import { BonusVsStatusEffect, createEffect, TrapEffect, ZoneEffect, type Effect } from './effects';
 
 export type LearnResult = { kind: 'learned' } | { kind: 'rankUp'; rank: number } | { kind: 'maxed' };
 
@@ -164,8 +164,13 @@ export function scaleAreaDef(a: AreaDef, scale: number): AreaDef {
     }
 }
 
-/** Por rango sobre 1: +effectPercent % de efecto y −costPercent % de coste. */
-export function compileSpell(content: RpgContent, def: SpellDef, rank: number): CompiledSpell {
+/** Cuánto encarece los hechizos el nivel: a más reserva, más cuesta lanzar (creador, 2026-12-24). */
+export function levelCostFactor(content: Pick<ContentDb, 'progression'>, level: number): number {
+    return 1 + (content.progression.spellCostPerLevel ?? 0) * Math.max(0, level - 1);
+}
+
+/** Por rango sobre 1: +effectPercent % de efecto y −costPercent % de coste. El coste sube con `level`. */
+export function compileSpell(content: RpgContent, def: SpellDef, rank: number, level = 1): CompiledSpell {
     const extra = Math.max(0, rank - 1);
     const areaScale = def.perRank.areaPercent ? 1 + (def.perRank.areaPercent * extra) / 100 : 1;
     return {
@@ -173,7 +178,7 @@ export function compileSpell(content: RpgContent, def: SpellDef, rank: number): 
         name: def.name,
         def,
         rank,
-        cost: Math.max(0, Math.round(def.resourceCost * (1 - (def.perRank.costPercent * extra) / 100))),
+        cost: Math.max(0, Math.round(def.resourceCost * (1 - (def.perRank.costPercent * extra) / 100) * levelCostFactor(content, level))),
         cooldown: def.cooldown,
         globalCooldown: def.globalCooldown,
         castTime: def.castTime,
@@ -185,9 +190,16 @@ export function compileSpell(content: RpgContent, def: SpellDef, rank: number): 
         power: 1 + (def.perRank.effectPercent * extra) / 100,
         effects: withSpellElement(
             def,
-            def.effects.map((e) => createEffect(e, content)),
+            def.effects.map((e) => atRank(createEffect(e, content), rank)),
         ),
     };
+}
+
+/** Dice a un efecto (y a los que lleva dentro una zona o una trampa) con qué rango se lanza. */
+function atRank(e: Effect, rank: number): Effect {
+    e.rank = rank;
+    if (e instanceof ZoneEffect || e instanceof TrapEffect) for (const c of e.children) atRank(c, rank);
+    return e;
 }
 
 /** El daño extra contra un estado sale del mismo elemento que el daño del hechizo (si no lo fija el dato). */

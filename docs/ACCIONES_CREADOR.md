@@ -48,6 +48,7 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Ya en el juego, provisional:** Flecha de caza tiene 6 s de enfriamiento, y su Carga dura 10 s en vez de 6 para que se siga acumulando. A nivel 1 la pelea contra un monstruo pasa de 3,1 a 5,6 s; se siguen ganando todas | HZ-FLECHA-CD | Si 6 s te sirven. Chispa, de la Tejedora, está igual que estaba la flecha: sin enfriamiento. ¿También se le pone? |
 | **Decisión nueva:** lanzar en movimiento. Hoy 27 hechizos de clase dejan seguir andando (12 de la Vanguardia, 7 de la Tejedora y 8 de la Cazadora). Los demás paran al personaje, aunque salgan al instante | HZ-FLECHA-CD | Si todos los instantáneos deben poder lanzarse andando |
 | **Decisión nueva:** Tajo sísmico (Vanguardia) vuelve a los 6 s, justo lo que dura su Carga, así que nunca se acumula | HZ-FLECHA-CD | Si se alarga su Carga, como en la flecha |
+| **Ya en el juego, provisional:** lo que pediste el 2026-12-24 de vitalidad, potencia, puntería y fichas. Son tuyas las cifras de Ojo de halcón. Son propuestas mías: 5 de vida por nivel (para que nadie pierda vida al quitar el multiplicador de Vitalidad), coste +2 % por nivel, Ojo de halcón con 6 s de duración y 16 de enfriamiento, y cinco enfriamientos del Cazador más largos. Capturas en `work/claude-lote24/qa/shots/bloque1/` | HZ-POTENCIA | Si las cifras propuestas te sirven al jugar |
 
 # Probar en el juego
 

@@ -1032,6 +1032,65 @@ input[type='search'] {
     background: rgba(0, 0, 0, 0.72);
 }
 
+/* Tabla de rangos: una columna por rango, la del jugador marcada. */
+.spell-card {
+    cursor: pointer;
+}
+.spell-ranks-back::before {
+    content: '‹ ';
+}
+.spell-ranks-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 8px 0;
+}
+.spell-ranks-head .spell-icon {
+    flex: none;
+}
+.spell-ranks-head p {
+    margin: 3px 0 0;
+    font-size: var(--fs-11);
+    color: var(--ink-dim);
+}
+.spell-ranks {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-11);
+    font-variant-numeric: tabular-nums;
+}
+.spell-ranks th,
+.spell-ranks td {
+    padding: 4px 3px;
+    border-bottom: 1px solid color-mix(in srgb, var(--edge) 40%, transparent);
+    text-align: center;
+    vertical-align: middle;
+}
+.spell-ranks tbody th,
+.spell-ranks td[colspan],
+.spell-ranks thead th:first-child {
+    text-align: left;
+    font-weight: 500;
+}
+.spell-ranks tbody th {
+    width: 27%;
+}
+.spell-ranks thead small {
+    display: block;
+    font-weight: 500;
+    font-size: var(--fs-95);
+    color: var(--ink-dim);
+}
+.spell-ranks .group td {
+    padding-top: 10px;
+    font-weight: 700;
+    color: var(--gold-hi);
+}
+.spell-ranks .current {
+    background: color-mix(in srgb, var(--gold) 20%, transparent);
+    font-weight: 700;
+}
+
 /* ─── Pestañas del libro de hechizos ─────────────────────────────────────── */
 
 .spell-tabs {

@@ -170,6 +170,7 @@ describe('tiempo de lanzamiento (castTime)', () => {
     it('el efecto llega al terminar; moverse lo cancela sin pagar', () => {
         const data = loadGameData();
         data.rpg.spells['voltaic_arc']!.castTime = 0.3;
+        data.rpg.spells['voltaic_arc']!.castWhileMoving = false;
         const w = arena(data);
         prepareSpells(w.character, 'voltaic_arc');
         const e = w.spawnEnemy('melee', { x: 12, y: 10 });

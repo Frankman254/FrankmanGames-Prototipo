@@ -80,8 +80,8 @@ for (const id of generated) {
     const resistFactor = maxResist > resistTarget ? resistTarget / maxResist : 1;
     rpgText = replaceEntry(rpgText, id, (block) => {
         let next = replaceNumber(block, 'xp', xp);
-        if (typeof sheet.power === 'number')
-            next = replaceNumber(next, 'power', Math.min(sheet.power, 5 + level * 0.3));
+        if (typeof sheet.damagePercent === 'number')
+            next = replaceNumber(next, 'damagePercent', Math.min(sheet.damagePercent, 5 + level * 0.3));
         if (typeof sheet.armor === 'number')
             next = replaceNumber(next, 'armor', Math.min(sheet.armor, 5 + level * 0.15));
         if (typeof sheet.critChance === 'number')

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { PlayerBot } from '../../scripts/balance/bot';
 import { buildData, FIELD_CENTER, openField, rawData } from '../../scripts/balance/data';
 import { DT, makeSessionAt, SKILLS } from '../../scripts/balance/scenarios';
+import { statusAtRank } from '../../src/rpg/effects';
 import { StatSheet } from '../../src/rpg/stats';
 import { StatusSet } from '../../src/rpg/status';
 import { Rng } from '../../src/core/rng';
@@ -107,30 +108,38 @@ describe('HZ-BAL: tope de acumulación de los potenciadores', () => {
     it('el mismo beneficio lanzado por varios jugadores no se suma', () => {
         const sheet = new StatSheet();
         const statuses = new StatusSet(sheet);
-        const def = data.rpg.statuses['iron_shout']!;
+        const spell = data.rpg.spells['hawk_eye']!;
+        const e = spell.effects[0]!;
+        if (e.type !== 'status') throw new Error('hawk_eye debe ser un estado');
+        const def = statusAtRank(e, data.rpg.statuses['hawk_eye']!, 6, 1, false).status;
         for (const caster of ['a', 'b', 'c', 'd']) statuses.apply(def, { duration: 8, source: caster });
-        expect(sheet.get('power')).toBe(power('iron_shout'));
+        expect(sheet.get('power')).toBe(350);
         expect(statuses.list).toHaveLength(1);
     });
 
-    // Potencia que cada clase puede tener a la vez con lo suyo, a rango máximo y sin crítico. Los
-    // hechizos con efecto `power` comparten el mismo estado: cuenta solo el mayor.
+    // Potencia (puntos que suman a todos los elementos) que cada clase puede darse a la vez con lo
+    // suyo, a rango máximo y sin crítico. El creador fijó 350 como máximo de un potenciador (2026-12-24).
     for (const classId of CLASSES)
-        it(`${classId}: su potencia propia acumulada no pasa de +100 %`, () => {
-            const own = classSpells.filter((s) => s.classId === classId);
-            let fromStatuses = 0;
-            let fromPower = 0;
-            for (const s of own) {
-                const rank = 1 + ((s.maxRank - 1) * s.perRank.effectPercent) / 100;
-                for (const e of s.effects) {
+        it(`${classId}: su potencia propia acumulada es de 350`, () => {
+            let own = 0;
+            for (const s of classSpells.filter((x) => x.classId === classId))
+                for (const e of s.effects)
                     if (e.type === 'status' && data.rpg.statuses[e.statusId]!.kind === 'buff')
-                        fromStatuses += power(e.statusId) * rank;
-                    if (e.type === 'power') fromPower = Math.max(fromPower, e.value * rank);
-                }
-            }
-            expect(fromStatuses + fromPower).toBeGreaterThan(0);
-            expect(fromStatuses + fromPower).toBeLessThanOrEqual(100);
+                        own += statusAtRank(e, data.rpg.statuses[e.statusId]!, 6, 1, false)
+                            .status.modifiers.filter((m) => m.stat === 'power')
+                            .reduce((a, m) => a + m.value, 0);
+            expect(own).toBe(350);
         });
+
+    it('ningún hechizo da % de daño a un jugador: solo potencia', () => {
+        for (const s of classSpells)
+            for (const e of s.effects) {
+                expect(['power', 'critChance', 'critDamage', 'fixedDamage'], s.id).not.toContain(e.type);
+                if (e.type === 'status')
+                    for (const m of statusAtRank(e, data.rpg.statuses[e.statusId]!, 6, 1, true).status.modifiers)
+                        expect(m.stat, s.id).not.toBe('damagePercent');
+            }
+    });
 });
 
 describe('HZ-BAL: la vista previa cuenta lo que suma el nivel', () => {

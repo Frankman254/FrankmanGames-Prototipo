@@ -52,6 +52,8 @@ export class StatusSet {
         const duration = opts.duration ?? def.duration;
         let s = this.get(def.id);
         if (s) {
+            // La ficha nueva manda: relanzar con más rango (o con crítico) cambia lo que da.
+            s.def = def;
             s.stacks = Math.min(def.maxStacks, s.stacks + 1);
             s.remaining = Math.max(s.remaining, duration);
             s.duration = Math.max(s.remaining, duration);

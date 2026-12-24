@@ -110,12 +110,14 @@ describe('hechizos libres del enfriamiento global', () => {
         w.player.gcd = w.cooldownOf(focus) + 1;
         w.player.gcdTotal = w.player.gcd;
 
+        // El propio Foco da reducción de enfriamiento: el suyo se fija antes de que empiece a contar.
+        const cooldown = w.cooldownOf(focus);
         expect(w.commandCast('storm_focus', at(10, 10))).toBeNull();
-        expect(w.player.cooldowns['storm_focus']).toBe(w.cooldownOf(focus));
+        expect(w.player.cooldowns['storm_focus']).toBe(cooldown);
         expect(w.hotbarState()[focusSlot]).toMatchObject({
             spellId: 'storm_focus',
-            cooldownRemaining: w.cooldownOf(focus),
-            cooldownTotal: w.cooldownOf(focus),
+            cooldownRemaining: cooldown,
+            cooldownTotal: cooldown,
         });
     });
 });

@@ -92,7 +92,7 @@ describe('XP y niveles', () => {
         h.gainXp(h.xpToNext);
         expect(h.unspentStatPoints).toBe(10);
         expect(h.maxHealth - hp).toBe(
-            20 + (h.classDef.statsPerLevel.maxHealth ?? 0) + (h.classDef.statsPerLevel.vitality ?? 0) * 5,
+            20 + (h.classDef.statsPerLevel.maxHealth ?? 0) + (h.classDef.statsPerLevel.vitality ?? 0) * 1,
         );
         expect(h.inventory.maxWeight - capacity).toBe(30);
         h.gainXp(1e12);
@@ -148,9 +148,12 @@ describe('XP y niveles', () => {
         h.gainXp(xpToNext(p(), 1));
         const hp = h.stats.get('maxHealth');
         expect(h.spendStatPoint('vitality').ok).toBe(true);
-        expect(h.stats.get('maxHealth')).toBe(hp + 5);
+        // Creador, 2026-12-24: «si le asigno 10 puntos a vida, la vida máxima solo debe aumentar 10».
+        expect(h.stats.get('maxHealth')).toBe(hp + 1);
         expect(h.stats.line('vitality').breakdown).toContainEqual({ source: 'points', op: 'flat', value: 1 });
         for (let i = 1; i < p().statPointsPerLevel; i++) expect(h.spendStatPoint('vitality').ok).toBe(true);
+        expect(p().statPointsPerLevel).toBe(10);
+        expect(h.stats.get('maxHealth')).toBe(hp + 10);
         expect(h.spendStatPoint('vitality')).toEqual({ ok: false, reason: 'Hacen falta 1 puntos' });
     });
 
@@ -174,7 +177,7 @@ describe('XP y niveles', () => {
         const hp = h.stats.get('maxHealth');
         h.spendStatPoint('vitality');
         h.spendStatPoint('strength');
-        expect(h.stats.get('maxHealth')).toBe(hp + 5);
+        expect(h.stats.get('maxHealth')).toBe(hp + 1);
         expect(h.resetStatPoints()).toEqual({ ok: true });
         expect(h.unspentStatPoints).toBe(p().statPointsPerLevel);
         expect(h.stats.get('maxHealth')).toBe(hp);
@@ -212,7 +215,7 @@ describe('XP y niveles', () => {
         expect(h.maxHealth - hp).toBe(
             (h.classDef.statsPerLevel.maxHealth ?? 0) +
                 p().healthPerLevel +
-                (h.classDef.statsPerLevel.vitality ?? 0) * 5,
+                (h.classDef.statsPerLevel.vitality ?? 0) * 1,
         );
         expect(h.inventory.maxWeight - capacity).toBe(p().inventoryWeightPerLevel);
     });

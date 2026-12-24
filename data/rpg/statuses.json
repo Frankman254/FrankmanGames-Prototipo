@@ -95,17 +95,17 @@
       "modifiers": []
     },
     "iron_shout": {
-      "name": "Grito de hierro",
-      "description": "Potencia ofensiva y resistencia de tierra reforzadas.",
+      "name": "Rugido de hierro",
+      "description": "Recupera Vigor más deprisa y resiste mejor la tierra.",
       "icon": "📯",
       "kind": "buff",
       "duration": 8,
       "maxStacks": 1,
       "modifiers": [
         {
-          "stat": "power",
-          "op": "flat",
-          "value": 20
+          "stat": "resourceRegen",
+          "op": "percent",
+          "value": 30
         },
         {
           "stat": "resist.earth",
@@ -115,22 +115,22 @@
       ]
     },
     "storm_focus": {
-      "name": "Foco de tormenta",
-      "description": "Potencia mágica y probabilidad de golpe crítico reforzadas.",
+      "name": "Enfoque de tormenta",
+      "description": "Recupera Maná más deprisa y sus hechizos vuelven antes.",
       "icon": "🔋",
       "kind": "buff",
       "duration": 8,
       "maxStacks": 1,
       "modifiers": [
         {
-          "stat": "power",
-          "op": "flat",
-          "value": 20
+          "stat": "resourceRegen",
+          "op": "percent",
+          "value": 40
         },
         {
-          "stat": "critChance",
+          "stat": "cooldownReduction",
           "op": "flat",
-          "value": 0.05
+          "value": 0.03
         }
       ]
     },
@@ -210,7 +210,7 @@
       "maxStacks": 1,
       "modifiers": [],
       "counter": {
-        "percent": 60
+        "percent": 40
       }
     },
     "storm_mirror": {
@@ -343,12 +343,12 @@
       "maxStacks": 1,
       "modifiers": [],
       "counter": {
-        "percent": 45
+        "percent": 30
       }
     },
     "hawk_eye": {
-      "name": "Ojo de gavilán",
-      "description": "Vista aguda: potencia y probabilidad de golpe crítico reforzadas.",
+      "name": "Ojo de halcón",
+      "description": "Vista aguda: más potencia y más probabilidad de crítico.",
       "icon": "🦅",
       "kind": "buff",
       "duration": 8,
@@ -357,12 +357,12 @@
         {
           "stat": "power",
           "op": "flat",
-          "value": 18
+          "value": 50
         },
         {
           "stat": "critChance",
           "op": "flat",
-          "value": 0.08
+          "value": 0.05
         }
       ]
     },
@@ -543,6 +543,156 @@
       "modifiers": [],
       "immune": true,
       "vs": "melee"
+    },
+    "forge_fervor": {
+      "name": "Fervor de fragua",
+      "description": "Potencia de la fragua: suma a todos los elementos.",
+      "icon": "🔥",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "power",
+          "op": "flat",
+          "value": 50
+        }
+      ]
+    },
+    "woven_power": {
+      "name": "Hebra de poder",
+      "description": "Potencia tejida: suma a todos los elementos.",
+      "icon": "⚡",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "power",
+          "op": "flat",
+          "value": 50
+        }
+      ]
+    },
+    "anvil_rhythm": {
+      "name": "Compás del yunque",
+      "description": "Sus hechizos vuelven antes y se mueve más rápido.",
+      "icon": "⚡",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "cooldownReduction",
+          "op": "flat",
+          "value": 0.1
+        },
+        {
+          "stat": "moveSpeed",
+          "op": "percent",
+          "value": 5
+        }
+      ]
+    },
+    "charged_loom": {
+      "name": "Telar cargado",
+      "description": "Sus hechizos vuelven antes y recupera el recurso más deprisa.",
+      "icon": "⚡",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "cooldownReduction",
+          "op": "flat",
+          "value": 0.08
+        },
+        {
+          "stat": "resourceRegen",
+          "op": "percent",
+          "value": 50
+        }
+      ]
+    },
+    "gale_tempo": {
+      "name": "Compás de viento",
+      "description": "El viento lo lleva: más velocidad y hechizos que vuelven antes.",
+      "icon": "🌬️",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "moveSpeed",
+          "op": "percent",
+          "value": 15
+        },
+        {
+          "stat": "cooldownReduction",
+          "op": "flat",
+          "value": 0.05
+        }
+      ]
+    },
+    "steady_aim": {
+      "name": "Pulso firme",
+      "description": "Recupera Puntería mucho más deprisa y sus hechizos vuelven antes.",
+      "icon": "🎯",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "resourceRegen",
+          "op": "percent",
+          "value": 60
+        },
+        {
+          "stat": "cooldownReduction",
+          "op": "flat",
+          "value": 0.05
+        }
+      ]
+    },
+    "macabre_shot": {
+      "name": "Disparo macabro",
+      "description": "Pacto del espejo: crítico y daño fijo en todos los elementos.",
+      "icon": "💀",
+      "kind": "buff",
+      "duration": 8,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "critChance",
+          "op": "flat",
+          "value": 0.05
+        },
+        {
+          "stat": "elementalDamage",
+          "op": "flat",
+          "value": 4
+        }
+      ]
+    },
+    "hunt_drum": {
+      "name": "Tambor de caza",
+      "description": "Al ritmo del tambor: recupera el recurso más deprisa y corre más.",
+      "icon": "🥁",
+      "kind": "buff",
+      "duration": 6,
+      "maxStacks": 1,
+      "modifiers": [
+        {
+          "stat": "resourceRegen",
+          "op": "percent",
+          "value": 40
+        },
+        {
+          "stat": "moveSpeed",
+          "op": "percent",
+          "value": 10
+        }
+      ]
     }
   }
 }

@@ -121,24 +121,33 @@ describe('HZ-04c-cazador: 32 hechizos del Cazador del Manglar', () => {
     expect(status).toBeDefined();
   });
 
-  it('steady_aim tiene critChance, critDamage y fixedDamage', () => {
-    const s = spells.spells.steady_aim as SpellEntry;
-    expect(s.effects.find((e: { type: string }) => e.type === 'critChance')).toBeDefined();
-    expect(s.effects.find((e: { type: string }) => e.type === 'critDamage')).toBeDefined();
-    expect(s.effects.find((e: { type: string }) => e.type === 'fixedDamage')).toBeDefined();
+  // Creador (2026-12-24): solo Ojo de halcón y Disparo macabro dan daño; los demás potenciadores
+  // dan otra cosa (recurso, enfriamiento, velocidad).
+  const stats = (id: string): string[] =>
+    ((spells.spells[id] as any).effects[0].rankModifiers as { stat: string }[]).map((m) => m.stat).sort();
+
+  it('Ojo de halcón: 50 de potencia y 5 % de crítico a rango 1; 350 y 10 % al máximo; el crítico suma 50 y 2 %', () => {
+    const mods = (spells.spells.hawk_eye as any).effects[0].rankModifiers;
+    const power = mods.find((m: any) => m.stat === 'power');
+    const crit = mods.find((m: any) => m.stat === 'critChance');
+    expect([power.values[0], power.values[5], power.crit]).toEqual([50, 350, 50]);
+    expect([crit.values[0], crit.values[5], crit.crit]).toEqual([0.05, 0.1, 0.02]);
   });
 
-  it('macabre_shot tiene fixedDamage y critChance', () => {
-    const s = spells.spells.macabre_shot as SpellEntry;
-    expect(s.effects.find((e: { type: string }) => e.type === 'fixedDamage')).toBeDefined();
-    expect(s.effects.find((e: { type: string }) => e.type === 'critChance')).toBeDefined();
+  it('steady_aim da regeneración y enfriamiento, no daño', () => {
+    expect(stats('steady_aim')).toEqual(['cooldownReduction', 'resourceRegen']);
   });
 
-  it('hunt_drum tiene power y haste, allyTargetable', () => {
-    const s = spells.spells.hunt_drum as SpellEntry;
-    expect(s.effects.find((e: { type: string }) => e.type === 'power')).toBeDefined();
-    expect(s.effects.find((e: any) => e.type === 'status' && e.statusId === 'haste')).toBeDefined();
-    expect(s.allyTargetable).toBe(true);
+  it('macabre_shot da crítico y daño fijo, y la potencia solo si sale crítico', () => {
+    expect(stats('macabre_shot')).toEqual(['critChance', 'elementalDamage', 'power']);
+    const power = (spells.spells.macabre_shot as any).effects[0].rankModifiers.find((m: any) => m.stat === 'power');
+    expect(power.values.every((v: number) => v === 0)).toBe(true);
+    expect(power.crit[5]).toBe(350);
+  });
+
+  it('hunt_drum da regeneración y velocidad, allyTargetable', () => {
+    expect(stats('hunt_drum')).toEqual(['moveSpeed', 'resourceRegen']);
+    expect((spells.spells.hunt_drum as SpellEntry).allyTargetable).toBe(true);
   });
 
   it('tether_feather es allyTargetable', () => {

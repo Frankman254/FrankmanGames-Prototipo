@@ -50,7 +50,7 @@ describe('HZ-BUG-01: apoyos sobre uno mismo o un aliado', () => {
         expect(w.checkCast(s, w.targetFor(s, far), far.point)).toBeNull();
         expect(w.commandCast('forge_fervor', far)).toBeNull();
         run(w, 0.5);
-        expect(w.character.statuses.has('buff_power')).toBe(true);
+        expect(w.character.statuses.has('forge_fervor')).toBe(true);
     });
 
     it('sobre uno mismo también con el cursor encima de un enemigo, y el enemigo no recibe la mejora', () => {
@@ -58,8 +58,8 @@ describe('HZ-BUG-01: apoyos sobre uno mismo o un aliado', () => {
         const e = w.spawnEnemy('melee', { x: 12, y: 10 });
         expect(w.commandCast('forge_fervor', aim(e.pos.x, e.pos.y, e.id))).toBeNull();
         run(w, 0.5);
-        expect(w.character.statuses.has('buff_power')).toBe(true);
-        expect(w.enemyActor(e).statuses.has('buff_power')).toBe(false);
+        expect(w.character.statuses.has('forge_fervor')).toBe(true);
+        expect(w.enemyActor(e).statuses.has('forge_fervor')).toBe(false);
         expect(w.player.lastTarget).not.toBe(w.player.id);
     });
 
@@ -87,8 +87,8 @@ describe('HZ-BUG-01: apoyos sobre uno mismo o un aliado', () => {
         expect(w.targetFor(s, aim(12.3, 10))).toBe(near.id);
         expect(w.commandCast('forge_fervor', aim(12, 10, near.id))).toBeNull();
         run(w, 0.5);
-        expect(near.statuses.has('buff_power')).toBe(true);
-        expect(w.character.statuses.has('buff_power')).toBe(false);
+        expect(near.statuses.has('forge_fervor')).toBe(true);
+        expect(w.character.statuses.has('forge_fervor')).toBe(false);
 
         const w2 = arena('ember_vanguard', 'forge_fervor');
         w2.approachToCast = false;

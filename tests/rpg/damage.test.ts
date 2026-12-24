@@ -27,9 +27,9 @@ function defender(mods: Record<string, number>): StatSheet {
 describe('tubería de daño', () => {
     it('sigue los pasos del diseño con redondeo hacia abajo', () => {
         // tirada 0.5 de [10, 20] = 15; + 0.5 · fuerza 10 = 20
-        // Fuerza ya escaló la base y no se duplica: × (1 + (power 20 + afinidad 10)/100) = 26; + 3 = 29
+        // Fuerza ya escaló la base y no se duplica: × (1 + (damagePercent 20 + afinidad 10)/100) = 26; + 3 = 29
         // crítico (0.0 < 0.1): × 1.5 = 43; × (1 − 25/100) = 32
-        const a = attacker({ strength: 10, power: 20, 'damage.earth': 3, critChance: 0.1, critBonus: 0.5 }, ['earth']);
+        const a = attacker({ strength: 10, damagePercent: 20, 'damage.earth': 3, critChance: 0.1, critBonus: 0.5 }, ['earth']);
         const d = defender({ 'resist.earth': 25 });
         const r = resolveHit(
             fixedRng(0.5, 0),
@@ -47,6 +47,16 @@ describe('tubería de daño', () => {
         expect(resolveHit(fixedRng(0), hit, a, null, rules()).amount).toBe(80);
     });
 
+    it('la potencia son puntos que suman a todos los elementos', () => {
+        const hit = { min: 10, max: 10, scaling: 0.4, critChance: 0, critBonus: 0 };
+        for (const element of ['fire', 'water', 'earth', 'air', 'frost', 'lightning'] as const) {
+            const base = attacker({ strength: 50, intellect: 50, agility: 50, will: 50, flow: 50, calm: 50 });
+            const buffed = attacker({ strength: 50, intellect: 50, agility: 50, will: 50, flow: 50, calm: 50, power: 300 });
+            const of = (a: AttackerProfile): number => resolveHit(fixedRng(0.9), { ...hit, element }, a, null, rules()).amount;
+            expect(of(buffed) - of(base), element).toBe(120);
+        }
+    });
+
     it('cada elemento escala con su primaria', () => {
         const a = attacker({ calm: 50, flow: 30, intellect: 0, strength: 0, agility: 100, will: 100 });
         const hit = { min: 10, max: 10, scaling: 0.2, critChance: 0, critBonus: 0 };
@@ -61,8 +71,8 @@ describe('tubería de daño', () => {
 
     it('Agilidad no infla agua si Caudal es cero, pero Caudal sí', () => {
         const hit = { min: 15, max: 21, element: 'water' as const, scaling: 0.55, critChance: 0, critBonus: 0 };
-        const noFlow = attacker({ agility: 235, flow: 0, power: 13, 'damage.water': 19 });
-        const withFlow = attacker({ agility: 235, flow: 100, power: 13, 'damage.water': 19 });
+        const noFlow = attacker({ agility: 235, flow: 0, damagePercent: 13, 'damage.water': 19 });
+        const withFlow = attacker({ agility: 235, flow: 100, damagePercent: 13, 'damage.water': 19 });
         expect(previewHit(hit, noFlow, null, rules())).toMatchObject({ min: 35, max: 41 });
         expect(previewHit(hit, withFlow, null, rules()).min).toBeGreaterThan(90);
     });

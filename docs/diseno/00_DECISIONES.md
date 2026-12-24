@@ -307,3 +307,13 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 
 - **Flecha de caza tiene enfriamiento propio.** Deja de ser la excepción de la regla del 2026-12-09. Los 6 s, que salen de esa regla, y la Carga de 10 s son `PROPUESTA` (HZ-FLECHA-CD).
 - **Los efectos visuales de los hechizos quedan aprobados** (HZ-PUL-FX): «ya vi las animaciones y efectos de los hechizos estan buenos».
+
+## Decisión del creador (2026-12-24): potencia, vitalidad, puntería y hechizos andando
+
+- **Vitalidad:** «si le asigno 10 puntos a vida, la vida maxima solo debe aumentar 10 puntos». 1 punto de Vitalidad = 1 de vida máxima.
+- **Potencia:** «% potencia es (ejemplo 300 de potencia es 300 a cada elemento)». La Potencia suma puntos a la característica de los seis elementos; deja de multiplicar.
+- **Potenciadores:** no dan % de daño «a lo bruto»; dan potencia, enfriamiento, regeneración del recurso, movimiento o resistencia.
+- **Ojo de halcón:** 50 de potencia y 5 % de crítico a rango 1; 350 y 10 % a rango 6. El crítico añade 50 de potencia y 2 %.
+- **Puntería y demás recursos:** el coste de los hechizos debe notarse también a nivel alto. Cuánto sube es `PROPUESTA`.
+- **Hechizos andando:** «si dale todos». Ningún hechizo instantáneo para al personaje. Para más adelante, sin fecha: hechizos con tiempo de lanzamiento que se puedan interrumpir.
+- **Fichas:** todo hechizo dice sus cifras, también las del crítico, y se comparan todos sus rangos.

@@ -44,7 +44,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "charge": {
       "name": "Embestida",
@@ -147,7 +147,7 @@
     },
     "iron_shout": {
       "name": "Rugido de hierro",
-      "description": "Aumenta tu resistencia con un rugido. Efecto de endurecimiento.",
+      "description": "Un rugido que te devuelve el aliento: recuperas Vigor más deprisa y resistes mejor la tierra.",
       "icon": "🗣️",
       "element": "earth",
       "classId": "ember_vanguard",
@@ -166,7 +166,35 @@
         {
           "type": "status",
           "statusId": "iron_shout",
-          "duration": 8
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "resourceRegen",
+              "op": "percent",
+              "values": [
+                30,
+                40,
+                50,
+                65,
+                80,
+                100
+              ],
+              "crit": 20
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "values": [
+                10,
+                12,
+                14,
+                16,
+                18,
+                20
+              ],
+              "crit": 5
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -308,7 +336,7 @@
     },
     "retaliation": {
       "name": "Retaliación",
-      "description": "Activa un efecto de retaliación: el daño recibido se devuelve.",
+      "description": "Durante unos segundos devuelves parte de cada golpe cuerpo a cuerpo a quien te lo dio.",
       "icon": "🔄",
       "element": "earth",
       "classId": "ember_vanguard",
@@ -327,7 +355,18 @@
         {
           "type": "status",
           "statusId": "retaliation",
-          "duration": 12
+          "duration": 12,
+          "rankCounter": {
+            "values": [
+              40,
+              45,
+              50,
+              55,
+              60,
+              70
+            ],
+            "crit": 10
+          }
         }
       ],
       "maxRank": 6,
@@ -426,7 +465,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": true
     },
     "frost_nova": {
@@ -473,7 +512,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "lightning_step": {
@@ -575,7 +614,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": true
     },
     "voltaic_arc": {
@@ -622,7 +661,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "storm_swap": {
@@ -716,7 +755,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "storm_mirror": {
@@ -758,7 +797,7 @@
     },
     "storm_focus": {
       "name": "Enfoque de tormenta",
-      "description": "Concéntrate para mejorar tu siguiente hechizo. Efecto de enfoque.",
+      "description": "Te concentras en la tormenta: recuperas Maná más deprisa y tus hechizos vuelven antes.",
       "icon": "🌩️",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -777,7 +816,35 @@
         {
           "type": "status",
           "statusId": "storm_focus",
-          "duration": 8
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "resourceRegen",
+              "op": "percent",
+              "values": [
+                40,
+                50,
+                60,
+                70,
+                85,
+                100
+              ],
+              "crit": 20
+            },
+            {
+              "stat": "cooldownReduction",
+              "op": "flat",
+              "values": [
+                0.03,
+                0.04,
+                0.05,
+                0.06,
+                0.07,
+                0.08
+              ],
+              "crit": 0.02
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -1150,7 +1217,7 @@
         "ranged",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "leaden_gale": {
       "name": "Vendaval de plomo",
@@ -1382,7 +1449,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
       "resourceCost": 16,
-      "cooldown": 6,
+      "cooldown": 7,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 11,
@@ -1418,12 +1485,12 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "hawk_eye": {
       "name": "Ojo de halcón",
-      "description": "Afinas la vista del cazador: aumenta tu potencia y la probabilidad de golpe crítico.",
+      "description": "Afinas la vista del cazador: ganas potencia, que suma a todos los elementos, y probabilidad de crítico.",
       "icon": "🦅",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -1442,7 +1509,35 @@
         {
           "type": "status",
           "statusId": "hawk_eye",
-          "duration": 8
+          "duration": 6,
+          "rankModifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "values": [
+                50,
+                100,
+                150,
+                200,
+                250,
+                350
+              ],
+              "crit": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "values": [
+                0.05,
+                0.06,
+                0.07,
+                0.08,
+                0.09,
+                0.1
+              ],
+              "crit": 0.02
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -1497,7 +1592,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "gale_star": {
@@ -1539,7 +1634,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "piercing_shot": {
@@ -1550,7 +1645,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 5,
       "resourceCost": 15,
-      "cooldown": 6,
+      "cooldown": 6.5,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 0,
@@ -1581,7 +1676,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "heron_leap": {
@@ -1592,7 +1687,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 9,
       "resourceCost": 10,
-      "cooldown": 11.5,
+      "cooldown": 12,
       "globalCooldown": 1,
       "offGlobalCooldown": true,
       "castTime": 0,
@@ -1610,7 +1705,7 @@
           "max": 12,
           "perLevel": 0.04,
           "element": "air",
-          "scaling": 0.24
+          "scaling": 0.2
         },
         {
           "type": "recoil",
@@ -1629,7 +1724,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "vine_arrow": {
@@ -1726,7 +1821,7 @@
     },
     "thorn_ward": {
       "name": "Guardia de espinas",
-      "description": "Guardia de espinas que refleja daño a los atacantes.",
+      "description": "Un cerco de espinas devuelve parte de cada golpe cuerpo a cuerpo a quien te ataca.",
       "icon": "🌵",
       "element": "earth",
       "classId": "mangrove_hunter",
@@ -1745,7 +1840,18 @@
         {
           "type": "status",
           "statusId": "thorn_ward",
-          "duration": 12
+          "duration": 12,
+          "rankCounter": {
+            "values": [
+              30,
+              35,
+              40,
+              45,
+              50,
+              60
+            ],
+            "crit": 10
+          }
         }
       ],
       "maxRank": 6,
@@ -1805,7 +1911,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "salt_temper": {
@@ -1852,7 +1958,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "thunder_maul": {
@@ -1898,7 +2004,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "midday_cinder": {
@@ -1945,7 +2051,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "clay_spire": {
@@ -1989,7 +2095,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "dew_arrow": {
       "name": "Flecha de rocío",
@@ -2082,7 +2188,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "tide_cleave": {
@@ -2135,7 +2241,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "waterspout": {
@@ -2182,7 +2288,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false
     },
     "estuary_arrow": {
@@ -2355,7 +2461,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": true
     },
     "night_dew": {
@@ -2399,7 +2505,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "flint_spark": {
       "name": "Chispa de pedernal",
@@ -2443,7 +2549,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "smoke_screen": {
       "name": "Humareda",
@@ -2489,7 +2595,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "bellows": {
       "name": "Fuelle",
@@ -2536,7 +2642,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "salt_crust": {
       "name": "Costra de salitre",
@@ -2559,7 +2665,22 @@
         {
           "type": "status",
           "statusId": "stone_skin",
-          "duration": 6
+          "duration": 6,
+          "rankModifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "values": [
+                30,
+                33,
+                36,
+                40,
+                44,
+                48
+              ],
+              "crit": 5
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -2666,7 +2787,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "cold_ash": {
       "name": "Ceniza fría",
@@ -2711,11 +2832,11 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "quema_wind": {
       "name": "Viento de quema",
-      "description": "Aumenta tu velocidad de movimiento con el viento.",
+      "description": "El viento de la quema te empuja: corres más y tus hechizos vuelven antes.",
       "icon": "💨",
       "element": "air",
       "classId": "ember_vanguard",
@@ -2734,7 +2855,35 @@
         {
           "type": "status",
           "statusId": "haste",
-          "duration": 8
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "values": [
+                20,
+                24,
+                28,
+                32,
+                36,
+                40
+              ],
+              "crit": 10
+            },
+            {
+              "stat": "cooldownReduction",
+              "op": "flat",
+              "values": [
+                0.05,
+                0.06,
+                0.07,
+                0.08,
+                0.09,
+                0.1
+              ],
+              "crit": 0.03
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -2840,7 +2989,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "volcanic_fury": {
       "name": "Furia volcánica",
@@ -2885,7 +3034,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "mist_veil": {
       "name": "Velo de bajareque",
@@ -2939,7 +3088,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "drizzle_needle": {
       "name": "Aguja de llovizna",
@@ -2982,7 +3131,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "rain_stitch": {
       "name": "Puntada de lluvia",
@@ -3027,7 +3176,7 @@
         "aoe",
         "defense"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": true
     },
     "spindle_gust": {
@@ -3078,7 +3227,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "loom_roots": {
       "name": "Raíces del telar",
@@ -3124,7 +3273,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "warp_tide": {
       "name": "Urdimbre de marea",
@@ -3171,7 +3320,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "dry_lightning": {
       "name": "Rayo seco",
@@ -3212,7 +3361,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "landslip": {
       "name": "Derrumbe",
@@ -3257,7 +3406,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "cloudburst": {
       "name": "Reventón de nube",
@@ -3303,7 +3452,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "thunder_weave": {
       "name": "Tejido de trueno",
@@ -3349,7 +3498,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "tempest_crown": {
       "name": "Corona de tempestad",
@@ -3394,7 +3543,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "cold_snare": {
       "name": "Lazo de sereno",
@@ -3489,7 +3638,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "tar_arrow": {
       "name": "Flecha de brea",
@@ -3559,7 +3708,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "tide_pull": {
       "name": "Resaca",
@@ -3594,7 +3743,7 @@
         "ranged",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "heron_feather": {
       "name": "Pluma de garza",
@@ -3637,7 +3786,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "charcoal_cloud": {
       "name": "Nube de carbón",
@@ -3691,7 +3840,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "fog_arrow": {
       "name": "Flecha de neblina",
@@ -3701,7 +3850,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 110,
       "resourceCost": 20,
-      "cooldown": 6,
+      "cooldown": 6.5,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 14,
@@ -3737,7 +3886,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "frozen_estuary": {
       "name": "Estero helado",
@@ -3747,7 +3896,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 165,
       "resourceCost": 28,
-      "cooldown": 10,
+      "cooldown": 13.5,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 12,
@@ -3807,7 +3956,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "final_quiver": {
       "name": "Carcaj final",
@@ -3848,11 +3997,11 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "forge_fervor": {
       "name": "Fervor de fragua",
-      "description": "Potencia a un aliado o a ti mismo con el fuego de la fragua.",
+      "description": "El fuego de la fragua da potencia a un aliado o a ti: suma a todos los elementos.",
       "icon": "🔥",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -3868,9 +4017,24 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "power",
-          "value": 35,
-          "duration": 8
+          "type": "status",
+          "statusId": "forge_fervor",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "values": [
+                50,
+                100,
+                150,
+                200,
+                250,
+                350
+              ],
+              "crit": 50
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -3884,7 +4048,7 @@
         "ranged",
         "buff"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     },
@@ -3924,7 +4088,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "ash_ward": {
       "name": "Guardia de ceniza",
@@ -3961,11 +4125,11 @@
         "aoe",
         "defense"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "anvil_rhythm": {
       "name": "Compás del yunque",
-      "description": "Aumenta tu probabilidad y daño crítico durante varios segundos.",
+      "description": "Marcas el compás del yunque: tus hechizos vuelven antes y te mueves más rápido.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "ember_vanguard",
@@ -3982,14 +4146,37 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "critChance",
-          "value": 25,
-          "duration": 8
-        },
-        {
-          "type": "critDamage",
-          "value": 0.3,
-          "duration": 8
+          "type": "status",
+          "statusId": "anvil_rhythm",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "cooldownReduction",
+              "op": "flat",
+              "values": [
+                0.1,
+                0.12,
+                0.14,
+                0.16,
+                0.18,
+                0.2
+              ],
+              "crit": 0.05
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "values": [
+                5,
+                7,
+                9,
+                11,
+                13,
+                15
+              ],
+              "crit": 5
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4003,7 +4190,7 @@
         "aoe",
         "buff"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "numbing_stomp": {
       "name": "Pisotón entumecedor",
@@ -4049,7 +4236,7 @@
         "aoe",
         "control"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "magma_ram": {
       "name": "Ariete de magma",
@@ -4101,11 +4288,11 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "woven_power": {
       "name": "Hebra de poder",
-      "description": "Potencia a un aliado o a ti mismo con la energía de la tormenta.",
+      "description": "Tejes la tormenta alrededor de un aliado o de ti: da potencia, que suma a todos los elementos.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -4121,9 +4308,24 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "power",
-          "value": 35,
-          "duration": 8
+          "type": "status",
+          "statusId": "woven_power",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "values": [
+                50,
+                100,
+                150,
+                200,
+                250,
+                350
+              ],
+              "crit": 50
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4137,7 +4339,7 @@
         "ranged",
         "buff"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     },
@@ -4174,7 +4376,7 @@
         "ranged",
         "defense"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "kiln_thread": {
       "name": "Hilo de fogón",
@@ -4218,11 +4420,11 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "charged_loom": {
       "name": "Telar cargado",
-      "description": "Aumenta tu probabilidad y daño crítico durante varios segundos.",
+      "description": "Cargas el telar de un aliado o el tuyo: los hechizos vuelven antes y el recurso se recupera más deprisa.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -4238,14 +4440,37 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "critChance",
-          "value": 25,
-          "duration": 8
-        },
-        {
-          "type": "critDamage",
-          "value": 0.3,
-          "duration": 8
+          "type": "status",
+          "statusId": "charged_loom",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "cooldownReduction",
+              "op": "flat",
+              "values": [
+                0.08,
+                0.1,
+                0.12,
+                0.14,
+                0.16,
+                0.18
+              ],
+              "crit": 0.04
+            },
+            {
+              "stat": "resourceRegen",
+              "op": "percent",
+              "values": [
+                50,
+                60,
+                70,
+                80,
+                90,
+                100
+              ],
+              "crit": 25
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4259,13 +4484,13 @@
         "ranged",
         "buff"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     },
     "gale_tempo": {
       "name": "Compás de viento",
-      "description": "Velocidad y daño fijo para ti o un aliado.",
+      "description": "El viento marca el paso de un aliado o el tuyo: más velocidad y hechizos que vuelven antes.",
       "icon": "🌬️",
       "element": "air",
       "classId": "storm_weaver",
@@ -4281,10 +4506,37 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "fixedDamage",
-          "value": 0,
-          "perLevel": 0.15,
-          "duration": 8
+          "type": "status",
+          "statusId": "gale_tempo",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "values": [
+                15,
+                18,
+                21,
+                24,
+                27,
+                30
+              ],
+              "crit": 5
+            },
+            {
+              "stat": "cooldownReduction",
+              "op": "flat",
+              "values": [
+                0.05,
+                0.06,
+                0.07,
+                0.08,
+                0.09,
+                0.1
+              ],
+              "crit": 0.02
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4298,7 +4550,7 @@
         "ranged",
         "buff"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     },
@@ -4336,13 +4588,13 @@
         "ranged",
         "defense"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     },
     "steady_aim": {
       "name": "Pulso firme",
-      "description": "Concéntrate para mejorar tu puntería: más crítico, más daño crítico y daño fijo.",
+      "description": "Calmas el pulso: recuperas Puntería mucho más deprisa y tus hechizos vuelven antes.",
       "icon": "🎯",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -4359,20 +4611,37 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "critChance",
-          "value": 25,
-          "duration": 8
-        },
-        {
-          "type": "critDamage",
-          "value": 0.3,
-          "duration": 8
-        },
-        {
-          "type": "fixedDamage",
-          "value": 0,
-          "perLevel": 0.12,
-          "duration": 8
+          "type": "status",
+          "statusId": "steady_aim",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "resourceRegen",
+              "op": "percent",
+              "values": [
+                60,
+                75,
+                90,
+                110,
+                130,
+                150
+              ],
+              "crit": 25
+            },
+            {
+              "stat": "cooldownReduction",
+              "op": "flat",
+              "values": [
+                0.05,
+                0.07,
+                0.09,
+                0.11,
+                0.13,
+                0.15
+              ],
+              "crit": 0.03
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4386,7 +4655,7 @@
         "aoe",
         "buff"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "mud_cloak": {
       "name": "Capa de fango",
@@ -4423,7 +4692,7 @@
         "aoe",
         "defense"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "mangrove_spike": {
       "name": "Púa de mangle",
@@ -4469,7 +4738,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "cleansing_arrow": {
       "name": "Flecha limpia",
@@ -4504,11 +4773,11 @@
         "ranged",
         "defense"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "macabre_shot": {
       "name": "Disparo macabro",
-      "description": "Disparo macabro que otorga daño fijo y probabilidad de crítico.",
+      "description": "Un pacto con los diablos del espejo: probabilidad de crítico y daño fijo en todos los elementos. Si el pacto sale crítico, además da potencia.",
       "icon": "💀",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -4525,20 +4794,57 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "power",
-          "value": 25,
-          "duration": 8
-        },
-        {
-          "type": "critChance",
-          "value": 10,
-          "duration": 8
-        },
-        {
-          "type": "fixedDamage",
-          "value": 0,
-          "perLevel": 0.045,
-          "duration": 8
+          "type": "status",
+          "statusId": "macabre_shot",
+          "duration": 8,
+          "rankModifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "values": [
+                0.05,
+                0.08,
+                0.12,
+                0.16,
+                0.2,
+                0.25
+              ],
+              "crit": 0.05
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "values": [
+                4,
+                6,
+                8,
+                10,
+                12,
+                15
+              ],
+              "crit": 5
+            },
+            {
+              "stat": "power",
+              "op": "flat",
+              "values": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "crit": [
+                50,
+                100,
+                150,
+                200,
+                250,
+                350
+              ]
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4552,7 +4858,7 @@
         "aoe",
         "buff"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "kiln_burst": {
       "name": "Horno de mangle",
@@ -4598,7 +4904,7 @@
       "tags": [
         "aoe"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "tether_feather": {
       "name": "Pluma compartida",
@@ -4634,7 +4940,7 @@
         "ranged",
         "defense"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     },
@@ -4680,7 +4986,7 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false
+      "castWhileMoving": true
     },
     "tuna_arrow": {
       "name": "Flecha de tuna",
@@ -4724,12 +5030,12 @@
       "tags": [
         "ranged"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "_nota": "Creador 2026-11-20: salta al enemigo a 2 m del último alcanzado, +10 de daño base por salto, máx. 10. Nivel, coste, enfriamiento, alcance y daño base PROPUESTA."
     },
     "hunt_drum": {
       "name": "Tambor de caza",
-      "description": "Tambor de caza que potencia a un aliado o a ti mismo.",
+      "description": "El tambor levanta a un aliado o a ti: el recurso se recupera más deprisa y se corre más.",
       "icon": "🥁",
       "element": "earth",
       "classId": "mangrove_hunter",
@@ -4745,14 +5051,37 @@
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "power",
-          "value": 35,
-          "duration": 6
-        },
-        {
           "type": "status",
-          "statusId": "haste",
-          "duration": 6
+          "statusId": "hunt_drum",
+          "duration": 6,
+          "rankModifiers": [
+            {
+              "stat": "resourceRegen",
+              "op": "percent",
+              "values": [
+                40,
+                50,
+                60,
+                70,
+                85,
+                100
+              ],
+              "crit": 20
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "values": [
+                10,
+                12,
+                14,
+                16,
+                18,
+                20
+              ],
+              "crit": 5
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -4766,7 +5095,7 @@
         "ranged",
         "buff"
       ],
-      "castWhileMoving": false,
+      "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
     }

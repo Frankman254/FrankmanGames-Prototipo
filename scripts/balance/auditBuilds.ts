@@ -147,8 +147,8 @@ function computeBuildMetrics(session: GameSession, rules: DamageRules, build: st
             const avgBase = (weaponDef.weapon.min + weaponDef.weapon.max) / 2;
             const elStat = rules.elementStat[el];
             const scaling = 0.1; // typical spell scaling
-            const base = Math.floor(avgBase + scaling * m(elStat));
-            const withPower = Math.floor(base * (1 + m('power') / 100));
+            const base = Math.floor(avgBase + scaling * (m(elStat) + m('power')));
+            const withPower = base;
             const withFlatDmg = withPower + m(dmgStat);
             const outgoingDamage = Math.max(1, Math.floor(withFlatDmg));
             const speed = weaponDef.weapon.speed || 1.0;

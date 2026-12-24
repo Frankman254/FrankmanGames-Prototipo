@@ -50,7 +50,7 @@
       "color": "#e05c5c",
       "pointCost": { "type": "fixed", "cost": 1 },
       "elements": [],
-      "effects": ["Vida máxima: regla derivada en progression.json (5 de vida por punto); el +20 de vida por nivel es progreso base, no inversión."]
+      "effects": ["Vida máxima: regla derivada en progression.json (1 de vida por punto); el +20 de vida por nivel es progreso base, no inversión."]
     },
     "spirit": {
       "label": "Espíritu",

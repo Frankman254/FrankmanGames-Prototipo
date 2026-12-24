@@ -153,7 +153,7 @@ export interface ZonesDef {
 function flatStatKeys(): string[] {
   return [
     ...PRIMARY_STATS,
-    'power',
+    'damagePercent',
     'critChance',
     'critBonus',
     'healthRegen',

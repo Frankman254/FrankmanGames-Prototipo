@@ -1,7 +1,8 @@
 // Textos y modelos de tooltip; los valores localizados usan el idioma actual.
-import { tr } from '../../i18n';
+import { tr, trf } from '../../i18n';
 import { TWO_HANDED_KINDS } from '../../rpg/contracts';
-import { scaleAreaDef } from '../../rpg/spells';
+import { rankDistance, statusAtRank } from '../../rpg/effects';
+import { levelCostFactor, scaleAreaDef } from '../../rpg/spells';
 import { CRIT_COLOR, ELEMENT_COLOR, itemIcon, spellIcon } from './icons';
 import type {
     ContentDb,
@@ -16,6 +17,7 @@ import type {
     StatDelta,
     StatId,
     StatModifier,
+    StatusDef,
 } from '../../rpg/contracts';
 
 export const RARITY_LABEL: Record<Rarity, string> = {
@@ -128,6 +130,7 @@ const BASE_LABEL: Record<string, string> = {
     healthRegen: 'Regeneración de vida',
     resourceRegen: 'Regeneración de recurso',
     power: 'Potencia',
+    damagePercent: 'Daño',
     weaponPower: 'Dominio de arma',
     experienceGain: 'Aprendizaje',
     critChance: 'Probabilidad de crítico',
@@ -181,7 +184,7 @@ export function statColor(stat: StatId): string {
 const FRACTION_STATS = new Set<StatId>(['critChance', 'critBonus', 'cooldownReduction']);
 /** Estadísticas cuyo valor ya es un porcentaje. */
 const PERCENT_STATS = new Set<string>([
-    'power',
+    'damagePercent',
     'weaponPower',
     'experienceGain',
     'slowResist',
@@ -448,7 +451,13 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
  * Texto de un efecto. `level` = nivel del lanzador para los efectos con `perLevel` (se suma
  * antes del rango, igual que en `src/rpg/effects.ts`); sin nivel, 0.
  */
-export function effectText(e: SpellDef['effects'][number], content: ContentDb, scale: number, level = 0): string {
+export function effectText(
+    e: SpellDef['effects'][number],
+    content: ContentDb,
+    scale: number,
+    level = 0,
+    rank = 1,
+): string {
     const n = (v: number): string => String(Math.round(v * scale));
     const lv = (x: { perLevel?: number }): number => (x.perLevel ?? 0) * level;
     switch (e.type) {
@@ -465,9 +474,9 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
         case 'shield':
             return `escudo de ${n(e.amount + lv(e))} durante ${trim(e.duration, 1)} s`;
         case 'knockback':
-            return `empuja ${trim(e.distance, 1)} m`;
+            return `empuja ${trim(rankDistance(e, rank), 1)} m`;
         case 'dash':
-            return `carga ${trim(e.distance, 1)} m`;
+            return `carga ${trim(rankDistance(e, rank), 1)} m`;
         case 'teleport':
             return `teletransporte hasta ${trim(e.maxDistance, 1)} m`;
         case 'restoreResource':
@@ -479,19 +488,19 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
             return `invoca ${e.count > 1 ? `${e.count} × ` : ''}${who} durante ${trim(e.duration, 1)} s`;
         }
         case 'zone':
-            return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s; cada ${trim(e.every, 1)} s: ${e.effects.map((x) => effectText(x, content, scale, level)).join(', ')}`;
+            return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s; cada ${trim(e.every, 1)} s: ${e.effects.map((x) => effectText(x, content, scale, level, rank)).join(', ')}`;
         case 'blink':
             return `aparece en el punto elegido (hasta ${trim(e.maxDistance, 1)} m)`;
         case 'swap':
             return 'cambia el sitio con el objetivo';
         case 'pull':
-            return `atrae ${trim(e.distance, 1)} m`;
+            return `atrae ${trim(rankDistance(e, rank), 1)} m`;
         case 'recoil':
-            return `salta ${trim(e.distance, 1)} m hacia atrás`;
+            return `salta ${trim(rankDistance(e, rank), 1)} m hacia atrás`;
         case 'wall':
             return `deja un muro de hielo de ${trim(e.length, 1)} × ${trim(e.thickness, 1)} m durante ${trim(e.duration, 1)} s`;
         case 'trap':
-            return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s); al pisarla: ${e.effects.map((x) => effectText(x, content, scale, level)).join(', ')}`;
+            return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s); al pisarla: ${e.effects.map((x) => effectText(x, content, scale, level, rank)).join(', ')}`;
         case 'reveal':
             return `revela las trampas a ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s`;
         case 'chain': {
@@ -529,7 +538,7 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
             return `disipa ${que}`;
         }
         case 'shareDamage':
-            return `un aliado comparte ${n(e.percent)} % del daño durante ${trim(e.duration, 1)} s`;
+            return `un aliado comparte ${n(e.percent * 100)} % del daño durante ${trim(e.duration, 1)} s`;
         default: {
             const _fin: never = e;
             return `efecto ${_fin}`;
@@ -537,25 +546,65 @@ export function effectText(e: SpellDef['effects'][number], content: ContentDb, s
     }
 }
 
-/** Sub-líneas detalladas de un status: duración, cada modifier por separado, y descripción narrativa. */
+/** Lo que hace un estado además de sus estadísticas, siempre con su cifra. */
+function statusMechanics(s: StatusDef, content: ContentDb, scale: number): string[] {
+    const out: string[] = [];
+    if (s.counter) out.push(trf('Devuelve {n} % del daño cuerpo a cuerpo recibido', { n: trim(s.counter.percent, 1) }));
+    if (s.tick)
+        out.push(
+            trf('Cada {every} s: {effect}', {
+                every: trim(s.tick.every, 1),
+                effect: effectText(s.tick.effect, content, scale),
+            }) + (s.maxStacks > 1 ? ` ${trf('(se acumula {n} veces)', { n: s.maxStacks })}` : ''),
+        );
+    if (s.control === 'stun') out.push(tr('No puede moverse ni lanzar'));
+    if (s.control === 'root') out.push(tr('No puede moverse'));
+    if (s.control === 'silence') out.push(tr('No puede lanzar hechizos'));
+    if (s.immune)
+        out.push(
+            s.vs === 'ranged'
+                ? tr('Inmune a los hechizos a distancia')
+                : s.vs === 'melee'
+                  ? tr('Inmune a los golpes cuerpo a cuerpo')
+                  : tr('Inmune a daño, perjuicios y empujones'),
+        );
+    if (s.reflect) out.push(tr('Devuelve el 100 % de los hechizos de un objetivo'));
+    if (s.rewind) out.push(tr('Al acabar, vuelves al sitio y a la vida que tenías'));
+    const hd = s.hinder;
+    if (hd?.cooldownSlow)
+        out.push(trf('Sus enfriamientos van un {n} % más lentos', { n: trim(hd.cooldownSlow * 100, 0) }));
+    if (hd?.castDelay)
+        out.push(
+            trf('Su próximo hechizo tarda {n} s más o falla ({p} %)', {
+                n: trim(hd.castDelay, 1),
+                p: trim((hd.failChance ?? 0) * 100, 0),
+            }),
+        );
+    if (hd?.family === 'disorient') out.push(tr('No puede usar hechizos de desplazamiento'));
+    return out;
+}
+
+/**
+ * Sub-líneas de un estado: duración, cada estadística y lo que hace. Salen de `statusAtRank`, la
+ * misma cuenta que usa el combate, así que la ficha no puede prometer otra cosa.
+ */
 export function statusDetailLines(
     e: Extract<SpellDef['effects'][number], { type: 'status' }>,
     content: ContentDb,
     scale: number,
-    critMult = 1,
+    rank = 1,
+    crit = false,
 ): TipLine[] {
-    const s = content.statuses[e.statusId];
-    if (!s) return [];
-    const lines: TipLine[] = [];
-    const dur = (e.duration ?? s.duration ?? 0) * critMult;
-    const isBuff = s.kind === 'buff';
-    const color = critMult > 1 ? CRIT_COLOR : isBuff ? '#9fe0a0' : '#f08a3c';
-    if (dur > 0) lines.push({ kind: 'stat', text: `  Duración: ${trim(dur, 1)} s`, tone: 'implicit', color });
-    for (const m of s.modifiers ?? []) {
-        const scaled = { ...m, value: Math.round(m.value * scale * critMult * 10) / 10 };
-        lines.push({ kind: 'stat', text: `  ${formatModifier(scaled)}`, tone: 'implicit', color });
-    }
-    return lines;
+    const def = content.statuses[e.statusId];
+    if (!def) return [];
+    const { status: s, duration } = statusAtRank(e, def, rank, scale, crit);
+    const color = crit ? CRIT_COLOR : s.kind === 'buff' ? '#9fe0a0' : '#f08a3c';
+    const texts = [
+        ...(duration > 0 ? [`${tr('Duración:')} ${trim(duration, 1)} s`] : []),
+        ...s.modifiers.map((m) => formatModifier(m)),
+        ...statusMechanics(s, content, 1),
+    ];
+    return texts.map((t) => ({ kind: 'stat', text: `  ${t}`, tone: 'implicit', color }));
 }
 
 export function areaText(a: SpellDef['area']): string {
@@ -600,6 +649,19 @@ export function spellLevelLines(sp: SpellDef, player: { level: number; classId: 
     return lines;
 }
 
+/** Cuánto de tus características entra en el golpe: la potencia suma igual que la del elemento. */
+function scalingLine(e: Extract<SpellDef['effects'][number], { type: 'damage' }>, content: ContentDb): TipLine | null {
+    // La regla vive en `RpgContent`; el contenido de prueba de la interfaz no la trae.
+    const stat = (content as { rules?: { elementStat?: Record<Element, StatId> } }).rules?.elementStat?.[e.element];
+    if (!stat) return null;
+    return {
+        kind: 'stat',
+        text: `  ${trf('+ {n} % de tu {stat} y tu Potencia', { n: trim((e.scaling ?? 0) * 100, 1), stat: tr(statLabel(stat)) })}`,
+        tone: 'implicit',
+        color: '#a89c86',
+    };
+}
+
 export function spellTooltip(
     sp: SpellDef,
     rank: number,
@@ -611,7 +673,10 @@ export function spellTooltip(
     const scale = 1 + (extra * sp.perRank.effectPercent) / 100;
     const areaScale = sp.perRank.areaPercent ? 1 + (extra * sp.perRank.areaPercent) / 100 : 1;
     const scaledArea = scaleAreaDef(sp.area, areaScale);
-    const cost = Math.round(sp.resourceCost * (1 - (extra * sp.perRank.costPercent) / 100));
+    const level = player?.level ?? 1;
+    const cost = Math.round(
+        sp.resourceCost * (1 - (extra * sp.perRank.costPercent) / 100) * levelCostFactor(content, level),
+    );
     const origin = sp.classId ? (content.classes[sp.classId]?.name ?? sp.classId) : 'Universal';
     const lines: TipLine[] = [
         { kind: 'title', text: sp.name, rarity: sp.classId ? 'rare' : 'uncommon', icon: spellIcon(sp) },
@@ -633,14 +698,14 @@ export function spellTooltip(
         const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
         lines.push({
             kind: 'stat',
-            text: capitalize(effectText(e, content, scale, player?.level ?? 1)),
+            text: capitalize(effectText(e, content, scale, level, rank)),
             tone: 'implicit',
             color,
         });
         // Sub-desglose limpio para estados: duración, cada mod, narrativa
-        if (e.type === 'status') {
-            lines.push(...statusDetailLines(e, content, scale));
-        }
+        if (e.type === 'status') lines.push(...statusDetailLines(e, content, scale, rank));
+        const scaling = e.type === 'damage' && e.scaling ? scalingLine(e, content) : null;
+        if (scaling) lines.push(scaling);
     }
     // --- GOLPE CRÍTICO ---
     if (sp.critChance > 0) {
@@ -655,8 +720,8 @@ export function spellTooltip(
         });
         for (const e of sp.effects) {
             if (e.type === 'damage') {
-                const cmin = Math.round(e.min * scale * mult);
-                const cmax = Math.round(e.max * scale * mult);
+                const cmin = Math.round((e.min + (e.perLevel ?? 0) * level) * scale * mult);
+                const cmax = Math.round((e.max + (e.perLevel ?? 0) * level) * scale * mult);
                 lines.push({
                     kind: 'stat',
                     text: `${cmin}–${cmax} de daño de ${ELEMENT_LABEL[e.element]}`,
@@ -664,8 +729,8 @@ export function spellTooltip(
                     color: CRIT_COLOR,
                 });
             } else if (e.type === 'heal') {
-                const cmin = Math.round(e.min * scale * mult);
-                const cmax = Math.round(e.max * scale * mult);
+                const cmin = Math.round((e.min + (e.perLevel ?? 0) * level) * scale * mult);
+                const cmax = Math.round((e.max + (e.perLevel ?? 0) * level) * scale * mult);
                 lines.push({
                     kind: 'stat',
                     text: `Cura ${cmin}–${cmax}`,
@@ -674,20 +739,12 @@ export function spellTooltip(
                 });
             } else if (e.type === 'status') {
                 const s = content.statuses[e.statusId];
-                const name = s?.name ?? e.statusId;
                 const chance = e.chance !== undefined && e.chance < 1 ? ` (${Math.round(e.chance * 100)} %)` : '';
-                const critDur = (e.duration ?? s?.duration ?? 0) * 1.5;
-                lines.push({
-                    kind: 'stat',
-                    text: `${name} ${trim(critDur, 1)} s${chance}`,
-                    tone: 'rolled',
-                    color: CRIT_COLOR,
-                });
-                // Sub-desglose crítico
-                lines.push(...statusDetailLines(e, content, scale, 1.5));
+                lines.push({ kind: 'stat', text: `${s?.name ?? e.statusId}${chance}`, tone: 'rolled', color: CRIT_COLOR });
+                lines.push(...statusDetailLines(e, content, scale, rank, true));
             } else if (e.type === 'shield') {
-                const amt = Math.round(e.amount * scale * 1.5);
-                const dur = e.duration * 1.5;
+                const amt = Math.round((e.amount + (e.perLevel ?? 0) * level) * scale * 1.5);
+                const dur = Math.round(e.duration * 1.5);
                 lines.push({
                     kind: 'stat',
                     text: `Escudo de ${amt} durante ${trim(dur, 1)} s`,
@@ -702,7 +759,10 @@ export function spellTooltip(
         if (req.length) lines.push({ kind: 'sep' }, ...req);
     }
     if (rank < sp.maxRank) {
-        const nextParts = [`+${sp.perRank.effectPercent} % efectos`];
+        const nextParts = [];
+        // Los que llevan cifras por rango no siguen el porcentaje: se comparan en la tabla de rangos.
+        if (sp.effects.some((e) => e.type !== 'status' || !(e.rankModifiers || e.rankCounter)))
+            nextParts.push(`+${sp.perRank.effectPercent} % efectos`);
         if (sp.perRank.areaPercent) nextParts.push(`+${sp.perRank.areaPercent} % zona`);
         nextParts.push(`−${sp.perRank.costPercent} % coste`);
         lines.push({ kind: 'hint', text: `Siguiente rango: ${nextParts.join(', ')}` });

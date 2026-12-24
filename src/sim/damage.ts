@@ -1,10 +1,11 @@
 // Tubería de daño (PROPUESTA; estructura inspirada en referentes, números
 // propios). El azar sólo varía cuánto se hace (DEC-2026-005): no hay tirada de
 // acierto, así que un golpe que conecta siempre hace al menos 1.
-//   1. base   = tirada uniforme [min, max] + scaling · estadística del elemento
-//      (fuego → Intelecto, agua → Caudal, etc.). La característica principal
-//      de la clase no potencia elementos ajenos por accidente.
-//   2. × (1 + (power + afinidad de clase) / 100).
+//   1. base   = tirada uniforme [min, max] + scaling · (estadística del
+//      elemento + potencia). Fuego → Intelecto, agua → Caudal, etc.; la potencia
+//      son puntos que suman a todos los elementos (creador, 2026-12-24).
+//   2. × (1 + (damagePercent + afinidad de clase) / 100). `damagePercent` solo lo
+//      llevan los monstruos, para crecer con el nivel.
 //   3. + damage.<elemento> plano
 //   4. crítico: × (1 + critBonus) con probabilidad critChance
 //   5. objetivo: × (1 − min(resist.<elemento>, tope) / 100). Combate v2: no hay
@@ -85,10 +86,10 @@ export function clampCritChance(total: number): number {
 function baseAmount(roll: number, hit: HitSpec, attacker: AttackerProfile | null, rules: DamageRules): number {
     const a = attacker?.stats ?? NO_STATS;
     const el = hit.element;
-    const elementalStat = a.get(rules.elementStat[el]);
+    const elementalStat = a.get(rules.elementStat[el]) + a.get('power');
     let v = Math.floor(roll + hit.scaling * elementalStat);
     const affinity = attacker && attacker.affinity.includes(el) ? attacker.affinityBonus : 0;
-    const pct = a.get('power') + affinity;
+    const pct = a.get('damagePercent') + affinity;
     v = Math.floor(v * Math.max(0, 1 + pct / 100));
     return Math.floor(v + a.get(`damage.${el}`) + a.get('elementalDamage'));
 }

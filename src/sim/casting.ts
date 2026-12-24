@@ -117,10 +117,11 @@ export class Casting {
         const def = this.host.content.spells[id];
         if (!def) throw new Error(`hechizo desconocido: ${id}`);
         const rank = Math.max(1, this.host.character.spellbook.rank(id));
-        const key = `${id}:${rank}`;
+        const level = this.host.character.level;
+        const key = `${id}:${rank}:${level}`;
         let s = this.spellCache.get(key);
         if (!s) {
-            s = compileSpell(this.host.content, def, rank);
+            s = compileSpell(this.host.content, def, rank, level);
             this.spellCache.set(key, s);
         }
         if (this.host.selfBuffReach > 0 && s.area.type === 'self' && s.effects.length > 0 && s.effects.every(passesToAlly)) {

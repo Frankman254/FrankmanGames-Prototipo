@@ -42,7 +42,7 @@ describe('JL-44: cripta_rata, cripta_bruto, cripta_guardian en la cripta', () =>
             expect(arch!.xp).toBe(80);
             expect(arch!.element).toBe('earth');
             expect(arch!.lootTable).toBe('bone_imp');
-            expect(arch!.stats!.power).toBe(15);
+            expect(arch!.stats!.damagePercent).toBe(15);
         });
 
         it('cripta_guardian existe con cifras coherentes', () => {
@@ -53,7 +53,7 @@ describe('JL-44: cripta_rata, cripta_bruto, cripta_guardian en la cripta', () =>
             expect(arch!.xp).toBe(140);
             expect(arch!.element).toBe('earth');
             expect(arch!.lootTable).toBe('bone_imp');
-            expect(arch!.stats!.power).toBe(15);
+            expect(arch!.stats!.damagePercent).toBe(15);
         });
 
         it('las 3 criaturas siguen la tabla de afinidades earth', () => {

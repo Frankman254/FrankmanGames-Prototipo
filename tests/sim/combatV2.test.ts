@@ -373,8 +373,15 @@ describe('ataque básico con cargas', () => {
 });
 
 describe('lanzar andando (castWhileMoving)', () => {
+    it('todos los hechizos instantáneos de clase se lanzan andando (creador, 2026-12-24)', () => {
+        for (const s of Object.values(loadGameData().rpg.spells))
+            if (s.classId && s.castTime === 0) expect(s.castWhileMoving, s.id).toBe(true);
+    });
+
     it('un hechizo que lo permite no para al jugador; uno que no, sí', () => {
-        const { w } = arena();
+        const data = loadGameData();
+        data.rpg.spells['frost_nova']!.castWhileMoving = false;
+        const { w } = arena('storm_weaver', data);
         const e = w.spawnEnemy('melee', { x: 16, y: 10 });
         still(e);
         w.commandMove({ x: 10, y: 4 });

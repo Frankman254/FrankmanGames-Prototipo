@@ -30,6 +30,7 @@ export const SHEET_ORDER: StatId[] = [
     'healthRegen',
     'resourceRegen',
     'power',
+    'damagePercent',
     'weaponPower',
     'experienceGain',
     'critChance',

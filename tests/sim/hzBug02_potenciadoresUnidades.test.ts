@@ -7,41 +7,61 @@ import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { Rng } from '../../src/core/rng';
 import { World } from '../../src/sim/world';
-import { spellTooltip } from '../../src/ui/menus/format';
+import { spellTooltip, statusDetailLines } from '../../src/ui/menus/format';
 import { prepareSpells } from '../levels';
 
 const DT = 1 / 60;
 const data = loadGameData();
 
 describe('HZ-BUG-02: potenciadores con sus unidades', () => {
-    it('Pulso firme rango 1 da +0,25 de crítico, +0,3 de daño crítico y daño fijo por nivel', () => {
+    it('Pulso firme aplica lo que dice su ficha: regeneración y enfriamiento, nada de daño', () => {
         const character = Character.create(data.rpg, 'mangrove_hunter', 'Prueba', new Rng(1));
         prepareSpells(character, 'steady_aim');
         const w = new World(data, { encounter: false, character });
         w.player.resource = 1000;
-        const before = { cc: character.stats.get('critChance'), cb: character.stats.get('critBonus') };
+        w.rng.chance = () => false; // sin crítico
+        const get = (s: 'resourceRegen' | 'cooldownReduction' | 'critChance' | 'power'): number => character.stats.get(s);
+        const before = { regen: get('resourceRegen'), cdr: get('cooldownReduction'), cc: get('critChance'), pw: get('power') };
         expect(w.commandCast('steady_aim', { point: { ...w.player.pos }, targetId: null })).toBeNull();
         for (let i = 0; i < 20; i++) w.tick(DT);
-        const s = w.spell('steady_aim');
-        expect(character.stats.get('critChance') - before.cc).toBeCloseTo(0.25 * s.power, 3);
-        expect(character.stats.get('critBonus') - before.cb).toBeCloseTo(0.3 * s.power, 3);
-        // el daño fijo se redondea a la décima (FixedDamageEffect)
-        expect(character.stats.get('elementalDamage')).toBeCloseTo(Math.round(0.12 * character.level * s.power * 10) / 10, 5);
+        expect(get('resourceRegen') / before.regen).toBeCloseTo(1.6, 3);
+        expect(get('cooldownReduction') - before.cdr).toBeCloseTo(0.05, 5);
+        expect(get('critChance')).toBe(before.cc);
+        expect(get('power')).toBe(before.pw);
     });
 
-    it('el texto de rango máximo no dice «+0» en ningún potenciador', () => {
-        for (const [id, sp] of Object.entries(data.rpg.spells)) {
-            if (!sp.effects.some((e) => ['critChance', 'critDamage', 'fixedDamage', 'power'].includes(e.type))) continue;
-            const tip = spellTooltip(sp, sp.maxRank, data.rpg, 'recurso', { level: 100, classId: sp.classId ?? '', known: true });
-            for (const l of tip) if ('text' in l && typeof l.text === 'string') expect(l.text, id).not.toMatch(/^\+0\b/);
-        }
-        const sp = data.rpg.spells['steady_aim']!;
-        const txt = spellTooltip(sp, 6, data.rpg, 'puntería', { level: 100, classId: 'mangrove_hunter', known: true })
+    const text = (id: string, rank: number): string =>
+        spellTooltip(data.rpg.spells[id]!, rank, data.rpg, 'puntería', { level: 100, classId: 'mangrove_hunter', known: true })
             .map((l) => ('text' in l ? l.text : ''))
             .join('\n');
-        // rango 6: ×1,6 → 40 % de crítico y 48 % de daño crítico; daño fijo 0,12 × 100 × 1,6 = 19,2 → 19
-        expect(txt).toContain('+40 % de crítico');
-        expect(txt).toContain('+48 % de daño crítico');
-        expect(txt).toContain('+19 de daño fijo');
+
+    it('ningún hechizo dice «+0» en su ficha, en ningún rango', () => {
+        for (const [id, sp] of Object.entries(data.rpg.spells))
+            for (let r = 1; r <= sp.maxRank; r++) expect(text(id, r), `${id} ${r}`).not.toMatch(/(^|\n)\s*\+0(?![,.\d])/);
+    });
+
+    it('Ojo de halcón enseña las cifras del creador, también lo que suma el crítico', () => {
+        const r1 = text('hawk_eye', 1);
+        expect(r1).toContain('+50 Potencia');
+        expect(r1).toContain('+5 % Probabilidad de crítico');
+        expect(r1).toContain('+100 Potencia');
+        expect(r1).toContain('+7 % Probabilidad de crítico');
+        const r6 = text('hawk_eye', 6);
+        expect(r6).toContain('+350 Potencia');
+        expect(r6).toContain('+400 Potencia');
+        expect(r6).toContain('+12 % Probabilidad de crítico');
+    });
+
+    it('Guardia de espinas y Represalia dicen cuánto devuelven', () => {
+        expect(text('thorn_ward', 1)).toContain('Devuelve 30 % del daño');
+        expect(text('thorn_ward', 1)).toContain('Devuelve 40 % del daño');
+        expect(text('thorn_ward', 6)).toContain('Devuelve 60 % del daño');
+    });
+
+    it('todo estado que pone un hechizo se explica con al menos una cifra o una regla', () => {
+        for (const sp of Object.values(data.rpg.spells))
+            for (const e of sp.effects)
+                if (e.type === 'status')
+                    expect(statusDetailLines(e, data.rpg, 1).length, `${sp.id}: ${e.statusId}`).toBeGreaterThanOrEqual(2);
     });
 });

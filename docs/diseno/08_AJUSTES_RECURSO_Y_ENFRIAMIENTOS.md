@@ -68,6 +68,8 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
 
 La tabla completa por clase, con todos los hechizos, está en `work/claude-balance/enfriamientos-antes-despues.md`.
 
+**Cambio del creador (2026-12-24, HZ-POTENCIA).** El coste sube un 2 % por nivel (`spellCostPerLevel`, `PROPUESTA`), porque a nivel 200 el recurso ya no se gastaba. Al sumar la Potencia como puntos, la regla 1 sube cinco enfriamientos del Cazador: Estuario helado 13,5 s, Flecha de pólvora 7, Flecha de bruma 6,5, Disparo perforante 6,5 y Salto de garza 12.
+
 **Costes sin cambios.** Se probó a escalar el coste con la potencia. A nivel bajo daba cifras imposibles: Estrella de vendaval costaría 228. Se descartó (`work/claude-balance/potencia-K6-B60.txt`).
 
 **Resultado en HZ-04c**, sin tocar la prueba. Duelo espejo a nivel 200 con la semilla 1:

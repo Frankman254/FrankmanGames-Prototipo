@@ -3,6 +3,16 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · HZ-POTENCIA, vitalidad, potencia, puntería y fichas (Claude)
+
+- Vitalidad: 1 punto = 1 de vida. Para no restar vida a los personajes hechos, cada nivel da 5 de vida en las tres clases (`PROPUESTA`).
+- Potencia: suma puntos a cada elemento. Los 13 potenciadores de % de daño pasan a potencia, enfriamiento, regeneración, movimiento o resistencia, con cifras por rango (`rankModifiers`). Disparo macabro da potencia solo si sale crítico.
+- Coste: cada nivel lo sube un 2 % (`spellCostPerLevel`, `PROPUESTA`). Los 70 hechizos instantáneos que paraban al personaje ya no lo paran.
+- Enfriamientos que la regla del 2026-12-09 obliga a subir en el Cazador: Estuario helado 13,5 s, Flecha de pólvora 7, Flecha de bruma 6,5, Disparo perforante 6,5 y Salto de garza 12. Ojo de halcón dura 6 s para que el duelo espejo siga por encima de 10 s de media.
+- Fichas: cifras de daño reflejado, controles y críticos. Al pulsar un hechizo del libro salen todos sus rangos en columnas (`src/ui/menus/spellRanks.ts`).
+- Diecisiete archivos de prueba citaban las reglas viejas y citan ahora las del creador, con la misma exigencia. Electron: 10 puntos de Vitalidad suben la vida de 1145 a 1155; tablas de cuatro hechizos revisadas. Evidencia: `work/claude-lote24/`.
+- Límite: el medidor de duelos no lanza Fervor de fragua ni Potencia tejida, así que sus 350 de potencia no están medidos.
+
 ## 2026-12-24 · CREADOR-02 y HZ-FLECHA-CD, creación, inicio y Flecha de caza (Claude)
 
 - Creación: la ropa se mueve con el cuerpo y no se corta en delgado; entran las caras y peinados de Codex (CDX-PUL-01 e); cejas con nueve formas y grosor; rubor y pecas pintados por el juego; la cámara se acerca a lo que se edita.

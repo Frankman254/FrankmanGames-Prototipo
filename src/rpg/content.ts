@@ -23,6 +23,7 @@ import {
     type DialogueDef,
     type ContentDb,
     type EffectDef,
+    RankValues,
     type Element,
     type EnemyFamily,
     type EnemyInfoDef,
@@ -250,6 +251,7 @@ const STAT_IDS: readonly string[] = [
     'healthRegen',
     'resourceRegen',
     'power',
+    'damagePercent',
     'weaponPower',
     'experienceGain',
     'critChance',
@@ -341,6 +343,20 @@ function weapon(r: Reader, raw: unknown): WeaponDef {
 /** Efectos que puede llevar una trampa (todos caen sobre quien la pisa). */
 const TRAP_EFFECTS: readonly EffectDef['type'][] = ['damage', 'status', 'knockback', 'pull'];
 
+function rankValues(r: Reader, o: Obj): RankValues {
+    const values = r.arr(o, 'values').map((v, i) => r.child(`values[${i}]`).num({ v }, 'v'));
+    if (values.length === 0) r.fail('values', 'hace falta una cifra por rango');
+    if (o['crit'] === undefined) return { values };
+    const crit = Array.isArray(o['crit'])
+        ? r.arr(o, 'crit').map((v, i) => r.child(`crit[${i}]`).num({ v }, 'v'))
+        : r.num(o, 'crit');
+    return { values, crit };
+}
+
+function perRankDistance(r: Reader, o: Obj): { perRank?: number } {
+    return o['perRank'] === undefined ? {} : { perRank: r.num(o, 'perRank', { min: 0, max: 5 }) };
+}
+
 export function parseEffect(r: Reader, raw: unknown): EffectDef {
     const o = r.obj(raw);
     const type = r.str(o, 'type', [
@@ -400,6 +416,20 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
             const e: EffectDef = { type, statusId: r.str(o, 'statusId') };
             if (o['duration'] !== undefined) e.duration = r.num(o, 'duration', { min: 0.1 });
             if (o['chance'] !== undefined) e.chance = r.num(o, 'chance', { min: 0, max: 1 });
+            if (o['rankModifiers'] !== undefined)
+                e.rankModifiers = r.arr(o, 'rankModifiers').map((v, i) => {
+                    const c = r.child(`rankModifiers[${i}]`);
+                    const m = c.obj(v);
+                    return {
+                        stat: stat(c, m),
+                        op: c.str(m, 'op', ['flat', 'percent']) as 'flat' | 'percent',
+                        ...rankValues(c, m),
+                    };
+                });
+            if (o['rankCounter'] !== undefined) {
+                const c = r.child('rankCounter');
+                e.rankCounter = rankValues(c, c.obj(o['rankCounter']));
+            }
             return e;
         }
         case 'shield': {
@@ -412,9 +442,9 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
             return e;
         }
         case 'knockback':
-            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }) };
+            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }), ...perRankDistance(r, o) };
         case 'dash':
-            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }) };
+            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }), ...perRankDistance(r, o) };
         case 'teleport':
             return { type, maxDistance: r.num(o, 'maxDistance', { min: 0.5, max: 40 }) };
         case 'restoreResource': {
@@ -427,9 +457,9 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
         case 'swap':
             return { type };
         case 'pull':
-            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }) };
+            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 30 }), ...perRankDistance(r, o) };
         case 'recoil':
-            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }) };
+            return { type, distance: r.num(o, 'distance', { min: 0.1, max: 20 }), ...perRankDistance(r, o) };
         case 'wall':
             return {
                 type,
@@ -1865,6 +1895,7 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
         inventoryMaxWeight: pr.num(po, 'inventoryMaxWeight', { min: 1, def: 150 }),
         defaultItemWeight: pr.num(po, 'defaultItemWeight', { min: 0.01, def: 1 }),
         weightUnit: typeof po['weightUnit'] === 'string' && po['weightUnit'].trim() ? po['weightUnit'] : 'briznas',
+        spellCostPerLevel: pr.num(po, 'spellCostPerLevel', { min: 0, max: 1, def: 0 }),
         spellRankFactors: (() => {
             if (po['spellRankFactors'] === undefined) return undefined;
             const fr = pr.child('spellRankFactors');

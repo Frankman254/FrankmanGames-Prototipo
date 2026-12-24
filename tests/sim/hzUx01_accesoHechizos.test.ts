@@ -118,7 +118,7 @@ describe('HZ-UX-01: apoyos «sobre ti» con indicador', () => {
         expect(s.range).toBeGreaterThanOrEqual(5);
         expect(w.commandCast('steady_aim', { point: { x: 40, y: 40 }, targetId: null })).toBeNull();
         run(w, 0.5);
-        expect(w.character.statuses.has('buff_critChance')).toBe(true);
+        expect(w.character.statuses.has('steady_aim')).toBe(true);
 
         const w2 = arena();
         w2.selfBuffReach = 5;
@@ -128,8 +128,8 @@ describe('HZ-UX-01: apoyos «sobre ti» con indicador', () => {
         pet.pos = { x: 12, y: 10 };
         expect(w2.commandCast('steady_aim', { point: { x: 12, y: 10 }, targetId: pet.id })).toBeNull();
         run(w2, 0.5);
-        expect(pet.statuses.has('buff_critChance')).toBe(true);
-        expect(w2.character.statuses.has('buff_critChance')).toBe(false);
+        expect(pet.statuses.has('steady_aim')).toBe(true);
+        expect(w2.character.statuses.has('steady_aim')).toBe(false);
     });
 
     it('los hechizos «sobre ti» que no son sólo mejoras (curas, saltos…) no cambian', () => {
