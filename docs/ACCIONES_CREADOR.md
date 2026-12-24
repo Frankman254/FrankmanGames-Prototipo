@@ -10,6 +10,10 @@ Lo respondido antes está en [historico/ACCIONES_CREADOR_HASTA_2026-12-18](histo
 
 Hay decisiones nuevas en la tabla, marcadas **Decisión nueva**. El resto son entregas para que las revises, cada una con su evidencia.
 
+## Observación del creador pendiente de planificación
+
+- 2026-12-23: «ademas el juego no tiene cinematicas ni posiciones de camara atractivas como en otros juegos del mismo estilo». El coordinador debe concretar los momentos y las tomas de cámara originales del juego, preparar una prueba de encuadres y acordar su inclusión en la rebanada. El trabajo de Blender puede aportar escenas, animación y composición a esa prueba.
+
 # Te llegarán para revisar
 
 Ninguna se activa en el juego sin tu visto bueno.

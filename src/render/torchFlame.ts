@@ -38,6 +38,8 @@ import type { Rgb } from '../data/dungeonSchema';
  * la trayectoria queda siempre ≥ 5 cm delante del plano de la pared.
  */
 export const SWIRL_CENTER_OFFSET = 0.3;
+/** Cuánto se aclara el núcleo de la llama hacia el blanco cálido (0 = color del tema). PROPUESTA. */
+const HOT_CORE = 0.6;
 /** Deriva lateral (m) del humo respecto a su centro de remolino. */
 const SMOKE_DRIFT = 0.06;
 /** Deriva lateral (m) de la chispa, la capa que más se aparta del centro. */
@@ -236,7 +238,9 @@ export class TorchRig {
                 arr[i * 4 + 2] = b;
                 arr[i * 4 + 3] = a;
             };
-            put(this.tcols.core, cr * flick + 0.14, cg * flick, cb * flick, 1);
+            // El núcleo es la parte más caliente: casi blanco cálido, con un resto del color del tema.
+            const hot = (theme: number, white: number): number => (theme + (white - theme) * HOT_CORE) * flick;
+            put(this.tcols.core, hot(cr, 1) + 0.14, hot(cg, 0.94), hot(cb, 0.72), 1);
             // Aditivo: el peso del halo/chispa va en el rgb (ONE,ONE ignora alpha).
             const haloK = 0.3 + 0.2 * w;
             put(this.tcols.halo, cr * haloK, cg * haloK * 0.85, cb * haloK * 0.7, 1);

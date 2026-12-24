@@ -157,20 +157,20 @@
     "torch": {
       "color": [
         1.0,
-        0.62,
-        0.3
+        0.82,
+        0.55
       ],
-      "intensity": 2.0,
+      "intensity": 1.15,
       "range": 19,
       "flicker": 0.18
     },
     "playerLight": {
       "color": [
         1.0,
-        0.88,
-        0.72
+        0.93,
+        0.82
       ],
-      "intensity": 2.8,
+      "intensity": 1.3,
       "range": 16
     },
     "torchEvery": 4
@@ -313,8 +313,8 @@
       "_rol": "Casona encantada, tipo hotel colonial abandonado: piso 3 de cada diez (PROPUESTA).",
       "floor": [
         0.42,
-        0.3,
-        0.24
+        0.36,
+        0.31
       ],
       "floorVariation": 0.1,
       "wall": [
@@ -329,8 +329,8 @@
       ],
       "torchColor": [
         1.0,
-        0.78,
-        0.45
+        0.86,
+        0.62
       ],
       "fogColor": [
         0.03,
@@ -343,8 +343,8 @@
       "_rol": "Bodega de madera del trapiche: piso 4 de cada diez (PROPUESTA).",
       "floor": [
         0.4,
-        0.28,
-        0.17
+        0.32,
+        0.24
       ],
       "floorVariation": 0.14,
       "wall": [
@@ -359,8 +359,8 @@
       ],
       "torchColor": [
         1.0,
-        0.66,
-        0.32
+        0.82,
+        0.56
       ],
       "fogColor": [
         0.03,
@@ -390,9 +390,9 @@
       "floorTex": "baldosa_raices",
       "wallTex": "muro_raices",
       "torchColor": [
-        0.92,
-        0.82,
-        0.45
+        0.95,
+        0.9,
+        0.62
       ],
       "fogColor": [
         0.02,
@@ -423,8 +423,8 @@
       "wallTex": "muro_oro",
       "torchColor": [
         1.0,
-        0.7,
-        0.35
+        0.84,
+        0.58
       ],
       "fogColor": [
         0.03,
@@ -484,9 +484,9 @@
       "floorTex": "baldosa_humedo",
       "wallTex": "muro_humedo",
       "torchColor": [
-        0.72,
+        0.82,
         1.0,
-        0.6
+        0.74
       ],
       "fogColor": [
         0.02,
@@ -517,8 +517,8 @@
       "wallTex": "muro_oro",
       "torchColor": [
         1.0,
-        0.76,
-        0.36
+        0.86,
+        0.55
       ],
       "fogColor": [
         0.035,
@@ -530,15 +530,15 @@
     "lava": {
       "_rol": "Fragua volcánica de basalto: piso 10 de cada diez (PROPUESTA).",
       "floor": [
-        0.22,
-        0.18,
-        0.17
+        0.27,
+        0.255,
+        0.255
       ],
       "floorVariation": 0.12,
       "wall": [
-        0.25,
-        0.19,
-        0.17
+        0.29,
+        0.265,
+        0.26
       ],
       "wallTop": [
         0.08,
@@ -547,8 +547,8 @@
       ],
       "torchColor": [
         1.0,
-        0.45,
-        0.2
+        0.82,
+        0.58
       ],
       "fogColor": [
         0.06,
@@ -1088,5 +1088,5 @@
       }
     ]
   },
-  "_light": "Luz de la cripta subida el 2026-12-09 a petición del creador («la mazmorra esta muy oscura, la luz de las antorchas es muy tenue»): ambiente 0,32→0,62, niebla 0,022→0,013, antorcha 2,4/15→2,0/19 m (más alcance y seis a la vez sin quemar los muros), luz del personaje 1,15/13→2,8/16 m. PROPUESTA visual."
+  "_light": "Luz de la cripta subida el 2026-12-09 a petición del creador («la mazmorra esta muy oscura, la luz de las antorchas es muy tenue»): ambiente 0,32→0,62, niebla 0,022→0,013, antorcha 2,4/15→2,0/19 m (más alcance y seis a la vez sin quemar los muros), luz del personaje 1,15/13→2,8/16 m. El 2026-12-24 (creador: «las antorchas deben ser un fuego mas claro no tan rojo» y el suelo no se aclaraba) el fuego de todos los temas pasa a amarillo cálido y, como el suelo ya recibe la luz, las intensidades bajan (antorcha 2,0→1,0, personaje 2,8→1,3) para que los muros no se quemen en rojo. PROPUESTA visual."
 }

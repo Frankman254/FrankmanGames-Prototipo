@@ -190,6 +190,8 @@ Lánzalo con `blender.exe --python arrancar_mcp.py`, en segundo plano. Desde el 
 
 ### Contrato de calidad visual (obligatorio)
 
+**Dirección artística confirmada (creador, 2026-12-23):** todas las láminas de concepto son anime, con proporciones y rostros expresivos, siluetas legibles y materiales estilizados coherentes con El Compás del Istmo. Las referencias realistas sirven para estudiar anatomía y materiales, pero las láminas entregadas se ilustran como anime.
+
 No se acepta como modelo detallado una composición de primitivas con materiales
 planos, aunque exporte y pase el validador. Antes de modelar, el agente debe
 extraer de la referencia una tabla breve de proporciones, silueta, materiales,

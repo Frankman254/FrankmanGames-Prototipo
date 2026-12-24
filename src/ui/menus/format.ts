@@ -673,7 +673,14 @@ export function spellTooltip(
     rank: number,
     content: ContentDb,
     resourceName: string,
-    player?: { level: number; classId: string; known: boolean; critChance?: number },
+    player?: {
+        level: number;
+        classId: string;
+        known: boolean;
+        critChance?: number;
+        /** Daño con las características del jugador, antes de las resistencias del objetivo. */
+        final?: { min: number; max: number; critMin?: number; critMax?: number };
+    },
 ): TipLine[] {
     const extra = Math.max(0, rank - 1);
     const scale = 1 + (extra * sp.perRank.effectPercent) / 100;
@@ -700,11 +707,22 @@ export function spellTooltip(
     lines.push({ kind: 'sep' }, { kind: 'text', text: sp.description });
     // --- EFECTOS NORMALES ---
     lines.push({ kind: 'section', text: 'EFECTO' });
-    for (const e of sp.effects) {
-        const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
+    // El daño del hechizo y el que se hace de verdad son cifras distintas: se enseñan las dos, con
+    // su nombre (creador, 2026-12-24: «si esos daños … son el daño base o es el final»).
+    const final = player?.final;
+    if (final)
         lines.push({
             kind: 'stat',
-            text: capitalize(effectText(e, content, scale, level, rank)),
+            text: trf('Daño final con tus características: {range}', { range: `${final.min}–${final.max}` }),
+            tone: 'rolled',
+            color: '#ffe9b0',
+        });
+    for (const e of sp.effects) {
+        const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
+        const text = capitalize(effectText(e, content, scale, level, rank));
+        lines.push({
+            kind: 'stat',
+            text: final && e.type === 'damage' ? trf('Base: {effect}', { effect: text }) : text,
             tone: 'implicit',
             color,
         });
@@ -724,8 +742,17 @@ export function spellTooltip(
             text: `GOLPE CRÍTICO (Base: ${trim(baseChance * 100, 0)} % · Actual: ${trim(totalChance * 100, 0)} %)`,
             color: CRIT_COLOR,
         });
+        if (final?.critMin !== undefined)
+            lines.push({
+                kind: 'stat',
+                text: trf('Daño final: {range}', { range: `${final.critMin}–${final.critMax}` }),
+                tone: 'rolled',
+                color: CRIT_COLOR,
+            });
         for (const e of sp.effects) {
             if (e.type === 'damage') {
+                // Con el daño final a la vista, repetir el base con crítico solo confunde.
+                if (final) continue;
                 const cmin = Math.round((e.min + (e.perLevel ?? 0) * level) * scale * mult);
                 const cmax = Math.round((e.max + (e.perLevel ?? 0) * level) * scale * mult);
                 lines.push({

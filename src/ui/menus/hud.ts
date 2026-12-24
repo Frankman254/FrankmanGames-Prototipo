@@ -13,6 +13,7 @@ import { XpBar } from './xpBar';
 import { h, clear } from './dom';
 import { dropAttr } from './drag';
 import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
+import { finalDamage } from './characterLogic';
 import { spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
@@ -528,6 +529,7 @@ export class GameHud {
                 classId: p.classId,
                 known: !!known,
                 critChance,
+                final: finalDamage(s, spellId, known?.rank ?? 1),
             },
         );
         // UI-15: si el objetivo está fuera de alcance, añadir aviso al tooltip.

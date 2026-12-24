@@ -615,5 +615,8 @@
   "Totumas": "Gourds",
   "Aros": "Rings",
   "Mola": "Mola",
-  "Cifras vivas": "Living figures"
+  "Cifras vivas": "Living figures",
+  "Daño final con tus características: {range}": "Final damage with your stats: {range}",
+  "Base: {effect}": "Base: {effect}",
+  "Daño final: {range}": "Final damage: {range}"
 }

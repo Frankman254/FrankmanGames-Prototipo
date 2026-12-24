@@ -31,6 +31,7 @@ import type { DungeonFloor, DungeonStairs, DungeonTorch } from '../world/dungeon
 import type { HeightField } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
 import { TorchRig } from './torchFlame';
+import { MAX_SCENE_LIGHTS } from './sceneLights';
 import type { LampPost } from './vegetationView';
 import utileriaCriptaUrl from '/assets/models/utileria_cripta.glb?url';
 
@@ -141,6 +142,10 @@ function mat(scene: Scene, name: string, rgb: Rgb, occluding = false): StandardM
     const m = new StandardMaterial(name, scene);
     m.diffuseColor = new Color3(...rgb);
     m.specularColor = new Color3(0.03, 0.03, 0.03);
+    // El material nace congelado y compila su shader con las luces que admite en ese momento. Babylon
+    // trae 4: entre el ambiente, el sol y dos antorchas dejaban fuera la luz del personaje y el resto
+    // de antorchas, y el suelo se quedaba oscuro aunque pasara una luz por encima (creador, 2026-12-24).
+    m.maxSimultaneousLights = MAX_SCENE_LIGHTS;
     if (occluding) new OcclusionPlugin(m);
     m.freeze();
     return m;
@@ -322,7 +327,10 @@ export class DungeonFloorView {
                 )
                     floorTiles.push({ x: (c + 0.5) * ts, y: 0, z: (r + 0.5) * ts });
         const tile = own(staticMesh(scene, 'd_baldosa', 'dFloor'));
-        tile.material = textured(mat(scene, 'dFloorMat', [1, 1, 1]), staticTexture(scene, th.floorTex ?? 'baldosa'));
+        // El color del tema va en el material, como en los muros: Babylon recorta la luz a 1 antes de
+        // multiplicar por el color de la instancia, y con el tema en la instancia el suelo llegaba al
+        // tope siendo casi negro y ninguna antorcha podía aclararlo.
+        tile.material = textured(mat(scene, 'dFloorMat', th.floor), staticTexture(scene, th.floorTex ?? 'baldosa'));
         const pieceScale = ts / MODEL_TILE;
         tile.thinInstanceSetBuffer(
             'matrix',
@@ -333,7 +341,7 @@ export class DungeonFloorView {
         const colors = new Float32Array(floorTiles.length * 4);
         floorTiles.forEach((_, i) => {
             const k = 1 + rng.range(-th.floorVariation, th.floorVariation);
-            colors.set([th.floor[0] * k, th.floor[1] * k, th.floor[2] * k, 1], i * 4);
+            colors.set([k, k, k, 1], i * 4);
         });
         tile.thinInstanceSetBuffer('color', colors, 4, true);
         tile.receiveShadows = true;

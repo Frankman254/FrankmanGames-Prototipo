@@ -18,6 +18,9 @@ export interface PowerLine {
     elements: Element[];
     min: number;
     max: number;
+    /** Lo mismo si sale crítico (solo daño). */
+    critMin?: number;
+    critMax?: number;
 }
 
 export interface PowerDelta {
@@ -140,14 +143,36 @@ function damageLine(
     attacker: AttackerProfile,
 ): PowerLine {
     const rules = { elementStat: content.rules.elementStat, resistCap: content.progression.resistCap };
-    const line: PowerLine = { id, name, kind: 'damage', elements: [], min: 0, max: 0 };
+    const line: PowerLine = { id, name, kind: 'damage', elements: [], min: 0, max: 0, critMin: 0, critMax: 0 };
     for (const hit of hits) {
         const p = previewHit(hit, attacker, null, rules);
         line.min += p.min;
         line.max += p.max;
+        line.critMin! += p.critMin;
+        line.critMax! += p.critMax;
         if (!line.elements.includes(hit.element)) line.elements.push(hit.element);
     }
     return line;
+}
+
+/** Quien golpea es el jugador de la sesión, con las características de `stats`. */
+function playerAttacker(s: GameSessionApi, content: RpgContent, stats: AttackerProfile['stats']): AttackerProfile {
+    const cls = content.classes[s.player().classId];
+    return {
+        stats,
+        mainStat: cls?.mainStat ?? null,
+        affinity: cls?.affinity ?? [],
+        affinityBonus: cls?.affinityBonus ?? 0,
+    };
+}
+
+/** Daño final de un hechizo con las características actuales, antes de las resistencias del objetivo. */
+export function finalDamage(s: GameSessionApi, spellId: string, rank: number): PowerLine | undefined {
+    const content = rulesOf(s);
+    if (!content) return undefined;
+    const p = s.player();
+    const attacker = playerAttacker(s, content, sheetFrom(p.stats, content));
+    return spellPower(content, spellId, rank, p.level, attacker).find((l) => l.kind === 'damage');
 }
 
 /** Ataque básico (mano principal) y hechizos aprendidos del jugador con las cifras de `stats`. */
@@ -155,13 +180,7 @@ export function playerPowers(s: GameSessionApi, stats: { get(stat: StatId): numb
     const content = rulesOf(s);
     if (!content) return [];
     const p = s.player();
-    const cls = content.classes[p.classId];
-    const attacker: AttackerProfile = {
-        stats,
-        mainStat: cls?.mainStat ?? null,
-        affinity: cls?.affinity ?? [],
-        affinityBonus: cls?.affinityBonus ?? 0,
-    };
+    const attacker = playerAttacker(s, content, stats);
     const eq = s.equipment();
     const held = [eq.weapon, eq.offhand]
         .map((it) => (it ? content.items[it.itemId] : undefined))

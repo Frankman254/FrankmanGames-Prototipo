@@ -8,6 +8,7 @@ import { rankLadder, type RankLadderStep } from '../../rpg/spellRank';
 import type { UiContext } from './context';
 import { artIcon } from './artIcons';
 import { clear, h } from './dom';
+import { finalDamage } from './characterLogic';
 import { spellTooltip } from './format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from './icons';
 import { Panel } from './panel';
@@ -231,6 +232,7 @@ export class SpellbookPanel extends Panel {
                         classId: p.classId,
                         known: !!rank,
                         critChance,
+                        final: finalDamage(s, sp.id, rank ?? 1),
                     }),
                 );
                 card.addEventListener('click', () => {

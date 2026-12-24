@@ -2,6 +2,30 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-24 · Luz de la mazmorra, mapa del piso y daño final (Claude coordinador)
+
+- MAZ-LUZ-01: el suelo de la cripta se aclara con las antorchas y con la luz del personaje; llamas amarillo claro. Pisos 1, 3, 7 y 40, antes y después, en `work/claude-lote25/qa/shots/cripta/`.
+- MAPA-PISO-01: el mapa del piso dibujaba el suelo con el norte al revés que los iconos y dejaba la flecha fija al arrastrar. `work/claude-lote25/qa/shots/mapa/`.
+- HZ-FICHA-FINAL: la ficha dice daño base y daño final. Carcaj final, 166–194, es base.
+- CDX-MAZ-02…10 encargadas a Codex. Se suben también las notas de Codex del 23 y el 24 que estaban sin guardar en la carpeta principal.
+
+## 2026-12-24 · CDX-GRAMA-01, grama modular (Codex)
+
+- `work/codex-cdxgrama01/`: tres módulos de 4 × 4 m con la grama baja, densa y de borde de camino. Seis matas con briznas curvas, nervadura y color por vértice. `grama_modular.blend`, dos GLB y `geometria.json` con los anclajes para proyectar las matas sobre el terreno.
+- `validacion.log`: la biblioteca reconstruye los tres módulos y pasan 64 combinaciones de juntas rotadas. `renders/electron-plano.jpg` y `renders/electron-relieve.jpg`: 16 cuadras, 3.000 matas sobre relieve mediante seis grupos de instancias. Integración en mapa y editor pendiente de Claude.
+
+
+## 2026-12-23 · CDX-PUL-01d, mascotas con texturas ligeras (Codex)
+
+- Dos GLB y editables en `work/codex-cdxpul01/mascotas-ligeras/`. Normal compartida de 1024² y seis albedos de 864² para mantener mipmaps sin superar 30 MB por mascota. Babylon/Electron carga siete texturas únicas, de 88,08 a 29,48 MB estimados RGBA8 con mipmaps (−66,53 %). Seis aspectos, cinco clips, geometría, UV y pesos idénticos; las 48 capturas antes/después muestran una suavización de detalles de cerca. `validacion.log`, `memoria-electron.json` y cuatro comparativas visuales; integra Claude.
+
+## 2026-12-23 · CDX-PUL-01e, caras y peinados (Codex)
+
+- Seis GLB y editables en `work/codex-cdxpul01/caras-peinados/`: pecas y jagua masculinas pintadas sobre los atlas propios y cicatrices de ambos géneros reforzadas; seis moños de mechones modelados, nucas ajustadas al cuero cabelludo y pelo masculino largo y corto diferenciados. Variantes aplastadas rehechas. Conserva cuerpo, ojos, cejas, ropa, 68 huesos y 18 clips; cuatro imágenes faciales distintas por héroe, aumento de tamaño 1,14–1,35 %. Cero intersecciones del moño con palm_cap y 486 poses femeninas sin cruces entre pelo y las dos capuchas. `validacion.log`, `medicion.log`, 426 capturas y láminas de caras, pelo, sombrero y capucha en Electron. Integra «Héroes».
+
+## 2026-12-23 · AGARRE-ARMAS-01a, empuñaduras de equipo (Codex)
+
+- Entrega `work/codex-agarre-armas-01/equipo.glb` y editable con 148 armas y escudos genéricos, cada uno con `Grip_<id>` y contacto de 3,48–3,66 cm; 19 asas posteriores nuevas. Los 280 nodos restantes, materiales y texturas se conservan. Validación `validacion.log`, 364 capturas y comparativas `agarres_1.jpg`, `agarres_2.jpg`. Bastón a medida de la Diablica queda para CDX-PJ-05. Integración Claude: el nombre clonado contiene `.Grip_`, y el ancla real de escudo/orbe requiere actualizar las compensaciones antiguas; el visor ya probó ambas posiciones.
 
 ## 2026-12-24 · PRESETS-REV y UI-LOTE-24, partidas de prueba y barra de abajo (Claude)
 
@@ -1192,3 +1216,43 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 - Electron, con la cámara de juego (tres cuartos desde arriba a 4 m, de frente y de espalda de cerca) y el set completo en los seis héroes: la falda es una campana redonda hasta encima de la rodilla, los hombros de las heroínas son caídos y las cintas del tocado nacen de la banda. Evidencia: `work/claude-pj11i/seis-heroes.jpg` y `work/claude-pj11i/pj11i-*.jpg`.
 - Queda visible un anillo rojizo en el cuello, entre el blusón y la cara, sobre todo en los héroes hombres. No se probó la carrera en el juego: Electron se cerró varias veces durante la sesión. La redondez en movimiento la mide Codex en `movimiento.json`.
 - Validación: `npm test` (5872 pruebas) y `npm run typecheck` en verde.
+
+## 2026-12-23 · CDX-VIEJO-07 (Codex)
+
+- Tres satos esculpidos y texturizados desde el concepto en `work/codex-cdxviejo07/`. Se cierran cuello y cabeza y se remodelan orejas, hocico, cola y patas; material de pelaje UV de 1024 px por variante. Jefe más robusto y grande; Aullador delgado y atigrado.
+- Validador: 19 huesos, jerarquía y posiciones locales conservadas, siete clips y duraciones, pesos normalizados; 9.764–9.860 triángulos por modelo. Comparativa en Electron con héroe, reposo, carrera y ataque, `comparativa.jpg` y `hoja_clips.jpg`. Pendiente revisión de arte e integración PN1.
+
+## 2026-12-24 · CDX-VIEJO-08 (Codex)
+
+- Trampero del Matorral y Curandero de Huesos modelados con el aspecto anime confirmado por el creador. Referencia vigente: `work/codex-cdxviejo08/lamina_anime.png`. La anatomía humana y los materiales del rostro parten de las bases del proyecto, con ropa, sombreros y utilería nuevos.
+- Se verifican 16 huesos, jerarquía y matrices originales, siete clips con sus duraciones, los pesos de las manos, 9.781/9.667 triángulos y texturas de hasta 1024 px. `comparativa.jpg`, `hoja_clips.jpg` y `validacion.log` en la carpeta de trabajo. Pendiente revisión e integración PN1.
+
+## 2026-12-24 · CDX-VIEJO-09 (Codex)
+
+- Diablico Sucio en `work/codex-cdxviejo09/`: máscara tallada, cuernos, tela a bandas, cola y cascabeles con lámina anime. El rig está listo para reemplazar al diablillo provisional tras revisión e integración.
+- Se comprueban 19 huesos, nombres, matrices, ocho clips y duraciones, 9.800 triángulos, un atlas de 1024 px y 16 capturas en Electron. Evidencia en `comparativa.jpg`, `hoja_clips.jpg` y `validacion.log`.
+
+## 2026-12-24 · CDX-VIEJO-10 (Codex)
+
+- Tres aves distintas en `work/codex-cdxviejo10/`: Gallote Pelón, Talingo Carterista y Gallote Rey. Lámina anime, alas con plumas modeladas, picos, patas, ojos y paletas propios.
+- 15 huesos, seis clips y tiempos originales, 9.800 triángulos por ave y atlas 1024. Vistas a cámara de juego, reposo, aleteo, planeo y picada en las 32 capturas de Electron. Evidencia en `comparativa.jpg`, `hoja_clips.jpg` y `validacion.log`. Pendiente revisión e integración PN1.
+
+## 2026-12-24 · CDX-VIEJO-11 (Codex)
+
+- Once modelos para la Cripta en `work/codex-cdxviejo11/`. Matón con atuendo rural, Sacristán sin cabeza con hábito y llaves; ratas, guardianes y brutos con acabados de piedra, cueva y huaca.
+- Jerarquías y clips originales conservados con sus datos exactos. 3.024–9.734 triángulos, mapas hasta 1024 px, once editables, cuatro comparativas y 132 capturas Electron en reposo, carrera y ataque. Pendiente integración y comprobación con la iluminación del piso real.
+
+## 2026-12-24 · CDX-VIEJO-12 (Codex)
+
+- Zorro de Ceniza y Lobo Espiritual en `work/codex-cdxviejo12/`: escultura anime, rostro y pelaje pulidos, seis aspectos sobre una sola malla por especie. La cola nueva del zorro usa los ocho huesos originales.
+- Rig de 51 huesos, nueve/ocho clips exactos, 9.408/9.407 triángulos. En Electron se seleccionaron los doce aspectos y se midieron 29,48 MB de memoria por mascota con mipmaps. Evidencia en las hojas de aspectos, la comparativa junto al héroe y los registros de validación. Pendiente integración PN1.
+
+## 2026-12-24 · CDX-MASC-03 (Codex)
+
+- Siete mascoturas revisadas en `work/codex-cdxmasc03/`. Se ajustan hocico y cuerpo del tapir, crin y perfil de la mula, perfiles de alas, materiales y movimiento secundario. Las Falcopamas recogen las alas en tierra con continuidad en despegue y aterrizaje.
+- Se conserva el número de triángulos, el rig, las ranuras de material y los anclajes. 41 clips y vistas con jinete comprobados en el visor de Electron; comparativa y hojas de evidencia en las siete carpetas, más `validacion.log`. Pendiente revisión e integración.
+
+## 2026-12-24 · CDX-MAZ-01 (Codex)
+
+- Primer kit temático en `work/codex-cdxmaz01/`: Cripta de losa antigua. Lámina anime, tres variantes de piso y muro, esquinas, remate, portal, escaleras, nicho con copa de aceite y seis props.
+- Las 19 piezas tienen una primitiva y transformaciones identidad. Validadas las medidas y los presupuestos: piso y muro 310–494 triángulos, props 220–784, boca libre de 4,50 m y dos tramos de diez peldaños. Sala 6×6 en Electron con héroe y lámparas; `renders/sala.jpg`, `geometria.json` y `validacion.log`. Pendiente revisión e integración del kit y del cambio de piso con las reglas existentes.
