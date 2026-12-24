@@ -44,6 +44,7 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Ya en el juego, provisional:** plaza de Navidad con bosque, empedrado, puestos y luz de noche. Los modelos viejos (casas, árbol, nacimiento) siguen hasta que Codex los rehaga; el encargo está en su cola | NAV-PUL-01, CDX-NAV-02 | Si te gusta el aspecto. Falta que lances a Codex |
 | **Ya en el juego, provisional:** los 108 hechizos tienen efecto visual propio. Antes y después en `work/claude-fx-hechizos/laminas/` | HZ-PUL-FX | Cuáles cambiarías |
 | **Ya en el juego, provisional:** ficha de personaje nueva, antes y después en `work/claude-ui-ficha/lamina-antes-despues.png` | UI-FICHA-01 | Si te gusta el orden |
+| **Decisión nueva:** Surco anegado (Vanguardia, nivel 90) dice «zona en línea», pero actúa en un círculo de 1 m. El efecto visual enseña el círculo, que es lo que hace | HZ-PUL-FX | Si de verdad debe ser una línea de 6×2 m, o se corrige el texto |
 
 # Probar en el juego
 

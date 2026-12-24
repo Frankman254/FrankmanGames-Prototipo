@@ -13,7 +13,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 
 - Personaje vivo y nivel arriba, ocho características con icono y efecto en palabras, y lo derivado en ofensa, defensa y utilidad; lo que está a cero va plegado. Al apuntar «+» o «Todo» se ve antes → después con el cálculo real del juego. Reglas y cifras no cambian.
 - Electron: en las 8 características lo prometido coincide con el personaje; sin desbordes a 1280×720 y 1920. Evidencia: `work/claude-ui-ficha/lamina-antes-despues.png` y `final/`.
-- Pendiente: el escenario `criticoV3` se corta en la barra de hechizos porque busca `.hud-hotbar`, que ya no existe; ya fallaba antes. Lo de la ficha pasa.
+- El escenario `criticoV3` buscaba la barra de hechizos y el elemento «tormenta» por sus nombres viejos; ahora usa los actuales y vuelve a pasar entero (9/9). El juego estaba bien.
 
 ## 2026-12-24 · NAV-PUL-01, AUD-PUL-02 y LUZ-04, plaza de Navidad, música y luz de noche (Claude)
 

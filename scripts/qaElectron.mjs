@@ -11297,9 +11297,9 @@ const scenarios = {
       w.character.spellbook.hotbar[0]='double_monsoon'; })()`);
         await key('Escape');
         // Verificar la ficha desde la barra de hechizos (slot 1, tecla 1).
-        await until(`!!document.querySelector('.hud-hotbar .hotbar-slot')`, 5000, 'barra de hechizos');
+        await until(`!!document.querySelector('.hud-actionbar .hot-slot')`, 5000, 'barra de hechizos');
         const slot1 = await js(
-            `(() => { const s=document.querySelector('.hud-hotbar .hotbar-slot'); if(!s) return null; const r=s.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`,
+            `(() => { const s=[...document.querySelectorAll('.hud-actionbar .hot-slot')].find((e) => e.querySelector('.art-icon-spells')); if(!s) return null; const r=s.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`,
         );
         if (slot1) {
             await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 500 });
@@ -11310,9 +11310,9 @@ const scenarios = {
                  crit:[...t.querySelectorAll('.tip-stat.rolled')].map(e=>e.textContent),
                  sections:[...t.querySelectorAll('.tip-section')].map(e=>e.textContent) }; })()`);
             check(
-                'V3: la ficha lista las dos líneas de daño normales (agua y tormenta)',
+                'V3: la ficha lista las dos líneas de daño normales (agua y rayo)',
                 tip &&
-                    tip.stats.filter((s) => !tip.crit.includes(s)).filter((s) => /de agua|de tormenta/.test(s))
+                    tip.stats.filter((s) => !tip.crit.includes(s)).filter((s) => /de agua|de rayo/.test(s))
                         .length === 2,
                 JSON.stringify(tip && tip.stats),
             );
@@ -11320,7 +11320,7 @@ const scenarios = {
                 'V3: la ficha muestra el golpe crítico propio con sus dos líneas',
                 tip &&
                     tip.sections.some((s) => /golpe crítico \(base: 15 % · actual: 15 %\)/i.test(s)) &&
-                    tip.crit.filter((s) => /de agua|de tormenta/.test(s)).length === 2,
+                    tip.crit.filter((s) => /de agua|de rayo/.test(s)).length === 2,
                 JSON.stringify(tip && { s: tip.sections, c: tip.crit }),
             );
             await shot('v3-ficha-doble-diluvio');
