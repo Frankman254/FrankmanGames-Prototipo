@@ -13,6 +13,7 @@ import '../styles/themes.css';
 import '../styles/options.css';
 import '../styles/map.css';
 import '../styles/ventanas.css';
+import '../styles/personaje.css';
 import '../styles/decor.css';
 import '../styles/creacion.css';
 import '../styles/menuLayouts.css';

@@ -1,0 +1,460 @@
+/* Hoja de personaje (UI-FICHA-01). La pieza que manda es la hornacina con el héroe vivo; debajo,
+   una mola de ocho paños (uno por característica, con su color cosido al borde) y, más callado,
+   lo que se deriva de ellas. */
+
+.panel-character .panel-body {
+    padding: 8px;
+}
+
+/* ─── Quién soy ──────────────────────────────────────────────────────────── */
+
+.char-head {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 6px 12px;
+    margin-bottom: 8px;
+}
+.char-niche {
+    position: relative;
+    height: 150px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 56px 56px 3px 3px;
+    background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--gold) 62%, var(--well)), var(--well) 72%);
+    box-shadow:
+        inset 0 0 0 3px var(--well),
+        inset 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.char-stage {
+    position: absolute;
+    inset: 4px;
+    overflow: hidden;
+    border-radius: 52px 52px 2px 2px;
+}
+/* Plano americano: más grande que la hornacina y recortado por debajo de la cadera. */
+.char-stage canvas {
+    position: absolute;
+    top: -17%;
+    left: -30%;
+    width: 160%;
+    height: 160%;
+}
+.char-stage:not(.alive) canvas {
+    opacity: 0;
+}
+.char-stage.alive:has(canvas) .char-face {
+    display: none;
+}
+.char-face,
+.char-face svg {
+    width: 100%;
+    height: 100%;
+}
+.char-level {
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    transform: translateX(-50%) rotate(45deg);
+    background: var(--band);
+    border: 1px solid var(--gold);
+    box-shadow: 0 2px 4px #0006;
+}
+.char-level span {
+    transform: rotate(-45deg);
+    font: 700 var(--fs-lg)/1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--band-ink);
+}
+.char-who {
+    min-width: 0;
+    align-self: center;
+}
+.char-name {
+    font: 700 var(--fs-18)/1.15 var(--serif);
+    color: var(--gold-hi);
+    overflow-wrap: anywhere;
+}
+.char-class {
+    font-size: var(--fs-12);
+    color: var(--ink-dim);
+}
+.char-xp {
+    height: 6px;
+    margin-top: 6px;
+    overflow: hidden;
+    background: rgba(var(--edge-rgb), 0.45);
+    border-radius: var(--br-sm);
+}
+.char-xp .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6d4f9c, #a27ad9);
+}
+.char-xptext {
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    color: var(--ink-dim);
+}
+.char-pools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 7px;
+}
+.char-pool {
+    min-width: 0;
+    padding-left: 7px;
+    border-left: 3px solid var(--pool);
+}
+.char-pool b {
+    display: block;
+    font: 700 var(--fs-18)/1.1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    white-space: nowrap;
+}
+.char-pool > span {
+    font-size: var(--fs-11);
+    color: var(--ink-dim);
+}
+.energy-card {
+    margin-top: 6px;
+    font-size: var(--fs-11);
+    color: var(--ink-dim);
+}
+.energy-card .char-xp {
+    height: 4px;
+    margin-top: 2px;
+}
+.energy-card small {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    line-height: 1.25;
+    color: var(--bad);
+}
+.char-statuses {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+.char-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 1px 7px 1px 3px;
+    font-size: var(--fs-11);
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--good);
+    border-radius: 2px 8px 2px 8px;
+}
+.char-status.bad {
+    border-color: var(--bad);
+}
+.char-status :is(svg, img) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+/* ─── Repartir puntos ────────────────────────────────────────────────────── */
+
+.points-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    min-height: 24px;
+    margin-bottom: 5px;
+}
+.points {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: var(--fs-11);
+    color: var(--ink-dim);
+}
+.points.has {
+    font-size: var(--fs-12);
+    color: var(--ink);
+}
+.points b {
+    font: 700 var(--fs-2xl)/1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-hi);
+}
+.points-tools {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--fs-11);
+    color: var(--ink-dim);
+}
+.points-tools > span {
+    margin-right: 3px;
+}
+.btn.points-chip {
+    min-width: 24px;
+    height: 20px;
+    padding: 0 5px;
+    font: 600 var(--fs-11)/1 var(--sans);
+}
+.points-amount {
+    box-sizing: border-box;
+    width: 38px;
+    height: 20px;
+    padding: 0 4px;
+    font: var(--fs-11) var(--sans);
+    color: var(--ink);
+    background: var(--well);
+    border: 1px solid var(--edge);
+    border-radius: var(--br-sm);
+}
+.no-points :is(.points-tools, .stat-buy) {
+    display: none;
+}
+
+.char-primary {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 8px;
+}
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 2px 5px;
+    font-size: var(--fs-11);
+    border-radius: var(--br-sm);
+}
+.stat-row:hover {
+    background: rgba(var(--accent-rgb), 0.08);
+}
+.stat-row .n {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink-dim);
+    overflow-wrap: anywhere;
+}
+.stat-row b {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    white-space: nowrap;
+}
+.stat-row.primary {
+    gap: 8px;
+    min-height: 34px;
+    padding: 2px 6px 2px 5px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--stat) 17%, transparent), transparent 62%), var(--card);
+    border-left: 3px solid var(--stat);
+    border-radius: 2px 8px 2px 2px;
+}
+.stat-row.primary:hover {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--stat) 30%, transparent), transparent 80%), var(--card);
+}
+.stat-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+}
+.stat-icon :is(img, svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.stat-words {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+}
+.stat-row.primary .n {
+    font: 600 var(--fs-md) var(--sans);
+    color: var(--ink);
+}
+.stat-words small {
+    display: block;
+    font-size: var(--fs-sm);
+    color: var(--ink-dim);
+}
+.stat-words .cost:not(:empty) {
+    margin-left: 6px;
+    font-size: var(--fs-sm);
+    color: var(--gold-hi);
+}
+.stat-row.primary > b {
+    font-size: var(--fs-18);
+    text-align: right;
+}
+.stat-buy {
+    display: flex;
+    flex: none;
+    gap: 4px;
+}
+.plus {
+    min-width: 26px;
+    height: 24px;
+    padding: 0 5px;
+    font: 700 var(--fs-15)/1 var(--sans);
+    cursor: pointer;
+}
+.plus.all {
+    font: 600 var(--fs-11)/1 var(--sans);
+}
+.plus:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.btn.char-reset {
+    justify-self: end;
+    margin-top: 3px;
+}
+
+/* Antes → después, en el mismo sitio donde está la cifra. */
+.preview .was {
+    margin-right: 5px;
+    font-size: var(--fs-11);
+    font-weight: 400;
+    font-style: normal;
+    color: var(--ink-dim);
+    text-decoration: line-through;
+}
+.preview .will {
+    color: var(--good);
+}
+.gained {
+    animation: ficha-gana 0.35s ease-out;
+}
+@keyframes ficha-gana {
+    30% {
+        color: var(--good);
+        transform: scale(1.22);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gained {
+        animation: none;
+    }
+}
+
+/* ─── Lo derivado ────────────────────────────────────────────────────────── */
+
+.char-secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+}
+.stat-group {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+/* Defensa y utilidad son cortas: van una al lado de la otra. */
+.stat-group:is(.defense, .utility) {
+    grid-column: auto;
+}
+:is(.defense, .utility) .stat-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+.stat-group h4 {
+    margin: 0 0 3px;
+    padding-bottom: 2px;
+    font: 600 var(--fs-12) var(--serif);
+    color: var(--gold-hi);
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--card-line);
+}
+.stat-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+}
+.stat-row.power {
+    grid-column: 1 / -1;
+    border-left: 3px solid var(--stat);
+    border-radius: 2px;
+}
+.stat-row.power .n {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    color: var(--ink);
+}
+.stat-row.power small {
+    font-size: var(--fs-sm);
+    color: var(--ink-dim);
+}
+.stat-row.power b {
+    font-size: var(--fs-lg);
+}
+.char-elements {
+    display: grid;
+    grid-template-columns: repeat(6, auto);
+    gap: 2px;
+}
+.char-element {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 5px 1px 3px;
+    font-size: var(--fs-11);
+    line-height: 1.25;
+    color: var(--ink-dim);
+    background: var(--card);
+    border-top: 3px solid var(--stat);
+}
+.char-element b {
+    font-size: var(--fs-md);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+.char-element small {
+    min-height: 1.25em;
+    font-size: var(--fs-sm);
+}
+.char-element.capped b {
+    color: var(--gold-hi);
+}
+.char-element.zero b {
+    font-weight: 400;
+    color: var(--ink-dim);
+}
+.char-sets summary {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--fs-11);
+    color: var(--ink-dim);
+    cursor: pointer;
+}
+.char-sets summary h4 {
+    border: 0;
+}
+.eq-set-name {
+    margin-top: 2px;
+    font-size: var(--fs-11);
+    color: var(--ink);
+}
+.eq-set-bonus {
+    padding-left: 8px;
+    font-size: var(--fs-sm);
+    color: var(--ink-dim);
+}
+.eq-set-bonus.on {
+    color: var(--good);
+}
+.btn.char-more {
+    grid-column: 1 / -1;
+    justify-self: start;
+}

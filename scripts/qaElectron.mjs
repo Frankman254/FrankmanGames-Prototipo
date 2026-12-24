@@ -11277,11 +11277,11 @@ const scenarios = {
         await key('KeyC', 'c');
         await until(`!!document.querySelector('.panel-character')`, 5000, 'panel de personaje');
         const costs = await js(
-            `(() => { const r={}; for (const row of document.querySelectorAll('.panel-character .stat-row.primary')) r[row.querySelector('.n').textContent]=row.querySelector('.cost').textContent; return r; })()`,
+            `(() => { const r={}; for (const row of document.querySelectorAll('.panel-character .stat-row.primary')) r[row.querySelector('.n').textContent]=row.dataset.cost; return r; })()`,
         );
         check(
             'V3: Vitalidad cuesta 1/u y Espíritu 2/u en la hoja',
-            costs['Vitalidad'] === '1/u' && costs['Espíritu'] === '2/u',
+            costs['Vitalidad'] === '1' && costs['Espíritu'] === '2',
             JSON.stringify(costs),
         );
         await shot('v3-hoja-critico');

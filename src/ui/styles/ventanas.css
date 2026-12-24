@@ -373,7 +373,6 @@ input[type='search'] {
 
 /* ─── Bloques: piezas redondeadas dentro de una ventana ──────────────────── */
 
-.stat-group,
 .journal-quest,
 .slot-row,
 .dlg-quest,
@@ -937,125 +936,6 @@ input[type='search'] {
 
 /* ─── Personaje ──────────────────────────────────────────────────────────── */
 
-.char-head {
-    gap: 4px 8px;
-    margin-bottom: 6px;
-}
-.char-face {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border-width: 1px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.char-name {
-    font: 700 var(--fs-lg)/1.2 var(--sans);
-    color: var(--ink);
-}
-.char-class {
-    font-size: var(--fs-11);
-}
-.char-xp {
-    max-width: none;
-    height: 5px;
-    margin-top: 3px;
-}
-.char-xptext {
-    font-size: var(--fs-10);
-    margin-top: 1px;
-}
-.energy-card {
-    margin-top: 2px;
-    gap: 1px;
-    font-size: var(--fs-11);
-}
-.energy-card small {
-    font-size: var(--fs-10);
-    line-height: 1.25;
-}
-.points {
-    margin: 0;
-    padding: 3px 6px;
-    font-size: var(--fs-11);
-}
-.points-row {
-    margin-bottom: 4px;
-    gap: 4px;
-}
-.char-primary {
-    padding: 4px;
-    margin-bottom: 6px;
-    background: var(--card);
-    border: 1px solid var(--card-line);
-    border-radius: var(--br-xl);
-}
-.stat-row {
-    gap: 5px;
-    padding: 1px 4px;
-    font-size: var(--fs-11);
-    min-height: 18px;
-}
-.stat-row.primary {
-    padding: 1px 4px;
-}
-.stat-row.primary .n {
-    font: 600 var(--fs-12) var(--sans);
-}
-.stat-row.primary b {
-    font-size: var(--fs-md);
-    min-width: 24px;
-}
-.plus {
-    width: 17px;
-    height: 17px;
-    font: 700 var(--fs-12)/1 var(--sans);
-    border-radius: var(--br-sm);
-    border-color: #000;
-    background: linear-gradient(180deg, var(--btn-0), var(--btn-1));
-}
-.plus.all {
-    width: auto;
-    padding: 0 4px;
-    margin-left: 3px;
-    font: 600 var(--fs-10)/1 var(--sans);
-}
-.points-amount-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font: var(--fs-11) var(--sans);
-    color: var(--ink-dim);
-}
-.points-amount {
-    width: 52px;
-    height: 18px;
-    padding: 0 4px;
-    box-sizing: border-box;
-    font: var(--fs-12) var(--sans);
-    color: var(--ink);
-    background: rgba(10, 12, 16, 0.6);
-    border: 1px solid var(--edge);
-    border-radius: var(--br-sm);
-}
-.char-secondary {
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 5px;
-}
-.stat-group {
-    padding: 3px 2px 4px;
-    min-width: 0;
-}
-.stat-group .stat-row {
-    gap: 3px;
-}
-.stat-group h4 {
-    margin: 0 4px 2px;
-    font-size: var(--fs-95);
-}
-
 /* ─── Libro de hechizos ──────────────────────────────────────────────────── */
 
 .spell-tools {
@@ -1496,17 +1376,6 @@ input[type='search'] {
     grid-template-columns: 1fr;
     gap: 0;
 }
-.eq-elements th {
-    font-size: var(--fs-95);
-}
-.eq-elements td {
-    padding: 0 2px;
-}
-.el-dot {
-    width: 7px;
-    height: 7px;
-    margin-right: 4px;
-}
 .eq-hands {
     font-size: var(--fs-sm);
     margin: 4px 2px 6px;
@@ -1515,14 +1384,6 @@ input[type='search'] {
 }
 .btn.eq-open-stats {
     width: 100%;
-}
-.stat-wide {
-    grid-column: 1 / -1;
-    padding-inline: 6px;
-    font-size: var(--fs-11);
-}
-.eq-set-bonus {
-    font-size: var(--fs-sm);
 }
 
 /* ─── Banco, tienda, botín ───────────────────────────────────────────────── */
@@ -2282,9 +2143,6 @@ input[type='search'].opt-search {
     --band: #155d99;
 }
 /* El recuadro de puntos oscurecía el fondo en los temas claros. */
-.points {
-    background: rgba(var(--edge-rgb), 0.14);
-}
 
 /* Asa de tamaño de «Editar interfaz» (F02): solo se ve editando. */
 /* JL-59: tres asas por eje — esquina (ambos), derecha (ancho), inferior (alto). */
