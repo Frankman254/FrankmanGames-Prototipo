@@ -10,7 +10,14 @@ import { withProgressionGains } from '../rpg/progressionConfig';
 import type { mountMenus } from '../ui/menus';
 import { floorTitle } from '../world/dungeon';
 import { pointInZone } from '../world/placement';
-import { addLevelCatalog, addPowerKit, buildPresetSave, loadPresets, type PresetWorld } from './presets';
+import {
+    addLevelCatalog,
+    addPowerKit,
+    buildPresetSave,
+    loadPresets,
+    type PresetDef,
+    type PresetWorld,
+} from './presets';
 import {
     cryptSampleFloors,
     cryptSampleGuardians,
@@ -56,7 +63,11 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
     const diablicaPresets = setShowcasePresets(data, home, 'diablica_espeja');
     const iguaneraPresets = setShowcasePresets(data, home, 'iguanera').flatMap((p) =>
         (['masculino', 'femenino'] as const).map((sex) => ({
-            ...p, id: `${p.id}_${sex}`, name: `${p.name} · ${sex}`, sex, noKit: true,
+            ...p,
+            id: `${p.id}_${sex}`,
+            name: `${p.name} · ${sex}`,
+            sex,
+            noKit: true,
             description: 'Las seis piezas visuales de Iguanera, sin bonificaciones de prueba.',
         })),
     );
@@ -111,12 +122,6 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
     function buildDevPreset(id: string, progression: Parameters<typeof withProgressionGains>[1]): SaveData | null {
         const qaRpg = withProgressionGains(data.rpg, progression);
         const qaData = { ...data, rpg: qaRpg };
-        const manualPreset = manualPresetsById.get(id);
-        if (manualPreset) return buildPresetSave(qaRpg, manualPreset, pw, file.allStones);
-        const spellPreset = spellPresetsById.get(id);
-        if (spellPreset) return buildPresetSave(qaRpg, spellPreset, pw, file.allStones);
-        const setPreset = setPresetsById.get(id);
-        if (setPreset) return buildPresetSave(qaRpg, setPreset, pw, file.allStones);
         const kitted = (profile: BalanceProfile): SaveData => {
             const built = buildProfile(qaData, profile, acquisition);
             const ch = built.session.character;
@@ -125,6 +130,27 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
             ch.gold = testGold(profile.level);
             return addPowerKit(qaRpg, built.session.save());
         };
+        // Sin equipo ni puntos, las cifras de los hechizos no dicen nada: una partida que no trae los
+        // suyos lleva el cuerpo de la partida equilibrada de su clase y nivel.
+        const dressed = (save: SaveData, p: PresetDef): SaveData => {
+            if (Object.keys(p.equipment).length || Object.keys(p.stats).length) return save;
+            const body = kitted(balancedProfile(p));
+            return {
+                ...save,
+                allocated: body.allocated,
+                unspentStatPoints: body.unspentStatPoints,
+                equipment: body.equipment,
+                inventory: body.inventory,
+                gold: Math.max(save.gold, body.gold),
+                hotbar: p.hotbar.length ? save.hotbar : body.hotbar,
+            };
+        };
+        const manualPreset = manualPresetsById.get(id);
+        if (manualPreset) return dressed(buildPresetSave(qaRpg, manualPreset, pw, file.allStones), manualPreset);
+        const spellPreset = spellPresetsById.get(id);
+        if (spellPreset) return dressed(buildPresetSave(qaRpg, spellPreset, pw, file.allStones), spellPreset);
+        const setPreset = setPresetsById.get(id);
+        if (setPreset) return buildPresetSave(qaRpg, setPreset, pw, file.allStones);
         const tier = tiersById.get(id);
         if (tier)
             return {
@@ -150,6 +176,18 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
             },
         };
     }
+}
+
+function balancedProfile(p: PresetDef): BalanceProfile {
+    return {
+        id: p.id,
+        seed: 1,
+        classId: p.classId,
+        level: p.level,
+        build: 'balanced',
+        equipmentTier: 'optimized-obtainable',
+        band: { id: p.id, label: p.name, level: p.level, zone: null, territory: 'hypothetical' },
+    };
 }
 
 function tierGroup(data: GameData, home: string, profiles: BalanceProfile[]): PresetGroup {
@@ -202,9 +240,7 @@ function cryptGroup(
     };
 }
 
-function spellCatalogGroup(
-    presets: ReturnType<typeof spellCatalogPresets>,
-): PresetGroup {
+function spellCatalogGroup(presets: ReturnType<typeof spellCatalogPresets>): PresetGroup {
     return {
         name: tr('Catálogo completo · hechizos, iconos y efectos'),
         entries: presets.map((p) => ({

@@ -2,7 +2,7 @@ import type { GameData } from '../../../src/data';
 import type { LevelZoneDef } from '../../../src/data/zonesSchema';
 import { Character } from '../../../src/rpg/character';
 import { EQUIP_SLOTS, type EquipSlot, type ItemDef, type PrimaryStat, type StatId } from '../../../src/rpg/contracts';
-import { slotsFor } from '../../../src/rpg/items';
+import { isTwoHanded, kindOf, slotsFor } from '../../../src/rpg/items';
 import { xpToNext } from '../../../src/rpg/progression';
 import { GameSession } from '../../../src/rpg/session';
 import { Rng } from '../../../src/core/rng';
@@ -132,8 +132,20 @@ function equipWeights(main: PrimaryStat, build: ProfileBuild): Partial<Record<St
     return w;
 }
 
-function itemScore(item: ItemDef, weights: Partial<Record<StatId, number>>): number {
-    let score = item.weapon ? ((item.weapon.min + item.weapon.max) / 2) * item.weapon.speed : 0;
+/** Armas de cada clase: sin esto el generador daba espadas a la Tejedora y al Cazador. */
+const CLASS_WEAPONS: Readonly<Record<string, readonly string[]>> = {
+    ember_vanguard: ['sword', 'axe', 'mace', 'greatsword', 'hammer', 'spear', 'shield', 'buckler'],
+    storm_weaver: ['wand', 'orb', 'staff'],
+    mangrove_hunter: ['bow', 'crossbow'],
+};
+
+function fitsClass(item: ItemDef, slot: EquipSlot, classId: string): boolean {
+    const kinds = CLASS_WEAPONS[classId];
+    return !kinds || (slot !== 'weapon' && slot !== 'offhand') || kinds.includes(kindOf(item));
+}
+
+function itemScore(item: ItemDef, weights: Partial<Record<StatId, number>>, withWeapon = true): number {
+    let score = item.weapon && withWeapon ? ((item.weapon.min + item.weapon.max) / 2) * item.weapon.speed : 0;
     for (const m of item.implicit) score += (weights[m.stat] ?? 0) * (m.op === 'percent' ? m.value / 100 : m.value);
     for (const r of item.rolls)
         score += (weights[r.stat] ?? 0) * ((r.min + r.max) / 2) * (r.op === 'percent' ? 0.01 : 1);
@@ -153,9 +165,13 @@ function chooseEquipment(
         .filter((x): x is { item: ItemDef; source: AcquisitionSource } => !!x.source && slotsFor(x.item).length > 0);
     const chosen: { slot: EquipSlot; item: ItemDef; source: AcquisitionSource }[] = [];
     for (const slot of EQUIP_SLOTS) {
+        // Un arma de dos manos ocupa también la otra: ponerle algo ahí la quitaría.
+        if (slot === 'offhand' && isTwoHanded(chosen.find((c) => c.slot === 'weapon')?.item)) continue;
+        // En la otra mano, el golpe del arma sólo pesa si la build es de ataque; si no, gana el escudo.
+        const withWeapon = slot !== 'offhand' || profile.build === 'offense';
         const options = candidates
-            .filter((c) => slotsFor(c.item).includes(slot))
-            .sort((a, b) => itemScore(a.item, weights) - itemScore(b.item, weights));
+            .filter((c) => slotsFor(c.item).includes(slot) && fitsClass(c.item, slot, profile.classId))
+            .sort((a, b) => itemScore(a.item, weights, withWeapon) - itemScore(b.item, weights, withWeapon));
         if (!options.length) continue;
         const pick =
             profile.equipmentTier === 'optimized-obtainable'

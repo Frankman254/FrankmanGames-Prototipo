@@ -8,11 +8,12 @@ import { artIcon, gameMenuIconUrl, portraitImg, type GameMenuIconId } from './ar
 import { systemIcon } from './systemIcons';
 import type { HotbarSlotState, ItemInstance, QuickUseKind } from '../../rpg/contracts';
 import { itemTip, type UiContext } from './context';
+import { Vitals } from './vitals';
 import { XpBar } from './xpBar';
 import { h, clear } from './dom';
 import { dropAttr } from './drag';
 import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
-import { pulseText, spellTooltip, type TipLine } from './format';
+import { spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
 import { unusedHotbarRows } from './hotbarRows';
@@ -73,13 +74,7 @@ export class GameHud {
     private readonly portrait: HTMLElement;
     private readonly levelBadge: HTMLElement;
     private readonly nameEl: HTMLElement;
-    private readonly hpFill: HTMLElement;
-    private readonly hpText: HTMLElement;
-    private readonly resFill: HTMLElement;
-    private readonly resText: HTMLElement;
-    private readonly pulseMeter: HTMLElement;
-    private readonly pulseFill: HTMLElement;
-    private readonly pulseText: HTMLElement;
+    private readonly vitals: Vitals;
     private readonly xpBar: XpBar;
     private readonly statusRow: HTMLElement;
     private readonly petBox: HTMLElement;
@@ -132,24 +127,6 @@ export class GameHud {
         this.portrait = h('div.hud-portrait');
         this.levelBadge = h('div.hud-level');
         this.nameEl = h('div.hud-name');
-        const hp = h('div.hud-meter.hp', null, (this.hpFill = h('div.fill')), (this.hpText = h('div.txt')));
-        const res = h('div.hud-meter.res', null, (this.resFill = h('div.fill')), (this.resText = h('div.txt')));
-        // Pulso (energía): sólo si la sesión lo tiene. Siempre en enteros.
-        this.pulseMeter = h(
-            'div.hud-meter.pulse',
-            null,
-            (this.pulseFill = h('div.fill')),
-            (this.pulseText = h('div.txt')),
-        );
-        this.pulseMeter.hidden = true;
-        this.ctx.tooltip.bind(this.pulseMeter, () => {
-            const e = this.ctx.session().player().energy;
-            if (!e) return null;
-            return [
-                { kind: 'title', text: pulseText(e.name, e.value, e.max), rarity: 'uncommon' },
-                { kind: 'text', text: e.penalty ? `${e.penalty.name}: ${e.penalty.description}` : e.description },
-            ];
-        });
         this.statusRow = h('div.hud-statuses');
         this.petBox = h('div.hud-pet');
         this.petBox.hidden = true;
@@ -172,12 +149,12 @@ export class GameHud {
                   ]
                 : null;
         });
-        const frame = h(
-            'div.hud-frame',
-            null,
+        this.vitals = new Vitals(
+            this.ctx,
             h('div.hud-portrait-wrap', null, this.portrait, this.levelBadge),
-            h('div.hud-meters', null, this.nameEl, hp, res, this.pulseMeter),
+            this.nameEl,
         );
+        const frame = this.vitals.el;
 
         // Barra de acción (abajo, centro): personaje | pociones y hechizos | paneles.
         const bar = h('div.hud-actionbar.hud-bar-zone');
@@ -611,22 +588,7 @@ export class GameHud {
         }
         this.nameEl.textContent = p.spectral?.active ? trf('Espectro · ', {}) + p.name : p.name;
         this.levelBadge.textContent = String(p.level);
-        this.hpFill.style.width = `${(100 * p.health) / Math.max(1, p.maxHealth)}%`;
-        this.hpText.textContent = trf('{health} / {maxHealth}', { health: p.health, maxHealth: p.maxHealth });
-        this.resFill.style.width = `${(100 * p.resource) / Math.max(1, p.maxResource)}%`;
-        this.resText.textContent = trf('{resource} {value} / {max}', {
-            resource: cls?.resource.name ?? 'Recurso',
-            value: p.resource,
-            max: p.maxResource,
-        });
-        const energy = p.energy;
-        this.pulseMeter.hidden = !energy;
-        if (energy) {
-            this.pulseFill.style.width = `${(100 * energy.value) / Math.max(1, energy.max)}%`;
-            this.pulseFill.style.background = energy.color;
-            this.pulseText.textContent = pulseText(energy.name, energy.value, energy.max);
-            this.pulseMeter.classList.toggle('exhausted', energy.exhausted);
-        }
+        this.vitals.update(p);
         this.xpBar.update();
         this.pointsDot.hidden = p.unspentStatPoints <= 0;
 

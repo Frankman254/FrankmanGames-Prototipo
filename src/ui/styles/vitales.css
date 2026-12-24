@@ -1,0 +1,347 @@
+/* UI-LOTE-24: diseños de la vida y el recurso en la barra de abajo. `--p` va de 0 a 1.
+   Dibujos propios: tambor de cuerdas, totuma tallada, aros de cestería y escalones de mola. */
+.hud-frame {
+    cursor: pointer;
+    --hp-hi: #ff8a72;
+    --hp-mid: #cf3f33;
+    --hp-lo: #7a1d1a;
+    --rs-hi: color-mix(in srgb, var(--res-color) 65%, white);
+    --rs-mid: var(--res-color);
+    --rs-lo: color-mix(in srgb, var(--res-color) 50%, black);
+}
+.hud-frame:focus-visible {
+    outline: 2px solid var(--gold-hi);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.vitals {
+    position: relative;
+    width: 168px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+}
+.vital {
+    --hi: var(--hp-hi);
+    --mid: var(--hp-mid);
+    --lo: var(--hp-lo);
+    position: relative;
+    min-width: 0;
+}
+.vital.res {
+    --hi: var(--rs-hi);
+    --mid: var(--rs-mid);
+    --lo: var(--rs-lo);
+}
+.vital-shell,
+.vital-fill {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.vital-txt {
+    position: relative;
+    text-align: center;
+    white-space: nowrap;
+    font: 700 var(--fs-11)/1 var(--sans);
+    color: #fff;
+    text-shadow:
+        0 1px 2px #000,
+        0 0 3px #000;
+    font-variant-numeric: tabular-nums;
+}
+.vital-txt b {
+    font-weight: 800;
+}
+.vital-txt small {
+    font: 600 var(--fs-10)/1 var(--sans);
+    opacity: 0.85;
+}
+.vital.hp.low .vital-fill {
+    animation: vital-low 0.9s ease-in-out infinite alternate;
+}
+@keyframes vital-low {
+    to {
+        filter: brightness(1.7);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vital.hp.low .vital-fill {
+        animation: none;
+    }
+}
+.vital-figs {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+}
+.vital-fig {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font: 700 var(--fs-11)/1 var(--sans);
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.vital-fig i {
+    display: flex;
+    color: #7fd0c4;
+}
+.vital-fig[data-stat='moveSpeed'] i {
+    color: #9ed672;
+}
+.vital-fig[data-stat='critChance'] i {
+    color: #ffc04d;
+}
+.vital-fig[data-stat='power'] i {
+    color: #d79bff;
+}
+.vital-fig[data-stat='healthRegen'] i {
+    color: #ff8a72;
+}
+.vital-fig[data-stat='resourceRegen'] i {
+    color: var(--rs-hi, #8fd0ff);
+}
+.vital-fig svg {
+    width: 13px;
+    height: 13px;
+}
+.vital-menu p {
+    margin: 4px 8px 0;
+    font: 700 var(--fs-11)/1.2 var(--sans);
+    color: var(--gold-hi);
+}
+.vital-menu button {
+    color: #f4e6cf;
+}
+
+/* 1 · Tablas: barras anchas con las puntas talladas. */
+.hud-frame[data-design='tablas'] .vital {
+    height: 19px;
+    --cut: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+}
+.hud-frame[data-design='tablas'] .vital-shell {
+    clip-path: var(--cut);
+    background: #0d0806;
+}
+.hud-frame[data-design='tablas'] .vital-fill {
+    clip-path: var(--cut);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 40%),
+        linear-gradient(90deg, var(--lo), var(--mid) 55%, var(--hi)) 0 / calc(var(--p) * 100%) 100% no-repeat;
+    -webkit-mask: linear-gradient(#000 0 0) 0 / calc(var(--p) * 100%) 100% no-repeat;
+}
+.hud-frame[data-design='tablas'] .vital-txt {
+    line-height: 19px;
+}
+.hud-frame[data-design='tablas'] .vital-txt :is(b, small) {
+    line-height: 19px;
+}
+
+/* 2 y 3 · Tambores y totumas: dos vasijas que se vacían, con las cifras en medio. */
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vitals {
+    width: 208px;
+    grid-template-columns: 74px 1fr 74px;
+    align-items: center;
+    gap: 0 3px;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .hud-name {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital {
+    grid-row: 2;
+    height: 66px;
+    display: grid;
+    place-items: center;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital.hp {
+    grid-column: 1;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital.res {
+    grid-column: 3;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital-figs {
+    grid-area: 2 / 2;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital-fig {
+    flex-direction: column;
+    gap: 1px;
+    font-size: var(--fs-10);
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital-txt :is(b, small) {
+    display: block;
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital-txt b {
+    font-size: var(--fs-15);
+}
+.hud-frame:is([data-design='tambores'], [data-design='totumas']) .vital-txt small {
+    margin-top: 3px;
+}
+.hud-frame[data-design='tambores'] .vital-shell {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 9C8 3 56 3 56 9L50 30L56 55C56 61 8 61 8 55L14 30Z' fill='%231a0f0b' stroke='%23a97b3f' stroke-width='3'/%3E%3Cellipse cx='32' cy='9' rx='24' ry='5' fill='%23e8cf9d' stroke='%23a97b3f' stroke-width='2'/%3E%3Cpath d='M9 12L20 56L32 13L44 56L55 12' fill='none' stroke='%23d9b36a' stroke-width='1.6' opacity='.75'/%3E%3C/svg%3E")
+        center / 66px 66px no-repeat;
+}
+.hud-frame[data-design='tambores'] .vital-fill {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M9 12L20 56L32 13L44 56L55 12' fill='none' stroke='%23f3dca6' stroke-width='1.4' opacity='.55'/%3E%3Cpath d='M9 53C16 59 48 59 55 53' fill='none' stroke='%23d9b36a' stroke-width='2.4'/%3E%3C/svg%3E")
+            center / 66px 66px no-repeat,
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 30% 65%, rgba(0, 0, 0, 0.4)),
+        linear-gradient(0deg, var(--lo), var(--mid) 60%, var(--hi)) 0 100% / 100% calc(10% + var(--p) * 77%) no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 9C8 3 56 3 56 9L50 30L56 55C56 61 8 61 8 55L14 30Z'/%3E%3C/svg%3E")
+        center / 62px 62px no-repeat;
+}
+.hud-frame[data-design='totumas'] .vital-shell {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 64'%3E%3Cpath d='M4 20C4 46 18 60 36 60C54 60 68 46 68 20Z' fill='%231a0f0b' stroke='%238f5a2c' stroke-width='4'/%3E%3Cellipse cx='36' cy='20' rx='32' ry='6' fill='%232a1710' stroke='%23c98e4c' stroke-width='2.500'/%3E%3C/svg%3E")
+        center / 74px 66px no-repeat;
+}
+.hud-frame[data-design='totumas'] .vital-fill {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 64'%3E%3Cpath d='M9 36L15 30L21 36L27 30L33 36L39 30L45 36L51 30L57 36L63 30' fill='none' stroke='%23ffe2ab' stroke-width='1.500' opacity='.45'/%3E%3Cellipse cx='36' cy='20' rx='32' ry='6' fill='none' stroke='%23c98e4c' stroke-width='2.500'/%3E%3C/svg%3E")
+            center / 74px 66px no-repeat,
+        radial-gradient(ellipse at 35% 45%, rgba(255, 255, 255, 0.4), transparent 45%),
+        linear-gradient(0deg, var(--lo), var(--mid) 65%, var(--hi)) 0 100% / 100% calc(6% + var(--p) * 65%) no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 64'%3E%3Cpath d='M4 20C4 46 18 60 36 60C54 60 68 46 68 20Z'/%3E%3C/svg%3E")
+        center / 70px 62px no-repeat;
+}
+.hud-frame[data-design='totumas'] .vital-txt {
+    margin-top: 16px;
+}
+
+/* 4 · Aros: la vida abraza el retrato por la izquierda y el recurso por la derecha. */
+.hud-frame[data-design='aros'] {
+    position: relative;
+}
+.hud-frame[data-design='aros'] .hud-portrait-wrap {
+    width: 84px;
+    height: 84px;
+    display: grid;
+    place-items: center;
+}
+.hud-frame[data-design='aros'] .hud-portrait {
+    width: 56px;
+    height: 56px;
+}
+.hud-frame[data-design='aros'] .hud-level {
+    right: auto;
+    left: 50%;
+    bottom: -2px;
+    transform: translateX(-50%);
+}
+.hud-frame[data-design='aros'] .vitals {
+    width: 154px;
+    gap: 6px;
+}
+.hud-frame[data-design='aros'] .vital {
+    position: static;
+}
+.hud-frame[data-design='aros'] :is(.vital-shell, .vital-fill) {
+    inset: 50% auto auto -92px;
+    width: 84px;
+    height: 84px;
+    margin-top: -42px;
+    border-radius: 50%;
+    --ring: radial-gradient(circle, transparent 31px, #000 32px 41px, transparent 42px);
+}
+.hud-frame[data-design='aros'] .vital-shell {
+    background: conic-gradient(from 200deg, #0d0806 140deg, transparent 0);
+    -webkit-mask: var(--ring);
+}
+.hud-frame[data-design='aros'] .vital-fill {
+    background: conic-gradient(from 200deg, var(--mid), var(--hi) calc(var(--p) * 140deg), transparent 0);
+    -webkit-mask: var(--ring), repeating-conic-gradient(from 200deg, #000 0 12deg, transparent 12deg 14deg);
+    -webkit-mask-composite: source-in;
+}
+.hud-frame[data-design='aros'] .vital.res .vital-shell {
+    background: conic-gradient(from 20deg, #0d0806 140deg, transparent 0);
+}
+.hud-frame[data-design='aros'] .vital.res .vital-fill {
+    background: conic-gradient(
+        from 20deg,
+        transparent calc((1 - var(--p)) * 140deg),
+        var(--hi) 0,
+        var(--mid) 140deg,
+        transparent 0
+    );
+    -webkit-mask: var(--ring), repeating-conic-gradient(from 20deg, #000 0 12deg, transparent 12deg 14deg);
+    -webkit-mask-composite: source-in;
+}
+.hud-frame[data-design='aros'] .vital-txt {
+    text-align: left;
+}
+.hud-frame[data-design='aros'] .vital-txt b {
+    font-size: var(--fs-15);
+    color: var(--hi);
+}
+
+/* 5 · Mola: diez casillas escalonadas; cada una es una décima parte. */
+.hud-frame[data-design='mola'] .vital {
+    height: 24px;
+}
+.hud-frame[data-design='mola'] :is(.vital-shell, .vital-fill) {
+    --step: polygon(0 30%, 4% 30%, 4% 0, 96% 0, 96% 30%, 100% 30%, 100% 70%, 96% 70%, 96% 100%, 4% 100%, 4% 70%, 0 70%);
+    clip-path: var(--step);
+}
+.hud-frame[data-design='mola'] .vital-shell {
+    background: repeating-linear-gradient(90deg, #2a1512 0 calc(10% - 2px), #0a0504 calc(10% - 2px) 10%);
+}
+.hud-frame[data-design='mola'] .vital-fill {
+    background:
+        repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #0a0504 calc(10% - 2px) 10%),
+        linear-gradient(
+            180deg,
+            var(--lo) 0 3px,
+            var(--hi) 3px 6px,
+            var(--mid) 6px calc(100% - 6px),
+            var(--hi) calc(100% - 6px) calc(100% - 3px),
+            var(--lo) calc(100% - 3px)
+        );
+    -webkit-mask: linear-gradient(#000 0 0) 0 / calc(var(--p) * 100%) 100% no-repeat;
+}
+.hud-frame[data-design='mola'] .vital-txt :is(b, small) {
+    line-height: 24px;
+}
+.hud-frame[data-design='mola'] .vital-txt b {
+    font-size: var(--fs-12);
+}
+
+/* 6 · Cifras vivas: sin barras; el número grande se vacía de color. */
+.hud-frame[data-design='cifras'] .vitals {
+    grid-template-columns: 1fr 1fr;
+    width: 176px;
+    gap: 4px 8px;
+}
+.hud-frame[data-design='cifras'] :is(.hud-name, .vital-figs) {
+    grid-column: 1 / -1;
+}
+.hud-frame[data-design='cifras'] :is(.vital-shell, .vital-fill) {
+    display: none;
+}
+.hud-frame[data-design='cifras'] .vital-txt {
+    text-align: left;
+    text-shadow: none;
+}
+.hud-frame[data-design='cifras'] .vital-txt :is(b, small) {
+    display: block;
+}
+.hud-frame[data-design='cifras'] .vital-txt b {
+    font: 800 25px/1 var(--sans);
+    color: transparent;
+    background: linear-gradient(0deg, var(--mid), var(--hi) calc(var(--p) * 100%), #57453d 0);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+.hud-frame[data-design='cifras'] .vital-txt small {
+    color: var(--ink);
+}
+
+.vital-menu button > span:first-child {
+    display: grid;
+    place-items: center;
+    color: var(--gold-hi);
+}

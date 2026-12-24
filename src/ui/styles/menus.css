@@ -953,12 +953,6 @@ body.windows-locked .win-handle {
     font: 700 var(--fs-12)/18px var(--sans);
     text-align: center;
 }
-.hud-meters {
-    width: 170px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
 .hud-name {
     font: 600 var(--fs-15)/1 var(--serif);
     color: var(--gold-hi);
@@ -977,17 +971,6 @@ body.windows-locked .win-handle {
     position: absolute;
     inset: 0 auto 0 0;
     transition: width 0.12s linear;
-}
-.hud-meter.hp .fill {
-    background: linear-gradient(180deg, #e0685a, var(--hp) 50%, #7d241c);
-}
-.hud-meter.res .fill {
-    background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--res-color) 75%, white),
-        var(--res-color) 50%,
-        color-mix(in srgb, var(--res-color) 60%, black)
-    );
 }
 .hud-meter .txt {
     position: relative;
@@ -1057,17 +1040,6 @@ body.windows-locked .win-handle {
     font: 600 var(--fs-base) var(--serif);
     color: var(--ink);
     margin-bottom: 3px;
-}
-.hud-meter.pulse {
-    height: 12px;
-    pointer-events: auto;
-}
-.hud-meter.pulse .txt {
-    font-size: var(--fs-10);
-    line-height: 12px;
-}
-.hud-meter.pulse.exhausted {
-    border-color: var(--bad);
 }
 .hud-meter.pet {
     width: 110px;

@@ -3,6 +3,15 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · PRESETS-REV y UI-LOTE-24, partidas de prueba y barra de abajo (Claude)
+
+- **Partidas de prueba:** se construyeron y cargaron todas. El Cazador no llevaba arma: el generador le ponía una espada en la otra mano y eso le quitaba el arco. Ahora cada clase usa sus armas y un arma de dos manos deja libre la otra. Las de catálogo de hechizos y la del Comejenal traen equipo y puntos.
+- **El generador lo comparten los bancos de balance:** sus pruebas siguen en verde, pero los informes anteriores del Cazador y de la Tejedora se midieron con esas armas malas.
+- **Barra de abajo:** sale el Pulso (sigue en Características y avisa al bajar) y entran cifras elegibles. Seis diseños propios: Tablas, Tambores, Totumas, Aros, Mola y Cifras vivas. De serie, Tablas con enfriamiento y velocidad, hasta que el creador elija.
+- **Prueba cambiada por la regla nueva:** la del formato del Pulso ya no lo exige en la barra; comprueba que no esté.
+- **Visto de paso, sin tocar:** la llegada a la Piedra de Villa Raspadura queda bajo la copa de un árbol que tapa al personaje.
+- **Evidencia:** `work/claude-lote24/qa/shots/barra/`.
+
 ## 2026-12-24 · ANIM-CARGA, personaje al instante y animaciones calmadas (Claude)
 
 - El modelo del personaje se carga antes que los del mundo: en la versión construida pasa de 6,5–6,8 s a 4,2–4,75 s, y ya está puesto cuando se quita el velo de carga (4,5–5,0 s). El velo lo espera 2,5 s como mucho.

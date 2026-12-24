@@ -15,12 +15,13 @@ describe('Pulso', () => {
         expect(pulseText('Pulso', 0.4, 99.7)).toBe('Pulso: 0 / 100');
     });
 
-    it('las tres vistas (HUD, hoja y ventana de muerte) usan el mismo formato', () => {
-        for (const f of ['src/ui/menus/hud.ts', 'src/ui/menus/character.ts', 'src/ui/menus/index.ts']) {
+    it('la hoja y la ventana de muerte usan el mismo formato; la barra de abajo ya no lo enseña (creador, 2026-12-24)', () => {
+        for (const f of ['src/ui/menus/character.ts', 'src/ui/menus/index.ts']) {
             const src = readFileSync(f, 'utf8');
             expect(src, f).toContain('pulseText(');
             expect(src, f).not.toMatch(/energy\.value\} \/ \$\{/);
         }
+        expect(readFileSync('src/ui/menus/hud.ts', 'utf8')).not.toContain('energy');
     });
 });
 

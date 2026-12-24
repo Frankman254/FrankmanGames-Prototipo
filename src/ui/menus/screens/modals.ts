@@ -807,7 +807,7 @@ export function presetsModal(
         'slots-modal.presets-modal',
         a.back,
         h('p.hint', {
-            text: 'Sólo para probar: personajes hechos con data/dev/presets.json. No ocupan ranura; guárdalas desde la pausa si quieres conservarlas.',
+            text: 'Personajes ya preparados para probar el juego. Cada uno se guarda en una ranura libre y se elimina como los demás.',
         }),
         h('div.row-end.preset-sex', null, h('span', { text: 'Personaje:' }), ...sexBtns),
         searchInput,

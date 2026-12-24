@@ -21,6 +21,7 @@ import '../styles/creacion.css';
 import '../styles/menuLayouts.css';
 import '../styles/systemIcons.css';
 import '../styles/frontScreens.css';
+import '../styles/vitales.css';
 import keybindingsJson from '../../../data/ui/keybindings.json';
 import { HudLayout } from '../map/hudLayout';
 import { HudProfileBook, autoUiScale, uiViewportBounds } from '../map/hudProfiles';

@@ -604,5 +604,16 @@
   "Vas a eliminar a {name}, {className} de nivel {level}, con todo lo que tiene. No se puede deshacer.": "You are about to delete {name}, level {level} {className}, with everything they own. This cannot be undone.",
   "Ya te llamas así": "That is already your name",
   "No has cambiado nada": "You have not changed anything",
-  "Movimientos": "Moves"
+  "Movimientos": "Moves",
+  "Vida y recurso: elegir diseño y cifras": "Health and resource: choose design and figures",
+  "Vida {value} / {max}": "Health {value} / {max}",
+  "Pulsa para elegir el diseño y las cifras": "Click to choose the design and the figures",
+  "Diseño": "Design",
+  "Cifras (hasta {max})": "Figures (up to {max})",
+  "Tablas": "Planks",
+  "Tambores": "Drums",
+  "Totumas": "Gourds",
+  "Aros": "Rings",
+  "Mola": "Mola",
+  "Cifras vivas": "Living figures"
 }

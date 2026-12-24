@@ -46,12 +46,13 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Ya en el juego, provisional:** ficha de personaje nueva, antes y después en `work/claude-ui-ficha/lamina-antes-despues.png` | UI-FICHA-01 | Si te gusta el orden |
 | **Decisión nueva:** Surco anegado (Vanguardia, nivel 90) dice «zona en línea», pero actúa en un círculo de 1 m. El efecto visual enseña el círculo, que es lo que hace | HZ-PUL-FX | Si de verdad debe ser una línea de 6×2 m, o se corrige el texto |
 | **Ya en el juego, provisional:** Flecha de caza tiene 6 s de enfriamiento, y su Carga dura 10 s en vez de 6 para que se siga acumulando. A nivel 1 la pelea contra un monstruo pasa de 3,1 a 5,6 s; se siguen ganando todas | HZ-FLECHA-CD | Si 6 s te sirven. Chispa, de la Tejedora, está igual que estaba la flecha: sin enfriamiento. ¿También se le pone? |
-| **Decisión nueva:** lanzar en movimiento. Hoy 27 hechizos de clase dejan seguir andando (12 de la Vanguardia, 7 de la Tejedora y 8 de la Cazadora). Los demás paran al personaje, aunque salgan al instante | HZ-FLECHA-CD | Si todos los instantáneos deben poder lanzarse andando |
 | **Decisión nueva:** Tajo sísmico (Vanguardia) vuelve a los 6 s, justo lo que dura su Carga, así que nunca se acumula | HZ-FLECHA-CD | Si se alarga su Carga, como en la flecha |
 | **Ya en el juego, provisional:** lo que pediste el 2026-12-24 de vitalidad, potencia, puntería y fichas. Son tuyas las cifras de Ojo de halcón. Son propuestas mías: 5 de vida por nivel (para que nadie pierda vida al quitar el multiplicador de Vitalidad), coste +2 % por nivel, Ojo de halcón con 6 s de duración y 16 de enfriamiento, y cinco enfriamientos del Cazador más largos. Capturas en `work/claude-lote24/qa/shots/bloque1/` | HZ-POTENCIA | Si las cifras propuestas te sirven al jugar |
 | **Ya en el juego, provisional:** distancias de empujar y atraer, habilidades de los monstruos, Lluvia de flechas con 16 s de enfriamiento y Baldazo de guarapo con 5,5 s, y la campanada del crítico, que aquí no se puede escuchar | HZ-CONTROL, CRIT-TEXTO | Si las distancias se sienten bien y si la campanada te gusta |
 | **Ya en el juego, provisional:** Pócima del bautizo (150), Pócima de tintes (150) y Pócima de otra piel (300), en la botica | POCIMAS-ASPECTO | Nombres, precios y dónde se consiguen |
 | **Ya en el juego, provisional:** Patio de los Sacos, con Chelo Yute y Tomasa Cabuya, y el modelo del saco y de la sala | SACO-01 | Nombres, sitio y aspecto |
+| **Para elegir:** la barra de abajo ya no enseña el Pulso y tiene seis diseños: Tablas, Tambores, Totumas, Aros, Mola y Cifras vivas. Haz clic en tu vida para cambiarlos y para elegir hasta tres cifras | UI-LOTE-24 | Qué diseño y qué cifras quedan de serie |
+| **Decisión nueva:** al llegar a la Piedra de Villa Raspadura, un árbol tapa al personaje | UI-LOTE-24 | Si despejo la llegada de esa Piedra y de las demás |
 
 # Probar en el juego
 

@@ -557,10 +557,6 @@ input[type='search'] {
     padding: 0 3px;
     font: 700 var(--fs-10)/14px var(--sans);
 }
-.hud-meters {
-    width: 132px;
-    gap: 2px;
-}
 .hud-name {
     font: 700 var(--fs-12)/1.15 var(--sans);
     color: var(--ink);
@@ -575,13 +571,6 @@ input[type='search'] {
 }
 .hud-meter .txt {
     font: 600 var(--fs-10)/13px var(--sans);
-}
-.hud-meter.pulse {
-    height: 10px;
-}
-.hud-meter.pulse .txt {
-    font-size: var(--fs-xs);
-    line-height: 10px;
 }
 .hud-slots {
     gap: 3px;

@@ -310,7 +310,7 @@
  "Suavizado de bordes": "Anti-aliasing",
  "Sólo el objetivo": "Target only",
  "Sólo los heridos": "Wounded only",
- "Sólo para probar: personajes hechos con data/dev/presets.json. No ocupan ranura; guárdalas desde la pausa si quieres conservarlas.": "Testing only: characters built from data/dev/presets.json. They use no slot; save them from the pause menu if you want to keep them.",
+ "Personajes ya preparados para probar el juego. Cada uno se guarda en una ranura libre y se elimina como los demás.": "Characters ready for testing the game. Each one is saved to a free slot and can be deleted like any other.",
  "Tamaño": "Size",
  "Tamaño automático (según la pantalla)": "Automatic size (by screen)",
  "Tamaño de la interfaz (manual)": "Interface size (manual)",
