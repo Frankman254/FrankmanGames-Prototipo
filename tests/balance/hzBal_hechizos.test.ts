@@ -1,0 +1,155 @@
+// HZ-BAL-NOCHE: reglas que las cifras de los hechizos tienen que seguir cumpliendo.
+// - Enfriamientos (creador, 2026-12-09): enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60,
+//   y tiempo global ≥ 1 s si hay enfriamiento propio; Chispa y Flecha del cazador siguen a 0,8 s.
+// - Acumulación: la misma ventaja de dos lanzadores no se suma, y lo que un personaje puede
+//   juntar por sí solo tiene un máximo escrito.
+import { describe, expect, it } from 'vitest';
+import { PlayerBot } from '../../scripts/balance/bot';
+import { buildData, FIELD_CENTER, openField, rawData } from '../../scripts/balance/data';
+import { DT, makeSessionAt, SKILLS } from '../../scripts/balance/scenarios';
+import { StatSheet } from '../../src/rpg/stats';
+import { StatusSet } from '../../src/rpg/status';
+import { Rng } from '../../src/core/rng';
+import { World } from '../../src/sim/world';
+
+const data = openField(buildData(rawData()));
+const CLASSES = Object.keys(data.rpg.classes);
+const classSpells = Object.values(data.rpg.spells).filter((s) => s.classId);
+/** Grupo de HZ-04c, el mismo con el que se fijaron los enfriamientos. */
+const GROUP = ['alpha_wolf', 'alpha_wolf', 'goblin_veteran', 'goblin_veteran', 'melee', 'melee'];
+const SEEDS = 12;
+/** Con menos lanzamientos la media es de una sola pelea y no dice nada. */
+const MIN_CASTS = 12;
+
+/** Daño medio por lanzamiento a nivel 200, sumados todos los objetivos, con y sin reacciones. */
+function damagePerCast(classId: string): Map<string, { casts: number; damage: number }> {
+    const out = new Map<string, { casts: number; damage: number }>();
+    const of = (id: string) => {
+        if (!out.has(id)) out.set(id, { casts: 0, damage: 0 });
+        return out.get(id)!;
+    };
+    for (const reactions of [false, true])
+        for (let seed = 1; seed <= SEEDS; seed++) {
+            const s = makeSessionAt(data, classId, 200, seed, true);
+            const w = new World(data, { encounter: false, character: s.character, seed });
+            s.attach(w);
+            w.player.pos = { ...FIELD_CENTER };
+            w.player.prevPos = { ...FIELD_CENTER };
+            const rng = new Rng(seed ^ 0x9e3779b9);
+            const base = rng.range(0, Math.PI * 2);
+            GROUP.forEach((arch, i) => {
+                const a = base + (i / (GROUP.length - 1) - 0.5) * 1.4 + rng.range(-0.1, 0.1);
+                const r = rng.range(9, 11);
+                const at = { x: FIELD_CENTER.x + Math.cos(a) * r, y: FIELD_CENTER.y + Math.sin(a) * r };
+                w.spawnEnemy(arch, at, 200);
+            });
+            w.devReactions = reactions;
+            const cast = w.commandCastSlot.bind(w);
+            w.commandCastSlot = (i, aim) => {
+                const id = s.character.spellbook.hotbar[i];
+                const blocked = cast(i, aim);
+                if (id && blocked === null) of(id).casts++;
+                return blocked;
+            };
+            const bot = new PlayerBot(w, s, { dodge: SKILLS.medio, seed: seed * 31 + 7 });
+            while (w.outcome === 'playing' && w.time < 300) {
+                bot.think();
+                w.tick(DT);
+                for (const e of w.drainEvents())
+                    if (e.type === 'damage' && !e.toPlayer && e.ability) of(e.ability).damage += e.amount;
+            }
+        }
+    return out;
+}
+
+describe('HZ-BAL: regla de enfriamientos', () => {
+    it('tiempo global ≥ 1 s con enfriamiento propio; los dos hechizos de relleno siguen a 0,8 s', () => {
+        for (const s of classSpells) {
+            if (s.cooldown > 0) expect(s.globalCooldown, s.id).toBeGreaterThanOrEqual(1);
+            else expect(s.globalCooldown, s.id).toBe(0.8);
+        }
+        expect(classSpells.filter((s) => s.cooldown === 0).map((s) => s.id).sort()).toEqual(['hunter_arrow', 'spark']);
+    });
+
+    for (const classId of CLASSES)
+        it(`${classId}: daño por lanzamiento a nivel 200 ÷ 60 ≤ enfriamiento`, () => {
+            let checked = 0;
+            for (const [id, x] of damagePerCast(classId)) {
+                const cooldown = data.rpg.spells[id]?.cooldown ?? 0;
+                if (cooldown <= 0 || x.casts < MIN_CASTS || x.damage === 0) continue;
+                checked++;
+                expect(x.damage / x.casts / 60, id).toBeLessThanOrEqual(cooldown);
+            }
+            expect(checked, 'hechizos medidos').toBeGreaterThanOrEqual(5);
+        }, 60_000);
+});
+
+describe('HZ-BAL: tope de acumulación de los potenciadores', () => {
+    const power = (id: string) =>
+        data.rpg.statuses[id]!.modifiers.filter((m) => m.stat === 'power').reduce((a, m) => a + m.value, 0);
+
+    it('ningún beneficio de daño admite más de una acumulación', () => {
+        for (const s of Object.values(data.rpg.statuses))
+            if (s.kind === 'buff' && s.modifiers.some((m) => m.stat === 'power' || m.stat.startsWith('crit')))
+                expect(s.maxStacks, s.id).toBe(1);
+    });
+
+    it('el mismo beneficio lanzado por varios jugadores no se suma', () => {
+        const sheet = new StatSheet();
+        const statuses = new StatusSet(sheet);
+        const def = data.rpg.statuses['iron_shout']!;
+        for (const caster of ['a', 'b', 'c', 'd']) statuses.apply(def, { duration: 8, source: caster });
+        expect(sheet.get('power')).toBe(power('iron_shout'));
+        expect(statuses.list).toHaveLength(1);
+    });
+
+    // Potencia que cada clase puede tener a la vez con lo suyo, a rango máximo y sin crítico. Los
+    // hechizos con efecto `power` comparten el mismo estado: cuenta solo el mayor.
+    for (const classId of CLASSES)
+        it(`${classId}: su potencia propia acumulada no pasa de +100 %`, () => {
+            const own = classSpells.filter((s) => s.classId === classId);
+            let fromStatuses = 0;
+            let fromPower = 0;
+            for (const s of own) {
+                const rank = 1 + ((s.maxRank - 1) * s.perRank.effectPercent) / 100;
+                for (const e of s.effects) {
+                    if (e.type === 'status' && data.rpg.statuses[e.statusId]!.kind === 'buff')
+                        fromStatuses += power(e.statusId) * rank;
+                    if (e.type === 'power') fromPower = Math.max(fromPower, e.value * rank);
+                }
+            }
+            expect(fromStatuses + fromPower).toBeGreaterThan(0);
+            expect(fromStatuses + fromPower).toBeLessThanOrEqual(100);
+        });
+});
+
+describe('HZ-BAL: la vista previa cuenta lo que suma el nivel', () => {
+    it('a nivel 200 la horquilla de Chispa contiene los golpes reales', () => {
+        const s = makeSessionAt(data, 'storm_weaver', 200, 1, true);
+        const w = new World(data, { encounter: false, character: s.character, seed: 1 });
+        s.attach(w);
+        w.player.pos = { ...FIELD_CENTER };
+        w.player.prevPos = { ...FIELD_CENTER };
+        const e = w.spawnEnemy('melee', { x: FIELD_CENTER.x + 5, y: FIELD_CENTER.y }, 200);
+        e.health = 1e9;
+        const p = w.previewDamage('spark', e.id)!;
+        w.commandCast('spark', { point: { ...e.pos }, targetId: e.id });
+        const hits: { amount: number; crit?: boolean }[] = [];
+        for (let i = 0; i < 90; i++) {
+            w.tick(DT);
+            for (const ev of w.drainEvents())
+                if (ev.type === 'damage' && ev.targetId === e.id && ev.ability === 'spark') hits.push(ev);
+        }
+        expect(hits).toHaveLength(1);
+        expect(hits[0]!.amount).toBeGreaterThanOrEqual(hits[0]!.crit ? p.critMin : p.min);
+        expect(hits[0]!.amount).toBeLessThanOrEqual(hits[0]!.crit ? p.critMax : p.max);
+    });
+});
+
+describe('HZ-BAL: cifras con la unidad correcta', () => {
+    it('el daño extra contra un estado son puntos: ninguno se queda en una fracción', () => {
+        for (const s of classSpells)
+            for (const e of s.effects)
+                if (e.type === 'bonusVsStatus') expect(e.bonusDamage, s.id).toBeGreaterThanOrEqual(1);
+    });
+});

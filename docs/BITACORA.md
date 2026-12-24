@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · HZ-BAL-NOCHE, daño, potenciadores y curas de los hechizos (Claude)
+
+- 69 hechizos con cifras nuevas en `data/rpg/spells.json` (`PROPUESTA`); enfriamientos y costes no cambian. Los de elemento ajeno a la clase crecen de verdad con el nivel; Vanguardia y Tejedora pegan más al principio; Flecha de caza baja; seis que incumplían la regla de enfriamiento a nivel 200 ya la cumplen; las curas y el escudo se notan. Tabla completa: `work/claude-bal-hechizos/tabla.md`.
+- Jefe a nivel 10 en el medidor, peleas ganadas antes → después con las mismas semillas (5–8): Vanguardia 4 de 32 → 14 de 32 (34 de 64 con ocho semillas); Tejedora 1 de 32 → 19 de 32; Cazadora 32 de 32 → 31 de 32. Llegar a nivel 10 sigue rondando la hora. La Cazadora pierde un 23 % de daño a nivel 10.
+- Dos errores corregidos: tres hechizos sumaban 0,4–0,5 puntos contra un estado en vez de un daño apreciable, y la vista previa del daño no contaba lo que suma el nivel.
+- Dos pruebas citaban las cifras viejas y ahora citan las nuevas, con la misma exigencia. Prueba nueva: `tests/balance/hzBal_hechizos.test.ts`. Electron: `hechizosClases` 28/28 y `previa` 12/12. Evidencia: `work/claude-bal-hechizos/`.
+- Pendiente: Fervor de fragua sigue sin compensar en el medidor (−11 a +5 % de daño); la Cazadora sigue por delante contra el jefe.
+
 ## 2026-12-24 · ARQ-07 y ARQ-10, botín y mascotas fuera de `world.ts` (Claude)
 
 - `rng` y `vec2` viven en `src/core/`; botín y recompensas en `src/sim/loot.ts`; mascotas en `src/sim/petKeeper.ts`. Sin cambio de comportamiento ni de cifras.

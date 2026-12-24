@@ -14,7 +14,7 @@ const DT = 1 / 60;
 const data = loadGameData();
 
 describe('HZ-BUG-02: potenciadores con sus unidades', () => {
-    it('Pulso firme rango 1 da +0,15 de crítico, +0,15 de daño crítico y daño fijo por nivel', () => {
+    it('Pulso firme rango 1 da +0,25 de crítico, +0,3 de daño crítico y daño fijo por nivel', () => {
         const character = Character.create(data.rpg, 'mangrove_hunter', 'Prueba', new Rng(1));
         prepareSpells(character, 'steady_aim');
         const w = new World(data, { encounter: false, character });
@@ -23,10 +23,10 @@ describe('HZ-BUG-02: potenciadores con sus unidades', () => {
         expect(w.commandCast('steady_aim', { point: { ...w.player.pos }, targetId: null })).toBeNull();
         for (let i = 0; i < 20; i++) w.tick(DT);
         const s = w.spell('steady_aim');
-        expect(character.stats.get('critChance') - before.cc).toBeCloseTo(0.15 * s.power, 3);
-        expect(character.stats.get('critBonus') - before.cb).toBeCloseTo(0.15 * s.power, 3);
+        expect(character.stats.get('critChance') - before.cc).toBeCloseTo(0.25 * s.power, 3);
+        expect(character.stats.get('critBonus') - before.cb).toBeCloseTo(0.3 * s.power, 3);
         // el daño fijo se redondea a la décima (FixedDamageEffect)
-        expect(character.stats.get('elementalDamage')).toBeCloseTo(Math.round(0.03 * character.level * s.power * 10) / 10, 5);
+        expect(character.stats.get('elementalDamage')).toBeCloseTo(Math.round(0.12 * character.level * s.power * 10) / 10, 5);
     });
 
     it('el texto de rango máximo no dice «+0» en ningún potenciador', () => {
@@ -39,9 +39,9 @@ describe('HZ-BUG-02: potenciadores con sus unidades', () => {
         const txt = spellTooltip(sp, 6, data.rpg, 'puntería', { level: 100, classId: 'mangrove_hunter', known: true })
             .map((l) => ('text' in l ? l.text : ''))
             .join('\n');
-        // rango 6: ×1,6 → 24 % de crítico y de daño crítico; daño fijo 0,03 × 100 × 1,6 = 4,8 → 5
-        expect(txt).toContain('+24 % de crítico');
-        expect(txt).toContain('+24 % de daño crítico');
-        expect(txt).toContain('+5 de daño fijo');
+        // rango 6: ×1,6 → 40 % de crítico y 48 % de daño crítico; daño fijo 0,12 × 100 × 1,6 = 19,2 → 19
+        expect(txt).toContain('+40 % de crítico');
+        expect(txt).toContain('+48 % de daño crítico');
+        expect(txt).toContain('+19 de daño fijo');
     });
 });

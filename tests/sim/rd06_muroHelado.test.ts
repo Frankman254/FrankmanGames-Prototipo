@@ -145,7 +145,7 @@ describe('RD-06: Retroceso helado deja el muro', () => {
         const s = data.rpg.spells['frost_recoil']!;
         expect(s.resourceCost).toBe(16);
         const dmg = s.effects.find((x) => x.type === 'damage');
-        expect(dmg).toMatchObject({ min: 6, max: 8 });
+        expect(dmg).toMatchObject({ min: 9, max: 12 });
         expect(s.effects.find((x) => x.type === 'wall')).toEqual({ type: 'wall', ...SPEC });
     });
 });

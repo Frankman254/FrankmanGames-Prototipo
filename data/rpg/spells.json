@@ -21,11 +21,11 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 21,
-          "perLevel": 0.14,
+          "min": 28,
+          "max": 37,
+          "perLevel": 0.05,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.27
         },
         {
           "type": "selfStack",
@@ -68,11 +68,11 @@
       "effects": [
         {
           "type": "damage",
-          "min": 12,
-          "max": 16,
-          "perLevel": 0.11,
+          "min": 19,
+          "max": 25,
+          "perLevel": 0.08,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.22
         },
         {
           "type": "knockback",
@@ -119,9 +119,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 13,
-          "max": 17,
-          "perLevel": 0.11,
+          "min": 20,
+          "max": 27,
+          "perLevel": 0.07,
           "element": "fire",
           "scaling": 0.4
         },
@@ -201,9 +201,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 10,
-          "max": 13,
-          "perLevel": 0.08,
+          "min": 25,
+          "max": 32,
+          "perLevel": 0.4,
           "element": "fire",
           "scaling": 0.4
         },
@@ -245,7 +245,7 @@
       "effects": [
         {
           "type": "shield",
-          "amount": 20,
+          "amount": 50,
           "perLevel": 5.5,
           "duration": 8
         }
@@ -282,9 +282,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 10,
-          "max": 14,
-          "perLevel": 0.09,
+          "min": 28,
+          "max": 36,
+          "perLevel": 1.2,
           "element": "fire",
           "scaling": 0.3
         },
@@ -364,7 +364,7 @@
           "type": "damage",
           "min": 10,
           "max": 13,
-          "perLevel": 0.09,
+          "perLevel": 0.9,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -408,11 +408,11 @@
       "effects": [
         {
           "type": "damage",
-          "min": 16,
-          "max": 22,
-          "perLevel": 0.14,
+          "min": 22,
+          "max": 30,
+          "perLevel": 0.1,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.31
         }
       ],
       "maxRank": 6,
@@ -449,9 +449,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 9,
-          "max": 12,
-          "perLevel": 0.08,
+          "min": 14,
+          "max": 19,
+          "perLevel": 0.05,
           "element": "frost",
           "scaling": 0.3
         },
@@ -536,9 +536,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 6,
-          "max": 8,
-          "perLevel": 0.05,
+          "min": 5,
+          "max": 7,
+          "perLevel": 0.01,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -550,9 +550,9 @@
           "effects": [
             {
               "type": "damage",
-              "min": 6,
-              "max": 8,
-              "perLevel": 0.05,
+              "min": 5,
+              "max": 7,
+              "perLevel": 0.01,
               "element": "lightning",
               "scaling": 0.3
             },
@@ -599,9 +599,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 17,
-          "max": 23,
-          "perLevel": 0.15,
+          "min": 22,
+          "max": 30,
+          "perLevel": 0.05,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -687,9 +687,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 6,
-          "max": 8,
-          "perLevel": 0.05,
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.03,
           "element": "frost",
           "scaling": 0.3
         },
@@ -856,7 +856,8 @@
           "type": "heal",
           "min": 20,
           "max": 28,
-          "scaling": 0.4
+          "scaling": 0.4,
+          "perLevel": 1.5
         },
         {
           "type": "status",
@@ -1081,9 +1082,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 10,
-          "max": 14,
-          "perLevel": 0.09,
+          "min": 26,
+          "max": 34,
+          "perLevel": 0.25,
           "element": "fire",
           "scaling": 0.4,
           "trap": true
@@ -1126,9 +1127,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 11,
-          "max": 14,
-          "perLevel": 0.09,
+          "min": 28,
+          "max": 36,
+          "perLevel": 1.2,
           "element": "lightning",
           "scaling": 0.3
         },
@@ -1172,11 +1173,11 @@
       "effects": [
         {
           "type": "damage",
-          "min": 9,
-          "max": 13,
+          "min": 15,
+          "max": 20,
           "perLevel": 0.08,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.3
         },
         {
           "type": "status",
@@ -1216,9 +1217,9 @@
       "effects": [
         {
           "type": "damage",
-          "min": 8,
-          "max": 10,
-          "perLevel": 0.07,
+          "min": 14,
+          "max": 18,
+          "perLevel": 0.6,
           "element": "air",
           "scaling": 0.3
         },
@@ -1352,7 +1353,7 @@
           "max": 12,
           "perLevel": 0.08,
           "element": "air",
-          "scaling": 0.4
+          "scaling": 0.33
         },
         {
           "type": "selfStack",
@@ -1396,7 +1397,7 @@
           "type": "damage",
           "min": 12,
           "max": 17,
-          "perLevel": 0.11,
+          "perLevel": 0.4,
           "element": "fire",
           "scaling": 0.4
         },
@@ -1480,7 +1481,7 @@
           "type": "damage",
           "min": 12,
           "max": 17,
-          "perLevel": 0.11,
+          "perLevel": 0.35,
           "element": "earth",
           "scaling": 0.4
         }
@@ -1520,11 +1521,11 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 20,
+          "min": 18,
+          "max": 24,
           "perLevel": 0.13,
           "element": "air",
-          "scaling": 0.4
+          "scaling": 0.28
         }
       ],
       "maxRank": 6,
@@ -1564,7 +1565,7 @@
           "type": "damage",
           "min": 15,
           "max": 21,
-          "perLevel": 0.13,
+          "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
         }
@@ -1605,11 +1606,11 @@
       "effects": [
         {
           "type": "damage",
-          "min": 5,
-          "max": 7,
+          "min": 9,
+          "max": 12,
           "perLevel": 0.04,
           "element": "air",
-          "scaling": 0.3
+          "scaling": 0.24
         },
         {
           "type": "recoil",
@@ -1652,7 +1653,7 @@
           "type": "damage",
           "min": 7,
           "max": 10,
-          "perLevel": 0.06,
+          "perLevel": 0.5,
           "element": "earth",
           "scaling": 0.3
         },
@@ -1699,7 +1700,7 @@
           "type": "damage",
           "min": 7,
           "max": 9,
-          "perLevel": 0.06,
+          "perLevel": 0.3,
           "element": "fire",
           "scaling": 0.3
         },
@@ -1783,7 +1784,7 @@
           "type": "damage",
           "min": 15,
           "max": 20,
-          "perLevel": 0.13,
+          "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
         },
@@ -1830,7 +1831,7 @@
           "type": "damage",
           "min": 16,
           "max": 22,
-          "perLevel": 0.14,
+          "perLevel": 0.25,
           "element": "frost",
           "scaling": 0.4
         },
@@ -1876,7 +1877,7 @@
           "type": "damage",
           "min": 18,
           "max": 25,
-          "perLevel": 0.15,
+          "perLevel": 0.3,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -1923,7 +1924,7 @@
           "type": "damage",
           "min": 16,
           "max": 22,
-          "perLevel": 0.14,
+          "perLevel": 0.4,
           "element": "fire",
           "scaling": 0.4
         },
@@ -1968,7 +1969,7 @@
           "type": "damage",
           "min": 19,
           "max": 25,
-          "perLevel": 0.16,
+          "perLevel": 0.7,
           "element": "earth",
           "scaling": 0.4
         },
@@ -2013,7 +2014,7 @@
           "type": "damage",
           "min": 14,
           "max": 19,
-          "perLevel": 0.12,
+          "perLevel": 0.3,
           "element": "frost",
           "scaling": 0.4
         },
@@ -2060,7 +2061,7 @@
           "type": "damage",
           "min": 18,
           "max": 25,
-          "perLevel": 0.15,
+          "perLevel": 0.4,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -2107,7 +2108,7 @@
           "type": "damage",
           "min": 14,
           "max": 19,
-          "perLevel": 0.12,
+          "perLevel": 0.3,
           "element": "water",
           "scaling": 0.4
         },
@@ -2160,7 +2161,7 @@
           "type": "damage",
           "min": 16,
           "max": 22,
-          "perLevel": 0.14,
+          "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
         },
@@ -2207,7 +2208,7 @@
           "type": "damage",
           "min": 14,
           "max": 19,
-          "perLevel": 0.12,
+          "perLevel": 0.3,
           "element": "water",
           "scaling": 0.4
         },
@@ -2333,7 +2334,7 @@
           "type": "damage",
           "min": 15,
           "max": 20,
-          "perLevel": 0.12,
+          "perLevel": 0.2,
           "element": "water",
           "scaling": 0.4
         },
@@ -2378,7 +2379,7 @@
           "type": "damage",
           "min": 17,
           "max": 23,
-          "perLevel": 0.14,
+          "perLevel": 0.8,
           "element": "frost",
           "scaling": 0.4
         },
@@ -2421,7 +2422,7 @@
           "type": "damage",
           "min": 17,
           "max": 23,
-          "perLevel": 0.14,
+          "perLevel": 0.5,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -2598,7 +2599,7 @@
           "type": "damage",
           "min": 20,
           "max": 27,
-          "perLevel": 0.14,
+          "perLevel": 0.25,
           "element": "air",
           "scaling": 0.4
         },
@@ -2689,7 +2690,7 @@
           "type": "damage",
           "min": 20,
           "max": 27,
-          "perLevel": 0.14,
+          "perLevel": 0.25,
           "element": "frost",
           "scaling": 0.4
         },
@@ -2773,7 +2774,7 @@
           "type": "damage",
           "min": 24,
           "max": 33,
-          "perLevel": 0.16,
+          "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
         },
@@ -2818,7 +2819,7 @@
           "type": "damage",
           "min": 28,
           "max": 38,
-          "perLevel": 0.18,
+          "perLevel": 0.35,
           "element": "frost",
           "scaling": 0.4
         },
@@ -2863,7 +2864,7 @@
           "type": "damage",
           "min": 48,
           "max": 65,
-          "perLevel": 0.28,
+          "perLevel": 1,
           "element": "fire",
           "scaling": 0.4
         },
@@ -2961,7 +2962,7 @@
           "type": "damage",
           "min": 14,
           "max": 19,
-          "perLevel": 0.11,
+          "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
         },
@@ -3004,9 +3005,9 @@
       "effects": [
         {
           "type": "heal",
-          "min": 19,
-          "max": 26,
-          "perLevel": 0.15
+          "min": 30,
+          "max": 40,
+          "perLevel": 2.5
         },
         {
           "type": "status",
@@ -3052,7 +3053,7 @@
           "type": "damage",
           "min": 15,
           "max": 20,
-          "perLevel": 0.12,
+          "perLevel": 0.2,
           "element": "air",
           "scaling": 0.4
         },
@@ -3102,7 +3103,7 @@
           "type": "damage",
           "min": 17,
           "max": 23,
-          "perLevel": 0.12,
+          "perLevel": 0.4,
           "element": "earth",
           "scaling": 0.4
         },
@@ -3148,14 +3149,14 @@
           "type": "damage",
           "min": 19,
           "max": 26,
-          "perLevel": 0.14,
+          "perLevel": 0.4,
           "element": "water",
           "scaling": 0.4
         },
         {
           "type": "bonusVsStatus",
           "statusId": "soaked",
-          "bonusDamage": 0.4,
+          "bonusDamage": 30,
           "consume": true
         }
       ],
@@ -3195,7 +3196,7 @@
           "type": "damage",
           "min": 29,
           "max": 40,
-          "perLevel": 0.2,
+          "perLevel": 0.5,
           "element": "fire",
           "scaling": 0.4
         }
@@ -3236,7 +3237,7 @@
           "type": "damage",
           "min": 26,
           "max": 35,
-          "perLevel": 0.17,
+          "perLevel": 0.45,
           "element": "earth",
           "scaling": 0.4
         },
@@ -3281,7 +3282,7 @@
           "type": "damage",
           "min": 33,
           "max": 45,
-          "perLevel": 0.2,
+          "perLevel": 0.6,
           "element": "water",
           "scaling": 0.4
         },
@@ -3327,7 +3328,7 @@
           "type": "damage",
           "min": 29,
           "max": 40,
-          "perLevel": 0.18,
+          "perLevel": 0.25,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -3372,7 +3373,7 @@
           "type": "damage",
           "min": 41,
           "max": 55,
-          "perLevel": 0.24,
+          "perLevel": 1,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -3467,7 +3468,7 @@
           "type": "damage",
           "min": 14,
           "max": 18,
-          "perLevel": 0.11,
+          "perLevel": 0.3,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -3616,7 +3617,7 @@
           "type": "damage",
           "min": 19,
           "max": 26,
-          "perLevel": 0.15,
+          "perLevel": 0.5,
           "element": "frost",
           "scaling": 0.4
         },
@@ -3715,7 +3716,7 @@
           "type": "damage",
           "min": 18,
           "max": 24,
-          "perLevel": 0.12,
+          "perLevel": 0.3,
           "element": "frost",
           "scaling": 0.4
         },
@@ -3868,7 +3869,7 @@
       "effects": [
         {
           "type": "power",
-          "value": 25,
+          "value": 35,
           "duration": 8
         }
       ],
@@ -3982,12 +3983,12 @@
       "effects": [
         {
           "type": "critChance",
-          "value": 15,
+          "value": 25,
           "duration": 8
         },
         {
           "type": "critDamage",
-          "value": 0.15,
+          "value": 0.3,
           "duration": 8
         }
       ],
@@ -4073,7 +4074,7 @@
           "type": "damage",
           "min": 31,
           "max": 42,
-          "perLevel": 0.18,
+          "perLevel": 0.4,
           "element": "fire",
           "scaling": 0.4
         },
@@ -4121,7 +4122,7 @@
       "effects": [
         {
           "type": "power",
-          "value": 25,
+          "value": 35,
           "duration": 8
         }
       ],
@@ -4196,14 +4197,14 @@
           "type": "damage",
           "min": 26,
           "max": 35,
-          "perLevel": 0.18,
+          "perLevel": 0.6,
           "element": "fire",
           "scaling": 0.4
         },
         {
           "type": "bonusVsStatus",
           "statusId": "burn",
-          "bonusDamage": 0.5,
+          "bonusDamage": 45,
           "consume": true
         }
       ],
@@ -4238,12 +4239,12 @@
       "effects": [
         {
           "type": "critChance",
-          "value": 15,
+          "value": 25,
           "duration": 8
         },
         {
           "type": "critDamage",
-          "value": 0.15,
+          "value": 0.3,
           "duration": 8
         }
       ],
@@ -4282,7 +4283,7 @@
         {
           "type": "fixedDamage",
           "value": 0,
-          "perLevel": 0.03,
+          "perLevel": 0.15,
           "duration": 8
         }
       ],
@@ -4359,18 +4360,18 @@
       "effects": [
         {
           "type": "critChance",
-          "value": 15,
+          "value": 25,
           "duration": 8
         },
         {
           "type": "critDamage",
-          "value": 0.15,
+          "value": 0.3,
           "duration": 8
         },
         {
           "type": "fixedDamage",
           "value": 0,
-          "perLevel": 0.03,
+          "perLevel": 0.12,
           "duration": 8
         }
       ],
@@ -4447,7 +4448,7 @@
           "type": "damage",
           "min": 15,
           "max": 20,
-          "perLevel": 0.11,
+          "perLevel": 0.4,
           "element": "earth",
           "scaling": 0.4
         },
@@ -4575,14 +4576,14 @@
           "type": "damage",
           "min": 22,
           "max": 30,
-          "perLevel": 0.15,
+          "perLevel": 0.3,
           "element": "fire",
           "scaling": 0.4
         },
         {
           "type": "bonusVsStatus",
           "statusId": "burn",
-          "bonusDamage": 0.5,
+          "bonusDamage": 25,
           "consume": true
         }
       ],
@@ -4658,7 +4659,7 @@
           "type": "damage",
           "min": 30,
           "max": 41,
-          "perLevel": 0.18,
+          "perLevel": 0.5,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -4702,7 +4703,7 @@
           "type": "damage",
           "min": 20,
           "max": 27,
-          "perLevel": 0.14,
+          "perLevel": 0.4,
           "element": "lightning",
           "scaling": 0.4
         },
@@ -4745,7 +4746,7 @@
       "effects": [
         {
           "type": "power",
-          "value": 20,
+          "value": 35,
           "duration": 6
         },
         {

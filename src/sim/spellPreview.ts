@@ -85,10 +85,12 @@ export class SpellPreviewer {
             : 1;
         const out = { min: 0, max: 0, critMin: 0, critMax: 0, critChance: 0, immune: this.host.isImmune(target) };
         for (const d of dmg) {
+            // Lo que suma el nivel del lanzador, igual que en DamageEffect: (tirada + por nivel × nivel) × rango.
+            const byLevel = (d.def.perLevel ?? 0) * this.host.character.level;
             // Min: sin bonus de selfStack (primer lanzamiento, 0 cargas previas).
             const hitMin: HitSpec = {
-                min: d.def.min * s.power,
-                max: d.def.max * s.power,
+                min: (d.def.min + byLevel) * s.power,
+                max: (d.def.max + byLevel) * s.power,
                 element: d.def.element,
                 scaling: d.def.scaling ?? 0,
                 critChance: s.critChance,
@@ -97,8 +99,8 @@ export class SpellPreviewer {
             const pMin = previewHit(hitMin, this.host.character, target.stats, this.host.damageRules);
             // Max: con bonus máximo de selfStack.
             const hitMax: HitSpec = {
-                min: d.def.min * s.power * maxPowerMultiplier,
-                max: d.def.max * s.power * maxPowerMultiplier,
+                min: (d.def.min + byLevel) * s.power * maxPowerMultiplier,
+                max: (d.def.max + byLevel) * s.power * maxPowerMultiplier,
                 element: d.def.element,
                 scaling: d.def.scaling ?? 0,
                 critChance: s.critChance,
