@@ -483,7 +483,7 @@ Esto cumple las reglas de la sección 4:
 
 ### Cambios a hechizos que ya existen
 
-- **Ganan Carga** (`selfStack` 25 %, máx. 2, 6 s), uno por clase: Tajo sísmico, Chispa y Flecha de caza.
+- **Ganan Carga** (`selfStack` 25 %, máx. 2, 6 s; 10 s en Flecha de caza), uno por clase: Tajo sísmico, Chispa y Flecha de caza.
 - **Lluvia de flechas** baja de coste, de 50 a 24, porque el daño de hoy no paga ese coste.
 - **Carcaj final y Estero helado** intercambian nivel: el carcaj pasa al 200 y el estero al 165, como pedía el calendario.
 - Las cifras de daño pasan a `base + por nivel`. Lo marcado «(sin cambio)» conserva su efecto actual y solo cambia de escalera de rangos.
@@ -563,7 +563,7 @@ Esto cumple las reglas de la sección 4:
 ### Cazador del Manglar (32)
 | Nv | Id | Nombre | Elem. | Papel | Área · alcance | Coste · enfr. | Efectos (base + por nivel) | Rangos 2 · 3 · 4 · 5 · 6 |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `hunter_arrow` | Flecha de caza — *gana Carga* | Aire | Daño | uno · 13 m | 8 · 0 s | damage 9–12 + 0,08/nv · selfStack 25 %, máx. 2, 6 s (Carga) | 21 · 61 · 141 · 241 · 361 |
+| 1 | `hunter_arrow` | Flecha de caza — *gana Carga* | Aire | Daño | uno · 13 m | 8 · 6 s | damage 9–12 + 0,08/nv · selfStack 25 %, máx. 2, 10 s (Carga) | 21 · 61 · 141 · 241 · 361 |
 | 1 | `powder_arrow` | Flecha de pólvora | Fuego | Daño | círculo 2,4 m · 11 m | 16 · 6 s | damage 12–17 + 0,11/nv · burn 3 s | 21 · 61 · 141 · 241 · 361 |
 | 1 | `hawk_eye` | Ojo de halcón | Aire | Potenc. | uno mismo | 10 · 16 s | status hawk_eye (sin cambio) | 21 · 61 · 141 · 241 · 361 |
 | 3 | `reed_cross` | Cruz de junco | Tierra | Daño | cruz 3 m · 10 m | 14 · 5 s | damage 12–17 + 0,11/nv | 23 · 63 · 142 · 242 · 361 |

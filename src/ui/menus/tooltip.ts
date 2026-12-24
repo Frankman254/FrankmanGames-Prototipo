@@ -14,6 +14,7 @@ export class Tooltip {
     private owner: HTMLElement | null = null;
     private provider: (() => TipLine[] | null) | null = null;
     private suppressed = false;
+    private watching = false;
     /** Milisegundos con el ratón quieto encima antes de mostrarse (opción de la interfaz). */
     delay = 0;
     private pending: ReturnType<typeof setTimeout> | null = null;
@@ -87,6 +88,29 @@ export class Tooltip {
         }
         this.el.hidden = false;
         this.place(x, y);
+        this.watch();
+    }
+
+    /**
+     * Si la pantalla se cierra con el ratón encima, el elemento desaparece sin avisar y su tarjeta se
+     * quedaba flotando sobre la siguiente (creador, 2026-12-24). Se vigila sólo mientras se ve.
+     */
+    private watch(): void {
+        if (this.watching || typeof requestAnimationFrame === 'undefined') return;
+        this.watching = true;
+        const look = (): void => {
+            if (this.el.hidden || !this.owner) {
+                this.watching = false;
+                return;
+            }
+            if (!this.owner.isConnected || this.owner.getClientRects().length === 0) {
+                this.watching = false;
+                this.hide();
+                return;
+            }
+            requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
     }
 
     hide(): void {

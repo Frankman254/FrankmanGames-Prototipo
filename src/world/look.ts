@@ -90,6 +90,10 @@ export interface CharacterLook {
     hairCut?: string;
     /** Cejas elegidas (`Ceja_<estilo>`, PJ-H01); sin elección, `natural`. */
     brows?: string;
+    /** Grosor de las cejas (-1…1; 0, el del modelo), rubor y pecas (0…1). */
+    browThickness?: number;
+    blush?: number;
+    freckles?: number;
     /** Proporciones elegidas: escala visual de alto y de ancho (1 = la del modelo). */
     bodyScale?: readonly [number, number];
 }

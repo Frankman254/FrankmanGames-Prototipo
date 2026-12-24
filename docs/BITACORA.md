@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · CREADOR-02 y HZ-FLECHA-CD, creación, inicio y Flecha de caza (Claude)
+
+- Creación: la ropa se mueve con el cuerpo y no se corta en delgado; entran las caras y peinados de Codex (CDX-PUL-01 e); cejas con nueve formas y grosor; rubor y pecas pintados por el juego; la cámara se acerca a lo que se edita.
+- Inicio: portada desde el primer fotograma (`src/ui/startupSplash.ts`) y naufragio con una escena animada por frase (`src/ui/menus/shipwreckArt.ts`), sin cambiar textos. Corregido: el cartel de un hechizo se quedaba flotando al cambiar de pantalla.
+- Flecha de caza: enfriamiento 0 → 6 s, global 0,8 → 1 s, Carga 6 → 10 s (`PROPUESTA`). Gana 30 de 30 peleas a niveles 1, 5, 10, 60 y 200, como antes. Tres pruebas que citaban la excepción de la flecha citan ahora la regla nueva.
+- Electron: seis héroes, las cinco escenas y el fundido al mundo revisados; tres hechizos lanzados andando siguen avanzando unos 4 m y otros tres paran al personaje. `hechizosClases` y `previa` en verde. Evidencia: `work/claude-creador/`.
+- Pendiente: verlo en Windows y con el visto del creador.
+
 ## 2026-12-24 · HZ-BAL-NOCHE, daño, potenciadores y curas de los hechizos (Claude)
 
 - 69 hechizos con cifras nuevas en `data/rpg/spells.json` (`PROPUESTA`); enfriamientos y costes no cambian. Los de elemento ajeno a la clase crecen de verdad con el nivel; Vanguardia y Tejedora pegan más al principio; Flecha de caza baja; seis que incumplían la regla de enfriamiento a nivel 200 ya la cumplen; las curas y el escudo se notan. Tabla completa: `work/claude-bal-hechizos/tabla.md`.

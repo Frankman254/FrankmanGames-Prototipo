@@ -1,6 +1,7 @@
 // HZ-BAL-NOCHE: reglas que las cifras de los hechizos tienen que seguir cumpliendo.
 // - Enfriamientos (creador, 2026-12-09): enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60,
-//   y tiempo global ≥ 1 s si hay enfriamiento propio; Chispa y Flecha del cazador siguen a 0,8 s.
+//   y tiempo global ≥ 1 s si hay enfriamiento propio; Chispa sigue a 0,8 s. Flecha de caza dejó de
+//   ser de relleno: el creador pidió ponerle enfriamiento (2026-12-24).
 // - Acumulación: la misma ventaja de dos lanzadores no se suma, y lo que un personaje puede
 //   juntar por sí solo tiene un máximo escrito.
 import { describe, expect, it } from 'vitest';
@@ -63,12 +64,12 @@ function damagePerCast(classId: string): Map<string, { casts: number; damage: nu
 }
 
 describe('HZ-BAL: regla de enfriamientos', () => {
-    it('tiempo global ≥ 1 s con enfriamiento propio; los dos hechizos de relleno siguen a 0,8 s', () => {
+    it('tiempo global ≥ 1 s con enfriamiento propio; el hechizo de relleno (Chispa) sigue a 0,8 s', () => {
         for (const s of classSpells) {
             if (s.cooldown > 0) expect(s.globalCooldown, s.id).toBeGreaterThanOrEqual(1);
             else expect(s.globalCooldown, s.id).toBe(0.8);
         }
-        expect(classSpells.filter((s) => s.cooldown === 0).map((s) => s.id).sort()).toEqual(['hunter_arrow', 'spark']);
+        expect(classSpells.filter((s) => s.cooldown === 0).map((s) => s.id).sort()).toEqual(['spark']);
     });
 
     for (const classId of CLASSES)
@@ -82,6 +83,15 @@ describe('HZ-BAL: regla de enfriamientos', () => {
             }
             expect(checked, 'hechizos medidos').toBeGreaterThanOrEqual(5);
         }, 60_000);
+});
+
+describe('CREADOR-02: Flecha de caza con enfriamiento', () => {
+    it('la carga dura más que la espera: lanzarla en cuanto vuelve sigue sumando daño', () => {
+        const s = data.rpg.spells['hunter_arrow']!;
+        const stack = s.effects.find((e) => e.type === 'selfStack')!;
+        expect(s.cooldown).toBeGreaterThan(0);
+        expect(stack.type === 'selfStack' && stack.duration).toBeGreaterThan(s.cooldown + 1);
+    });
 });
 
 describe('HZ-BAL: tope de acumulación de los potenciadores', () => {

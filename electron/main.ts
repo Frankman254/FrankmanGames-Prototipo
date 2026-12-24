@@ -49,7 +49,8 @@ function createWindow(): void {
         useContentSize: true,
         // En un monitor de 1080p la barra de tareas recorta la ventana: pantalla completa.
         fullscreen: benchMode,
-        backgroundColor: '#1b1d22',
+        // El mismo verde de la portada de arranque (index.html).
+        backgroundColor: '#0e211e',
         autoHideMenuBar: true,
         show: false,
         webPreferences: {

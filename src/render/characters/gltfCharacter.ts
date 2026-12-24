@@ -14,6 +14,7 @@ import {
     type Node,
     type Observer,
     type Scene,
+    type Mesh,
 } from '@babylonjs/core';
 import type { AssetEntry } from '../../data/worldSchema';
 import { crossedEvents, type AnimEvent } from '../../world/anim';
@@ -33,6 +34,7 @@ import {
     type BoneFit,
     type HeldSlot,
 } from './heldGear';
+import { addFaceOverlay, applyBrows, browPiece, softenFaceAlpha, type FaceMaterial } from './faceDetails';
 import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
 import { SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
 import { cordClipFor } from './setCordsMath';
@@ -41,11 +43,7 @@ import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial
 import { handGrips } from './gripPose';
 import { HandGrip } from './handGrip';
 import { dropsHair, hoodHairDrops } from './headHair';
-import {
-    SecondaryPhysics,
-    DEFAULT_CHAIN_CONFIG,
-    type Vec3,
-} from './secondaryPhysics';
+import { SecondaryPhysics, DEFAULT_CHAIN_CONFIG, type Vec3 } from './secondaryPhysics';
 
 /** Tabla de ajuste de las piezas a medida (EQ-10), por GLB (nombre sin `.glb`) y hueso. */
 const FIT = ajusteEquipo as unknown as Readonly<Record<string, Readonly<Record<string, BoneFit>>>>;
@@ -91,7 +89,10 @@ export class GltfCharacter implements CharacterModel {
     private pending: { state: AnimState; opts: PlayOptions } | null = null;
     private disposed = false;
     /** Copia del modelo: esqueleto y clips no se van con el nodo y hay que soltarlos aparte. */
-    private inst: { skeletons: Array<{ dispose(): void; returnToRest(): void }>; animationGroups: Array<{ dispose(): void }> } | null = null;
+    private inst: {
+        skeletons: Array<{ dispose(): void; returnToRest(): void }>;
+        animationGroups: Array<{ dispose(): void }>;
+    } | null = null;
     private readonly joints = new Map<string, Node>();
     /** Raíz del glTF instanciado: los sitios de `wear` se miden en su espacio. */
     private gltfRoot: Node | null = null;
@@ -195,6 +196,7 @@ export class GltfCharacter implements CharacterModel {
                         return (Math.abs(a.x) + Math.abs(a.y) + Math.abs(a.z)) / 3 / rootScale;
                     });
                 }
+                this.dressFace(scene);
                 // Físicas secundarias: buscar huesos `fis_*` y construir cadenas.
                 this.buildSecondaryPhysics();
                 this.variantTable = variantTableOf(container);
@@ -232,7 +234,9 @@ export class GltfCharacter implements CharacterModel {
                         grip.set(handGrips(look.weapon, look.offhand));
                         this.handGrip = grip;
                         if (!this.poseObserver)
-                            this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
+                            this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() =>
+                                this.applyPoseAndSecondary(),
+                            );
                     }
                 }
                 // Tras medir la mano: AGARRE-ARMAS-01 coloca el arma con esos ejes.
@@ -247,6 +251,20 @@ export class GltfCharacter implements CharacterModel {
                 }
             })
             .catch((err: unknown) => console.error(`[gltf] ${name}: no se pudo cargar`, err));
+    }
+
+    /** CREADOR-02: forma y grosor de las cejas, y la capa de rubor y pecas. */
+    private dressFace(scene: Scene): void {
+        const look = this.look;
+        if (!look) return;
+        const partOf = (m: AbstractMesh): string => m.name.slice(m.name.indexOf(':') + 1);
+        for (const m of [...this.meshes]) {
+            if (/^Ceja_/.test(partOf(m))) applyBrows(m as Mesh, look.brows, look.browThickness ?? 0);
+            else if (/^Cara_\d/.test(partOf(m)) && m.material && paletteSlot(m.material.name) === 'skin') {
+                const layer = addFaceOverlay(m as Mesh, this.entry.file, look.blush ?? 0, look.freckles ?? 0, scene);
+                if (layer) this.meshes.push(layer);
+            }
+        }
     }
 
     /**
@@ -289,11 +307,14 @@ export class GltfCharacter implements CharacterModel {
                 for (const id of set.items) {
                     fitted.add(id);
                     const slot = /_(chest|waist|feet|hands)$/.exec(id)?.[1];
-                    const drop = setId === 'iguanera' && slot === 'feet' ? ['Botas'] : (slot && SKINNED_DROPS[slot]) || [];
+                    const drop =
+                        setId === 'iguanera' && slot === 'feet' ? ['Botas'] : (slot && SKINNED_DROPS[slot]) || [];
                     for (const part of drop) skinnedDrop.add(part);
                 }
                 if (!this.poseObserver)
-                    this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
+                    this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() =>
+                        this.applyPoseAndSecondary(),
+                    );
             }
         }
         const fit = FIT[this.entry.file.replace(/^.*\//, '').replace(/\.glb$/, '')];
@@ -317,7 +338,9 @@ export class GltfCharacter implements CharacterModel {
             // La ropa del héroe asoma por las piezas a medida: la blusa tapa `Ropa` (torso y brazos),
             // la falda `Ropa2` (cadera y muslos) y el traje entero solo se quita con pecho, falda y pies.
             const slots = new Set(
-                [...fitted].filter((id) => !id.startsWith('iguanera_')).map((id) => /_(chest|waist|feet|hands|amulet|head|back|staff)$/.exec(id)?.[1]),
+                [...fitted]
+                    .filter((id) => !id.startsWith('iguanera_'))
+                    .map((id) => /_(chest|waist|feet|hands|amulet|head|back|staff)$/.exec(id)?.[1]),
             );
             const drop = [
                 ...skinnedDrop,
@@ -339,7 +362,12 @@ export class GltfCharacter implements CharacterModel {
             // AGARRE-ARMAS-01 (b): en la mano VRoid el mango cruza la palma, centrado en el puño.
             const kind = slot === 'weapon' ? look.weapon : look.offhand;
             const hold = this.handGrip?.holdMatrix(joint === HAND_JOINT.offhand ? 'L' : 'R', kind) ?? undefined;
-            const own = item && fitted.has(item) ? true : item && hand ? await attachHeld(scene, item, hand, name, hold) : false;
+            const own =
+                item && fitted.has(item)
+                    ? true
+                    : item && hand
+                      ? await attachHeld(scene, item, hand, name, hold)
+                      : false;
             if (this.disposed) return;
             const keepDesign = !own && (slot === 'weapon' ? look.weapon !== 'none' : look.offhand !== 'none');
             if (keepDesign) continue;
@@ -477,7 +505,14 @@ export class GltfCharacter implements CharacterModel {
     }
 
     /** Arranca un grupo como estado base, fundiendo el anterior. */
-    private startGroup(g: AnimationGroup, state: AnimState, key: string, loop: boolean, speed: number, spell = false): void {
+    private startGroup(
+        g: AnimationGroup,
+        state: AnimState,
+        key: string,
+        loop: boolean,
+        speed: number,
+        spell = false,
+    ): void {
         this.setPaused(false);
         // Si vuelve a un clip que aún se apagaba, deja de apagarse: al terminar lo pararía y quedaría congelado.
         this.fading = this.fading.filter((f) => f.group !== g);
@@ -633,6 +668,7 @@ export class GltfCharacter implements CharacterModel {
                 t.disableDepthWrite = true;
                 if (!slot.startsWith('brillo_')) mat.emissiveColor = GHOST_GLOW.clone();
             }
+            if (isVroidHero(this.entry.file)) softenFaceAlpha(mat as unknown as FaceMaterial);
             // PERS-PUL-01: el iris VRoid es una textura oscura; la ganancia le devuelve el color.
             const gain = paletteGain(key, this.entry.file);
             if (gain !== 1) lightIris(mat as unknown as IrisMaterial);
@@ -776,9 +812,8 @@ export class GltfCharacter implements CharacterModel {
         // Cada cadena empieza con un hueso raíz (no `fis_`) y sigue con hijos `fis_`.
         // Por simplicidad, agrupamos todos los `fis_*` en una sola cadena por ahora.
         const fisBones: Array<{ node: TransformNode; restPos: Vec3 }> = [];
-        const rootInv = this.gltfRoot instanceof TransformNode
-            ? this.gltfRoot.computeWorldMatrix(true).clone().invert()
-            : null;
+        const rootInv =
+            this.gltfRoot instanceof TransformNode ? this.gltfRoot.computeWorldMatrix(true).clone().invert() : null;
         if (!rootInv) return;
 
         for (const [name, node] of this.joints) {
@@ -810,9 +845,8 @@ export class GltfCharacter implements CharacterModel {
     private applySecondaryPhysics(): void {
         if (!this.secondaryPhys || this.secondaryBones.length === 0) return;
         const positions = this.secondaryPhys.update(0, this.inertiaVec);
-        const rootInv = this.gltfRoot instanceof TransformNode
-            ? this.gltfRoot.computeWorldMatrix(true).clone().invert()
-            : null;
+        const rootInv =
+            this.gltfRoot instanceof TransformNode ? this.gltfRoot.computeWorldMatrix(true).clone().invert() : null;
         if (!rootInv) return;
 
         for (let i = 0; i < positions.length; i++) {
@@ -827,7 +861,10 @@ export class GltfCharacter implements CharacterModel {
             // Convertir de espacio local a world.
             const worldPos = Vector3.TransformCoordinates(new Vector3(pos.x, pos.y, pos.z), rootInv);
             // Desplazamiento relativo a la posición de reposo.
-            const restWorld = Vector3.TransformCoordinates(new Vector3(bone.restPos.x, bone.restPos.y, bone.restPos.z), rootInv);
+            const restWorld = Vector3.TransformCoordinates(
+                new Vector3(bone.restPos.x, bone.restPos.y, bone.restPos.z),
+                rootInv,
+            );
             const dx = worldPos.x - restWorld.x;
             const dy = worldPos.y - restWorld.y;
             const dz = worldPos.z - restWorld.z;
@@ -836,11 +873,7 @@ export class GltfCharacter implements CharacterModel {
                 const parentInv = parent.computeWorldMatrix(true).clone().invert();
                 const currentWorld = bone.node.getAbsolutePosition();
                 const currentLocal = Vector3.TransformCoordinates(currentWorld, parentInv);
-                bone.node.position.set(
-                    currentLocal.x + dx,
-                    currentLocal.y + dy,
-                    currentLocal.z + dz,
-                );
+                bone.node.position.set(currentLocal.x + dx, currentLocal.y + dy, currentLocal.z + dz);
             }
         }
     }
@@ -908,10 +941,12 @@ export function pieceChooser(look?: CharacterLook, parts?: ReadonlySet<string>):
     // Un modelo con una sola cara (la cabeza anime de PJ-H04) la usa para cualquier variante.
     const wantedFace = `Cara_${look?.face ?? 0}`;
     const face = !parts || parts.has(wantedFace) ? wantedFace : 'Cara_0';
+    const wantedBrow = browPiece(look?.brows);
+    const brow = !parts || parts.has(wantedBrow) ? wantedBrow : 'Ceja_natural';
     let firstHair: string | null = null;
     return (part) => {
         if (/^Cara_\d+$/.test(part)) return part === face;
-        if (/^Ceja_[a-z]+$/.test(part)) return part === `Ceja_${look?.brows ?? 'natural'}`;
+        if (/^Ceja_[a-z]+$/.test(part)) return part === brow;
         if (!/^Pelo_(short|long|bun)$/.test(part)) return true;
         if (look?.hairCut !== undefined) return part === `Pelo_${look.hairCut}`;
         firstHair ??= part;
@@ -939,9 +974,9 @@ function freshWorld(node: Node): Matrix {
 function variantTableOf(container: AssetContainer): Map<string, Map<string, Material>> {
     const out = new Map<string, Map<string, Material>>();
     for (const root of container.meshes) {
-        const meta = (root as unknown as { _internalMetadata?: { gltf?: Record<string, unknown> } })._internalMetadata?.gltf?.[
-            'KHR_materials_variants'
-        ] as { variants?: Record<string, Array<{ mesh: AbstractMesh; material: Material }>> } | undefined;
+        const meta = (root as unknown as { _internalMetadata?: { gltf?: Record<string, unknown> } })._internalMetadata
+            ?.gltf?.['KHR_materials_variants'] as
+            { variants?: Record<string, Array<{ mesh: AbstractMesh; material: Material }>> } | undefined;
         if (!meta?.variants) continue;
         for (const [variant, entries] of Object.entries(meta.variants)) {
             const byMesh = out.get(variant) ?? new Map<string, Material>();

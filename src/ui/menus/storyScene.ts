@@ -1,19 +1,25 @@
 // RUMBO-01 (creador, 2026-12-20, preguntas 1–3): escenas de texto del inicio de la historia.
-// El naufragio son tarjetas sobre fondo negro al entrar en una partida nueva; la marca de la
+// El naufragio son frases sobre su imagen (`shipwreckArt.ts`) al entrar en una partida nueva; la marca de la
 // orilla, una tarjeta breve al llegar a ella. Qué toca lo decide `src/rpg/rumbo.ts`; aquí solo
 // se pinta. Clic, Espacio o Intro siguen; Esc salta. Al terminar no vuelve a salir.
 // REB-19: la pregunta del tutorial es una tarjeta con dos botones; Esc elige el segundo (saltar).
 import { tr } from '../../i18n';
 import type { UiContext } from './context';
 import { h } from './dom';
+import { ShipwreckArt, shotFor } from './shipwreckArt';
 import './storyScene.css';
 
 type Scene = NonNullable<ReturnType<NonNullable<ReturnType<UiContext['session']>['storyScene']>>>;
+
+/** Lo mismo que tarda `.story-scene.leaving` en desaparecer. */
+const LEAVE_MS = 900;
 
 export class StoryScenePanel {
     readonly el: HTMLElement;
     private scene: Scene | null = null;
     private index = 0;
+    private art: ShipwreckArt | null = null;
+    private closing: ReturnType<typeof setTimeout> | null = null;
 
     constructor(private readonly ctx: UiContext) {
         this.el = h('div.story-scene');
@@ -33,9 +39,11 @@ export class StoryScenePanel {
 
     /** Cada fotograma: abre la escena pendiente de la sesión, si la hay. */
     update(): void {
-        if (this.scene) return;
+        // Se espera a que el naufragio termine de fundirse antes de abrir la siguiente tarjeta.
+        if (this.scene || this.closing !== null) return;
         const s = this.ctx.session().storyScene?.() ?? null;
         if (!s || s.lines.length === 0) return;
+        this.clear();
         this.scene = s;
         this.index = 0;
         this.paint();
@@ -43,6 +51,7 @@ export class StoryScenePanel {
 
     dispose(): void {
         window.removeEventListener('keydown', this.onKey, true);
+        this.clear();
         this.el.remove();
     }
 
@@ -77,9 +86,21 @@ export class StoryScenePanel {
         const s = this.scene;
         if (!s) return;
         this.scene = null;
+        if (this.art) {
+            // El naufragio se funde con el mundo; mientras se va, ya no recibe clics.
+            this.el.classList.add('leaving');
+            this.closing = setTimeout(() => this.clear(), LEAVE_MS);
+        } else this.clear();
+        this.ctx.session().closeStoryScene?.(s.id, choice);
+    }
+
+    private clear(): void {
+        if (this.closing !== null) clearTimeout(this.closing);
+        this.closing = null;
+        this.art?.stop();
+        this.art = null;
         this.el.hidden = true;
         this.el.replaceChildren();
-        this.ctx.session().closeStoryScene?.(s.id, choice);
     }
 
     private paint(): void {
@@ -116,7 +137,12 @@ export class StoryScenePanel {
             s.style === 'shipwreck'
                 ? tr(last ? 'Clic o Espacio para despertar' : 'Clic o Espacio para seguir · Esc para saltar')
                 : tr('Clic o Espacio para continuar');
+        if (s.style === 'shipwreck') {
+            this.art ??= new ShipwreckArt();
+            this.art.show(shotFor(this.index, s.lines.length));
+        }
         this.el.replaceChildren(
+            ...(this.art ? [this.art.el] : []),
             h(
                 'div.ss-card',
                 null,

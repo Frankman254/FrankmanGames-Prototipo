@@ -2,7 +2,14 @@
 // apariencia elegida y lo que lleva puesto. Lo usan la vista del mundo (`arenaView`) y la
 // vista previa del inventario (UI-06), así las dos enseñan el mismo personaje.
 import type { AnimationDataDef, AssetEntry, AssetManifest, Palette } from '../../data/worldSchema';
-import { appearanceKey, appearanceShapeKey, bodyScale, defaultAppearance, hexRgb, type Appearance } from '../../rpg/appearance';
+import {
+    appearanceKey,
+    appearanceShapeKey,
+    bodyScale,
+    defaultAppearance,
+    hexRgb,
+    type Appearance,
+} from '../../rpg/appearance';
 import type { Character } from '../../rpg/character';
 import type { CharacterSex } from '../../rpg/contracts';
 import { lookFor, lookKey, withGear, type CharacterLook } from '../../world/look';
@@ -104,6 +111,9 @@ export function lookSpecFor(ch: PlayerLookInput, chars: PlayerChars): PlayerLook
     look.face = chosen.face;
     look.hairCut = chosen.hair;
     look.brows = chosen.brows;
+    look.browThickness = chosen.browThickness;
+    look.blush = chosen.blush;
+    look.freckles = chosen.freckles;
     const scale = bodyScale(chosen);
     if (scale[0] !== 1 || scale[1] !== 1) look.bodyScale = scale;
     // Los colores elegidos tiñen piel, pelo y ropa; `gear` sigue siendo el de la clase.

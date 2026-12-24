@@ -117,9 +117,11 @@ export function registerStaticGlb(data: ArrayBuffer, linearVertexColors = false)
 }
 
 /** Se llama una vez al arrancar, antes de crear la escena. */
-export async function loadStaticModels(): Promise<void> {
+export async function loadStaticModels(progress?: (fraction: number) => void): Promise<void> {
+    const files = Object.entries(STATIC_FILES);
+    let done = 0;
     await Promise.all(
-        Object.entries(STATIC_FILES).map(async ([file, url]) => {
+        files.map(async ([file, url]) => {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`[modelos] no se pudo leer ${url}: ${res.status}`);
             const linearVertexColors = [
@@ -135,6 +137,7 @@ export async function loadStaticModels(): Promise<void> {
                 '/assets/models/mazmorra.glb',
             ].includes(file);
             registerStaticGlb(await res.arrayBuffer(), linearVertexColors);
+            progress?.(++done / files.length);
         }),
     );
 }

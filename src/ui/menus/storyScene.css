@@ -1,4 +1,4 @@
-/* RUMBO-01: escenas de texto del inicio (naufragio sobre negro; marca de la orilla en tarjeta). */
+/* RUMBO-01: escenas de texto del inicio (naufragio ilustrado; marca de la orilla en tarjeta). */
 .story-scene {
     position: absolute;
     inset: 0;
@@ -18,7 +18,33 @@
     display: none;
 }
 .story-scene.shipwreck {
-    background: #000;
+    align-items: flex-end;
+    background: #04090c;
+    transition: opacity 0.9s ease;
+}
+.story-scene.shipwreck.leaving {
+    opacity: 0;
+    pointer-events: none;
+}
+.story-scene .ss-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* La frase va en el tercio de abajo, sobre un velo que asegura la lectura en cualquier plano. */
+.story-scene.shipwreck::after {
+    content: '';
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(180deg, rgba(3, 9, 12, 0), rgba(3, 9, 12, 0.78) 55%, rgba(3, 9, 12, 0.94));
+}
+.story-scene.shipwreck .ss-card {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    padding-bottom: 7vh;
 }
 .story-scene.note {
     /* Arriba, bajo el nombre de la zona: no tapa la marca ni el aviso de equipo. */
@@ -46,7 +72,9 @@
     animation: story-scene-in 1.1s ease-out both;
 }
 .story-scene.shipwreck .ss-text {
-    font-size: calc(22px * var(--ui-scale, 1));
+    font-size: calc(27px * var(--ui-scale, 1));
+    text-wrap: balance;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
 }
 .story-scene.note .ss-text {
     color: var(--ink);
@@ -71,6 +99,9 @@
     margin-top: 14px;
     font-size: var(--fs-base, 13px);
     color: rgba(239, 230, 207, 0.45);
+}
+.story-scene.shipwreck .ss-hint {
+    color: rgba(239, 230, 207, 0.7);
 }
 .story-scene.note .ss-hint {
     color: var(--ink-faint);
@@ -128,7 +159,14 @@
         transform: none;
     }
 }
+/* `shipwreckArt.ts` lee `--still`: un fotograma fijo por plano cuando no se quieren animaciones. */
+html.no-ui-anim .story-scene .ss-art {
+    --still: 1;
+}
 @media (prefers-reduced-motion: reduce) {
+    .story-scene .ss-art {
+        --still: 1;
+    }
     .story-scene .ss-text {
         animation: none;
     }
@@ -156,4 +194,9 @@
 /* REB-19: el paso del tutorial, con el formato de la línea de rumbo. */
 .quest-tracker .qt-rumbo + .qt-tutorial {
     margin-top: 4px;
+}
+
+/* Durante el naufragio no hay nada que abrir: la fila de botones del sistema se aparta. */
+body:has(.story-scene.shipwreck:not([hidden])) .sys-menu {
+    visibility: hidden;
 }

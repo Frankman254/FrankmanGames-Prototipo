@@ -51,6 +51,9 @@ describe('aspecto del personaje', () => {
             cloth: '9c2f2f',
             trim: '1f2226',
             brows: 'arched' as const,
+            browThickness: 0.6,
+            blush: 0.35,
+            freckles: 0.8,
             eyes: '3c6e8f',
             height: 0.4,
             build: -0.25,
@@ -68,7 +71,16 @@ describe('aspecto del personaje', () => {
         const old = { face: 1, hair: 'long' as const, skin: 'f2d4ba', hairColor: 'a8743a', cloth: '2f6f8f', trim: '33416e' };
         const save = f.newGame('mangrove_hunter', 'Lía', 5, 'femenino').save();
         const loaded = f.load({ ...save, appearance: old as never }, 5).character.appearance;
-        expect(loaded).toEqual({ ...old, brows: 'natural', eyes: EYE_COLORS[0], height: 0, build: 0 });
+        expect(loaded).toEqual({
+            ...old,
+            brows: 'natural',
+            browThickness: 0,
+            blush: 0.4,
+            freckles: 0,
+            eyes: EYE_COLORS[0],
+            height: 0,
+            build: 0,
+        });
     });
 
     it('altura y complexión: fuera de rango se recortan y dan la escala de data/', () => {

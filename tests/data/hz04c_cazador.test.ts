@@ -75,7 +75,8 @@ describe('HZ-04c-cazador: 32 hechizos del Cazador del Manglar', () => {
     expect(ss).toBeDefined();
     expect(ss!.percent).toBe(25);
     expect(ss!.max).toBe(2);
-    expect(ss!.duration).toBe(6);
+    // CREADOR-02 (2026-12-24): con 6 s de enfriamiento, la carga pasa de 6 a 10 s.
+    expect(ss!.duration).toBe(10);
   });
 
   it('eel_arrow tiene chain con onlyStatus soaked', () => {

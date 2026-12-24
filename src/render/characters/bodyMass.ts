@@ -3,7 +3,14 @@
 // los muslos que en los antebrazos, y nada en cabeza, manos y pies. Se hace con un objetivo de
 // morph propio de cada copia del modelo (las copias no comparten el MorphTargetManager).
 // Cuando OMP-PJ-01 traiga las shape keys `cuerpo_delgado`/`cuerpo_robusto`, se usarán ellas.
-import { MorphTarget, MorphTargetManager, VertexBuffer, type AbstractMesh, type Bone, type Mesh } from '@babylonjs/core';
+import {
+    MorphTarget,
+    MorphTargetManager,
+    VertexBuffer,
+    type AbstractMesh,
+    type Bone,
+    type Mesh,
+} from '@babylonjs/core';
 
 /** Cuánto se hincha cada hueso (0 = nada, 1 = todo). Vale para el esqueleto FG y el de UBC. */
 export function boneMass(name: string): number {
@@ -67,6 +74,110 @@ export function inflatePositions(
     return out;
 }
 
+/** Tramo de hueso en reposo (mismas unidades que los vértices), con su masa y su radio de influencia. */
+export interface MassSegment {
+    a: readonly [number, number, number];
+    b: readonly [number, number, number];
+    mass: number;
+    /** Grosor típico del miembro: pondera la distancia, para que el tronco mande cerca del brazo. */
+    radius: number;
+}
+
+/**
+ * Tramos del cuerpo: hueso → hueso donde acaba. Los que no tienen masa (cabeza, manos, pies)
+ * también cuentan: frenan el campo a su alrededor.
+ */
+const SEGMENTS: readonly { from: string; to: string; radius: number; extend?: number }[] = [
+    { from: 'hips', to: 'spine_02', radius: 0.15 },
+    { from: 'spine_02', to: 'chest', radius: 0.14 },
+    { from: 'chest', to: 'neck', radius: 0.14 },
+    { from: 'neck', to: 'head', radius: 0.05 },
+    { from: 'head', to: 'head', radius: 0.12, extend: 0.18 },
+    ...(['L', 'R'] as const).flatMap((s) => [
+        { from: `upperArm${s}`, to: `foreArm${s}`, radius: 0.05 },
+        { from: `foreArm${s}`, to: `hand${s}`, radius: 0.04 },
+        { from: `hand${s}`, to: `middle_03${s}`, radius: 0.05 },
+        { from: `thigh${s}`, to: `shin${s}`, radius: 0.09 },
+        { from: `shin${s}`, to: `foot${s}`, radius: 0.06 },
+        { from: `foot${s}`, to: `ball${s}`, radius: 0.06 },
+    ]),
+];
+
+/** Tramos de un esqueleto a partir de dónde está cada hueso en reposo; null si no es el de los héroes. */
+export function massSegments(
+    at: (bone: string) => readonly [number, number, number] | undefined,
+    unitsPerMeter = 1,
+): MassSegment[] | null {
+    const out: MassSegment[] = [];
+    for (const s of SEGMENTS) {
+        const a = at(s.from);
+        const end = at(s.to);
+        if (!a || !end) return null;
+        const b = s.extend ? ([end[0], end[1] + s.extend * unitsPerMeter, end[2]] as const) : end;
+        out.push({ a, b, mass: boneMass(s.from), radius: s.radius * unitsPerMeter });
+    }
+    return out;
+}
+
+/**
+ * Desplaza por un campo que sólo depende de DÓNDE está el punto, no de la malla: se aleja (o se
+ * acerca) del eje del miembro más próximo. Piel, camisa, forro y cinto que están juntos se mueven
+ * juntos, y lo que estaba encima sigue encima; empujar cada prenda por su propia normal hacía que
+ * las de tela fina, con cara interior, se metieran en el cuerpo delgado (creador, 2026-12-24).
+ * Junto al eje el paso se acorta para que nada lo cruce.
+ */
+export function shiftByField(
+    positions: ArrayLike<number>,
+    segments: readonly MassSegment[],
+    amount: number,
+    unitsPerMeter = 1,
+): Float32Array {
+    const out = Float32Array.from(positions);
+    const soft = 0.035 * unitsPerMeter;
+    for (let i = 0; i < out.length; i += 3) {
+        const x = positions[i]!;
+        const y = positions[i + 1]!;
+        const z = positions[i + 2]!;
+        let total = 0;
+        let mx = 0;
+        let my = 0;
+        let mz = 0;
+        for (const s of segments) {
+            const ax = s.b[0] - s.a[0];
+            const ay = s.b[1] - s.a[1];
+            const az = s.b[2] - s.a[2];
+            const len2 = ax * ax + ay * ay + az * az || 1e-9;
+            const t = Math.max(0, Math.min(1, ((x - s.a[0]) * ax + (y - s.a[1]) * ay + (z - s.a[2]) * az) / len2));
+            const dx = x - s.a[0] - ax * t;
+            const dy = y - s.a[1] - ay * t;
+            const dz = z - s.a[2] - az * t;
+            const r = Math.hypot(dx, dy, dz);
+            const q = r / s.radius;
+            const w = 1 / (0.02 + q * q * q * q);
+            total += w;
+            if (s.mass <= 0) continue;
+            const k = (w * s.mass) / (r + soft);
+            mx += dx * k;
+            my += dy * k;
+            mz += dz * k;
+        }
+        out[i] = x + (amount * mx) / total;
+        out[i + 1] = y + (amount * my) / total;
+        out[i + 2] = z + (amount * mz) / total;
+    }
+    return out;
+}
+
+/** Dónde está cada hueso en reposo, en el espacio de los vértices (de la matriz de enlace). */
+function restSegments(bones: readonly Bone[], unitsPerMeter: number): MassSegment[] | null {
+    const at = new Map<string, readonly [number, number, number]>();
+    for (const b of bones) {
+        const m = b.getAbsoluteInverseBindMatrix().clone().invert().m;
+        at.set(b.name.slice(b.name.indexOf(':') + 1), [m[12]!, m[13]!, m[14]!]);
+    }
+    return massSegments((n) => at.get(n), unitsPerMeter);
+}
+
 /** Metros que gana (o pierde) el tronco para una escala de ancho `sxz` de `bodyScale`. */
 export function massMeters(sxz: number): number {
     const v = sxz - 1;
@@ -82,7 +193,11 @@ export function residualWidth(sxz: number): number {
  * Añade a cada malla con piel un objetivo de morph con la masa ya aplicada (influencia 1).
  * `metersPerUnit(mesh)` convierte unidades locales de la malla a metros.
  */
-export function applyBodyMass(meshes: readonly AbstractMesh[], meters: number, metersPerUnit: (m: AbstractMesh) => number): number {
+export function applyBodyMass(
+    meshes: readonly AbstractMesh[],
+    meters: number,
+    metersPerUnit: (m: AbstractMesh) => number,
+): number {
     if (Math.abs(meters) < 1e-4) return 0;
     let done = 0;
     for (const am of meshes) {
@@ -97,16 +212,19 @@ export function applyBodyMass(meshes: readonly AbstractMesh[], meters: number, m
         const mass = sk.bones.map((b) => chainMass(b));
         if (!mass.some((v) => v > 0)) continue;
         const unit = metersPerUnit(mesh) || 1;
-        const moved = inflatePositions(
-            pos,
-            nor,
-            idx,
-            wgt,
-            (b) => mass[b] ?? 0,
-            meters / unit,
-            mesh.getVerticesData(VertexBuffer.MatricesIndicesExtraKind) ?? undefined,
-            mesh.getVerticesData(VertexBuffer.MatricesWeightsExtraKind) ?? undefined,
-        );
+        const segments = restSegments(sk.bones, 1 / unit);
+        const moved = segments
+            ? shiftByField(pos, segments, meters / unit, 1 / unit)
+            : inflatePositions(
+                  pos,
+                  nor,
+                  idx,
+                  wgt,
+                  (b) => mass[b] ?? 0,
+                  meters / unit,
+                  mesh.getVerticesData(VertexBuffer.MatricesIndicesExtraKind) ?? undefined,
+                  mesh.getVerticesData(VertexBuffer.MatricesWeightsExtraKind) ?? undefined,
+              );
         const mgr = mesh.morphTargetManager ?? new MorphTargetManager(mesh.getScene());
         const target = new MorphTarget('complexion', 1, mesh.getScene());
         target.setPositions(moved);

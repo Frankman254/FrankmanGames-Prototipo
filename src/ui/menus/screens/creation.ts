@@ -155,18 +155,23 @@ function faceIcon(face: number, skin: string, hair: string, eyes: string): strin
 }
 
 /** Ojos con la forma de ceja elegida. */
-function browIcon(style: BrowStyle, hair: string): string {
+function browIcon(style: BrowStyle, hair: string, thickness: number): string {
     const d: Record<BrowStyle, { path: string; w: number }> = {
         natural: { path: 'M5 13c3-2.5 7-3 11-1.5', w: 2.2 },
         thick: { path: 'M4.5 13.5c3.5-3 8-3.4 12-1.5', w: 3.6 },
         thin: { path: 'M5.5 12.5c3-1.8 7-2.2 10.5-1', w: 1.2 },
         arched: { path: 'M5 14c2-4.5 7-5.5 11-2', w: 2 },
+        straight: { path: 'M4.5 12h12', w: 2.2 },
+        angled: { path: 'M4.5 11.5 8 8.8 16.5 14', w: 2.4 },
+        round: { path: 'M5 14c1.5-5.5 9.5-5.5 11 0', w: 2.2 },
+        sad: { path: 'M4.5 15.5c3-1 8-3.5 12-6', w: 2.2 },
+        short: { path: 'M9 12.5c2-1 4.5-1.4 7.5-.8', w: 3.2 },
     };
     const b = d[style];
     const eye = (x: number): string =>
         `<ellipse cx="${x}" cy="20" rx="4.2" ry="2.6" fill="#f3ece2"/><circle cx="${x}" cy="20" r="1.8" fill="#2a1d14"/>`;
     const brow = (tx: number, flip: boolean): string =>
-        `<path d="${b.path}" transform="translate(${tx} 0)${flip ? ' scale(-1 1) translate(-21 0)' : ''}" stroke="#${hair}" stroke-width="${b.w}" fill="none" stroke-linecap="round"/>`;
+        `<path d="${b.path}" transform="translate(${tx} 0)${flip ? ' scale(-1 1) translate(-21 0)' : ''}" stroke="#${hair}" stroke-width="${(b.w * (1 + thickness * (thickness > 0 ? 0.9 : 0.45))).toFixed(2)}" fill="none" stroke-linecap="round"/>`;
     return `<svg viewBox="0 0 42 28" aria-hidden="true">${brow(0, false)}${brow(21, true)}${eye(10.5)}${eye(31.5)}</svg>`;
 }
 
@@ -409,14 +414,27 @@ export function creationScreen(
                 return b;
             }),
         );
-    const slider = (label: string, key: 'height' | 'build', ends: [string, string]): HTMLElement => {
+    type SliderKey = 'height' | 'build' | 'browThickness' | 'blush' | 'freckles';
+    const slider = (
+        label: string,
+        key: SliderKey,
+        ends: [string, string],
+        range: { min: number; zero: string } = { min: -100, zero: 'Media' },
+        onChange?: () => void,
+    ): HTMLElement => {
         const out = h('b.cr-slider-val');
         const showVal = (v: number): void => {
-            out.textContent = v === 0 ? 'Media' : `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
+            input.style.setProperty('--fill', `${((v * 100 - range.min) / (100 - range.min)) * 100}%`);
+            out.textContent =
+                v === 0
+                    ? tr(range.zero)
+                    : range.min === 0
+                      ? `${Math.round(v * 100)} %`
+                      : `${v > 0 ? '+' : ''}${Math.round(v * 100)}`;
         };
         const input = h('input.cr-slider', {
             type: 'range',
-            min: -100,
+            min: range.min,
             max: 100,
             step: 5,
             value: Math.round(look[key] * 100),
@@ -429,6 +447,7 @@ export function creationScreen(
             touched = true;
             showVal(v);
             refresh();
+            onChange?.();
         });
         input.addEventListener('dblclick', () => {
             input.value = '0';
@@ -436,7 +455,7 @@ export function creationScreen(
         });
         return section(
             label,
-            !MODEL_SUPPORT[key],
+            key === 'height' || key === 'build' ? !MODEL_SUPPORT[key] : false,
             h(
                 'div.cr-slider-row',
                 null,
@@ -446,6 +465,11 @@ export function creationScreen(
                 out,
             ),
         );
+    };
+    const browSection = (...a: Parameters<typeof section>): HTMLElement => {
+        const el = section(...a);
+        el.classList.add('cr-brows');
+        return el;
     };
     const renderTabs = (): void => {
         clear(tabsRow);
@@ -461,7 +485,7 @@ export function creationScreen(
             b.addEventListener('click', () => {
                 tab = t.id;
                 // Cara y pelo se ven mejor de cerca.
-                preview?.focus?.(tab === 'cara' || tab === 'pelo' ? 'face' : 'body');
+                preview?.focus?.(tab === 'cara' ? 'face' : tab === 'pelo' ? 'hair' : 'body');
                 renderTabs();
                 renderLook();
             });
@@ -489,7 +513,7 @@ export function creationScreen(
                         (i) => faceIcon(i, look.skin, look.hairColor, look.eyes),
                     ),
                 ),
-                section(
+                browSection(
                     'Cejas',
                     !MODEL_SUPPORT.brows,
                     tiles(
@@ -497,9 +521,17 @@ export function creationScreen(
                         look.brows,
                         (b) => BROW_LABEL[b],
                         (b) => set({ brows: b }),
-                        (b) => browIcon(b, look.hairColor),
+                        (b) => browIcon(b, look.hairColor, look.browThickness),
                     ),
                 ),
+                slider('Grosor de las cejas', 'browThickness', ['Finas', 'Gruesas'], undefined, () => {
+                    // Los dibujos de las formas enseñan el grosor elegido.
+                    pane.querySelectorAll('.cr-brows .cr-tile-ic').forEach((ic, i) => {
+                        ic.innerHTML = browIcon(BROW_STYLES[i]!, look.hairColor, look.browThickness);
+                    });
+                }),
+                slider('Rubor', 'blush', ['Nada', 'Intenso'], { min: 0, zero: 'Nada' }),
+                slider('Pecas', 'freckles', ['Nada', 'Intensas'], { min: 0, zero: 'Nada' }),
                 section('Color de ojos', !MODEL_SUPPORT.eyes, colorPicker('eyes', EYE_COLORS, 'Color de ojos')),
             );
         } else if (tab === 'pelo') {
@@ -511,7 +543,11 @@ export function creationScreen(
                         HAIR_CUTS,
                         look.hair,
                         (c) => HAIR_CUT_LABEL[c],
-                        (c) => set({ hair: c }),
+                        (c) => {
+                            set({ hair: c });
+                            // El largo y el moño se ven por detrás: se gira un momento y vuelve solo.
+                            preview?.showBack?.();
+                        },
                         (c) => hairIcon(c, look.skin, look.hairColor),
                     ),
                 ),
@@ -542,6 +578,10 @@ export function creationScreen(
             cloth: pickOne(CLOTH_COLORS),
             trim: pickOne(CLOTH_COLORS),
             brows: pickOne(BROW_STYLES),
+            browThickness: Math.round((Math.random() * 1.2 - 0.4) * 20) / 20,
+            // La mayoría sin rubor ni pecas: así, cuando salen, se notan.
+            blush: Math.random() < 0.5 ? 0 : Math.round(Math.random() * 12) / 20,
+            freckles: Math.random() < 0.7 ? 0 : Math.round((0.3 + Math.random() * 0.7) * 20) / 20,
             eyes: pickOne(EYE_COLORS),
             height: step(),
             build: step(),

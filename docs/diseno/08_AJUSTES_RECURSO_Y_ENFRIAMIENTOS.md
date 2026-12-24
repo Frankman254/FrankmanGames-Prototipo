@@ -49,6 +49,7 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
 1. **Enfriamiento proporcional a la potencia.** El enfriamiento es al menos el daño medio por lanzamiento a nivel 200 dividido entre 60, redondeado hacia arriba al medio segundo. Solo sube cifras; nunca baja ninguna. Es la idea del creador: los golpes más potentes tardan más en volver.
 2. **Enfriamiento global de al menos 1 s** en todo hechizo con enfriamiento propio (antes, de 0,5 a 0,8 s). Es lo que de verdad limita la apertura que lanza toda la barra, porque marca el ritmo: un hechizo por segundo.
 3. **Los hechizos de relleno sin enfriamiento propio** (Chispa y Flecha del cazador) conservan 0,8 s. Su límite es el recurso: el coste dividido entre el enfriamiento global debe superar la regeneración.
+   - **Cambio del creador (2026-12-24):** Flecha de caza (`hunter_arrow`) deja de ser relleno. Con las reglas 1 y 2 le tocan 6 s de enfriamiento (345 de daño por lanzamiento) y 1 s de global. Su Carga pasa de 6 a 10 s para que se siga acumulando. Solo Chispa queda sin enfriamiento.
 
 **Hechizos que suben** (potencia = daño medio por lanzamiento a nivel 200):
 

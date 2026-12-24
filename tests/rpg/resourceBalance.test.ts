@@ -39,10 +39,8 @@ describe('presupuesto de recursos', () => {
     });
 
     it('los ataques sin enfriamiento consumen más de lo que regenera una inversión alta', () => {
-        for (const [classId, spellId] of [
-            ['storm_weaver', 'spark'],
-            ['mangrove_hunter', 'hunter_arrow'],
-        ] as const) {
+        // Flecha de caza salió de esta lista: tiene enfriamiento propio desde 2026-12-24 (creador).
+        for (const [classId, spellId] of [['storm_weaver', 'spark']] as const) {
             const c = hero(classId, 145);
             const s = compileSpell(data.rpg, data.rpg.spells[spellId]!, 5);
             expect(s.cost / s.globalCooldown, spellId).toBeGreaterThan(c.stats.get('resourceRegen'));

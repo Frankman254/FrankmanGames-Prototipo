@@ -300,3 +300,10 @@ Respuesta literal a «¿Qué ambientes activo en La Cocuyera?»: «A y C» (AUD-
 - **A, noche en la charca:** ambiente de la zona de noche.
 - **C, Cueva de los Cocuyos:** ambiente dentro de la Cueva, sin el de fuera.
 - **B, día en la charca**, no se elige: de día sigue el ambiente actual.
+
+## Decisión del creador (2026-12-24): Flecha de caza con enfriamiento
+
+Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso en dofus equivale a 0 pa practicamente asi que debes ponerle enfriamiento».
+
+- **Flecha de caza tiene enfriamiento propio.** Deja de ser la excepción de la regla del 2026-12-09. Los 6 s, que salen de esa regla, y la Carga de 10 s son `PROPUESTA` (HZ-FLECHA-CD).
+- **Los efectos visuales de los hechizos quedan aprobados** (HZ-PUL-FX): «ya vi las animaciones y efectos de los hechizos estan buenos».

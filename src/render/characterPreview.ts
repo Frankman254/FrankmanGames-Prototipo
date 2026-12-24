@@ -34,6 +34,11 @@ const GESTURES = ['cast', 'attack'] as const;
 const FRONT_ALPHA = 0.35;
 /** Segundos sin tocarlo tras los que vuelve poco a poco al frente. */
 const RETURN_AFTER = 4;
+/** Lo que se queda enseñando el peinado por detrás, algo de lado. */
+const BACK_SECONDS = 2.6;
+const BACK_ALPHA = FRONT_ALPHA + Math.PI * 0.86;
+/** Inclinación de la cámara: de cerca baja a la altura de los ojos. */
+const BETA = { body: 1.42, hair: 1.46, face: 1.54 } as const;
 
 let activePreview: CharacterPreview | null = null;
 
@@ -63,8 +68,10 @@ export class CharacterPreview {
     private gestureIx = 0;
     private dragging = false;
     private sinceDrag = RETURN_AFTER;
+    /** Segundos que le quedan de espaldas (`showBack`). */
+    private backFor = 0;
     /** Encuadre: el cuerpo entero o la cabeza (creación: pestañas de cara y pelo). */
-    private focusPart: 'body' | 'face' = 'body';
+    private focusPart: 'body' | 'face' | 'hair' = 'body';
     private hasShowcase = false;
     private modelHeight = 1.9;
     /** Cuadros dibujados desde que se abrió (para medir). */
@@ -100,6 +107,8 @@ export class CharacterPreview {
         this.camera.lowerBetaLimit = 1.0;
         this.camera.upperBetaLimit = 1.7;
         this.camera.fov = 0.6;
+        // De cerca (pestaña Cara) la cabeza queda a menos de un metro.
+        this.camera.minZ = 0.1;
         const sky = new HemisphericLight('previewSky', new Vector3(0.1, 1, 0.2), this.scene);
         sky.intensity = 0.85;
         sky.groundColor = new Color3(0.32, 0.28, 0.26);
@@ -117,6 +126,7 @@ export class CharacterPreview {
         let lastX = 0;
         this.canvas.addEventListener('pointerdown', (e) => {
             this.dragging = true;
+            this.backFor = 0;
             lastX = e.clientX;
             this.canvas.setPointerCapture(e.pointerId);
         });
@@ -134,9 +144,15 @@ export class CharacterPreview {
         this.canvas.addEventListener('dblclick', () => (this.camera.alpha = FRONT_ALPHA));
     }
 
+    /** Enseña la espalda un momento (peinados) y vuelve solo al frente. */
+    showBack(): void {
+        this.backFor = BACK_SECONDS;
+    }
+
     /** Gira el personaje (radianes; positivo, hacia la derecha) como si se arrastrara. */
     turn(rad: number): void {
         this.camera.alpha -= rad;
+        this.backFor = 0;
         this.sinceDrag = 0;
     }
 
@@ -324,14 +340,16 @@ export class CharacterPreview {
     private framing(): [number, number] {
         const hgt = this.modelHeight;
         return this.focusPart === 'face'
-            ? [hgt * 0.84, hgt * 1.05]
-            : this.hasShowcase
-              ? [hgt * 0.37, hgt * 2.25]
-              : [hgt * 0.5, hgt * 2.2];
+            ? [hgt * 0.87, hgt * 0.62]
+            : this.focusPart === 'hair'
+              ? [hgt * 0.8, hgt * 0.95]
+              : this.hasShowcase
+                ? [hgt * 0.37, hgt * 2.25]
+                : [hgt * 0.5, hgt * 2.2];
     }
 
     /** Acerca la cámara a la cabeza o la vuelve al cuerpo entero (con transición). */
-    focus(part: 'body' | 'face'): void {
+    focus(part: 'body' | 'face' | 'hair'): void {
         this.focusPart = part;
     }
 
@@ -353,6 +371,12 @@ export class CharacterPreview {
         this.engine.stopRenderLoop();
     }
 
+    /** Un paso de giro hacia `alpha`, por el lado más corto. */
+    private turnTowards(alpha: number, step: number): void {
+        const d = Math.atan2(Math.sin(alpha - this.camera.alpha), Math.cos(alpha - this.camera.alpha));
+        this.camera.alpha += d * Math.min(1, step);
+    }
+
     private tick(): void {
         const now = performance.now();
         this.acc += now - this.last;
@@ -372,15 +396,18 @@ export class CharacterPreview {
         }
         // Tras girarlo a mano, vuelve solo al frente (por el lado más corto).
         if (this.dragging) this.sinceDrag = 0;
-        else if ((this.sinceDrag += dt) > RETURN_AFTER) {
-            const d = Math.atan2(Math.sin(FRONT_ALPHA - this.camera.alpha), Math.cos(FRONT_ALPHA - this.camera.alpha));
-            this.camera.alpha += d * Math.min(1, dt * 2.5);
-        }
+        else if (this.backFor > 0) {
+            // Mientras carga el peinado nuevo no corre el tiempo.
+            if (!this.pending) this.backFor -= dt;
+            this.turnTowards(BACK_ALPHA, dt * 5);
+            if (this.backFor <= 0) this.sinceDrag = RETURN_AFTER;
+        } else if ((this.sinceDrag += dt) > RETURN_AFTER) this.turnTowards(FRONT_ALPHA, dt * 2.5);
         // Transición suave hacia el encuadre pedido.
         const [ty, tr] = this.framing();
         const k = Math.min(1, dt * 6);
         this.camera.target.y += (ty - this.camera.target.y) * k;
         this.camera.radius += (tr - this.camera.radius) * k;
+        this.camera.beta += (BETA[this.focusPart] - this.camera.beta) * k;
         const m = this.model;
         if (m) {
             this.nextGesture -= dt;

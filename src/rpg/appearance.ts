@@ -7,7 +7,17 @@ import type { CharacterSex } from './contracts';
 
 export const HAIR_CUTS = ['short', 'long', 'bun', 'bald'] as const;
 export type HairCut = (typeof HAIR_CUTS)[number];
-export const BROW_STYLES = ['natural', 'thick', 'thin', 'arched'] as const;
+export const BROW_STYLES = [
+    'natural',
+    'thick',
+    'thin',
+    'arched',
+    'straight',
+    'angled',
+    'round',
+    'sad',
+    'short',
+] as const;
 export type BrowStyle = (typeof BROW_STYLES)[number];
 
 export interface Appearance {
@@ -21,6 +31,11 @@ export interface Appearance {
     trim: string;
     /** Forma de las cejas. */
     brows: BrowStyle;
+    /** Grosor de las cejas, de -1 a 1 (0 = el de la forma). */
+    browThickness: number;
+    /** Rubor de las mejillas y pecas, de 0 (nada) a 1. */
+    blush: number;
+    freckles: number;
     /** Color de ojos, hexadecimal sin «#». */
     eyes: string;
     /** Altura y complexión, de -1 a 1 (0 = la del modelo); sólo cambian el modelo, no la simulación. */
@@ -43,7 +58,10 @@ export const MODEL_SUPPORT: Readonly<Record<'face' | 'hair' | 'brows' | 'eyes' |
 
 const HEX = /^[0-9a-f]{6}$/;
 type Defaults = Record<string, Record<CharacterSex, Partial<Appearance>>>;
-const BASE = data.base as Pick<Appearance, 'brows' | 'eyes' | 'height' | 'build'>;
+const BASE = data.base as Pick<
+    Appearance,
+    'brows' | 'browThickness' | 'blush' | 'freckles' | 'eyes' | 'height' | 'build'
+>;
 
 /** Aspecto inicial de una clase y sexo (o el genérico); lo que la clase no fija sale de `base`. */
 export function defaultAppearance(classId: string, sex: CharacterSex): Appearance {
@@ -72,9 +90,11 @@ export function normalizeAppearance(raw: unknown, fallback: Appearance): Appeara
     const hair = HAIR_CUTS.includes(r['hair'] as HairCut) ? (r['hair'] as HairCut) : fallback.hair;
     const brows = BROW_STYLES.includes(r['brows'] as BrowStyle) ? (r['brows'] as BrowStyle) : fallback.brows;
     // Proporciones: número en [-1, 1], redondeado a centésimas.
-    const unit = (k: 'height' | 'build'): number => {
+    const unit = (k: 'height' | 'build' | 'browThickness' | 'blush' | 'freckles', min = -1): number => {
         const v = r[k];
-        return typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100 : fallback[k];
+        return typeof v === 'number' && Number.isFinite(v)
+            ? Math.round(Math.max(min, Math.min(1, v)) * 100) / 100
+            : fallback[k];
     };
     return {
         face,
@@ -84,6 +104,9 @@ export function normalizeAppearance(raw: unknown, fallback: Appearance): Appeara
         cloth: hex('cloth'),
         trim: hex('trim'),
         brows,
+        browThickness: unit('browThickness'),
+        blush: unit('blush', 0),
+        freckles: unit('freckles', 0),
         eyes: hex('eyes'),
         height: unit('height'),
         build: unit('build'),
@@ -103,11 +126,25 @@ export function parseHexColor(raw: unknown): string | null {
 
 /** Clave de la forma (todo menos los colores): si no cambia, basta con volver a teñir el modelo. */
 export function appearanceShapeKey(a: Appearance): string {
-    return [a.face, a.hair, a.brows, a.height, a.build].join('|');
+    return [a.face, a.hair, a.brows, a.browThickness, a.blush, a.freckles, a.height, a.build].join('|');
 }
 
 export function appearanceKey(a: Appearance): string {
-    return [a.face, a.hair, a.skin, a.hairColor, a.cloth, a.trim, a.brows, a.eyes, a.height, a.build].join('|');
+    return [
+        a.face,
+        a.hair,
+        a.skin,
+        a.hairColor,
+        a.cloth,
+        a.trim,
+        a.brows,
+        a.browThickness,
+        a.blush,
+        a.freckles,
+        a.eyes,
+        a.height,
+        a.build,
+    ].join('|');
 }
 
 /** Color hexadecimal a [r, g, b] en 0–1 (sRGB). */
