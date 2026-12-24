@@ -35,7 +35,7 @@ export interface FxDef {
   /** VFX-04: proyectil en arco de los hechizos de área a distancia. */
   arcShot: ArcShotDef;
   statuses: Record<string, { visual: StatusVisual; color: Rgb }>;
-  damageNumbers: { seconds: number; rise: number; size: number; critScale: number; toEnemy: Rgb; crit: Rgb; toPlayer: Rgb; heal: Rgb; critPop: number; critMark: Rgb; multi: DamageInk; takenEdge: Rgb; elements: Record<Element, DamageInk> };
+  damageNumbers: { seconds: number; rise: number; size: number; critScale: number; toEnemy: Rgb; crit: Rgb; toPlayer: Rgb; heal: Rgb; critPop: number; critTop: Rgb; multi: DamageInk; takenEdge: Rgb; elements: Record<Element, DamageInk> };
   loot: { beamFromRarity: Rarity; beamHeight: number; glow: number };
   levelUp: { seconds: number; color: Rgb };
   occlusion: { playerRadius: number; enemyRadius: number; enemyRange: number; maxEnemies: number; fadeSeconds: number };
@@ -109,7 +109,7 @@ export function parseFx(raw: unknown): FxDef {
       toPlayer: readColor(dr, d, 'toPlayer'),
       heal: readColor(dr, d, 'heal'),
       critPop: dr.num(d, 'critPop', { min: 0, max: 3, def: 0.6 }),
-      critMark: d['critMark'] === undefined ? [1, 0.3, 0.12] : readColor(dr, d, 'critMark'),
+      critTop: d['critTop'] === undefined ? [1, 0.95, 0.6] : readColor(dr, d, 'critTop'),
       multi: readInk(dr.child('multi'), d['multi']),
       takenEdge: readColor(dr, d, 'takenEdge'),
       elements: Object.fromEntries(ELEMENTS.map((el) => [el, readInk(dr.child(el), dr.obj(d['elements'])[el])])) as Record<Element, DamageInk>,

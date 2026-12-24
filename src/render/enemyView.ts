@@ -27,6 +27,7 @@ import { createCharacter, type CharacterModel } from './characters/characterMode
 import { inDetailRange, type DetailDef } from '../world/detail';
 import { starOutline } from './starOutline';
 import { plateSize, type PlateSize } from './plateSize';
+import { VisualSlide } from './visualSlide';
 
 interface EnemyVisual {
     model: CharacterModel;
@@ -79,6 +80,9 @@ function measurePlate(text: string): PlateSize {
 export class EnemyView {
     private readonly visuals = new Map<number, EnemyVisual>();
     private readonly telegraphs = new Map<number, TelegraphVisual>();
+    /** Empujes y atracciones, dibujados con recorrido; `teleported` los corta. */
+    readonly slide = new VisualSlide();
+    private readonly slideAt = { x: 0, y: 0 };
     /** Segundos de destello por golpe recibido, por id. */
     private readonly hitFlash = new Map<number, number>();
     private readonly outlineMat: StandardMaterial;
@@ -389,8 +393,7 @@ export class EnemyView {
                 creates--;
                 v = this.create(e);
             }
-            const x = e.prevPos.x + (e.pos.x - e.prevPos.x) * alpha;
-            const z = e.prevPos.y + (e.pos.y - e.prevPos.y) * alpha;
+            const { x, y: z } = this.slide.at(e.id, e, alpha, frameSeconds, this.slideAt);
             const dead = e.state === 'dead';
             const gone = dead && e.stateTime >= e.def.corpseSeconds;
             const m = v.model;
@@ -463,6 +466,7 @@ export class EnemyView {
         this.disposeHealthText(v);
         this.visuals.delete(id);
         this.hitFlash.delete(id);
+        this.slide.forget(id);
         this.disposeTelegraph(id);
     }
 

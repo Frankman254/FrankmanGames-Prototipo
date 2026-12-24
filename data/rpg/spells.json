@@ -1656,7 +1656,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 5,
       "resourceCost": 15,
-      "cooldown": 6.5,
+      "cooldown": 8,
       "globalCooldown": 1,
       "castTime": 0,
       "range": 0,

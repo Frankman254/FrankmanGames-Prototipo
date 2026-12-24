@@ -28,6 +28,7 @@ import { devVisual } from '../devVisual';
 import { arcApex, arcPoint, arcSeconds, arcTangent, groundDistance } from './arcShot';
 import { getAimSkin } from './aimSkins';
 import { BurstPool, glowMaterial, retire, trail } from './particles';
+import { EnemySpellFx } from './enemySpellFx';
 import { SignatureFx, type CasterPose } from './spellSignature';
 import { ProfileFxManager, StaticSpellProfileRegistry } from './spellProfile';
 import type { SpellProfileRegistry } from './spellProfile';
@@ -149,6 +150,7 @@ export class SpellFx {
      * cuando llega el suceso, y el área real sale del sitio desde el que lanzó.
      */
     private readonly stood = new Map<number, Vec2>();
+    private readonly enemySpells: EnemySpellFx | null;
 
     constructor(
         private readonly scene: Scene,
@@ -162,6 +164,8 @@ export class SpellFx {
         profiles?: Record<string, any>,
         /** HZ-PUL-FX: firma por spell ID; el hechizo que la tiene se pinta con las piezas compartidas. */
         signatures?: Record<string, SpellSignature>,
+        /** Firmas por elemento de los hechizos de los enemigos. */
+        enemySignatures?: Record<string, SpellSignature>,
     ) {
         this.signature = signatures
             ? new SignatureFx(
@@ -171,6 +175,10 @@ export class SpellFx {
                   (id, out) => (this.world ? this.entityPos(this.world, id, out, 1) : null),
               )
             : null;
+        this.enemySpells =
+            this.signature && enemySignatures
+                ? new EnemySpellFx(this.signature, enemySignatures, (x, z) => this.ground.sample(x, z))
+                : null;
         this.bursts = new BurstPool(scene, 24, 160);
         if (profiles && Object.keys(profiles).length > 0) {
             this.profileRegistry = new StaticSpellProfileRegistry(profiles);
@@ -195,6 +203,9 @@ export class SpellFx {
     }
 
     /** Posición (con altura del suelo) de una entidad por id, o null. */
+    /** Dónde se dibuja un cuerpo que se está deslizando (empujón), o null si está en su sitio. */
+    shownAt: ((id: number) => Vec2 | null) | null = null;
+
     entityPos(world: World, id: number, out: Vector3, lift: number): Vector3 | null {
         const p = world.player;
         let pos: Vec2 | undefined;
@@ -205,6 +216,7 @@ export class SpellFx {
                 world.enemies.get(id)?.pos ??
                 world.pets.find((x) => x.id === id)?.pos;
         if (!pos) return null;
+        pos = this.shownAt?.(id) ?? pos;
         return out.set(pos.x, this.ground.sample(pos.x, pos.y) + lift, pos.y);
     }
 
@@ -355,9 +367,16 @@ export class SpellFx {
 
     /** Daño: con firma, sus piezas y unas chispas de su color; sin ella, el camino genérico. */
     private onDamage(world: World, e: Extract<GameEvent, { type: 'damage' }>): void {
+        const foe = e.toPlayer ? (this.enemySpells?.hitOf(e.sourceId) ?? null) : null;
+        if (foe) {
+            const src = world.enemies.get(e.sourceId)?.pos;
+            const me = this.entityPos(world, e.targetId, this.tmp, 1);
+            const dir = src && me ? Math.atan2(me.z - src.y, me.x - src.x) : 0;
+            this.signature!.hit(foe.key, foe.sig, e.targetId, dir, false, true);
+        }
         const sig = e.toPlayer ? null : (this.signature?.get(e.ability) ?? null);
         if (!sig || e.ability === null) {
-            this.onImpact(world, e.targetId, e.ability, e.crit, e.toPlayer);
+            this.onImpact(world, e.targetId, e.ability, e.toPlayer);
             return;
         }
         if (!this.entityPos(world, e.targetId, this.tmp, 1)) return;
@@ -365,14 +384,15 @@ export class SpellFx {
         const src = this.stood.get(e.sourceId);
         const dir = src ? Math.atan2(this.tmp.z - src.y, this.tmp.x - src.x) : world.player.facing;
         const { x, y, z } = this.tmp;
-        this.signature!.hit(e.ability, sig, e.targetId, dir, e.crit, own);
+        // El crítico se celebra sobre quien lanza (`CritMarks`): aquí el golpe es el de siempre.
+        this.signature!.hit(e.ability, sig, e.targetId, dir, false, own);
         const col = this.fx.elements[elementOf(world, e.ability)];
         this.bursts.burst(this.tmp.set(x, y, z), {
-            count: Math.round(col.particles * (e.crit ? 1.1 : 0.6) * (own ? 1 : 0.5)),
+            count: Math.round(col.particles * 0.6 * (own ? 1 : 0.5)),
             color: sig.color,
             core: col.core,
             radius: 0.15,
-            speed: [1.5, e.crit ? 5 : 3.5],
+            speed: [1.5, 3.5],
             size: [0.06, 0.16],
             gravity: -4,
             life: [0.18, 0.4],
@@ -751,7 +771,7 @@ export class SpellFx {
         });
     }
 
-    private onImpact(world: World, targetId: number, ability: string | null, crit: boolean, toPlayer: boolean): void {
+    private onImpact(world: World, targetId: number, ability: string | null, toPlayer: boolean): void {
         if (!this.entityPos(world, targetId, this.tmp, 1)) return;
         // VFX-04: el daño entra al lanzar, pero la explosión se pinta al caer el proyectil en arco.
         if (ability && this.fx.arcShot.spells.includes(ability)) return;
@@ -767,13 +787,13 @@ export class SpellFx {
         // Fallback genérico.
         const el = toPlayer && ability === null ? 'earth' : elementOf(world, ability);
         const col = this.fx.elements[el];
-        const n = Math.round(col.particles * (crit ? 1.6 : 1) * (ability?.startsWith('status:') ? 0.35 : 1));
+        const n = Math.round(col.particles * (ability?.startsWith('status:') ? 0.35 : 1));
         this.bursts.burst(this.tmp, {
             count: n,
             color: toPlayer && ability === null ? [1, 0.3, 0.25] : col.color,
             core: col.core,
             radius: 0.2,
-            speed: [1.5, crit ? 5 : 3.5],
+            speed: [1.5, 3.5],
             gravity: -4,
             life: [0.2, 0.45],
         });
@@ -783,6 +803,7 @@ export class SpellFx {
         this.time += frameSeconds;
         this.world = world;
         this.signature?.sync(frameSeconds);
+        this.enemySpells?.sync(world.enemies.list, (e) => world.enemyActor(e).info.element, frameSeconds);
         this.stood.clear();
         const ids = world.participantIds?.() ?? [world.player.id];
         for (const id of ids) {
@@ -1165,6 +1186,7 @@ export class SpellFx {
     }
 
     reset(): void {
+        this.enemySpells?.reset();
         this.rangeRing?.setEnabled(false);
         this.aimFx?.node.setEnabled(false);
         this.aimFx?.marker.setEnabled(false);

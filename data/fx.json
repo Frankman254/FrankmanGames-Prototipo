@@ -406,7 +406,7 @@
     "seconds": 0.9,
     "rise": 1.3,
     "size": 0.5,
-    "critScale": 1.7,
+    "critScale": 1.35,
     "toEnemy": [
       1,
       0.95,
@@ -427,13 +427,9 @@
       1,
       0.5
     ],
-    "_critico": "Combate v2: el número del crítico va limpio (sin «!») y da un salto (critPop = cuánto crece al salir); el «!» es una marca aparte (critMark) que estalla junto al número.",
-    "critPop": 0.6,
-    "critMark": [
-      1,
-      0.3,
-      0.12
-    ]
+    "_critico": "Creador, 2026-12-24: quien recibe un crítico solo ve la cifra algo más grande (critScale), con baño dorado (critTop) y un salto corto (critPop). El «!» dorado con ondas sale sobre quien lanza (src/render/fx/critMark.ts). Sin letrero ni estrella.",
+    "critPop": 0.35,
+    "critTop": [1, 0.95, 0.6]
   },
   "loot": {
     "beamFromRarity": "rare",

@@ -177,6 +177,9 @@ export class StatusFx {
         return v;
     }
 
+    /** Dónde se dibuja un cuerpo que se está deslizando, o null si está en su sitio. */
+    shownAt: ((id: number) => { x: number; y: number } | null) | null = null;
+
     private bearers(world: World): Bearer[] {
         const out: Bearer[] = [];
         const p = world.player;
@@ -223,6 +226,12 @@ export class StatusFx {
         this.time += frameSeconds;
         const seen = new Set<string>();
         for (const b of this.bearers(world)) {
+            // Un empujón se dibuja con recorrido: lo que lleva encima va con él.
+            const at = this.shownAt?.(b.id);
+            if (at) {
+                b.x = at.x;
+                b.z = at.y;
+            }
             const gy = this.ground.sample(b.x, b.z);
             let crowns = 0;
             for (const s of b.statuses) {

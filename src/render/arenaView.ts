@@ -25,9 +25,10 @@ import { ChaserView } from './chaserView';
 import { EnemyView } from './enemyView';
 import { levelColor } from '../sim/zones';
 import { loadFx } from '../data/fxSchema';
-import { loadBodyLooks, loadSpellFx, loadSpellSignatures } from '../data/spellFxSchema';
+import { loadBodyLooks, loadEnemySignatures, loadSpellFx, loadSpellSignatures } from '../data/spellFxSchema';
 import { SpellFx } from './fx/spellFx';
 import { StatusFx } from './fx/statusFx';
+import { CritMarks } from './fx/critMark';
 import { FloatingText } from './fx/floatingText';
 import { ReactionFx } from './fx/reactionFx';
 import { ArrowFx } from './fx/arrowFx';
@@ -35,6 +36,7 @@ import { OcclusionController, OcclusionPlugin, occlusionPicks, type OcclusionTar
 import { particleDetail } from './fx/particles';
 import type { FxDef } from '../data/fxSchema';
 import { PetView } from './petView';
+import { VisualSlide } from './visualSlide';
 import { AssetCache } from './assetCache';
 import { Atmosphere } from './atmosphere';
 import { loadWorldData } from '../data/worldData';
@@ -135,6 +137,12 @@ export class ArenaView {
     /** HADA-01: enemigo fijado con la tecla de fijado (lo pone `main`); null = el objetivo del ataque. */
     fairyLockId: number | null = null;
     readonly floating: FloatingText;
+    readonly crits: CritMarks;
+    /** Empujones al jugador: el modelo (y la cámara) los recorren; la simulación ya está allí. */
+    private readonly playerSlide = new VisualSlide();
+    private readonly playerAt = { x: 0, y: 0 };
+    /** Mundo del último lote de eventos: el aviso de crítico sigue a quien golpeó. */
+    private lastWorld: World | null = null;
     /** Nombre y efecto de las reacciones elementales (FX-R01). */
     readonly reactions: ReactionFx;
     private readonly occlusion: OcclusionController;
@@ -223,6 +231,7 @@ export class ArenaView {
             (out) => this.player.model.socket('handR', out),
             spellProfiles,
             loadSpellSignatures(),
+            loadEnemySignatures(),
         );
 
         this.marker = new MoveMarker(this.scene);
@@ -262,6 +271,14 @@ export class ArenaView {
             loadBodyLooks(),
         );
         this.floating = new FloatingText(this.scene, fx, this.spellFx.bursts);
+        this.crits = new CritMarks(this.scene, (id, out) => {
+            const w = this.lastWorld;
+            return w && this.spellFx.entityPos(w, id, out, (this.enemies.heightOf(id) ?? this.heightOfOther(id)) + 0.75);
+        });
+        const shownAt = (id: number) =>
+            this.playerSlide.shown(id) ?? this.enemies.slide.shown(id) ?? this.pets.slide.shown(id);
+        this.spellFx.shownAt = shownAt;
+        this.statusFx.shownAt = shownAt;
         this.reactions = new ReactionFx(this.scene, this.floating);
         this.occlusion = new OcclusionController(this.engine, fx.occlusion.fadeSeconds);
         this.occlusionDef = fx.occlusion;
@@ -371,10 +388,16 @@ export class ArenaView {
 
     /** Respuesta visual a los sucesos del último fotograma. */
     handleEvents(world: World, events: readonly GameEvent[]): void {
+        this.lastWorld = world;
         this.player.entityId = world.player.id;
         for (const e of events) {
             this.player.onGameEvent(e);
             if (e.type === 'damage' && !e.toPlayer) this.enemies.flashHit(e.targetId);
+            // Un parpadeo es un parpadeo: el modelo no se desliza hasta allí.
+            if (e.type === 'teleport' && e.entityId !== undefined) this.cutSlide(e.entityId);
+            if (e.type === 'rewind') this.cutSlide(e.targetId);
+            // El aviso de crítico, sobre quien golpea; los daños que siguen solos no lo repiten.
+            if (e.type === 'damage' && e.crit && !e.ability?.startsWith('status:')) this.crits.play(e.sourceId);
             // JUG-03: activar pausa de impacto y sacudida al recibir/infligir daño.
             if (e.type === 'damage') {
                 this.hitPause.trigger(e.amount, e.crit);
@@ -406,6 +429,12 @@ export class ArenaView {
         }
     }
 
+    private cutSlide(id: number): void {
+        this.playerSlide.teleported(id);
+        this.enemies.slide.teleported(id);
+        this.pets.slide.teleported(id);
+    }
+
     /** Quita todo lo que dependa de una partida (reinicio). */
     resetRun(): void {
         this.enemies.dispose();
@@ -413,6 +442,8 @@ export class ArenaView {
         this.statusFx.reset();
         this.pets.reset();
         this.floating.reset();
+        this.crits.reset();
+        this.playerSlide.reset();
         this.reactions.reset();
         this.arrows.reset();
         this.player.reset();
@@ -464,8 +495,7 @@ export class ArenaView {
     sync(world: World, alpha: number, frameSeconds: number, simulationRunning = true): void {
         this.syncPlayerLook(world.character);
         const p = world.player;
-        const x = p.prevPos.x + (p.pos.x - p.prevPos.x) * alpha;
-        const z = p.prevPos.y + (p.pos.y - p.prevPos.y) * alpha;
+        const { x, y: z } = this.playerSlide.at(p.id, p, alpha, frameSeconds, this.playerAt);
         // En vuelo, la montura y el jinete suben sobre el suelo (la cámara los sigue).
         const y = this.heights.sample(x, z) + (p.flight?.altitude ?? 0) + this.playerLift;
         // MUE-03: cuando el jugador es espectral, la montura no se ve.
@@ -539,6 +569,7 @@ export class ArenaView {
         this.pets.sync(world, alpha, frameSeconds);
         this.statusFx.sync(world, frameSeconds);
         this.floating.update(frameSeconds);
+        this.crits.update(frameSeconds);
         this.reactions.update(frameSeconds);
         this.marker.update(
             p.moveTarget ?? null,

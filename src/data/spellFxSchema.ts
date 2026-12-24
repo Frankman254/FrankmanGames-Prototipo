@@ -265,9 +265,12 @@ function parsePieces(r: Reader, o: Record<string, unknown>, key: string): PieceD
 }
 
 /** Firma visual por hechizo. Las medidas del área no van aquí: salen del hechizo. */
-export function parseSpellSignatures(raw: unknown): Record<string, SpellSignature> {
-  const root = new Reader('spell-fx.json').child('signatures');
-  const all = root.obj((raw as Record<string, unknown>)['signatures']);
+export function parseSpellSignatures(
+  raw: unknown,
+  key: 'signatures' | 'enemySignatures' = 'signatures',
+): Record<string, SpellSignature> {
+  const root = new Reader('spell-fx.json').child(key);
+  const all = root.obj((raw as Record<string, unknown>)[key]);
   const out: Record<string, SpellSignature> = {};
   for (const [id, value] of Object.entries(all)) {
     const r = root.child(id);
@@ -347,6 +350,11 @@ export function parseBodyLooks(raw: unknown): Record<string, BodyLook> {
 
 export function loadSpellSignatures(): Record<string, SpellSignature> {
   return parseSpellSignatures(spellFxJson);
+}
+
+/** Firmas de los hechizos de los enemigos: una por elemento, más `push` y `pull`. */
+export function loadEnemySignatures(): Record<string, SpellSignature> {
+  return parseSpellSignatures(spellFxJson, 'enemySignatures');
 }
 
 export function loadBodyLooks(): Record<string, BodyLook> {

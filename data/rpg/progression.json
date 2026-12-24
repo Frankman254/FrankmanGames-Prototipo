@@ -3,6 +3,7 @@
   "_nota": "Progresión y reglas generales del contenido RPG. Todas las cifras son PROPUESTA. xpToNext(n) = round(base · n^exponent). rewardProximity compara el nivel total del grupo/recurso con el jugador/oficio: equivalencia = 1, contenido atrasado pierde valor y contenido superior crece con tope menor que 2. Al subir de nivel: statsPerLevel de la clase + statPointsPerLevel puntos libres. resistCap = % máximo de resistencia. elementStat: primaria que potencia cada elemento en la tubería de daño. unarmed: ataque básico sin arma (speed = golpes por segundo, range entre bordes en m). dualWield (equipo-objetos): con un arma de una mano en cada mano el básico alterna derecha e izquierda; la izquierda hace offhandDamage × su daño y los dos golpes salen attackSpeed × más rápido. Valor de venta = value × rarityValue × sellRatio × (0,75 + 0,5 · calidad de tiradas). V3: la Agilidad ya no da probabilidad de crítico (cada hechizo declara el suyo en spells.json; el global sólo viene de equipo/sets/mascotas/buffs: 0 sin ellos) y la Fuerza da +5 Briznas de capacidad por punto efectivo. Los costes de invertir puntos viven en characteristics.json.",
   "maxLevel": 200,
   "_spellCostPerLevel": "PROPUESTA (2026-12-24): el recurso debe importar a nivel alto. Coste = base · rango · (1 + 0,02 · (nivel − 1)): ×5 a nivel 200. La reserva y la regeneración de cada clase suben con el nivel en classes.json.",
+  "_spiritRegen": "PROPUESTA (creador, 2026-12-24: «37/s … no se acabe la barra nunca»): Espíritu da +0,05 % de regeneración por punto (era 0,25 %). A nivel 200 con ~440 de Espíritu, de 47/s a 27/s: un hechizo medio cuesta lo que se regenera en ~2,7 s, igual que a niveles bajos.",
   "spellCostPerLevel": 0.02,
   "_spellRankFactors": "PROPUESTA — Para un hechizo aprendido en U, con máximo M: el rango r se alcanza en U + ceil((M−U)·factor[r−1]). Los factores '6' son PROPUESTA (HZ-02, 2026-11-17).",
   "spellRankFactors": {
@@ -53,7 +54,7 @@
         "from": "spirit",
         "to": "resourceRegen",
         "op": "percent",
-        "per": 0.25
+        "per": 0.05
       },
       {
         "from": "strength",

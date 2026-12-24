@@ -12,6 +12,7 @@ import type { HeightField } from '../world/terrain';
 import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
 import type { BurstPool } from './fx/particles';
+import { VisualSlide } from './visualSlide';
 
 interface PetVisual {
     model: CharacterModel;
@@ -22,6 +23,8 @@ interface PetVisual {
 
 export class PetView {
     private readonly visuals = new Map<number, PetVisual>();
+    readonly slide = new VisualSlide();
+    private readonly slideAt = { x: 0, y: 0 };
     private readonly tmp = new Vector3();
 
     constructor(
@@ -104,8 +107,7 @@ export class PetView {
                 v.skin = skin;
                 v.model.setVariant?.(skin);
             }
-            const x = p.prevPos.x + (p.pos.x - p.prevPos.x) * alpha;
-            const z = p.prevPos.y + (p.pos.y - p.prevPos.y) * alpha;
+            const { x, y: z } = this.slide.at(p.id, p, alpha, frameSeconds, this.slideAt);
             const m = v.model;
             m.root.position.set(x, this.ground.sample(x, z), z);
             m.root.rotation.y = -p.facing;
@@ -120,10 +122,12 @@ export class PetView {
             this.shadows.removeCasters(v.model.meshes);
             v.model.dispose();
             this.visuals.delete(id);
+            this.slide.forget(id);
         }
     }
 
     reset(): void {
+        this.slide.reset();
         for (const v of this.visuals.values()) {
             this.shadows.removeCasters(v.model.meshes);
             v.model.dispose();

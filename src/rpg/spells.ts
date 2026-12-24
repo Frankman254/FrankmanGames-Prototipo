@@ -169,6 +169,17 @@ export function levelCostFactor(content: Pick<ContentDb, 'progression'>, level: 
     return 1 + (content.progression.spellCostPerLevel ?? 0) * Math.max(0, level - 1);
 }
 
+/** Lo que cuesta lanzar el hechizo con ese rango y ese nivel: lo mismo en el juego, la ficha y la barra. */
+export function spellCost(
+    content: Pick<ContentDb, 'progression'>,
+    def: Pick<SpellDef, 'resourceCost' | 'perRank'>,
+    rank: number,
+    level: number,
+): number {
+    const cheaper = 1 - (def.perRank.costPercent * Math.max(0, rank - 1)) / 100;
+    return Math.max(0, Math.round(def.resourceCost * cheaper * levelCostFactor(content, level)));
+}
+
 /** Por rango sobre 1: +effectPercent % de efecto y −costPercent % de coste. El coste sube con `level`. */
 export function compileSpell(content: RpgContent, def: SpellDef, rank: number, level = 1): CompiledSpell {
     const extra = Math.max(0, rank - 1);
@@ -178,7 +189,7 @@ export function compileSpell(content: RpgContent, def: SpellDef, rank: number, l
         name: def.name,
         def,
         rank,
-        cost: Math.max(0, Math.round(def.resourceCost * (1 - (def.perRank.costPercent * extra) / 100) * levelCostFactor(content, level))),
+        cost: spellCost(content, def, rank, level),
         cooldown: def.cooldown,
         globalCooldown: def.globalCooldown,
         castTime: def.castTime,

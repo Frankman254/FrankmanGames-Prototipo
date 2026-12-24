@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-24 · Crítico, empujes, hechizos de enemigos y recurso a nivel 200 (Claude coordinador)
+
+- CRIT-PUL-02: «!» dorado con ondas solo sobre quien lanza; quien recibe solo enseña el número dorado y más grande. Fuera la estrella, la palabra y el estallido. `work/claude-lote25/qa/shots/crit/hoja.jpg`.
+- EMPUJE-01: los empujes y atracciones se dibujan deslizando unos 0,33 s para 4 m. La simulación no cambia. Medido cuadro a cuadro con `work/claude-lote25/qa/empuje.js`.
+- HZ-FX-ENEMIGOS: los hechizos de los enemigos tienen firma por elemento, más empuje y atracción, con la forma real de su área. `work/claude-lote25/qa/shots/enem/hoja.jpg`; vistos rayo, tierra y fuego. Aire, hueso y el golpe del bruto de tumba no se han visto en Electron.
+- BAL-RECURSO-200: Espíritu da +0,05 % de regeneración por punto (antes 0,25 %). A nivel 200, de 47–52/s a 27–31/s; lanzando un hechizo medio por segundo la barra dura 27–34 s (antes 44–64 s). El coste que enseña la barra ya incluye el nivel.
+
 ## 2026-12-24 · Luz de la mazmorra, mapa del piso y daño final (Claude coordinador)
 
 - MAZ-LUZ-01: el suelo de la cripta se aclara con las antorchas y con la luz del personaje; llamas amarillo claro. Pisos 1, 3, 7 y 40, antes y después, en `work/claude-lote25/qa/shots/cripta/`.

@@ -14,6 +14,7 @@ import { h, clear } from './dom';
 import { dropAttr } from './drag';
 import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
 import { finalDamage } from './characterLogic';
+import { spellCost } from '../../rpg/spells';
 import { spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
@@ -599,6 +600,7 @@ export class GameHud {
         const state: HotbarSlotState[] =
             s.hotbarState?.() ??
             book.hotbar.map((spellId) => ({ spellId, cooldownRemaining: 0, cooldownTotal: 0, affordable: true }));
+        const rankOf = new Map(book.known.map((k) => [k.spellId, k.rank]));
         let spellsChanged = false;
         this.slots.forEach((slot, i) => {
             const st = state[i];
@@ -617,13 +619,14 @@ export class GameHud {
                         key: slot.key || tr('Sin tecla asignada'),
                     }),
                 );
-                const rk = book.known.find((k) => k.spellId === id)?.rank ?? 1;
-                slot.cost.textContent = sp
-                    ? String(Math.round(sp.resourceCost * (1 - ((rk - 1) * sp.perRank.costPercent) / 100)))
-                    : '';
+                const rk = rankOf.get(id ?? '') ?? 1;
                 // BAR-01: badge de rango (solo si > 1).
                 slot.rank.textContent = rk > 1 ? String(rk) : '';
             }
+            // El coste sube con el nivel: se mira siempre, no sólo al cambiar de hechizo.
+            const spell = id ? s.content.spells[id] : undefined;
+            const cost = spell ? String(spellCost(s.content, spell, rankOf.get(spell.id) ?? 1, p.level)) : '';
+            if (slot.cost.textContent !== cost) slot.cost.textContent = cost;
             const rem = st?.cooldownRemaining ?? 0;
             const tot = st?.cooldownTotal ?? 0;
             if (rem > 0 && tot > 0) {

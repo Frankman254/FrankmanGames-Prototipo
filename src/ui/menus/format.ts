@@ -2,7 +2,7 @@
 import { tr, trf } from '../../i18n';
 import { TWO_HANDED_KINDS } from '../../rpg/contracts';
 import { rankDistance, statusAtRank } from '../../rpg/effects';
-import { levelCostFactor, scaleAreaDef } from '../../rpg/spells';
+import { scaleAreaDef, spellCost } from '../../rpg/spells';
 import { CRIT_COLOR, ELEMENT_COLOR, itemIcon, spellIcon } from './icons';
 import type {
     ContentDb,
@@ -687,9 +687,7 @@ export function spellTooltip(
     const areaScale = sp.perRank.areaPercent ? 1 + (extra * sp.perRank.areaPercent) / 100 : 1;
     const scaledArea = scaleAreaDef(sp.area, areaScale);
     const level = player?.level ?? 1;
-    const cost = Math.round(
-        sp.resourceCost * (1 - (extra * sp.perRank.costPercent) / 100) * levelCostFactor(content, level),
-    );
+    const cost = spellCost(content, sp, rank, level);
     const origin = sp.classId ? (content.classes[sp.classId]?.name ?? sp.classId) : 'Universal';
     const lines: TipLine[] = [
         { kind: 'title', text: sp.name, rarity: sp.classId ? 'rare' : 'uncommon', icon: spellIcon(sp) },

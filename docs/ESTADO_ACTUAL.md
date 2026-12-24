@@ -6,6 +6,14 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Combate y mazmorra (2026-12-24)
+
+- El suelo de la cripta recibe la luz de las antorchas y del personaje. El mapa del piso tiene el norte arriba y se arrastra entero, con la flecha.
+- La ficha de un hechizo distingue el daño base del daño final. El daño es `(base + 0,4 × (característica + Potencia)) × (1 + afinidad)` más los daños fijos, menos la resistencia: las características suman, no multiplican la base.
+- El crítico enseña un «!» dorado sobre quien lanza y un número dorado más grande en quien recibe. Los empujes se dibujan deslizando. Los hechizos de los enemigos tienen efecto por elemento.
+- Regeneración a nivel 200 con equipo: 27–31/s.
+- Evidencia: `work/claude-lote25/qa/shots/` (`cripta`, `mapa`, `ficha`, `crit`, `enem`).
+
 ## Vestíbulo y accesos del jugador (2026-12-20)
 
 - La creación presenta la clase, el modelo 3D sobre una rosa de los vientos de piedra, y las opciones existentes de aspecto. Usa la ilustración de Iguanera y retratos originales.

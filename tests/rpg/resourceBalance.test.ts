@@ -31,7 +31,8 @@ describe('presupuesto de recursos', () => {
             const empty = hero(id);
             const invested = hero(id, 145);
             expect(invested.maxResource - empty.maxResource, id).toBe(290);
-            expect(invested.stats.get('resourceRegen') / empty.stats.get('resourceRegen'), id).toBeCloseTo(1.3625);
+            expect(invested.stats.get('resourceRegen') / empty.stats.get('resourceRegen'), id).toBeCloseTo(1.0725);
+            // Creador (2026-12-24): a nivel 200 la barra no se acababa nunca; Espíritu pasa de +0,25 % a +0,05 % por punto.
             // BAL-RECURSO (creador, 2026-12-09): la regeneración base sube; el tope lo pone la
             // prueba siguiente (los ataques sin enfriamiento siguen gastando más de lo que entra).
             expect(invested.stats.get('resourceRegen'), id).toBeLessThan(8.5);
@@ -44,6 +45,18 @@ describe('presupuesto de recursos', () => {
             const c = hero(classId, 145);
             const s = compileSpell(data.rpg, data.rpg.spells[spellId]!, 5);
             expect(s.cost / s.globalCooldown, spellId).toBeGreaterThan(c.stats.get('resourceRegen'));
+        }
+    });
+
+    // Creador (2026-12-24): «37/s … impide que lanzando ráfagas de hechizos no se acabe la barra nunca».
+    it('a nivel 200 y con mucho Espíritu, un hechizo medio cuesta más de 2,5 s de regeneración', () => {
+        for (const classId of ['ember_vanguard', 'storm_weaver', 'mangrove_hunter']) {
+            const c = hero(classId, 440, 200);
+            const costs = Object.values(data.rpg.spells)
+                .filter((s) => s.classId === classId && !s.devOnly)
+                .map((s) => compileSpell(data.rpg, s, s.maxRank, 200).cost);
+            const average = costs.reduce((a, b) => a + b, 0) / costs.length;
+            expect(average / c.stats.get('resourceRegen'), classId).toBeGreaterThan(2.5);
         }
     });
 
