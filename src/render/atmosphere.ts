@@ -12,6 +12,7 @@ import {
     type Material,
     Mesh,
     MeshBuilder,
+    PBRMaterial,
     PointLight,
     Scene,
     ShaderMaterial,
@@ -205,6 +206,9 @@ export class Atmosphere {
             const m = mat as Material & { maxSimultaneousLights?: number };
             if (typeof m.maxSimultaneousLights === 'number' && m.maxSimultaneousLights < maxLights)
                 m.maxSimultaneousLights = maxLights;
+            // LUZ-04: misma caída que el suelo (alcance de la luz). Con la física (1/d²) de noche los
+            // faroles iluminaban el piso y dejaban en negro al héroe, a los personajes y a los monstruos.
+            if (mat instanceof PBRMaterial) mat.usePhysicalLightFalloff = false;
         };
         scene.materials.forEach(widen);
         scene.onNewMaterialAddedObservable.add(widen);
