@@ -921,3 +921,11 @@
     padding-bottom: 18px;
     background: #14302bf5;
 }
+.roster-stage .roster-delete {
+    align-self: center;
+    margin-top: 8px;
+    opacity: 0.8;
+}
+.roster-stage .roster-delete:is(:hover, :focus-visible) {
+    opacity: 1;
+}

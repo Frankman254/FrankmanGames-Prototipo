@@ -2,6 +2,8 @@
 // `main.ts` sólo llama a `mountMenus(factory)`: cambiar la `FakeSession` por la
 // sesión real es cambiar la fábrica que se pasa, nada más.
 import { defaultAppearance, type Appearance } from '../../rpg/appearance';
+import type { MakeoverPart } from '../../rpg/makeover';
+import { makeoverModal } from './screens/makeover';
 import { notice } from '../devConsole';
 import zonesJson from '../../../data/zones.json';
 import type { ChatCategory, ChatPart } from '../chatLog';
@@ -295,6 +297,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         mode: ModalMode;
         dismissible: boolean;
         returnFocus: HTMLElement | null;
+        /** Suelta lo que la ventana tenga abierto (la vista 3D de las pócimas). */
+        onClose?: () => void;
     }> = [];
 
     // Capas: pantallas completas < HUD y paneles < modales < toasts < tooltip/fantasma.
@@ -700,8 +704,34 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         );
     }
 
+    /** Pócimas de cambio: nombre, colores o cuerpo. */
+    function openMakeover(uid: string, part: MakeoverPart): void {
+        if (!session?.applyMakeover) return;
+        const s = session;
+        const p = s.player();
+        const save = s.save();
+        const sex = save.sex ?? 'masculino';
+        const m = makeoverModal({
+            part,
+            name: p.name,
+            classId: save.classId,
+            sex,
+            look: save.appearance ?? defaultAppearance(save.classId, sex),
+            ...(opts.creationPreview ? { preview: opts.creationPreview } : {}),
+            apply: (change) => {
+                const r = s.applyMakeover!(uid, change);
+                if (r.ok) toast(part === 'name' ? trf('Ahora te llamas {name}', { name: s.player().name }) : 'Aspecto cambiado', 'info');
+                return r;
+            },
+            close: popModal,
+        });
+        pushModal(m.el, 'blocking');
+        modals[modals.length - 1]!.onClose = m.dispose;
+    }
+
     function popModal(): void {
         const closed = modals.pop();
+        closed?.onClose?.();
         const gone = closed?.el;
         const box = gone?.querySelector<HTMLElement>('.panel.modal');
         if (box) windows.detach(box);
@@ -763,6 +793,24 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                         if (!save) return null;
                         const sex = save.sex ?? 'masculino';
                         return { classId: save.classId, sex, appearance: save.appearance ?? defaultAppearance(save.classId, sex) };
+                    },
+                    remove: slot => {
+                        const entry = slots[slot];
+                        if (!entry) return;
+                        ctx.confirm({
+                            title: 'Eliminar personaje',
+                            text: trf('Vas a eliminar a {name}, {className} de nivel {level}, con todo lo que tiene. No se puede deshacer.', {
+                                name: entry.name, className: tr(className(entry.classId)), level: entry.level,
+                            }),
+                            yes: 'Eliminar',
+                            onYes: () => {
+                                saves.remove(slot);
+                                if (slot === currentSlot) currentSlot = null;
+                                if (slot === rosterSlot) rosterSlot = null;
+                                toast(trf('{name} eliminado', { name: entry.name }), 'info');
+                                showScreen('title');
+                            },
+                        });
                     },
                     play: slot => { rosterSlot = slot; loadSlot(slot); },
                     ...(opts.creationPreview ? { preview: opts.creationPreview } : {}),
@@ -1045,6 +1093,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             }
             case 'dungeonFloorChoice':
                 showFloorChoice(e.floor);
+                break;
+            case 'openMakeover':
+                openMakeover(e.uid, e.part);
                 break;
             case 'openMerchant':
                 // La tienda ocupa la columna izquierda; la mochila se abre al lado para vender.

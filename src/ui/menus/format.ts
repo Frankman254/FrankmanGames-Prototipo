@@ -441,6 +441,12 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
         return `Enseña «${content.spells[use.spellId]?.name ?? use.spellId}» (o sube su rango)`;
     if (use.kind === 'summonPet') return `Invoca: ${content.pets[use.petId]?.name ?? use.petId}`;
     if (use.kind === 'unlockFairy') return 'Al usar: un hada guía te acompaña desde ahora';
+    if (use.kind === 'makeover')
+        return {
+            name: 'Al usar: eliges un nombre nuevo',
+            colors: 'Al usar: cambias los colores de piel, pelo, ojos y ropa',
+            body: 'Al usar: cambias el sexo, la cara, las cejas, el peinado y la figura',
+        }[use.part];
     if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada · espera ${trim(use.cooldown, 1)} s`;
     if (use.kind === 'dungeonReturn')
         return `Al usar: vuelves a la superficie desde la cripta · espera ${trim(use.cooldown, 1)} s`;

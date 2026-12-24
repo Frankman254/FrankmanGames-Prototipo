@@ -336,6 +336,7 @@ export class FakeSession implements GameSessionApi {
             this.consume(index);
             return this.changed();
         }
+        if (use.kind === 'makeover') return fail('No se puede usar aquí');
         const cd = this.itemCd.get(def.id) ?? 0;
         if (cd > 0) return fail(`Espera ${cd.toFixed(1)} s`);
         if (use.kind === 'effects') for (const e of use.effects) this.applySelf(e, 1);

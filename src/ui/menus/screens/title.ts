@@ -29,6 +29,8 @@ export interface TitleRoster {
     selectSlot?: number | null;
     pick(slot: number): CreationPick | null;
     play(slot: number): void;
+    /** Elimina el personaje (pide confirmación). */
+    remove?(slot: number): void;
     preview?: (pick: () => CreationPick) => Preview3d;
     onCleanup(fn: () => void): void;
 }
@@ -185,6 +187,15 @@ export function titleScreen(
                       play,
                       preview ? turn('⟳', 0.5, 'Girar a la derecha') : null,
                   ),
+                  roster.remove
+                      ? button(
+                            'Eliminar personaje',
+                            () => {
+                                if (selected) roster.remove!(selected.slot);
+                            },
+                            'small danger roster-delete',
+                        )
+                      : null,
               )
             : h(
                   'section.roster-welcome',

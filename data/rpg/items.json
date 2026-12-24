@@ -1032,6 +1032,66 @@
       },
       "dropWeight": 0
     },
+    "rename_draught": {
+      "weight": 1,
+      "name": "Pócima del bautizo",
+      "description": "Un sorbo y nadie recuerda cómo te llamabas. Eliges un nombre nuevo; se gasta al confirmarlo.",
+      "icon": "elixir",
+      "kind": "elixir",
+      "category": "consumable",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 150,
+      "maxStack": 5,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "makeover",
+        "part": "name"
+      },
+      "dropWeight": 0
+    },
+    "dye_draught": {
+      "weight": 1,
+      "name": "Pócima de tintes",
+      "description": "Achiote, jagua y azul de añil en el mismo frasco. Cambia el color de piel, pelo, ojos y ropa.",
+      "icon": "elixir",
+      "kind": "elixir",
+      "category": "consumable",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 150,
+      "maxStack": 5,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "makeover",
+        "part": "colors"
+      },
+      "dropWeight": 0
+    },
+    "body_draught": {
+      "weight": 1,
+      "name": "Pócima de otra piel",
+      "description": "Sabe a barro tibio. Cambia sexo, cara, cejas, peinado, altura y complexión.",
+      "icon": "elixir",
+      "kind": "elixir",
+      "category": "consumable",
+      "slot": null,
+      "rarity": "rare",
+      "level": 1,
+      "value": 300,
+      "maxStack": 5,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "makeover",
+        "part": "body"
+      },
+      "dropWeight": 0
+    },
     "pulse_draught": {
       "weight": 1,
       "name": "Trago de pulso",

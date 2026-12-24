@@ -3105,6 +3105,18 @@
           "quantity": null
         },
         {
+          "itemId": "rename_draught",
+          "quantity": null
+        },
+        {
+          "itemId": "dye_draught",
+          "quantity": null
+        },
+        {
+          "itemId": "body_draught",
+          "quantity": null
+        },
+        {
           "itemId": "haste_elixir",
           "quantity": 5
         },

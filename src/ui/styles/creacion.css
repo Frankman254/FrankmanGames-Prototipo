@@ -711,3 +711,38 @@
 .cr .cr-hex.bad {
     border-color: var(--danger, #c0533a);
 }
+
+/* ─── Pócimas de cambio y eliminar personaje ───────────────────────────── */
+.panel.modal.makeover-modal {
+    width: min(860px, 94vw);
+}
+.makeover-body {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.1fr);
+    gap: 14px;
+    height: min(560px, 66vh);
+}
+.makeover-body .cr-view {
+    min-height: 0;
+}
+.makeover-look {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.makeover-look .cr-tabs {
+    grid-template-columns: repeat(3, 1fr);
+}
+.makeover-look .cr-tabs[hidden] {
+    display: none;
+}
+.makeover-look .cr-pane {
+    flex: 1;
+    align-content: start;
+    overflow: auto;
+    padding-right: 8px;
+}
+.makeover-name-modal .name-input {
+    box-sizing: border-box;
+    width: 100%;
+}

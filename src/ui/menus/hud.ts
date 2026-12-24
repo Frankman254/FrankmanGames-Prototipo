@@ -8,6 +8,7 @@ import { artIcon, gameMenuIconUrl, portraitImg, type GameMenuIconId } from './ar
 import { systemIcon } from './systemIcons';
 import type { HotbarSlotState, ItemInstance, QuickUseKind } from '../../rpg/contracts';
 import { itemTip, type UiContext } from './context';
+import { XpBar } from './xpBar';
 import { h, clear } from './dom';
 import { dropAttr } from './drag';
 import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
@@ -79,8 +80,7 @@ export class GameHud {
     private readonly pulseMeter: HTMLElement;
     private readonly pulseFill: HTMLElement;
     private readonly pulseText: HTMLElement;
-    private readonly xpFill: HTMLElement;
-    private readonly xpText: HTMLElement;
+    private readonly xpBar: XpBar;
     private readonly statusRow: HTMLElement;
     private readonly petBox: HTMLElement;
     private readonly reason: HTMLElement;
@@ -226,7 +226,8 @@ export class GameHud {
         rowEls.forEach((line, r) => line.appendChild(rowControls('hud-row-ctl', r)));
         this.updateRowVisibility();
         row.appendChild(this.rowToggles);
-        const xp = h('div.hud-xp', null, (this.xpFill = h('div.fill')), (this.xpText = h('div.txt')));
+        this.xpBar = new XpBar(this.ctx);
+        const xp = this.xpBar.el;
         this.reason = h('div.hud-reason');
         // U07: barra de objetos plegable encima de los hechizos (pociones con sus teclas y otros consumibles).
         const qh = this.potion('health', keys.label('itembar1'));
@@ -626,12 +627,7 @@ export class GameHud {
             this.pulseText.textContent = pulseText(energy.name, energy.value, energy.max);
             this.pulseMeter.classList.toggle('exhausted', energy.exhausted);
         }
-        this.xpFill.style.width = `${(100 * p.xp) / Math.max(1, p.xpToNext)}%`;
-        this.xpText.textContent = trf('Nivel {level} · {xp} / {xpToNext} XP', {
-            level: p.level,
-            xp: p.xp,
-            xpToNext: p.xpToNext,
-        });
+        this.xpBar.update();
         this.pointsDot.hidden = p.unspentStatPoints <= 0;
 
         // Barra de hechizos.

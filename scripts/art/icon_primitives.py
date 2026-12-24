@@ -108,6 +108,9 @@ def liquid_for(item: dict) -> tuple[int, int, int] | None:
     if "restoreResource" in types: return LIQUID_RESOURCE
     # PN1-26: el frasco del hada lleva luz de cocuyo, no un líquido de poción.
     if use.get("kind") == "unlockFairy": return (196, 232, 120)
+    # Pócimas de cambio: dorado (nombre), violeta de tintes (colores) y barro (cuerpo).
+    if use.get("kind") == "makeover":
+        return {"name": (250, 214, 96), "colors": (196, 84, 208), "body": (214, 120, 74)}[use["part"]]
     return None
 
 

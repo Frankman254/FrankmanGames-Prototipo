@@ -1,7 +1,8 @@
 // La sesión de juego que usa la interfaz (`GameSessionApi`) y su fábrica.
 // Envuelve al `Character`; si hay un mundo enlazado, los consumibles usan su
 // contexto de efectos y lo que se tira cae al suelo.
-import type { Appearance } from './appearance';
+import { appearanceKey, defaultAppearance, type Appearance } from './appearance';
+import { mergeAppearance, validateName, type MakeoverChange } from './makeover';
 import { Rng } from '../core/rng';
 import { normalizeFairyLookSave, type CharacterSex, type FairyLookSave } from './contracts';
 import { Actor } from './actor';
@@ -510,6 +511,10 @@ export class GameSession implements GameSessionApi {
             case 'summonPet':
                 c.setActivePet(c.activePetItemUid === uid ? null : uid);
                 return this.done(OK);
+            case 'makeover':
+                // Se gasta al confirmar la ventana, no al abrirla.
+                c.emit({ type: 'openMakeover', uid, part: use.part });
+                return OK;
             case 'unlockFairy':
                 // PN1-02: el hada se gana una vez; el objeto se gasta al soltarla.
                 if (c.fairyUnlocked) return fail('El hada ya te acompaña');
@@ -518,6 +523,31 @@ export class GameSession implements GameSessionApi {
                 c.emit({ type: 'message', text: 'Un hada guía te acompaña desde ahora.' });
                 return this.done(OK);
         }
+    }
+
+    applyMakeover(uid: string, change: MakeoverChange): CommandResult {
+        const c = this.character;
+        const inst = c.inventory.find(uid);
+        const use = inst ? this.content.items[inst.itemId]?.use : undefined;
+        if (use?.kind !== 'makeover') return fail('No está en el inventario');
+        if (c.spectral.active) return fail('Busca un Alzador para recuperar tu forma viva');
+        if (!c.alive) return fail('Sin vida');
+        if (use.part === 'name') {
+            const err = validateName(change.name ?? '');
+            if (err) return fail(err);
+            const name = change.name!.trim().replace(/\s+/g, ' ');
+            if (name === c.name) return fail('Ya te llamas así');
+            c.name = name;
+        } else {
+            const current = c.appearance ?? defaultAppearance(c.classDef.id, c.sex);
+            const next = mergeAppearance(use.part, current, change.appearance);
+            const sex = use.part === 'body' ? (change.sex ?? c.sex) : c.sex;
+            if (sex === c.sex && appearanceKey(next) === appearanceKey(current)) return fail('No has cambiado nada');
+            c.sex = sex;
+            c.appearance = next;
+        }
+        c.inventory.remove(uid, 1);
+        return this.done(OK);
     }
 
     dropItem(uid: string, quantity: number): CommandResult {

@@ -13,6 +13,7 @@
 // ─── Estadísticas ───────────────────────────────────────────────────────────
 
 import type { Appearance } from './appearance';
+import type { MakeoverChange, MakeoverPart } from './makeover';
 import type { SpectralSaveData } from './spectral';
 import type { QuestPhaseDef } from './questGraph';
 import type { ProfessionSave, ProfessionView } from './professions';
@@ -525,7 +526,9 @@ export interface ItemDef {
         | { kind: 'recall'; cooldown: number }
         | { kind: 'dungeonReturn'; cooldown: number }
         /** PN1-02: el hada guía empieza a acompañar al personaje (recompensa de la zona de luciérnagas). */
-        | { kind: 'unlockFairy' };
+        | { kind: 'unlockFairy' }
+        /** Pócima de cambio: abre la ventana de nombre, colores o cuerpo; se gasta al confirmar. */
+        | { kind: 'makeover'; part: MakeoverPart };
     setId?: string;
     /** Peso relativo en el botín (idea: peso = base − rareza). */
     dropWeight: number;
@@ -735,6 +738,8 @@ export type SessionEvent =
     | { type: 'message'; text: string }
     /** Añadido en el Slice 05: el jugador llegó junto a un mercader y le habló. */
     | { type: 'openMerchant'; merchantId: string }
+    /** Se usó una pócima de cambio: la interfaz abre su ventana. */
+    | { type: 'openMakeover'; uid: string; part: MakeoverPart }
     /** Vuelve a la última Piedra Pintada (poción de recuerdo). */
     | { type: 'recall' }
     /** Vuelve a la superficie desde la cripta (Ovillo de regreso). */
@@ -795,6 +800,8 @@ export interface GameSessionApi {
     /** PN1-02: ¿ya acompaña el hada a este personaje? Falta = sí (sesiones de prueba). */
     fairyUnlocked?(): boolean;
     useItem(uid: string): CommandResult;
+    /** Confirma una pócima de cambio: aplica lo que esa pócima permite y la gasta. */
+    applyMakeover?(uid: string, change: MakeoverChange): CommandResult;
     dropItem(uid: string, quantity: number): CommandResult;
     moveItem(fromIndex: number, toIndex: number): CommandResult;
     /** `by` añadido en `equipo-objetos` (por defecto 'category', el orden de siempre). */

@@ -2,6 +2,7 @@
 // `src/data/schema.ts`: cada campo se comprueba con su ruta, y después se
 // cruzan las referencias (hechizo → estado, objeto → set, tabla → objeto…).
 // Todo número es PROPUESTA y vive en los JSON.
+import { MAKEOVER_PARTS, type MakeoverPart } from './makeover';
 import { Reader } from '../data/validate';
 import type { FishRules, ShoalRules } from '../sim/shoals';
 import { DEFAULT_POINT_COSTS, type PointCost } from './statCapital';
@@ -817,13 +818,14 @@ function parseItem(id: string, o: Obj, r: Reader): ItemDef {
     if (o['use'] !== undefined) {
         const ur = r.child('use');
         const u = ur.obj(o['use']);
-        const kind = ur.str(u, 'kind', ['effects', 'learnSpell', 'summonPet', 'recall', 'dungeonReturn', 'unlockFairy']);
+        const kind = ur.str(u, 'kind', ['effects', 'learnSpell', 'summonPet', 'recall', 'dungeonReturn', 'unlockFairy', 'makeover']);
         if (kind === 'effects')
             it.use = { kind, effects: effectList(ur, u, 'effects'), cooldown: ur.num(u, 'cooldown', { min: 0 }) };
         else if (kind === 'learnSpell') it.use = { kind, spellId: ur.str(u, 'spellId') };
         else if (kind === 'recall') it.use = { kind, cooldown: ur.num(u, 'cooldown', { min: 0 }) };
         else if (kind === 'dungeonReturn') it.use = { kind, cooldown: ur.num(u, 'cooldown', { min: 0 }) };
         else if (kind === 'unlockFairy') it.use = { kind };
+        else if (kind === 'makeover') it.use = { kind, part: ur.str(u, 'part', MAKEOVER_PARTS) as MakeoverPart };
         else it.use = { kind: 'summonPet', petId: ur.str(u, 'petId') };
     }
     const needsUse: Partial<Record<ItemDef['category'], string>> = {
@@ -832,7 +834,7 @@ function parseItem(id: string, o: Obj, r: Reader): ItemDef {
         petCharm: 'summonPet',
     };
     const want = needsUse[category];
-    const special = it.use?.kind === 'recall' || it.use?.kind === 'dungeonReturn' || it.use?.kind === 'unlockFairy';
+    const special = ['recall', 'dungeonReturn', 'unlockFairy', 'makeover'].includes(it.use?.kind ?? '');
     if (want && it.use?.kind !== want && !(category === 'consumable' && special))
         r.fail('use', `un objeto ${category} necesita use.kind = ${want}`);
     if (o['setId'] !== undefined) it.setId = r.str(o, 'setId');

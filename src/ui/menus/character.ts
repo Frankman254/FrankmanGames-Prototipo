@@ -97,7 +97,7 @@ const GROUPS: { id: string; title: string; stats: StatId[] }[] = [
     },
 ];
 
-const AMOUNTS = [1, 5, 10];
+const AMOUNTS = [10, 100, 200, 300];
 
 const grouped = (n: number): string => Math.round(n).toLocaleString(language() === 'en' ? 'en-US' : 'es-ES');
 
@@ -133,7 +133,7 @@ export class CharacterPanel extends Panel {
     private readonly rows = new Map<PrimaryStat, StatRowEls>();
     private readonly reset: HTMLButtonElement;
     /** Puntos que gasta cada «+»; se conserva entre repintados. */
-    private spendAmount = 1;
+    private spendAmount = 10;
     /** Lo último pintado como retrato, para no recargarlo en cada repintado. */
     private faceHtml = '';
     /** Huella de lo pintado y última vez que se comparó. */
@@ -165,16 +165,17 @@ export class CharacterPanel extends Panel {
     //     ratón sigan sobre el mismo botón mientras se gastan puntos ──────────────────────────
 
     private buildSpending(): void {
-        const tools = h('div.points-tools', null, h('span', { text: 'Cada + gasta' }));
+        const strip = h('div.points-strip', { role: 'group', 'aria-label': 'Puntos que gasta cada «+»' });
+        const tools = h('div.points-tools', null, h('span', { text: 'Cada + gasta' }), strip);
         for (const n of AMOUNTS) {
             const chip = button(String(n), () => this.setAmount(n), 'small points-chip');
             this.chips.set(n, chip);
-            tools.appendChild(chip);
+            strip.appendChild(chip);
         }
         this.amount.addEventListener('change', () => this.setAmount(Math.floor(Number(this.amount.value))));
         // Que escribir la cantidad no dispare atajos del juego.
         this.amount.addEventListener('keydown', (ev) => ev.stopPropagation());
-        tools.appendChild(this.amount);
+        strip.appendChild(this.amount);
         this.pointsRow.append(this.points, tools);
 
         for (const stat of PRIMARY_STATS) {

@@ -3,6 +3,14 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · POCIMAS-ASPECTO y UI-LOTE-24, cambiar o eliminar el personaje (Claude)
+
+- Tres pócimas en la botica (`rename_draught`, `dye_draught`, `body_draught`): nombre, colores, y sexo con cara, cejas, peinado y figura. Abren una ventana con el personaje en 3D y sólo se gastan al confirmar un cambio real.
+- El editor de aspecto sale de la pantalla de creación a `screens/lookEditor.ts`; creación y pócimas usan el mismo.
+- La portada tiene «Eliminar personaje», con confirmación que dice nombre, clase y nivel.
+- La barra de experiencia mide siempre lo mismo y, con un clic, enseña el personaje o un oficio. Los puntos se reparten de 10, 100, 200 o 300.
+- Electron: las tres pócimas aplicadas, cancelar y confirmar la eliminación, creación con el editor extraído, barra y puntos. Evidencia: `work/claude-lote24/qa/shots/{pocimas,eliminar,ficha}/`.
+
 ## 2026-12-24 · CRIT-TEXTO, críticos y colores del daño (Claude)
 
 - Cada elemento tiene su tinta en pantalla (`data/fx.json`, `damageNumbers.elements`). Un golpe de varios elementos sale en morado con los sumandos debajo, cada uno de su color; en el chat, igual: «2500 (1520 + 980)».

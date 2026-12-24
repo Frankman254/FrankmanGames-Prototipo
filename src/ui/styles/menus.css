@@ -1450,13 +1450,7 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     text-align: center;
     font: 600 var(--fs-8)/9px var(--sans);
     color: #f2e9ff;
-    opacity: 0;
-    transition: opacity 0.15s;
     white-space: nowrap;
-}
-.hud-actionbar:hover .hud-xp .txt,
-.hud-xp:hover .txt {
-    opacity: 1;
 }
 .hud-reason {
     position: absolute;

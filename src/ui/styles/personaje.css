@@ -200,22 +200,59 @@
 .points-tools > span {
     margin-right: 3px;
 }
-.btn.points-chip {
-    min-width: 24px;
-    height: 20px;
-    padding: 0 5px;
-    font: 600 var(--fs-11)/1 var(--sans);
+/* Cantidades en una sola tira grabada; la elegida se enciende en dorado. */
+.points-strip {
+    display: flex;
+    align-items: stretch;
+    height: 26px;
+    border: 1px solid var(--gold-lo, #8a6a34);
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3));
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+}
+.panel-character .btn.points-chip {
+    min-width: 34px;
+    height: 100%;
+    margin: 0;
+    padding: 0 7px;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ink-dim);
+    font: 700 var(--fs-12)/1 var(--sans);
+    font-variant-numeric: tabular-nums;
+}
+.panel-character .btn.points-chip:hover {
+    background: rgba(255, 220, 140, 0.12);
+    color: var(--ink);
+}
+.panel-character .btn.points-chip[aria-pressed='true'] {
+    background: linear-gradient(180deg, #ffe08a, #d79a2e);
+    color: #2a1604;
+    text-shadow: none;
 }
 .points-amount {
     box-sizing: border-box;
-    width: 38px;
-    height: 20px;
+    width: 50px;
+    height: 100%;
     padding: 0 4px;
-    font: var(--fs-11) var(--sans);
-    color: var(--ink);
-    background: var(--well);
-    border: 1px solid var(--edge);
-    border-radius: var(--br-sm);
+    border: 0;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--gold-hi);
+    font: 700 var(--fs-12) var(--sans);
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+.points-amount::-webkit-inner-spin-button {
+    display: none;
+}
+.points-amount:focus-visible {
+    outline: 1px solid var(--gold-hi);
+    outline-offset: -2px;
 }
 .no-points :is(.points-tools, .stat-buy) {
     display: none;

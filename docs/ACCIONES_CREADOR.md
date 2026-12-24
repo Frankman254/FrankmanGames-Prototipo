@@ -49,6 +49,8 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Decisión nueva:** lanzar en movimiento. Hoy 27 hechizos de clase dejan seguir andando (12 de la Vanguardia, 7 de la Tejedora y 8 de la Cazadora). Los demás paran al personaje, aunque salgan al instante | HZ-FLECHA-CD | Si todos los instantáneos deben poder lanzarse andando |
 | **Decisión nueva:** Tajo sísmico (Vanguardia) vuelve a los 6 s, justo lo que dura su Carga, así que nunca se acumula | HZ-FLECHA-CD | Si se alarga su Carga, como en la flecha |
 | **Ya en el juego, provisional:** lo que pediste el 2026-12-24 de vitalidad, potencia, puntería y fichas. Son tuyas las cifras de Ojo de halcón. Son propuestas mías: 5 de vida por nivel (para que nadie pierda vida al quitar el multiplicador de Vitalidad), coste +2 % por nivel, Ojo de halcón con 6 s de duración y 16 de enfriamiento, y cinco enfriamientos del Cazador más largos. Capturas en `work/claude-lote24/qa/shots/bloque1/` | HZ-POTENCIA | Si las cifras propuestas te sirven al jugar |
+| **Ya en el juego, provisional:** distancias de empujar y atraer, habilidades de los monstruos, Lluvia de flechas con 16 s de enfriamiento y Baldazo de guarapo con 5,5 s, y la campanada del crítico, que aquí no se puede escuchar | HZ-CONTROL, CRIT-TEXTO | Si las distancias se sienten bien y si la campanada te gusta |
+| **Ya en el juego, provisional:** Pócima del bautizo (150), Pócima de tintes (150) y Pócima de otra piel (300), en la botica | POCIMAS-ASPECTO | Nombres, precios y dónde se consiguen |
 
 # Probar en el juego
 

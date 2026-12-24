@@ -630,16 +630,71 @@ input[type='search'] {
     right: 3px;
     top: 1px;
 }
+/* La barra de experiencia mide siempre lo mismo y su texto está siempre a la vista. */
 .hud-xp {
-    height: 5px;
+    height: 13px;
     margin-top: 4px;
+    cursor: pointer;
+    overflow: visible;
 }
-.hud-actionbar:hover .hud-xp {
-    height: 11px;
+.hud-xp .fill {
+    max-width: 100%;
+    border-radius: var(--br-xs);
 }
-.hud-actionbar:hover .hud-xp .txt {
-    line-height: 11px;
+.hud-xp.job .fill {
+    background: linear-gradient(90deg, #3f7d52, #8fd06c);
+}
+.hud-xp .txt {
+    line-height: 12px;
     font-size: var(--fs-xs);
+    text-shadow: 0 1px 2px #000;
+    pointer-events: none;
+}
+.hud-xp-menu {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    pointer-events: auto;
+    display: grid;
+    gap: 2px;
+    min-width: 230px;
+    padding: 6px;
+    border: 1px solid var(--gold-lo, #8a6a34);
+    border-radius: 8px;
+    background: rgba(24, 13, 11, 0.97);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+.hud-xp-menu[hidden] {
+    display: none;
+}
+.hud-xp-menu button {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: none;
+    color: var(--ink);
+    font: 600 var(--fs-12)/1.2 var(--sans);
+    text-align: left;
+    cursor: pointer;
+}
+.hud-xp-menu button:is(:hover, :focus-visible) {
+    background: rgba(255, 220, 140, 0.12);
+}
+.hud-xp-menu button[aria-checked='true'] {
+    border-color: var(--gold-hi);
+    background: rgba(255, 210, 110, 0.16);
+}
+.hud-xp-menu button :is(svg, img) {
+    width: 20px;
+    height: 20px;
+}
+.hud-xp-menu button small {
+    color: var(--ink-dim);
 }
 .hud-menu {
     gap: 2px;
@@ -2311,7 +2366,7 @@ body:is(.hud-editing, .ui-move-mode) .chat > .hud-grip span {
 }
 .hud-xp.hud-section {
     width: 420px;
-    height: 12px;
+    height: 13px;
     padding: 0;
     overflow: visible;
 }
