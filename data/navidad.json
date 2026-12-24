@@ -23,6 +23,12 @@
     "modelo": "arbol_navidad"
   },
   "regalos": [
+    { "x": 56.0, "y": 53.4, "modelo": "regalo_c", "rotDeg": 25 },
+    { "x": 56.9, "y": 54.1, "modelo": "regalo_a", "rotDeg": 60 },
+    { "x": 63.6, "y": 53.8, "modelo": "regalo_b", "rotDeg": -15 },
+    { "x": 64.4, "y": 52.9, "modelo": "regalo_c", "rotDeg": 75 },
+    { "x": 56.2, "y": 46.6, "modelo": "regalo_b", "rotDeg": 35 },
+    { "x": 63.7, "y": 46.4, "modelo": "regalo_a", "rotDeg": 10 },
     {
       "x": 62.6,
       "y": 51.2,
@@ -204,10 +210,20 @@
     {
       "x": 63.5,
       "y": 82
+    },
+    {
+      "x": 57.2,
+      "y": 30.4
+    },
+    {
+      "x": 62.8,
+      "y": 30.4
     }
   ],
   "guirnaldas": "entre faroles vecinos del anillo de la plaza",
   "munecos": [
+    { "x": 73.5, "y": 80.2, "rotDeg": 330, "modelo": "muneco_nieve" },
+    { "x": 46.5, "y": 80.2, "rotDeg": 30, "modelo": "muneco_nieve" },
     {
       "x": 86,
       "y": 50,
@@ -220,6 +236,47 @@
       "rotDeg": 90,
       "modelo": "muneco_nieve"
     }
+  ],
+  "senderos": [
+    { "de": [60, 34], "a": [60, 26], "ancho": 5 },
+    { "de": [44, 50], "a": [35.5, 50], "ancho": 2.4 },
+    { "de": [76, 50], "a": [84.5, 50], "ancho": 2.4 },
+    { "de": [57, 82], "a": [44, 83], "ancho": 2.6 },
+    { "de": [63, 82], "a": [76, 83], "ancho": 2.6 }
+  ],
+  "cerca": { "margen": 4 },
+  "bosque": {
+    "semilla": 24,
+    "paso": 4.4,
+    "fuera": 20,
+    "claro": 35,
+    "densidad": 0.5,
+    "_nota": "Pinos nevados: cinturón cerrado por fuera de la cerca y manchas sueltas entre la cerca y las casitas."
+  },
+  "matas": { "paso": 2.6, "densidad": 0.4 },
+  "fogatas": [
+    { "x": 42, "y": 83.5 },
+    { "x": 78, "y": 83.5 }
+  ],
+  "decorado": [
+    { "glb": "escenografia_regional", "modelo": "escena_puesto_mercado", "x": 51.6, "y": 87.2, "rotDeg": 90, "huella": [3, 1.9] },
+    { "glb": "escenografia_regional", "modelo": "escena_puesto_mercado", "x": 68.4, "y": 87.2, "rotDeg": 270, "huella": [3, 1.9] },
+    { "glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 42, "y": 86.1, "rotDeg": 0, "huella": [1.9, 0.6] },
+    { "glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 39.4, "y": 83.5, "rotDeg": 90, "huella": [1.9, 0.6] },
+    { "glb": "naturaleza_suelo", "modelo": "tronco_curvo", "x": 42, "y": 80.9, "rotDeg": 180, "huella": [2, 0.6] },
+    { "glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 78, "y": 86.1, "rotDeg": 0, "huella": [1.9, 0.6] },
+    { "glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 80.6, "y": 83.5, "rotDeg": 90, "huella": [1.9, 0.6] },
+    { "glb": "naturaleza_suelo", "modelo": "tronco_curvo", "x": 78, "y": 80.9, "rotDeg": 180, "huella": [2, 0.6] },
+    { "glb": "utileria", "modelo": "prop_mesa_larga", "x": 46.4, "y": 88.6, "rotDeg": 0, "huella": [2.4, 1.1] },
+    { "glb": "utileria", "modelo": "prop_tinaja_redonda", "x": 48.6, "y": 89.4, "rotDeg": 0, "huella": [1, 1] },
+    { "glb": "utileria", "modelo": "prop_barril", "x": 71.6, "y": 88.8, "rotDeg": 0, "huella": [1, 1] },
+    { "glb": "utileria", "modelo": "prop_cajon", "x": 72.8, "y": 88.6, "rotDeg": 20, "huella": [1, 1] },
+    { "glb": "caminos_rurales", "modelo": "camino_pila_madera", "x": 71.0, "y": 76.1, "rotDeg": 160, "huella": [1.1, 0.8], "escala": 1.4 },
+    { "glb": "caminos_rurales", "modelo": "camino_pila_madera", "x": 49.0, "y": 76.1, "rotDeg": 200, "huella": [1.1, 0.8], "escala": 1.4 },
+    { "glb": "caminos_rurales", "modelo": "camino_carretilla", "x": 54.4, "y": 77.4, "rotDeg": 60, "huella": [1, 0.8], "escala": 1.3 },
+    { "glb": "utileria", "modelo": "prop_tinaja_alta", "x": 65.9, "y": 77.1, "rotDeg": 0, "huella": [0.8, 0.8] },
+    { "glb": "naturaleza_suelo", "modelo": "tocon_raices", "x": 88.8, "y": 46.8, "rotDeg": 0, "huella": [1, 1] },
+    { "glb": "naturaleza_suelo", "modelo": "tocon_raices", "x": 31.4, "y": 53.4, "rotDeg": 90, "huella": [1, 1] }
   ],
   "bancas": [
     {

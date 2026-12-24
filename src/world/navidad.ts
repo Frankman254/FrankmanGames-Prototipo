@@ -34,6 +34,24 @@ export interface NavidadDef {
     faroles: Vec2[];
     munecos: Array<Sitio & { modelo: string }>;
     bancas: Array<Sitio & { modelo: string }>;
+    /** NAV-PUL-01: tramos pisados además del paseo y la plaza. */
+    senderos: Array<{ de: [number, number]; a: [number, number]; ancho: number }>;
+    /** Cerca de madera que cierra el recorrido, a `margen` metros del borde del mapa. */
+    cerca: { margen: number };
+    /** Pinos nevados: `fuera` = ancho del cinturón pasado el borde; `claro` = radio libre desde la plaza. */
+    bosque: { semilla: number; paso: number; fuera: number; claro: number; densidad: number };
+    matas: { paso: number; densidad: number };
+    fogatas: Vec2[];
+    /** Piezas de otros GLB del juego; `huella` = ancho y fondo que cierran el paso. */
+    decorado: Array<{
+        glb: string;
+        modelo: string;
+        x: number;
+        y: number;
+        rotDeg: number;
+        huella: [number, number];
+        escala?: number;
+    }>;
 }
 
 export const NAVIDAD: NavidadDef = navidadJson as unknown as NavidadDef;
@@ -122,21 +140,285 @@ export function guirnaldaEscala(g: NavidadGuirnalda): number {
     return Math.hypot(g.hasta.x - g.desde.x, g.hasta.y - g.desde.y) / LARGO_GUIRNALDA;
 }
 
+/** Guirnaldas del paseo: a lo largo de cada hilera de faroles y cruzando de un farol al de enfrente. */
+export function navidadGuirnaldasPaseo(def: NavidadDef = NAVIDAD): NavidadGuirnalda[] {
+    const lado = (s: number): Vec2[] =>
+        def.faroles
+            .filter((f) => f.y > def.plaza.y + def.plaza.radio && Math.sign(f.x - def.paseo.x) === s)
+            .sort((a, b) => a.y - b.y);
+    const izq = lado(-1);
+    const der = lado(1);
+    const out: NavidadGuirnalda[] = [];
+    for (const fila of [izq, der])
+        for (let i = 1; i < fila.length; i++)
+            out.push({ desde: mundo(def, fila[i - 1]!), hasta: mundo(def, fila[i]!) });
+    for (let i = 0; i < Math.min(izq.length, der.length); i++)
+        out.push({ desde: mundo(def, izq[i]!), hasta: mundo(def, der[i]!) });
+    return out;
+}
+
+/** Bombillos de colores sobre la cuerda de cada guirnalda (altura de la cuerda: scripts/blender/navidad.py). */
+export function navidadBombillos(def: NavidadDef = NAVIDAD): Array<{ x: number; y: number; z: number }> {
+    const POR_TRAMO = 9;
+    const out: Array<{ x: number; y: number; z: number }> = [];
+    for (const g of [...navidadGuirnaldas(def), ...navidadGuirnaldasPaseo(def)])
+        for (let i = 0; i < POR_TRAMO; i++) {
+            const t = (i + 0.5) / POR_TRAMO;
+            out.push({
+                x: g.desde.x + (g.hasta.x - g.desde.x) * t,
+                y: 3.0 - 0.55 * (1 - (2 * t - 1) ** 2) + 0.04,
+                z: g.desde.y + (g.hasta.y - g.desde.y) * t,
+            });
+        }
+    return out;
+}
+
+/** Azar fijo 0–1 para un punto de la rejilla: el mapa sale igual siempre, sin `Math.random`. */
+function azar(i: number, j: number, k: number): number {
+    let h = (Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 2147483647)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Ruido suave 0–1 (rejilla de azar interpolada). */
+function ruido(x: number, y: number, k: number): number {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const s = (t: number): number => t * t * (3 - 2 * t);
+    const u = s(x - i);
+    const v = s(y - j);
+    const a = azar(i, j, k) * (1 - u) + azar(i + 1, j, k) * u;
+    const b = azar(i, j + 1, k) * (1 - u) + azar(i + 1, j + 1, k) * u;
+    return a * (1 - v) + b * v;
+}
+
+const escalon = (a: number, b: number, x: number): number => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+};
+
+function distSegmento(x: number, y: number, a: readonly number[], b: readonly number[]): number {
+    const dx = b[0]! - a[0]!;
+    const dy = b[1]! - a[1]!;
+    const t = Math.min(1, Math.max(0, ((x - a[0]!) * dx + (y - a[1]!) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x - a[0]! - dx * t, y - a[1]! - dy * t);
+}
+
+/** Metros hasta el suelo pisado (negativo = dentro). Coordenadas de la zona, sin `origen`. */
+function distPisado(def: NavidadDef, x: number, y: number): number {
+    let d = Math.hypot(x - def.plaza.x, y - def.plaza.y) - def.plaza.radio;
+    const pz = def.paseo;
+    d = Math.min(d, distSegmento(x, y, [pz.x, pz.y0 - 3], [pz.x, pz.y1]) - pz.ancho / 2);
+    for (const s of def.senderos) d = Math.min(d, distSegmento(x, y, s.de, s.a) - s.ancho / 2);
+    for (const f of def.fogatas) d = Math.min(d, Math.hypot(x - f.x, y - f.y) - 3.4);
+    return d;
+}
+
+/** Cuánto asoma la tierra: 0 = nieve limpia, 1 = tierra pisada. Bordes irregulares, no de compás. */
+export function navidadPisado(wx: number, wy: number, def: NavidadDef = NAVIDAD): number {
+    const x = wx - def.origen.x;
+    const y = wy - def.origen.y;
+    const borde = distPisado(def, x, y) + (ruido(x / 2.3, y / 2.3, 5) - 0.5) * 3;
+    const parches = 0.78 + 0.22 * ruido(x / 1.7, y / 1.7, 9);
+    return (1 - escalon(-1.6, 1.4, borde)) * parches;
+}
+
+export interface NavidadLosa {
+    x: number;
+    y: number;
+    rotDeg: number;
+    escala: number;
+    /** 0 = piedra limpia, 1 = con nieve encima. */
+    tono: 0 | 1;
+}
+
+/** Empedrado: anillos de losas alrededor del árbol y una calzada por el paseo, con huecos donde ya no quedan. */
+export function navidadLosas(def: NavidadDef = NAVIDAD): NavidadLosa[] {
+    const out: NavidadLosa[] = [];
+    const pon = (x: number, y: number, rotDeg: number, i: number, j: number, hueco: number): void => {
+        if (azar(i, j, 31) < hueco) return;
+        out.push({
+            x: def.origen.x + x + (azar(i, j, 32) - 0.5) * 0.16,
+            y: def.origen.y + y + (azar(i, j, 33) - 0.5) * 0.16,
+            rotDeg: rotDeg + (azar(i, j, 34) - 0.5) * 14,
+            escala: 0.88 + 0.2 * azar(i, j, 35),
+            tono: azar(i, j, 36) < 0.24 ? 1 : 0,
+        });
+    };
+    let anillo = 0;
+    for (let r = 5.4; r < def.plaza.radio - 0.6; r += 1.18, anillo++) {
+        const n = Math.round((2 * Math.PI * r) / 1.42);
+        for (let i = 0; i < n; i++) {
+            const a = ((i + (anillo % 2) / 2) / n) * 2 * Math.PI;
+            // Más huecos hacia fuera: el empedrado se va perdiendo en la tierra.
+            const hueco = 0.08 + 0.42 * escalon(def.plaza.radio * 0.6, def.plaza.radio, r);
+            const x = def.plaza.x + Math.cos(a) * r;
+            pon(x, def.plaza.y + Math.sin(a) * r, 90 - (a * 180) / Math.PI, anillo, i, hueco);
+        }
+    }
+    const pz = def.paseo;
+    let fila = 0;
+    for (let y = pz.y1 - 0.8; y > pz.y0 + 2; y -= 1.18, fila++) {
+        if (Math.hypot(pz.x - def.plaza.x, y - def.plaza.y) < def.plaza.radio - 0.4) continue;
+        for (let c = -1; c <= 1; c++) pon(pz.x + (c + (fila % 2) * 0.5 - 0.25) * 1.42, y, 0, 900 + fila, c + 5, 0.3);
+    }
+    return out;
+}
+
+/** Altura del terreno: plano dentro del mapa (se camina) y lomas nevadas por fuera, que tapan el corte. */
+export function navidadAltura(wx: number, wy: number, def: NavidadDef = NAVIDAD): number {
+    const x = wx - def.origen.x;
+    const y = wy - def.origen.y;
+    const f = Math.hypot(Math.max(0, -x, x - def.ancho), Math.max(0, -y, y - def.fondo));
+    if (f <= 0) return 0;
+    return escalon(0, 46, f) * (9 + 8 * ruido(x / 19, y / 19, 3)) + escalon(0, 10, f) * 0.8 * ruido(x / 6, y / 6, 4);
+}
+
+export interface NavidadArbol {
+    x: number;
+    y: number;
+    alto: number;
+    rotDeg: number;
+    escala: number;
+    /** true: dentro de la cerca, cierra el paso. */
+    dentro: boolean;
+}
+
+/** Pinos nevados, siempre los mismos: cinturón cerrado por fuera de la cerca y manchas sueltas por dentro. */
+export function navidadArboles(def: NavidadDef = NAVIDAD): NavidadArbol[] {
+    const { semilla: k, paso, fuera, claro, densidad } = def.bosque;
+    const m = def.cerca.margen;
+    const out: NavidadArbol[] = [];
+    const ocupado = [...def.casitas, ...def.munecos, ...def.fogatas, ...def.decorado, def.nacimiento];
+    for (let j = Math.floor(-fuera / paso); j * paso < def.fondo + fuera; j++)
+        for (let i = Math.floor(-fuera / paso); i * paso < def.ancho + fuera; i++) {
+            const x = (i + 0.5 + (azar(i, j, k) - 0.5) * 0.8) * paso;
+            const y = (j + 0.5 + (azar(i, j, k + 1) - 0.5) * 0.8) * paso;
+            const dentro = Math.min(x, y, def.ancho - x, def.fondo - y);
+            const interior = dentro > m;
+            if (interior) {
+                // Manchas de bosque, no puntos sueltos: el ruido decide dónde hay arboleda.
+                if (dentro < m + 1.6 || ruido(x / 11, y / 11, k + 2) > densidad) continue;
+                if (Math.hypot(x - def.plaza.x, y - def.plaza.y) < claro) continue;
+                if (distPisado(def, x, y) < 3) continue;
+                if (ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < 6)) continue;
+            } else if (dentro > m - 1.2) continue;
+            const w = mundo(def, { x, y });
+            out.push({
+                x: w.x,
+                y: w.y,
+                alto: navidadAltura(w.x, w.y, def),
+                rotDeg: azar(i, j, k + 3) * 360,
+                escala: (interior ? 0.7 : 0.9) + azar(i, j, k + 4) * 0.7,
+                dentro: interior,
+            });
+        }
+    return out;
+}
+
+export type NavidadMataTipo = 'pasto' | 'flor' | 'arbusto' | 'monticulo';
+export interface NavidadMata {
+    tipo: NavidadMataTipo;
+    x: number;
+    y: number;
+    rotDeg: number;
+    escala: number;
+}
+
+/** Matas que asoman de la nieve, flores rojas y montículos. Solo dibujo: no cierran el paso. */
+export function navidadMatas(def: NavidadDef = NAVIDAD): NavidadMata[] {
+    const { paso, densidad } = def.matas;
+    const out: NavidadMata[] = [];
+    const cajas = navidadSolids(def);
+    for (let j = 0; j * paso < def.fondo; j++)
+        for (let i = 0; i * paso < def.ancho; i++) {
+            const x = (i + azar(i, j, 61)) * paso;
+            const y = (j + azar(i, j, 62)) * paso;
+            const d = distPisado(def, x, y);
+            if (d < 0.5) continue;
+            const w = mundo(def, { x, y });
+            if (cajas.some((c) => Math.abs(c.x - w.x) < c.w / 2 + 0.5 && Math.abs(c.y - w.y) < c.d / 2 + 0.5)) continue;
+            const r = azar(i, j, 63);
+            const rotDeg = azar(i, j, 64) * 360;
+            const escala = 0.8 + azar(i, j, 65) * 0.7;
+            // Al borde de lo pisado, la nieve apartada y las flores; más lejos, pasto y arbustos en manchas.
+            let tipo: NavidadMataTipo | null = null;
+            if (d < 2.6) tipo = r < 0.55 ? 'monticulo' : r < 0.8 ? 'flor' : 'pasto';
+            else if (ruido(x / 8, y / 8, 66) < densidad + 0.1)
+                tipo = r < 0.55 ? 'pasto' : r < 0.68 ? 'arbusto' : r < 0.8 ? 'monticulo' : null;
+            else if (r < 0.12) tipo = 'monticulo';
+            if (tipo) out.push({ tipo, x: w.x, y: w.y, rotDeg, escala });
+        }
+    return out;
+}
+
+/** Tramos de cerca de 4 m que dan la vuelta al mapa por `cerca.margen`. */
+export function navidadCerca(def: NavidadDef = NAVIDAD): Array<Vec2 & { rotDeg: number; largo: number }> {
+    const m = def.cerca.margen;
+    const out: Array<Vec2 & { rotDeg: number; largo: number }> = [];
+    const TRAMO = 4;
+    const linea = (n: number, fija: number, horizontal: boolean): void => {
+        const total = n - 2 * m;
+        const k = Math.round(total / TRAMO);
+        for (let i = 0; i < k; i++) {
+            const t = m + ((i + 0.5) * total) / k;
+            const p = mundo(def, horizontal ? { x: t, y: fija } : { x: fija, y: t });
+            out.push({ ...p, rotDeg: horizontal ? 0 : 90, largo: total / k / TRAMO });
+        }
+    };
+    linea(def.ancho, m, true);
+    linea(def.ancho, def.fondo - m, true);
+    linea(def.fondo, m, false);
+    linea(def.fondo, def.ancho - m, false);
+    return out;
+}
+
+/** Luces cálidas de noche: faroles, portal del nacimiento, pie del árbol y fogatas. `radio` = charco en el suelo. */
+export function navidadLuces(def: NavidadDef = NAVIDAD): Array<{ x: number; y: number; z: number; radio: number }> {
+    const luz = (p: Vec2, y: number, radio: number) => {
+        const w = mundo(def, p);
+        return { x: w.x, y, z: w.y, radio };
+    };
+    const n = def.nacimiento;
+    const a = ((n.rotDeg ?? 0) * Math.PI) / 180;
+    return [
+        ...def.faroles.map((f) => luz(f, 2.4, 4.2)),
+        ...def.fogatas.map((f) => luz(f, 1.5, 6)),
+        luz({ x: n.x + Math.sin(a) * 1.6, y: n.y - Math.cos(a) * 1.6 }, 3, 5.5),
+        luz({ x: def.arbol.x, y: def.arbol.y + 5.6 }, 3, 7),
+        luz({ x: def.arbol.x, y: def.arbol.y - 5.6 }, 3, 7),
+    ];
+}
+
 /** Obstáculos: cada pieza con su huella, girada a 0/90° (rejilla alineada a ejes). Regalos y guirnaldas no. */
 export function navidadSolids(def: NavidadDef = NAVIDAD): RectObstacle[] {
     const out: RectObstacle[] = [];
-    for (const p of navidadPiezas(def)) {
-        const h = HUELLA[p.modelo];
-        if (!h) continue;
+    const add = (x: number, y: number, h: { w: number; d: number }, rotDeg: number, recorte = 1): void => {
         // Se toma la caja que envuelve la huella girada: una casita a 55° ocupa su diagonal.
-        const a = (p.rotDeg * Math.PI) / 180;
+        const a = (rotDeg * Math.PI) / 180;
         const c = Math.abs(Math.cos(a));
         const s = Math.abs(Math.sin(a));
-        const w = h.w * c + h.d * s;
-        const d = h.w * s + h.d * c;
         // Las casitas giradas no llenan su caja: se recorta para no cerrar los pasos entre ellas.
-        const k = p.modelo.startsWith('casita') && s > 0.2 && c > 0.2 ? 0.8 : 1;
-        out.push({ x: p.x, y: p.y, w: w * k, d: d * k });
+        const k = s > 0.2 && c > 0.2 ? recorte : 1;
+        out.push({ x, y, w: (h.w * c + h.d * s) * k, d: (h.w * s + h.d * c) * k });
+    };
+    for (const p of navidadPiezas(def)) {
+        const h = HUELLA[p.modelo];
+        if (h) add(p.x, p.y, h, p.rotDeg, p.modelo.startsWith('casita') ? 0.8 : 1);
+    }
+    for (const p of def.decorado) {
+        const w = mundo(def, p);
+        const e = p.escala ?? 1;
+        add(w.x, w.y, { w: p.huella[0] * e, d: p.huella[1] * e }, p.rotDeg);
+    }
+    for (const f of def.fogatas) add(def.origen.x + f.x, def.origen.y + f.y, { w: 1.3, d: 1.3 }, 0);
+    for (const t of navidadArboles(def)) if (t.dentro) add(t.x, t.y, { w: 0.9, d: 0.9 }, 0);
+    // La cerca, de esquina a esquina.
+    const m = def.cerca.margen;
+    const c = mundo(def, { x: def.ancho / 2, y: def.fondo / 2 });
+    for (const s of [-1, 1]) {
+        out.push({ x: c.x, y: c.y + s * (def.fondo / 2 - m), w: def.ancho - 2 * m, d: 0.4 });
+        out.push({ x: c.x + s * (def.ancho / 2 - m), y: c.y, w: 0.4, d: def.fondo - 2 * m });
     }
     return out;
 }
