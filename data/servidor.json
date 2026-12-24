@@ -1,0 +1,17 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "Servidor local de varios jugadores (creador, 2026-12-24). Solo lo lee server/; el juego de un jugador no lo usa. Todas las cifras son PROPUESTA.",
+  "tickHz": 60,
+  "snapshotHz": 20,
+  "_interestRadius": "Metros alrededor de cada jugador que se le envían.",
+  "interestRadius": 50,
+  "_map": "Copias del mapa: se llena una hasta comfortPlayers antes de abrir otra; maxPlayers es el tope duro, para que un grupo pueda reunirse. Una copia vacía se cierra a los emptySeconds (la primera, nunca).",
+  "map": { "comfortPlayers": 40, "maxPlayers": 50, "maxCopies": 4, "emptySeconds": 300 },
+  "_fights": "bubble: la pelea es de quien la empieza y su grupo. open: cualquiera puede entrar. shareRadius: metros hasta los que se cobra. leaveRadius: metros a los que se sale de la pelea.",
+  "fights": { "mode": "bubble", "shareRadius": 60, "leaveRadius": 60 },
+  "_party": "Personas por grupo.",
+  "party": { "max": 4 },
+  "respawnSeconds": 8,
+  "_limits": "Órdenes por segundo de cada cliente (y ráfaga), metros máximos de una orden de caminar, y mensajes malos seguidos antes de cortar.",
+  "limits": { "ordersPerSecond": 20, "burst": 20, "moveMeters": 120, "badMessages": 20 }
+}

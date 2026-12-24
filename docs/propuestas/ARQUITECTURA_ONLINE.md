@@ -29,9 +29,10 @@ toca `src/`, `data/` ni `electron/`.
 | Persistencia | **PostgreSQL** + libro mayor de la economía + claves de idempotencia | SQLite para la fase privada; documento (Mongo) no aporta transacciones cómodas |
 | Cuentas | Propias: contraseña con hash memory-hard, sesiones revocables, tokens cortos | Proveedor externo: descartado por regla |
 
-**Primer paso concreto:** la PoC de este documento ya cumple «2 clientes se ven
-moverse en un servidor local» (`npm run server:poc`). El siguiente es la
-refactorización R1 (§13.1): un `World` con varios jugadores.
+**Primer paso concreto:** hecho el 2026-12-24. El servidor local corre el `World`
+del juego con varios jugadores que pelean, peleas por grupo y copias del mapa
+(`npm run server -- 45 90`, ver §14). El siguiente es la fase 1: que el juego
+se conecte, y necesita permiso del creador.
 
 ---
 
@@ -591,9 +592,15 @@ por copia del mundo.
 
 ## 12. Pruebas de carga y coste de alojamiento
 
-### 12.1 Lo que ya mide la PoC
+### 12.1 Lo que ya está medido
 
-**`npm run server:poc`:**
+**Servidor actual (2026-12-24, Mac del creador, 90 bots peleando 45 s en el mapa real):**
+- 60 pasos/s, sin ninguno tarde; paso medio 2,5 ms, p95 6,3 ms, máximo 11,3 ms.
+- Tres copias del mapa (40, 40 y 10 jugadores), 549 MB en total.
+- Unos 9 KB/s de bajada por cliente en las copias llenas.
+- Abrir otra copia detiene el servidor unos 0,28 s: pendiente.
+
+**Primera PoC (histórico, sin combate entre jugadores):**
 - 2 clientes por WebSocket real, 10 s, en el PC del creador;
 - simulación a 60 Hz, instantáneas a 20 Hz;
 - enemigos del encuentro de la arena incluidos.
@@ -672,7 +679,7 @@ A*.
 
 | Fase | Qué | Coste mensual aproximado |
 |---|---|---|
-| Desarrollo | El PC del creador (`npm run server:poc`) | 0 |
+| Desarrollo | El PC del creador (`npm run server`) | 0 |
 | Prueba privada (≤ 20 CCU) | 1 VPS de 2 vCPU / 4 GB con SQLite o PostgreSQL en la misma máquina | 5–25 USD |
 | Alfa cerrada (≤ 200 CCU) | 1–2 VPS de 4 vCPU, PostgreSQL gestionado pequeño, copias de seguridad, dominio + TLS | 50–150 USD |
 | Lanzamiento modesto (1.000 CCU) | 3–6 procesos de región/instancia, base de datos con réplica, monitorización | 300–1.000 USD |
@@ -778,18 +785,21 @@ Cada una se puede fusionar por separado y mantiene el juego local funcionando.
 |---|---|
 | `server/protocol.ts` | Mensajes binarios, cuantización, validación de entrada, coste del marco WebSocket |
 | `server/transport.ts` | Interfaz `Connection`; par en memoria (tests) y WebSocket en `127.0.0.1` (`ws`); cuenta bytes con y sin marco |
-| `server/pocServer.ts` | `World` compartido a 60 Hz + capa de avatares con el A* y `stepAlongPath` del juego; cubo de fichas, secuencia, límites; instantáneas delta a 20 Hz con área de interés |
-| `server/bot.ts` | Cliente simulado: órdenes al azar con semilla, aplica deltas, predice con el mismo A*, reconcilia |
-| `server/runPoc.ts` | `npm run server:poc [-- segundos]`: servidor + 2 bots por WebSocket real; imprime ticks y bytes/s |
-| `tests/server/poc.test.ts` | 2 bots en memoria se ven moverse; predicción < 5 cm en paso; < 2 KB/s; prueba de humo con WebSocket real |
+| `server/maps.ts` | Copias del mapa (`MapCopy`) y su directorio: abre otra al llenarse, junta a los del mismo grupo y cierra las vacías |
+| `server/gameServer.ts` | Paso a 60 Hz, instantáneas delta a 20 Hz con área de interés, límites de ritmo, validación de órdenes y reaparición |
+| `server/pages.ts`, `server/pageThread.ts` | Terreno generado en hilos y compartido entre copias |
+| `server/bot.ts`, `server/run.ts` | Bots que juegan y `npm run server -- <segundos> <bots>` (0 segundos: queda abierto) |
+| `data/servidor.json` | Cifras, todas `PROPUESTA` |
+| `tests/server/gameServer.test.ts` | Verse, pelear por mensajes, órdenes inválidas, límites, copias y WebSocket real |
 | `tests/server/protocol.test.ts` | Ida y vuelta, mensajes mal formados, límite de ritmo, destinos inválidos, área de interés que retira entidades |
 | `tsconfig.server.json` | Comprueba `server/` con tipos de Node (incluido en `npm run typecheck`) |
 
 **Limitaciones conocidas:**
-- El `World` actual sigue teniendo su jugador único: en la PoC está aparcado
-  e invulnerable y no se envía.
-- Los avatares conectados son una capa aparte y no pelean.
-- Es la forma de R1, no su sustituto.
+- El juego no se conecta: solo entran bots.
+- Sin cuentas, guardado ni reconexión: al salir se pierde el personaje.
+- Pesca, recolección y diálogo solo funcionan para un jugador.
+- Los enemigos persiguen a quien les pega primero o al más cercano; no hay tabla de amenaza.
+- Atacar al enemigo de otro grupo se rechaza, pero no hay aviso para el jugador.
 
 **Dependencias añadidas (devDependencies, registradas en `PROCEDENCIA.md`):**
 - **`ws` 8.18.0:** servidor y cliente WebSocket en Node 20, que no trae servidor

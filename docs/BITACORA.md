@@ -3,6 +3,13 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · SRV-01…03, servidor local con varios jugadores (Claude, coordinador)
+
+- `npm run server -- 45 90` abre un servidor local con bots que se ven y pelean en el mapa del juego. Cada pelea es de un grupo; XP y botín se reparten por ayuda. Al llenarse un mapa se abre otra copia. Sustituye a la PoC anterior (`server/pocServer.ts`), que no tenía combate entre jugadores.
+- Repaso del combate en grupo, con 16 y 24 jugadores lanzando casi todos los hechizos. Tres fallos corregidos, solo visibles con varios jugadores: los monstruos de la pelea de otro te sujetaban al pasar; las zonas de daño herían a quien las lanzaba; y el fuego amigo alcanzaba a desconocidos.
+- Partida de un jugador: huella de combate igual en 49.116 líneas, salvo la etiqueta `toPlayer` de 3 golpes a compañeros, que estaba mal. Crear el mundo baja de 1,05 a 0,28 s. Evidencia: `work/claude-arq-0809/servidor-90bots.txt`.
+- Pendiente: el juego no se conecta; sin cuentas ni guardado; abrir una copia detiene el servidor 0,28 s.
+
 ## 2026-12-23 · REB-06, velo de carga largo al pulsar «Jugar» pronto (Claude)
 
 - Causa: al salir del título con su personaje a medio cargar, Babylon aborta la descarga y esa promesa no termina nunca; el contador que mira el velo se quedaba en 2 toda la partida y cada velo agotaba su tope de 15 s. Ahora `AssetCache` descuenta sus cargas abiertas al cerrarse su escena. Los topes no cambian y lo que carga el mundo se sigue esperando.

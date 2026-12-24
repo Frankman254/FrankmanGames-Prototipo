@@ -3,7 +3,7 @@
 import type { CastBlock } from './combat';
 import type { Vec2 } from './vec2';
 
-export type GameEvent =
+type GameEventBody =
     | {
           type: 'damage';
           sourceId: number;
@@ -83,6 +83,12 @@ export type GameEvent =
     | { type: 'zoneEnter'; zoneId: string | null }
     // HZ-04b: reacciones elementales.
     | { type: 'reaction'; reactionId: string; targetId: number; sourceId: number };
+
+/**
+ * SRV-01: `actor` dice de qué participante es el suceso cuando hay varios (el id de su cuerpo):
+ * quién lanzó, quién cayó, quién ganó la XP. Sin él, es del jugador de siempre o del mundo.
+ */
+export type GameEvent = GameEventBody & { actor?: number };
 
 /** La regeneración natural no se anuncia: ni número flotante, ni chispas, ni chat
  *  (creador 2026-11-24: «el +1 de la regeneración básica … satura el juego de información»). */

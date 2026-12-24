@@ -48,24 +48,42 @@ export function separate<T extends Body>(
             if (!aImmovable) a.pos = slide(grid, a.pos, { x: a.pos.x - nx * push, y: a.pos.y - ny * push });
             if (!bImmovable) b.pos = slide(grid, b.pos, { x: b.pos.x + nx * push, y: b.pos.y + ny * push });
         });
-        if (fixed) {
-            const dx = a.pos.x - fixed.pos.x;
-            const dy = a.pos.y - fixed.pos.y;
-            const minD = a.radius + fixed.radius;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < minD * minD) {
-                if (isImmovable(a)) {
-                    const d = Math.sqrt(d2);
-                    const nx = d > 1e-6 ? dx / d : Math.cos(i * 2.399);
-                    const ny = d > 1e-6 ? dy / d : Math.sin(i * 2.399);
-                    const push = minD - d;
-                    fixed.pos = slide(grid, fixed.pos, { x: fixed.pos.x - nx * push, y: fixed.pos.y - ny * push });
-                } else if (d2 > 1e-12) {
-                    const d = Math.sqrt(d2);
-                    const push = minD - d;
-                    a.pos = slide(grid, a.pos, { x: a.pos.x + (dx / d) * push, y: a.pos.y + (dy / d) * push });
-                }
-            }
+        if (fixed) pushFrom(grid, a, i, fixed, isImmovable(a));
+    }
+}
+
+/** Aparta `a` (el cuerpo `i` de su lista) de un cuerpo que manda; si `a` no se mueve, cede `fixed`. */
+function pushFrom<T extends Body>(grid: NavGrid, a: T, i: number, fixed: Body, immovable: boolean): void {
+    const dx = a.pos.x - fixed.pos.x;
+    const dy = a.pos.y - fixed.pos.y;
+    const minD = a.radius + fixed.radius;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < minD * minD) {
+        if (immovable) {
+            const d = Math.sqrt(d2);
+            const nx = d > 1e-6 ? dx / d : Math.cos(i * 2.399);
+            const ny = d > 1e-6 ? dy / d : Math.sin(i * 2.399);
+            const push = minD - d;
+            fixed.pos = slide(grid, fixed.pos, { x: fixed.pos.x - nx * push, y: fixed.pos.y - ny * push });
+        } else if (d2 > 1e-12) {
+            const d = Math.sqrt(d2);
+            const push = minD - d;
+            a.pos = slide(grid, a.pos, { x: a.pos.x + (dx / d) * push, y: a.pos.y + (dy / d) * push });
         }
     }
+}
+
+/** Aparta de `fixed` a los cuerpos cercanos. `hash` debe estar al día (lo deja `separate`). */
+export function separateFrom<T extends Body>(
+    grid: NavGrid,
+    hash: SpatialHash,
+    bodies: readonly T[],
+    maxRadius: number,
+    fixed: Body,
+    isImmovable: (body: T) => boolean,
+): void {
+    hash.query(fixed.pos.x, fixed.pos.y, fixed.radius + maxRadius, (i) => {
+        const a = bodies[i]!;
+        pushFrom(grid, a, i, fixed, isImmovable(a));
+    });
 }

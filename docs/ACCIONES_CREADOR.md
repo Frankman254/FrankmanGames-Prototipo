@@ -8,7 +8,7 @@ Actualizado: 2026-12-20. Las preguntas 1–40 ya están respondidas:
 
 Lo respondido antes está en [historico/ACCIONES_CREADOR_HASTA_2026-12-18](historico/ACCIONES_CREADOR_HASTA_2026-12-18.md) y [historico/ACCIONES_CREADOR_HASTA_2026-11-18](historico/ACCIONES_CREADOR_HASTA_2026-11-18.md).
 
-**No hay preguntas abiertas.** Aquí solo llegan entregas para que las revises, cada una con su evidencia en Electron.
+Hay decisiones nuevas en la tabla, marcadas **Decisión nueva**. El resto son entregas para que las revises, cada una con su evidencia.
 
 # Te llegarán para revisar
 
@@ -37,6 +37,9 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Listo para mirar:** los seis héroes en `work/claude-pers-pul-01/lamina-pj-v2/lamina_seis_9313a285.jpg`, y la revisión de anatomía y ropa de Codex, antes y después, en `revision_anatomia_antes_despues.jpg`. Las opciones del creador de personaje están en las láminas `opciones_*.jpg` de la misma carpeta. Fallos: las cuatro caras son iguales en los hombres, «Moño» no tiene moño y deja la nuca rota en los hombres, y «Corto» y «Largo» casi no se distinguen en ellos. Ya está encargado a Codex (CDX-PUL-01 e) | CDX-PJ-V2 | Si te vale la revisión; qué prendas deben cambiar de color (hoy quedan fijos el chaleco de los centinelas y la faja de los oráculos); y si se retocan el rubio, que se ve verdoso, y la piel más clara, que se ve casi blanca |
 | **Listo para mirar:** cinco Falcopamas en el juego, en `work/claude-falcopama-cmp/lamina_1_tierra_dia.jpg`, `lamina_2_vuelo_dia.jpg` y `lamina_3_noche.jpg`. Se recomienda no sustituir todavía | FALCOPAMA-CMP | Si te quedas con la actual (A), o Codex da otra pasada a la E: ala plegada más corta y pegada al cuerpo, y cráneo con más forma |
 | **Decisión nueva:** al guardar y recargar dentro de una mazmorra, los enemigos y el jefe ya vencidos reaparecen, y el jefe vuelve a dar experiencia (+351 en la Cueva) | PN1-26 | Si el jefe vencido debe seguir muerto al recargar |
+| **Decisión nueva:** peleas en el servidor. Hoy, al pegar a un monstruo su manada queda para ti y tu grupo; los demás la ven, pero no pueden pegarle ni ser golpeados. El fuego amigo alcanza solo a tu grupo | SRV-02 | Si te gusta así, o prefieres que cualquiera entre en cualquier pelea (ya funciona; se cambia en `data/servidor.json`). Los jefes del mundo, ¿abiertos a todos? |
+| **Decisión nueva:** copias del mapa. Se abre otra con 40 jugadores, con un tope de 50 por copia y 4 copias; los del mismo grupo van juntos | SRV-03 | Si las cifras te sirven y si el jugador puede elegir copia |
+| **Decisión nueva:** al cargar la partida, la zona de inicio nace con el doble de monstruos de lo que piden los datos (en La Iguanera, 23 en vez de 11). Al morir y volver, sale el número correcto. No lo toqué porque cambia el ritmo de la rebanada | SRV-01 | Si corrijo el inicio a 11, o subo los datos para que siempre haya 23 |
 
 # Probar en el juego
 

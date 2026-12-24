@@ -36,7 +36,7 @@ import { ChaserSystem } from './chasers';
 import { FishingManager, type FishingHost, type FishingState } from './fishing';
 import { TrapManager, type Trap, type TrapHost, type TrapView } from './traps';
 import { type CastBlock, type CombatState } from './combat';
-import { separate } from './crowd';
+import { separate, separateFrom } from './crowd';
 import {
     resolveHit,
     type AttackerProfile,
@@ -45,6 +45,7 @@ import {
     type HitSpec,
 } from './damage';
 import { EnemySystem, type Enemy, type EnemyContext } from './enemies';
+import { SharedPlay, type SharedHost, type SharedOptions } from './sharedPlay';
 import { makePlayerBody, makeSlot, type PlayerSlot, type TargetRef } from './participants';
 import type { GameEvent } from './events';
 import { slide, stepAlongPath, type Mover } from './movement';
@@ -136,6 +137,8 @@ export interface GroundLoot {
     item: ItemInstance | null;
     gold: number;
     age: number;
+    /** SRV-01: de quién es en un mapa compartido (id del participante); sin él, de quien lo coja. */
+    ownerId?: number;
 }
 
 /** Zona persistente de un hechizo (Campo estático). */
@@ -201,6 +204,11 @@ export interface WorldOptions {
      */
     lab?: { companions?: boolean };
     /**
+     * SRV-01: mapa compartido por varios jugadores (`joinPlayer`, `leavePlayer`). La plaza 0 queda
+     * vacía; cada jugador cobra, cae y vuelve por su cuenta. Lo usa el servidor, no las partidas.
+     */
+    shared?: SharedOptions;
+    /**
      * REB-18: poner a los jefes en su guarida del mundo abierto (sólo con `zones`).
      * Por defecto, lo que diga `encendido` en `data/bosses.json`.
      */
@@ -253,6 +261,8 @@ export class World implements SessionWorld {
     private active = 0;
     private readonly lab: { companions?: boolean };
     private targetRefs: TargetRef[] | null = null;
+    /** SRV-01: reglas del mapa compartido, o null en una partida normal. */
+    readonly sharedPlay: SharedPlay | null;
     /** Actor RPG de cada enemigo de la simulación, por id. */
     readonly enemyActors = new Map<number, EnemyActor>();
     private readonly bossStates = new Map<number, BossState>();
@@ -291,7 +301,9 @@ export class World implements SessionWorld {
     /** Población por zonas, o null si el mundo usa el encuentro fijo. */
     readonly population: ZonePopulation | null = null;
     /** Zona en la que está el jugador (la última anunciada). */
-    currentZone: LevelZoneDef | null = null;
+    get currentZone(): LevelZoneDef | null {
+        return this.slots[this.active]!.zone;
+    }
     /** Piso de mazmorra (ver `WorldOptions.interior`). */
     readonly interior: boolean;
     /** Hora del día en [0, 1) (0 = medianoche): la avanza `tick`; el render sólo la lee para pintar la luz. */
@@ -300,14 +312,10 @@ export class World implements SessionWorld {
     timeScale = 1;
     /** Tiempo por zona (null en interiores o sin `data/weather.json`). */
     weather: WeatherSystem | null;
-    private zoneCandidate: LevelZoneDef | null = null;
-    private zoneDwell = 0;
     private readonly pending: PendingHit[] = [];
     /** Proyectiles teledirigidos en vuelo (hechizos de un objetivo y flechas rastreadoras). */
     readonly missiles: Missile[] = [];
     private readonly rewinds = new Map<Actor, RewindMark>();
-    /** Instante hasta el que la mascota del amuleto no vuelve (murió por fuego amigo). */
-    private petRespawnAt = 0;
     private readonly hash: SpatialHash;
     /** Semilla de los campos de pesca y recolección (para reconstruirlos en caliente). */
     private readonly seed: number;
@@ -315,7 +323,10 @@ export class World implements SessionWorld {
     private readonly enemyCtx: EnemyContext;
     private readonly damageRules: DamageRules;
     private readonly effectCache = new Map<EffectDef, Effect>();
-    private readonly petWorld: PetWorld;
+    /** Lo que ve cada mascota: el mundo desde la plaza de su dueño. */
+    private readonly petWorlds = new Map<PlayerSlot, PetWorld>();
+    /** Dueño de cada mascota y de cada invocado. */
+    private readonly petOwners = new WeakMap<Pet, PlayerSlot>();
     private events: GameEvent[] = [];
     private nextId = 1;
     private get attackRepath(): number {
@@ -431,10 +442,18 @@ export class World implements SessionWorld {
         );
         ch.id = this.player.id;
         ch.body = this.player;
+        // SRV-01: en un mapa compartido nadie juega en la plaza 0; caída, el mundo la salta.
+        this.sharedPlay = opts.shared ? new SharedPlay(opts.shared, this.makeSharedHost()) : null;
+        if (this.sharedPlay) {
+            this.player.alive = false;
+            this.refreshTargetRefs();
+        }
         // Mercaderes y PNJ dentro de la zona, en la celda libre más cercana a su sitio.
         this.placeNpcs();
         const world = this;
+        const shared = this.sharedPlay;
         this.enemyCtx = {
+            ...(shared ? { canHurt: (e: Enemy, id: number) => shared.fights.canHurt(e.id, id) } : {}),
             grid: this.grid,
             pathfinder: this.pathfinder,
             rng: this.rng,
@@ -477,7 +496,6 @@ export class World implements SessionWorld {
             newId: () => this.nextId++,
             emit: (e) => this.events.push(e),
         };
-        this.petWorld = this.makePetWorld();
         this.fishingManager = new FishingManager(this.makeFishingHost());
         this.trapManager = new TrapManager(this.makeTrapHost());
         this.flightManager = new FlightManager(this.makeFlightHost());
@@ -496,7 +514,7 @@ export class World implements SessionWorld {
                     // LOBO-01: los monstruos de zona nacen lejos de los caminos (`pathClearance` en zones.json).
                     ...(z.paths ? { pathDistance: (p: Vec2) => pathEdgeDistance(z.paths!, p.x, p.y) } : {}),
                     ...(z.shared ? { active: (p: Vec2) => z.shared!.isActive(p.x, p.y) } : {}),
-                    playerPos: () => this.player.pos,
+                    playerPos: (near) => this.nearestPlayerPos(near),
                     levelRange: (archetype) => this.levelRangeOf(archetype),
                     spawn: (archetype, pos, level, zoneId) => this.spawnEnemy(archetype, pos, level, zoneId).id,
                     isAlive: (id) => {
@@ -509,7 +527,7 @@ export class World implements SessionWorld {
                     },
                     wake: (id) => {
                         const e = this.enemies.get(id);
-                        if (e && e.state === 'idle' && !e.returning && this.player.alive && !ch.spectral.active) {
+                        if (e && e.state === 'idle' && !e.returning && this.someoneToFight()) {
                             e.state = 'acquire';
                             e.stateTime = 0;
                         }
@@ -624,7 +642,11 @@ export class World implements SessionWorld {
     addCompanion(ch: Character, at: Vec2): number {
         if (!this.lab.companions) throw new Error('addCompanion: solo en el laboratorio (WorldOptions.lab.companions)');
         if (this.slots.length >= MAX_PARTICIPANTS) throw new Error(`addCompanion: máximo ${MAX_PARTICIPANTS} participantes`);
-        if (this.slots.some((s) => s.character === ch)) throw new Error('addCompanion: ese personaje ya está en el mundo');
+        return this.seat(ch, at);
+    }
+
+    private seat(ch: Character, at: Vec2): number {
+        if (this.slots.some((s) => s.character === ch)) throw new Error('ese personaje ya está en el mundo');
         ch.statuses.clear();
         ch.restore();
         const cell = this.grid.walkable(at) ? -2 : this.grid.nearestWalkable(at);
@@ -637,9 +659,137 @@ export class World implements SessionWorld {
         return body.id;
     }
 
-    /** Ids de los participantes (el jugador primero). */
+    /** SRV-01: entra un jugador a un mapa compartido. Devuelve su id, o null si no cabe nadie más. */
+    joinPlayer(ch: Character, at: Vec2, party: string | null = null): number | null {
+        const sp = this.sharedPlay;
+        if (!sp) throw new Error('joinPlayer: solo en un mapa compartido (WorldOptions.shared)');
+        if (this.slots.length - 1 >= sp.options.maxPlayers) return null;
+        const id = this.seat(ch, at);
+        this.slots[this.slots.length - 1]!.party = party;
+        return id;
+    }
+
+    /** SRV-01: sale un jugador; con él se van sus mascotas, sus golpes en camino, sus zonas y sus trampas. */
+    leavePlayer(id: number): Character | null {
+        if (!this.sharedPlay) throw new Error('leavePlayer: solo en un mapa compartido (WorldOptions.shared)');
+        if (this.active !== 0) throw new Error('leavePlayer: no se puede salir a mitad de un paso');
+        const k = this.slots.findIndex((x) => x.player.id === id);
+        if (k <= 0) return null;
+        const slot = this.slots[k]!;
+        const ch = slot.character;
+        this.sharedPlay.forget(slot);
+        const gone = (a: Actor): boolean => a === ch || (a instanceof Pet && this.petOwners.get(a) === slot);
+        const drop = <T>(list: T[], out: (x: T) => boolean): void => {
+            for (let i = list.length - 1; i >= 0; i--) if (out(list[i]!)) list.splice(i, 1);
+        };
+        drop(this.missiles, (m) => gone(m.target));
+        drop(this.zones, (z) => gone(z.caster));
+        drop(this.traps, (t) => gone(t.caster));
+        drop(this.loot, (l) => l.ownerId === id);
+        drop(this.pets, (pet) => gone(pet));
+        this.rewinds.delete(ch);
+        this.petWorlds.delete(slot);
+        for (const e of this.enemies.list) if (e.targetId === id) e.targetId = null;
+        this.slots.splice(k, 1);
+        this.refreshTargetRefs();
+        ch.body = null;
+        return ch;
+    }
+
+    /** SRV-01: un caído vuelve entero en `at`, sin órdenes, estados ni pelea pendientes. */
+    revivePlayer(id: number, at: Vec2): boolean {
+        const slot = this.slots.find((x) => x.player.id === id);
+        if (!this.sharedPlay || !slot || slot.player.alive) return false;
+        this.sharedPlay.forget(slot);
+        const to = this.settle(at);
+        const p = slot.player;
+        slot.character.statuses.clear();
+        slot.character.restore();
+        p.pos = to;
+        p.prevPos = copy(to);
+        p.alive = true;
+        p.lastTarget = null;
+        this.rewinds.delete(slot.character);
+        return true;
+    }
+
+    /** SRV-02: grupo de un jugador: los del mismo grupo pueden entrar en las peleas de los otros. */
+    setParty(id: number, party: string | null): void {
+        const slot = this.slots.find((x) => x.player.id === id);
+        if (slot) slot.party = party;
+    }
+
+    /** Ids de los participantes (el jugador primero; en un mapa compartido, solo quienes juegan). */
     participantIds(): number[] {
-        return this.slots.map((s) => s.player.id);
+        const ids = this.slots.map((s) => s.player.id);
+        return this.sharedPlay ? ids.slice(1) : ids;
+    }
+
+    /** Jugador vivo más cercano a `near` (el único, en una partida normal). */
+    private nearestPlayerPos(near: Vec2): Vec2 {
+        if (!this.sharedPlay) return this.player.pos;
+        let best: Vec2 = { x: Infinity, y: Infinity };
+        let bd = Infinity;
+        for (const s of this.slots) {
+            if (!s.player.alive) continue;
+            const d = distSq(s.player.pos, near);
+            if (d < bd) {
+                bd = d;
+                best = s.player.pos;
+            }
+        }
+        return best;
+    }
+
+    /** ¿Hay alguien vivo con quien pelear? */
+    private someoneToFight(): boolean {
+        if (this.sharedPlay) return this.slots.some((s) => s.player.alive);
+        const s = this.slots[0]!;
+        return s.player.alive && !s.character.spectral.active;
+    }
+
+    /** Participante al que pertenece un actor: él mismo o el dueño de esa mascota. */
+    private ownerOf(a: Actor): PlayerSlot | null {
+        if (a instanceof Pet) return this.petOwners.get(a) ?? null;
+        return this.slots.find((s) => s.character === a) ?? null;
+    }
+
+    /** `fn` listo para más tarde, como el participante activo de ahora; si ya salió, no hace nada. */
+    private later(fn: () => void): () => void {
+        if (this.active === 0) return fn;
+        const slot = this.slots[this.active]!;
+        return () => this.runAs(slot, fn);
+    }
+
+    private runAs(slot: PlayerSlot, fn: () => void): void {
+        const k = this.slots.indexOf(slot);
+        if (k >= 0) this.inSlot(k, fn);
+    }
+
+    private makeSharedHost(): SharedHost {
+        const w = this;
+        return {
+            slots: w.slots,
+            enemies: w.enemies,
+            get content() {
+                return w.content;
+            },
+            rng: w.rng,
+            enemyActor: (e) => w.enemyActor(e),
+            packOf: (id) => w.population?.groupOf(id) ?? [],
+            ownerOf: (a) => w.ownerOf(a),
+            runAs: (slot, fn) => w.runAs(slot, fn),
+            emit: (e) => w.events.push(e),
+            groupInfo: (e, level, near) => w.combatGroupInfo(e, level, near),
+            rollDrop: (e, a, discovery) => w.rollDrop(a, discovery),
+            rollZoneDrop: (e, slot) =>
+                e.zoneId ? rollZoneDrops(w.rng, w.zoneMap.get(e.zoneId), slot.character.dropStreaks) : [],
+            dropFor: (slot, at, item, gold) => {
+                w.runAs(slot, () => {
+                    w.dropLoot(at, item, gold).ownerId = slot.player.id;
+                });
+            },
+        };
     }
 
     /** Cuerpo y personaje de un participante, o undefined. */
@@ -662,10 +812,17 @@ export class World implements SessionWorld {
     private inSlot<T>(k: number, fn: () => T): T {
         const prev = this.active;
         this.active = k;
+        const list = this.events;
+        const from = list.length;
         try {
             return fn();
         } finally {
             this.active = prev;
+            // SRV-01: lo que pase mientras tanto es suyo, salvo lo que ya tenga dueño.
+            if (k > 0) {
+                const id = this.slots[k]!.player.id;
+                for (let i = from; i < list.length; i++) list[i]!.actor ??= id;
+            }
         }
     }
 
@@ -860,7 +1017,7 @@ export class World implements SessionWorld {
     private levelOf(a: Actor): number | null {
         if (a === this.character) return this.character.level;
         if (a instanceof EnemyActor) return a.level;
-        if (a instanceof Pet) return this.slots[0]!.character.level;
+        if (a instanceof Pet) return (this.petOwners.get(a) ?? this.slots[0]!).character.level;
         const k = this.slotIndexOf(a);
         if (k >= 0) return this.slots[k]!.character.level;
         return null;
@@ -885,9 +1042,11 @@ export class World implements SessionWorld {
     }
 
     /** Daño × tiempo de la zona (lluvia debilita el fuego, el solazo lo refuerza). Va tras la tubería de daño. */
-    private weatherScaled(amount: number, element: Element): number {
+    private weatherScaled(amount: number, element: Element, at: Vec2): number {
         if (!this.weather) return amount;
-        const k = this.weather.damageMultiplier(this.weatherZone(), element);
+        // Con varios jugadores repartidos por el mapa cuenta el tiempo de donde cae el golpe.
+        const zone = this.sharedPlay ? (this.zoneMap.zoneAt(at)?.id ?? null) : this.weatherZone();
+        const k = this.weather.damageMultiplier(zone, element);
         return k === 1 ? amount : Math.max(1, Math.floor(amount * k));
     }
 
@@ -995,6 +1154,7 @@ export class World implements SessionWorld {
         const p = this.player;
         const e = this.enemies.get(enemyId);
         if (!p.alive || !e || e.state === 'dead' || e.hidden) return;
+        if (this.sharedPlay && !this.sharedPlay.fights.allowed(p.id, enemyId)) return;
         if (p.casting) return;
         p.attackTarget = enemyId;
         p.lastTarget = enemyId;
@@ -1121,6 +1281,8 @@ export class World implements SessionWorld {
                 return w.selfBuffReach;
             },
             enemyActor: (e) => w.enemyActor(e),
+            canFight: (e) => w.sharedPlay?.fights.allowed(w.player.id, e.id) ?? true,
+            friendlyFireReaches: (a) => w.sharedPlay?.sameTeam(w.player.id, a) ?? true,
             bodyOf: (a) => w.bodyOf(a),
             radiusOf: (a) => w.radiusOf(a),
             isImmune: (a) => w.isImmune(a),
@@ -1136,7 +1298,7 @@ export class World implements SessionWorld {
             deliverSingle: (caster, target, speed, reflectable, apply, ability) =>
                 w.deliverSingle(caster, target, speed, reflectable, apply, ability),
             schedule: (delay, run) => {
-                w.pending.push({ remaining: delay, run });
+                w.pending.push({ remaining: delay, run: w.later(run) });
             },
         };
     }
@@ -1282,7 +1444,10 @@ export class World implements SessionWorld {
             damage: (t, h) => w.dealDamage(caster, t, h, tag),
             heal: (t, amount) => {
                 const healed = t.heal(amount);
-                if (healed > 0) w.events.push({ type: 'heal', targetId: t.id, amount: healed, source: tag });
+                if (healed > 0) {
+                    w.events.push({ type: 'heal', targetId: t.id, amount: healed, source: tag });
+                    w.sharedPlay?.creditHeal(caster, t, healed);
+                }
             },
             restoreResource: (t, amount) => {
                 if (t instanceof Character) t.resource = Math.min(t.maxResource, t.resource + amount);
@@ -1319,7 +1484,7 @@ export class World implements SessionWorld {
     }
 
     isImmune(a: Actor): boolean {
-        if (a === this.character && this.character.spectral.active) return true;
+        if (a instanceof Character && a.spectral.active) return true;
         // REB-18: el jefe con el nido cerrado no recibe daño mientras vivan sus guardianes.
         if (a instanceof EnemyActor) {
             const st = this.bossStates.get(a.id);
@@ -1351,6 +1516,12 @@ export class World implements SessionWorld {
      * Devuelve el daño hecho (0 si se anuló).
      */
     private strike(source: Actor, target: Actor, hit: HitSpec, tag: string | null, reflexive = false): number {
+        // El golpe se resuelve en la plaza de quien lo recibe: su evasión, su forma espectral y sus avisos.
+        const seat = this.slotIndexOf(target);
+        if (seat >= 0 && seat !== this.active) return this.inSlot(seat, () => this.strike(source, target, hit, tag, reflexive));
+        // SRV-02: a un enemigo de la pelea de otros no se le toca.
+        const foe = this.sharedPlay && target instanceof EnemyActor ? this.enemies.get(target.id) : undefined;
+        if (foe && !this.sharedPlay!.engage(source, foe)) return 0;
         if (this.character.spectral.active && (source.team === 'player' || target === this.character)) return 0;
         if (!target.alive) return 0;
         const toPlayer = target === this.character;
@@ -1371,7 +1542,7 @@ export class World implements SessionWorld {
         }
         const roll = resolveHit(this.rng, hit, reflexive ? null : this.profile(source), target.stats, this.damageRules);
         const scaled = reflexive ? roll.amount : this.levelScaled(roll.amount, source, target);
-        const amount = this.weatherScaled(scaled, hit.element);
+        const amount = this.weatherScaled(scaled, hit.element, target.pos);
         const event: Extract<GameEvent, { type: 'damage' }> = {
             type: 'damage',
             sourceId: source.id,
@@ -1384,6 +1555,7 @@ export class World implements SessionWorld {
         };
         this.events.push(event);
         event.effectiveAmount = target.takeDamage(amount);
+        if (foe) this.sharedPlay!.creditDamage(source, foe, event.effectiveAmount);
         // HZ-04b-defensa: shareDamage — si el objetivo tiene share_damage activo, transfiere % al aliado.
         this.shareDamageToAlly(target, amount, source);
         if (!reflexive) this.counterHit(source, target, amount, hit.element);
@@ -1404,7 +1576,7 @@ export class World implements SessionWorld {
         const shared = Math.round((amount * share.sharePercent) / 100);
         if (shared <= 0) return;
         // El shareTarget es el lanzador original (aliado). Buscamos el actor correspondiente.
-        const ally = share.shareTarget === this.character ? this.character : null;
+        const ally = this.slots.find((s) => s.character === share.shareTarget)?.character;
         if (!ally || !ally.alive) return;
         const effectiveAmount = ally.takeDamage(shared);
         this.events.push({
@@ -1414,7 +1586,7 @@ export class World implements SessionWorld {
             amount: shared,
             effectiveAmount,
             crit: false,
-            toPlayer: ally === this.character,
+            toPlayer: true,
             ability: 'share_damage',
         });
     }
@@ -1541,6 +1713,13 @@ export class World implements SessionWorld {
     }
 
     private applyStatus(source: Actor, target: Actor, def: StatusDef, duration: number, shield?: number, opts?: { shareTarget?: unknown; sharePercent?: number }): void {
+        const seat = this.slotIndexOf(target);
+        if (seat >= 0 && seat !== this.active)
+            return this.inSlot(seat, () => this.applyStatus(source, target, def, duration, shield, opts));
+        if (this.sharedPlay && target instanceof EnemyActor) {
+            const foe = this.enemies.get(target.id);
+            if (foe && !this.sharedPlay.engage(source, foe)) return;
+        }
         if (this.character.spectral.active && (source.team === 'player' || target === this.character)) return;
         if (!target.alive) return;
         // La inmunidad también para los perjuicios ajenos (no los propios).
@@ -1617,7 +1796,7 @@ export class World implements SessionWorld {
         // Los del jugador ya los dibuja el render al lanzar; el resto se avisa.
         if (from !== this.slots[0]!.character)
             this.events.push({ type: 'homing', sourceId: from.id, targetId: to.id, ability, speed });
-        this.missiles.push({ id: this.nextId++, pos: copy(from.pos), target: to, speed, onHit });
+        this.missiles.push({ id: this.nextId++, pos: copy(from.pos), target: to, speed, onHit: this.later(onHit) });
     }
 
     private tickMissiles(dt: number): void {
@@ -1753,15 +1932,17 @@ export class World implements SessionWorld {
             pushEvent: (e) => w.events.push(e),
             effectContext: (caster, tag, at) => w.context(caster, tag, copy(at), 0, 0, 0, at),
             // El bando de la trampa busca su presa rival; el origen es la trampa.
-            findVictim: (team, pos, radius) => {
+            findVictim: (team, pos, radius, caster) => {
                 const on = (p: Vec2, r: number): boolean => dist(p, pos) <= radius + r;
                 if (team === 'player') {
                     for (const e of w.enemies.list)
-                        if (e.state !== 'dead' && !e.hidden && on(e.pos, e.radius)) return w.enemyActor(e);
+                        if (e.state !== 'dead' && !e.hidden && on(e.pos, e.radius) && w.mayHurt(caster, e))
+                            return w.enemyActor(e);
                     return null;
                 }
-                if (w.player.alive && !w.character.spectral.active && on(w.player.pos, w.player.radius))
-                    return w.character;
+                for (const s of w.slots)
+                    if (s.player.alive && !s.character.spectral.active && on(s.player.pos, s.player.radius))
+                        return s.character;
                 for (const pet of w.pets) if (pet.alive && on(pet.pos, pet.radius)) return pet;
                 return null;
             },
@@ -1819,6 +2000,7 @@ export class World implements SessionWorld {
         const p = this.player;
         for (const [e, before] of contacts) {
             if (e.state === 'dead' || (e.pos.x === before.x && e.pos.y === before.y)) continue;
+            if (!this.mayHurt(this.character, e)) continue;
             this.lockStep(this.enemyActor(e), e.radius, before, e.pos, this.character, p.pos, p.radius, `e:${e.id}`);
         }
     }
@@ -1862,8 +2044,8 @@ export class World implements SessionWorld {
     private forgetTackles(): void {
         const reach = this.content.tactics.lock.adjacentReach;
         for (const key of this.tackles) {
-            const e = this.targeting.enemyById(Number(key.slice(2)));
-            if (!e || !this.player.alive || edgeDistance(e.pos, e.radius, this.player.pos, this.player.radius) > reach)
+            const e = this.enemies.get(Number(key.slice(2)));
+            if (!e || e.state === 'dead' || e.hidden || !this.player.alive || edgeDistance(e.pos, e.radius, this.player.pos, this.player.radius) > reach)
                 this.tackles.delete(key);
         }
     }
@@ -1908,7 +2090,8 @@ export class World implements SessionWorld {
             }
         }
         for (const e of this.enemies.list) {
-            if (e.state === 'dead') continue;
+            // Los enemigos de la pelea de otros no sujetan a quien pasa.
+            if (e.state === 'dead' || !this.mayHurt(this.character, e)) continue;
             this.lockStep(this.character, p.radius, before, p.pos, this.enemyActor(e), e.pos, e.radius, `p:${e.id}`);
         }
     }
@@ -1938,11 +2121,17 @@ export class World implements SessionWorld {
         return out;
     }
 
+    /** SRV-02: ¿puede ese lanzador tocar a este enemigo? (siempre, fuera de un mapa compartido). */
+    private mayHurt(caster: Actor, e: Enemy): boolean {
+        const owner = this.sharedPlay ? this.ownerOf(caster) : null;
+        return owner === null || this.sharedPlay!.fights.allowed(owner.player.id, e.id);
+    }
+
     /** Mascotas y enemigos también ocupan sitio en el modo cuerpo: los enemigos no atraviesan mascotas y éstas se apartan del jugador. */
     private blockBodies(): void {
-        const p = this.player;
         for (const pet of this.pets) {
             if (!pet.alive) continue;
+            const p = (this.petOwners.get(pet) ?? this.slots[0]!).player;
             for (const e of this.enemies.list)
                 if (e.state !== 'dead' && !e.hidden) e.pos = this.pushOut(e.pos, e.radius, pet.pos, pet.radius);
             if (p.alive) pet.pos = this.pushOut(pet.pos, pet.radius, p.pos, p.radius);
@@ -2106,6 +2295,7 @@ export class World implements SessionWorld {
     }
 
     private canCollect(l: GroundLoot): boolean {
+        if (l.ownerId !== undefined && l.ownerId !== this.player.id) return false;
         return l.item === null || this.character.inventory.canAdd(l.item);
     }
 
@@ -2115,6 +2305,7 @@ export class World implements SessionWorld {
         const i = this.loot.findIndex((x) => x.id === lootId);
         if (i < 0) return false;
         const l = this.loot[i]!;
+        if (l.ownerId !== undefined && l.ownerId !== this.player.id) return false;
         if (l.item) {
             const left = this.character.pickUp(l.item);
             if (left <= 0) {
@@ -2149,13 +2340,19 @@ export class World implements SessionWorld {
     }
 
     private tickLoot(dt: number): void {
-        const p = this.player;
         const life = this.content.rules.lootLifetime;
         for (let i = this.loot.length - 1; i >= 0; i--) {
             const l = this.loot[i]!;
             l.age += dt;
             if (l.age >= life) this.loot.splice(i, 1);
         }
+        this.collectNearby();
+        if (this.sharedPlay) for (let k = 1; k < this.slots.length; k++) this.inSlot(k, () => this.collectNearby());
+    }
+
+    /** Lo que el participante activo tiene a sus pies, y lo que haya ido a buscar. */
+    private collectNearby(): void {
+        const p = this.player;
         if (!p.alive) return;
         const r = this.character.stats.get('pickupRadius');
         for (const l of [...this.loot]) {
@@ -2165,13 +2362,13 @@ export class World implements SessionWorld {
     }
 
     /** Grupo efectivo de combate para la recompensa de XP (manada de spawn o enemigos que atacan a la vez). */
-    private combatGroupInfo(killedEnemy: Enemy, fallbackLevel: number): { levelTotal: number; count: number } {
+    private combatGroupInfo(killedEnemy: Enemy, fallbackLevel: number, near: Vec2 = this.player.pos): { levelTotal: number; count: number } {
         const pop = this.population?.groupInfo(killedEnemy.id);
         if (pop && pop.count > 1) return pop;
         const active = this.enemies.list.filter(
             (o) =>
                 o.id === killedEnemy.id ||
-                (o.state !== 'idle' && o.state !== 'dead' && !o.returning && dist(o.pos, this.player.pos) <= 24),
+                (o.state !== 'idle' && o.state !== 'dead' && !o.returning && dist(o.pos, near) <= 24),
         );
         if (active.length > 1) {
             const levelTotal = active.reduce((sum, o) => sum + (o.level ?? this.enemies.baseLevel(o.def.id)), 0);
@@ -2189,6 +2386,7 @@ export class World implements SessionWorld {
             this.stolenLoot.delete(e.id);
             this.dropLoot(e.pos, loot.item, loot.gold);
         }
+        if (this.sharedPlay) return this.sharedPlay.rewardDeaths();
         if (this.character.spectral.active) return;
         for (const e of this.enemies.list) {
             if (e.state !== 'dead') continue;
@@ -2233,23 +2431,8 @@ export class World implements SessionWorld {
                 for (let l = before + 1; l <= this.character.level; l++)
                     this.events.push({ type: 'levelUp', level: l });
             }
-            const base = a.info.lootTable ? this.content.lootTables[a.info.lootTable] : undefined;
-            if (!base) continue;
-            // Nivel alto: más monedas y alguna tirada de objeto más.
-            const table =
-                a.goldScale === 1 && a.extraLootRolls === 0
-                    ? base
-                    : {
-                          ...base,
-                          rolls: base.rolls + a.extraLootRolls,
-                          gold: {
-                              ...base.gold,
-                              min: Math.round(base.gold.min * a.goldScale),
-                              max: Math.round(base.gold.max * a.goldScale),
-                          },
-                      };
-            const discovery = this.character.stats.get('discovery');
-            const drop = rollLoot(this.rng, this.content, table, discovery);
+            const drop = this.rollDrop(a, this.character.stats.get('discovery'));
+            if (!drop) continue;
             // PN1-26c: botín propio de la zona donde nació (la llave de la Cueva en La Cocuyera).
             if (e.zoneId) drop.items.push(...rollZoneDrops(this.rng, this.zoneMap.get(e.zoneId), this.character.dropStreaks));
             if (this.content.spoils.lootMode === 'window') {
@@ -2265,6 +2448,25 @@ export class World implements SessionWorld {
         }
     }
 
+    /** Tirada de botín de un enemigo, o null si no tiene tabla. Nivel alto: más monedas y alguna tirada más. */
+    private rollDrop(a: EnemyActor, discovery: number): ReturnType<typeof rollLoot> | null {
+        const base = a.info.lootTable ? this.content.lootTables[a.info.lootTable] : undefined;
+        if (!base) return null;
+        const table =
+            a.goldScale === 1 && a.extraLootRolls === 0
+                ? base
+                : {
+                      ...base,
+                      rolls: base.rolls + a.extraLootRolls,
+                      gold: {
+                          ...base.gold,
+                          min: Math.round(base.gold.min * a.goldScale),
+                          max: Math.round(base.gold.max * a.goldScale),
+                      },
+                  };
+        return rollLoot(this.rng, this.content, table, discovery);
+    }
+
     /** Participante al que cuenta lo que hace un cuerpo: el jugador y sus mascotas, para el jugador. */
     private participantOf(id: number): string | null {
         if (id === this.player.id || this.pets.some((p) => p.id === id)) return `player:${this.player.id}`;
@@ -2277,7 +2479,7 @@ export class World implements SessionWorld {
      */
     private tickEncounter(dt: number): void {
         if (this.character.spectral.active) return;
-        if (this.content.spoils.lootMode !== 'window') return;
+        if (this.sharedPlay || this.content.spoils.lootMode !== 'window') return;
         const enc = this.encounter;
         const me = `player:${this.player.id}`;
         for (let i = this.encounterCursor; i < this.events.length; i++) {
@@ -2324,6 +2526,7 @@ export class World implements SessionWorld {
         if (!this.grid.walkable(pos)) pos = copy(o);
         const pet = new Pet(this.content, def, pos, itemUid, ttl);
         pet.id = this.nextId++;
+        this.petOwners.set(pet, this.slots[this.active]!);
         this.pets.push(pet);
         this.events.push({ type: 'petSpawn', petId: def.id, entityId: pet.id });
         return pet;
@@ -2331,38 +2534,48 @@ export class World implements SessionWorld {
 
     /** La mascota activa del mundo sigue al amuleto activo del personaje. */
     private syncPets(): void {
-        const ch = this.character;
+        const slot = this.slots[this.active]!;
+        const ch = slot.character;
+        const mine = (pet: Pet): boolean => this.petOwners.get(pet) === slot;
         if (ch.spectral.active) {
-            this.pets.length = 0;
+            for (let i = this.pets.length - 1; i >= 0; i--) if (mine(this.pets[i]!)) this.pets.splice(i, 1);
             return;
         }
         const want = ch.activePetId();
         const uid = ch.activePetItemUid;
-        const cur = this.pets.find((p) => p.itemUid !== null);
+        const cur = this.pets.find((p) => p.itemUid !== null && mine(p));
         if (cur && (!want || cur.itemUid !== uid || cur.def.id !== want || !this.player.alive))
             this.pets.splice(this.pets.indexOf(cur), 1);
         if (
             want &&
             uid &&
             this.player.alive &&
-            this.time >= this.petRespawnAt &&
-            !this.pets.some((p) => p.itemUid === uid)
+            this.time >= slot.petRespawnAt &&
+            !this.pets.some((p) => p.itemUid === uid && mine(p))
         )
             this.spawnPet(this.content.pets[want]!, uid, null);
     }
 
-    private makePetWorld(): PetWorld {
+    /** El mundo tal como lo ve la mascota de esa plaza. */
+    private petWorldOf(slot: PlayerSlot): PetWorld {
+        let pw = this.petWorlds.get(slot);
+        if (!pw) this.petWorlds.set(slot, (pw = this.makePetWorld(slot)));
+        return pw;
+    }
+
+    private makePetWorld(slot: PlayerSlot): PetWorld {
         const w = this;
+        const ownerRef = (): TargetRef => w.targetRefs?.[w.slots.indexOf(slot)] ?? w.enemyCtx.player;
         return {
             rng: this.rng,
-            owner: this.character,
+            owner: slot.character,
             nearestEnemy(from, radius) {
                 let best: EnemyActor | null = null;
                 let bd = radius;
                 for (const e of w.enemies.list) {
-                    if (e.state === 'dead') continue;
+                    if (e.state === 'dead' || !w.mayHurt(slot.character, e)) continue;
                     // CARACTER-01: la mascota no provoca a quien, quieto, no atacaría a su dueño.
-                    if (e.state === 'idle' && !w.enemies.provokedBy(e, w.enemyCtx.player)) continue;
+                    if (e.state === 'idle' && !w.enemies.provokedBy(e, ownerRef())) continue;
                     const d = dist(from, e.pos);
                     if (d <= bd) {
                         bd = d;
@@ -2414,16 +2627,17 @@ export class World implements SessionWorld {
     }
 
     private tickPets(dt: number): void {
-        this.syncPets();
+        for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.syncPets());
         for (const pet of [...this.pets]) {
-            if (pet.expired || !this.player.alive || !pet.alive) {
+            const owner = this.petOwners.get(pet) ?? this.slots[0]!;
+            if (pet.expired || !owner.player.alive || !pet.alive) {
                 // La del amuleto que cae (fuego amigo) tarda en volver.
                 if (!pet.alive && pet.itemUid !== null)
-                    this.petRespawnAt = this.time + this.data.player.petRespawnSeconds;
+                    owner.petRespawnAt = this.time + this.data.player.petRespawnSeconds;
                 this.pets.splice(this.pets.indexOf(pet), 1);
                 continue;
             }
-            pet.tick(this.petWorld, dt);
+            this.runAs(owner, () => pet.tick(this.petWorldOf(owner), dt));
         }
     }
 
@@ -2456,18 +2670,24 @@ export class World implements SessionWorld {
             z.timer += step;
             while (z.timer >= z.every - 1e-9) {
                 z.timer -= z.every;
-                const ctx = this.context(z.caster, z.tag, z.pos, 0);
-                const shape: PlacedShape = { def: { type: 'circle', radius: z.radius }, origin: z.pos, dir: 0 };
-                const inside: Actor[] = [];
-                for (const e of this.enemies.list)
-                    if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius))
-                        inside.push(this.enemyActor(e));
-                if (z.friendlyFire) inside.push(...this.targeting.alliesIn(shape));
-                for (const t of inside)
-                    for (const eff of z.effects) if (eff.targeting === 'hit' && t.alive) eff.apply(ctx, t, z.power);
+                // Late a nombre de quien la puso: el fuego amigo nunca alcanza al lanzador.
+                const owner = this.ownerOf(z.caster);
+                if (owner) this.runAs(owner, () => this.zoneBeat(z));
+                else this.zoneBeat(z);
             }
             if (z.remaining <= 1e-9) this.zones.splice(i, 1);
         }
+    }
+
+    private zoneBeat(z: World['zones'][number]): void {
+        const ctx = this.context(z.caster, z.tag, z.pos, 0);
+        const shape: PlacedShape = { def: { type: 'circle', radius: z.radius }, origin: z.pos, dir: 0 };
+        const inside: Actor[] = [];
+        for (const e of this.enemies.list)
+            if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius)) inside.push(this.enemyActor(e));
+        if (z.friendlyFire) inside.push(...this.targeting.alliesIn(shape));
+        for (const t of inside)
+            for (const eff of z.effects) if (eff.targeting === 'hit' && t.alive) eff.apply(ctx, t, z.power);
     }
 
     private tickPending(dt: number): void {
@@ -2617,7 +2837,10 @@ export class World implements SessionWorld {
             q.player.pickupTarget = null;
             q.castQueue.length = 0;
             q.pendingCast = null;
+            if (this.sharedPlay) this.events.push({ type: 'playerDeath', actor: q.player.id });
         }
+        // SRV-01: un mapa compartido no se gana ni se pierde; cada quien vuelve por su cuenta.
+        if (this.sharedPlay) return;
         const p = this.player;
         if (p.alive && p.health <= 0) {
             p.alive = false;
@@ -2661,19 +2884,20 @@ export class World implements SessionWorld {
      * andar por el borde no la anuncie una y otra vez.
      */
     private trackZone(dt: number): void {
+        const s = this.slots[this.active]!;
         const z = this.zoneMap.zoneAt(this.player.pos);
-        if (z === this.currentZone) {
-            this.zoneCandidate = null;
+        if (z === s.zone) {
+            s.zoneCandidate = null;
             return;
         }
-        if (z !== this.zoneCandidate) {
-            this.zoneCandidate = z;
-            this.zoneDwell = 0;
+        if (z !== s.zoneCandidate) {
+            s.zoneCandidate = z;
+            s.zoneDwell = 0;
         }
-        this.zoneDwell += dt;
-        if (this.currentZone !== null && this.zoneDwell < this.data.zones.zoneDwellSeconds) return;
-        this.currentZone = z;
-        this.zoneCandidate = null;
+        s.zoneDwell += dt;
+        if (s.zone !== null && s.zoneDwell < this.data.zones.zoneDwellSeconds) return;
+        s.zone = z;
+        s.zoneCandidate = null;
         this.events.push({ type: 'zoneEnter', zoneId: z?.id ?? null });
         if (z)
             this.character.emit({
@@ -2975,14 +3199,19 @@ export class World implements SessionWorld {
             const contacts = this.slots.map((_, k) => this.inSlot(k, () => this.enemyContacts()));
             this.enemies.tick(dt, this.enemyCtx);
             this.tickBossPhases(dt);
+            this.sharedPlay?.tick(dt);
             // Placaje de los enemigos que se separan andando del jugador (y de cada compañero).
             for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.enemyTackles(contacts[k]!));
             const alive = this.enemies.list.filter((e) => e.state !== 'dead' && !e.hidden);
+            const still = (e: Enemy): boolean => e.def.speed === 0;
             if (!this.character.spectral.active)
-                separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), p, (e) => e.def.speed === 0);
+                separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), this.sharedPlay ? undefined : p, still);
             for (let k = 1; k < this.slots.length; k++) {
                 const q = this.slots[k]!.player;
-                if (q.alive) separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), q, (e) => e.def.speed === 0);
+                if (!q.alive) continue;
+                // Con muchos jugadores no se repite el empuje entre enemigos: solo se apartan de cada uno.
+                if (this.sharedPlay) separateFrom(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), q, still);
+                else separate(this.grid, this.enemyHash, alive, this.enemies.maxRadius(), q, still);
             }
         }
         this.tickPets(dt);
@@ -3004,7 +3233,8 @@ export class World implements SessionWorld {
         if (this.population) {
             this.removeCorpses();
             this.population.tick(dt);
-            this.trackZone(dt);
+            if (!this.sharedPlay) this.trackZone(dt);
+            else for (let k = 1; k < this.slots.length; k++) this.inSlot(k, () => this.trackZone(dt));
         }
         this.tickLoot(dt);
         this.tickFishing(dt);

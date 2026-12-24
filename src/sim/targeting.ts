@@ -42,6 +42,10 @@ export interface TargetingHost {
     readonly pets: readonly Pet[];
     readonly enemies: EnemySystem;
     enemyActor(e: Enemy): Actor;
+    /** SRV-02: ¿puede el participante activo pelear con ese enemigo? (no si es de la pelea de otros). */
+    canFight(e: Enemy): boolean;
+    /** SRV-02: ¿alcanza el fuego amigo del participante activo a ese aliado? (no a un desconocido). */
+    friendlyFireReaches(a: Actor): boolean;
 }
 
 export class Targeting {
@@ -49,7 +53,7 @@ export class Targeting {
 
     enemyById(id: number | null): Enemy | undefined {
         const e = id === null ? undefined : this.host.enemies.get(id);
-        return e && e.state !== 'dead' && !e.hidden ? e : undefined;
+        return e && e.state !== 'dead' && !e.hidden && this.host.canFight(e) ? e : undefined;
     }
 
     /** HZ-BUG-01: hechizo de apoyo para uno mismo o un aliado (`allyTargetable`). */
@@ -168,18 +172,22 @@ export class Targeting {
                       : { def: a, origin: copy(p.pos), dir };
         const out: Actor[] = [];
         for (const e of this.host.enemies.list)
-            if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius)) out.push(this.host.enemyActor(e));
+            if (e.state !== 'dead' && shapeHitsCircle(shape, e.pos, e.radius) && this.host.canFight(e))
+                out.push(this.host.enemyActor(e));
         if (s.def?.friendlyFire) out.push(...this.alliesIn(shape));
         return out;
     }
 
     /** Mascotas y aliados vivos dentro de una forma (fuego amigo). */
     alliesIn(shape: PlacedShape): Actor[] {
-        const out: Actor[] = this.host.pets.filter((pet) => pet.alive && shapeHitsCircle(shape, pet.pos, pet.radius));
+        const out: Actor[] = this.host.pets.filter(
+            (pet) => pet.alive && shapeHitsCircle(shape, pet.pos, pet.radius) && this.host.friendlyFireReaches(pet),
+        );
         // GRP-01: los demás participantes también (nunca el lanzador, que es la plaza activa).
         for (let k = 0; k < this.host.slots.length; k++) {
             const sl = this.host.slots[k]!;
             if (k === this.host.active || !sl.player.alive) continue;
+            if (!this.host.friendlyFireReaches(sl.character)) continue;
             if (shapeHitsCircle(shape, sl.player.pos, sl.player.radius)) out.push(sl.character);
         }
         return out;
@@ -203,7 +211,7 @@ export class Targeting {
         let best: number | null = null;
         let bestD = AIM_ASSIST_RADIUS;
         for (const e of this.host.enemies.list) {
-            if (e.state === 'dead') continue;
+            if (e.state === 'dead' || !this.host.canFight(e)) continue;
             const d = dist(aim.point, e.pos) - e.radius;
             if (d <= bestD) {
                 bestD = d;

@@ -557,7 +557,9 @@ export class Casting {
                     c.def,
                     from,
                     struck,
-                    this.host.enemies.list.filter((e) => e.state !== 'dead' && !e.hidden).map((e) => this.host.enemyActor(e)),
+                    this.host.enemies.list
+                        .filter((e) => e.state !== 'dead' && !e.hidden && this.host.canFight(e))
+                        .map((e) => this.host.enemyActor(e)),
                 );
                 jumps.forEach((j, i) => {
                     struck.add(j.id);

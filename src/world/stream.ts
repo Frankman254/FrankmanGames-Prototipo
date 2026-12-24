@@ -55,6 +55,8 @@ export class WorldStream {
         private readonly heights: HeightField,
         private readonly grid: NavGrid,
         private readonly radii: StreamRadii,
+        /** Quién calcula una página aquí mismo. El servidor pasa uno con memoria: sus mapas comparten terreno. */
+        private readonly generate: typeof generatePage = generatePage,
     ) {
         const s = this.size;
         if (!(s > 0 && Number.isFinite(s))) throw new RangeError('pageMeters debe ser finito y positivo');
@@ -129,7 +131,7 @@ export class WorldStream {
             for (let px = Math.floor(x0 / s); px * s < x1; px++) {
                 if (!this.inBounds(px, pz) || this.active.has(pageKey(px, pz))) continue;
                 const started = performance.now();
-                const page = generatePage(this.ctx, px, pz);
+                const page = this.generate(this.ctx, px, pz);
                 this.note(performance.now() - started);
                 this.apply(page);
             }
@@ -238,13 +240,23 @@ export class WorldStream {
     }
 
     update(x: number, z: number): void {
-        const s = this.size;
+        this.updateAll([{ x, z }]);
+    }
+
+    /** Como `update` con varios jugadores: se queda lo que esté cerca de alguno y se pide lo de todos. */
+    updateAll(centers: readonly { x: number; z: number }[]): void {
+        const drop = this.radii.drop * this._scale;
         for (const [key, page] of this.active) {
-            if (this.distanceTo(page.px, page.pz, x, z) <= this.radii.drop * this._scale) continue;
+            if (centers.some((c) => this.distanceTo(page.px, page.pz, c.x, c.z) <= drop)) continue;
             this.active.delete(key);
             for (const l of this.listeners) l.released(page);
             this.free(key, page);
         }
+        for (const c of centers) this.request(c.x, c.z);
+    }
+
+    private request(x: number, z: number): void {
+        const s = this.size;
         // Pisar una página sin cargar (un viaje) no puede esperar al otro hilo.
         const here = pageKey(Math.floor(x / s), Math.floor(z / s));
         if (!this.active.has(here) && !this.pending.has(here)) this.ensure(x, z, x + 0.001, z + 0.001);

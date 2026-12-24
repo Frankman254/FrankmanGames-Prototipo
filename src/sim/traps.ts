@@ -51,7 +51,7 @@ export interface TrapHost {
     /** Contexto de efectos con la trampa como origen: un empujón aparta de ella. */
     effectContext(caster: Actor, tag: string, at: Vec2): EffectContext;
     /** Primer actor vivo hostil a `team` que pisa un disco en `pos` de radio `radius` (se suma el radio del actor). */
-    findVictim(team: Team, pos: Vec2, radius: number): Actor | null;
+    findVictim(team: Team, pos: Vec2, radius: number, caster: Actor): Actor | null;
 }
 
 /**
@@ -141,7 +141,7 @@ export class TrapManager {
                 continue;
             }
             if (t.arming > 0) continue;
-            const victim = this.host.findVictim(t.team, t.pos, t.radius);
+            const victim = this.host.findVictim(t.team, t.pos, t.radius, t.caster);
             if (!victim) continue;
             this.remove(t, 'triggered');
             this.host.pushEvent({

@@ -2,7 +2,9 @@
 // Cada uno tiene su cuerpo (`Player`), su `Character` y su estado de órdenes (cola, hechizo
 // pendiente, placajes…). El mundo simula a cada uno con el mismo código que al jugador: mientras
 // lo hace, `world.player` y `world.character` apuntan a esa plaza (ver `World.as`).
-// La plaza 0 es el jugador de siempre; las demás solo existen con `WorldOptions.lab.companions`.
+// La plaza 0 es el jugador de siempre; las demás solo existen con `WorldOptions.lab.companions`
+// o en un mapa compartido (`WorldOptions.shared`), donde la 0 queda vacía y nadie la usa.
+import type { LevelZoneDef } from '../data/zonesSchema';
 import type { Character } from '../rpg/character';
 import type { Vec2 } from './vec2';
 import { copy } from './vec2';
@@ -23,6 +25,14 @@ export interface PlayerSlot {
     attackRepath: number;
     /** Rivales pegados que ya dieron su placaje en este contacto. */
     readonly tackles: Set<string>;
+    /** Instante hasta el que su mascota del amuleto no vuelve (murió por fuego amigo). */
+    petRespawnAt: number;
+    /** Zona en la que está (la última anunciada), y la que pisa sin contar aún. */
+    zone: LevelZoneDef | null;
+    zoneCandidate: LevelZoneDef | null;
+    zoneDwell: number;
+    /** Grupo al que pertenece en un mapa compartido (null = va solo). */
+    party: string | null;
 }
 
 /** Cuerpo de simulación de un personaje: vida y recurso son los del `Character`. */
@@ -81,6 +91,11 @@ export function makeSlot(player: Player, character: Character): PlayerSlot {
         stuckTime: 0,
         attackRepath: 0,
         tackles: new Set(),
+        petRespawnAt: 0,
+        zone: null,
+        zoneCandidate: null,
+        zoneDwell: 0,
+        party: null,
     };
 }
 

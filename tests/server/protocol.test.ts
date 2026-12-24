@@ -1,109 +1,88 @@
 import { describe, expect, it } from 'vitest';
-import { loadGameData } from '../../src/data';
 import {
     decodeClient,
     decodeServer,
     encodeClient,
     encodeServer,
+    HAPPEN,
     PROTOCOL_VERSION,
     quantizeFacing,
-    REJECT,
+    quantizeHealth,
+    quantizePos,
+    type ClientMsg,
     type ServerMsg,
 } from '../../server/protocol';
-import { PocServer } from '../../server/pocServer';
-import { memoryPair } from '../../server/transport';
 
 describe('protocolo binario', () => {
-    it('ida y vuelta de los mensajes del cliente', () => {
-        const hello = encodeClient({ type: 'hello', version: PROTOCOL_VERSION, name: 'Aventurera' });
-        expect(decodeClient(hello)).toEqual({ type: 'hello', version: PROTOCOL_VERSION, name: 'Aventurera' });
-        const move = encodeClient({ type: 'move', seq: 7, x: 12.5, y: 40.25 });
-        expect(move.length).toBe(13);
-        expect(decodeClient(move)).toEqual({ type: 'move', seq: 7, x: 12.5, y: 40.25 });
+    it('ida y vuelta de cada mensaje del cliente', () => {
+        const list: ClientMsg[] = [
+            { type: 'hello', version: PROTOCOL_VERSION, name: 'Ñandú', classId: 'ember_vanguard', party: '' },
+            { type: 'move', seq: 7, x: -12.5, y: 40.25 },
+            { type: 'attack', seq: 8, targetId: 1_000_012 },
+            { type: 'cast', seq: 9, spellId: 'x_y', targetId: null, x: 1, y: 2 },
+            { type: 'cast', seq: 10, spellId: 'x_y', targetId: 44, x: 1, y: 2 },
+            { type: 'party', seq: 11, party: 'los míos' },
+        ];
+        for (const m of list) expect(decodeClient(encodeClient(m))).toEqual(m);
+        expect(encodeClient(list[1]!).length).toBe(13);
     });
 
-    it('ida y vuelta de una instantánea: 11 bytes por entidad', () => {
-        const m: ServerMsg = {
+    it('ida y vuelta de cada mensaje del servidor; 14 bytes por entidad', () => {
+        const snap: ServerMsg = {
             type: 'snapshot',
             tick: 1234,
             ackSeq: 9,
             entities: [
-                { id: 1_000_000, kind: 1, x: 1050, y: 2000, facing: 64, flags: 3 },
-                { id: 5, kind: 2, x: 0, y: 65535, facing: 255, flags: 1 },
+                { id: 1_000_000, kind: 1, x: -358_400, y: 256_000, facing: 64, flags: 3, health: 255 },
+                { id: 5, kind: 2, x: 0, y: -1, facing: 255, flags: 1, health: 1 },
             ],
             removed: [42],
         };
-        const b = encodeServer(m);
-        expect(b.length).toBe(13 + 2 * 11 + 4);
-        expect(decodeServer(b)).toEqual(m);
+        expect(encodeServer(snap).length).toBe(13 + 2 * 14 + 4);
+        const list: ServerMsg[] = [
+            snap,
+            { type: 'welcome', version: 2, entityId: 3, tickHz: 60, snapshotHz: 20, mapId: 2 },
+            { type: 'reject', seq: 4, reason: 1 },
+            { type: 'refuse', reason: 2 },
+            { type: 'about', list: [{ id: 1, kind: 1, level: 12, model: 'storm_weaver', name: 'Ana' }] },
+            { type: 'self', health: 1, maxHealth: 2, resource: 3, maxResource: 4, level: 5, xp: 6, gold: 7 },
+            { type: 'happen', list: [{ what: HAPPEN.damage, a: 1, b: 2, amount: 30, ability: 'golpe' }] },
+        ];
+        for (const m of list) expect(decodeServer(encodeServer(m))).toEqual(m);
     });
 
-    it('rechaza mensajes mal formados sin lanzar', () => {
-        expect(decodeClient(new Uint8Array([]))).toBeNull();
-        expect(decodeClient(new Uint8Array([0x02, 1, 2]))).toBeNull();
+    it('un mensaje mucho más largo que el búfer inicial llega entero', () => {
+        const list = Array.from({ length: 300 }, (_, i) => ({ id: i, kind: 1, level: i, model: 'm'.repeat(i % 60), name: 'ñ' }));
+        expect(decodeServer(encodeServer({ type: 'about', list }))).toEqual({ type: 'about', list });
+        const entities = Array.from({ length: 300 }, (_, i) => ({ id: i, kind: 2, x: -i - 1, y: i * 9, facing: 1, flags: 1, health: 9 }));
+        const snap: ServerMsg = { type: 'snapshot', tick: 1, ackSeq: 1, entities, removed: [1, 2, 3] };
+        expect(decodeServer(encodeServer(snap))).toEqual(snap);
+    });
+
+    it('rechaza sin lanzar lo vacío, cortado, con sobra, desconocido o no finito', () => {
+        const move = encodeClient({ type: 'move', seq: 1, x: 1, y: 1 });
+        const hello = encodeClient({ type: 'hello', version: 2, name: 'Ana', classId: 'c', party: '' });
+        for (let n = 0; n < move.length; n++) expect(decodeClient(move.slice(0, n))).toBeNull();
+        for (let n = 0; n < hello.length; n++) expect(decodeClient(hello.slice(0, n))).toBeNull();
+        expect(decodeClient(new Uint8Array([...move, 0]))).toBeNull();
         expect(decodeClient(new Uint8Array([0x7f]))).toBeNull();
-        const nan = encodeClient({ type: 'move', seq: 1, x: Number.NaN, y: 1 });
-        expect(decodeClient(nan)).toBeNull();
+        expect(decodeClient(encodeClient({ type: 'move', seq: 1, x: Number.NaN, y: 1 }))).toBeNull();
+        // Un texto que dice ser más largo de lo permitido.
+        expect(decodeClient(new Uint8Array([0x01, 2, 0, 255, ...new Array(255).fill(65), 0, 0]))).toBeNull();
     });
 
-    it('el rumbo se cuantiza en 256 pasos', () => {
+    it('un nombre demasiado largo se corta sin partir una letra', () => {
+        const m = decodeClient(encodeClient({ type: 'hello', version: 2, name: 'ñ'.repeat(40), classId: 'c', party: '' }));
+        expect(m?.type === 'hello' && m.name).toBe('ñ'.repeat(16));
+    });
+
+    it('cuantiza rumbo, posición y vida', () => {
         expect(quantizeFacing(0)).toBe(0);
         expect(quantizeFacing(Math.PI)).toBe(128);
         expect(quantizeFacing(-Math.PI / 2)).toBe(192);
-    });
-});
-
-describe('validación de órdenes en el servidor', () => {
-    function connect(server: PocServer) {
-        const p = memoryPair();
-        server.accept(p.server);
-        const received: ServerMsg[] = [];
-        p.client.onMessage((b) => received.push(decodeServer(b)));
-        p.client.send(encodeClient({ type: 'hello', version: PROTOCOL_VERSION, name: 'T' }));
-        const welcome = received[0];
-        if (welcome?.type !== 'welcome') throw new Error('sin bienvenida');
-        return { conn: p.client, id: welcome.entityId, received };
-    }
-
-    it('limita el ritmo de órdenes y descarta destinos fuera del mundo o repetidos', () => {
-        const server = new PocServer(loadGameData(), { moveRate: 5, moveBurst: 3 });
-        const c = connect(server);
-        for (let seq = 1; seq <= 6; seq++) c.conn.send(encodeClient({ type: 'move', seq, x: 20 + seq, y: 10 }));
-        const rejects = () => c.received.filter((m) => m.type === 'reject');
-        expect(rejects().length).toBe(3);
-        expect(rejects().every((m) => m.type === 'reject' && m.reason === REJECT.rate)).toBe(true);
-
-        for (let i = 0; i < 60; i++) server.step();
-        c.conn.send(encodeClient({ type: 'move', seq: 2, x: 30, y: 30 }));
-        c.conn.send(encodeClient({ type: 'move', seq: 10, x: -5, y: 30 }));
-        c.conn.send(encodeClient({ type: 'move', seq: 11, x: 30, y: 9999 }));
-        expect(
-            rejects()
-                .slice(3)
-                .map((m) => m.type === 'reject' && m.reason),
-        ).toEqual([REJECT.invalid, REJECT.invalid, REJECT.invalid]);
-        expect(server.rejectedCount(c.id)).toBe(6);
-    });
-
-    it('el área de interés oculta y retira entidades lejanas', () => {
-        const server = new PocServer(loadGameData(), { interestRadius: 5 });
-        const a = connect(server);
-        const b = connect(server);
-        const seenBy = (c: typeof a) => {
-            const set = new Set<number>();
-            for (const m of c.received) {
-                if (m.type !== 'snapshot') continue;
-                for (const e of m.entities) set.add(e.id);
-                for (const id of m.removed) set.delete(id);
-            }
-            return set;
-        };
-        for (let i = 0; i < 3; i++) server.step();
-        expect(seenBy(a).has(b.id)).toBe(true);
-        // B se aleja más de 5 m: A deja de recibirlo y se le avisa de que salió.
-        b.conn.send(encodeClient({ type: 'move', seq: 1, x: 40, y: 10 }));
-        for (let i = 0; i < 120; i++) server.step();
-        expect(seenBy(a).has(b.id)).toBe(false);
-        expect(seenBy(a).has(a.id)).toBe(true);
+        expect(quantizePos(-3584)).toBe(-358_400);
+        expect(quantizeHealth(0.01, 5000)).toBe(1);
+        expect(quantizeHealth(0, 5000)).toBe(0);
+        expect(quantizeHealth(9000, 5000)).toBe(255);
     });
 });

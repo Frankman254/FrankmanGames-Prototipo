@@ -8,7 +8,7 @@ import { ambientObstacles, type AmbientDef, type AmbientSite } from './ambient';
 import type { AtlasDef } from './atlas';
 import type { LightingDef } from './dayNight';
 import type { DetailDef } from './detail';
-import { INSTANCE_STRIDE, type PageData } from './pages';
+import { type generatePage, INSTANCE_STRIDE, type PageData } from './pages';
 import { atlasToShape } from './pageContext';
 import { propObstacles, type Scatter, type ScatterInstance, type VegetationDef } from './scatter';
 import type { WorldBounds } from './shape';
@@ -95,7 +95,7 @@ function boundsOf(def: OverworldDef): WorldBounds {
     );
 }
 
-export function buildOverworld(wd: WorldData): Overworld {
+export function buildOverworld(wd: WorldData, generate?: typeof generatePage): Overworld {
     const def = wd.terrain;
     const bounds = boundsOf(def);
     const width = bounds.x1 - bounds.x0;
@@ -122,6 +122,7 @@ export function buildOverworld(wd: WorldData): Overworld {
         heights,
         grid,
         wd.detail.stream,
+        generate,
     );
     // La parcela donde empieza todo se carga al arrancar; lo demás, al caminar.
     stream.ensure(0, 0, def.width, def.depth);

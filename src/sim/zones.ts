@@ -162,7 +162,8 @@ export interface ZoneHost {
     spawnBlocked?(p: Vec2): boolean;
     /** LOBO-01: metros desde el punto al borde del camino más cercano (sin caminos: no se pide). */
     pathDistance?(p: Vec2): number;
-    playerPos(): Vec2;
+    /** Jugador más cercano a `near` (el único, si solo hay uno). */
+    playerPos(near: Vec2): Vec2;
     /** Rango de niveles propio de un arquetipo (F20); sin él, la franja de la zona. */
     levelRange?(archetype: string): LevelRange | null;
     /** Pone un monstruo y devuelve su id. */
@@ -337,9 +338,10 @@ export class ZonePopulation {
             for (let x = Math.floor(x0 / step) * step + step / 2; x < x1; x += step) {
                 if (x < x0) continue;
                 const p = { x, y };
+                // Primero lo barato: casi todo el mapa está sin cargar.
+                if (this.host.active && !this.host.active(p)) continue;
                 const z = this.map.zoneAt(p);
                 if (!z || z.safe || !this.host.walkable(p)) continue;
-                if (this.host.active && !this.host.active(p)) continue;
                 if (this.host.spawnBlocked && this.host.spawnBlocked(p)) continue;
                 if (!this.clearOfPaths(p)) continue;
                 let list = byZone.get(z.id);
@@ -403,6 +405,12 @@ export class ZonePopulation {
         return null;
     }
 
+    /** Ids del grupo con el que nació un monstruo (él incluido); vacío si nació suelto. */
+    groupOf(enemyId: number): readonly number[] {
+        for (const z of this.zones) for (const g of z.groups) if (g.members.includes(enemyId)) return g.members;
+        return [];
+    }
+
     /** Nivel total original del grupo de un monstruo; null para enemigos aislados. */
     groupLevel(enemyId: number): number | null {
         return this.groupInfo(enemyId)?.levelTotal ?? null;
@@ -457,10 +465,9 @@ export class ZonePopulation {
     /** Anochecer: parte de los grupos quietos y lejos del jugador se retira y vuelve ya con la tabla de noche. */
     private swapForNight(z: ZoneState): void {
         if (!z.def.spawns.some((s) => s.time === 'night')) return;
-        const from = this.host.playerPos();
         const minD = this.map.def.minSpawnDistance;
         const idle = z.groups.filter(
-            (g) => !g.nocturnal && dist(g.anchor, from) >= minD && !g.members.some((id) => this.host.isEngaged(id)),
+            (g) => !g.nocturnal && dist(g.anchor, this.host.playerPos(g.anchor)) >= minD && !g.members.some((id) => this.host.isEngaged(id)),
         );
         const n = Math.round(idle.length * this.map.def.nightSwap);
         for (let k = 0; k < n; k++) {
@@ -508,14 +515,13 @@ export class ZonePopulation {
         const night = this.host.isNight();
         const table = z.def.spawns.filter((s) => spawnAllowed(s.time, night));
         if (table.length === 0) return false;
-        const from = this.host.playerPos();
         const minD = this.map.def.minSpawnDistance;
         const gd = z.def.group;
         // El despeje descarta bastantes puntos en bosques y bordes; ampliar los
         // intentos conserva la densidad pedida sin relajar el espacio de combate.
         for (let tries = 0; tries < 96; tries++) {
             const anchor = z.points[rng.int(0, z.points.length - 1)]!;
-            if (dist(anchor, from) < minD) continue;
+            if (dist(anchor, this.host.playerPos(anchor)) < minD) continue;
             if (
                 !combatSpaceOpen(
                     anchor,

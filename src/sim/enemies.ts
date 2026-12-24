@@ -90,6 +90,8 @@ export interface EnemyContext {
      * compañeros; sin ellos, undefined y los enemigos solo miran a `player`, como siempre.
      */
     readonly players?: readonly TargetRef[];
+    /** SRV-02: ¿puede este enemigo fijarse en ese participante y darle? Sin él, sí (ver `FightBook`). */
+    canHurt?(source: Enemy, targetId: number): boolean;
     /** Resuelve un golpe enemigo contra el jugador, o contra el participante `targetId`. */
     hitPlayer(source: Enemy, attack: EnemyAttackDef, targetId?: number): void;
     /** Combate v2: proyectil teledirigido al jugador, o al participante `targetId`. */
@@ -309,7 +311,7 @@ export class EnemySystem {
     targetOf(e: Enemy, ctx: EnemyContext): TargetRef {
         const list = ctx.players;
         if (!list) return ctx.player;
-        const valid = (r: TargetRef): boolean => r.alive && !r.hidden;
+        const valid = (r: TargetRef): boolean => r.alive && !r.hidden && (ctx.canHurt?.(e, r.id) ?? true);
         if (e.targeting === 'weakest') {
             let weakest: TargetRef | null = null;
             let weakestRatio = Infinity;
@@ -583,7 +585,9 @@ export class EnemySystem {
                 if (pl.alive) ctx.launchHoming(e, at, pl.id);
                 return;
             }
-            for (const r of ctx.players) if (r.alive && shapeHitsCircle(t, r.pos, r.radius)) ctx.hitPlayer(e, at, r.id);
+            for (const r of ctx.players)
+                if (r.alive && shapeHitsCircle(t, r.pos, r.radius) && (ctx.canHurt?.(e, r.id) ?? true))
+                    ctx.hitPlayer(e, at, r.id);
             return;
         }
         const s = at.summon!;

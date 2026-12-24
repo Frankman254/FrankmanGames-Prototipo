@@ -18,7 +18,8 @@ Mapa de implementación inspeccionado2026-11-02, no propuesta de refactor.
 | `src/ui/menus/`, `src/ui/map/` | DOM/CSS, mochila/comercio/banco, mapa y minimapa | Mapas con canvas HTML real; no se migraron a mallas Babylon |
 | `src/world/` | Terreno, zonas, cartografía, viaje y sectores | Streaming es selección de sectores; carga regional real pendiente |
 | `src/audio/` | Motor Web Audio, música contextual y efectos sintetizados | Buses (master, música, efectos, ambiente, interfaz) con limitador; contextos musicales con crossfade exponencial de 2 s (AUD-J2); SFX por recetas de `data/audio/sfx.json` |
-| `server/` | PoC autoritativa separada en loopback | No integra todavía economía/mundo persistente del RPG |
+| `server/` | Servidor autoritativo local en loopback: `maps.ts` abre copias del mapa, `gameServer.ts` recibe órdenes y manda instantáneas, `pages.ts` genera el terreno en hilos | No guarda nada ni hay cuentas; el juego no se conecta |
+| `src/sim/sharedPlay.ts`, `fights.ts`, `sharing.ts` | Varios jugadores en un `World`: la pelea de cada grupo y el reparto de XP y botín | Solo existen con `WorldOptions.shared`; la partida de un jugador no los crea |
 | `tests/`, `scripts/balance/` | Regresión y mediciones | Vitest no sustituye typecheck, build ni prueba visual. Fixture compartido en `tests/fixtures/overworld.ts` (QA-03) cachea overworld, worldData y gameData en `globalThis` para evitar reconstruir el mundo en cada archivo de prueba |
 
 Datos vigentes: `data/`. Borradores de diseño: [propuestas](propuestas/README.md), sin carga automática. Assets: [procedencia](../PROCEDENCIA.md). Reglas de juego y clean-room: [AGENTS](../AGENTS.md).
@@ -148,7 +149,7 @@ Orden: primero lo que pide la rebanada 1–10, luego el hito 1–40. Cada paso e
 | Pipeline de Blender | Generador `scripts/blender/<modelo>.py` + `validar_<modelo>.py` + GLB en `assets/`; contrato en [GUIA_BLENDER_MCP](GUIA_BLENDER_MCP.md). Un modelo entregado no es un asset aprobado: entra en `data/` solo tras revisión del creador | Revisar las entregas pendientes de OMP antes de pedir más | D-17, P05 |
 | Métricas de render y streaming | FPS medidos por escenario en `scripts/qaElectron.mjs`; `src/world/stream.ts` calcula sectores y páginas, pero no se mide carga ni liberación de regiones | Medir llamadas de dibujo y memoria por página cuando se construya la rebanada | M01 |
 | Simulación de balance | `scripts/balance/`: la medición fiel es `fiel.ts` (`npm run balance:fiel`, World real a igualdad de nivel, varias semillas). `balM3.ts`, `auditBuilds.ts` y `auditCombat.ts` son exploratorios, no fieles | Informar bruto y efecto por separado; varias semillas | BAL-01, T01 |
-| Servidor autoritativo futuro | `server/` es una PoC local en loopback (protocolo, transporte y bot); el juego no tiene red | Nada hasta que el creador decida el online. La simulación determinista a paso fijo es la base para que un servidor la ejecute | T10 |
+| Servidor autoritativo futuro | `server/` corre el `World` real con varios jugadores, en loopback; el juego no tiene red | Nada hasta que el creador decida el online. La simulación determinista a paso fijo es la base para que un servidor la ejecute | T10 |
 
 ## Audio (2026-11-20)
 

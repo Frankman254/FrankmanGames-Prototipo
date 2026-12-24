@@ -1,9 +1,12 @@
-// Transporte de la prueba de concepto: una interfaz mínima de conexión con dos
+// Transporte del servidor local: una interfaz mínima de conexión con dos
 // implementaciones, en memoria (tests deterministas) y WebSocket sobre
-// 127.0.0.1 (`npm run server:poc`). El juego en Electron usaría el WebSocket
+// 127.0.0.1 (`npm run server`). El juego en Electron usaría el WebSocket
 // del navegador con la misma interfaz.
 import { WebSocket, WebSocketServer } from 'ws';
 import { wsFrameOverhead } from './protocol';
+
+/** Ninguna orden de un cliente se acerca a esto; lo que pase se corta. */
+const MAX_CLIENT_BYTES = 1024;
 
 export interface Connection {
     send(bytes: Uint8Array): void;
@@ -91,6 +94,8 @@ class WsConnection implements Connection {
             this.stats.recvWire += data.length + wsFrameOverhead(data.length, !this.isClient);
             this.stats.recvMessages++;
         });
+        // Un marco inválido o demasiado grande corta esa conexión, no el servidor.
+        ws.on('error', () => ws.terminate());
     }
 
     send(bytes: Uint8Array): void {
@@ -119,7 +124,7 @@ export async function listenLocal(
     port: number,
     onConnection: (c: Connection) => void,
 ): Promise<{ port: number; close: () => Promise<void> }> {
-    const wss = new WebSocketServer({ host: '127.0.0.1', port, perMessageDeflate: false });
+    const wss = new WebSocketServer({ host: '127.0.0.1', port, perMessageDeflate: false, maxPayload: MAX_CLIENT_BYTES });
     wss.on('connection', (ws) => onConnection(new WsConnection(ws, false)));
     await new Promise<void>((resolve, reject) => {
         wss.once('listening', resolve);
