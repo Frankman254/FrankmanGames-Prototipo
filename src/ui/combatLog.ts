@@ -5,6 +5,7 @@
 import { trf } from '../i18n';
 import type { Element } from '../rpg/contracts';
 import type { GameEvent } from '../sim/events';
+import { groupDamage, type DamageEvent, type DamageGroup } from '../sim/damageGroups';
 import type { World } from '../sim/world';
 import { bandLabel } from '../sim/zones';
 import type { ChatCategory, ChatPart } from './chatLog';
@@ -16,12 +17,18 @@ export class CombatLog {
     /** DW-01: mano del último ataque básico (para etiquetar el daño resultante). */
     private lastBasicHand: 'weapon' | 'offhand' | null = null;
 
+    /** Golpes de este fotograma, con los de varios elementos ya sumados. */
+    private groups = new Map<DamageEvent, DamageGroup>();
+
     constructor(private readonly sink: CombatSink) {}
 
     /** Consume los sucesos del fotograma y los manda al chat. */
     handle(world: World, events: readonly GameEvent[]): void {
         this.world = world;
+        this.groups = groupDamage(events);
         for (const e of events) {
+            // Sumado en la línea de otro golpe del mismo lanzamiento.
+            if (e.type === 'damage' && !this.groups.has(e)) continue;
             // DW-01: recordar la mano del último ataque básico para etiquetar el daño.
             if (e.type === 'cast' && e.ability === 'basic' && e.hand) {
                 this.lastBasicHand = e.hand;
@@ -53,7 +60,8 @@ export class CombatLog {
     }
 
     /** Elemento de un golpe: el del hechizo, el del arma o el del enemigo. */
-    private elementOf(e: Extract<GameEvent, { type: 'damage' }>): Element {
+    private elementOf(e: DamageEvent): Element {
+        if (e.element) return e.element;
         const w = this.world;
         if (!w) return 'earth';
         if (e.toPlayer) {
@@ -65,6 +73,25 @@ export class CombatLog {
         const spell = e.ability ? w.content.spells[e.ability] : undefined;
         if (spell) return spell.element;
         return w.character.weapon()?.weapon?.element ?? 'earth';
+    }
+
+    /** La cifra: del color de su elemento o, si suma varios, el total en morado y sus sumandos. */
+    private amountParts(e: DamageEvent): ChatPart[] {
+        const g = this.groups.get(e);
+        const parts: ChatPart[] =
+            g && g.parts.length > 1
+                ? [
+                      { text: `${g.total}`, kind: 'dmg-multi' },
+                      { text: ' (' },
+                      ...g.parts.flatMap((p, i): ChatPart[] => [
+                          ...(i ? [{ text: ' + ' }] : []),
+                          { text: `${p.amount}`, kind: `dmg-${p.element}` },
+                      ]),
+                      { text: ')' },
+                  ]
+                : [{ text: `${e.amount}`, kind: `dmg-${this.elementOf(e)}` }];
+        if (g?.crit ?? e.crit) parts.push({ text: ' ' }, { text: '¡Crítico!', kind: 'crit' });
+        return parts;
     }
 
     private describe(e: GameEvent): { channel: 'combat' | 'system'; parts: ChatPart[]; category?: ChatCategory } | null {
@@ -85,8 +112,7 @@ export class CombatLog {
         });
         switch (e.type) {
             case 'damage': {
-                const el = this.elementOf(e);
-                const amount: ChatPart = { text: `${e.amount}${e.crit ? ' (crítico)' : ''}`, kind: `dmg-${el}` };
+                const amount = this.amountParts(e);
                 if (e.toPlayer) {
                     const who = this.enemyParts(e.sourceId);
                     const what = this.enemySpell(e.ability);
@@ -94,7 +120,7 @@ export class CombatLog {
                         ...(who ?? [{ text: 'Enemigo', kind: 'enemy' }]),
                         ...(what ? [{ text: ` · ${what.name}`, kind: 'spell' as const }] : []),
                         { text: trf(' te hace ', {}) },
-                        amount,
+                        ...amount,
                     ]);
                 }
                 const ability = e.ability ? (this.world?.labelOf(e.ability) ?? e.ability) : 'Golpe';
@@ -112,7 +138,7 @@ export class CombatLog {
                     ...(handTag ? [handTag] : []),
                     { text: ' → ' },
                     ...(target ? [...target, { text: ': ' }] : []),
-                    amount,
+                    ...amount,
                 ]);
             }
             case 'heal': {

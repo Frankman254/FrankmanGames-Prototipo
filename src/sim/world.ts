@@ -1654,6 +1654,7 @@ export class World implements SessionWorld {
             amount,
             effectiveAmount: 0,
             crit: roll.crit,
+            element: hit.element,
             toPlayer,
             ability: tag,
         };

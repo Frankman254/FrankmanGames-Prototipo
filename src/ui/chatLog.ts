@@ -124,7 +124,10 @@ export type ChatPartKind =
     | 'dmg-air'
     | 'dmg-water'
     | 'dmg-frost'
-    | 'dmg-lightning';
+    | 'dmg-lightning'
+    /** Suma de varios elementos: morado. */
+    | 'dmg-multi'
+    | 'crit';
 
 export interface ChatPart {
     text: string;

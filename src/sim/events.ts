@@ -2,6 +2,7 @@
 // los acumula y quien dibuja los recoge con `drainEvents()`.
 import type { CastBlock } from './combat';
 import type { Vec2 } from '../core/vec2';
+import type { Element } from '../rpg/contracts';
 
 type GameEventBody =
     | {
@@ -12,6 +13,8 @@ type GameEventBody =
           effectiveAmount?: number;
           amount: number;
           crit: boolean;
+          /** Elemento del golpe (los sucesos antiguos o compartidos pueden no traerlo). */
+          element?: Element;
           toPlayer: boolean;
           ability: string | null;
       }

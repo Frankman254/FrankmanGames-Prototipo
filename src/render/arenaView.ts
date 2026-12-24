@@ -14,6 +14,7 @@ import {
     TransformNode,
 } from '@babylonjs/core';
 import type { GameData } from '../data';
+import { groupDamage } from '../sim/damageGroups';
 import { isQuietHeal, type GameEvent } from '../sim/events';
 import type { World } from '../sim/world';
 import type { Overworld } from '../world/overworld';
@@ -383,11 +384,13 @@ export class ArenaView {
         this.arrows.handleEvents(world, events);
         // Números flotantes y subida de nivel.
         const at = this.tmp;
+        const groups = groupDamage(events);
         const heightOf = (id: number): number => this.enemies.heightOf(id) ?? this.heightOfOther(id);
         for (const e of events) {
             if (e.type === 'damage') {
-                if (this.showDamageNumbers && this.spellFx.entityPos(world, e.targetId, at, heightOf(e.targetId) + 0.3))
-                    this.floating.damage(e.amount, e.crit, e.toPlayer, at);
+                const g = groups.get(e);
+                if (g && this.showDamageNumbers && this.spellFx.entityPos(world, e.targetId, at, heightOf(e.targetId) + 0.3))
+                    this.floating.damage(g, at);
             } else if (
                 e.type === 'heal' &&
                 !isQuietHeal(e) &&

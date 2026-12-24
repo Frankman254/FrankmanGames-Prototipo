@@ -43,6 +43,7 @@ function dynamicSoundIds(): string[] {
 const FIXED_IDS = [
     // Combate.
     'crit',
+    'crit_ring',
     'crit_taken',
     'hurt',
     'evade',

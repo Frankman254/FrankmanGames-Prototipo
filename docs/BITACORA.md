@@ -3,6 +3,13 @@
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
 
+## 2026-12-24 · CRIT-TEXTO, críticos y colores del daño (Claude)
+
+- Cada elemento tiene su tinta en pantalla (`data/fx.json`, `damageNumbers.elements`). Un golpe de varios elementos sale en morado con los sumandos debajo, cada uno de su color; en el chat, igual: «2500 (1520 + 980)».
+- Crítico: estrella detrás de la cifra, letrero «¡CRÍTICO!» y campanada propia (`crit_ring`); el golpe del elemento baja a la mitad para que se oiga. El daño recibido lleva signo menos y contorno rojo.
+- El suceso de daño lleva ya su elemento, así que un hechizo de dos elementos no se pinta entero del primero. El rayo no tenía color en el chat; ya lo tiene.
+- Electron: seis elementos, suma, crítico propio y recibido. El sonido no se ha podido escuchar aquí. Evidencia: `work/claude-lote24/qa/shots/crit/`.
+
 ## 2026-12-24 · HZ-CONTROL, empujar, atraer y habilidades de los monstruos (Claude)
 
 - Cazador: empujan Disparo perforante, Flecha de pólvora (desde el centro), Estrella de vendaval, Púa de mangle y Carcaj final. Pluma de garza es la que manda lejos: 2 m a rango 1 y 5 m a rango 6. Flecha de estero junta al grupo en el centro y Resaca atrae más con el rango. También Hombro de río y Remolino de agua.

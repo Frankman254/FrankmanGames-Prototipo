@@ -392,6 +392,17 @@
     }
   },
   "damageNumbers": {
+    "_tintas": "Cifras de daño (creador, 2026-12-24): cada elemento con su degradado y contorno; la suma de varios elementos, en morado (multi). takenEdge = contorno rojo del daño recibido. PROPUESTA de arte.",
+    "multi": {"top": [0.925, 0.824, 1.0], "bottom": [0.541, 0.196, 0.878], "edge": [0.165, 0.024, 0.314]},
+    "takenEdge": [0.62, 0.03, 0.05],
+    "elements": {
+      "earth": {"top": [0.914, 0.816, 0.541], "bottom": [0.561, 0.416, 0.141], "edge": [0.173, 0.11, 0.024]},
+      "fire": {"top": [1.0, 0.886, 0.478], "bottom": [0.941, 0.29, 0.071], "edge": [0.29, 0.051, 0.008]},
+      "air": {"top": [0.851, 1.0, 0.812], "bottom": [0.247, 0.682, 0.345], "edge": [0.043, 0.2, 0.094]},
+      "water": {"top": [0.624, 0.816, 1.0], "bottom": [0.122, 0.388, 0.847], "edge": [0.024, 0.094, 0.247]},
+      "frost": {"top": [1.0, 1.0, 1.0], "bottom": [0.388, 0.769, 0.925], "edge": [0.051, 0.227, 0.333]},
+      "lightning": {"top": [1.0, 0.992, 0.878], "bottom": [0.941, 0.769, 0.0], "edge": [0.294, 0.212, 0.0]}
+    },
     "seconds": 0.9,
     "rise": 1.3,
     "size": 0.5,

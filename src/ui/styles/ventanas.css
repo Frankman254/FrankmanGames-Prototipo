@@ -2736,8 +2736,20 @@ img.art-icon-spells {
     color: #5aa2f0;
     font-weight: 700;
 }
-.chat-line .cp-dmg-storm {
-    color: #d8a8ff;
+.chat-line .cp-dmg-multi {
+    color: #c58bff;
+    font-weight: 800;
+}
+.chat-line .cp-crit {
+    padding: 0 5px;
+    border-radius: 3px;
+    background: #f5c542;
+    text-shadow: none;
+    color: #2a1604;
+    font-weight: 800;
+}
+.chat-line .cp-dmg-lightning {
+    color: #f2dc4e;
     font-weight: 700;
 }
 .chat-line .cp-dmg-earth {

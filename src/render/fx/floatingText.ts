@@ -1,9 +1,12 @@
 // Números flotantes en 3D (daño, críticos más grandes, curación) y destello de
-// subida de nivel. Combate v2: el crítico es un número limpio que da un salto
-// y, aparte, una marca «!» que estalla a su lado (nunca «12!»). Cada número es un plano que mira a la cámara con su propia
+// subida de nivel. Cada elemento tiene su tinta (degradado y contorno); un golpe de varios
+// elementos sale en morado con sus sumandos debajo. El crítico da un salto sobre una estrella y
+// lleva encima su letrero «¡CRÍTICO!» (nunca «12!»). Cada número es un plano que mira a la cámara con su propia
 // textura dibujada por código; se reutilizan desde un pool.
 import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, Vector3, type Scene } from '@babylonjs/core';
-import type { FxDef } from '../../data/fxSchema';
+import type { DamageInk, FxDef } from '../../data/fxSchema';
+import { tr } from '../../i18n';
+import type { DamageGroup } from '../../sim/damageGroups';
 import { DAMAGE_FONTS, devVisual, type DamageStyle } from '../devVisual';
 import type { Rgb } from '../../world/dayNight';
 import { BurstPool, glowMaterial } from './particles';
@@ -20,8 +23,6 @@ interface Floater {
     /** Escala base y salto al salir (0 = ninguno). */
     scale: number;
     pop: number;
-    /** Marca que estalla: crece deprisa y se apaga pronto, sin subir. */
-    burst: boolean;
 }
 
 export const TEX_W = 256;
@@ -40,11 +41,15 @@ const css = (c: Rgb, k = 1): string =>
 export function paintText(
     ctx: CanvasRenderingContext2D,
     text: string,
-    color: Rgb,
+    color: Rgb | DamageInk,
     px: number,
     style: DamageStyle,
     family: { css: string; weight: string },
+    /** Centro del texto (por defecto, el de la textura). */
+    cx = TEX_W / 2,
 ): void {
+    const ink: DamageInk = 'top' in color ? color : { top: lighten(color, 0.55), bottom: scaled(color, 0.62), edge: [0, 0, 0] };
+    const mid: Rgb = 'top' in color ? blend(color.top, color.bottom, 0.5) : color;
     const depth = style === 'bloque' ? Math.round(px * 0.1) : 0;
     let size = px;
     ctx.font = `${family.weight} ${size}px ${family.css}`;
@@ -57,34 +62,34 @@ export function paintText(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    const x = TEX_W / 2 - depth / 2;
+    const x = cx - depth / 2;
     const y = TEX_H / 2 - depth / 2;
     const top = y - size * 0.45;
     const bottom = y + size * 0.45;
     if (style === 'plano') {
         ctx.lineWidth = 8;
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeStyle = css(ink.edge);
         ctx.strokeText(text, x, y);
-        ctx.fillStyle = css(color);
+        ctx.fillStyle = css(mid);
         ctx.fillText(text, x, y);
         return;
     }
     // Contorno exterior de toda la pieza (la cara y, en bloque, su fondo).
     ctx.lineWidth = 9;
-    ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+    ctx.strokeStyle = css(ink.edge);
     ctx.strokeText(text, x + depth, y + depth);
     ctx.strokeText(text, x, y);
     if (depth > 0) {
         // Capas de la extrusión: más oscuras hacia el fondo.
         for (let i = depth; i >= 1; i--) {
-            ctx.fillStyle = css(color, 0.28 + 0.2 * (1 - i / depth));
+            ctx.fillStyle = css(ink.bottom, 0.45 + 0.3 * (1 - i / depth));
             ctx.fillText(text, x + i, y + i);
         }
     }
     const g = ctx.createLinearGradient(0, top, 0, bottom);
-    g.addColorStop(0, mixWhite(color, 0.55));
-    g.addColorStop(0.45, css(color));
-    g.addColorStop(1, css(color, 0.62));
+    g.addColorStop(0, css(ink.top));
+    g.addColorStop(0.45, css(mid));
+    g.addColorStop(1, css(ink.bottom));
     ctx.fillStyle = g;
     ctx.fillText(text, x, y);
     // Filo de luz arriba: el mismo texto, recortado a su mitad alta, con un trazo fino claro.
@@ -101,8 +106,68 @@ export function paintText(
     ctx.strokeText(text, x, y);
 }
 
-function mixWhite(c: Rgb, k: number): string {
-    return css([c[0] + (1 - c[0]) * k, c[1] + (1 - c[1]) * k, c[2] + (1 - c[2]) * k]);
+const scaled = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
+const blend = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const lighten = (c: Rgb, k: number): Rgb => blend(c, [1, 1, 1], k);
+
+/** Trozo de una cifra compuesta; sin tinta = signo claro. */
+export interface TextRun {
+    text: string;
+    ink: DamageInk | null;
+}
+const SIGN_INK: DamageInk = { top: [1, 1, 1], bottom: [0.86, 0.8, 0.94], edge: [0.1, 0.04, 0.16] };
+
+/** «(120 + 80)»: cada sumando con su tinta, centrado en la textura. */
+export function paintRuns(
+    ctx: CanvasRenderingContext2D,
+    runs: readonly TextRun[],
+    px: number,
+    style: DamageStyle,
+    family: { css: string; weight: string },
+): void {
+    let size = px;
+    const widths = (): number[] => {
+        ctx.font = `${family.weight} ${size}px ${family.css}`;
+        return runs.map((r) => ctx.measureText(r.text).width);
+    };
+    let w = widths();
+    const total = w.reduce((a, b) => a + b, 0);
+    const room = TEX_W - 24;
+    if (total > room) {
+        size = Math.floor((size * room) / total);
+        w = widths();
+    }
+    let x = (TEX_W - w.reduce((a, b) => a + b, 0)) / 2;
+    runs.forEach((r, i) => {
+        paintText(ctx, r.text, r.ink ?? SIGN_INK, size, style, family, x + w[i]! / 2);
+        x += w[i]!;
+    });
+}
+
+/** Estrella del crítico, detrás de la cifra: puntas largas y cortas alternadas. */
+function paintStar(ctx: CanvasRenderingContext2D, color: Rgb): void {
+    const spikes = 14;
+    const cx = TEX_W / 2;
+    const cy = TEX_H / 2;
+    const path = (k: number): void => {
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+            const a = (i * Math.PI) / spikes - Math.PI / 2;
+            const r = (i % 2 ? 0.66 : i % 4 ? 0.88 : 1) * k;
+            ctx.lineTo(cx + Math.cos(a) * r * (TEX_W / 2 - 4), cy + Math.sin(a) * r * (TEX_H / 2 - 2));
+        }
+        ctx.closePath();
+    };
+    path(1);
+    ctx.fillStyle = 'rgba(48,6,4,0.92)';
+    ctx.fill();
+    path(0.93);
+    const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, TEX_W / 2);
+    g.addColorStop(0, css(lighten(color, 0.75)));
+    g.addColorStop(0.55, css(color));
+    g.addColorStop(1, css(scaled(color, 0.75)));
+    ctx.fillStyle = g;
+    ctx.fill();
 }
 
 export class FloatingText {
@@ -146,7 +211,6 @@ export class FloatingText {
                 rise: 0,
                 scale: 1,
                 pop: 0,
-                burst: false,
             });
         }
     }
@@ -154,10 +218,10 @@ export class FloatingText {
     show(
         text: string,
         at: Vector3,
-        color: Rgb,
+        color: Rgb | DamageInk,
         scale = 1,
         seconds = this.fx.damageNumbers.seconds,
-        opts: { pop?: number; burst?: boolean; px?: number } = {},
+        opts: { pop?: number; px?: number; star?: Rgb; runs?: TextRun[] } = {},
     ): Floater {
         const f = this.pool[this.next]!;
         this.next = (this.next + 1) % this.pool.length;
@@ -167,7 +231,10 @@ export class FloatingText {
         // La textura del plano llega invertida en vertical: se dibuja volteada.
         ctx.setTransform(1, 0, 0, -1, 0, TEX_H);
         const v = devVisual();
-        paintText(ctx, text, color, opts.px ?? 64, v.damageStyle, DAMAGE_FONTS[v.damageFont]);
+        const font = DAMAGE_FONTS[v.damageFont];
+        if (opts.star) paintStar(ctx, opts.star);
+        if (opts.runs) paintRuns(ctx, opts.runs, opts.px ?? 64, v.damageStyle, font);
+        else paintText(ctx, text, color, opts.px ?? 64, v.damageStyle, font);
         f.tex.update(false);
         f.mat.emissiveColor = new Color3(1, 1, 1);
         f.mat.alpha = 1;
@@ -175,43 +242,63 @@ export class FloatingText {
         f.mesh.position.copyFrom(at);
         f.scale = this.fx.damageNumbers.size * scale;
         f.pop = opts.pop ?? 0;
-        f.burst = opts.burst ?? false;
         f.mesh.scaling.setAll(f.scale);
         f.ttl = f.total = seconds;
-        f.drift = f.burst ? 0 : (Math.random() - 0.5) * 0.6;
-        f.rise = f.burst ? 0 : this.fx.damageNumbers.rise * (scale > 1 ? 1.2 : 1);
+        f.drift = (Math.random() - 0.5) * 0.6;
+        f.rise = this.fx.damageNumbers.rise * (scale > 1 ? 1.2 : 1);
         f.mesh.setEnabled(true);
         return f;
     }
 
-    damage(amount: number, crit: boolean, toPlayer: boolean, at: Vector3): void {
+    damage(g: DamageGroup, at: Vector3): void {
         const d = this.fx.damageNumbers;
-        const color = toPlayer ? d.toPlayer : crit ? d.crit : d.toEnemy;
-        const n = this.show(`${Math.round(amount)}`, at, color, crit ? d.critScale : 1, d.seconds * (crit ? 1.2 : 1), {
+        const { crit } = g;
+        const taken = g.first.toPlayer;
+        const multi = g.parts.length > 1;
+        const own = g.parts[0] ? d.elements[g.parts[0].element] : null;
+        const base: DamageInk = multi ? d.multi : (own ?? { top: d.toEnemy, bottom: d.toEnemy, edge: [0, 0, 0] });
+        const ink = taken ? { ...base, edge: d.takenEdge } : base;
+        const seconds = d.seconds * (crit ? 1.5 : multi ? 1.35 : 1);
+        // Con estrella la cifra ocupa menos textura: la escala lo compensa.
+        const scale = crit ? d.critScale * 1.45 : multi ? 1.25 : 1;
+        const text = `${taken ? '−' : ''}${Math.round(g.total)}`;
+        const n = this.show(text, at, ink, scale, seconds, {
             pop: crit ? d.critPop : 0,
+            ...(crit ? { px: 46, star: taken ? d.critMark : d.crit } : {}),
         });
+        const h = d.size * scale;
+        // «Arriba» en pantalla: la cámara mira muy desde lo alto y la vertical del mundo se ve corta.
+        const up = this.scene.activeCamera?.getDirection(Vector3.Up()) ?? Vector3.Up();
+        if (multi) {
+            // Los sumandos, cada uno de su color, viajan con el total.
+            const below = this.show('', at.add(up.scale(-h * 0.64)), ink, 1.1, seconds, {
+                px: 58,
+                runs: g.parts.flatMap((p, i) => [
+                    { text: i ? ' + ' : '(', ink: null },
+                    { text: `${Math.round(p.amount)}`, ink: d.elements[p.element] },
+                    ...(i === g.parts.length - 1 ? [{ text: ')', ink: null }] : []),
+                ]),
+            });
+            below.drift = n.drift;
+            below.rise = n.rise;
+        }
         if (!crit) return;
-        // La marca del crítico: un «!» aparte que estalla a un lado del número (en
-        // el eje derecho de la cámara, más allá de su ancho) y algo por encima,
-        // para que nunca se lea como parte de la cifra.
-        const h = d.size * d.critScale;
-        const text = `${Math.round(amount)}`.length;
-        const side = n.drift >= 0 ? -1 : 1; // al lado contrario al que deriva el número
-        const right = this.scene.activeCamera?.getDirection(Vector3.Right()) ?? new Vector3(1, 0, 0);
-        const mark = at.add(right.scale(side * h * (0.24 * text + 0.8))).addInPlaceFromFloats(0, h * 0.45, 0);
-        this.show('!', mark, d.critMark, d.critScale * 1.25, 0.45, {
-            burst: true,
-            px: 80,
+        const mark = at.add(up.scale(h * 0.56));
+        const sign = this.show(tr('¡CRÍTICO!'), mark, { top: [1, 1, 0.9], bottom: d.crit, edge: [0.3, 0.03, 0.02] }, 1.05, seconds, {
+            pop: d.critPop,
+            px: 54,
         });
-        this.bursts.burst(mark, {
-            count: 18,
-            color: d.critMark,
+        sign.drift = n.drift;
+        sign.rise = n.rise;
+        this.bursts.burst(at, {
+            count: 34,
+            color: taken ? d.critMark : ink.bottom,
             core: [1, 1, 0.85],
-            radius: 0.1,
-            speed: [2, 4.5],
-            gravity: -2,
-            life: [0.15, 0.35],
-            size: [0.05, 0.14],
+            radius: 0.15,
+            speed: [3, 7],
+            gravity: -3,
+            life: [0.2, 0.5],
+            size: [0.06, 0.18],
         });
     }
 
@@ -259,13 +346,6 @@ export class FloatingText {
             // Sube rápido al principio y se frena; se desvanece en el último tercio.
             const up = f.rise * (1 - (1 - k) * (1 - k));
             f.mesh.position.set(f.start.x + f.drift * k, f.start.y + up, f.start.z);
-            if (f.burst) {
-                // Estalla: de pequeño a grande en el primer cuarto y se apaga deprisa.
-                f.mesh.scaling.setAll(f.scale * (0.35 + 1.1 * Math.min(1, k / 0.25)));
-                f.mat.alpha = k < 0.35 ? 1 : Math.max(0, 1 - (k - 0.35) / 0.65);
-                if (f.ttl <= 0) f.mesh.setEnabled(false);
-                continue;
-            }
             // Salto del crítico: crece al salir y vuelve a su tamaño.
             if (f.pop > 0)
                 f.mesh.scaling.setAll(
