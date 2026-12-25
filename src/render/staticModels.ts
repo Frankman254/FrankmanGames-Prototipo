@@ -10,7 +10,7 @@ const TEXTURES: Record<string, string> = import.meta.glob('/assets/textures/*.pn
     eager: true,
 });
 const STATIC_FILES: Record<string, string> = import.meta.glob(
-    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque,arboles_costa,vegetacion_codex,flora_laminas,piedra_viaje,estanque}.glb',
+    '/assets/models/{mazmorra,vegetacion,interiores,objetos,corotu,guayacan,arboles_bosque,arboles_costa,vegetacion_codex,flora_laminas,grama_matas,piedra_viaje,estanque}.glb',
     { query: '?url', import: 'default', eager: true },
 );
 
@@ -141,6 +141,7 @@ export async function loadStaticModels(progress?: (fraction: number) => void): P
                 '/assets/models/arboles_costa.glb',
                 '/assets/models/vegetacion_codex.glb',
                 '/assets/models/flora_laminas.glb',
+                '/assets/models/grama_matas.glb',
                 '/assets/models/piedra_viaje.glb',
                 '/assets/models/estanque.glb',
                 '/assets/models/objetos.glb',

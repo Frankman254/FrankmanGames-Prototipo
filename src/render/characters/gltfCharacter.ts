@@ -374,12 +374,14 @@ export class GltfCharacter implements CharacterModel {
             const hand = this.joints.get(joint);
             // AGARRE-ARMAS-01 (b): en la mano VRoid el mango cruza la palma, centrado en el puño.
             const kind = slot === 'weapon' ? look.weapon : look.offhand;
-            const hold = this.handGrip?.holdMatrix(joint === HAND_JOINT.offhand ? 'L' : 'R', kind) ?? undefined;
+            const side = joint === HAND_JOINT.offhand ? 'L' : 'R';
+            const hold = this.handGrip?.holdMatrix(side, kind) ?? undefined;
+            const gripped = this.handGrip?.holdMatrix(side, kind, true) ?? undefined;
             const own =
                 item && fitted.has(item)
                     ? true
                     : item && hand
-                      ? await attachHeld(scene, item, hand, name, hold)
+                      ? await attachHeld(scene, item, hand, name, hold, gripped)
                       : false;
             if (this.disposed) return;
             const keepDesign = !own && (slot === 'weapon' ? look.weapon !== 'none' : look.offhand !== 'none');

@@ -10,8 +10,10 @@ const c = content();
 const f = new RpgSessionFactory(c);
 
 const CASES = [
-    { pet: 'archivist_owl', charm: 'charm_archivist_owl', def: 'B04', other: 'B01', prefix: 'B' },
-    { pet: 'moss_turtle', charm: 'charm_moss_turtle', def: 'T05', other: 'T02', prefix: 'T' },
+    { pet: 'archivist_owl', charm: 'charm_archivist_owl', def: 'B04', other: 'B01', ids: ['B01', 'B02', 'B03', 'B04', 'B05', 'B06'], ajeno: 'T01' },
+    { pet: 'moss_turtle', charm: 'charm_moss_turtle', def: 'T05', other: 'T02', ids: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06'], ajeno: 'B01' },
+    // CDX-VIEJO-12 (creador, 2026-12-24): el zorro también tiene seis aspectos.
+    { pet: 'ash_fox', charm: 'charm_ash_fox', def: 'Ceniza azul', other: 'Ascua', ids: ['Ascua', 'Carbón', 'Ceniza azul', 'Manglar', 'Lavanda', 'Noche índigo'], ajeno: 'B01' },
 ] as const;
 
 function charmOf(s: GameSession, itemId: string): ItemInstance {
@@ -42,7 +44,7 @@ describe('MASC-SKINS', () => {
         it(`${k.pet}: seis aspectos con nombre, ${k.def} por defecto`, () => {
             const pet = c.pets[k.pet]!;
             const opts = petSkinOptions(pet);
-            expect(opts.map((o) => o.id)).toEqual([1, 2, 3, 4, 5, 6].map((n) => `${k.prefix}0${n}`));
+            expect(opts.map((o) => o.id)).toEqual([...k.ids]);
             for (const o of opts) expect(o.name.length).toBeGreaterThan(3);
             expect(pet.skins!.default).toBe(k.def);
             expect(skinnedPetOf(c, c.items[k.charm])).toBe(pet);
@@ -75,8 +77,7 @@ describe('MASC-SKINS', () => {
         it(`${k.pet}: rechaza aspectos ajenos o inventados`, () => {
             const s = withCharm(k.charm);
             const uid = charmOf(s, k.charm).uid;
-            const ajeno = k.prefix === 'B' ? 'T01' : 'B01';
-            expect(s.setItemLook(uid, ajeno).ok).toBe(false);
+            expect(s.setItemLook(uid, k.ajeno).ok).toBe(false);
             expect(s.setItemLook(uid, 'X99').ok).toBe(false);
             expect(charmOf(s, k.charm).look).toBeUndefined();
         });
@@ -99,6 +100,6 @@ describe('MASC-SKINS', () => {
         const plain = s.character.inventory.slots.find((i) => i && !skinnedPetOf(c, c.items[i.itemId]) && !c.items[i.itemId]?.mount);
         expect(plain).toBeTruthy();
         expect(s.setItemLook(plain!.uid, 'B01').ok).toBe(false);
-        expect(skinnedPetOf(c, c.items['charm_ash_fox'])).toBeNull();
+        expect(skinnedPetOf(c, plain ? c.items[plain.itemId] : undefined)).toBeNull();
     });
 });

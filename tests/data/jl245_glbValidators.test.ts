@@ -51,7 +51,7 @@ const GROUP_COVERED = new Set([
   // validar_brujas_sirena.py
   'bruja_bajareque.glb', 'bruja_manglar.glb', 'bruja_perlas.glb', 'sirena_desafinada.glb',
   // validar_chamanes.py
-  'chaman.glb', 'chamn_neblina.glb', 'brujo_darien.glb', 'brujo_escarchado.glb', 'curandero_huesos.glb',
+  'chaman.glb', 'chamn_neblina.glb', 'brujo_darien.glb', 'brujo_escarchado.glb',
   // validar_gente_del_cafe.py
   'capataz_cafetal.glb', 'recolector_cafe.glb', 'chofer_sin_frenos.glb',
   // validar_gente_del_mar.py
@@ -59,13 +59,13 @@ const GROUP_COVERED = new Set([
   // validar_gigantes.py
   'coloso_embalse.glb', 'yeti_baru.glb', 'vigia_crater.glb', 'ventarron.glb',
   // validar_tiradores.py
-  'cerbatanero_tapon.glb', 'fresero_tirador.glb', 'trampero_matorral.glb', 'pescador_fantasma.glb',
+  'cerbatanero_tapon.glb', 'fresero_tirador.glb', 'pescador_fantasma.glb',
   // validar_lobos.py
   'tigrillo_ceniza.glb', 'coyote_helada.glb', 'buho_chismoso.glb',
   // validar_ranas_cocla.py
   'rana_venenosa.glb', 'rana_ojirroja.glb', 'sapo_canaveral.glb', 'rana_dorada.glb',
   // validar_espantos_ancon.py
-  'sato_jefe.glb', 'mono_titi.glb', 'gotita.glb',
+  'mono_titi.glb', 'gotita.glb',
   // validar_mascotas.py
   'tortuga.glb', 'perla.glb',
   // validar_aguilas_darien.py
@@ -74,6 +74,12 @@ const GROUP_COVERED = new Set([
   'cripta_rata.glb', 'cripta_rata_cueva.glb', 'cripta_rata_huaca.glb',
   'cripta_bruto.glb', 'cripta_bruto_cueva.glb', 'cripta_bruto_huaca.glb',
   'cripta_guardian.glb', 'cripta_guardian_cueva.glb', 'cripta_guardian_huaca.glb',
+  // validar_criaturas_codex.py (CDX-VIEJO-07…12; también cubre las nueve de cripta de arriba)
+  'sato_cimarron.glb', 'sato_aullador.glb', 'sato_jefe.glb', 'trampero_matorral.glb', 'curandero_huesos.glb',
+  'diablico_sucio.glb', 'gallote_pelon.glb', 'gallote_rey.glb', 'talingo_carterista.glb',
+  'maton_tulivieja.glb', 'sacristan_sin_cabeza.glb', 'zorro_skins.glb', 'lobo_espiritual_skins.glb',
+  // validar_grama_modular.py (CDX-GRAMA-01): los módulos y las matas sueltas
+  'grama_matas.glb',
   // validar_cazador_anime.py
   'cazador_anime.glb', 'cazador_f_anime.glb',
   // validar_vegetacion_lod.py también cubre vegetacion.glb

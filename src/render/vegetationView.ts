@@ -20,8 +20,9 @@ import type { PropDef, ScatterInstance, ScatterKindDef } from '../world/scatter'
 import { atlasToShape } from '../world/pageContext';
 import { terrainHeight } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
+import { GRASS_CLUMPS, mergeTufts } from './grassTufts';
 import { shareStaticGeometry } from './sharedGeometry';
-import { staticMesh, staticTexture } from './staticModels';
+import { hasStaticPiece, registerStaticPiece, staticGeometry, staticMesh, staticTexture } from './staticModels';
 import { repeatTexture } from './repeatMaterials';
 import { barkDiffuse, BARK_FOR_KIND } from './repeatTextures';
 import { WindPlugin, windFlexFor, type WindFlex } from './windPlugin';
@@ -124,11 +125,17 @@ const DETAILED_TREES = new Set(['corotu', 'guayacan', ...BLADE_CROWNS, ...CODEX_
 const BARK_PIECES = /_(tronco|raices)$|^v_platano_tallo$/;
 /** Corteza propia cuando el modelo no se llama como el tipo: la palma del dispersor es el cocotero. */
 const BARK_NAME: Readonly<Record<string, string>> = { palma: 'cocotero' };
+/** CDX-GRAMA-01: la hierba reparte sus ejemplares entre las macollas de `grassTufts.ts`. */
+const CLUMPS = Object.keys(GRASS_CLUMPS);
 const TREE_SIZES = ['_detalle', '_pequeno', '_grande'] as const;
 
 function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts[] {
     const solid = kind.shape === 'tree' || kind.shape === 'rock';
     const detailed = DETAILED_TREES.has(id);
+    const grassKind = kind.pieces.some((p) => p.piece === 'v_hierba');
+    if (grassKind)
+        for (const name of CLUMPS)
+            if (!hasStaticPiece(name)) registerStaticPiece(name, mergeTufts(GRASS_CLUMPS[name]!, staticGeometry));
     const parts = kind.pieces.map((p) => {
         const grass = p.piece === 'v_hierba';
         // TEX-INT-01: corteza de CDX-TEX-01 en los troncos que no tienen la suya.
@@ -155,8 +162,18 @@ function buildShapes(scene: Scene, id: string, kind: ScatterKindDef): ShapeParts
         const twoSided = !!p.thin || (BLADE_CROWNS.has(id) && p.piece.endsWith('_copa'));
         m.backFaceCulling = !twoSided;
         m.twoSidedLighting = twoSided;
-        return { p, piece: grass ? 'briznas_sabana' : p.piece, material: solid ? occluding(m) : m };
+        return { p, piece: p.piece, material: solid ? occluding(m) : m };
     });
+    if (grassKind)
+        return CLUMPS.map((name) => ({
+            parts: parts.map(({ p, material }) => {
+                const mesh = staticMesh(scene, name, `${id}:${name}`);
+                mesh.material = material;
+                mesh.isPickable = false;
+                mesh.setEnabled(false);
+                return { mesh, castShadow: p.shadow };
+            }),
+        }));
     return (detailed ? TREE_SIZES : ['']).map((size) => ({
         parts: parts.map(({ p, piece, material }) => {
             const mesh = staticMesh(scene, piece + size, `${id}:${p.piece}${size === '_detalle' ? '' : size}`);
@@ -252,6 +269,12 @@ function instanceChunk(base: Mesh, group: readonly ScatterInstance[]): Mesh {
 /** Clave pseudoaleatoria y estable de una instancia (para mezclar el orden). */
 function spread(it: ScatterInstance): number {
     const h = Math.sin(it.x * 12.9898 + it.z * 78.233) * 43758.5453;
+    return h - Math.floor(h);
+}
+
+/** Reparte la hierba entre macollas. Otra mezcla que `spread`: la suya ordena el aclarado por distancia. */
+function clumpSample(it: ScatterInstance): number {
+    const h = Math.sin(it.x * 39.3468 + it.z * 11.135) * 24634.6345;
     return h - Math.floor(h);
 }
 
@@ -351,9 +374,16 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
             instanceCount += items.length;
             const variants = shapes.get(id)!;
             const bySize: ScatterInstance[][] = variants.length === 1 ? [items] : variants.map(() => []);
-            if (variants.length > 1) for (const item of items) bySize[treeSizeIndex(item)]!.push(item);
+            if (variants.length > 1) for (const item of items) {
+                    const pick = kind.shape === 'grass' ? Math.floor(clumpSample(item) * variants.length) : treeSizeIndex(item);
+                    bySize[pick]!.push(item);
+                }
+            // CDX-GRAMA-01: el pasto va en trozos de la mitad: así se dibuja mucho menos fuera de cámara o lejos.
             for (const [index, variant] of variants.entries()) {
-                const groups = groupByChunk(bySize[index]!, veg.chunkMeters);
+                const groups = groupByChunk(
+                    bySize[index]!,
+                    kind.shape === 'grass' ? veg.chunkMeters / 2 : veg.chunkMeters,
+                );
                 for (const { mesh, castShadow } of variant.parts)
                     for (const group of groups) {
                         queue.push(() => {

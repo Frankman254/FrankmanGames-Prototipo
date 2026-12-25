@@ -996,7 +996,7 @@
       "file": "assets/models/cripta_rata.glb",
       "yawDeg": 90,
       "runSpeed": 3.2,
-      "height": 0.7,
+      "height": 0.55,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1029,7 +1029,7 @@
       "file": "assets/models/cripta_guardian.glb",
       "yawDeg": 90,
       "runSpeed": 2.4,
-      "height": 2.2,
+      "height": 1.35,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1070,7 +1070,7 @@
       "file": "assets/models/cripta_bruto.glb",
       "yawDeg": 90,
       "runSpeed": 1.8,
-      "height": 2.15,
+      "height": 1.81,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1608,7 +1608,7 @@
       "file": "assets/models/cripta_rata_cueva.glb",
       "yawDeg": 90,
       "runSpeed": 3.2,
-      "height": 0.7,
+      "height": 0.55,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1641,7 +1641,7 @@
       "file": "assets/models/cripta_rata_huaca.glb",
       "yawDeg": 90,
       "runSpeed": 3.2,
-      "height": 0.7,
+      "height": 0.55,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1674,7 +1674,7 @@
       "file": "assets/models/cripta_guardian_cueva.glb",
       "yawDeg": 90,
       "runSpeed": 2.4,
-      "height": 2.2,
+      "height": 1.35,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1715,7 +1715,7 @@
       "file": "assets/models/cripta_guardian_huaca.glb",
       "yawDeg": 90,
       "runSpeed": 2.4,
-      "height": 2.2,
+      "height": 1.35,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1756,7 +1756,7 @@
       "file": "assets/models/cripta_bruto_cueva.glb",
       "yawDeg": 90,
       "runSpeed": 1.8,
-      "height": 2.15,
+      "height": 1.81,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -1797,7 +1797,7 @@
       "file": "assets/models/cripta_bruto_huaca.glb",
       "yawDeg": 90,
       "runSpeed": 1.8,
-      "height": 2.15,
+      "height": 1.81,
       "clips": {
         "idle": "Reposo",
         "walk": "Caminar",
@@ -2018,6 +2018,494 @@
           {
             "t": 0.5,
             "type": "hit"
+          }
+        ]
+      }
+    },
+    "sato_cimarron": {
+      "_nota": "CDX-VIEJO-07 (Codex, creador 2026-12-24): sato propio con sus colores en la textura; clips y huesos de bestia.",
+      "kind": "gltf",
+      "file": "assets/models/sato_cimarron.glb",
+      "yawDeg": 90,
+      "runSpeed": 3.4,
+      "height": 0.95,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Aullar",
+        "evade": "Esquivar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.1,
+            "type": "footstep"
+          },
+          {
+            "t": 0.6,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.45,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.4,
+            "type": "cast"
+          }
+        ]
+      }
+    },
+    "sato_aullador": {
+      "_nota": "CDX-VIEJO-07 (Codex, creador 2026-12-24): sato nocturno.",
+      "kind": "gltf",
+      "file": "assets/models/sato_aullador.glb",
+      "yawDeg": 90,
+      "runSpeed": 3.4,
+      "height": 0.95,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Aullar",
+        "evade": "Esquivar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.1,
+            "type": "footstep"
+          },
+          {
+            "t": 0.6,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.45,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.4,
+            "type": "cast"
+          }
+        ]
+      }
+    },
+    "sato_jefe": {
+      "_nota": "CDX-VIEJO-07 (Codex, creador 2026-12-24): jefe de la jauría; el modelo ya trae 1,18 de tamaño, por eso la escala del enemigo baja y el tamaño en pantalla queda igual.",
+      "kind": "gltf",
+      "file": "assets/models/sato_jefe.glb",
+      "yawDeg": 90,
+      "runSpeed": 3.4,
+      "height": 1.12,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Aullar",
+        "evade": "Esquivar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.1,
+            "type": "footstep"
+          },
+          {
+            "t": 0.6,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.45,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.4,
+            "type": "cast"
+          }
+        ]
+      }
+    },
+    "trampero": {
+      "_nota": "CDX-VIEJO-08 (Codex, creador 2026-12-24): trampero con sus propios clips de arquero.",
+      "kind": "gltf",
+      "file": "assets/models/trampero_matorral.glb",
+      "yawDeg": 90,
+      "runSpeed": 2.2,
+      "height": 1.5,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Disparar",
+        "cast": "Disparar",
+        "evade": "Rodar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.62,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.62,
+            "type": "cast"
+          }
+        ]
+      }
+    },
+    "curandero": {
+      "_nota": "CDX-VIEJO-08 (Codex, creador 2026-12-24): curandero con sus propios clips de chamán.",
+      "kind": "gltf",
+      "file": "assets/models/curandero_huesos.glb",
+      "yawDeg": 90,
+      "runSpeed": 2.6,
+      "height": 1.8,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Conjurar",
+        "cast": "Conjurar",
+        "evade": "Rodar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.55,
+            "type": "cast"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.55,
+            "type": "cast"
+          }
+        ]
+      }
+    },
+    "diablico_sucio": {
+      "_nota": "CDX-VIEJO-09 (Codex, creador 2026-12-24): los demás diablillos siguen con la plantilla diablillo.",
+      "kind": "gltf",
+      "file": "assets/models/diablico_sucio.glb",
+      "yawDeg": 90,
+      "runSpeed": 1.6,
+      "height": 1.2,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Lanzar",
+        "evade": "Rodar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.55,
+            "type": "cast"
+          }
+        ]
+      }
+    },
+    "gallote_pelon": {
+      "_nota": "CDX-VIEJO-10 (Codex, creador 2026-12-24): gallote propio.",
+      "kind": "gltf",
+      "file": "assets/models/gallote_pelon.glb",
+      "yawDeg": 90,
+      "runSpeed": 4,
+      "height": 0.85,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Planear",
+        "run": "Aleteo",
+        "attack": "Picada",
+        "hit": "Golpeado",
+        "death": "Morir"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
+    "gallote_rey": {
+      "_nota": "CDX-VIEJO-10 (Codex, creador 2026-12-24): jefe; el tamaño mayor viene en el modelo.",
+      "kind": "gltf",
+      "file": "assets/models/gallote_rey.glb",
+      "yawDeg": 90,
+      "runSpeed": 4,
+      "height": 1.06,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Planear",
+        "run": "Aleteo",
+        "attack": "Picada",
+        "hit": "Golpeado",
+        "death": "Morir"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
+    "talingo": {
+      "_nota": "CDX-VIEJO-10 (Codex, creador 2026-12-24): talingo propio, más chico que los gallotes.",
+      "kind": "gltf",
+      "file": "assets/models/talingo_carterista.glb",
+      "yawDeg": 90,
+      "runSpeed": 4,
+      "height": 0.55,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Planear",
+        "run": "Aleteo",
+        "attack": "Picada",
+        "hit": "Golpeado",
+        "death": "Morir"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
+    "maton_tulivieja": {
+      "_nota": "CDX-VIEJO-11 (Codex, creador 2026-12-24): ropa y mazo en el propio modelo; clips de personaje.",
+      "kind": "gltf",
+      "file": "assets/models/maton_tulivieja.glb",
+      "yawDeg": 90,
+      "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
+      "height": 1.75,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Caminar",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Lanzar",
+        "evade": "Rodar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.55,
+            "type": "cast"
+          }
+        ],
+        "walk": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ]
+      }
+    },
+    "sacristan": {
+      "_nota": "CDX-VIEJO-11 (Codex, creador 2026-12-24): jefe sin cabeza; clips de personaje.",
+      "kind": "gltf",
+      "file": "assets/models/sacristan_sin_cabeza.glb",
+      "yawDeg": 90,
+      "runSpeed": 1.3,
+      "maxAnimRate": 1.4,
+      "height": 1.66,
+      "clips": {
+        "idle": "Reposo",
+        "walk": "Caminar",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Lanzar",
+        "evade": "Rodar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.55,
+            "type": "cast"
+          }
+        ],
+        "walk": [
+          {
+            "t": 0.05,
+            "type": "footstep"
+          },
+          {
+            "t": 0.55,
+            "type": "footstep"
+          }
+        ]
+      }
+    },
+    "zorro_skins": {
+      "_nota": "CDX-VIEJO-12 (Codex, creador 2026-12-24): seis aspectos como KHR_materials_variants (pets.json skins). El coyote de Fortuna sigue con la plantilla zorro.",
+      "kind": "gltf",
+      "file": "assets/models/zorro_skins.glb",
+      "yawDeg": 90,
+      "runSpeed": 3,
+      "height": 0.55,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "attack": "Atacar",
+        "hit": "Golpeado",
+        "death": "Morir"
+      },
+      "events": {
+        "attack": [
+          {
+            "t": 0.5,
+            "type": "hit"
+          }
+        ]
+      }
+    },
+    "lobo_skins": {
+      "_nota": "CDX-VIEJO-12 (Codex, creador 2026-12-24): seis aspectos como KHR_materials_variants; en juego sale el de fábrica.",
+      "kind": "gltf",
+      "file": "assets/models/lobo_espiritual_skins.glb",
+      "yawDeg": 90,
+      "runSpeed": 3.4,
+      "height": 0.95,
+      "clips": {
+        "idle": "Reposo",
+        "run": "Correr",
+        "hit": "Golpeado",
+        "death": "Morir",
+        "attack": "Atacar",
+        "cast": "Aullar",
+        "evade": "Esquivar"
+      },
+      "events": {
+        "run": [
+          {
+            "t": 0.1,
+            "type": "footstep"
+          },
+          {
+            "t": 0.6,
+            "type": "footstep"
+          }
+        ],
+        "attack": [
+          {
+            "t": 0.45,
+            "type": "hit"
+          }
+        ],
+        "cast": [
+          {
+            "t": 0.4,
+            "type": "cast"
           }
         ]
       }
@@ -2781,72 +3269,14 @@
       }
     },
     "enemy.melee": {
-      "template": "bestia",
+      "template": "sato_cimarron",
       "model": "wolf",
-      "scale": 1.15,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.42,
-            0.38,
-            0.36
-          ],
-          "cloth": [
-            0.3,
-            0.27,
-            0.26
-          ],
-          "trim": [
-            0.85,
-            0.82,
-            0.75
-          ],
-          "hair": [
-            0.2,
-            0.18,
-            0.17
-          ],
-          "gear": [
-            0.9,
-            0.3,
-            0.2
-          ]
-        }
-      }
+      "scale": 1.15
     },
     "enemy.sato_grande": {
-      "template": "bestia",
+      "template": "sato_cimarron",
       "model": "wolf",
-      "scale": 1.9,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.42,
-            0.38,
-            0.36
-          ],
-          "cloth": [
-            0.3,
-            0.27,
-            0.26
-          ],
-          "trim": [
-            0.85,
-            0.82,
-            0.75
-          ],
-          "hair": [
-            0.2,
-            0.18,
-            0.17
-          ],
-          "gear": [
-            0.9,
-            0.3,
-            0.2
-          ]
-        }
-      }
+      "scale": 1.9
     },
     "enemy.ranged": {
       "template": "arquero",
@@ -2883,106 +3313,19 @@
       }
     },
     "enemy.trapper": {
-      "template": "arquero",
+      "template": "trampero",
       "model": "archer",
-      "scale": 0.95,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.5,
-            0.42,
-            0.3
-          ],
-          "cloth": [
-            0.35,
-            0.42,
-            0.2
-          ],
-          "trim": [
-            0.25,
-            0.3,
-            0.12
-          ],
-          "hair": [
-            0.2,
-            0.15,
-            0.1
-          ],
-          "gear": [
-            0.6,
-            0.5,
-            0.3
-          ]
-        }
-      }
+      "scale": 0.95
     },
     "enemy.summoner": {
-      "template": "chaman",
+      "template": "curandero",
       "model": "shaman",
-      "scale": 1.05,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.55,
-            0.48,
-            0.62
-          ],
-          "cloth": [
-            0.35,
-            0.18,
-            0.45
-          ],
-          "trim": [
-            0.75,
-            0.6,
-            0.9
-          ],
-          "hair": [
-            0.85,
-            0.85,
-            0.82
-          ],
-          "gear": [
-            0.45,
-            0.3,
-            0.18
-          ]
-        }
-      }
+      "scale": 1.05
     },
     "enemy.alpha_wolf": {
-      "template": "bestia",
+      "template": "sato_jefe",
       "model": "wolf",
-      "scale": 1.45,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.22,
-            0.2,
-            0.2
-          ],
-          "cloth": [
-            0.16,
-            0.14,
-            0.14
-          ],
-          "trim": [
-            0.95,
-            0.92,
-            0.85
-          ],
-          "hair": [
-            0.1,
-            0.09,
-            0.09
-          ],
-          "gear": [
-            1,
-            0.25,
-            0.15
-          ]
-        }
-      }
+      "scale": 1.23
     },
     "enemy.goblin_veteran": {
       "template": "arquero",
@@ -3019,115 +3362,19 @@
       }
     },
     "enemy.minion": {
-      "template": "diablillo",
+      "template": "diablico_sucio",
       "model": "imp",
-      "scale": 1.2,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.8,
-            0.3,
-            0.25
-          ],
-          "cloth": [
-            0.35,
-            0.12,
-            0.12
-          ],
-          "trim": [
-            0.95,
-            0.85,
-            0.5
-          ],
-          "hair": [
-            0.15,
-            0.08,
-            0.08
-          ],
-          "gear": [
-            0.95,
-            0.85,
-            0.5
-          ]
-        }
-      }
+      "scale": 1.2
     },
     "enemy.grave_brute": {
-      "template": "personaje",
+      "template": "maton_tulivieja",
       "model": "humanoid",
-      "scale": 1.25,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.62,
-            0.6,
-            0.52
-          ],
-          "cloth": [
-            0.3,
-            0.27,
-            0.24
-          ],
-          "trim": [
-            0.8,
-            0.78,
-            0.7
-          ],
-          "hair": [
-            0.15,
-            0.14,
-            0.12
-          ],
-          "gear": [
-            0.45,
-            0.42,
-            0.38
-          ]
-        }
-      },
-      "looks": {
-        "default": {
-          "bodyType": "stout",
-          "hairStyle": "bald",
-          "outfit": "plate",
-          "headgear": "helm",
-          "weapon": "axe"
-        }
-      }
+      "scale": 1.25
     },
     "enemy.crypt_warden": {
-      "template": "personaje",
+      "template": "sacristan",
       "model": "humanoid",
-      "scale": 1.6,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.46,
-            0.44,
-            0.52
-          ],
-          "cloth": [
-            0.18,
-            0.15,
-            0.22
-          ],
-          "trim": [
-            0.62,
-            0.78,
-            0.9
-          ],
-          "hair": [
-            0.1,
-            0.1,
-            0.12
-          ],
-          "gear": [
-            0.36,
-            0.34,
-            0.42
-          ]
-        }
-      }
+      "scale": 1.6
     },
     "enemy.ash_alpha": {
       "template": "jaguar",
@@ -3164,38 +3411,9 @@
       }
     },
     "pet.ash_fox": {
-      "template": "zorro",
+      "template": "zorro_skins",
       "model": "fox",
-      "scale": 1.15,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.55,
-            0.52,
-            0.5
-          ],
-          "cloth": [
-            0.78,
-            0.74,
-            0.7
-          ],
-          "trim": [
-            1,
-            0.55,
-            0.15
-          ],
-          "hair": [
-            0.22,
-            0.2,
-            0.2
-          ],
-          "gear": [
-            1,
-            0.6,
-            0.2
-          ]
-        }
-      }
+      "scale": 1.15
     },
     "pet.archivist_owl": {
       "template": "buho_skins",
@@ -3208,39 +3426,9 @@
       "scale": 1.2
     },
     "pet.spirit_wolf": {
-      "template": "lobo_espiritual",
+      "template": "lobo_skins",
       "model": "wolf",
-      "scale": 1,
-      "ghost": true,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.55,
-            0.7,
-            0.95
-          ],
-          "cloth": [
-            0.45,
-            0.6,
-            0.9
-          ],
-          "trim": [
-            0.9,
-            0.95,
-            1
-          ],
-          "hair": [
-            0.35,
-            0.5,
-            0.85
-          ],
-          "gear": [
-            0.85,
-            0.95,
-            1
-          ]
-        }
-      }
+      "ghost": true
     },
     "enemy.chame_crab": {
       "template": "cangrejo",
@@ -3280,11 +3468,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.922, 0.863, 0.722],
-          "cloth": [0.788, 0.643, 0.424],
-          "trim": [0.827, 0.549, 0.235],
-          "hair": [0.659, 0.455, 0.251],
-          "gear": [0.227, 0.141, 0.078]
+          "skin": [
+            0.922,
+            0.863,
+            0.722
+          ],
+          "cloth": [
+            0.788,
+            0.643,
+            0.424
+          ],
+          "trim": [
+            0.827,
+            0.549,
+            0.235
+          ],
+          "hair": [
+            0.659,
+            0.455,
+            0.251
+          ],
+          "gear": [
+            0.227,
+            0.141,
+            0.078
+          ]
         }
       }
     },
@@ -3293,11 +3501,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.894, 0.824, 0.659],
-          "cloth": [0.725, 0.553, 0.333],
-          "trim": [0.722, 0.337, 0.122],
-          "hair": [0.612, 0.408, 0.22],
-          "gear": [0.173, 0.094, 0.051]
+          "skin": [
+            0.894,
+            0.824,
+            0.659
+          ],
+          "cloth": [
+            0.725,
+            0.553,
+            0.333
+          ],
+          "trim": [
+            0.722,
+            0.337,
+            0.122
+          ],
+          "hair": [
+            0.612,
+            0.408,
+            0.22
+          ],
+          "gear": [
+            0.173,
+            0.094,
+            0.051
+          ]
         }
       }
     },
@@ -3306,11 +3534,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.725, 0.561, 0.345],
-          "cloth": [0.659, 0.196, 0.165],
-          "trim": [0.937, 0.886, 0.769],
-          "hair": [0.851, 0.71, 0.42],
-          "gear": [0.357, 0.227, 0.133]
+          "skin": [
+            0.725,
+            0.561,
+            0.345
+          ],
+          "cloth": [
+            0.659,
+            0.196,
+            0.165
+          ],
+          "trim": [
+            0.937,
+            0.886,
+            0.769
+          ],
+          "hair": [
+            0.851,
+            0.71,
+            0.42
+          ],
+          "gear": [
+            0.357,
+            0.227,
+            0.133
+          ]
         }
       }
     },
@@ -3319,11 +3567,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.294, 0.204, 0.157],
-          "cloth": [0.2, 0.137, 0.102],
-          "trim": [0.827, 0.549, 0.235],
-          "hair": [0.431, 0.314, 0.22],
-          "gear": [0.165, 0.102, 0.063]
+          "skin": [
+            0.294,
+            0.204,
+            0.157
+          ],
+          "cloth": [
+            0.2,
+            0.137,
+            0.102
+          ],
+          "trim": [
+            0.827,
+            0.549,
+            0.235
+          ],
+          "hair": [
+            0.431,
+            0.314,
+            0.22
+          ],
+          "gear": [
+            0.165,
+            0.102,
+            0.063
+          ]
         }
       }
     },
@@ -3332,11 +3600,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.271, 0.188, 0.165],
-          "cloth": [0.478, 0.322, 0.212],
-          "trim": [0.659, 0.388, 0.227],
-          "hair": [0.431, 0.314, 0.22],
-          "gear": [0.886, 0.827, 0.651]
+          "skin": [
+            0.271,
+            0.188,
+            0.165
+          ],
+          "cloth": [
+            0.478,
+            0.322,
+            0.212
+          ],
+          "trim": [
+            0.659,
+            0.388,
+            0.227
+          ],
+          "hair": [
+            0.431,
+            0.314,
+            0.22
+          ],
+          "gear": [
+            0.886,
+            0.827,
+            0.651
+          ]
         }
       }
     },
@@ -5127,38 +5415,9 @@
       }
     },
     "enemy.night_sato": {
-      "template": "bestia",
+      "template": "sato_aullador",
       "model": "wolf",
-      "scale": 1.2,
-      "palettes": {
-        "default": {
-          "skin": [
-            0.18,
-            0.17,
-            0.19
-          ],
-          "cloth": [
-            0.13,
-            0.12,
-            0.13
-          ],
-          "trim": [
-            0.25,
-            0.24,
-            0.27
-          ],
-          "hair": [
-            0.07,
-            0.07,
-            0.08
-          ],
-          "gear": [
-            0.6,
-            0.7,
-            1
-          ]
-        }
-      }
+      "scale": 1.2
     },
     "enemy.cripta_rata": {
       "template": "cripta_rata"
@@ -5170,22 +5429,28 @@
       "template": "cripta_rata_huaca"
     },
     "enemy.cripta_guardian": {
-      "template": "cripta_guardian"
+      "template": "cripta_guardian",
+      "scale": 1.5
     },
     "enemy.cripta_guardian_cueva": {
-      "template": "cripta_guardian_cueva"
+      "template": "cripta_guardian_cueva",
+      "scale": 1.5
     },
     "enemy.cripta_guardian_huaca": {
-      "template": "cripta_guardian_huaca"
+      "template": "cripta_guardian_huaca",
+      "scale": 1.5
     },
     "enemy.cripta_bruto": {
-      "template": "cripta_bruto"
+      "template": "cripta_bruto",
+      "scale": 1.19
     },
     "enemy.cripta_bruto_cueva": {
-      "template": "cripta_bruto_cueva"
+      "template": "cripta_bruto_cueva",
+      "scale": 1.19
     },
     "enemy.cripta_bruto_huaca": {
-      "template": "cripta_bruto_huaca"
+      "template": "cripta_bruto_huaca",
+      "scale": 1.19
     },
     "enemy.la_espeja": {
       "template": "espejo"
@@ -5296,28 +5561,47 @@
       }
     },
     "enemy.gallote_pelon": {
-      "template": "gallote"
+      "template": "gallote_pelon"
     },
     "enemy.talingo_carterista": {
-      "template": "gallote"
+      "template": "talingo"
     },
     "enemy.tijereta_ladrona": {
       "template": "tijereta"
     },
     "enemy.gallote_rey": {
-      "template": "gallote",
-      "scale": 1.25
+      "template": "gallote_rey"
     },
     "enemy.duende_tirapiedras": {
       "template": "duende_tirapiedras",
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.639, 0.51, 0.369],
-          "cloth": [0.549, 0.478, 0.322],
-          "trim": [0.659, 0.263, 0.173],
-          "hair": [0.851, 0.722, 0.376],
-          "gear": [0.353, 0.227, 0.133]
+          "skin": [
+            0.639,
+            0.51,
+            0.369
+          ],
+          "cloth": [
+            0.549,
+            0.478,
+            0.322
+          ],
+          "trim": [
+            0.659,
+            0.263,
+            0.173
+          ],
+          "hair": [
+            0.851,
+            0.722,
+            0.376
+          ],
+          "gear": [
+            0.353,
+            0.227,
+            0.133
+          ]
         }
       }
     },
@@ -5326,11 +5610,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.561, 0.478, 0.345],
-          "cloth": [0.333, 0.435, 0.212],
-          "trim": [0.49, 0.604, 0.243],
-          "hair": [0.788, 0.647, 0.306],
-          "gear": [0.29, 0.2, 0.125]
+          "skin": [
+            0.561,
+            0.478,
+            0.345
+          ],
+          "cloth": [
+            0.333,
+            0.435,
+            0.212
+          ],
+          "trim": [
+            0.49,
+            0.604,
+            0.243
+          ],
+          "hair": [
+            0.788,
+            0.647,
+            0.306
+          ],
+          "gear": [
+            0.29,
+            0.2,
+            0.125
+          ]
         }
       }
     },
@@ -5339,11 +5643,31 @@
       "scale": 1,
       "palettes": {
         "default": {
-          "skin": [0.604, 0.478, 0.361],
-          "cloth": [0.357, 0.314, 0.4],
-          "trim": [0.702, 0.227, 0.227],
-          "hair": [0.812, 0.663, 0.337],
-          "gear": [0.541, 0.427, 0.271]
+          "skin": [
+            0.604,
+            0.478,
+            0.361
+          ],
+          "cloth": [
+            0.357,
+            0.314,
+            0.4
+          ],
+          "trim": [
+            0.702,
+            0.227,
+            0.227
+          ],
+          "hair": [
+            0.812,
+            0.663,
+            0.337
+          ],
+          "gear": [
+            0.541,
+            0.427,
+            0.271
+          ]
         }
       }
     }

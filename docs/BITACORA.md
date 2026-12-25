@@ -2,6 +2,17 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-24 · Lo demás que entregó Codex, en el juego (Claude coordinador)
+
+- Integrados CDX-VIEJO-06…12, CDX-MASC-03, CDX-PUL-01d, CDX-GRAMA-01, AGARRE-ARMAS-01a y CDX-NAV-02. Vistos en Electron: `work/claude-lote27/qa/shots/`.
+- Al revisar los monstruos de la cripta se vio que los aspectos de los pisos hondos nunca salían: el código pedía el nombre al revés. Corregido en `src/render/enemyView.ts` con prueba; cueva desde el piso 31 y huaca desde el 71.
+- Guardián y bruto agrandados en pantalla (escalas 1,5 y 1,19); su zona de golpe no cambia.
+- El pasto repartido usa las matas de Codex en grupos de tres, por trozos de 32 m. La primera versión costaba 2,56 millones de triángulos; esta, 0,90. De 119 a 120 fps en el Mac.
+- Los pinos de la plaza de Navidad son los de Codex, con el sencillo para las lomas. 0,73 millones de triángulos y 120 fps.
+- Prueba JL-259: el catálogo de equipo tiene tope propio (150.000 triángulos, antes 100.000) porque los mangos nuevos lo suben a 133.857; Navidad y grama pasan a la familia de catálogos.
+- Los módulos de 4 × 4 m todavía no sirven en el editor: colocaría las tres piezas encimadas y sólidas.
+- Sin comprobar: Windows y los ataques de las criaturas nuevas.
+
 ## 2026-12-24 · Los diez kits de mazmorra, en el juego (Claude coordinador)
 
 - CDX-MAZ-01…10 integrados. Los diez temas vistos en Electron junto a antorchas, adornos y muros: `work/claude-lote26/qa/shots/cripta/dp*.jpg` y `ep*.jpg`. En el Mac, entre 96 (piso 96) y 120 fps.

@@ -63,6 +63,9 @@ export const SHIELD_OUT = 0.08;
 /** El orbe se posa en la palma: su peana mide unos 13 cm por debajo del origen (metros). */
 export const ORB_LIFT = 0.15;
 
+/** Con el agarre marcado (`Grip_<arma>`), la base del orbe se apoya a 2 cm del centro de la palma (metros). */
+export const ORB_GRIP_LIFT = 0.02;
+
 /** Ejes y puntos de la mano en el espacio local del hueso de la muñeca. */
 export interface HandAxes {
     /** De la muñeca hacia los nudillos. */
@@ -99,8 +102,11 @@ const ortho = (b: V3, a: V3): V3 => norm(add(b, scale(a, -dot(a, b))));
  * Base del objeto según su modo. Dos ejes se fijan con la mano y el tercero sale del producto
  * vectorial, así la base es una rotación pura (determinante +1) en el espacio del hueso: el objeto
  * conserva la misma orientación de espejo que tenía pegado sin girar.
+ *
+ * `marked`: el modelo trae su punto de agarre real y es ese punto el que va en `at`, así que sobran
+ * las compensaciones de los escudos y orbes que sólo traían su origen.
  */
-export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0): HoldBasis {
+export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0, marked = false): HoldBasis {
     switch (mode) {
         case 'fist': {
             // Mango en diagonal por la palma, de la base del índice al talón de la mano: la punta
@@ -123,14 +129,15 @@ export function holdBasis(mode: HoldMode, a: HandAxes, tiltDeg = 0): HoldBasis {
             // cuelga de canto junto al cuerpo, mirando afuera, y en guardia mira al frente.
             const y = norm(a.thumb);
             const z = ortho(scale(a.palm, -1), y);
-            return { x: cross(y, z), y, z, at: add(a.ring, scale(z, SHIELD_OUT * a.unit)) };
+            return { x: cross(y, z), y, z, at: marked ? a.ring : add(a.ring, scale(z, SHIELD_OUT * a.unit)) };
         }
         case 'palm': {
             // Mano abierta. El orbe queda del lado del dorso, como estaba antes de medir la palma
-            // con los dedos (2026-12-23); si debe ir sobre la palma, es cambiar el signo aquí.
+            // con los dedos (2026-12-23); sobre la palma atraviesa la pierna con el brazo caído (visto en Electron, 2026-12-24).
             const y = norm(scale(a.palm, -1));
             const x = ortho(a.along, y);
-            return { x, y, z: cross(x, y), at: add(a.palmCenter, scale(y, ORB_LIFT * a.unit)) };
+            const lift = marked ? ORB_GRIP_LIFT : ORB_LIFT;
+            return { x, y, z: cross(x, y), at: add(a.palmCenter, scale(y, lift * a.unit)) };
         }
     }
 }

@@ -58,7 +58,7 @@ interface Brillo {
     parpadea: boolean;
 }
 
-/** Colores del suelo y de los pinos (RGB 0–1). La nieve es crema: de noche la luz ya es azul. */
+/** Colores del suelo (RGB 0–1). La nieve es crema: de noche la luz ya es azul. */
 const NIEVE: Rgb = [0.93, 0.92, 0.89];
 const NIEVE_SOMBRA: Rgb = [0.79, 0.83, 0.89];
 const TIERRA: Rgb = [0.6, 0.5, 0.41];
@@ -66,8 +66,8 @@ const LOSA: Rgb[] = [
     [0.43, 0.4, 0.37],
     [0.62, 0.61, 0.6],
 ];
-const PINO: Rgb = [0.13, 0.33, 0.22];
-const TRONCO: Rgb = [0.33, 0.22, 0.15];
+/** Pino de pocas caras para las lomas de fuera. */
+const PINO_LEJOS = 'pino_nevado_lejos';
 type Rgb = [number, number, number];
 const mezcla = (a: Rgb, b: Rgb, t: number): Rgb => [
     a[0] + (b[0] - a[0]) * t,
@@ -113,7 +113,6 @@ export class NavidadView {
         this.root = new TransformNode('navidad', scene);
         this.suelo();
         this.losas();
-        this.pinos();
         this.monticulos();
         this.bombillos();
         this.luzEnElSuelo();
@@ -274,91 +273,6 @@ export class NavidadView {
         });
     }
 
-    /** Pinos nevados de caras planas, como el árbol de la plaza; provisionales hasta los de CDX-NAV-02. */
-    private pinos(): void {
-        const cerca = this.pino(7, 1);
-        const lejos = this.pino(5, 2);
-        const b = navidadBounds();
-        const arboles = navidadArboles().map((a) => ({
-            x: a.x,
-            y: a.y,
-            yawDeg: a.rotDeg,
-            escala: a.escala,
-            alto: a.alto,
-            // El detallado también en la primera fila de fuera, que se ve pegada a la cerca.
-            cerca: a.x > b.x0 - 5 && a.x < b.x1 + 5 && a.y > b.y0 - 5 && a.y < b.y1 + 5,
-        }));
-        const mat = this.mate('navidad-pino', [1, 1, 1]);
-        new OcclusionPlugin(mat);
-        cerca.material = lejos.material = mat;
-        this.reparte(
-            cerca,
-            arboles.filter((a) => a.cerca),
-            true,
-        );
-        this.reparte(
-            lejos,
-            arboles.filter((a) => !a.cerca),
-            false,
-        );
-    }
-
-    /** Un pino con conos de `lados` caras; `salto` 2 deja la mitad de los pisos, para los de las lomas. */
-    private pino(lados: number, salto: 1 | 2): Mesh {
-        const partes: Mesh[] = [];
-        const pinta = (m: Mesh, color: (y: number) => Rgb): void => {
-            m.convertToFlatShadedMesh();
-            const n = m.getVerticesData(VertexBuffer.NormalKind)!;
-            const p = m.getVerticesData(VertexBuffer.PositionKind)!;
-            const c: number[] = [];
-            for (let i = 0; i < p.length; i += 3)
-                c.push(...(n[i + 1]! < -0.5 ? mezcla(PINO, [0, 0, 0], 0.4) : color(p[i + 1]!)), 1);
-            m.setVerticesData(VertexBuffer.ColorKind, c);
-            partes.push(m);
-        };
-        const tronco = MeshBuilder.CreateCylinder(
-            't',
-            { diameterBottom: 0.5, diameterTop: 0.36, height: 1.4, tessellation: 6 },
-            this.scene,
-        );
-        tronco.position.y = 0.6;
-        tronco.bakeCurrentTransformIntoVertices();
-        pinta(tronco, () => TRONCO);
-        // Cuatro pisos: la falda verde y un casquete de nieve que cubre la parte alta de cada uno.
-        const pisos = [
-            [0.9, 1.75, 1.9],
-            [2.0, 1.4, 1.75],
-            [3.05, 1.05, 1.6],
-            [4.0, 0.68, 1.5],
-        ] as const;
-        pisos.forEach(([y, radio, piso], k) => {
-            if (k % salto) return;
-            const alto = piso * (salto === 2 ? 1.45 : 1);
-            const cono = (r: number, h: number, base: number, color: Rgb): void => {
-                const m = MeshBuilder.CreateCylinder(
-                    'c',
-                    {
-                        diameterBottom: r * 2,
-                        diameterTop: 0,
-                        height: h,
-                        tessellation: lados,
-                        cap: salto === 2 ? Mesh.NO_CAP : Mesh.CAP_ALL,
-                    },
-                    this.scene,
-                );
-                m.position.y = base + h / 2;
-                m.rotation.y = k * 0.6;
-                m.bakeCurrentTransformIntoVertices();
-                pinta(m, () => color);
-            };
-            cono(radio, alto, y, mezcla(PINO, [0.2, 0.45, 0.28], k / 4));
-            cono(radio * 0.66, alto * 0.68, y + alto * 0.36, NIEVE);
-        });
-        const pino = Mesh.MergeMeshes(partes, true, true)!;
-        pino.name = `navidad:pino-${lados}`;
-        return pino;
-    }
-
     /** Nieve apartada a los lados del camino y contra las casitas. */
     private monticulos(): void {
         const m = MeshBuilder.CreateSphere('navidad:monticulo', { diameter: 2, segments: 3, slice: 0.5 }, this.scene);
@@ -453,6 +367,18 @@ export class NavidadView {
                 yawDeg: (Math.atan2(g.hasta.y - g.desde.y, -(g.hasta.x - g.desde.x)) * 180) / Math.PI,
                 largo: guirnaldaEscala(g),
             });
+        // CDX-NAV-02: el pino detallado, también en la primera fila de fuera, que se ve pegada a la cerca.
+        const b = navidadBounds();
+        for (const a of navidadArboles()) {
+            const cerca = a.x > b.x0 - 5 && a.x < b.x1 + 5 && a.y > b.y0 - 5 && a.y < b.y1 + 5;
+            pon('navidad', cerca ? 'pino_nevado' : PINO_LEJOS, {
+                x: a.x,
+                y: a.y,
+                yawDeg: a.rotDeg,
+                escala: a.escala,
+                alto: a.alto,
+            });
+        }
         const o = NAVIDAD.origen;
         for (const d of NAVIDAD.decorado)
             pon(d.glb, d.modelo, {
@@ -505,8 +431,8 @@ export class NavidadView {
                 sobran.push(...meshes);
                 continue;
             }
-            // Las matas no dan sombra: son cientos y muy bajas.
-            for (const m of meshes) this.instance(m, list, glb !== 'flora_rebanada');
+            // Las matas no dan sombra (son cientos y muy bajas) y los pinos de las lomas tampoco.
+            for (const m of meshes) this.instance(m, list, glb !== 'flora_rebanada' && nodo !== PINO_LEJOS);
             for (const m of meshes) {
                 const mat = m.material;
                 if (!mat || vistos.has(mat) || !('emissiveColor' in mat)) continue;

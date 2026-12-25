@@ -208,8 +208,9 @@ export class HandGrip {
      * AGARRE-ARMAS-01 (b): transformación local, en el hueso de la muñeca, que cruza el mango del
      * objeto por la palma y lo centra en el hueco del puño de su postura. Se mide con el esqueleto
      * en reposo; `null` si el tipo no se empuña o falta la mano.
+     * Con `marked`, el sitio es el del agarre `Grip_<arma>` del modelo y no el de su origen.
      */
-    holdMatrix(side: 'L' | 'R', kind: string): Matrix | null {
+    holdMatrix(side: 'L' | 'R', kind: string, marked = false): Matrix | null {
         const hand = this.hands.get(side);
         const mode = holdModeOf(kind);
         if (!hand || !mode) return null;
@@ -225,7 +226,7 @@ export class HandGrip {
             ring: v3(this.ringCenter(hand, pose ?? GRIP_POSES.sword!, inv, a.along)),
             palmCenter: v3(a.palmCenter),
             unit: a.unit,
-        }, holdTiltOf(kind));
+        }, holdTiltOf(kind), marked);
         const { x, y, z, at } = basis;
         return Matrix.FromValues(x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, at[0], at[1], at[2], 1);
     }

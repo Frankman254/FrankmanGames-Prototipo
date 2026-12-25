@@ -156,3 +156,15 @@ describe('JL-44: cripta_rata, cripta_bruto, cripta_guardian en la cripta', () =>
         });
     });
 });
+
+// CDX-VIEJO-11: el juego pide `enemy.<id>_<tramo>`; con otro orden de nombre salía siempre el modelo de los primeros pisos.
+describe('variantes de cripta por tramo', () => {
+    it('cada criatura con variante la encuentra con el nombre que arma enemyView', async () => {
+        const { readFileSync } = await import('node:fs');
+        const assets = JSON.parse(readFileSync('data/assets.json', 'utf8')).assets as Record<string, { template: string }>;
+        const view = readFileSync('src/render/enemyView.ts', 'utf8');
+        expect(view).toContain('`enemy.${e.def.id}_${variant}`');
+        for (const id of ['cripta_rata', 'cripta_guardian', 'cripta_bruto'])
+            for (const tramo of ['cueva', 'huaca']) expect(assets[`enemy.${id}_${tramo}`]?.template).toBe(`${id}_${tramo}`);
+    });
+});

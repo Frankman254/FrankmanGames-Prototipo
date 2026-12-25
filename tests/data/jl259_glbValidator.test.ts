@@ -219,8 +219,10 @@ function classifyFamily(name: string): string {
   if (/^(casa|castillo|iglesia|lancha|trapiche|huacas|taller_|templo_)/.test(base)) return 'estructuras';
   // Props de mazmorra / decoración
   if (/^(cofre|pozo|estandarte|farola|prop_)/.test(base)) return 'props';
+  // Catálogo de armas y equipo: 424 piezas, de las que se dibujan solo las puestas
+  if (/^equipo/.test(base)) return 'equipo';
   // Catálogos / kits modulares
-  if (/^(equipo|objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada|estanque)/.test(base) ||
+  if (/^(objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada|estanque|navidad|grama_)/.test(base) ||
       /^(corotu|guayacan|arboles_bosque|arboles_costa)$/.test(base)) return 'catalogos';
   // Mazmorra
   if (/^mazmorra/.test(base)) return 'mazmorra';
@@ -248,6 +250,9 @@ const LIMITS: Record<string, { triangles: number; bbox: number }> = {
   fauna: { triangles: 20_000, bbox: 10 },
   estructuras: { triangles: 50_000, bbox: 50 },
   props: { triangles: 5_000, bbox: 10 },
+  // AGARRE-ARMAS-01a (2026-12-24): mangos finos y asas nuevas en 148 armas suben el catálogo de 99.721 a 133.857.
+  equipo: { triangles: 150_000, bbox: 50 },
+  // Con navidad.glb (14 piezas, CDX-NAV-02) y las matas de grama (CDX-GRAMA-01) desde el 2026-12-24.
   catalogos: { triangles: 100_000, bbox: 50 },
   mazmorra: { triangles: 50_000, bbox: 50 },
   npc: { triangles: 10_000, bbox: 5 },

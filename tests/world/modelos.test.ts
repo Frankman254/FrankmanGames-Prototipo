@@ -70,6 +70,9 @@ describe('assets/models', () => {
             'flora_rebanada.glb',
             'flora_laminas.glb',
             'piedra_rebanada.glb',
+            // CDX-GRAMA-01: seis matas y tres cuadras de pasto, sin clips.
+            'grama_matas.glb',
+            'grama_modular.glb',
             // CDX-BLENDER-02: la Piedra Pintada tallada de las Piedras de viaje, fija; el cristal lo anima el juego.
             'piedra_viaje.glb',
             // CDX-PN1-02 y CDX-PN1-03: kit del estanque e interior y exterior del taller de pescadores, fijos.

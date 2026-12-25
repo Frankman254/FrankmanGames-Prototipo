@@ -6,7 +6,9 @@
       "name": "Zorro de ceniza", "description": "Un zorro de pelaje gris que muerde con brasas.", "icon": "🦊",
       "behavior": "fighter", "speed": 7, "followDistance": 2, "reach": 8, "maxHealth": 60,
       "attack": { "min": 3, "max": 6, "element": "fire", "range": 1, "cooldown": 1.1 },
-      "ownerBonus": [{ "stat": "power", "op": "flat", "value": 5 }]
+      "ownerBonus": [{ "stat": "power", "op": "flat", "value": 5 }],
+      "_skins": "CDX-VIEJO-12 (creador 2026-12-24): solo cosméticas, sin precio ni ventaja; id = variante KHR_materials_variants del GLB. Nombres y aspecto por defecto PROPUESTA.",
+      "skins": { "default": "Ceniza azul", "options": [{ "id": "Ascua", "name": "Zorro de ascuas" }, { "id": "Carbón", "name": "Zorro de carbón" }, { "id": "Ceniza azul", "name": "Zorro de ceniza azul" }, { "id": "Manglar", "name": "Zorro del manglar" }, { "id": "Lavanda", "name": "Zorro lavanda" }, { "id": "Noche índigo", "name": "Zorro de noche índigo" }] }
     },
     "archivist_owl": {
       "name": "Búho archivero", "description": "Cataloga todo lo que brilla y te lo trae.", "icon": "🦉",

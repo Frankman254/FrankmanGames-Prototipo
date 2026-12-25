@@ -71,9 +71,13 @@ function findGear(c: AssetContainer, itemId: string): TransformNode | null {
         null) as TransformNode | null;
 }
 
+/** El empty `Grip_<arma>` de un modelo; al clonar, Babylon le antepone el nombre de la copia y un punto. */
+export const isGripName = (name: string): boolean => /(^|[:.])Grip_/.test(name);
+
 /**
  * Pone en la mano el modelo del objeto. Devuelve true si lo encontró: entonces la pieza del
- * diseño o genérica de ese hueco sobra.
+ * diseño o genérica de ese hueco sobra. `gripped` es el sitio del punto de agarre marcado, para los
+ * modelos que lo traen; `local`, el del origen, para los demás.
  */
 export async function attachHeld(
     scene: Scene,
@@ -81,6 +85,7 @@ export async function attachHeld(
     hand: Node,
     prefix: string,
     local?: Matrix,
+    gripped?: Matrix,
 ): Promise<boolean> {
     const c = await gearFile(scene);
     const src = c ? findGear(c, itemId) : null;
@@ -88,11 +93,10 @@ export async function attachHeld(
     const copy = src.clone(`${prefix}:${src.name}`, hand as TransformNode, false);
     if (!copy) return false;
     if (local) {
+        // AGARRE-ARMAS-01: si el modelo marca el centro del agarre, es ese punto (no el origen) el que va a la mano.
+        const grip = copy.getChildTransformNodes(true).find((n) => isGripName(n.name));
         copy.rotationQuaternion ??= new Quaternion();
-        local.decompose(copy.scaling, copy.rotationQuaternion, copy.position);
-        // AGARRE-ARMAS-01: si el modelo marca el centro del agarre con un empty `Grip_<arma>`,
-        // es ese punto (no el origen) el que va donde dice `local`.
-        const grip = copy.getChildTransformNodes(true).find((n) => /(^|:)Grip_/.test(n.name));
+        (grip && gripped ? gripped : local).decompose(copy.scaling, copy.rotationQuaternion, copy.position);
         if (grip) {
             const off = Vector3.TransformNormal(grip.position.multiply(copy.scaling), BMatrix.FromQuaternionToRef(copy.rotationQuaternion, new BMatrix()));
             copy.position.subtractInPlace(off);

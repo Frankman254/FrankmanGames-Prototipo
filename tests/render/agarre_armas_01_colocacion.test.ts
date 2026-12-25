@@ -121,3 +121,17 @@ describe('AGARRE-ARMAS-01 (b): colocación del arma en la mano VRoid', () => {
         expect(len(up)).toBeCloseTo(ORB_LIFT * HAND.unit, 9);
     });
 });
+
+describe('agarre marcado en el modelo (Grip_<arma>)', () => {
+    it('el asa del escudo va al hueco del puño y la base del orbe a 2 cm de la palma', () => {
+        expect(holdBasis('shield', HAND, 0, true).at).toEqual(HAND.ring);
+        const orb = holdBasis('palm', HAND, 0, true).at.map((v, i) => v - HAND.palmCenter[i]!);
+        expect(Math.hypot(...orb)).toBeCloseTo(0.02 * HAND.unit, 9);
+    });
+
+    it('reconoce el empty suelto y el de una copia de Babylon', async () => {
+        const { isGripName } = await import('../../src/render/characters/heldGear');
+        for (const n of ['Grip_ambar_orb', 'c:obj_ambar_orb.Grip_ambar_orb', 'c:Grip_ambar_orb']) expect(isGripName(n)).toBe(true);
+        expect(isGripName('Agarre_Grip')).toBe(false);
+    });
+});

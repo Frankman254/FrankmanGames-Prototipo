@@ -132,7 +132,7 @@ export class EnemyView {
         if (this.dungeonFloor !== null && e.def.id.startsWith('cripta_')) {
             const variant = this.dungeonFloor >= 71 ? 'huaca' : this.dungeonFloor >= 31 ? 'cueva' : null;
             if (variant) {
-                const variantKey = `enemy.cripta_${variant}_${e.def.id.replace('cripta_', '')}`;
+                const variantKey = `enemy.${e.def.id}_${variant}`;
                 if (this.chars?.assets[variantKey]) {
                     key = variantKey;
                 }
