@@ -1365,3 +1365,8 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 
 - Bastón de una mano de la Diablica Espeja en `work/codex-cdxpj05/`. La versión de Blender mide 72,5 cm y el agarre queda a 18,8 cm del talón. Cada lado va pesado a su mano en los seis héroes. Autoría FrankmanGames y Codex, licencia propia del proyecto.
 - `hoja_agarres.jpg` y `validacion.log` documentan las 90 capturas del visor Electron en Reposo, Caminar, Correr, Disparar y Lanzar. Claude tiene en su cola la selección de la pieza por mano equipada y la comprobación con el set completo en el juego.
+
+## 2026-12-27 · CDX-MANOS-01 (Codex)
+
+- Pulgar y dedos retrabajados en ambos lados para los seis héroes. Nueve acciones editables por personaje en `work/codex-manos-01/editables/`, con clips originales y jerarquía verificados. Autoría FrankmanGames y Codex, licencia propia.
+- Comparación antes y después en `work/codex-manos-01/vanguardia.jpg` y `seis_heroes.jpg`. El visor Electron compara la malla de juego con las poses calibradas, incluida la prueba con dos bastones. Queda reproducir la captura con los guantes y el equipo exactos tras la integración.
