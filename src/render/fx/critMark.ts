@@ -1,14 +1,18 @@
 // Aviso de golpe crítico (creador, 2026-12-24: «que solo se vea una animacion de critico arriba del
 // personaje como con el simbolo de ! con ondas y todo dorado … solo debe salir encima del personaje
-// que lanza el hechizo no en el que lo recibe»). Un «!» dorado y sus ondas, sobre quien golpea.
+// que lanza el hechizo no en el que lo recibe»). El dibujo se elige en Opciones › Desarrollo (`critArt.ts`).
 import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, Vector3, type Scene } from '@babylonjs/core';
+import { DAMAGE_FONTS, devVisual } from '../devVisual';
+import { CRIT_ART, critPose, drawCritSign, drawCritWave } from './critArt';
+import { loadGameFonts } from './gameFonts';
 
-const SIZE = 256;
 const SECONDS = 0.95;
-const WAVES = 3;
+const WAVES = 2;
 /** Un hechizo que alcanza a varios es un solo aviso. */
 const SAME_CAST = 0.25;
-const SIGN_HEIGHT = 1.15;
+const SIGN_HEIGHT = 1.5;
+/** El letrero es ancho y bajo: necesita más lado para leerse. */
+const WIDE = 1.75;
 
 interface Mark {
     sign: Mesh;
@@ -17,73 +21,51 @@ interface Mark {
     waveMats: StandardMaterial[];
     owner: number;
     t: number;
+    /** Lo que dura y mide este aviso, según los ajustes de cuando salió. */
+    total: number;
+    size: number;
 }
 
 function paint(scene: Scene, name: string, draw: (c: CanvasRenderingContext2D) => void): DynamicTexture {
-    const tex = new DynamicTexture(name, { width: SIZE, height: SIZE }, scene, true);
+    const tex = new DynamicTexture(name, { width: CRIT_ART, height: CRIT_ART }, scene, true);
     const c = tex.getContext() as unknown as CanvasRenderingContext2D;
-    c.clearRect(0, 0, SIZE, SIZE);
+    c.clearRect(0, 0, CRIT_ART, CRIT_ART);
     // La textura del plano llega invertida en vertical.
-    c.setTransform(1, 0, 0, -1, 0, SIZE);
+    c.setTransform(1, 0, 0, -1, 0, CRIT_ART);
     draw(c);
     tex.hasAlpha = true;
     tex.update(false);
     return tex;
 }
 
-/** El trazo del «!»: una gota ancha arriba y un punto en rombo, dibujados a mano. */
-function drawSign(c: CanvasRenderingContext2D): void {
-    const cx = SIZE / 2;
-    const shape = (): void => {
-        c.beginPath();
-        c.moveTo(cx - 34, 38);
-        c.quadraticCurveTo(cx, 8, cx + 34, 38);
-        c.lineTo(cx + 13, 158);
-        c.quadraticCurveTo(cx, 172, cx - 13, 158);
-        c.closePath();
-        c.moveTo(cx, 184);
-        c.lineTo(cx + 26, 211);
-        c.lineTo(cx, 238);
-        c.lineTo(cx - 26, 211);
-        c.closePath();
-    };
-    c.lineJoin = 'round';
-    shape();
-    c.lineWidth = 20;
-    c.strokeStyle = 'rgb(92,46,4)';
-    c.stroke();
-    c.lineWidth = 9;
-    c.strokeStyle = 'rgb(255,248,205)';
-    c.stroke();
-    const g = c.createLinearGradient(0, 16, 0, 238);
-    g.addColorStop(0, 'rgb(255,246,176)');
-    g.addColorStop(0.45, 'rgb(255,205,64)');
-    g.addColorStop(1, 'rgb(232,142,14)');
-    c.fillStyle = g;
-    c.fill();
-}
-
-function drawWave(c: CanvasRenderingContext2D): void {
-    const g = c.createRadialGradient(SIZE / 2, SIZE / 2, SIZE * 0.34, SIZE / 2, SIZE / 2, SIZE * 0.49);
-    g.addColorStop(0, 'rgba(255,190,40,0)');
-    g.addColorStop(0.7, 'rgba(255,214,92,0.95)');
-    g.addColorStop(0.85, 'rgba(255,246,190,1)');
-    g.addColorStop(1, 'rgba(255,190,40,0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, SIZE, SIZE);
-}
-
 export class CritMarks {
     private readonly marks: Mark[] = [];
     private readonly at = new Vector3();
-    private signTex: DynamicTexture | null = null;
+    private readonly signTex = new Map<string, DynamicTexture>();
+    private fontsReady = false;
     private waveTex: DynamicTexture | null = null;
 
     constructor(
         private readonly scene: Scene,
         /** Punto sobre la cabeza de una entidad, o null si ya no está. */
         private readonly over: (id: number, out: Vector3) => Vector3 | null,
-    ) {}
+    ) {
+        void loadGameFonts().then(() => (this.fontsReady = true));
+    }
+
+    /** Un dibujo por diseño (y por letra, en el letrero); se guardan para no repintar en plena pelea. */
+    private sign(): DynamicTexture {
+        const v = devVisual();
+        const key = v.critMark === 'letrero' ? `letrero:${v.damageFont}:${this.fontsReady}` : v.critMark;
+        let tex = this.signTex.get(key);
+        if (!tex) {
+            tex = paint(this.scene, `critSignTex:${key}`, (c) =>
+                drawCritSign(c, v.critMark, DAMAGE_FONTS[v.damageFont]),
+            );
+            this.signTex.set(key, tex);
+        }
+        return tex;
+    }
 
     private material(name: string, tex: DynamicTexture): StandardMaterial {
         const m = new StandardMaterial(name, this.scene);
@@ -108,12 +90,11 @@ export class CritMarks {
     }
 
     private take(): Mark {
-        const free = this.marks.find((m) => m.t >= SECONDS);
+        const free = this.marks.find((m) => m.t >= m.total);
         if (free) return free;
-        this.signTex ??= paint(this.scene, 'critSignTex', drawSign);
-        this.waveTex ??= paint(this.scene, 'critWaveTex', drawWave);
+        this.waveTex ??= paint(this.scene, 'critWaveTex', drawCritWave);
         const n = this.marks.length;
-        const signMat = this.material(`critSignMat${n}`, this.signTex);
+        const signMat = this.material(`critSignMat${n}`, this.sign());
         const waveMats = Array.from({ length: WAVES }, (_, i) => this.material(`critWaveMat${n}_${i}`, this.waveTex!));
         const mark: Mark = {
             sign: this.plane(`critSign${n}`, signMat),
@@ -122,6 +103,8 @@ export class CritMarks {
             waveMats,
             owner: -1,
             t: SECONDS,
+            total: SECONDS,
+            size: SIGN_HEIGHT,
         };
         this.marks.push(mark);
         return mark;
@@ -129,51 +112,58 @@ export class CritMarks {
 
     /** `owner` acaba de dar un crítico. */
     play(owner: number): void {
-        const running = this.marks.find((m) => m.owner === owner && m.t < SECONDS);
+        const v = devVisual();
+        if (v.critMark === 'ninguno') return;
+        const running = this.marks.find((m) => m.owner === owner && m.t < m.total);
         if (running && running.t < SAME_CAST) return;
         const m = running ?? this.take();
         m.owner = owner;
         m.t = 0;
+        m.total = SECONDS * v.critMarkTime;
+        m.size = SIGN_HEIGHT * v.critMarkSize * (v.critMark === 'letrero' ? WIDE : 1);
+        const tex = this.sign();
+        m.signMat.diffuseTexture = tex;
+        m.signMat.emissiveTexture = tex;
     }
 
     /** Avisos a la vista (pruebas y depuración). */
     get active(): readonly number[] {
-        return this.marks.filter((m) => m.t < SECONDS).map((m) => m.owner);
+        return this.marks.filter((m) => m.t < m.total).map((m) => m.owner);
     }
 
     update(dt: number): void {
+        const v = devVisual();
         for (const m of this.marks) {
-            if (m.t >= SECONDS) continue;
+            if (m.t >= m.total) continue;
             m.t += dt;
-            const at = m.t < SECONDS ? this.over(m.owner, this.at) : null;
+            const at = m.t < m.total ? this.over(m.owner, this.at) : null;
             if (!at) {
-                m.t = SECONDS;
+                m.t = m.total;
                 m.sign.setEnabled(false);
                 for (const w of m.waves) w.setEnabled(false);
                 continue;
             }
-            // Sale de golpe, se pasa de tamaño, se asienta y se va.
-            const grow = m.t < 0.1 ? (m.t / 0.1) * 1.35 : m.t < 0.22 ? 1.35 - ((m.t - 0.1) / 0.12) * 0.35 : 1;
-            const fade = m.t < 0.65 ? 1 : 1 - (m.t - 0.65) / (SECONDS - 0.65);
+            const p = critPose(m.t / m.total);
             m.sign.setEnabled(true);
-            m.sign.position.set(at.x, at.y + SIGN_HEIGHT * 0.5, at.z);
-            m.sign.scaling.setAll(SIGN_HEIGHT * Math.max(0.01, grow));
-            m.signMat.alpha = Math.max(0, fade);
+            m.sign.position.set(at.x, at.y + SIGN_HEIGHT * v.critMarkSize * 0.45 + p.lift, at.z);
+            m.sign.scaling.setAll(m.size * p.scale);
+            m.signMat.alpha = p.alpha;
             m.waves.forEach((w, i) => {
-                const k = (m.t - 0.06 - i * 0.13) / 0.5;
-                const on = k > 0 && k < 1;
+                // Las ondas salen cuando el sello toca, no antes.
+                const k = (m.t / m.total - 0.12 - i * 0.12) / 0.5;
+                const on = v.critWaves && k > 0 && k < 1;
                 w.setEnabled(on);
                 if (!on) return;
                 w.position.copyFrom(m.sign.position);
-                w.scaling.setAll(0.7 + 1.7 * (1 - (1 - k) * (1 - k)));
-                m.waveMats[i]!.alpha = (1 - k) * 0.85;
+                w.scaling.setAll(SIGN_HEIGHT * v.critMarkSize * (0.5 + 1.25 * (1 - (1 - k) * (1 - k))));
+                m.waveMats[i]!.alpha = (1 - k) * 0.75;
             });
         }
     }
 
     reset(): void {
         for (const m of this.marks) {
-            m.t = SECONDS;
+            m.t = m.total;
             m.sign.setEnabled(false);
             for (const w of m.waves) w.setEnabled(false);
         }

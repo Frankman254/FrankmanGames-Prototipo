@@ -1827,6 +1827,22 @@ input[type='search'].opt-search {
     text-transform: none;
     letter-spacing: 0;
 }
+.dmg-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+/* La muestra acompaña mientras se mueven los ajustes. */
+.dmg-preview {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid rgba(240, 190, 90, 0.35);
+    border-radius: 6px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
 .opt-row {
     grid-template-columns: minmax(0, 1fr) 190px 44px;
     gap: 8px;

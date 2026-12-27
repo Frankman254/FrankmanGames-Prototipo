@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-26 · DANO-01: números de daño y aviso de crítico (Claude coordinador)
+
+- Números nuevos con cinco letras libres (Lilita, Titan, Changa, Philosopher y Bangers, licencia OFL), cinco acabados y tres movimientos. De serie: Lilita, contorno fino, saltan a un lado.
+- El aviso de crítico tiene cinco diseños y sigue saliendo solo sobre quien golpea. El número del crítico es la misma cifra, algo más grande y dorada.
+- Opciones › Desarrollo enseña una muestra animada mientras se eligen letra, acabado, movimiento, tamaños, duración, contorno y ondas.
+- `data/fx.json` no cambia. Quien tenía guardado el aspecto de serie anterior pasa al nuevo.
+- La carpeta principal del repo iba seis entregas por detrás de GitHub: se puso al día y se conservaron las notas de Codex que tenía sin guardar. Desde hoy cada publicación la actualiza.
+- Evidencia: `work/claude-lote29/qa/shots/dano/`. Sin comprobar en Windows.
+
 ## 2026-12-26 · PASTO-BLOQUES-01 y una sola Piedra en Villa Raspadura (Claude coordinador)
 
 - Los bloques de pasto de 4 × 4 m de Codex cubren Villa Raspadura e Iguanera en lugar del pasto suelto. Cada mata se apoya en el terreno y se saltan senderos, casas, Piedras, charcas y arena. Se dibujan hasta 60 m del jugador y se sueltan al alejarse.
@@ -51,6 +60,29 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - EMPUJE-01: los empujes y atracciones se dibujan deslizando unos 0,33 s para 4 m. La simulación no cambia. Medido cuadro a cuadro con `work/claude-lote25/qa/empuje.js`.
 - HZ-FX-ENEMIGOS: los hechizos de los enemigos tienen firma por elemento, más empuje y atracción, con la forma real de su área. `work/claude-lote25/qa/shots/enem/hoja.jpg`; vistos rayo, tierra y fuego. Aire, hueso y el golpe del bruto de tumba no se han visto en Electron.
 - BAL-RECURSO-200: Espíritu da +0,05 % de regeneración por punto (antes 0,25 %). A nivel 200, de 47–52/s a 27–31/s; lanzando un hechizo medio por segundo la barra dura 27–34 s (antes 44–64 s). El coste que enseña la barra ya incluye el nivel.
+
+## 2026-12-24 · CDX-VIEJO-06 (Codex)
+
+- Biblioteca de interiores renovada en `work/codex-cdxviejo06/`. Conserva 39 piezas estáticas, una primitiva por nodo y pivotes originales. Los suelos, paredes, muebles, tejidos y fachada tienen relieve nuevo. Comparativas con héroe en cinco montajes de Electron usando el lector estático del juego. Claude integra.
+
+## 2026-12-24 · CDX-NAV-02 (Codex)
+
+- Kit de Navidad en `work/codex-cdxnav02/`: 14 piezas, 31.981 triángulos, GLB de 3,48 MB y atlas de 2048. Pinos de 624 y 112 triángulos. Se verificaron dimensiones, pivotes, materiales reservados y aspecto de día y noche en Blender y Electron; capturas en `laminas/` y `comparativas/`. Claude integra los modelos y los pinos por distancia.
+
+## 2026-12-24 · Kits temáticos de mazmorra (Codex)
+
+- **CDX-MAZ-05** (Bosque viejo enterrado): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz05/`. Albedo 0,494–0,517, suelo cercano 97,0 → 217,9/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-08** (Ciénaga subterránea): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz08/`. Albedo 0,517–0,587, suelo cercano 98,9 → 221,5/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-09** (Huaca de oro): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz09/`. Albedo 0,529–0,536, suelo cercano 98,5 → 220,8/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-06** (Mina de oro abandonada): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz06/`. Albedo 0,477–0,544, suelo cercano 76,8 → 162,4/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-07** (Túnel abandonado): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz07/`. Albedo 0,468–0,526, suelo cercano 97,9 → 219,3/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-03** (Casona encantada): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz03/`. Albedo 0,544–0,600, suelo cercano 99,0 → 218,0/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-04** (Bodega del trapiche): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz04/`. Albedo 0,584–0,598, suelo cercano 100,9 → 217,7/255; validación y tres capturas en Electron. Integra Claude.
+- **CDX-MAZ-02** (Osario): lámina anime, Blender, GLB de 19 piezas y anclajes en `work/codex-cdxmaz02/`. Albedo 0,549–0,550, suelo cercano 96,5 → 217,4/255; validación y tres capturas en Electron. Integra Claude.
+
+## 2026-12-24 · CDX-MAZ-10 (Codex)
+
+- Fragua volcánica en `work/codex-cdxmaz10/`: 19 piezas con basalto, utilería y antorcha clara. Validación de albedo, normales y caída de luz en `validacion.log`; tres capturas de la misma cámara en Electron. Claude integra, reutilizando el fuego de MAZ-LUZ-01 con los anclajes del kit.
 
 ## 2026-12-24 · Luz de la mazmorra, mapa del piso y daño final (Claude coordinador)
 

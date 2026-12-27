@@ -4,7 +4,9 @@
 // aplican al momento; la muestra de abajo dibuja el número como saldrá en el juego.
 import {
     AIM_SKINS,
+    CRIT_MARKS,
     DAMAGE_FONTS,
+    DAMAGE_MOTIONS,
     DAMAGE_STYLES,
     DEV_VISUAL_DEFAULTS,
     DEV_VISUAL_LIMITS,
@@ -14,21 +16,38 @@ import {
     type DamageFont,
     type DevVisual,
 } from '../../../render/devVisual';
-import { paintText, TEX_H, TEX_W } from '../../../render/fx/floatingText';
 import { LIGHT_MODE_DEFS, LIGHT_MODES } from '../../../render/lightModes';
 import { button, h } from '../dom';
+import { damagePreview } from './damagePreview';
 import { devVisualOptionPatch } from './devVisualOptionsLogic';
 
 const TONEMAP_NAMES = { aces: 'ACES (filmica, viva)', neutra: 'Neutra (Khronos)', ninguna: 'Ninguna (como antes)' };
-const STYLE_NAMES = { plano: 'Plano', relieve: 'Relieve', bloque: 'Bloque 3D' };
+const STYLE_NAMES = {
+    limpio: 'Limpio (contorno fino)',
+    resplandor: 'Resplandor (halo de su elemento)',
+    relieve: 'Relieve',
+    bloque: 'Bloque 3D',
+    plano: 'Plano',
+};
+const MOTION_NAMES = { salta: 'Salta a un lado', sube: 'Sube recto', quieto: 'Casi quieto' };
+const CRIT_NAMES = {
+    filo: 'Filo dorado',
+    sol: 'Sol de mola',
+    sello: 'Sello en rombo',
+    letrero: 'Letrero «¡CRÍTICO!»',
+    clasico: 'El de antes',
+    ninguno: 'Sin aviso',
+};
 
 export function devVisualOptions(): HTMLElement[] {
     const refreshers: (() => void)[] = [];
     const set = (patch: Partial<DevVisual>): void => {
         setDevVisual(patch);
-        drawSample();
+        preview.restart();
     };
-    const pick = <K extends 'tonemap' | 'damageFont' | 'damageStyle' | 'lightMode' | 'aimSkin'>(
+    const pick = <
+        K extends 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'lightMode' | 'aimSkin',
+    >(
         label: string,
         key: K,
         list: readonly DevVisual[K][],
@@ -63,7 +82,7 @@ export function devVisualOptions(): HTMLElement[] {
     hero.checked = devVisual().heroLight;
     hero.addEventListener('change', () => set(devVisualOptionPatch('heroLight', hero.checked)));
     refreshers.push(() => (hero.checked = devVisual().heroLight));
-    const lightCheck = (key: 'fairyLight' | 'enemyLight'): HTMLInputElement => {
+    const lightCheck = (key: 'fairyLight' | 'enemyLight' | 'critWaves'): HTMLInputElement => {
         const c = h('input', { type: 'checkbox', 'data-opt': `dev.${key}` }) as HTMLInputElement;
         c.checked = devVisual()[key];
         c.addEventListener('change', () => set(devVisualOptionPatch(key, c.checked)));
@@ -73,24 +92,11 @@ export function devVisualOptions(): HTMLElement[] {
     const fairyLight = lightCheck('fairyLight');
     const enemyLight = lightCheck('enemyLight');
 
-    const sample = h('canvas', { width: TEX_W * 2, height: TEX_H }) as HTMLCanvasElement;
-    sample.style.cssText = 'display:block;max-width:100%;background:#4a6b45;border-radius:6px;margin:4px 0';
-    function drawSample(): void {
-        const ctx = sample.getContext('2d');
-        if (!ctx) return;
-        const v = devVisual();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, sample.width, sample.height);
-        const f = DAMAGE_FONTS[v.damageFont];
-        paintText(ctx, '128', [1, 0.92, 0.55], 64, v.damageStyle, f);
-        ctx.setTransform(1, 0, 0, 1, TEX_W, 0);
-        paintText(ctx, '57', [1, 0.35, 0.3], 64, v.damageStyle, f);
-    }
-    drawSample();
-    // Las fuentes del sistema pueden tardar en estar listas la primera vez.
-    void document.fonts?.ready.then(drawSample);
+    const critWaves = lightCheck('critWaves');
+    const preview = damagePreview();
 
     const pct = (v: number): string => `${Math.round(v * 100)} %`;
+    const times = (v: number): string => `× ${v.toFixed(2).replace('.', ',')}`;
     const dec = (v: number): string => v.toFixed(2).replace('.', ',');
     const fonts = Object.keys(DAMAGE_FONTS) as DamageFont[];
     return [
@@ -116,9 +122,26 @@ export function devVisualOptions(): HTMLElement[] {
             text: 'El modo sube la luz ambiente, hace que el suelo devuelva luz a los costados y bajos, y aclara las sombras. Original es la luz de antes. La luz del personaje va entera de noche y en la cripta, y tenue de día.',
         }),
         h('h4', { text: 'Números de daño' }),
-        pick('Letra', 'damageFont', fonts, (v) => DAMAGE_FONTS[v].name),
-        pick('Acabado', 'damageStyle', DAMAGE_STYLES, (v) => STYLE_NAMES[v]),
-        sample,
+        h(
+            'div.dmg-options',
+            null,
+            preview.el,
+            pick('Letra', 'damageFont', fonts, (v) => DAMAGE_FONTS[v].name),
+            pick('Acabado', 'damageStyle', DAMAGE_STYLES, (v) => STYLE_NAMES[v]),
+            pick('Movimiento', 'damageMotion', DAMAGE_MOTIONS, (v) => MOTION_NAMES[v]),
+            slider('Tamaño', 'damageSize', times),
+            slider('Duración', 'damageTime', times),
+            slider('Grosor del contorno', 'damageOutline', times),
+            slider('Tamaño del número crítico', 'critNumber', times),
+            h('h4', { text: 'Aviso de crítico' }),
+            pick('Diseño', 'critMark', CRIT_MARKS, (v) => CRIT_NAMES[v]),
+            slider('Tamaño del aviso', 'critMarkSize', times),
+            slider('Duración del aviso', 'critMarkTime', times),
+            h('label.opt-row.check', null, h('span', { text: 'Ondas doradas' }), critWaves),
+            h('p.hint', {
+                text: 'La muestra de arriba se mueve igual que en la pelea. El aviso sale solo sobre quien golpea.',
+            }),
+        ),
         h('h4', { text: 'Indicador de apuntado' }),
         (() => {
             const sel = h('select', { 'data-opt': 'dev.aimSkin' });

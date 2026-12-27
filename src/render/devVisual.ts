@@ -11,8 +11,13 @@ import { LIGHT_MODES, type LightMode } from './lightModes';
 export const TONEMAPS = ['aces', 'neutra', 'ninguna'] as const;
 export type Tonemap = (typeof TONEMAPS)[number];
 
-/** Letras de los números de daño: sólo fuentes del sistema (nada descargado). */
+/** Letras de los números de daño: primero las del juego (`fx/gameFonts.ts`), luego las del sistema. */
 export const DAMAGE_FONTS = {
+    lilita: { name: 'Lilita · gordita y alegre', css: '"FG Lilita", Impact, sans-serif', weight: 'normal' },
+    titan: { name: 'Titan · redonda', css: '"FG Titan", Impact, sans-serif', weight: 'normal' },
+    changa: { name: 'Changa · compacta', css: '"FG Changa", Impact, sans-serif', weight: 'normal' },
+    philosopher: { name: 'Philosopher · fina y elegante', css: '"FG Philosopher", Georgia, serif', weight: 'normal' },
+    bangers: { name: 'Bangers · cómic', css: '"FG Bangers", Impact, sans-serif', weight: 'normal' },
     sistema: { name: 'Sistema', css: 'system-ui, sans-serif', weight: 'bold' },
     impacto: { name: 'Impacto', css: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif', weight: 'normal' },
     negrita: { name: 'Negra ancha', css: '"Arial Black", "Helvetica Neue", Arial, sans-serif', weight: '900' },
@@ -28,9 +33,17 @@ export const DAMAGE_FONTS = {
 } as const;
 export type DamageFont = keyof typeof DAMAGE_FONTS;
 
-/** Acabado del número: plano (el de siempre), relieve (biselado con brillo) o bloque (extruido en 3D). */
-export const DAMAGE_STYLES = ['plano', 'relieve', 'bloque'] as const;
+/** Acabado del número (`fx/damageLook.ts`). */
+export const DAMAGE_STYLES = ['limpio', 'resplandor', 'relieve', 'bloque', 'plano'] as const;
 export type DamageStyle = (typeof DAMAGE_STYLES)[number];
+
+/** Cómo sale el número: en arco hacia un lado, recto hacia arriba o casi quieto. */
+export const DAMAGE_MOTIONS = ['salta', 'sube', 'quieto'] as const;
+export type DamageMotion = (typeof DAMAGE_MOTIONS)[number];
+
+/** Dibujo del aviso de crítico sobre quien golpea (`fx/critArt.ts`). */
+export const CRIT_MARKS = ['filo', 'sol', 'sello', 'letrero', 'clasico', 'ninguno'] as const;
+export type CritMarkStyle = (typeof CRIT_MARKS)[number];
 
 export interface DevVisual {
     tonemap: Tonemap;
@@ -45,6 +58,16 @@ export interface DevVisual {
     bloom: boolean;
     damageFont: DamageFont;
     damageStyle: DamageStyle;
+    damageMotion: DamageMotion;
+    /** Multiplican lo de `data/fx.json` (1 = lo propuesto). */
+    damageSize: number;
+    damageTime: number;
+    damageOutline: number;
+    critNumber: number;
+    critMark: CritMarkStyle;
+    critMarkSize: number;
+    critMarkTime: number;
+    critWaves: boolean;
     /** Modo de iluminación (LUZ-02): ambiente, rebote y sombras encima de la luz de la hora. */
     lightMode: LightMode;
     /** Luz propia del personaje (LUZ-03). */
@@ -64,8 +87,17 @@ export const DEV_VISUAL_DEFAULTS: DevVisual = {
     vibrance: 20,
     vignette: 0.35,
     bloom: false,
-    damageFont: 'impacto',
-    damageStyle: 'bloque',
+    damageFont: 'lilita',
+    damageStyle: 'limpio',
+    damageMotion: 'salta',
+    damageSize: 1,
+    damageTime: 1,
+    damageOutline: 1,
+    critNumber: 1,
+    critMark: 'filo',
+    critMarkSize: 1,
+    critMarkTime: 1,
+    critWaves: true,
     lightMode: 'vivo',
     heroLight: true,
     fairyLight: true,
@@ -79,6 +111,12 @@ export const DEV_VISUAL_LIMITS = {
     contrast: { min: 0.8, max: 1.6, step: 0.02 },
     vibrance: { min: 0, max: 80, step: 2 },
     vignette: { min: 0, max: 1, step: 0.05 },
+    damageSize: { min: 0.6, max: 2, step: 0.05 },
+    damageTime: { min: 0.6, max: 2.5, step: 0.1 },
+    damageOutline: { min: 0, max: 2, step: 0.1 },
+    critNumber: { min: 0.7, max: 2, step: 0.05 },
+    critMarkSize: { min: 0.5, max: 2, step: 0.05 },
+    critMarkTime: { min: 0.6, max: 2.5, step: 0.1 },
 } as const;
 
 const KEY = 'fg.devVisual';
@@ -92,7 +130,12 @@ function storage(): Storage | null {
 }
 
 export function normalizeDevVisual(raw: unknown): DevVisual {
-    const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const o = { ...(raw && typeof raw === 'object' ? raw : {}) } as Record<string, unknown>;
+    // Lo guardado antes de los números nuevos traía escrita la propuesta vieja aunque nadie la eligiera.
+    if (!('damageMotion' in o) && o.damageFont === 'impacto' && o.damageStyle === 'bloque') {
+        delete o.damageFont;
+        delete o.damageStyle;
+    }
     const d = DEV_VISUAL_DEFAULTS;
     const num = (k: keyof typeof DEV_VISUAL_LIMITS): number => {
         const v = o[k];
@@ -110,6 +153,15 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
         bloom: typeof o.bloom === 'boolean' ? o.bloom : d.bloom,
         damageFont: pick('damageFont', Object.keys(DAMAGE_FONTS) as DamageFont[], d.damageFont),
         damageStyle: pick('damageStyle', DAMAGE_STYLES, d.damageStyle),
+        damageMotion: pick('damageMotion', DAMAGE_MOTIONS, d.damageMotion),
+        damageSize: num('damageSize'),
+        damageTime: num('damageTime'),
+        damageOutline: num('damageOutline'),
+        critNumber: num('critNumber'),
+        critMark: pick('critMark', CRIT_MARKS, d.critMark),
+        critMarkSize: num('critMarkSize'),
+        critMarkTime: num('critMarkTime'),
+        critWaves: typeof o.critWaves === 'boolean' ? o.critWaves : d.critWaves,
         lightMode: pick('lightMode', LIGHT_MODES, d.lightMode),
         heroLight: typeof o.heroLight === 'boolean' ? o.heroLight : d.heroLight,
         fairyLight: typeof o.fairyLight === 'boolean' ? o.fairyLight : d.fairyLight,
@@ -117,6 +169,15 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
         aimSkin: pick('aimSkin', AIM_SKINS.map((s) => s.id) as AimSkinId[], d.aimSkin),
     };
 }
+
+/** Letra, acabado y contorno elegidos para los números. */
+export const damagePaint = (
+    v: DevVisual,
+): { style: DamageStyle; family: { css: string; weight: string }; outline: number } => ({
+    style: v.damageStyle,
+    family: DAMAGE_FONTS[v.damageFont],
+    outline: v.damageOutline,
+});
 
 let current: DevVisual | null = null;
 const listeners = new Set<(v: DevVisual) => void>();

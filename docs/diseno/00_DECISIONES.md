@@ -328,3 +328,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 
 - **Pasto:** los bloques de pasto van en Iguanera y Villa Raspadura, «ya que si se ve mejor que el pasto suelto que tenemos ahorita».
 - **Piedras:** «hay 2 piedras de teletransporte en villa raspadura hay que dejar solo una». La Navidad se elige en la lista de esa Piedra.
+
+## Decisión del creador (2026-12-26): daño, editor y Navidad
+
+- **Daño:** «no me gusta como sale los daños in game y los efectos criticos, deberimaos poder personalizarlo con las opciones de desarrollo y poder elegir una fuente mas de juegos». Autoriza descargar las cinco letras libres.
+- **Editor:** interfaz pulida, iconos propios, orientar piezas con teclas como en Blender, guía de uso, y como fin «crear mapas desde cero en nuestro juego a futuro».
+- **Navidad:** misiones propias, PNJ, «su propia familia de bichos y mazmorra». Entran las tres familias propuestas: juguetes del nacimiento, diablicos de la pascua y espíritus del frío (nombres provisionales).
+- **Código:** «mejor deja de hacer copias del proyecto o si las vas a hacer asegurate de trasladar los cambios a la principal».
