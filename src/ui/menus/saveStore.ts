@@ -66,10 +66,7 @@ export interface SaveReadNotice {
     tone: 'info' | 'warn';
 }
 
-export function saveReadNotice(
-    result: SaveReadResult,
-    slot: number,
-): SaveReadNotice {
+export function saveReadNotice(result: SaveReadResult, slot: number): SaveReadNotice {
     const vars = { slot: slot + 1 };
     if (result.kind === 'empty') return { template: 'La ranura {slot} está vacía.', vars, tone: 'warn' };
     if (result.kind === 'invalid')
@@ -836,7 +833,11 @@ export function normalizeOptions(raw: unknown): GameOptions {
         invertCameraX: bool('invertCameraX'),
         invertCameraY: bool('invertCameraY'),
         cameraKeySpeed: num('cameraKeySpeed'),
-        cameraMode: pick('cameraMode', CAMERA_MODES, LEGACY_CAMERA_MODE_MAP[o['cameraMode'] as string] ?? o['cameraMode']),
+        cameraMode: pick(
+            'cameraMode',
+            CAMERA_MODES,
+            LEGACY_CAMERA_MODE_MAP[o['cameraMode'] as string] ?? o['cameraMode'],
+        ),
         cameraSmoothing: num('cameraSmoothing'),
         showCameraModeLabel: bool('showCameraModeLabel'),
         fullscreen: bool('fullscreen'),

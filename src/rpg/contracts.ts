@@ -160,10 +160,19 @@ export type EffectDef =
           /** Daño adicional por nivel del lanzador (se suma a amount). */ perLevel?: number;
       }
     /** `perRank` (también en dash, pull y recoil): metros que suma cada rango por encima del 1. */
-    | { type: 'knockback'; distance: number; perRank?: number; /** Desde el centro del área, no desde el lanzador. */ fromCenter?: true }
+    | {
+          type: 'knockback';
+          distance: number;
+          perRank?: number;
+          /** Desde el centro del área, no desde el lanzador. */ fromCenter?: true;
+      }
     | { type: 'dash'; distance: number; perRank?: number }
     | { type: 'teleport'; maxDistance: number }
-    | { type: 'restoreResource'; amount: number; /** % del recurso máximo, además de `amount` (BAL-RECURSO). */ percent?: number }
+    | {
+          type: 'restoreResource';
+          amount: number;
+          /** % del recurso máximo, además de `amount` (BAL-RECURSO). */ percent?: number;
+      }
     | { type: 'summon'; archetype: string; count: number; duration: number }
     /** Añadido (rama A): zona persistente que aplica `effects` a los enemigos dentro cada `every` s. En `summon`, `archetype` = id de `PetDef`. */
     | { type: 'zone'; radius: number; duration: number; every: number; effects: EffectDef[] }
@@ -173,7 +182,12 @@ export type EffectDef =
     /** Lanzador y objetivo intercambian sus posiciones. */
     | { type: 'swap' }
     /** El objetivo es atraído hacia el lanzador (como mucho `distance`; se para al tocarlo). */
-    | { type: 'pull'; distance: number; perRank?: number; /** Hacia el centro del área, no hacia el lanzador. */ toCenter?: true }
+    | {
+          type: 'pull';
+          distance: number;
+          perRank?: number;
+          /** Hacia el centro del área, no hacia el lanzador. */ toCenter?: true;
+      }
     /** El lanzador sale despedido `distance` en sentido contrario al punto apuntado. */
     | { type: 'recoil'; distance: number; perRank?: number }
     /**
@@ -1027,7 +1041,8 @@ export function normalizeFairyLookSave(x: unknown): FairyLookSave | null {
     if (!x || typeof x !== 'object') return null;
     const o = x as Record<string, unknown>;
     const skin = typeof o['skin'] === 'string' && /^[a-z0-9_-]{1,32}$/.test(o['skin']) ? o['skin'] : null;
-    const color = typeof o['color'] === 'string' && /^#[0-9a-fA-F]{6}$/.test(o['color']) ? o['color'].toLowerCase() : null;
+    const color =
+        typeof o['color'] === 'string' && /^#[0-9a-fA-F]{6}$/.test(o['color']) ? o['color'].toLowerCase() : null;
     return skin && color ? { skin, color } : null;
 }
 

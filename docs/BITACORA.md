@@ -1348,3 +1348,8 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 
 - Primer kit temático en `work/codex-cdxmaz01/`: Cripta de losa antigua. Lámina anime, tres variantes de piso y muro, esquinas, remate, portal, escaleras, nicho con copa de aceite y seis props.
 - Las 19 piezas tienen una primitiva y transformaciones identidad. Validadas las medidas y los presupuestos: piso y muro 310–494 triángulos, props 220–784, boca libre de 4,50 m y dos tramos de diez peldaños. Sala 6×6 en Electron con héroe y lámparas; `renders/sala.jpg`, `geometria.json` y `validacion.log`. Pendiente revisión e integración del kit y del cambio de piso con las reglas existentes.
+
+## 2026-12-26 · CDX-PJ-05 (Codex)
+
+- Bastón de una mano de la Diablica Espeja en `work/codex-cdxpj05/`. La versión de Blender mide 72,5 cm y el agarre queda a 18,8 cm del talón. Cada lado va pesado a su mano en los seis héroes. Autoría FrankmanGames y Codex, licencia propia del proyecto.
+- `hoja_agarres.jpg` y `validacion.log` documentan las 90 capturas del visor Electron en Reposo, Caminar, Correr, Disparar y Lanzar. Claude tiene en su cola la selección de la pieza por mano equipada y la comprobación con el set completo en el juego.
