@@ -38,7 +38,7 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
                 }));
         });
 
-        expect(enemyIds).toHaveLength(85); // PN1-14: + sato_grande; SACO-01: + saco_practica
+        expect(enemyIds).toHaveLength(97); // PN1-14: + sato_grande; SACO-01: + saco_practica; Navidad: + 12
         expect(distanceIds.sort()).toEqual([
             'ancon_pavo',
             'baru_lookout',
@@ -51,7 +51,10 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
             'duende_tirapiedras',
             'espejo_cascabelero',
             'fortuna_archer',
+            'frio_soplon',
             'goblin_veteran',
+            'juguete_soldadito',
+            'pascua_tamborero',
             'perlas_fisher',
             'ranged',
             'trapper',
@@ -73,6 +76,10 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
                 spellRange: 7,
                 basicRange: 11,
             },
+            // Navidad (2026-12-26): tiradores que se acercan un paso para su golpe propio.
+            { enemyId: 'juguete_soldadito', spellName: 'Corcho de escopeta', spellRange: 9, basicRange: 11 },
+            { enemyId: 'pascua_tamborero', spellName: 'Redoble', spellRange: 9, basicRange: 11 },
+            { enemyId: 'frio_soplon', spellName: 'Bocanada helada', spellRange: 6, basicRange: 11 },
             { enemyId: 'duende_tirapiedras', spellName: 'Pedrada pesada', spellRange: 9, basicRange: 11 },
         ]);
     });

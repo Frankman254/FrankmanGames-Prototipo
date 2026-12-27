@@ -39,6 +39,7 @@ import type { SwitchableHeightField } from '../world/switchableGround';
 import type { EnemyState } from '../sim/enemies';
 import type { DungeonSaveState } from '../rpg/contracts';
 import { cryptStairDestination } from './cryptSceneLogic';
+import { NAVIDAD, NAVIDAD_STONE } from '../world/navidad';
 import { tallStairWalk, walkAt, walkLength } from '../world/tallStairs';
 
 /** Paso por una escalera alta (m/s): algo más lento que andar por llano. */
@@ -65,6 +66,11 @@ export interface CryptHost {
     install(world: World): void;
     /** MUN-PERSIST-01: el mundo de fuera guardado al entrar, puesto al día, con el jugador en `at`. */
     resumeOutdoor?(at: { x: number; y: number }): World | null;
+    /**
+     * Vuelve al mapa aparte de la boca de `def` (Navidad), con el jugador en `at`.
+     * Devuelve false si no pudo.
+     */
+    returnToMap?(def: DungeonDef, at: { x: number; y: number }): boolean;
     /** Reloj en segundos para la reaparición de los pisos (por defecto, `performance.now`). */
     now?(): number;
     /** Semilla para el próximo mundo. */
@@ -155,6 +161,8 @@ export class CryptScene {
     constructor(private readonly host: CryptHost) {
         this.current = host.def;
         for (const d of this.dungeonList()) {
+            // La boca de un mapa aparte la dibuja ese mapa.
+            if (d.mapa) continue;
             const root = buildCryptEntrance(
                 host.view.scene,
                 d,
@@ -673,13 +681,13 @@ export class CryptScene {
             work();
             return;
         }
-        const outside = this.host.world().zoneMap.zoneAt(entranceExit(def))?.id;
+        const outside = def.mapa ?? this.host.world().zoneMap.zoneAt(entranceExit(def))?.id;
         // La pantalla de carga de la Cripta es la suya; las demás mazmorras usan la de su zona.
         const inner = def.id === CRYPT_DUNGEON_ID ? 'crypt' : outside;
         const zone = index === null ? outside : inner;
         const text =
             index === null
-                ? { kicker, title: 'La superficie', zone }
+                ? { kicker, title: def.mapa === NAVIDAD_STONE ? NAVIDAD.nombre : 'La superficie', zone }
                 : {
                       kicker,
                       title: floorTitle(def, index),
@@ -696,6 +704,11 @@ export class CryptScene {
         this.keepFloor();
         const data = this.host.data;
         const start = entranceExit(this.def);
+        if (this.def.mapa && this.host.returnToMap) {
+            this.showOutdoor();
+            this.host.view.rig.jumpTo(this.outdoorZoom);
+            if (this.host.returnToMap(this.def, start)) return;
+        }
         const w =
             this.host.resumeOutdoor?.(start) ??
             this.carryOver(

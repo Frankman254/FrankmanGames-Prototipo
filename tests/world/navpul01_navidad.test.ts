@@ -91,8 +91,8 @@ describe('NAV-PUL-01 mapa de Navidad', () => {
     });
 
     it('el centro de la plaza es tierra pisada y el campo es nieve', () => {
-        expect(navidadPisado(o.x + 60, o.y + 60)).toBeGreaterThan(0.7);
-        expect(navidadPisado(o.x + 12, o.y + 20)).toBe(0);
+        expect(navidadPisado(o.x + NAVIDAD.plaza.x, o.y + NAVIDAD.plaza.y + 10)).toBeGreaterThan(0.7);
+        expect(navidadPisado(o.x + 40, o.y + 40)).toBe(0);
     });
 
     it('bosque, matas y losas salen siempre iguales, y las matas no crecen en el camino', () => {
@@ -100,7 +100,8 @@ describe('NAV-PUL-01 mapa de Navidad', () => {
         expect(navidadLosas()).toEqual(navidadLosas());
         expect(navidadArboles().length).toBeLessThan(1000);
         for (const m of navidadMatas()) expect(navidadPisado(m.x, m.y), `${m.tipo} ${m.x},${m.y}`).toBeLessThan(0.5);
-        for (const l of navidadLosas()) expect(Math.hypot(l.x - o.x - 60, l.y - o.y - 50)).toBeGreaterThan(5);
+        for (const l of navidadLosas())
+            expect(Math.hypot(l.x - o.x - NAVIDAD.arbol.x, l.y - o.y - NAVIDAD.arbol.y)).toBeGreaterThan(5);
     });
 
     it('las guirnaldas del paseo no estiran la tela y los bombillos van a la altura de la cuerda', () => {

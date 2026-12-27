@@ -225,7 +225,11 @@ describe('REB-04: cadenas jugadas con la sesión', () => {
 describe('REB-04: reparto de XP y datos', () => {
     const xpOf = (ids: string[]): number => ids.reduce((a, id) => a + rpg.quests[id]!.rewards.xp, 0);
     const side = Object.values(rpg.quests)
-        .filter((q) => !q.id.startsWith('a1_') && !q.id.startsWith('c_'))
+        .filter((q) => !q.id.startsWith('a1_') && !q.id.startsWith('c_') && q.zone !== 'navidad')
+        .map((q) => q.id);
+    // Navidad (creador, 2026-12-26) es una isla opcional: se cuenta aparte, con su propio tope antes del 10.
+    const navidad = Object.values(rpg.quests)
+        .filter((q) => q.zone === 'navidad' && q.minLevel < 10)
         .map((q) => q.id);
 
     it('la principal da cerca del 40 % de la XP hasta el 10 y las secundarias cerca del 20 %', () => {
@@ -234,6 +238,8 @@ describe('REB-04: reparto de XP y datos', () => {
         expect(xpOf(MAIN) / XP_TO_10).toBeLessThan(0.45);
         expect(xpOf(side) / XP_TO_10).toBeGreaterThan(0.15);
         expect(xpOf(side) / XP_TO_10).toBeLessThan(0.25);
+        expect(navidad).toHaveLength(3);
+        expect(xpOf(navidad) / XP_TO_10).toBeLessThan(0.05);
         // Las tres de clase valen lo mismo: ninguna clase sube más rápido.
         expect(new Set(Object.values(CLASS_QUEST).map((id) => rpg.quests[id]!.rewards.xp)).size).toBe(1);
     });

@@ -5670,6 +5670,18 @@
           ]
         }
       }
-    }
+    },
+    "enemy.juguete_ovejita": {"template": "pecari", "scale": 0.85, "palettes": {"default": {"skin": [0.95, 0.91, 0.84], "cloth": [0.86, 0.8, 0.72], "trim": [0.98, 0.95, 0.9], "hair": [0.45, 0.33, 0.26], "gear": [0.78, 0.5, 0.38]}}},
+    "enemy.juguete_soldadito": {"template": "arquero", "model": "archer", "scale": 0.75, "palettes": {"default": {"skin": [0.9, 0.7, 0.52], "cloth": [0.74, 0.16, 0.14], "trim": [0.95, 0.78, 0.28], "hair": [0.14, 0.16, 0.3], "gear": [0.6, 0.4, 0.24]}}},
+    "enemy.juguete_sapito": {"template": "rana", "palettes": {"default": {"skin": [0.42, 0.72, 0.36], "cloth": [0.3, 0.5, 0.28], "trim": [0.95, 0.8, 0.3], "hair": [0.2, 0.3, 0.16], "gear": [0.85, 0.3, 0.2]}}},
+    "enemy.juguete_rey": {"template": "personaje", "model": "humanoid", "scale": 1.65, "palettes": {"default": {"skin": [0.74, 0.47, 0.33], "cloth": [0.62, 0.34, 0.24], "trim": [0.96, 0.78, 0.26], "hair": [0.42, 0.24, 0.18], "gear": [0.95, 0.76, 0.24]}}},
+    "enemy.pascua_ratero": {"template": "diablillo", "model": "imp", "scale": 1.1, "palettes": {"default": {"skin": [0.82, 0.2, 0.13], "cloth": [0.2, 0.42, 0.22], "trim": [0.98, 0.8, 0.28], "hair": [0.14, 0.08, 0.08], "gear": [0.95, 0.7, 0.2]}}},
+    "enemy.pascua_tamborero": {"template": "diablillo", "model": "imp", "scale": 1.25, "palettes": {"default": {"skin": [0.92, 0.62, 0.14], "cloth": [0.66, 0.12, 0.12], "trim": [1, 0.88, 0.45], "hair": [0.16, 0.09, 0.05], "gear": [0.75, 0.2, 0.14]}}},
+    "enemy.pascua_vejiga": {"template": "diablico_sucio", "model": "imp", "scale": 1.35},
+    "enemy.pascua_mayor": {"template": "diablico_sucio", "model": "imp", "scale": 2.1},
+    "enemy.frio_zorro": {"template": "zorro", "model": "fox", "scale": 1.45, "palettes": {"default": {"skin": [0.8, 0.92, 1], "cloth": [0.6, 0.78, 0.92], "trim": [0.95, 0.99, 1], "hair": [0.42, 0.62, 0.82], "gear": [0.6, 0.85, 1]}}},
+    "enemy.frio_tigrillo": {"template": "jaguar", "model": "jaguar", "scale": 1.25, "palettes": {"default": {"skin": [0.62, 0.82, 0.96], "cloth": [0.42, 0.62, 0.82], "trim": [0.92, 0.98, 1], "hair": [0.25, 0.42, 0.62], "gear": [0.6, 0.88, 1]}}},
+    "enemy.frio_soplon": {"template": "chaman", "model": "shaman", "scale": 1.1, "palettes": {"default": {"skin": [0.7, 0.85, 0.96], "cloth": [0.5, 0.68, 0.86], "trim": [0.95, 0.98, 1], "hair": [0.88, 0.94, 1], "gear": [0.55, 0.82, 1]}}},
+    "enemy.frio_guardian": {"template": "cripta_guardian", "scale": 1.95}
   }
 }

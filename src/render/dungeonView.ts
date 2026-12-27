@@ -1138,9 +1138,11 @@ export class DungeonFloorView {
  */
 export function buildCryptEntrance(
     scene: Scene,
-    def: DungeonDef,
-    ground: HeightField,
+    def: Pick<DungeonDef, 'entrance'>,
+    ground: Pick<HeightField, 'sample'>,
     name = 'cryptEntrance',
+    /** Color del montículo: nieve, tierra… (por defecto, el verde de la Cripta). */
+    mound: [number, number, number] = [0.3, 0.33, 0.24],
 ): TransformNode {
     const e = def.entrance;
     const root = new TransformNode(name, scene);
@@ -1156,7 +1158,7 @@ export function buildCryptEntrance(
     const parts = [
         piece('d_entrada', textured(mat(scene, 'cryptStone', [0.46, 0.45, 0.48], true), staticTexture(scene, 'muro'))),
         piece('d_entrada_boca', glow(scene, 'cryptDark', [0.01, 0.01, 0.015])),
-        piece('d_entrada_monticulo', mat(scene, 'cryptMoundMat', [0.3, 0.33, 0.24])),
+        piece('d_entrada_monticulo', mat(scene, 'cryptMoundMat', mound)),
         piece('d_entrada_runa', glow(scene, 'cryptRune', [0.35, 0.6, 1.0])),
     ];
     tagPickable(parts, { kind: 'entrance' });

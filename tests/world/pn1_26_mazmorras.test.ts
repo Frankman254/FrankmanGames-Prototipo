@@ -40,7 +40,13 @@ function tileOf(f: DungeonFloor, p: { x: number; y: number }): { c: number; r: n
 
 describe('PN1-26 · registro de mazmorras', () => {
     it('lleva la Cripta y la Cueva de los Cocuyos, cada una con su id y su carpeta de mapas', () => {
-        expect(Object.keys(dungeons)).toEqual([CRYPT_DUNGEON_ID, 'cueva_cocuyos']);
+        expect(Object.keys(dungeons)).toEqual([
+            CRYPT_DUNGEON_ID,
+            'cueva_cocuyos',
+            'navidad_nacimiento',
+            'navidad_robado',
+            'navidad_hielo',
+        ]);
         expect(crypt.maps).toBe('cripta-tulivieja');
         expect(crypt.entranceNpc).toBe('crypt_warden');
         expect(crypt.staff).toBe(true);

@@ -1,0 +1,279 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "Navidad (creador 2026-12-26: «su propia familia de bichos y mazmorra»). La boca está dentro del mapa de Navidad (`mapa`), en el rincón de su familia; entrada libre hablando con su guardián. Nombres y cifras PROPUESTA. La cueva donde los diablicos esconden lo que se llevan.",
+  "id": "navidad_robado",
+  "maps": "navidad_robado",
+  "entranceNpc": "navidad_baltasar",
+  "staff": false,
+  "name": "La cueva de los regalos robados",
+  "key": null,
+  "seed": 2702,
+  "tileSize": 1.5,
+  "wallHeight": 2.8,
+  "corridorWidth": 3,
+  "decor": {
+    "per100Cells": 1.8,
+    "pieces": [],
+    "byTheme": {
+      "guarida": [
+        {
+          "piece": "dz_mina_prop_vagoneta",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.94,
+            0.7
+          ]
+        },
+        {
+          "piece": "dz_mina_prop_pico",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            0.88,
+            0.54
+          ]
+        },
+        {
+          "piece": "dz_mina_prop_pala",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            0.95,
+            0.33
+          ]
+        },
+        {
+          "piece": "dz_mina_prop_cofre",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.7,
+            0.56
+          ]
+        },
+        {
+          "piece": "dz_mina_prop_farol",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.57,
+            0.39
+          ]
+        },
+        {
+          "piece": "dz_mina_prop_mineral",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.72,
+            0.76
+          ]
+        },
+        {
+          "piece": "d_telarana",
+          "weight": 1.5,
+          "solid": false,
+          "corner": true,
+          "footprint": [
+            1.06,
+            0.59
+          ],
+          "lift": 2.1
+        }
+      ]
+    }
+  },
+  "entrance": {
+    "x": 7016,
+    "y": 113,
+    "facingDeg": 0,
+    "reach": 2.4
+  },
+  "interactReach": 2.2,
+  "floorRespawnSeconds": 900,
+  "camera": {
+    "distance": 13,
+    "maxDistance": 20
+  },
+  "light": {
+    "ambient": 0.64,
+    "skyColor": [
+      0.56,
+      0.36,
+      0.28
+    ],
+    "groundColor": [
+      0.12,
+      0.06,
+      0.05
+    ],
+    "sun": 0.12,
+    "sunColor": [
+      1,
+      0.7,
+      0.45
+    ],
+    "fogDensity": 0.012,
+    "fogColor": [
+      0.05,
+      0.02,
+      0.02
+    ],
+    "torch": {
+      "color": [
+        1,
+        0.66,
+        0.34
+      ],
+      "intensity": 2.1,
+      "range": 19,
+      "flicker": 0.24
+    },
+    "playerLight": {
+      "color": [
+        1.0,
+        0.88,
+        0.72
+      ],
+      "intensity": 2.8,
+      "range": 16
+    },
+    "torchEvery": 4
+  },
+  "chest": {
+    "goldPerFloor": 0.5,
+    "extraRollsPerFloor": 1
+  },
+  "breakable": {
+    "_nota": "Jarras y barriles de los pisos profundos (PROPUESTA): goldChance de soltar goldScale de las monedas de un cofre del mismo piso, `rolls` tiradas de objetos de la tabla del cofre (sin las tiradas extra por piso) y monsterChance de que salga un bicho del piso.",
+    "goldChance": 0.6,
+    "goldScale": 0.2,
+    "rolls": 1,
+    "monsterChance": 0.1
+  },
+  "themes": {
+    "guarida": {
+      "_rol": "Cueva con el botín de la pascua (PROPUESTA).",
+      "floor": [
+        0.38,
+        0.28,
+        0.21
+      ],
+      "floorVariation": 0.08,
+      "wall": [
+        0.4,
+        0.25,
+        0.19
+      ],
+      "wallTop": [
+        0.14,
+        0.08,
+        0.07
+      ],
+      "torchColor": [
+        1,
+        0.66,
+        0.34
+      ],
+      "fogColor": [
+        0.05,
+        0.02,
+        0.02
+      ],
+      "kit": "mazmorra_mina",
+      "floorTex": "baldosa_oro",
+      "wallTex": "muro_oro"
+    }
+  },
+  "floors": [
+    {
+      "theme": "guarida",
+      "cols": 40,
+      "rows": 40,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 10,
+      "levelMax": 12,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "pascua_ratero",
+          "weight": 3
+        },
+        {
+          "archetype": "pascua_tamborero",
+          "weight": 2
+        },
+        {
+          "archetype": "pascua_vejiga",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "high_minion",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "guarida",
+      "cols": 46,
+      "rows": 46,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 12,
+      "levelMax": 13,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "pascua_ratero",
+          "weight": 3
+        },
+        {
+          "archetype": "pascua_tamborero",
+          "weight": 2
+        },
+        {
+          "archetype": "pascua_vejiga",
+          "weight": 2
+        }
+      ],
+      "chests": 3,
+      "chestTable": "high_minion",
+      "guardian": {
+        "archetype": "pascua_mayor",
+        "level": 15
+      },
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    }
+  ],
+  "mapa": "navidad"
+}

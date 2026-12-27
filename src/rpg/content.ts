@@ -1499,6 +1499,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
         const crypt = flag(r, o, 'crypt');
         checkLeaveDungeon(crypt);
         const practice = flag(r, o, 'practice');
+        const navidad = flag(r, o, 'navidad');
         return {
             id,
             name: r.str(o, 'name'),
@@ -1510,6 +1511,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
             dialogue,
             ...(crypt ? { crypt: true } : {}),
             ...(practice ? { practice: true } : {}),
+            ...(navidad ? { navidad: true } : {}),
         };
     };
 }

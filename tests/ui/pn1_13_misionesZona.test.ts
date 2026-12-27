@@ -19,7 +19,8 @@ const igu = (classId: string) =>
 
 describe('PN1-13 · misiones por zona', () => {
     it('toda `zone` de quests.json es una zona que existe', () => {
-        const ids = new Set(ZONES.map((z) => z.id));
+        // `navidad` es un mapa aparte, no una zona de zones.json; el diario la añade a su lista.
+        const ids = new Set([...ZONES.map((z) => z.id), 'navidad']);
         for (const d of Object.values(rpg.quests)) if (d.zone) expect(ids.has(d.zone), d.id).toBe(true);
     });
 

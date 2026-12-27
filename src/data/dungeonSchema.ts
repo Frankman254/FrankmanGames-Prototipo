@@ -2,6 +2,9 @@
 // los datos; aquí sólo se valida y se tipa.
 import dungeonJson from '../../data/dungeon.json';
 import cuevaCocuyosJson from '../../data/dungeons/cueva_cocuyos/dungeon.json';
+import navidadHieloJson from '../../data/dungeons/navidad_hielo/dungeon.json';
+import navidadNacimientoJson from '../../data/dungeons/navidad_nacimiento/dungeon.json';
+import navidadRobadoJson from '../../data/dungeons/navidad_robado/dungeon.json';
 import type { GameData } from './index';
 import { Reader } from './validate';
 
@@ -123,6 +126,11 @@ export interface DungeonDef {
    * llevan el evento `enterDungeon` y el guardado.
    */
   id: string;
+  /**
+   * Mapa aparte en el que está su boca (`navidad`), o null si está en el mundo abierto. Las de un mapa
+   * aparte no dejan boca, plataforma ni marca en el mundo: las dibuja ese mapa.
+   */
+  mapa: string | null;
   /** Carpeta de `data/dungeons/` con los mapas de sus pisos (y, si es la de la Cripta, sus pisos a mano). */
   maps: string;
   /** PNJ que abre la boca (se le habla al pulsarla); null = la boca se cruza sin hablar con nadie. */
@@ -383,6 +391,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
   return {
     id,
     maps: o['maps'] === undefined ? (crypt ? 'cripta-tulivieja' : id) : r.str(o, 'maps'),
+    mapa: o['mapa'] === undefined || o['mapa'] === null ? null : r.str(o, 'mapa'),
     entranceNpc: o['entranceNpc'] === undefined ? (crypt ? 'crypt_warden' : null) : o['entranceNpc'] === null ? null : r.str(o, 'entranceNpc'),
     staff: o['staff'] === undefined ? crypt : typeof o['staff'] === 'boolean' ? o['staff'] : r.fail('staff', 'se esperaba true o false'),
     name: r.str(o, 'name'),
@@ -425,12 +434,13 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
 export const CRYPT_DUNGEON_ID = 'crypt';
 
 /** PN1-26: el resto de mazmorras (la Cripta vive en `data/dungeon.json`). */
-const OTHER_DUNGEONS: readonly unknown[] = [cuevaCocuyosJson];
+const OTHER_DUNGEONS: readonly unknown[] = [cuevaCocuyosJson, navidadNacimientoJson, navidadRobadoJson, navidadHieloJson];
 
-/** PN1-26: bocas de las demás mazmorras (sin validar el resto), para el asiento de su plataforma. */
+/** PN1-26: bocas en el mundo abierto de las demás mazmorras (sin validar el resto), para el asiento de su plataforma. */
 export function otherDungeonEntrances(): { id: string; x: number; y: number }[] {
-  return OTHER_DUNGEONS.map((raw) => {
-    const o = raw as { id: string; entrance: { x: number; y: number } };
+  return OTHER_DUNGEONS.flatMap((raw) => {
+    const o = raw as { id: string; mapa?: string | null; entrance: { x: number; y: number } };
+    if (o.mapa) return [];
     return { id: o.id, x: o.entrance.x, y: o.entrance.y };
   });
 }

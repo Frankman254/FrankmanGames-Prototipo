@@ -12,11 +12,20 @@ const dungeons = loadDungeons(loadGameData());
 describe('MAPA-MAZ-01 · bocas de mazmorra en el mapa', () => {
     afterEach(() => setLanguage('es'));
 
-    it('una marca por mazmorra del registro, en su entrada y siempre a la vista', () => {
+    it('una marca por mazmorra del mundo abierto, en su entrada y siempre a la vista', () => {
         const marks = dungeonLandmarks(dungeons);
-        expect(marks).toHaveLength(Object.keys(dungeons).length);
-        for (const d of Object.values(dungeons))
-            expect(marks).toContainEqual({ kind: 'dungeon', x: d.entrance.x, y: d.entrance.y, name: d.name, known: true });
+        // Las de un mapa aparte (Navidad) no están en el mundo: sin marca en él.
+        const outdoor = Object.values(dungeons).filter((d) => !d.mapa);
+        expect(outdoor).toHaveLength(2);
+        expect(marks).toHaveLength(outdoor.length);
+        for (const d of outdoor)
+            expect(marks).toContainEqual({
+                kind: 'dungeon',
+                x: d.entrance.x,
+                y: d.entrance.y,
+                name: d.name,
+                known: true,
+            });
         expect(marks).toContainEqual(expect.objectContaining({ x: 272, y: 40, name: 'Cueva de los Cocuyos' }));
     });
 

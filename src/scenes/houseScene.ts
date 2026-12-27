@@ -5,6 +5,7 @@ import type { GameData } from '../data';
 import { goldOutline } from '../render/interactOutline';
 import { solidMaterial } from '../render/materials';
 import { modelFile } from '../render/modelFiles';
+import { pickEntrance } from '../render/dungeonView';
 import { OcclusionPlugin } from '../render/occlusion';
 import { staticMesh, staticTexture } from '../render/staticModels';
 import { BarriadaView } from '../render/barriadaView';
@@ -26,7 +27,14 @@ import { BARRIADA, barriadaInicio, barriadaPiedra, barriadaSolids } from '../wor
 import { BAG_ARCHETYPE, PRACTICA, bagSpots, practicaSolids } from '../world/practica';
 import { OWN_MAP_ORIGIN, ownMapSolids, type OwnMapDef } from '../world/ownMap';
 import { Residents, type Resident } from '../world/residents';
-import { NAVIDAD, navidadInicio, navidadPiedra, navidadSolids } from '../world/navidad';
+import {
+    NAVIDAD,
+    navidadCriaturas,
+    navidadInicio,
+    navidadNiveles,
+    navidadPiedra,
+    navidadSolids,
+} from '../world/navidad';
 import { surfaceHeight, type Platform } from '../world/steps';
 import type { SwitchableHeightField } from '../world/switchableGround';
 import type { BankHost } from './bankScene';
@@ -35,6 +43,8 @@ export type HouseHost = Omit<BankHost, 'onBank' | 'ground' | 'switchInside'> & {
     ground?: SwitchableHeightField;
     /** `outdoor`: zona al aire libre (CLA-BARR1), con cielo y sol en vez de la luz de interior. */
     switchInside(inside: boolean, outdoor?: boolean): void;
+    /** Quién guarda la boca de la mazmorra `id` (se le habla al pulsarla). */
+    mouthNpc?(id: string): string | null;
     /** Cuánto se mece el pasto en los mapas propios (como el del mundo). */
     grassWind?(): number;
     /** CDX-PN1-03: una mesa de oficio de una sala (la del taller de pescadores) abre ese oficio. */
@@ -80,6 +90,8 @@ export function castleGate(p: HouseProp): HouseDoor {
     return { ...base, door: { x: p.x - Math.sin(a) * CASTLE_GATE_REACH, y: p.y - Math.cos(a) * CASTLE_GATE_REACH } };
 }
 
+/** Metros hasta los que un clic alcanza la boca de una mazmorra de la isla. */
+const MOUTH_CLICK = 30;
 const REACH = 1.6;
 
 type RoomId =
@@ -346,6 +358,10 @@ export class HouseScene {
     /** ED-MAPAS: el mapa propio en el que está el jugador. */
     private propio: { def: OwnMapDef; view: OwnMapView } | null = null;
     private residents: Residents | null = null;
+    /** Boca de una mazmorra del mapa de Navidad → el personaje que la guarda. */
+    private readonly mouths = new Map<TransformNode, string>();
+    /** Mapa de Navidad en espera mientras se está en una de sus mazmorras. */
+    private waiting: { world: World; residents: Residents | null; outside: Vec2; since: number } | null = null;
 
     constructor(
         private readonly host: HouseHost,
@@ -439,6 +455,7 @@ export class HouseScene {
     }
 
     get place(): { name: string; levelMin: number; levelMax: number } | null {
+        if (this.inNavidad) return { name: ROOMS[this.room!].name, ...navidadNiveles() };
         return this.room ? { name: ROOMS[this.room].name, levelMin: 1, levelMax: 1 } : null;
     }
 
@@ -457,12 +474,26 @@ export class HouseScene {
         this.pending = null;
     }
 
+    /** Boca de una mazmorra de la isla: solo de cerca, porque el clic atraviesa lo que hay delante. */
+    private clickMouth(x: number, y: number): boolean {
+        if (!this.inNavidad) return false;
+        const p = this.host.world().player.pos;
+        for (const [root, npc] of this.mouths) {
+            const at = root.getAbsolutePosition();
+            if (Math.hypot(at.x - p.x, at.z - p.y) > MOUTH_CLICK) continue;
+            if (!pickEntrance(this.host.view.scene, root, x, y)) continue;
+            this.host.world().commandTalk(npc);
+            return true;
+        }
+        return false;
+    }
+
     click(x: number, y: number): boolean {
         this.pending = null;
         if (this.host.world().character.spectral.active) return false;
         const hit = this.host.view.scene.pick(x, y, (mesh) => this.targets.has(mesh as Mesh) && mesh.isEnabled());
         const target = hit?.pickedMesh ? this.targets.get(hit.pickedMesh as Mesh) : undefined;
-        if (!target) return false;
+        if (!target) return this.clickMouth(x, y);
         this.pending = target;
         this.host.world().commandMove(target.pos);
         return true;
@@ -551,7 +582,56 @@ export class HouseScene {
 
     /** NAV-03: viaje de la Piedra Pintada `navidad`; al salir se vuelve a `back`. */
     enterNavidad(back: Vec2): boolean {
-        return this.enter({ door: back, outside: { ...back }, rotDeg: 0 }, 'navidad');
+        if (!this.enter({ door: back, outside: { ...back }, rotDeg: 0 }, 'navidad')) return false;
+        this.waiting = null;
+        this.populate(navidadCriaturas());
+        const w = this.host.world();
+        for (const n of Object.values(w.content.npcs))
+            if (n.navidad) w.placeInteriorNpc(n.id, n.merchantId, n.position);
+        return true;
+    }
+
+    /** Se entra en una mazmorra de Navidad: la isla queda en espera, tal como está. */
+    suspendNavidad(): void {
+        if (this.room !== 'navidad') return;
+        this.pending = null;
+        this.waiting = {
+            world: this.host.world(),
+            residents: this.residents,
+            outside: this.outside!,
+            since: performance.now(),
+        };
+        this.rooms.get('navidad')!.setEnabled(false);
+        this.room = null;
+        this.residents = null;
+        this.host.view.atmosphere.zoneLamps = null;
+    }
+
+    /**
+     * Sale de una mazmorra de Navidad a la isla, con el jugador en `at`. Si no hay isla en espera (partida
+     * cargada dentro de la mazmorra) se entra de nuevo, y su Piedra devolverá a `back`.
+     */
+    resumeNavidad(at: Vec2, back: Vec2): boolean {
+        if (this.room) return false;
+        const kept = this.waiting;
+        if (!kept) {
+            if (!this.enterNavidad(back)) return false;
+            this.host.world().placePlayer(at);
+            return true;
+        }
+        const w = kept.world;
+        this.waiting = null;
+        w.reopen();
+        w.elapseAway((performance.now() - kept.since) / 1000);
+        w.placePlayer(at);
+        this.outside = kept.outside;
+        this.residents = kept.residents;
+        this.room = 'navidad';
+        this.rooms.get('navidad')!.setEnabled(true);
+        this.host.switchInside(true, true);
+        this.host.install(w);
+        this.host.view.rig.jumpTo(ROOMS.navidad.zoom);
+        return true;
     }
 
     /** SACO-01: lleva al templo de práctica, con un saco puesto; al salir se vuelve a `back`. */
@@ -673,6 +753,10 @@ export class HouseScene {
         this.navidad.setVisible(true);
         this.targets.set(this.navidad.stone, { action: 'leave', pos: { ...ROOMS.navidad.exit!.pos } });
         goldOutline(this.navidad.stone);
+        for (const [root, id] of this.navidad.mouths) {
+            const npc = this.host.mouthNpc?.(id);
+            if (npc) this.mouths.set(root, npc);
+        }
     }
 
     leave(): void {
@@ -688,6 +772,7 @@ export class HouseScene {
     /** Nueva partida, carga o poción de recuerdo: restaura las vistas sin construir otro mundo. */
     reset(): void {
         this.pending = null;
+        this.waiting = null;
         if (!this.room) return;
         this.rooms.get(this.room)!.setEnabled(false);
         this.room = null;

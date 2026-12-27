@@ -9,7 +9,17 @@ import { language, tr } from '../../i18n';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
 import { h, setTranslatedAttribute } from '../menus/dom';
-import { FogLayer, drawBackdrop, drawMapVectors, drawLabel, drawMarker, drawQuestMark, imageCanvas, drawQuestArea, drawRoute } from './mapDraw';
+import {
+    FogLayer,
+    drawBackdrop,
+    drawMapVectors,
+    drawLabel,
+    drawMarker,
+    drawQuestMark,
+    imageCanvas,
+    drawQuestArea,
+    drawRoute,
+} from './mapDraw';
 import { drawBarriadaMinimap } from './barriadaMap';
 import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
 import { RedrawGate, pushFrame, pushMinimapItems } from './minimapRedraw';
@@ -34,6 +44,8 @@ import {
     type MinimapDecorColors,
 } from './minimapDecor';
 import type { MapFrame, MapState, MapWorld } from './mapState';
+import { NAVIDAD, navidadBocas, navidadBounds, navidadPiedra } from '../../world/navidad';
+import { drawNavidadMinimap } from './navidadMap';
 
 const PREFS_KEY = 'frankmangames.minimap';
 
@@ -47,6 +59,12 @@ const INSIDE_COLORS: InteriorColors = { floor: [150, 128, 92], wall: [62, 50, 38
 
 /** Interior sin rejilla de mapa, pero con su propio dibujo de calles (JL-217). */
 const BARRIADA_NAME = 'Praderas del Norte';
+
+/** Mapas aparte con su propio dibujo: la barriada (JL-217) y la isla de Navidad (NAV-VIDA-01). */
+const APART: Record<string, typeof drawBarriadaMinimap> = {
+    [BARRIADA_NAME]: drawBarriadaMinimap,
+    [NAVIDAD.nombre]: drawNavidadMinimap,
+};
 
 /** Color de la escalera de bajada, el mismo que en el mapa del piso. */
 const DOWN_STAIRS_COLOR = '#e8a84c';
@@ -187,7 +205,7 @@ export class Minimap {
     private worldAt(clientX: number, clientY: number): { x: number; y: number } | null {
         const f = this.state.frame;
         if (!f || !this.state.world) return null;
-        if (f.inside && !f.interiorGrid && f.inside !== BARRIADA_NAME) return null;
+        if (f.inside && !f.interiorGrid && !APART[f.inside]) return null;
         return minimapPointToWorld(
             { x: clientX, y: clientY },
             this.canvas.getBoundingClientRect(),
@@ -383,17 +401,18 @@ export class Minimap {
         ctx.drawImage(this.relief.canvas, t.x0 * ppm, (w.depth - t.z0 - side) * ppm, side * ppm, side * ppm);
     }
 
-    private drawBarriada(
+    private drawApart(
         ctx: CanvasRenderingContext2D,
         f: MapFrame,
         px: number,
         py: number,
         scale: number,
+        base: typeof drawBarriadaMinimap,
     ): void {
         const yaw = this.prefs.rotate ? f.cameraYaw : 0;
         // Escala más pequeña para la barriada (zona grande).
         const k = minimapPixelsPerMeter(this.state.def.minimap, this.prefs.zoom, scale);
-        drawBarriadaMinimap(ctx, px, py, f.player, k, yaw);
+        base(ctx, px, py, f.player, k, yaw);
         // Marcadores encima: jugador, enemigos, PNJ, botín.
         const C = this.state.def.colors;
         const s = 5 * scale;
@@ -415,6 +434,21 @@ export class Minimap {
             if (inBox(q)) {
                 drawMarker(ctx, n.merchant ? 'merchant' : 'npc', q.x, q.y, s * 0.85, n.merchant ? C.merchant : C.npc);
                 if (n.marker) drawQuestMark(ctx, n.marker, q.x, q.y, s, C.quest);
+            }
+        }
+        if (f.inside === NAVIDAD.nombre) {
+            const piedra = P(navidadPiedra());
+            if (inBox(piedra)) drawMarker(ctx, 'stone', piedra.x, piedra.y, s, C.stone);
+            for (const b of navidadBocas()) {
+                const q = P(b);
+                if (inBox(q)) drawMarker(ctx, 'dungeon', q.x, q.y, s * 1.1, C.stone);
+            }
+            // La misión seguida, si su sitio está en la isla.
+            const box = navidadBounds();
+            if (f.quest && f.quest.x > box.x0 && f.quest.x < box.x1) {
+                const c = clampToBox(P(f.quest), px, 22 * scale, py);
+                if (!c.outside) drawMarker(ctx, 'quest', c.x, c.y, s * 1.1, C.quest);
+                else drawEdgeArrow(ctx, c, C.quest, scale);
             }
         }
         drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
@@ -502,8 +536,9 @@ export class Minimap {
             if (!f.interiorGrid) {
                 // JL-217: la barriada es "inside" pero sin interiorGrid (grid muy grande).
                 // Dibuja el minimapa de calles y casas.
-                if (f.inside === BARRIADA_NAME) {
-                    this.drawBarriada(ctx, f, px, py, uiScale * dpr);
+                const base = APART[f.inside];
+                if (base) {
+                    this.drawApart(ctx, f, px, py, uiScale * dpr, base);
                     return;
                 }
                 drawLabel(ctx, 'Sin mapa aquí dentro', px / 2, py / 2, 13 * dpr, '#b4a382');

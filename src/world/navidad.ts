@@ -3,9 +3,11 @@
 // se llega eligiéndolo en la lista de la Piedra Pintada de Villa Raspadura y se sale por la piedra de su plaza.
 // Puro: lo usan la escena, el dibujo y las pruebas. Todo lo que devuelve está en metros del mundo
 // (zona + `origen`). Las piezas son nodos de assets/models/navidad.glb (NAV-02).
+import vidaJson from '../../data/navidad_vida.json';
 import navidadJson from '../../data/navidad.json';
 import type { RectObstacle } from '../sim/navGrid';
 import type { Vec2 } from '../core/vec2';
+import type { Resident } from './residents';
 
 /** Destino de la Piedra Pintada de Villa Raspadura que lleva aquí (data/stones.json → destinations). */
 export const NAVIDAD_STONE = 'navidad';
@@ -52,6 +54,21 @@ export interface NavidadDef {
         huella: [number, number];
         escala?: number;
     }>;
+    rincones: NavidadRincon[];
+}
+
+/** Rincón de una familia de bichos: claro de tierra propia, sus faroles y la boca de su mazmorra. */
+export interface NavidadRincon {
+    id: string;
+    nombre: string;
+    x: number;
+    y: number;
+    radio: number;
+    suelo: [number, number, number];
+    /** Suelo a franjas de colores, como un tapete de pesebre. */
+    alfombra: boolean;
+    faroles: Vec2[];
+    boca: { dungeon: string; x: number; y: number; facingDeg: number };
 }
 
 export const NAVIDAD: NavidadDef = navidadJson as unknown as NavidadDef;
@@ -83,6 +100,8 @@ const HUELLA: Record<string, { w: number; d: number }> = {
 };
 
 const LARGO_GUIRNALDA = 6;
+/** Lado que ocupa la boca de una mazmorra (como la de la Cripta en data/terrain.json). */
+const BOCA = 5;
 
 /** Rectángulo de la zona en el mundo. */
 export function navidadBounds(def: NavidadDef = NAVIDAD): { x0: number; y0: number; x1: number; y1: number } {
@@ -90,6 +109,28 @@ export function navidadBounds(def: NavidadDef = NAVIDAD): { x0: number; y0: numb
 }
 
 const mundo = (def: NavidadDef, p: Vec2): Vec2 => ({ x: def.origen.x + p.x, y: def.origen.y + p.y });
+
+/** Boca de cada mazmorra, en el mundo (la misma `entrance` que lleva su dungeon.json). */
+export function navidadBocas(def: NavidadDef = NAVIDAD): Array<Vec2 & { dungeon: string; facingDeg: number }> {
+    return def.rincones.map((r) => ({ ...mundo(def, r.boca), dungeon: r.boca.dungeon, facingDeg: r.boca.facingDeg }));
+}
+
+/** El rincón más cercano y cuánto manda ahí su suelo (0 = nada, 1 = dentro). */
+export function navidadRincon(
+    wx: number,
+    wy: number,
+    def: NavidadDef = NAVIDAD,
+): { rincon: NavidadRincon; peso: number; dist: number } | null {
+    const x = wx - def.origen.x;
+    const y = wy - def.origen.y;
+    let best: { rincon: NavidadRincon; peso: number; dist: number } | null = null;
+    for (const rincon of def.rincones) {
+        const dist = Math.hypot(x - rincon.x, y - rincon.y);
+        const peso = 1 - escalon(-2, 7, dist - rincon.radio);
+        if (peso > 0 && (!best || peso > best.peso)) best = { rincon, peso, dist };
+    }
+    return best;
+}
 
 /** Piedra de la plaza: se vuelve por ella. */
 export function navidadPiedra(def: NavidadDef = NAVIDAD): Vec2 {
@@ -117,6 +158,7 @@ export function navidadPiezas(def: NavidadDef = NAVIDAD): NavidadPieza[] {
         ...def.faroles.map((f) => pieza(f, 'farol_navidad')),
         ...def.munecos.map((m) => pieza(m, m.modelo)),
         ...def.bancas.map((b) => pieza(b, b.modelo)),
+        ...def.rincones.flatMap((r) => r.faroles.map((f) => pieza(f, 'farol_navidad'))),
     ];
 }
 
@@ -211,6 +253,7 @@ function distPisado(def: NavidadDef, x: number, y: number): number {
     d = Math.min(d, distSegmento(x, y, [pz.x, pz.y0 - 3], [pz.x, pz.y1]) - pz.ancho / 2);
     for (const s of def.senderos) d = Math.min(d, distSegmento(x, y, s.de, s.a) - s.ancho / 2);
     for (const f of def.fogatas) d = Math.min(d, Math.hypot(x - f.x, y - f.y) - 3.4);
+    for (const r of def.rincones) d = Math.min(d, Math.hypot(x - r.x, y - r.y) - r.radio);
     return d;
 }
 
@@ -290,6 +333,7 @@ export function navidadArboles(def: NavidadDef = NAVIDAD): NavidadArbol[] {
     const m = def.cerca.margen;
     const out: NavidadArbol[] = [];
     const ocupado = [...def.casitas, ...def.munecos, ...def.fogatas, ...def.decorado, def.nacimiento];
+    const bocas = def.rincones.map((r) => r.boca);
     for (let j = Math.floor(-fuera / paso); j * paso < def.fondo + fuera; j++)
         for (let i = Math.floor(-fuera / paso); i * paso < def.ancho + fuera; i++) {
             const x = (i + 0.5 + (azar(i, j, k) - 0.5) * 0.8) * paso;
@@ -302,6 +346,7 @@ export function navidadArboles(def: NavidadDef = NAVIDAD): NavidadArbol[] {
                 if (Math.hypot(x - def.plaza.x, y - def.plaza.y) < claro) continue;
                 if (distPisado(def, x, y) < 3) continue;
                 if (ocupado.some((o) => Math.hypot(o.x - x, o.y - y) < 6)) continue;
+                if (bocas.some((o) => Math.hypot(o.x - x, o.y - y) < 9)) continue;
             } else if (dentro > m - 1.2) continue;
             const w = mundo(def, { x, y });
             out.push({
@@ -337,6 +382,8 @@ export function navidadMatas(def: NavidadDef = NAVIDAD): NavidadMata[] {
             const d = distPisado(def, x, y);
             if (d < 0.5) continue;
             const w = mundo(def, { x, y });
+            // El borde de lo pisado es irregular: nada crece donde asoma más tierra que nieve.
+            if (navidadPisado(w.x, w.y, def) >= 0.5) continue;
             if (cajas.some((c) => Math.abs(c.x - w.x) < c.w / 2 + 0.5 && Math.abs(c.y - w.y) < c.d / 2 + 0.5)) continue;
             const r = azar(i, j, 63);
             const rotDeg = azar(i, j, 64) * 360;
@@ -383,6 +430,7 @@ export function navidadLuces(def: NavidadDef = NAVIDAD): Array<{ x: number; y: n
     const a = ((n.rotDeg ?? 0) * Math.PI) / 180;
     return [
         ...def.faroles.map((f) => luz(f, 2.4, 4.2)),
+        ...def.rincones.flatMap((r) => r.faroles.map((f) => luz(f, 2.4, 4.2))),
         ...def.fogatas.map((f) => luz(f, 1.5, 6)),
         luz({ x: n.x + Math.sin(a) * 1.6, y: n.y - Math.cos(a) * 1.6 }, 3, 5.5),
         luz({ x: def.arbol.x, y: def.arbol.y + 5.6 }, 3, 7),
@@ -412,6 +460,7 @@ export function navidadSolids(def: NavidadDef = NAVIDAD): RectObstacle[] {
         add(w.x, w.y, { w: p.huella[0] * e, d: p.huella[1] * e }, p.rotDeg);
     }
     for (const f of def.fogatas) add(def.origen.x + f.x, def.origen.y + f.y, { w: 1.3, d: 1.3 }, 0);
+    for (const b of navidadBocas(def)) out.push({ x: b.x, y: b.y, w: BOCA, d: BOCA });
     for (const t of navidadArboles(def)) if (t.dentro) add(t.x, t.y, { w: 0.9, d: 0.9 }, 0);
     // La cerca, de esquina a esquina.
     const m = def.cerca.margen;
@@ -421,4 +470,20 @@ export function navidadSolids(def: NavidadDef = NAVIDAD): RectObstacle[] {
         out.push({ x: c.x + s * (def.ancho / 2 - m), y: c.y, w: 0.4, d: def.fondo - 2 * m });
     }
     return out;
+}
+
+/** Criaturas fijas de la isla (`data/navidad_vida.json`), con su sitio en el mundo. */
+export function navidadCriaturas(def: NavidadDef = NAVIDAD): Resident[] {
+    return vidaJson.criaturas.map((c) => ({
+        archetype: c.tipo,
+        at: mundo(def, c),
+        level: c.nivel,
+        respawn: vidaJson.vuelve,
+    }));
+}
+
+/** Niveles de lo que anda suelto por la isla, para el rótulo del sitio. */
+export function navidadNiveles(): { levelMin: number; levelMax: number } {
+    const n = vidaJson.criaturas.map((c) => c.nivel);
+    return { levelMin: Math.min(...n), levelMax: Math.max(...n) };
 }

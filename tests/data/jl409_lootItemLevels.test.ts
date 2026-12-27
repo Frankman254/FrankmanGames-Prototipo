@@ -12,12 +12,17 @@ const enemies = (raw.enemies as { enemies: Record<string, EnemySource> }).enemie
 const tables = (raw.loot as { tables: Record<string, LootTableSource> }).tables;
 
 const TONIC_EXCEPTIONS = 60;
+const NAVIDAD_EXCEPTIONS = 78;
 
 describe('JL-409: nivel de los objetos de botín', () => {
     it('mantiene identificadas todas las excepciones al margen de ±5', () => {
         const missing: string[] = [];
         const exceptions: string[] = [];
 
+        // Navidad (2026-12-26): sus tres familias reutilizan tablas que ya existían; se cuentan aparte
+        // para que la huella siga comprobando los enemigos de antes.
+        const navidad: string[] = [];
+        const isNavidad = (id: string) => /^(juguete|pascua|frio)_/.test(id);
         for (const [enemyId, enemy] of Object.entries(enemies)) {
             if (!enemy.lootTable) continue;
 
@@ -36,7 +41,7 @@ describe('JL-409: nivel de los objetos de botín', () => {
 
                 const delta = item.level - enemy.level;
                 if (Math.abs(delta) > 5)
-                    exceptions.push([enemyId, enemy.level, enemy.lootTable, entry.itemId, item.level, delta].join('|'));
+                    (isNavidad(enemyId) ? navidad : exceptions).push([enemyId, enemy.level, enemy.lootTable, entry.itemId, item.level, delta].join('|'));
             }
         }
 
@@ -57,6 +62,7 @@ describe('JL-409: nivel de los objetos de botín', () => {
 
         expect(Object.keys(enemies), 'no se encontraron enemigos RPG').not.toHaveLength(0);
         expect(missing).toEqual([]);
+        expect(navidad).toHaveLength(NAVIDAD_EXCEPTIONS);
         expect(tonic).toHaveLength(TONIC_EXCEPTIONS);
         expect(sortedExceptions).toHaveLength(463);
         expect(fingerprint).toBe('5a4d482ee8fb68e0abb250d6a3cddb995e8f0a9988f8df0498cd444b093c9cae');

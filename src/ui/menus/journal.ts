@@ -4,6 +4,7 @@
 // HUD y enseña las misiones por zona, las hechas y (en otro color) las que faltan.
 import zonesJson from '../../../data/zones.json';
 import { tr, trf } from '../../i18n';
+import { NAVIDAD } from '../../world/navidad';
 import type { QuestView, StoryGateView } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { button, h } from './dom';
@@ -11,7 +12,11 @@ import { Panel } from './panel';
 import { questJournalSections, questJournalText } from './questViewLogic';
 import { questZoneSections, type QuestZoneRef } from './questZones';
 
-const ZONES = (zonesJson as unknown as { zones: QuestZoneRef[] }).zones;
+// El mapa de Navidad está aparte del mundo: no es una zona de `zones.json`, pero sus misiones van juntas.
+const ZONES: QuestZoneRef[] = [
+    ...(zonesJson as unknown as { zones: QuestZoneRef[] }).zones,
+    { id: 'navidad', name: NAVIDAD.nombre, areas: [] },
+];
 
 export class JournalPanel extends Panel {
     constructor(ctx: UiContext, onClose: () => void) {

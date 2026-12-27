@@ -1238,7 +1238,19 @@
         "resist.lightning": 10,
         "resist.air": -12
       }
-    }
+    },
+    "juguete_ovejita": {"_estado": "PROPUESTA", "name": "Ovejita de barro", "level": 6, "xp": 140, "lootTable": "goblin_skirmisher", "element": "earth", "stats": {"damagePercent": 6, "critChance": 0.056, "critBonus": 0.51, "resist.earth": 15, "resist.fire": 12, "resist.lightning": 10, "resist.air": -12}},
+    "juguete_soldadito": {"_estado": "PROPUESTA", "name": "Soldadito de madera", "level": 6, "xp": 140, "lootTable": "goblin_skirmisher", "element": "earth", "stats": {"damagePercent": 6, "critChance": 0.056, "critBonus": 0.51, "resist.earth": 15, "resist.fire": 12, "resist.lightning": 10, "resist.air": -12}},
+    "juguete_sapito": {"_estado": "PROPUESTA", "name": "Sapito de cuerda", "level": 5, "xp": 95, "lootTable": "goblin_skirmisher", "element": "earth", "stats": {"damagePercent": 5, "critChance": 0.03, "critBonus": 0.5, "resist.earth": 15, "resist.fire": 12, "resist.lightning": 10, "resist.air": -12}},
+    "juguete_rey": {"_estado": "PROPUESTA", "name": "Rey de Barro", "level": 8, "xp": 520, "lootTable": "alpha_wolf", "element": "earth", "stats": {"damagePercent": 9, "critChance": 0.06, "critBonus": 0.52, "resist.earth": 15, "resist.fire": 12, "resist.lightning": 10, "resist.air": -12}},
+    "pascua_ratero": {"_estado": "PROPUESTA", "name": "Ratero de la Pascua", "level": 11, "xp": 480, "lootTable": "high_minion", "element": "fire", "stats": {"damagePercent": 8, "critChance": 0.06, "critBonus": 0.52, "resist.fire": 15, "resist.air": 12, "resist.earth": 10, "resist.water": -12}},
+    "pascua_tamborero": {"_estado": "PROPUESTA", "name": "Tamborero de la Pascua", "level": 12, "xp": 560, "lootTable": "high_minion", "element": "fire", "stats": {"damagePercent": 8.5, "critChance": 0.06, "critBonus": 0.52, "resist.fire": 15, "resist.air": 12, "resist.earth": 10, "resist.water": -12}},
+    "pascua_vejiga": {"_estado": "PROPUESTA", "name": "Diablico de la Vejiga", "level": 12, "xp": 600, "lootTable": "high_minion", "element": "fire", "stats": {"damagePercent": 8.5, "critChance": 0.06, "critBonus": 0.52, "resist.fire": 15, "resist.air": 12, "resist.earth": 10, "resist.water": -12}},
+    "pascua_mayor": {"_estado": "PROPUESTA", "name": "Diablo Mayor de la Pascua", "level": 15, "xp": 1500, "lootTable": "chame_elite", "element": "fire", "stats": {"damagePercent": 10, "critChance": 0.068, "critBonus": 0.53, "resist.fire": 15, "resist.air": 12, "resist.earth": 10, "resist.water": -12}},
+    "frio_zorro": {"_estado": "PROPUESTA", "name": "Zorro de escarcha", "level": 17, "xp": 1420, "lootTable": "chame_beast", "element": "frost", "stats": {"damagePercent": 10, "critChance": 0.066, "critBonus": 0.53, "resist.frost": 15, "resist.water": 12, "resist.air": 10, "resist.fire": -12}},
+    "frio_tigrillo": {"_estado": "PROPUESTA", "name": "Tigrillo de hielo", "level": 18, "xp": 1560, "lootTable": "chame_beast", "element": "frost", "stats": {"damagePercent": 10.4, "critChance": 0.066, "critBonus": 0.53, "resist.frost": 15, "resist.water": 12, "resist.air": 10, "resist.fire": -12}},
+    "frio_soplon": {"_estado": "PROPUESTA", "name": "Soplón de escarcha", "level": 18, "xp": 1540, "lootTable": "chame_caster", "element": "frost", "stats": {"damagePercent": 10.4, "critChance": 0.065, "critBonus": 0.53, "resist.frost": 15, "resist.water": 12, "resist.air": 10, "resist.fire": -12}},
+    "frio_guardian": {"_estado": "PROPUESTA", "name": "Guardián Congelado", "level": 20, "xp": 3000, "lootTable": "chame_elite", "element": "frost", "stats": {"damagePercent": 11, "critChance": 0.07, "critBonus": 0.54, "resist.frost": 15, "resist.water": 12, "resist.air": 10, "resist.fire": -12}}
   },
   "_afinidades": {
     "_nota": "PROPUESTA — autorizada por el creador (2026-11-20). Cada criatura resiste su elemento y dos afines, es débil a uno, y el resto queda en 0.",

@@ -8,15 +8,18 @@ import type { MapLandmark, MapStone } from './mapState';
  * el idioma de ahora. Conocidas desde el principio: la niebla no las esconde.
  */
 export function dungeonLandmarks(
-    dungeons: Readonly<Record<string, { name: string; entrance: { x: number; y: number } }>>,
+    dungeons: Readonly<Record<string, { name: string; mapa?: string | null; entrance: { x: number; y: number } }>>,
 ): MapLandmark[] {
-    return Object.values(dungeons).map((d) => ({
-        kind: 'dungeon',
-        x: d.entrance.x,
-        y: d.entrance.y,
-        name: tr(d.name),
-        known: true,
-    }));
+    // Las de un mapa aparte (Navidad) no están en el mundo: su boca no tiene marca en él.
+    return Object.values(dungeons)
+        .filter((d) => !d.mapa)
+        .map((d) => ({
+            kind: 'dungeon',
+            x: d.entrance.x,
+            y: d.entrance.y,
+            name: tr(d.name),
+            known: true,
+        }));
 }
 
 export interface MapEnemyMarkerInput {

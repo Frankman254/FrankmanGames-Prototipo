@@ -23,6 +23,7 @@ import {
     navidadAltura,
     navidadArboles,
     navidadBombillos,
+    navidadBocas,
     navidadBounds,
     navidadCerca,
     navidadGuirnaldas,
@@ -32,8 +33,11 @@ import {
     navidadMatas,
     navidadPiedra,
     navidadPisado,
+    navidadRincon,
     navidadPiezas,
 } from '../world/navidad';
+import { buildCryptEntrance } from './dungeonView';
+import { goldOutline } from './interactOutline';
 import { modelFile } from './modelFiles';
 import { OcclusionPlugin } from './occlusion';
 import { staticMesh } from './staticModels';
@@ -75,6 +79,25 @@ const mezcla = (a: Rgb, b: Rgb, t: number): Rgb => [
     a[2] + (b[2] - a[2]) * t,
 ];
 
+/** Franjas del tapete del nacimiento (RGB 0–1): rojo, crema, verde y mostaza de pollera. */
+const TAPETE: Rgb[] = [
+    [0.5, 0.3, 0.27],
+    [0.74, 0.68, 0.58],
+    [0.34, 0.42, 0.34],
+    [0.66, 0.54, 0.37],
+];
+
+/** Color de lo pisado: tierra en la plaza y la de cada rincón en el suyo. */
+function sueloPisado(x: number, y: number): Rgb {
+    const r = navidadRincon(x, y);
+    if (!r) return TIERRA;
+    const propio: Rgb =
+        r.rincon.alfombra && r.dist < r.rincon.radio - 2
+            ? mezcla(r.rincon.suelo, TAPETE[Math.floor(r.dist / 3) % TAPETE.length]!, 0.7)
+            : r.rincon.suelo;
+    return mezcla(TIERRA, propio, r.peso);
+}
+
 /** Bombillos de las guirnaldas: ámbar, rojo, verde y azul. */
 const BOMBILLOS: Rgb[] = [
     [1, 0.72, 0.28],
@@ -95,6 +118,8 @@ export class NavidadView {
     readonly root: TransformNode;
     /** Piedra de vuelta: clic = salir del mapa. */
     readonly stone: Mesh;
+    /** Boca de cada mazmorra de la isla y el id de la mazmorra. */
+    readonly mouths = new Map<TransformNode, string>();
     private crystal: Mesh;
     private time = 0;
     /** Farolitos de papel: la atmósfera enciende los más cercanos de noche. */
@@ -116,6 +141,8 @@ export class NavidadView {
         this.monticulos();
         this.bombillos();
         this.luzEnElSuelo();
+        this.hielo();
+        this.bocas();
 
         // Piedra de vuelta: las mismas piezas que las Piedras Pintadas.
         const p = navidadPiedra();
@@ -141,6 +168,22 @@ export class NavidadView {
         }
         this.root.setEnabled(false);
         void this.pieces();
+    }
+
+    /** Las tres bocas: la misma puerta de piedra que la Cripta, con el montículo nevado. */
+    private bocas(): void {
+        for (const b of navidadBocas()) {
+            const root = buildCryptEntrance(
+                this.scene,
+                { entrance: { x: b.x, y: b.y, facingDeg: b.facingDeg, reach: 2.4 } },
+                { sample: () => 0 },
+                `navidadBoca:${b.dungeon}`,
+                [0.86, 0.9, 0.96],
+            );
+            root.parent = this.root;
+            for (const m of root.getChildMeshes()) goldOutline(m);
+            this.mouths.set(root, b.dungeon);
+        }
     }
 
     setVisible(on: boolean): void {
@@ -189,7 +232,7 @@ export class NavidadView {
                 pos.push(x, navidadAltura(x, y) - 0.01, y);
                 const onda =
                     0.5 + 0.25 * Math.sin(dx * 0.31 + Math.sin(dy * 0.17) * 2) + 0.25 * Math.sin(dy * 0.37 + dx * 0.09);
-                const c = mezcla(mezcla(NIEVE, NIEVE_SOMBRA, onda * 0.55), TIERRA, navidadPisado(x, y));
+                const c = mezcla(mezcla(NIEVE, NIEVE_SOMBRA, onda * 0.55), sueloPisado(x, y), navidadPisado(x, y));
                 col.push(...c, 1);
                 if (i === 0 || j === 0) return;
                 const k = j * xs.length + i;
@@ -347,6 +390,38 @@ export class NavidadView {
             false,
         );
         m.receiveShadows = false;
+    }
+
+    /** Puntas de hielo alrededor del rincón del frío, fuera del claro para no cerrar el paso. */
+    private hielo(): void {
+        const r = NAVIDAD.rincones.find((k) => k.id === 'frio');
+        if (!r) return;
+        const m = MeshBuilder.CreateCylinder(
+            'navidad:hielo',
+            { diameterBottom: 0.62, diameterTop: 0.06, height: 2, tessellation: 5 },
+            this.scene,
+        );
+        m.position.y = 0.9;
+        m.bakeCurrentTransformIntoVertices();
+        m.convertToFlatShadedMesh();
+        m.material = this.mate('navidad-hielo', [0.55, 0.78, 0.92]);
+        (m.material as StandardMaterial).emissiveColor = new Color3(0.08, 0.16, 0.24);
+        const sitios: Sitio[] = [];
+        for (let i = 0; i < 26; i++) {
+            const a = (i / 26) * 2 * Math.PI;
+            // Libre el lado por donde se entra (oeste) y el de la boca (este).
+            if (Math.abs(Math.sin(a)) < 0.35) continue;
+            for (let k = 0; k < 3; k++) {
+                const d = r.radio + 0.6 + k * 0.55;
+                sitios.push({
+                    x: NAVIDAD.origen.x + r.x + Math.cos(a + k * 0.03) * d,
+                    y: NAVIDAD.origen.y + r.y + Math.sin(a + k * 0.03) * d,
+                    yawDeg: i * 47 + k * 80,
+                    escala: 0.45 + 0.75 * Math.abs(Math.sin(i * 5.3 + k * 2.1)),
+                });
+            }
+        }
+        this.reparte(m, sitios, true);
     }
 
     /** Las piezas de navidad.glb y las que presta el resto del juego, un archivo cada vez. */

@@ -750,6 +750,11 @@ const crypt = benchMode
           nextSeed: () => data.loadTest.seed + ++runIndex,
           loading: veil,
           floorEntered: (id, floor, last) => session?.dungeonFloor(id, floor, last),
+          // Las mazmorras de Navidad salen a su isla; de la isla se vuelve por la Piedra de Villa Raspadura.
+          returnToMap: (def, at) =>
+              def.mapa === NAVIDAD_STONE
+                  ? (houses?.resumeNavidad(at, arriveAt(stones.get(stones.def.home) ?? stones.respawn)) ?? false)
+                  : false,
       });
 /** `outdoor` (CLA-BARR1): zona al aire libre lejos del mapa; se oculta el mundo pero queda el cielo. */
 function switchInterior(inside: boolean, outdoor = false): void {
@@ -762,7 +767,8 @@ function switchInterior(inside: boolean, outdoor = false): void {
     shoreMark?.setVisible(!inside);
     waterView.setVisible(!inside);
     fireflyView.setVisible(!inside);
-    npcView.setVisible(!inside);
+    // En Navidad hay personajes: la isla es un mapa aparte, pero no una casa.
+    npcView.setVisible(!inside || (outdoor && (houses?.inNavidad ?? false)));
     crypt?.setEntrancesVisible(!inside);
     ground.flatHeight = inside ? 0 : null;
     view.atmosphere.setInterior(
@@ -808,6 +814,7 @@ const houses: HouseScene | null = benchMode
               resumeOutdoor,
               nextSeed: () => data.loadTest.seed + ++runIndex,
               switchInside: switchInterior,
+              mouthNpc: (id) => dungeons[id]?.entranceNpc ?? null,
               grassWind: () => overworld.vegetation.kinds['hierba']?.wind ?? 1,
               onStation: (profession) => {
                   if (!world.player.alive || world.character.spectral.active) return;
@@ -941,7 +948,12 @@ const menus = benchMode
               if (res.message) ch.emit({ type: 'message', text: res.message });
               if (res.ok) {
                   const label = floor !== null && floor > 0 ? tr('Retomando en') : tr('Entrando en');
-                  crypt.veil(label, target, () => crypt!.enter(target, 'above'));
+                  crypt.veil(label, target, () => {
+                      if (def.mapa) houses?.suspendNavidad();
+                      const entered = crypt!.enter(target, 'above');
+                      // Si no se pudo entrar, la isla sigue donde estaba.
+                      if (!entered && def.mapa) houses?.resumeNavidad(world.player.pos, world.player.pos);
+                  });
               }
           },
       });

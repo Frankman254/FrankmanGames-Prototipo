@@ -47338,6 +47338,7 @@
       "implicit": [],
       "rolls": [],
       "dropWeight": 0
-    }
+    },
+    "q_estrella_navidad": {"_estado": "PROPUESTA (Navidad): nombre y texto provisionales.", "weight": 1, "name": "Estrella de papel", "description": "Papel de seda y varillas de caña. Le falta un árbol debajo.", "icon": "⭐", "kind": "key", "category": "quest", "slot": null, "rarity": "common", "level": 1, "value": 0, "maxStack": 1, "implicit": [], "rolls": [], "dropWeight": 0}
   }
 }

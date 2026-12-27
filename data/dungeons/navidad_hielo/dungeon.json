@@ -1,0 +1,277 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "Navidad (creador 2026-12-26: «su propia familia de bichos y mazmorra»). La boca está dentro del mapa de Navidad (`mapa`), en el rincón de su familia; entrada libre hablando con su guardián. Nombres y cifras PROPUESTA. Una cueva de hielo bajo el árbol.",
+  "id": "navidad_hielo",
+  "maps": "navidad_hielo",
+  "entranceNpc": "navidad_estrella",
+  "staff": false,
+  "name": "La cueva de hielo",
+  "key": null,
+  "seed": 2703,
+  "tileSize": 1.5,
+  "wallHeight": 2.8,
+  "corridorWidth": 3,
+  "decor": {
+    "per100Cells": 1.8,
+    "pieces": [],
+    "byTheme": {
+      "hielo": [
+        {
+          "piece": "dz_losa_prop_lapida",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.83,
+            0.67
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_columna",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.71,
+            0.69
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_brasero",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.92,
+            0.91
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_cascotes",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            1.13,
+            0.93
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_urna",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.56,
+            0.56
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_osario",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.94,
+            0.62
+          ]
+        },
+        {
+          "piece": "d_telarana",
+          "weight": 1.5,
+          "solid": false,
+          "corner": true,
+          "footprint": [
+            1.06,
+            0.59
+          ],
+          "lift": 2.1
+        }
+      ]
+    }
+  },
+  "entrance": {
+    "x": 7204,
+    "y": 113,
+    "facingDeg": 180,
+    "reach": 2.4
+  },
+  "interactReach": 2.2,
+  "floorRespawnSeconds": 900,
+  "camera": {
+    "distance": 13,
+    "maxDistance": 20
+  },
+  "light": {
+    "ambient": 0.68,
+    "skyColor": [
+      0.5,
+      0.68,
+      0.85
+    ],
+    "groundColor": [
+      0.1,
+      0.16,
+      0.22
+    ],
+    "sun": 0.12,
+    "sunColor": [
+      0.75,
+      0.9,
+      1
+    ],
+    "fogDensity": 0.012,
+    "fogColor": [
+      0.03,
+      0.06,
+      0.1
+    ],
+    "torch": {
+      "color": [
+        0.66,
+        0.86,
+        1
+      ],
+      "intensity": 2.1,
+      "range": 19,
+      "flicker": 0.1
+    },
+    "playerLight": {
+      "color": [
+        1.0,
+        0.88,
+        0.72
+      ],
+      "intensity": 2.8,
+      "range": 16
+    },
+    "torchEvery": 4
+  },
+  "chest": {
+    "goldPerFloor": 0.5,
+    "extraRollsPerFloor": 1
+  },
+  "breakable": {
+    "_nota": "Jarras y barriles de los pisos profundos (PROPUESTA): goldChance de soltar goldScale de las monedas de un cofre del mismo piso, `rolls` tiradas de objetos de la tabla del cofre (sin las tiradas extra por piso) y monsterChance de que salga un bicho del piso.",
+    "goldChance": 0.6,
+    "goldScale": 0.2,
+    "rolls": 1,
+    "monsterChance": 0.1
+  },
+  "themes": {
+    "hielo": {
+      "_rol": "Cueva de hielo bajo el árbol (PROPUESTA).",
+      "floor": [
+        0.5,
+        0.66,
+        0.78
+      ],
+      "floorVariation": 0.08,
+      "wall": [
+        0.46,
+        0.64,
+        0.8
+      ],
+      "wallTop": [
+        0.2,
+        0.32,
+        0.44
+      ],
+      "torchColor": [
+        0.66,
+        0.86,
+        1
+      ],
+      "fogColor": [
+        0.03,
+        0.06,
+        0.1
+      ],
+      "kit": "mazmorra_losa"
+    }
+  },
+  "floors": [
+    {
+      "theme": "hielo",
+      "cols": 42,
+      "rows": 42,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 16,
+      "levelMax": 18,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "frio_zorro",
+          "weight": 3
+        },
+        {
+          "archetype": "frio_tigrillo",
+          "weight": 2
+        },
+        {
+          "archetype": "frio_soplon",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "chame_beast",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "hielo",
+      "cols": 48,
+      "rows": 48,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 5,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 18,
+      "levelMax": 19,
+      "enemiesPerRoom": {
+        "min": 1,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "frio_zorro",
+          "weight": 3
+        },
+        {
+          "archetype": "frio_tigrillo",
+          "weight": 2
+        },
+        {
+          "archetype": "frio_soplon",
+          "weight": 2
+        }
+      ],
+      "chests": 3,
+      "chestTable": "chame_beast",
+      "guardian": {
+        "archetype": "frio_guardian",
+        "level": 20
+      },
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    }
+  ],
+  "mapa": "navidad"
+}

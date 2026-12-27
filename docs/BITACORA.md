@@ -2,6 +2,18 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-27 · NAV-VIDA-01: la isla de Navidad con familias, vecinos, misiones y mazmorras (Claude coordinador)
+
+- **Tres rincones**, uno por familia, elegidas por el creador: juguetes del nacimiento al sur (niveles 5–6), diablicos de la pascua al oeste (10–12) y espíritus del frío al este (16–18). 22 bichos reaparecen cada 60 s.
+- **Cuatro vecinos:** Melchora cuida el árbol; Gaspar, Baltasar y Estrella guardan cada rincón y abren su mazmorra.
+- **Tres mazmorras de dos pisos**, con jefe: el nacimiento por dentro, la cueva de los regalos robados y la cueva de hielo. Al salir se vuelve a la isla, también si se guardó y cargó dentro.
+- **Cadena de ocho misiones**, del árbol sin luces a la estrella que faltaba. Quien hace el resto del juego hasta el nivel 10 no sube más rápido por ellas: van aparte en la prueba de ritmo (REB-04), con menos del 5 % de la experiencia.
+- El minimapa de la isla enseña caminos, casas, bocas, bichos y la misión. El rótulo ya no dice «zona segura».
+- Arreglado al probar: un clic cualquiera en la isla podía atravesar las casas y mandar al personaje a una mazmorra a 140 m. Ahora la boca solo responde a menos de 30 m y la Piedra tiene prioridad.
+- Pruebas ajustadas por el contenido nuevo (recuentos de textos, bichos, misiones, mazmorras y recompensas); ninguna se relajó.
+- Límite: los bichos llevan cuerpos ya aprobados con otros colores. Los propios, más el trompo y el venado de hielo, están encargados a Codex (CDX-NAV-03). Sin comprobar en Windows.
+- Evidencia: `work/claude-lote29/qa/shots/` (`nv-*`, `nq-*`, `nm-*`, `ng-*`).
+
 ## 2026-12-26 · ED-MAPAS: el editor (F12) rehecho para crear mapas desde cero (Claude coordinador)
 
 - **Interfaz nueva** con iconos propios, fichas con miniatura de las piezas, lista de lo que hay en el mapa y guía de uso con F1.

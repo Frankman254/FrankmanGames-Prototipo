@@ -1403,6 +1403,8 @@ export interface NpcDef {
     crypt?: boolean;
     /** SACO-01: vive dentro del templo de práctica. */
     practice?: boolean;
+    /** Vive en el mapa de Navidad: solo se le ve allí. */
+    navidad?: boolean;
 }
 
 export type NpcMarker = 'available' | 'ready';
