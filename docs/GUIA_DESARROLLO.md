@@ -27,18 +27,41 @@ Algunas cosas también se pueden activar con la marca de pruebas (`?pruebas` en 
 
 ## Editor del mundo (F12)
 
-- **Cámara:** WASD para moverte, botón derecho arrastrando para girar, la rueda para acercar o
-  alejar, y F para centrar la vista en lo seleccionado.
-- **1 Seleccionar:** R y Mayús+R giran, `[` y `]` cambian el tamaño, Supr borra, Esc suelta lo
-  seleccionado.
-- **2 Añadir:** elige un objeto del catálogo y haz clic en el suelo.
-- **3 Navegación:** pinta zonas donde se puede caminar o no (Bloquear, Liberar, Automático). Mayús y
-  Alt modifican el pincel.
-- **Deshacer y rehacer:** Ctrl+Z y Ctrl+Y, hasta 200 pasos.
-- **Guardar:** Ctrl+S escribe los cambios en los archivos JSON de `data/` (solo en `npm run dev`).
-  «Exportar JSON» descarga una copia del archivo.
-- El detalle de qué archivo escribe cada cambio está en
-  [historico/handoffs/HANDOFF_EDITOR.md](historico/handoffs/HANDOFF_EDITOR.md).
+Sirve para tres cosas: **crear un mapa desde cero y jugarlo**, retocar el mundo exterior y retocar el
+piso de mazmorra donde estés. La guía corta está dentro del propio editor (**F1**).
+
+**Crear un mapa nuevo**
+
+1. F12, botón del mapa (arriba a la izquierda) → **Mapa nuevo**: nombre, medida y suelo de base.
+2. Pinta el suelo con el **Pincel** (B): pasto, tierra, arena, nieve, losa o agua.
+3. Pon piezas: clic en una ficha de la izquierda y clic en el mapa. Hay casas, árboles, pasto,
+   utilería, criaturas y personajes. Se sigue poniendo la misma hasta pulsar Esc.
+4. **P** para probarlo con tu personaje; Esc vuelve al editor donde estabas.
+5. **Ctrl+S** lo guarda en `data/maps/propios/<id>.json`. Con «Abierto a los jugadores» marcado, sale
+   como destino en la Piedra Pintada de Villa Raspadura.
+
+**Teclas para orientar piezas (como en Blender)**
+
+| Tecla | Qué hace |
+|---|---|
+| G / R / S | Mover, girar o cambiar el tamaño siguiendo el ratón |
+| X / Z mientras mueves | Sólo por ese eje |
+| Un número | El valor exacto: `G X 5` mueve 5 m; `R 45` gira 45°; `S 1.5` agranda la mitad |
+| Ctrl / Mayús | Invertir el ajuste a la rejilla / ir más despacio |
+| Clic o Intro · clic derecho o Esc | Confirmar · cancelar |
+| Mayús+D · Supr o X · F | Duplicar · borrar · llevar la cámara a la pieza |
+| Ctrl+Z · Ctrl+Y | Deshacer · rehacer |
+
+**Cámara:** WASD pasea, la rueda acerca y el botón derecho gira la vista. El botón del sol pone luz de
+mediodía mientras editas; no cambia la hora del juego.
+
+**Qué escribe:** el mundo exterior guarda en los JSON de `data/`; una mazmorra, en
+`data/dungeons/<id>/floors/NNN.json`; un mapa propio, en `data/maps/propios/`. Sólo se guarda en
+desarrollo (`npm start`); el botón de descarga baja una copia del archivo.
+
+**Límites de hoy:** el suelo de los mapas propios es llano y los personajes que pongas son los que ya
+existen en el juego. Las fichas de piezas salen de `data/editor/piezas.json`, que se regenera con
+`node scripts/catalogoPiezas.mjs` cuando entra un modelo nuevo.
 
 ## Partidas de prueba y ajustes
 

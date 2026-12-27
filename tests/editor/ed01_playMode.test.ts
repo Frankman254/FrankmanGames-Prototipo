@@ -27,7 +27,9 @@ describe('ED-01: Play Mode del editor', () => {
         stateChanges = [];
         ctrl = new PlayModeController({
             onToggleSimulation: (paused) => toggleCalls.push(paused),
-            onApply: () => { applyCalls++; },
+            onApply: () => {
+                applyCalls++;
+            },
             onStateChange: (s) => stateChanges.push(s),
         });
     });

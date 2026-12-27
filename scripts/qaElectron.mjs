@@ -63,8 +63,7 @@ const server = await createServer({
                       enforce: 'pre',
                       transform(code, id) {
                           if (!id.replaceAll('\\', '/').endsWith('/src/audio/director.ts')) return;
-                          const resume =
-                              'void ctx.resume().catch((error: unknown) => this.disableAudio(ctx, error));';
+                          const resume = 'void ctx.resume().catch((error: unknown) => this.disableAudio(ctx, error));';
                           if (!code.includes(resume)) throw new Error('No se pudo bloquear AudioContext.resume()');
                           return code.replace(
                               resume,
@@ -82,7 +81,8 @@ const server = await createServer({
                       transform(code, id) {
                           if (!id.replaceAll('\\', '/').split('?')[0].endsWith('/src/data/index.ts')) return;
                           const weatherImport = "import weatherJson from '../../data/weather.json';";
-                          if (!code.includes(weatherImport)) throw new Error('No se encontró la importación de data/weather.json');
+                          if (!code.includes(weatherImport))
+                              throw new Error('No se encontró la importación de data/weather.json');
                           return code.replace(
                               weatherImport,
                               `const weatherJson: unknown = (() => { throw new Error(${JSON.stringify('No se encontró el archivo opcional data/weather.json.')}); })();`,
@@ -101,13 +101,7 @@ const PROFILE = path.resolve(`work/qa-electron-profile${SESSION}`);
 if (process.env.QA_PERFIL !== 'conservar') fs.rmSync(PROFILE, { recursive: true, force: true });
 let app = spawn(
     String(electronPath),
-    [
-        '.',
-        `--remote-debugging-port=${PORT}`,
-        `--user-data-dir=${PROFILE}`,
-        '--disable-http-cache',
-        ...backgroundFlags,
-    ],
+    ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--disable-http-cache', ...backgroundFlags],
     {
         stdio: 'ignore',
         env: { ...process.env, VITE_DEV_SERVER_URL: url },
@@ -753,9 +747,11 @@ const scenarios = {
         const option = '.sys-btn:has([data-system-icon="options"])';
         const more = '.sys-btn:has([data-system-icon="more_menu"])';
         const inventory = '.hud-btn-inventory';
-        const opened = (sel) => `document.querySelector(${JSON.stringify(sel)})?.getAttribute('aria-expanded') === 'true'`;
+        const opened = (sel) =>
+            `document.querySelector(${JSON.stringify(sel)})?.getAttribute('aria-expanded') === 'true'`;
         const activate = (sel) => js(`document.querySelector(${JSON.stringify(sel)}).click()`);
-        const sample = (sel) => js(`(() => {
+        const sample = (sel) =>
+            js(`(() => {
             const icon = document.querySelector(${JSON.stringify(sel)} + ' .system-icon');
             const rect = icon.getBoundingClientRect();
             const face = getComputedStyle(icon.querySelector('.system-icon-face'));
@@ -763,37 +759,55 @@ const scenarios = {
                 accent: getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() };
         })()`);
         await until(`Boolean(document.querySelector('.title-menu')?.offsetParent)`, 30000, 'portada');
-        check('Portada con glifos de control', await js(`Boolean(document.querySelector('.title-menu [data-system-icon="options"]'))`));
+        check(
+            'Portada con glifos de control',
+            await js(`Boolean(document.querySelector('.title-menu [data-system-icon="options"]'))`),
+        );
         await newGame('QA Iconos');
         await resize(1280, 720);
         await until(`Boolean(document.querySelector(${JSON.stringify(option)})?.offsetParent)`, 10000, 'menú superior');
-        const art = () => js(`(async () => {
+        const art = () =>
+            js(`(async () => {
             const { artIconUrl } = await import('/src/ui/menus/artIcons.ts');
             const spell = document.querySelector('.hot-slot img.art-icon-spells');
             return { stone: artIconUrl('map', 'piedra_pintada'), spell: spell?.src, filter: spell && getComputedStyle(spell).filter };
         })()`);
         const baseArt = await art();
         const idle = await sample(option);
-        check('Opciones relleno con el acento de Mola y detalle oscuro', idle.fill === 'rgb(245, 184, 61)' &&
-            idle.fill !== idle.shade && idle.width < 34 && idle.width > 12, JSON.stringify(idle));
+        check(
+            'Opciones relleno con el acento de Mola y detalle oscuro',
+            idle.fill === 'rgb(245, 184, 61)' && idle.fill !== idle.shade && idle.width < 34 && idle.width > 12,
+            JSON.stringify(idle),
+        );
         await activate(more);
         await until(opened(more), 3000, 'menú Más abierto');
-        check('El desplegable usa SVG en sus tres acciones', await js(`document.querySelectorAll('.sys-more .system-icon').length === 3`));
+        check(
+            'El desplegable usa SVG en sus tres acciones',
+            await js(`document.querySelectorAll('.sys-more .system-icon').length === 3`),
+        );
         await shot('iconos-menu-mola');
         await activate(option);
         await until(opened(option), 3000, 'opciones abiertas');
         const selected = await sample(option);
-        check('El relleno se aclara al seleccionar Opciones', selected.fill === 'rgb(255, 215, 119)', JSON.stringify(selected));
+        check(
+            'El relleno se aclara al seleccionar Opciones',
+            selected.fill === 'rgb(255, 215, 119)',
+            JSON.stringify(selected),
+        );
         await click('.opt-tab', 'Interfaz');
-        const applyTheme = (theme) => js(`(() => {
+        const applyTheme = (theme) =>
+            js(`(() => {
             const select = document.querySelector('select[data-opt="theme"]');
             select.value = ${JSON.stringify(theme)};
             select.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
         await applyTheme('agua');
         const blue = await sample(option);
-        check('El icono activo toma el acento claro de Agua', blue.accent === '#66bfff' &&
-            blue.fill === 'rgb(169, 220, 255)', JSON.stringify(blue));
+        check(
+            'El icono activo toma el acento claro de Agua',
+            blue.accent === '#66bfff' && blue.fill === 'rgb(169, 220, 255)',
+            JSON.stringify(blue),
+        );
         await shot('iconos-tema-agua');
         await applyTheme('claro');
         const light = await sample(option);
@@ -808,13 +822,17 @@ const scenarios = {
         await until(`!(${opened(inventory)})`, 5000, 'mochila marcada como cerrada');
         check('El HUD refleja apertura y cierre del panel', true);
         const lock = '.hud-bar-tool:has([data-system-icon="lock"])';
-        const lockState = () => js(`(() => {
+        const lockState = () =>
+            js(`(() => {
             const button = document.querySelector(${JSON.stringify(lock)});
             return [...button.querySelectorAll('.system-icon')].find(icon => icon.getBoundingClientRect().width > 0)?.dataset.systemIcon;
         })()`);
         const initialLock = await lockState();
         await activate(lock);
-        check('El candado cambia de silueta al alternarlo', await lockState() === (initialLock === 'lock' ? 'unlock' : 'lock'));
+        check(
+            'El candado cambia de silueta al alternarlo',
+            (await lockState()) === (initialLock === 'lock' ? 'unlock' : 'lock'),
+        );
         await activate(lock);
         await activate(option);
         await until(opened(option), 3000, 'opciones reabiertas');
@@ -828,9 +846,11 @@ const scenarios = {
         await activate(book);
         await until(opened(book), 5000, 'libro de hechizos abierto');
         const activeBook = await sample(book);
-        check('El HUD toma Naturaleza incluso con una paleta local para los hechizos',
+        check(
+            'El HUD toma Naturaleza incluso con una paleta local para los hechizos',
             idleBook.fill === 'rgb(168, 210, 122)' && activeBook.fill === 'rgb(205, 236, 164)',
-            JSON.stringify({ idle: idleBook.fill, active: activeBook.fill }));
+            JSON.stringify({ idle: idleBook.fill, active: activeBook.fill }),
+        );
         const ladder = await js(`(() => {
             const levels = [...document.querySelectorAll('.panel-spellbook .spell-ladder-step')];
             return {
@@ -840,12 +860,18 @@ const scenarios = {
                 clean: levels.every(el => getComputedStyle(el).borderTopStyle === 'none'),
             };
         })()`);
-        check('Rangos futuros sin recuadros y con su nivel accesible', ladder.future > 0 && ladder.current > 0 &&
-            ladder.titles && ladder.clean, JSON.stringify(ladder));
+        check(
+            'Rangos futuros sin recuadros y con su nivel accesible',
+            ladder.future > 0 && ladder.current > 0 && ladder.titles && ladder.clean,
+            JSON.stringify(ladder),
+        );
         await shot('libro-hechizos-naturaleza');
         const endArt = await art();
-        check('Piedra y hechizo mantienen el mismo arte y filtro', !!baseArt.stone && !!baseArt.spell &&
-            JSON.stringify(baseArt) === JSON.stringify(endArt), JSON.stringify(endArt));
+        check(
+            'Piedra y hechizo mantienen el mismo arte y filtro',
+            !!baseArt.stone && !!baseArt.spell && JSON.stringify(baseArt) === JSON.stringify(endArt),
+            JSON.stringify(endArt),
+        );
     },
     async disenosInterfaz() {
         const title = `!!document.querySelector('.title-screen')?.offsetParent`;
@@ -860,7 +886,10 @@ const scenarios = {
             await until(`!!document.querySelector('.opt-tab')`, 5000, 'opciones');
             await click('.opt-tab', 'Interfaz');
             const applied = await js(`(() => {
-                for (const [key, value] of ${JSON.stringify([['menuStyle', menu], ['loadingStyle', loading]])}) {
+                for (const [key, value] of ${JSON.stringify([
+                    ['menuStyle', menu],
+                    ['loadingStyle', loading],
+                ])}) {
                     const select = document.querySelector('select[data-opt="' + key + '"]');
                     if (!select?.offsetParent) throw new Error('Selector oculto: ' + key);
                     select.value = value;
@@ -872,7 +901,9 @@ const scenarios = {
             await shot(`opciones-${menu}`);
             await cdp('Page.navigate', { url });
             await until(title, 30000, 'portada tras recarga');
-            const recovered = await js(`[document.documentElement.dataset.menuStyle, document.documentElement.dataset.loadingStyle]`);
+            const recovered = await js(
+                `[document.documentElement.dataset.menuStyle, document.documentElement.dataset.loadingStyle]`,
+            );
             check(`persistencia: ${menu} y ${loading}`, recovered[0] === menu && recovered[1] === loading);
             await shot(`menu-${menu}`);
             await js(`void import('/src/ui/loadingScreen.ts').then(({ LoadingScreen }) => {
@@ -881,7 +912,11 @@ const scenarios = {
             })`);
             await until(`!!document.querySelector('.carga-con-imagen:not([hidden])')`, 5000, 'carga ilustrada');
             const alignment = await js(`getComputedStyle(document.querySelector('.carga')).alignItems`);
-            check(`composición de carga: ${loading}`, alignment === (loading === 'clasico' ? 'center' : 'end'), alignment);
+            check(
+                `composición de carga: ${loading}`,
+                alignment === (loading === 'clasico' ? 'center' : 'end'),
+                alignment,
+            );
             await shot(`carga-${loading}`);
             await until(`!!document.querySelector('.carga[hidden]')`, 8000, 'fin de la carga');
         }
@@ -930,7 +965,11 @@ const scenarios = {
         hasTitleMenu: !!document.querySelector('[data-testid="new-game"]'),
       };
     })()`);
-        check('JL-341: informa que no pudo iniciar', state.title === 'No se pudo iniciar el juego', JSON.stringify(state));
+        check(
+            'JL-341: informa que no pudo iniciar',
+            state.title === 'No se pudo iniciar el juego',
+            JSON.stringify(state),
+        );
         check(
             'JL-341: identifica el archivo de datos ausente',
             state.detail?.includes('data/weather.json') && state.detail.includes('opcional'),
@@ -995,7 +1034,11 @@ const scenarios = {
         const active = world.character.statuses.get(${JSON.stringify(id)});
         return { applied: !!active && active.remaining > 0, visual: !!node && node.isEnabled(), node: node?.name ?? null };
       })()`);
-            check(`${id}: estado aplicado y efecto visual creado`, state.applied && state.visual, renderError || JSON.stringify(state));
+            check(
+                `${id}: estado aplicado y efecto visual creado`,
+                state.applied && state.visual,
+                renderError || JSON.stringify(state),
+            );
             await shot(`jl314-estado-${id}`);
         }
 
@@ -1074,7 +1117,11 @@ const scenarios = {
         const initialEvents = await js(`window.__qaLoading.events.slice(${newGameStart})`);
         const initialShown = initialEvents.find((e) => e.visible);
         const initialHidden = initialEvents.find((e) => e.hidden && initialShown && e.at > initialShown.at);
-        check('Partida nueva: muestra pantalla de carga', !!initialShown && initialShown.title.length > 0, JSON.stringify(initialShown));
+        check(
+            'Partida nueva: muestra pantalla de carga',
+            !!initialShown && initialShown.title.length > 0,
+            JSON.stringify(initialShown),
+        );
         check('Partida nueva: oculta pantalla al entrar', !!initialHidden, JSON.stringify(initialHidden));
 
         const source = await js(`(() => {
@@ -1199,7 +1246,9 @@ const scenarios = {
                 30000,
                 `${label}: pantalla anterior cerrada`,
             );
-            await js(`void __game.crypt.veil(${JSON.stringify(direction === 'entrada' ? 'Entrando en' : 'Volviendo a')}, ${direction === 'entrada' ? 0 : 'null'}, () => ${direction === 'entrada' ? "__game.crypt.enter(0, 'above')" : '__game.crypt.leave()'})`);
+            await js(
+                `void __game.crypt.veil(${JSON.stringify(direction === 'entrada' ? 'Entrando en' : 'Volviendo a')}, ${direction === 'entrada' ? 0 : 'null'}, () => ${direction === 'entrada' ? "__game.crypt.enter(0, 'above')" : '__game.crypt.leave()'})`,
+            );
             await until(
                 'Boolean(document.querySelector(".carga:not([hidden]):not(.fuera)"))',
                 20000,
@@ -1380,11 +1429,7 @@ const scenarios = {
                 min: Number(min.toFixed(1)),
             };
             console.log(`     ${name}: ${JSON.stringify(samples[name])}`);
-            check(
-                `JL-DET-01 ${name}: todas las muestras de FPS ≥ 60`,
-                min >= 60,
-                JSON.stringify(samples[name]),
-            );
+            check(`JL-DET-01 ${name}: todas las muestras de FPS ≥ 60`, min >= 60, JSON.stringify(samples[name]));
             await shot(`jl-det-01-${name}`);
         }
         fs.writeFileSync(path.join(OUT, 'jl-det-01-fps.json'), JSON.stringify(samples, null, 2));
@@ -1440,11 +1485,7 @@ const scenarios = {
             };
             samples[name] = result;
             console.log(`     ${name}: ${JSON.stringify(result)}`);
-            check(
-                `JL-DET-03 ${name}: detalle optimizado ≥ 60 FPS`,
-                after.min >= 60,
-                JSON.stringify(result),
-            );
+            check(`JL-DET-03 ${name}: detalle optimizado ≥ 60 FPS`, after.min >= 60, JSON.stringify(result));
             check(
                 `JL-DET-03 ${name}: mallas de detalle medidas`,
                 before.detailMeshes > 0 && before.detailMeshes === after.detailMeshes,
@@ -1478,7 +1519,13 @@ const scenarios = {
             { id: 'hechizos', selector: '.panel-spellbook', layoutKey: 'panel-spellbook', code: 'KeyV', key: 'v' },
             { id: 'mochila', selector: '.panel-inventory', layoutKey: 'panel-inventory', code: 'KeyB', key: 'b' },
             { id: 'diario', selector: '.panel-journal', layoutKey: 'panel-journal', code: 'KeyN', key: 'n' },
-            { id: 'compendio', selector: '.panel-compendium', layoutKey: 'panel-compendium', code: 'Numpad3', key: 'n3' },
+            {
+                id: 'compendio',
+                selector: '.panel-compendium',
+                layoutKey: 'panel-compendium',
+                code: 'Numpad3',
+                key: 'n3',
+            },
             { id: 'oficios', selector: '.panel-professions', layoutKey: 'panel-professions', code: 'Minus', key: '-' },
             { id: 'mapa', selector: '.panel-worldmap', layoutKey: 'panel-worldmap', code: 'KeyM', key: 'm' },
         ];
@@ -1528,12 +1575,19 @@ const scenarios = {
             const restoredAtX = corner % 2 ? Math.abs(restored.right - 1920) <= 1 : Math.abs(restored.left) <= 1;
             const restoredAtY = corner > 1 ? Math.abs(restored.bottom - 1080) <= 1 : Math.abs(restored.top) <= 1;
             if (panel.id === 'mapa') {
-                const centered = Math.abs(restored.left - (1920 - moved.width) / 2) <= 1 && Math.abs(restored.top - (1080 - moved.height) / 2) <= 1;
+                const centered =
+                    Math.abs(restored.left - (1920 - moved.width) / 2) <= 1 &&
+                    Math.abs(restored.top - (1080 - moved.height) / 2) <= 1;
                 const retained = await js(
                     `(()=>{const p=JSON.parse(localStorage.getItem('frankmangames.windows')||'{}')[${JSON.stringify(panel.layoutKey)}];return !!p&&p.fx===${saved.fx}&&p.fy===${saved.fy};})()`,
                 );
-                check(`${label}: apertura centrada y posición conservada`, centered && retained, JSON.stringify(restored));
-            } else check(`${label}: posición restaurada al reabrir`, restoredAtX && restoredAtY, JSON.stringify(restored));
+                check(
+                    `${label}: apertura centrada y posición conservada`,
+                    centered && retained,
+                    JSON.stringify(restored),
+                );
+            } else
+                check(`${label}: posición restaurada al reabrir`, restoredAtX && restoredAtY, JSON.stringify(restored));
             await shot(`jl311-${panel.id}-restaurada`);
             await click(`${panel.selector} .panel-close`);
             await until(`document.querySelector(${selector}).hidden`, 5000, `${panel.id} cerrada al terminar`);
@@ -1579,7 +1633,9 @@ const scenarios = {
 
         const record = async (percent, view, file) => {
             await sleep(250);
-            const state = await js(`({width:innerWidth,height:innerHeight,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale'))})`);
+            const state = await js(
+                `({width:innerWidth,height:innerHeight,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale'))})`,
+            );
             const faults = await uiFaults();
             measurements.push({ percent, view, faults });
             check(
@@ -1623,7 +1679,9 @@ const scenarios = {
             for (
                 let i = 0;
                 i < 3 &&
-                (await js(`!!document.querySelector('.panel-shop')?.offsetParent || !!document.querySelector('.panel-inventory')?.offsetParent`));
+                (await js(
+                    `!!document.querySelector('.panel-shop')?.offsetParent || !!document.querySelector('.panel-inventory')?.offsetParent`,
+                ));
                 i++
             ) {
                 await key('Escape', 'Escape');
@@ -1671,12 +1729,20 @@ const scenarios = {
     async jl347HudAyudas() {
         await resize(1920, 1080);
         await newGame('QA Falcolomba');
-        await until(`!!document.querySelector('.game-hud') && !!document.querySelector('.chat') && !!document.querySelector('.minimap')`, 15000, 'HUD');
+        await until(
+            `!!document.querySelector('.game-hud') && !!document.querySelector('.chat') && !!document.querySelector('.minimap')`,
+            15000,
+            'HUD',
+        );
         await sleep(500);
         const missing = await js(
             `(() => [...document.querySelectorAll('.game-hud button, .sys-menu button, .chat button, .minimap button, .hud-layout-bar button, .emote-pop button')].filter(b => !b.title.trim()).map(b => ({ className: b.className, text: b.textContent.trim() || b.getAttribute('aria-label') || 'sin etiqueta' })))()`,
         );
-        check('JL-347: cada botón del HUD tiene ayuda al pasar el puntero', missing.length === 0, JSON.stringify(missing));
+        check(
+            'JL-347: cada botón del HUD tiene ayuda al pasar el puntero',
+            missing.length === 0,
+            JSON.stringify(missing),
+        );
         await shot('jl347-hud-ayudas');
     },
 
@@ -1731,7 +1797,11 @@ const scenarios = {
             insideHud: [...document.querySelectorAll('.sys-menu, .game-hud')].some(e => e.contains(document.activeElement)),
             visible: document.activeElement?.matches(':focus-visible') === true
         })`);
-        check('JL-407: Tab alcanza el menú o la barra durante la partida', gameTab.action && gameTab.insideHud && gameTab.visible, JSON.stringify(gameTab));
+        check(
+            'JL-407: Tab alcanza el menú o la barra durante la partida',
+            gameTab.action && gameTab.insideHud && gameTab.visible,
+            JSON.stringify(gameTab),
+        );
 
         const slots = await js(`(() => [...document.querySelectorAll('.game-hud .hot-slot')].map(e => ({
             role: e.getAttribute('role'), tabIndex: e.tabIndex, label: e.getAttribute('aria-label')
@@ -1747,7 +1817,11 @@ const scenarios = {
             slot: document.activeElement?.classList.contains('hot-slot'),
             visible: document.activeElement?.matches(':focus-visible') === true
         })`);
-        check('JL-407: Tab recorre las ranuras del HUD con foco visible', slotTab.slot && slotTab.visible, JSON.stringify(slotTab));
+        check(
+            'JL-407: Tab recorre las ranuras del HUD con foco visible',
+            slotTab.slot && slotTab.visible,
+            JSON.stringify(slotTab),
+        );
 
         await js(`(() => {
             window.__jl407Clicks = [];
@@ -1789,7 +1863,9 @@ const scenarios = {
         await until(`window.__jl407Modes.length === 1`, 3000, 'selección de modo');
         check(
             'JL-407: Enter selecciona el modo y devuelve el foco a la ranura',
-            (await js(`window.__jl407Modes[0] === ${JSON.stringify(selectedMode)} && document.activeElement === window.__jl407Slot`)),
+            await js(
+                `window.__jl407Modes[0] === ${JSON.stringify(selectedMode)} && document.activeElement === window.__jl407Slot`,
+            ),
             await js(`window.__jl407Modes[0]`),
         );
         await key('ContextMenu', 'ContextMenu');
@@ -1824,7 +1900,9 @@ const scenarios = {
         await js(`document.querySelector('.game-hud .hud-row-toggles .hud-row-add').focus()`);
         await key('Enter', 'Enter');
         const rowsAfter = await js(shownRows);
-        const addLabel = await js(`document.querySelector('.game-hud .hud-row-toggles .hud-row-add')?.getAttribute('aria-label')`);
+        const addLabel = await js(
+            `document.querySelector('.game-hud .hud-row-toggles .hud-row-add')?.getAttribute('aria-label')`,
+        );
         check(
             'JL-407/PN1-28: «+» de filas responde a Enter y se anuncia',
             rowsAfter === Math.min(3, rowsBefore + 1) && !!addLabel,
@@ -1834,7 +1912,8 @@ const scenarios = {
         await key('Enter', 'Enter');
         check(
             'JL-407: el plegado de la barra de objetos responde a Enter',
-            (await js(`document.querySelector('.game-hud .hud-itembar-fold')?.getAttribute('aria-expanded')`)) === 'false',
+            (await js(`document.querySelector('.game-hud .hud-itembar-fold')?.getAttribute('aria-expanded')`)) ===
+                'false',
         );
 
         await js(`document.querySelector('.game-hud .hud-btn-inventory').focus()`);
@@ -1849,7 +1928,11 @@ const scenarios = {
 
         await js(`document.querySelector('.sys-menu button[aria-label="Opciones"]').focus()`);
         await key('Enter', 'Enter');
-        await until(`!!document.querySelector('.layer-modal .panel.modal')`, 5000, 'Opciones desde el menú del sistema');
+        await until(
+            `!!document.querySelector('.layer-modal .panel.modal')`,
+            5000,
+            'Opciones desde el menú del sistema',
+        );
         const modalFocus = await js(`(() => ({
             inside: document.querySelector('.layer-modal')?.contains(document.activeElement),
             tag: document.activeElement?.tagName
@@ -2049,7 +2132,10 @@ const scenarios = {
         await newGame('QA Prologo', { island: true });
         const scene = `document.querySelector('.story-scene:not([hidden])')`;
         await until(`${scene}?.dataset.scene`, 10000, 'prólogo');
-        for (const [w, h] of [[1920, 1080], [1280, 720]]) {
+        for (const [w, h] of [
+            [1920, 1080],
+            [1280, 720],
+        ]) {
             await resize(w, h);
             await sleep(300);
             const r = await js(
@@ -2081,7 +2167,11 @@ const scenarios = {
         // a un lado a la vista para que confirmar no obligue a caminar antes.
         const reason = () =>
             js(`${W}.previewSpell('storm_swap',{point:${W}.enemies.get(__qa[0]).pos,targetId:__qa[0]}).outReason`);
-        check('Previa: tras un pilar el motivo es la línea de visión', (await reason()) === 'noLineOfSight', String(await reason()));
+        check(
+            'Previa: tras un pilar el motivo es la línea de visión',
+            (await reason()) === 'noLineOfSight',
+            String(await reason()),
+        );
         await js(
             `(() => { const w=${W}, p=w.player.pos, e=w.enemies.get(__qa[0]);
               for (let i=0;i<24;i++) { const a=i*Math.PI/12, at={x:p.x+Math.cos(a)*4.2,y:p.y+Math.sin(a)*4.2};
@@ -2407,38 +2497,65 @@ const scenarios = {
         if (hotbarCount === 0) throw new Error('No hay hechizos de nivel 1 para preparar la barra');
 
         const barView = () =>
-            js(`(() => { const e=document.querySelector('.hud-actionbar'); return {visible:!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0, slots:e?.querySelectorAll('.hot-slot').length??0, occupied:e?.querySelectorAll('.hot-slot:not(.empty)').length??0}; })()`);
+            js(
+                `(() => { const e=document.querySelector('.hud-actionbar'); return {visible:!!e&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0, slots:e?.querySelectorAll('.hot-slot').length??0, occupied:e?.querySelectorAll('.hot-slot:not(.empty)').length??0}; })()`,
+            );
         const checkHotbar = async (label) => {
             const current = await hotbar();
             const view = await barView();
-            check(label, current === hotbarBefore && view.visible && view.occupied > 0, JSON.stringify({ view, current }));
+            check(
+                label,
+                current === hotbarBefore && view.visible && view.occupied > 0,
+                JSON.stringify({ view, current }),
+            );
         };
 
         await js(`${S}.energy.value=0`);
         await js(`${W}.player.health=0`);
         await until(deathShown, 10000, 'pantalla de muerte espectral');
         const deathText = await js(`document.querySelector('.death-modal')?.innerText??''`);
-        check('JL-318: el aviso explica que continúa como espectro junto a la Piedra', deathText.includes('fantasma') && deathText.includes('Piedra Pintada'), deathText);
+        check(
+            'JL-318: el aviso explica que continúa como espectro junto a la Piedra',
+            deathText.includes('fantasma') && deathText.includes('Piedra Pintada'),
+            deathText,
+        );
         await shot('jl318-muerte');
         await button('Continuar como espectro');
         await until(`${W}.character.spectral.active && ${W}.player.alive`, 10000, 'espectro junto a la Piedra');
         await sleep(700);
 
-        const stoneArrival = await js(`(() => { const id=__game.stoneBook.progress.respawn, stone=__game.stones.stones.find(s=>s.id===id), p=${W}.player.pos; return {id, name:stone?.name, distance:stone?Math.hypot(p.x-stone.x,p.y-stone.y):null}; })()`);
-        check('JL-318: el espectro aparece en la Piedra de regreso', stoneArrival.distance !== null && stoneArrival.distance < 10, JSON.stringify(stoneArrival));
-        check('JL-318: sigue vivo y espectral al reaparecer', await js(`${W}.player.alive && ${W}.character.spectral.active`));
+        const stoneArrival = await js(
+            `(() => { const id=__game.stoneBook.progress.respawn, stone=__game.stones.stones.find(s=>s.id===id), p=${W}.player.pos; return {id, name:stone?.name, distance:stone?Math.hypot(p.x-stone.x,p.y-stone.y):null}; })()`,
+        );
+        check(
+            'JL-318: el espectro aparece en la Piedra de regreso',
+            stoneArrival.distance !== null && stoneArrival.distance < 10,
+            JSON.stringify(stoneArrival),
+        );
+        check(
+            'JL-318: sigue vivo y espectral al reaparecer',
+            await js(`${W}.player.alive && ${W}.character.spectral.active`),
+        );
         await checkHotbar('JL-318: la barra sigue asignada junto a la Piedra');
         await shot('jl318-espectro-piedra');
 
-        const altar = await js(`(() => { const p=${W}.player.pos; return [...${W}.content.spectral.resurrectors].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]; })()`);
+        const altar = await js(
+            `(() => { const p=${W}.player.pos; return [...${W}.content.spectral.resurrectors].sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]; })()`,
+        );
         if (!altar) throw new Error('No hay un Alzador disponible para resucitar');
-        await js(`(() => { const p=${W}.player, g=${W}.grid, a=g.center(g.nearestWalkable({x:${altar.x}+6,y:${altar.y}+6})); p.pos.x=a.x; p.pos.y=a.y; p.path=[]; })()`);
+        await js(
+            `(() => { const p=${W}.player, g=${W}.grid, a=g.center(g.nearestWalkable({x:${altar.x}+6,y:${altar.y}+6})); p.pos.x=a.x; p.pos.y=a.y; p.path=[]; })()`,
+        );
         await sleep(1200);
         await shot('jl318-espectro-alzador');
         await button('Guiar al Alzador');
         await until(`!${W}.character.spectral.active`, 30000, 'resurrección en el Alzador');
         await sleep(700);
-        check('JL-318: el Alzador devuelve la forma viva', await js(`${W}.player.alive && !${W}.character.spectral.active`), altar.name);
+        check(
+            'JL-318: el Alzador devuelve la forma viva',
+            await js(`${W}.player.alive && !${W}.character.spectral.active`),
+            altar.name,
+        );
         await checkHotbar('JL-318: la barra sigue asignada después de resucitar');
         await shot('jl318-resucitado');
         const errors = await js(`window.__consola?.errores(20) || ''`);
@@ -2794,7 +2911,11 @@ const scenarios = {
         const after = await js(
             `(() => { const s=${S}, c=s.character, m=s.merchant(${JSON.stringify(merchantId)}); return {gold:c.gold,inventory:c.inventory.slots.map(i=>i?{uid:i.uid,itemId:i.itemId,quantity:i.quantity}:null),stock:m?.stock.map(o=>({itemId:o.item.itemId,quantity:o.quantity}))??[],warning:[...document.querySelectorAll('.toast.warn')].map((toast)=>toast.textContent.trim()).find((text)=>text==='Inventario lleno')??null}; })()`,
         );
-        check('JL-445: la tienda muestra el aviso «Inventario lleno»', after.warning === 'Inventario lleno', JSON.stringify(after));
+        check(
+            'JL-445: la tienda muestra el aviso «Inventario lleno»',
+            after.warning === 'Inventario lleno',
+            JSON.stringify(after),
+        );
         check(
             'JL-445: no se vende ni se cobra con la mochila llena',
             after.gold === before.gold &&
@@ -2802,7 +2923,11 @@ const scenarios = {
                 JSON.stringify(after.stock) === JSON.stringify(before.stock),
             `${before.itemId}: ${before.gold} → ${after.gold} monedas`,
         );
-        check('JL-445: consola sin errores nuevos', consoleErrors.length === 0, consoleErrors.slice(0, 5).join(' | ') || '0');
+        check(
+            'JL-445: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-446: la horquilla del tooltip coincide con la base del ataque y se registra un impacto real. */
@@ -2872,13 +2997,18 @@ const scenarios = {
                 } : null,
             };
         })()`);
-        const tooltipMatches = weapon.displayedRange?.[0] === weapon.weaponRange?.[0] &&
+        const tooltipMatches =
+            weapon.displayedRange?.[0] === weapon.weaponRange?.[0] &&
             weapon.displayedRange?.[1] === weapon.weaponRange?.[1];
         check('JL-446: tooltip y ItemDef muestran la misma horquilla', tooltipMatches, JSON.stringify(weapon));
         const bounds = weapon.tooltipRect;
         check(
             'JL-446: tooltip visible y dentro del viewport',
-            bounds?.visible && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 1920 && bounds.y + bounds.height <= 1080,
+            bounds?.visible &&
+                bounds.x >= 0 &&
+                bounds.y >= 0 &&
+                bounds.x + bounds.width <= 1920 &&
+                bounds.y + bounds.height <= 1080,
             JSON.stringify(bounds),
         );
         check(
@@ -2904,7 +3034,11 @@ const scenarios = {
         })()`);
         const preview = await js(`${W}.previewDamage('basic', ${target.id})`);
         await js(`${W}.commandAttack(${target.id})`);
-        await until(`${W}.enemyById(${target.id})?.health < ${target.health}`, 5000, 'impacto del ataque básico JL-446');
+        await until(
+            `${W}.enemyById(${target.id})?.health < ${target.health}`,
+            5000,
+            'impacto del ataque básico JL-446',
+        );
         const impact = await js(`(() => {
             const w=${W}, e=w.enemyById(${target.id}), before=${target.health};
             const preview=${JSON.stringify(preview)};
@@ -2923,10 +3057,15 @@ const scenarios = {
                 weatherMultiplier: w.weather ? w.weather.damageMultiplier(w.weatherZone(), effect.def.element) : 1,
             };
         })()`);
-        const landedInRange = impact.damage > 0 && impact.damage >= impact.expected[0] && impact.damage <= impact.expected[1];
+        const landedInRange =
+            impact.damage > 0 && impact.damage >= impact.expected[0] && impact.damage <= impact.expected[1];
         check('JL-446: el impacto real cae en el rango calculado por combate', landedInRange, JSON.stringify(impact));
         console.log('     JL-446 cuenta', JSON.stringify({ weapon, impact }));
-        check('JL-446: consola sin errores nuevos', consoleErrors.length === 0, consoleErrors.slice(0, 5).join(' | ') || '0');
+        check(
+            'JL-446: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     async sobrepeso() {
@@ -3013,13 +3152,21 @@ const scenarios = {
         if (!groundItem || enemyId === null) throw new Error('12 enemigos abatidos sin dejar un objeto en el suelo');
         check(
             'Botín: el enemigo muere por ataque básico',
-            await js(`${W}.enemies.get(${enemyId})?.state==='dead' && ${W}.enemyActors.get(${enemyId})?.rewarded===true`),
+            await js(
+                `${W}.enemies.get(${enemyId})?.state==='dead' && ${W}.enemyActors.get(${enemyId})?.rewarded===true`,
+            ),
             `enemigo ${enemyId}`,
         );
-        await until(`!!__game.view.scene.getTransformNodeByName('loot'+${groundItem.id})?.isEnabled()`, 5000, 'objeto visible en el suelo');
+        await until(
+            `!!__game.view.scene.getTransformNodeByName('loot'+${groundItem.id})?.isEnabled()`,
+            5000,
+            'objeto visible en el suelo',
+        );
         check(
             'Botín: el objeto permanece visible en el suelo',
-            await js(`${W}.loot.some(l=>l.id===${groundItem.id} && l.item?.itemId===${JSON.stringify(groundItem.itemId)})`),
+            await js(
+                `${W}.loot.some(l=>l.id===${groundItem.id} && l.item?.itemId===${JSON.stringify(groundItem.itemId)})`,
+            ),
             `${groundItem.name} ×${groundItem.quantity}`,
         );
         await shot('jl313-botin-suelo');
@@ -3203,22 +3350,32 @@ const scenarios = {
                 20000,
                 `${zone.name}: modelo del jefe visible`,
             );
-            await js(`document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · aparece`)}`);
+            await js(
+                `document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · aparece`)}`,
+            );
             await sleep(500);
             check(
                 `RJ-06 ${zone.id}: aparece el jefe en su zona`,
-                await js(`${W}.enemies.get(${spawn.id})?.zoneId === ${JSON.stringify(zone.id)} && !!__game.view.scene.getTransformNodeByName('enemy${spawn.id}')?.isEnabled()`),
+                await js(
+                    `${W}.enemies.get(${spawn.id})?.zoneId === ${JSON.stringify(zone.id)} && !!__game.view.scene.getTransformNodeByName('enemy${spawn.id}')?.isEnabled()`,
+                ),
                 `${bossName}, nivel ${spawn.level}`,
             );
             await shot(`rj06-${zone.id}-aparece`);
 
             const healthBeforeAttack = await js(`${W}.player.health`);
-            await until(`${W}.enemies.get(${spawn.id})?.state === 'telegraph'`, 15000, `${zone.name}: aviso de ataque del jefe`);
+            await until(
+                `${W}.enemies.get(${spawn.id})?.state === 'telegraph'`,
+                15000,
+                `${zone.name}: aviso de ataque del jefe`,
+            );
             const attack = await js(`(() => {
                 const boss = ${W}.enemies.get(${spawn.id});
                 return { state: boss?.state, action: boss?.current?.name ?? null, health: ${W}.player.health };
             })()`);
-            await js(`document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · ataca`)}`);
+            await js(
+                `document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · ataca`)}`,
+            );
             await sleep(100);
             await shot(`rj06-${zone.id}-ataca`);
             await until(
@@ -3261,7 +3418,11 @@ const scenarios = {
                 p.resource = 100000;
                 w.commandAttack(boss.id);
             })()`);
-            await until(`${W}.enemies.get(${spawn.id})?.state === 'dead'`, 15000, `${zone.name}: derrota del jefe por ataque básico`);
+            await until(
+                `${W}.enemies.get(${spawn.id})?.state === 'dead'`,
+                15000,
+                `${zone.name}: derrota del jefe por ataque básico`,
+            );
             const death = await js(`(() => {
                 const boss = ${W}.enemies.get(${spawn.id});
                 return {
@@ -3276,7 +3437,9 @@ const scenarios = {
                 rig.lookToward(75);
                 rig.jumpTo(6);
             })()`);
-            await js(`document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · muere`)}`);
+            await js(
+                `document.querySelector('#rj06-label').textContent = ${JSON.stringify(`${zone.name} · ${bossName} · muere`)}`,
+            );
             await sleep(350);
             check(
                 `RJ-06 ${zone.id}: muere al recibir el ataque básico`,
@@ -3291,15 +3454,18 @@ const scenarios = {
 
     /** JL-340: la interfaz y una partida arrancan aunque se rechace el desbloqueo de audio. */
     async jl340AudioBloqueado() {
-        await until(
-            `!!document.querySelector('[data-testid="new-game"]')`,
-            30000,
-            'portada visible sin audio',
-        );
+        await until(`!!document.querySelector('[data-testid="new-game"]')`, 30000, 'portada visible sin audio');
         await shot('jl340-portada-sin-audio');
         await newGame('QA Sin Audio');
-        await until(`__audio?.audioUnavailable && !__audio.engine`, 5000, 'audio desactivado sin interrumpir la partida');
-        check('Arranque sin audio: personaje y mundo activos', await js(`${S} && ${W}.character.name==='QA Sin Audio'`));
+        await until(
+            `__audio?.audioUnavailable && !__audio.engine`,
+            5000,
+            'audio desactivado sin interrumpir la partida',
+        );
+        check(
+            'Arranque sin audio: personaje y mundo activos',
+            await js(`${S} && ${W}.character.name==='QA Sin Audio'`),
+        );
         check(
             'Arranque sin audio: el contexto rechazado queda desactivado',
             await js(`__audio.audioUnavailable && __audio.engine===null`),
@@ -3600,17 +3766,15 @@ const scenarios = {
         for (const { id, width, height } of viewports) {
             await resize(width, height);
             const viewport = await size();
-            check(
-                `JL-335: viewport ${id}`,
-                viewport.w === width && viewport.h === height,
-                JSON.stringify(viewport),
-            );
+            check(`JL-335: viewport ${id}`, viewport.w === width && viewport.h === height, JSON.stringify(viewport));
             const hud = await js(`(() => {
               const selectors = '.hud-editable, .hud-actionbar, .hud-above, .hud-slots, .hud-bar-centre, .hud-itembar, .hud-log, .minimap, .chat';
               return [...document.querySelectorAll(selectors)].filter(e => getComputedStyle(e).display !== 'none' && e.getClientRects().length)
                 .map(e => { const r=e.getBoundingClientRect(); return {name:e.className.split(' ')[0],left:r.left,top:r.top,right:r.right,bottom:r.bottom}; });
             })()`);
-            const outside = hud.filter((el) => el.left < -1 || el.top < -1 || el.right > width + 1 || el.bottom > height + 1);
+            const outside = hud.filter(
+                (el) => el.left < -1 || el.top < -1 || el.right > width + 1 || el.bottom > height + 1,
+            );
             check(
                 `JL-335: HUD y minimapa dentro en ${id}`,
                 hud.some((el) => el.name === 'minimap') && outside.length === 0,
@@ -3834,9 +3998,7 @@ const scenarios = {
         await js(`document.querySelector('.chat-emotes-open').click()`);
 
         const sendChat = async (text) => {
-            await js(
-                `(()=>{const i=document.querySelector('.chat-input');i.value=${JSON.stringify(text)};})()`,
-            );
+            await js(`(()=>{const i=document.querySelector('.chat-input');i.value=${JSON.stringify(text)};})()`);
             await button('Enviar');
         };
         await sendChat('Mensaje inicial JL-307');
@@ -4212,11 +4374,15 @@ const scenarios = {
                     `${hero.label} ${sex.id}`,
                 );
                 await js('__game.view.player.model.ready?.then(()=>true)');
-                await js(`(()=>{ const w=${W},v=__game.view,p=w.player,g=w.grid; const a=g.center(g.nearestWalkable({x:127,y:130})); p.pos.x=a.x; p.pos.y=a.y; p.prevPos.x=a.x; p.prevPos.y=a.y; p.path=[]; p.speed=0; p.facing=0; p.alive=true; v.rig.mode='manual'; v.rig.pitchDeg=14; v.rig.distance=5; v.rig.jumpTo(5); })()`);
+                await js(
+                    `(()=>{ const w=${W},v=__game.view,p=w.player,g=w.grid; const a=g.center(g.nearestWalkable({x:127,y:130})); p.pos.x=a.x; p.pos.y=a.y; p.prevPos.x=a.x; p.prevPos.y=a.y; p.path=[]; p.speed=0; p.facing=0; p.alive=true; v.rig.mode='manual'; v.rig.pitchDeg=14; v.rig.distance=5; v.rig.jumpTo(5); })()`,
+                );
                 await sleep(500);
 
                 for (const pose of poses) {
-                    await js(`(()=>{ const p=${W}.player,v=__game.view.player; p.alive=true; p.path=[]; p.speed=0; p.facing=0; v.reset(); v.oneShot=${JSON.stringify(pose.state === 'run' ? 'run' : null)}; v.model.play(${JSON.stringify(pose.state)},{restart:true}); })()`);
+                    await js(
+                        `(()=>{ const p=${W}.player,v=__game.view.player; p.alive=true; p.path=[]; p.speed=0; p.facing=0; v.reset(); v.oneShot=${JSON.stringify(pose.state === 'run' ? 'run' : null)}; v.model.play(${JSON.stringify(pose.state)},{restart:true}); })()`,
+                    );
                     await until(
                         `__game.view.player.model.state===${JSON.stringify(pose.state)}`,
                         8000,
@@ -4224,17 +4390,15 @@ const scenarios = {
                     );
 
                     for (const view of views) {
-                        await js(`(()=>{ const r=__game.view.rig; r.yawDeg=${view.yaw}; r.pitchDeg=14; r.distance=5; r.jumpTo(5); })()`);
+                        await js(
+                            `(()=>{ const r=__game.view.rig; r.yawDeg=${view.yaw}; r.pitchDeg=14; r.distance=5; r.jumpTo(5); })()`,
+                        );
                         await sleep(180);
                         const observed = await js(
                             `(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled()}))()`,
                         );
                         const ok = observed.state === pose.state && observed.file === expectedFile && observed.visible;
-                        check(
-                            `JL-403 ${hero.label} ${sex.id} ${pose.id} ${view.id}`,
-                            ok,
-                            JSON.stringify(observed),
-                        );
+                        check(`JL-403 ${hero.label} ${sex.id} ${pose.id} ${view.id}`, ok, JSON.stringify(observed));
                         const file = `jl403-${hero.model}-${sex.id}-${pose.id}-${view.id}`;
                         await shot(file);
                         captures.push({
@@ -4299,7 +4463,9 @@ const scenarios = {
                     `${hero.label} ${sex.label}`,
                 );
                 await js('__game.view.player.model.ready?.then(()=>true)');
-                await js(`(()=>{ const w=${W},v=__game.view; const p=w.player; const g=w.grid; const a=g.center(g.nearestWalkable({x:127,y:130})); p.pos.x=a.x; p.pos.y=a.y; p.prevPos.x=a.x; p.prevPos.y=a.y; p.path=[]; p.speed=0; p.facing=0; p.alive=true; v.rig.mode='manual'; v.rig.pitchDeg=14; v.rig.distance=5; })()`);
+                await js(
+                    `(()=>{ const w=${W},v=__game.view; const p=w.player; const g=w.grid; const a=g.center(g.nearestWalkable({x:127,y:130})); p.pos.x=a.x; p.pos.y=a.y; p.prevPos.x=a.x; p.prevPos.y=a.y; p.path=[]; p.speed=0; p.facing=0; p.alive=true; v.rig.mode='manual'; v.rig.pitchDeg=14; v.rig.distance=5; })()`,
+                );
                 await sleep(500);
 
                 const clipStates = poses.filter((pose) => pose.id !== 'mount');
@@ -4317,7 +4483,11 @@ const scenarios = {
                         const mount = await js(
                             `(()=>{ const c=${W}.character; if(c.equipment.slots.mount) ${S}.unequip('mount'); c.give('mount_dev_crestalba'); const item=c.inventory.slots.find(s=>s?.itemId==='mount_dev_crestalba'); return item ? ${S}.equip(item.uid,'mount') : {ok:false,reason:'montura de prueba ausente'}; })()`,
                         );
-                        check(`JL-322 ${hero.label} ${sex.label}: montar disponible`, mount.ok, mount.reason ?? 'equipada');
+                        check(
+                            `JL-322 ${hero.label} ${sex.label}: montar disponible`,
+                            mount.ok,
+                            mount.reason ?? 'equipada',
+                        );
                         await until(
                             `__game.view.scene.meshes.some(m=>m.name.startsWith('mount:')) && ${W}.character.equipment.get('mount')?.itemId==='mount_dev_crestalba'`,
                             20000,
@@ -4325,13 +4495,17 @@ const scenarios = {
                         );
                     }
                     for (const view of views) {
-                        await js(`(()=>{ const p=${W}.player; p.alive=true; p.path=[]; p.speed=0; p.facing=0; __game.view.player.reset(); })()`);
+                        await js(
+                            `(()=>{ const p=${W}.player; p.alive=true; p.path=[]; p.speed=0; p.facing=0; __game.view.player.reset(); })()`,
+                        );
 
                         if (pose.id === 'walk') {
                             await js(`${W}.commandMove({x:${W}.player.pos.x+8,y:${W}.player.pos.y})`);
                             await js(`${W}.player.speed=2.5`);
                         } else if (pose.id === 'run') {
-                            await js(`(()=>{ const v=__game.view.player; v.oneShot='run'; v.model.play('run',{restart:true}); })()`);
+                            await js(
+                                `(()=>{ const v=__game.view.player; v.oneShot='run'; v.model.play('run',{restart:true}); })()`,
+                            );
                         } else if (pose.id === 'attack') {
                             await js(`__game.view.player.onGameEvent({type:'cast',ability:'basic'})`);
                         } else if (pose.id === 'cast') {
@@ -4339,7 +4513,9 @@ const scenarios = {
                         } else if (pose.id === 'hit') {
                             await js(`__game.view.player.onGameEvent({type:'damage',toPlayer:true})`);
                         } else if (pose.id === 'death') {
-                            await js(`(()=>{ const v=__game.view.player; v.oneShot='death'; v.model.play('death',{restart:true}); })()`);
+                            await js(
+                                `(()=>{ const v=__game.view.player; v.oneShot='death'; v.model.play('death',{restart:true}); })()`,
+                            );
                         }
 
                         const mounted = pose.id === 'mount';
@@ -4354,14 +4530,20 @@ const scenarios = {
                         const yaw = mounted && view.id === 'frente' ? 240 : view.yaw;
                         const pitch = mounted ? 17 : 14;
                         const distance = mounted ? 6 : 5;
-                        await js(`(()=>{ const r=__game.view.rig; r.yawDeg=${yaw}; r.pitchDeg=${pitch}; r.distance=${distance}; r.jumpTo(${distance}); })()`);
+                        await js(
+                            `(()=>{ const r=__game.view.rig; r.yawDeg=${yaw}; r.pitchDeg=${pitch}; r.distance=${distance}; r.jumpTo(${distance}); })()`,
+                        );
                         await sleep(80);
 
                         const observed = await js(
                             `(()=>({state:__game.view.player.model.state, file:__game.view.player.model.entry.file, mounted:${W}.character.equipment.get('mount')?.itemId==='mount_dev_crestalba', riderRoot:__game.view.scene.transformNodes.some(n=>n.name.endsWith('rider_root')), ridePose:__game.view.player.model.pose==='ride', playerVisible:__game.view.player.model.root.isEnabled()}))()`,
                         );
                         const ok = mounted
-                            ? observed.mounted && observed.riderRoot && observed.ridePose && observed.playerVisible && observed.state === 'idle'
+                            ? observed.mounted &&
+                              observed.riderRoot &&
+                              observed.ridePose &&
+                              observed.playerVisible &&
+                              observed.state === 'idle'
                             : observed.state === expectedState;
                         check(
                             `JL-322 ${hero.label} ${sex.label}: ${pose.label} ${view.id}`,
@@ -4428,7 +4610,11 @@ const scenarios = {
         const median = (values) => {
             const sorted = [...values].sort((a, b) => a - b);
             const middle = Math.floor(sorted.length / 2);
-            return sorted.length === 0 ? null : sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+            return sorted.length === 0
+                ? null
+                : sorted.length % 2
+                  ? sorted[middle]
+                  : (sorted[middle - 1] + sorted[middle]) / 2;
         };
         const contacts = (samples, foot) => {
             const floor = Math.min(...samples.map((sample) => sample[foot].y));
@@ -4442,7 +4628,13 @@ const scenarios = {
                 const seconds = (last.ms - first.ms) / 1000;
                 const distance = Math.abs(last[foot].forward - first[foot].forward);
                 if (end - start >= 2 && seconds >= 0.04) {
-                    intervals.push({ seconds, distance, speed: distance / seconds, phaseStart: first.phase, phaseEnd: last.phase });
+                    intervals.push({
+                        seconds,
+                        distance,
+                        speed: distance / seconds,
+                        phaseStart: first.phase,
+                        phaseEnd: last.phase,
+                    });
                 }
                 start = -1;
             };
@@ -4474,7 +4666,13 @@ const scenarios = {
                 );
                 check(
                     `JL-323 ${hero.label} ${sex.label}: modelo, clips y pies`,
-                    info.file === expectedFile && info.runSpeed > 0 && info.hasWalk && info.hasRun && info.hasFeet && info.walkSeconds > 0 && info.runSeconds > 0,
+                    info.file === expectedFile &&
+                        info.runSpeed > 0 &&
+                        info.hasWalk &&
+                        info.hasRun &&
+                        info.hasFeet &&
+                        info.walkSeconds > 0 &&
+                        info.runSeconds > 0,
                     JSON.stringify(info),
                 );
 
@@ -4485,9 +4683,8 @@ const scenarios = {
                     const left = contacts(measured.samples, 'left');
                     const right = contacts(measured.samples, 'right');
                     const targetSpeed = targetSpeeds[gait];
-                    const configuredNatural = gait === 'walk'
-                        ? measured.runSpeed * (info.runSeconds / info.walkSeconds)
-                        : measured.runSpeed;
+                    const configuredNatural =
+                        gait === 'walk' ? measured.runSpeed * (info.runSeconds / info.walkSeconds) : measured.runSpeed;
                     const leftRequiredFactor = left.medianSpeed > 0 ? targetSpeed / left.medianSpeed : null;
                     const rightRequiredFactor = right.medianSpeed > 0 ? targetSpeed / right.medianSpeed : null;
                     const currentFactor = Math.max(0.3, targetSpeed / configuredNatural);
@@ -4510,8 +4707,18 @@ const scenarios = {
                     });
                     check(
                         `JL-323 ${hero.label} ${sex.label} ${gait}: apoyos y muestras`,
-                        measured.samples.length >= 30 && left.intervals.length >= 2 && right.intervals.length >= 2 && Number.isFinite(left.medianSpeed) && Number.isFinite(right.medianSpeed),
-                        JSON.stringify({ samples: measured.samples.length, left: left.intervals.length, right: right.intervals.length, leftSpeed: left.medianSpeed, rightSpeed: right.medianSpeed }),
+                        measured.samples.length >= 30 &&
+                            left.intervals.length >= 2 &&
+                            right.intervals.length >= 2 &&
+                            Number.isFinite(left.medianSpeed) &&
+                            Number.isFinite(right.medianSpeed),
+                        JSON.stringify({
+                            samples: measured.samples.length,
+                            left: left.intervals.length,
+                            right: right.intervals.length,
+                            leftSpeed: left.medianSpeed,
+                            rightSpeed: right.medianSpeed,
+                        }),
                     );
                     await js(
                         `(()=>{ const a=__game.view.player,m=a.model,g=m.groups.get(${JSON.stringify(gait)}); a.oneShot=${JSON.stringify(gait)}; m.play(${JSON.stringify(gait)},{restart:true}); g.speedRatio=1; })()`,
@@ -4522,13 +4729,15 @@ const scenarios = {
             }
         }
 
-        const fmt = (value) => Number.isFinite(value) ? value.toFixed(3) : 'n/d';
+        const fmt = (value) => (Number.isFinite(value) ? value.toFixed(3) : 'n/d');
         const rows = [
             '| Héroe | Sexo | Clip | Velocidad ref. (m/s) | Apoyos L/R | Pie izq. a 1× (m/s) | Pie der. a 1× (m/s) | Factor necesario L/R | Factor runtime |',
             '|---|---|---|---:|---:|---:|---:|---:|---:|',
         ];
         for (const item of measurements) {
-            rows.push(`| ${item.hero} | ${item.sex} | ${item.gait} | ${fmt(item.targetSpeed)} | ${item.feet.left.intervals.length}/${item.feet.right.intervals.length} | ${fmt(item.leftFootSpeed)} | ${fmt(item.rightFootSpeed)} | ${fmt(item.leftRequiredFactor)} / ${fmt(item.rightRequiredFactor)} | ${fmt(item.currentFactor)} |`);
+            rows.push(
+                `| ${item.hero} | ${item.sex} | ${item.gait} | ${fmt(item.targetSpeed)} | ${item.feet.left.intervals.length}/${item.feet.right.intervals.length} | ${fmt(item.leftFootSpeed)} | ${fmt(item.rightFootSpeed)} | ${fmt(item.leftRequiredFactor)} / ${fmt(item.rightRequiredFactor)} | ${fmt(item.currentFactor)} |`,
+            );
         }
         fs.writeFileSync(path.join(outDir, 'muestras.json'), JSON.stringify(measurements, null, 2));
         fs.writeFileSync(
@@ -4574,7 +4783,9 @@ const scenarios = {
                 const clipInfo = await js(
                     `(()=>{ const m=__game.view.player.model; const states=['idle','walk','run','attack']; return {file:m.entry.file,clips:Object.fromEntries(states.map(s=>[s,{available:m.hasClip(s),seconds:m.clipSeconds(s)}]))}; })()`,
                 );
-                const clipsAvailable = Object.values(clipInfo.clips).every((clip) => clip.available && clip.seconds > 0);
+                const clipsAvailable = Object.values(clipInfo.clips).every(
+                    (clip) => clip.available && clip.seconds > 0,
+                );
                 check(
                     `JL-324 ${hero.label} ${sex.label}: clips requeridos`,
                     clipInfo.file === expectedFile && clipsAvailable,
@@ -4643,8 +4854,7 @@ const scenarios = {
                 }
 
                 const validFrames = frames.filter((frame) => frame.data);
-                if (validFrames.length < 2)
-                    throw new Error(`Screencast vacío para ${hero.label} ${sex.label}`);
+                if (validFrames.length < 2) throw new Error(`Screencast vacío para ${hero.label} ${sex.label}`);
                 const times = validFrames.map((frame) => {
                     const timestamp = Number(frame.timestamp) * 1000;
                     return Number.isFinite(timestamp) && Math.abs(timestamp - frame.receivedAt) < 2000
@@ -4675,12 +4885,15 @@ const scenarios = {
 
                 const transitions = sequence.marks.map((mark) => ({
                     ...mark,
-                    videoFrame: Math.max(0, Math.min(outputFrames.length - 1, Math.round(((mark.timeEpochMs - startTime) * 60) / 1000))),
+                    videoFrame: Math.max(
+                        0,
+                        Math.min(outputFrames.length - 1, Math.round(((mark.timeEpochMs - startTime) * 60) / 1000)),
+                    ),
                 }));
                 const transitionOrderOk =
                     transitions.length === expectedTransitions.length &&
-                    expectedTransitions.every(([from, to], index) =>
-                        transitions[index]?.from === from && transitions[index]?.to === to,
+                    expectedTransitions.every(
+                        ([from, to], index) => transitions[index]?.from === from && transitions[index]?.to === to,
                     );
                 check(
                     `JL-324 ${hero.label} ${sex.label}: secuencia y marcas`,
@@ -4698,11 +4911,7 @@ const scenarios = {
                     videoInfo.avg_frame_rate === '60/1' &&
                     videoInfo.width === 960 &&
                     videoInfo.height === 540;
-                check(
-                    `JL-324 ${hero.label} ${sex.label}: MP4 H.264 a 60 fps`,
-                    videoRateOk,
-                    JSON.stringify(videoInfo),
-                );
+                check(`JL-324 ${hero.label} ${sex.label}: MP4 H.264 a 60 fps`, videoRateOk, JSON.stringify(videoInfo));
                 reports.push({
                     hero: hero.label,
                     sex: sex.label,
@@ -4883,8 +5092,15 @@ const scenarios = {
         ];
         const captures = [];
         const observations = [];
-        check('JL-326: catálogo de conjuntos leído', outfits.length === Object.keys(sets).length, `${outfits.length}/${Object.keys(sets).length}`);
-        check('JL-326: cada conjunto tiene piezas', outfits.every((outfit) => outfit.items.length > 0));
+        check(
+            'JL-326: catálogo de conjuntos leído',
+            outfits.length === Object.keys(sets).length,
+            `${outfits.length}/${Object.keys(sets).length}`,
+        );
+        check(
+            'JL-326: cada conjunto tiene piezas',
+            outfits.every((outfit) => outfit.items.length > 0),
+        );
         check(
             'JL-326: clase seleccionada válida',
             selectedClasses.length === (classFilter ? 1 : classes.length),
@@ -4931,7 +5147,9 @@ const scenarios = {
                         JSON.stringify(equipped),
                     );
                     if (!equipped.ok)
-                        throw new Error(`No se pudo equipar el conjunto ${outfit.id} en ${hero.label} ${sex.label}: ${JSON.stringify(equipped)}`);
+                        throw new Error(
+                            `No se pudo equipar el conjunto ${outfit.id} en ${hero.label} ${sex.label}: ${JSON.stringify(equipped)}`,
+                        );
 
                     await sleep(250);
                     const gearMeshes = await js(
@@ -4996,12 +5214,13 @@ const scenarios = {
                 }));
             if (tiles.length === 0) continue;
             const imageUrl = (file) =>
-                new URL(
-                    `/${path.relative(process.cwd(), path.resolve(outDir, file)).split(path.sep).join('/')}`,
-                    url,
-                ).href;
+                new URL(`/${path.relative(process.cwd(), path.resolve(outDir, file)).split(path.sep).join('/')}`, url)
+                    .href;
             const escapeHtml = (text) =>
-                String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+                String(text).replace(
+                    /[&<>"']/g,
+                    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
+                );
             const sheetHtml = `<style>html,body{margin:0;width:100%;height:100%;background:#151515;color:#fff;font:12px Arial,sans-serif}main{width:1920px;display:grid;grid-template-columns:repeat(4,480px)}figure{margin:0;min-width:0;background:#202020;border:1px solid #444}figcaption{height:28px;line-height:28px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}section{display:flex}img{width:239px;height:135px;object-fit:contain;background:#111}</style><main>${tiles.map((tile) => `<figure><figcaption>${escapeHtml(tile.label)}</figcaption><section><img src="${imageUrl(tile.walk)}"><img src="${imageUrl(tile.run)}"></section></figure>`).join('')}</main>`;
             await resize(1920, Math.max(1080, Math.ceil(tiles.length / 4) * 165));
             await js(`document.body.innerHTML=${JSON.stringify(sheetHtml)}`);
@@ -5050,7 +5269,8 @@ const scenarios = {
             outfitItems.length === requiredSlots.length &&
             requiredSlots.every((slot) => outfitItems.some((item) => item.slot === slot));
         check('JL-434: ajuar completo con ocho ranuras', complete, JSON.stringify(outfitItems));
-        if (!complete) throw new Error(`El ajuar diablica_espeja no cubre las ocho ranuras: ${JSON.stringify(outfitItems)}`);
+        if (!complete)
+            throw new Error(`El ajuar diablica_espeja no cubre las ocho ranuras: ${JSON.stringify(outfitItems)}`);
 
         const captures = [];
         for (const hero of classes) {
@@ -5083,7 +5303,9 @@ const scenarios = {
                 })()`);
                 check(`JL-434 ${hero.model} ${sex.id}: ocho piezas equipadas`, equipped.ok, JSON.stringify(equipped));
                 if (!equipped.ok)
-                    throw new Error(`No se pudo equipar el ajuar en ${hero.label} ${sex.id}: ${JSON.stringify(equipped)}`);
+                    throw new Error(
+                        `No se pudo equipar el ajuar en ${hero.label} ${sex.id}: ${JSON.stringify(equipped)}`,
+                    );
 
                 await sleep(250);
                 const gearMeshes = await js(
@@ -5098,7 +5320,9 @@ const scenarios = {
                     JSON.stringify({ visiblePieces, gearMeshes }),
                 );
                 if (visiblePieces.length !== outfitItems.length)
-                    throw new Error(`Faltan mallas del ajuar en ${hero.label} ${sex.id}: ${JSON.stringify({ visiblePieces, gearMeshes })}`);
+                    throw new Error(
+                        `Faltan mallas del ajuar en ${hero.label} ${sex.id}: ${JSON.stringify({ visiblePieces, gearMeshes })}`,
+                    );
 
                 await js(`(()=>{
                   const w=${W},v=__game.view,p=w.player,g=w.grid,a=g.center(g.nearestWalkable({x:127,y:130}));
@@ -5110,14 +5334,19 @@ const scenarios = {
                 await until(`__game.view.player.model.state==='idle'`, 8000, `${hero.label} ${sex.id} reposo`);
 
                 for (const view of views) {
-                    await js(`(()=>{const r=__game.view.rig;r.yawDeg=${view.yaw};r.pitchDeg=14;r.distance=5;r.jumpTo(5);})()`);
+                    await js(
+                        `(()=>{const r=__game.view.rig;r.yawDeg=${view.yaw};r.pitchDeg=14;r.distance=5;r.jumpTo(5);})()`,
+                    );
                     await sleep(220);
                     const observed = await js(
                         `(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled()}))()`,
                     );
                     const ok = observed.state === 'idle' && observed.file === expectedFile && observed.visible;
                     check(`JL-434 ${hero.model} ${sex.id} ${view.id}`, ok, JSON.stringify(observed));
-                    if (!ok) throw new Error(`Vista inválida para ${hero.label} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`);
+                    if (!ok)
+                        throw new Error(
+                            `Vista inválida para ${hero.label} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`,
+                        );
                     const file = `jl434-${hero.model}-${sex.id}-${view.id}`;
                     await shot(file);
                     captures.push({
@@ -5138,7 +5367,11 @@ const scenarios = {
             }
         }
 
-        check('JL-434: capturas de frente, perfil y espalda para seis modelos', captures.length === 18, `${captures.length}/18`);
+        check(
+            'JL-434: capturas de frente, perfil y espalda para seis modelos',
+            captures.length === 18,
+            `${captures.length}/18`,
+        );
         fs.writeFileSync(path.join(outDir, 'capturas.json'), JSON.stringify(captures, null, 2));
     },
 
@@ -5232,7 +5465,9 @@ const scenarios = {
 
                 const meshExpression = `__game.view.player.model.meshes.some(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})&&m.isEnabled()&&m.isVisible&&m.getTotalVertices()>0)`;
                 await until(meshExpression, 20000, `malla visible ${item.id}`);
-                const meshes = await js(`__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`);
+                const meshes = await js(
+                    `__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`,
+                );
 
                 for (const view of views) {
                     await js(`(()=>{
@@ -5245,7 +5480,8 @@ const scenarios = {
                     );
                     const valid = observed.state === 'idle' && observed.visible;
                     check(`JL-435 ${item.id} ${view.id}: modelo visible`, valid, JSON.stringify(observed));
-                    if (!valid) throw new Error(`Vista inválida para ${item.id} ${view.id}: ${JSON.stringify(observed)}`);
+                    if (!valid)
+                        throw new Error(`Vista inválida para ${item.id} ${view.id}: ${JSON.stringify(observed)}`);
                     const file = `jl435-${slot}-${item.id}-${view.id}`;
                     await shot(file);
                     captures.push({
@@ -5301,8 +5537,13 @@ const scenarios = {
         const selected = select(seed);
         const reproducible = JSON.stringify(selected) === JSON.stringify(select(seed));
         const complete = selected.length === sampleSize && new Set(selected.map((item) => item.id)).size === sampleSize;
-        check('JL-460: muestra reproducible de diez mochilas distintas', reproducible && complete, JSON.stringify(selected.map((item) => item.id)));
-        if (!reproducible || !complete) throw new Error(`La selección JL-460 no contiene diez mochilas distintas: ${JSON.stringify(selected)}`);
+        check(
+            'JL-460: muestra reproducible de diez mochilas distintas',
+            reproducible && complete,
+            JSON.stringify(selected.map((item) => item.id)),
+        );
+        if (!reproducible || !complete)
+            throw new Error(`La selección JL-460 no contiene diez mochilas distintas: ${JSON.stringify(selected)}`);
 
         await newGame('QA Mochilas', { classId: 'ember_vanguard' });
         const sexes = [
@@ -5353,14 +5594,22 @@ const scenarios = {
                 })()`);
                 const equippedCorrectly = equipped.ok && equipped.itemId === item.id;
                 check(`JL-460 ${item.id} ${sex.id}: equipada`, equippedCorrectly, JSON.stringify(equipped));
-                if (!equippedCorrectly) throw new Error(`No se pudo equipar ${item.id} en ${sex.id}: ${JSON.stringify(equipped)}`);
+                if (!equippedCorrectly)
+                    throw new Error(`No se pudo equipar ${item.id} en ${sex.id}: ${JSON.stringify(equipped)}`);
 
                 const meshExpression = `__game.view.player.model.meshes.some(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})&&m.isEnabled()&&m.isVisible&&m.getTotalVertices()>0)`;
                 await until(meshExpression, 20000, `malla visible ${item.id} ${sex.id}`);
-                const meshes = await js(`__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`);
+                const meshes = await js(
+                    `__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`,
+                );
                 const visibleMeshes = meshes.filter((mesh) => mesh.enabled && mesh.visible && mesh.vertices > 0);
-                check(`JL-460 ${item.id} ${sex.id}: malla puesta visible`, visibleMeshes.length > 0, JSON.stringify(meshes));
-                if (!visibleMeshes.length) throw new Error(`No se ve ${item.id} en ${sex.id}: ${JSON.stringify(meshes)}`);
+                check(
+                    `JL-460 ${item.id} ${sex.id}: malla puesta visible`,
+                    visibleMeshes.length > 0,
+                    JSON.stringify(meshes),
+                );
+                if (!visibleMeshes.length)
+                    throw new Error(`No se ve ${item.id} en ${sex.id}: ${JSON.stringify(meshes)}`);
 
                 for (const view of views) {
                     await js(`(()=>{
@@ -5368,19 +5617,45 @@ const scenarios = {
                       document.querySelector('#qa-jl460-label').textContent=${JSON.stringify(`${item.name} · ${item.id}\nCentinela ${sex.id} · ${view.id}`)};
                     })()`);
                     await sleep(350);
-                    const observed = await js(`(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled(),equipped:__game.session.character.equipment.get('back')?.itemId??null}))()`);
-                    const valid = observed.state === 'idle' && observed.file === expectedFile && observed.visible && observed.equipped === item.id;
+                    const observed = await js(
+                        `(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled(),equipped:__game.session.character.equipment.get('back')?.itemId??null}))()`,
+                    );
+                    const valid =
+                        observed.state === 'idle' &&
+                        observed.file === expectedFile &&
+                        observed.visible &&
+                        observed.equipped === item.id;
                     check(`JL-460 ${item.id} ${sex.id} ${view.id}: vista válida`, valid, JSON.stringify(observed));
-                    if (!valid) throw new Error(`Vista inválida para ${item.id} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`);
+                    if (!valid)
+                        throw new Error(
+                            `Vista inválida para ${item.id} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`,
+                        );
                     const file = `jl460-${item.id}-${sex.id}-${view.id}`;
                     await shot(file);
-                    captures.push({ screenshot: `${file}.jpg`, id: item.id, name: item.name, sex: sex.id, modelFile: expectedFile, view: view.id, yaw: view.yaw, meshes, ...observed });
+                    captures.push({
+                        screenshot: `${file}.jpg`,
+                        id: item.id,
+                        name: item.name,
+                        sex: sex.id,
+                        modelFile: expectedFile,
+                        view: view.id,
+                        yaw: view.yaw,
+                        meshes,
+                        ...observed,
+                    });
                 }
             }
         }
 
-        check('JL-460: diez mochilas en ambos sexos, espalda y perfil', captures.length === 40, `${captures.length}/40`);
-        fs.writeFileSync(path.join(outDir, 'capturas.json'), JSON.stringify({ seed, sampleSize, selected, captures }, null, 2));
+        check(
+            'JL-460: diez mochilas en ambos sexos, espalda y perfil',
+            captures.length === 40,
+            `${captures.length}/40`,
+        );
+        fs.writeFileSync(
+            path.join(outDir, 'capturas.json'),
+            JSON.stringify({ seed, sampleSize, selected, captures }, null, 2),
+        );
     },
 
     /** JL-461: una silueta de tocado en cada uno de los seis héroes. */
@@ -5469,13 +5744,21 @@ const scenarios = {
                       return {ok:result.ok,reason:result.reason??null,itemId:c.equipment.get('head')?.itemId??null};
                     })()`);
                     const equippedCorrectly = equipped.ok && equipped.itemId === item.itemId;
-                    check(`JL-461 ${item.id} ${hero.label} ${sex.id}: equipado`, equippedCorrectly, JSON.stringify(equipped));
+                    check(
+                        `JL-461 ${item.id} ${hero.label} ${sex.id}: equipado`,
+                        equippedCorrectly,
+                        JSON.stringify(equipped),
+                    );
                     if (!equippedCorrectly)
-                        throw new Error(`No se pudo equipar ${item.itemId} en ${hero.label} ${sex.id}: ${JSON.stringify(equipped)}`);
+                        throw new Error(
+                            `No se pudo equipar ${item.itemId} en ${hero.label} ${sex.id}: ${JSON.stringify(equipped)}`,
+                        );
 
                     const meshExpression = `__game.view.player.model.meshes.some(m=>m.name.includes(${JSON.stringify(`obj_${item.itemId}`)})&&m.isEnabled()&&m.isVisible&&m.getTotalVertices()>0)`;
                     await until(meshExpression, 20000, `malla visible ${item.itemId} ${hero.label} ${sex.id}`);
-                    const meshes = await js(`__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.itemId}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`);
+                    const meshes = await js(
+                        `__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.itemId}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))`,
+                    );
                     const visibleMeshes = meshes.filter((mesh) => mesh.enabled && mesh.visible && mesh.vertices > 0);
                     check(
                         `JL-461 ${item.id} ${hero.label} ${sex.id}: malla puesta visible`,
@@ -5483,7 +5766,9 @@ const scenarios = {
                         JSON.stringify(meshes),
                     );
                     if (!visibleMeshes.length)
-                        throw new Error(`No se ve ${item.itemId} en ${hero.label} ${sex.id}: ${JSON.stringify(meshes)}`);
+                        throw new Error(
+                            `No se ve ${item.itemId} en ${hero.label} ${sex.id}: ${JSON.stringify(meshes)}`,
+                        );
 
                     for (const view of views) {
                         await js(`(()=>{
@@ -5499,15 +5784,24 @@ const scenarios = {
                             `reposo ${item.itemId} ${hero.label} ${sex.id} ${view.id}`,
                         );
                         await sleep(300);
-                        const observed = await js(`(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled(),equipped:__game.session.character.equipment.get('head')?.itemId??null,pathLength:${W}.player.path.length,speed:${W}.player.speed}))()`);
-                        const valid = observed.state === 'idle' && observed.file === expectedFile && observed.visible && observed.equipped === item.itemId && observed.pathLength === 0;
+                        const observed = await js(
+                            `(()=>({state:__game.view.player.model.state,file:__game.view.player.model.entry.file,visible:__game.view.player.model.root.isEnabled(),equipped:__game.session.character.equipment.get('head')?.itemId??null,pathLength:${W}.player.path.length,speed:${W}.player.speed}))()`,
+                        );
+                        const valid =
+                            observed.state === 'idle' &&
+                            observed.file === expectedFile &&
+                            observed.visible &&
+                            observed.equipped === item.itemId &&
+                            observed.pathLength === 0;
                         check(
                             `JL-461 ${item.id} ${hero.label} ${sex.id} ${view.id}: vista válida`,
                             valid,
                             JSON.stringify(observed),
                         );
                         if (!valid)
-                            throw new Error(`Vista inválida para ${item.itemId} ${hero.label} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`);
+                            throw new Error(
+                                `Vista inválida para ${item.itemId} ${hero.label} ${sex.id} ${view.id}: ${JSON.stringify(observed)}`,
+                            );
                         const file = `jl461-${item.id.replaceAll(' ', '-')}-${hero.model}-${sex.id}-${view.id}`;
                         await shot(file);
                         captures.push({
@@ -5529,8 +5823,15 @@ const scenarios = {
             }
         }
 
-        check('JL-461: diez siluetas en los seis héroes, frente y perfil', captures.length === 120, `${captures.length}/120`);
-        fs.writeFileSync(path.join(outDir, 'capturas.json'), JSON.stringify({ silhouettes: selected, heroes, sexes, views, captures }, null, 2));
+        check(
+            'JL-461: diez siluetas en los seis héroes, frente y perfil',
+            captures.length === 120,
+            `${captures.length}/120`,
+        );
+        fs.writeFileSync(
+            path.join(outDir, 'capturas.json'),
+            JSON.stringify({ silhouettes: selected, heroes, sexes, views, captures }, null, 2),
+        );
     },
 
     /** JL-436: muestra reproducible de armas de una y dos manos equipadas en el Centinela. */
@@ -5658,7 +5959,9 @@ const scenarios = {
                   visible:__game.view.player.model.root.isEnabled(),
                   meshes:__game.view.player.model.meshes.filter(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})).map(m=>({name:m.name,enabled:m.isEnabled(),visible:m.isVisible,vertices:m.getTotalVertices()}))
                 }))()`);
-                const visibleMeshes = observed.meshes.filter((mesh) => mesh.enabled && mesh.visible && mesh.vertices > 0);
+                const visibleMeshes = observed.meshes.filter(
+                    (mesh) => mesh.enabled && mesh.visible && mesh.vertices > 0,
+                );
                 const valid = observed.state === 'idle' && observed.visible && visibleMeshes.length > 0;
                 check(`JL-436 ${item.id}: malla puesta visible (${expectedHand})`, valid, JSON.stringify(observed));
                 if (!valid) throw new Error(`No se ve ${item.id} en la mano: ${JSON.stringify(observed)}`);
@@ -5717,7 +6020,9 @@ const scenarios = {
         })()`);
         await sleep(500);
 
-        const before = await js(`(()=>({weapon:${S}.equipment().weapon?.itemId??null,objectMeshes:__game.view.player.model.meshes.filter(m=>m.name.includes('obj_')).map(m=>m.name)}))()`);
+        const before = await js(
+            `(()=>({weapon:${S}.equipment().weapon?.itemId??null,objectMeshes:__game.view.player.model.meshes.filter(m=>m.name.includes('obj_')).map(m=>m.name)}))()`,
+        );
         const networkBefore = assetLoadEvents.length;
         const initialEmpty = before.weapon === null && before.objectMeshes.length === 0;
         check('JL-437: personaje sin equipo antes de la primera prueba', initialEmpty, JSON.stringify(before));
@@ -5743,7 +6048,9 @@ const scenarios = {
                 30000,
                 `${itemId}: modelo equipado visible`,
             );
-            const timing = await js(`(()=>{const m=window.__jl437Measurements[${JSON.stringify(label)}];return {itemId:m.itemId,elapsedMs:+(m.visibleAt-m.startedAt).toFixed(3)};})()`);
+            const timing = await js(
+                `(()=>{const m=window.__jl437Measurements[${JSON.stringify(label)}];return {itemId:m.itemId,elapsedMs:+(m.visibleAt-m.startedAt).toFixed(3)};})()`,
+            );
             measurements.push({ ...timing, label, equip: result });
             await sleep(250);
             return timing;
@@ -5751,7 +6058,10 @@ const scenarios = {
 
         const first = await equipAndMeasure('woodcutter_axe', 'primerEquipo');
         await sleep(250);
-        const loadsAfterFirst = assetLoadEvents.map((load) => ({ ...load, response: load.response ? { ...load.response } : undefined }));
+        const loadsAfterFirst = assetLoadEvents.map((load) => ({
+            ...load,
+            response: load.response ? { ...load.response } : undefined,
+        }));
         await shot('jl437-primer-equipo');
 
         const subsequent = [];
@@ -5759,7 +6069,10 @@ const scenarios = {
         for (const [index, itemId] of laterItems.entries()) {
             subsequent.push(await equipAndMeasure(itemId, `equipoPosterior${index + 1}`));
         }
-        const loadsAfterSubsequent = assetLoadEvents.map((load) => ({ ...load, response: load.response ? { ...load.response } : undefined }));
+        const loadsAfterSubsequent = assetLoadEvents.map((load) => ({
+            ...load,
+            response: load.response ? { ...load.response } : undefined,
+        }));
         await shot('jl437-equipo-posterior');
 
         const median = (values) => {
@@ -6331,7 +6644,9 @@ const scenarios = {
         await until(`!!document.querySelector('.pause-modal')?.offsetParent`, 5000, 'pausa para J-R2');
         await button('Partidas de prueba');
         await until(`!!document.querySelector('.presets-modal')?.offsetParent`, 5000, 'PRE-01 para J-R2');
-        await js(`(() => { const input=document.querySelector('.preset-search'); input.value='nido'; input.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+        await js(
+            `(() => { const input=document.querySelector('.preset-search'); input.value='nido'; input.dispatchEvent(new Event('input',{bubbles:true})); })()`,
+        );
         const found = await js(
             `([...document.querySelectorAll('.preset-row')].some((row)=>row.innerText.includes('Nido de Comején')&&row.innerText.includes('Sabanas de Los Santos')&&row.innerText.includes('nivel 6')))`,
         );
@@ -6394,7 +6709,11 @@ const scenarios = {
         const broken = await js(
             `({nest:${W}.enemies.get(window.__jr2Nest.id)?.state??null,aliveMinions:${W}.enemies.list.filter((e)=>e.summonerId===window.__jr2Nest.id&&e.state!=='dead').length})`,
         );
-        check('J-R2: el nido roto deja sus invocaciones muertas', broken.nest === 'dead' && broken.aliveMinions === 0, JSON.stringify(broken));
+        check(
+            'J-R2: el nido roto deja sus invocaciones muertas',
+            broken.nest === 'dead' && broken.aliveMinions === 0,
+            JSON.stringify(broken),
+        );
         await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 100, y: 945 });
         await sleep(250);
         await shot('jr2-nido-roto');
@@ -6641,7 +6960,10 @@ const scenarios = {
                 Math.hypot(afterRun.pet.x - beforeRun.pet.x, afterRun.pet.y - beforeRun.pet.y) > 2 &&
                 afterRun.distance < 2.6,
             JSON.stringify({
-                playerTravel: Math.hypot(afterRun.player.x - beforeRun.player.x, afterRun.player.y - beforeRun.player.y),
+                playerTravel: Math.hypot(
+                    afterRun.player.x - beforeRun.player.x,
+                    afterRun.player.y - beforeRun.player.y,
+                ),
                 petTravel: Math.hypot(afterRun.pet.x - beforeRun.pet.x, afterRun.pet.y - beforeRun.pet.y),
                 distance: afterRun.distance,
             }),
@@ -6657,7 +6979,9 @@ const scenarios = {
         );
         check(
             'JL-319: conserva la mascota y queda junto al jugador tras viajar',
-            await js(`${S}.character.activePetItemUid===${JSON.stringify(charmUid)} && ${petFor()}!=null && ${petMeshCount()}>0`),
+            await js(
+                `${S}.character.activePetItemUid===${JSON.stringify(charmUid)} && ${petFor()}!=null && ${petMeshCount()}>0`,
+            ),
             JSON.stringify(await petState()),
         );
         await shot('jl319-mascota-tras-viaje');
@@ -6668,11 +6992,7 @@ const scenarios = {
         await sleep(1500);
         await clickMesh('creator-house-door');
         await until('__game.houses.inside', 20000, 'entrar en la casa del creador');
-        await until(
-            `${petFor()} && ${petMeshCount()}>0`,
-            15000,
-            'mascota visible dentro de la casa',
-        );
+        await until(`${petFor()} && ${petMeshCount()}>0`, 15000, 'mascota visible dentro de la casa');
         await until(
             `${petFor()} && Math.hypot(${W}.player.pos.x-${petFor()}.pos.x,${W}.player.pos.y-${petFor()}.pos.y)<2.6`,
             10000,
@@ -6703,8 +7023,12 @@ const scenarios = {
         const afterInsideRun = await petState();
         check(
             'JL-319: la mascota sigue al jugador dentro de la casa',
-            Math.hypot(afterInsideRun.player.x - beforeInsideRun.player.x, afterInsideRun.player.y - beforeInsideRun.player.y) > 3 &&
-                Math.hypot(afterInsideRun.pet.x - beforeInsideRun.pet.x, afterInsideRun.pet.y - beforeInsideRun.pet.y) > 1 &&
+            Math.hypot(
+                afterInsideRun.player.x - beforeInsideRun.player.x,
+                afterInsideRun.player.y - beforeInsideRun.player.y,
+            ) > 3 &&
+                Math.hypot(afterInsideRun.pet.x - beforeInsideRun.pet.x, afterInsideRun.pet.y - beforeInsideRun.pet.y) >
+                    1 &&
                 afterInsideRun.distance < 2.6,
             JSON.stringify({
                 playerTravel: Math.hypot(
@@ -6743,7 +7067,11 @@ const scenarios = {
                 return true;
             })
             .map(([id, item]) => ({ id, model: item.mount?.model ?? 'montura', label: item.name ?? id }));
-        check('JL-328: cada modelo de montura tiene una prueba', mounts.length === 5, `${mounts.length}: ${mounts.map((m) => m.model).join(', ')}`);
+        check(
+            'JL-328: cada modelo de montura tiene una prueba',
+            mounts.length === 5,
+            `${mounts.length}: ${mounts.map((m) => m.model).join(', ')}`,
+        );
 
         await newGame('QA Reposo', { classId: 'ember_vanguard', devMount: true });
         await js(`(()=>{
@@ -6757,8 +7085,14 @@ const scenarios = {
           p.pos.x=a.x;p.pos.y=a.y;p.prevPos.x=a.x;p.prevPos.y=a.y;p.path=[];p.speed=0;p.flight=null;
           v.rig.mode='manual';v.rig.yawDeg=180;v.rig.pitchDeg=14;v.rig.distance=7;v.rig.jumpTo(7);
         })()`);
-        await until(`${W}.pets.length===4 && __game.view.pets.visuals.size===4 && __game.view.scene.meshes.filter(m=>/^pet\\d+:/.test(m.name)&&m.getTotalVertices()>0).length>=4`, 20000, 'cuatro mascotas cargadas');
-        await js(`(()=>{const w=${W},v=__game.view,c=w.player.pos;w.pets.forEach((p,i)=>{const a=i*Math.PI/2+0.5;p.pos.x=c.x+Math.cos(a)*2.4;p.pos.y=c.y+Math.sin(a)*2.4;p.prevPos.x=p.pos.x;p.prevPos.y=p.pos.y;p.path=[];});})()`);
+        await until(
+            `${W}.pets.length===4 && __game.view.pets.visuals.size===4 && __game.view.scene.meshes.filter(m=>/^pet\\d+:/.test(m.name)&&m.getTotalVertices()>0).length>=4`,
+            20000,
+            'cuatro mascotas cargadas',
+        );
+        await js(
+            `(()=>{const w=${W},v=__game.view,c=w.player.pos;w.pets.forEach((p,i)=>{const a=i*Math.PI/2+0.5;p.pos.x=c.x+Math.cos(a)*2.4;p.pos.y=c.y+Math.sin(a)*2.4;p.prevPos.x=p.pos.x;p.prevPos.y=p.pos.y;p.path=[];});})()`,
+        );
         await sleep(500);
 
         const recordRest = async (name, sourceExpression, expectedCount) => {
@@ -6778,8 +7112,20 @@ const scenarios = {
               window.__jl328FinishMonitor=()=>{scene.onAfterRenderObservable.remove(observer);return {renderFrames,tracks:tracks.map(({group,state,lastFrame,...t})=>({...t,playing:!!group?.isPlaying,state:state(),frame:lastFrame}))};};
               return {tracks:tracks.map(t=>({id:t.id,hasClip:!!t.group,clipSeconds:t.clipSeconds,playing:!!t.group?.isPlaying,state:t.state()}))};
             })()`);
-            check(`JL-328 ${name}: clip de reposo disponible`, start.tracks.length === expectedCount && start.tracks.every((track) => track.hasClip && track.playing && track.state === 'idle' && track.clipSeconds > 0), JSON.stringify(start));
-            if (start.tracks.length !== expectedCount || start.tracks.some((track) => !track.hasClip || !track.playing || track.state !== 'idle' || track.clipSeconds <= 0))
+            check(
+                `JL-328 ${name}: clip de reposo disponible`,
+                start.tracks.length === expectedCount &&
+                    start.tracks.every(
+                        (track) => track.hasClip && track.playing && track.state === 'idle' && track.clipSeconds > 0,
+                    ),
+                JSON.stringify(start),
+            );
+            if (
+                start.tracks.length !== expectedCount ||
+                start.tracks.some(
+                    (track) => !track.hasClip || !track.playing || track.state !== 'idle' || track.clipSeconds <= 0,
+                )
+            )
                 throw new Error(`No están listos los clips de reposo de ${name}: ${JSON.stringify(start)}`);
 
             const frames = [];
@@ -6823,7 +7169,8 @@ const scenarios = {
                     while (
                         nearest + 1 < times.length &&
                         Math.abs(times[nearest + 1] - target) < Math.abs(times[nearest] - target)
-                    ) nearest++;
+                    )
+                        nearest++;
                     outputFrames.push(validFrames[nearest]);
                 }
             }
@@ -6849,8 +7196,24 @@ const scenarios = {
                 videoInfo,
             };
             captures.push(report);
-            check(`JL-328 ${name}: reposo continuo durante 60 s`, report.elapsedSeconds >= 60 && report.tracks.every((track) => track.activeFrames > 0 && track.invalidFrames === 0 && track.loops > 0 && track.playingAtEnd && track.stateAtEnd === 'idle'), JSON.stringify(report.tracks));
-            check(`JL-328 ${name}: vídeo de revisión con muestreo suficiente`, report.videoFrames >= frameRate * 55 && sourceFps >= 20 && videoInfo?.r_frame_rate === `${frameRate}/1`, `${report.videoFrames} frames, ${sourceFps.toFixed(1)} fps de origen`);
+            check(
+                `JL-328 ${name}: reposo continuo durante 60 s`,
+                report.elapsedSeconds >= 60 &&
+                    report.tracks.every(
+                        (track) =>
+                            track.activeFrames > 0 &&
+                            track.invalidFrames === 0 &&
+                            track.loops > 0 &&
+                            track.playingAtEnd &&
+                            track.stateAtEnd === 'idle',
+                    ),
+                JSON.stringify(report.tracks),
+            );
+            check(
+                `JL-328 ${name}: vídeo de revisión con muestreo suficiente`,
+                report.videoFrames >= frameRate * 55 && sourceFps >= 20 && videoInfo?.r_frame_rate === `${frameRate}/1`,
+                `${report.videoFrames} frames, ${sourceFps.toFixed(1)} fps de origen`,
+            );
         };
 
         await recordRest(
@@ -6872,9 +7235,17 @@ const scenarios = {
               const result=${S}.equip(item.uid,'mount');
               return {ok:result.ok,reason:result.reason??'',itemId:c.equipment.get('mount')?.itemId};
             })()`);
-            check(`JL-328: equipar ${mount.label}`, equipped.ok && equipped.itemId === mount.id, JSON.stringify(equipped));
+            check(
+                `JL-328: equipar ${mount.label}`,
+                equipped.ok && equipped.itemId === mount.id,
+                JSON.stringify(equipped),
+            );
             if (!equipped.ok) throw new Error(`No se pudo equipar ${mount.id}: ${JSON.stringify(equipped)}`);
-            await until(`__game.view.mountView.built?.id?.startsWith(${JSON.stringify(mount.id + '#')}) && __game.view.mountView.meshes().length>0 && __game.view.mountView.built.clips.idle?.isPlaying`, 30000, `montura en reposo ${mount.model}`);
+            await until(
+                `__game.view.mountView.built?.id?.startsWith(${JSON.stringify(mount.id + '#')}) && __game.view.mountView.meshes().length>0 && __game.view.mountView.built.clips.idle?.isPlaying`,
+                30000,
+                `montura en reposo ${mount.model}`,
+            );
             await sleep(400);
             const name = `jl328-montura-${mount.model}`;
             await recordRest(
@@ -6885,8 +7256,15 @@ const scenarios = {
             observations.push({ id: mount.id, label: mount.label, model: mount.model, evidence: name });
         }
 
-        fs.writeFileSync(path.join(outDir, 'observaciones.json'), JSON.stringify({ durationSeconds: 60, pets: captures[0], mounts: observations, recordings: captures }, null, 2));
-        const errors = await js('window.__consola?.errores(20) || \'\'');
+        fs.writeFileSync(
+            path.join(outDir, 'observaciones.json'),
+            JSON.stringify(
+                { durationSeconds: 60, pets: captures[0], mounts: observations, recordings: captures },
+                null,
+                2,
+            ),
+        );
+        const errors = await js("window.__consola?.errores(20) || ''");
         check('JL-328: consola sin errores nuevos', errors.length === 0, errors);
     },
 
@@ -6935,7 +7313,11 @@ const scenarios = {
         })()`);
         if (!target) throw new Error('No se encontró una malla visible para seleccionar con el inspector');
         await mouse(target.x, target.y, { modifiers: 1 });
-        await until(`document.querySelector('${panel} pre')?.textContent.includes('Malla:')`, 3000, 'mostrar malla seleccionada');
+        await until(
+            `document.querySelector('${panel} pre')?.textContent.includes('Malla:')`,
+            3000,
+            'mostrar malla seleccionada',
+        );
         const entity = await js(`document.querySelector('${panel} pre').textContent`);
         check(
             'JL-320: Alt + clic muestra la entidad seleccionada',
@@ -7942,8 +8324,7 @@ const scenarios = {
                 .flatMap(([id, def]) => {
                     const node = nodes.get(`obj_${id}`);
                     const mesh = node?.mesh === undefined ? null : model.meshes?.[node.mesh];
-                    if (!mesh?.primitives?.some((primitive) => primitive.attributes?.POSITION !== undefined))
-                        return [];
+                    if (!mesh?.primitives?.some((primitive) => primitive.attributes?.POSITION !== undefined)) return [];
                     return [{ id, def, slot, label, view, mesh: node.mesh }];
                 }),
         );
@@ -7968,7 +8349,9 @@ const scenarios = {
         await sleep(500);
 
         const captures = [];
-        const overlay = await js(`(()=>{let e=document.getElementById('jl404-item-label');if(!e){e=document.createElement('div');e.id='jl404-item-label';Object.assign(e.style,{position:'fixed',top:'12px',left:'12px',zIndex:'2147483647',background:'rgba(0,0,0,.82)',color:'#fff',padding:'8px 12px',font:'bold 18px sans-serif',borderRadius:'4px',pointerEvents:'none'});document.body.append(e);}return true;})()`);
+        const overlay = await js(
+            `(()=>{let e=document.getElementById('jl404-item-label');if(!e){e=document.createElement('div');e.id='jl404-item-label';Object.assign(e.style,{position:'fixed',top:'12px',left:'12px',zIndex:'2147483647',background:'rgba(0,0,0,.82)',color:'#fff',padding:'8px 12px',font:'bold 18px sans-serif',borderRadius:'4px',pointerEvents:'none'});document.body.append(e);}return true;})()`,
+        );
         check('JL-404: etiqueta de captura instalada', overlay === true, String(overlay));
 
         for (const [index, item] of items.entries()) {
@@ -7992,7 +8375,9 @@ const scenarios = {
                 })()`);
                 if (equipped.itemId !== item.id) throw new Error(`Equipo inesperado: ${JSON.stringify(equipped)}`);
 
-                await js(`(()=>{const r=__game.view.rig;r.yawDeg=${item.view === 'front' ? 180 : 0};r.pitchDeg=10;r.distance=4.5;r.jumpTo(4.5);const e=document.getElementById('jl404-item-label');e.textContent=${JSON.stringify(`${index + 1}/${items.length} · ${title}`)};})()`);
+                await js(
+                    `(()=>{const r=__game.view.rig;r.yawDeg=${item.view === 'front' ? 180 : 0};r.pitchDeg=10;r.distance=4.5;r.jumpTo(4.5);const e=document.getElementById('jl404-item-label');e.textContent=${JSON.stringify(`${index + 1}/${items.length} · ${title}`)};})()`,
+                );
                 const meshExpression = `__game.view.player.model.meshes.some(m=>m.name.includes(${JSON.stringify(`obj_${item.id}`)})&&m.isEnabled()&&m.getTotalVertices()>0)`;
                 await until(meshExpression, 12000, `malla equipada ${item.id}`);
                 await sleep(220);
@@ -8012,7 +8397,15 @@ const scenarios = {
                     file: filename,
                 });
             } catch (error) {
-                captures.push({ slot: item.slot, category: item.label, id: item.id, name: item.def.name, kind: item.def.kind, mesh: item.mesh, error: String(error?.message ?? error) });
+                captures.push({
+                    slot: item.slot,
+                    category: item.label,
+                    id: item.id,
+                    name: item.def.name,
+                    kind: item.def.kind,
+                    mesh: item.mesh,
+                    error: String(error?.message ?? error),
+                });
             }
         }
 
@@ -8023,7 +8416,11 @@ const scenarios = {
         for (const { slot, label } of slots) {
             const group = captures.filter((capture) => capture.slot === slot);
             const passed = group.filter((capture) => capture.file && capture.renderedMeshes?.length).length;
-            check(`JL-404: ${label} con modelo propio capturado`, group.length > 0 && passed === group.length, `${passed}/${group.length}`);
+            check(
+                `JL-404: ${label} con modelo propio capturado`,
+                group.length > 0 && passed === group.length,
+                `${passed}/${group.length}`,
+            );
         }
     },
 
@@ -8318,7 +8715,8 @@ const scenarios = {
         await until(`!!document.querySelector('.panel-spellbook')`, 10000, 'libro de hechizos');
         await sleep(500);
 
-        const inspect = () => js(`(() => {
+        const inspect = () =>
+            js(`(() => {
             const panel=document.querySelector('.panel-spellbook');
             const body=panel.querySelector('.panel-body');
             const cards=[...panel.querySelectorAll('.spell-card:not(.unknown)')];
@@ -8330,15 +8728,27 @@ const scenarios = {
             await js(`document.querySelector('.panel-spellbook .panel-body').scrollTop=0`);
             await sleep(200);
             const top = await inspect();
-            check(`JL-444 ${label}: aparecen 30 o más hechizos aprendidos`, top.known >= 30 && learned.learned >= 30, JSON.stringify({ level: learned.level, learned: learned.learned, visible: top.known }));
+            check(
+                `JL-444 ${label}: aparecen 30 o más hechizos aprendidos`,
+                top.known >= 30 && learned.learned >= 30,
+                JSON.stringify({ level: learned.level, learned: learned.learned, visible: top.known }),
+            );
             check(`JL-444 ${label}: el libro tiene recorrido vertical`, top.maxScroll > 0, `${top.maxScroll}px`);
             check(`JL-444 ${label}: no corta nombres de hechizos`, top.clipped.length === 0, top.clipped.join(', '));
             await shot(`jl444-${label}-arriba`);
             await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: top.x, y: top.y, deltaX: 0, deltaY: 600 });
             await sleep(300);
             const bottom = await inspect();
-            check(`JL-444 ${label}: la rueda desplaza el libro`, bottom.scrollTop > top.scrollTop, `${top.scrollTop} → ${bottom.scrollTop}`);
-            check(`JL-444 ${label}: los nombres siguen completos al desplazarse`, bottom.clipped.length === 0, bottom.clipped.join(', '));
+            check(
+                `JL-444 ${label}: la rueda desplaza el libro`,
+                bottom.scrollTop > top.scrollTop,
+                `${top.scrollTop} → ${bottom.scrollTop}`,
+            );
+            check(
+                `JL-444 ${label}: los nombres siguen completos al desplazarse`,
+                bottom.clipped.length === 0,
+                bottom.clipped.join(', '),
+            );
             await shot(`jl444-${label}-desplazado`);
         };
 
@@ -8526,7 +8936,11 @@ const scenarios = {
     async reb11MovimientoMantenido() {
         await newGame('QA Movimiento');
         await resize(1920, 1080);
-        await until('__game.menus.screen === "game" && __game.view.rig != null', 15000, 'partida lista para movimiento mantenido');
+        await until(
+            '__game.menus.screen === "game" && __game.view.rig != null',
+            15000,
+            'partida lista para movimiento mantenido',
+        );
         await js(`(() => {
           __game.view.rig.mode = 'manual';
           window.__reb11 = { contextMenus: 0, unprevented: 0 };
@@ -8553,22 +8967,34 @@ const scenarios = {
             let point = await screenOf(start.x + 6, start.y + 2);
             await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
             await cdp('Input.dispatchMouseEvent', {
-                type: 'mousePressed', x: point.x, y: point.y, button, buttons, clickCount: 1,
+                type: 'mousePressed',
+                x: point.x,
+                y: point.y,
+                button,
+                buttons,
+                clickCount: 1,
             });
             for (let i = 0; i < 7; i++) {
                 await sleep(500);
                 const current = await pos();
                 point = await screenOf(current.x + 6, current.y + 2);
                 await cdp('Input.dispatchMouseEvent', {
-                    type: 'mouseMoved', x: point.x, y: point.y, button, buttons,
+                    type: 'mouseMoved',
+                    x: point.x,
+                    y: point.y,
+                    button,
+                    buttons,
                 });
             }
             const end = await pos();
-            const release = releaseOutside
-                ? { x: 1940, y: 1100 }
-                : point;
+            const release = releaseOutside ? { x: 1940, y: 1100 } : point;
             await cdp('Input.dispatchMouseEvent', {
-                type: 'mouseReleased', x: release.x, y: release.y, button, buttons: 0, clickCount: 1,
+                type: 'mouseReleased',
+                x: release.x,
+                y: release.y,
+                button,
+                buttons: 0,
+                clickCount: 1,
             });
             await sleep(300);
             return { distance: distance(start, end), start, end };
@@ -8583,72 +9009,164 @@ const scenarios = {
         const right = await holdFor('right', 2, true);
         const yawAfter = await js('__game.view.rig.viewYawDeg');
         check('REB-11: mantener derecho 3,5 s mueve al soltar fuera', right.distance > 2, JSON.stringify(right));
-        check('REB-11: el derecho de movimiento no gira la cámara', Math.abs(yawAfter - yawBefore) < 0.1, `${yawBefore} → ${yawAfter}`);
+        check(
+            'REB-11: el derecho de movimiento no gira la cámara',
+            Math.abs(yawAfter - yawBefore) < 0.1,
+            `${yawBefore} → ${yawAfter}`,
+        );
         const context = await js('({ ...window.__reb11 })');
-        check('REB-11: no aparece menú contextual al mantener derecho', context.contextMenus > 0 && context.unprevented === 0, JSON.stringify(context));
+        check(
+            'REB-11: no aparece menú contextual al mantener derecho',
+            context.contextMenus > 0 && context.unprevented === 0,
+            JSON.stringify(context),
+        );
         await shot('reb11-botones-izquierdo-derecho');
 
         await js(`__game.keys.rebind('moveClick','MouseLeft'); __game.castInput.setMode('pressClick')`);
         let point = await screenOf((await pos()).x + 6, (await pos()).y + 2);
         await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
-        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
+        await cdp('Input.dispatchMouseEvent', {
+            type: 'mousePressed',
+            x: point.x,
+            y: point.y,
+            button: 'left',
+            buttons: 1,
+            clickCount: 1,
+        });
         await sleep(150);
         await js('__game.castInput.press(0, true)');
         const aimCommands = await js('window.__reb11.moveCommands');
         for (let i = 0; i < 12; i++) {
             const current = await pos();
             point = await screenOf(current.x + 6, current.y + 2);
-            await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y, button: 'left', buttons: 1 });
+            await cdp('Input.dispatchMouseEvent', {
+                type: 'mouseMoved',
+                x: point.x,
+                y: point.y,
+                button: 'left',
+                buttons: 1,
+            });
             await sleep(100);
         }
         const aimCommandsAfter = await js('window.__reb11.moveCommands');
-        check('REB-11: apuntar tiene prioridad sobre el movimiento mantenido', aimCommandsAfter === aimCommands, `${aimCommands} → ${aimCommandsAfter} órdenes`);
+        check(
+            'REB-11: apuntar tiene prioridad sobre el movimiento mantenido',
+            aimCommandsAfter === aimCommands,
+            `${aimCommands} → ${aimCommandsAfter} órdenes`,
+        );
         await js('__game.castInput.cancel()');
-        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', buttons: 0, clickCount: 1 });
+        await cdp('Input.dispatchMouseEvent', {
+            type: 'mouseReleased',
+            x: point.x,
+            y: point.y,
+            button: 'left',
+            buttons: 0,
+            clickCount: 1,
+        });
 
         const pauseStart = await pos();
         point = await screenOf(pauseStart.x + 6, pauseStart.y + 2);
         await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
-        await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
+        await cdp('Input.dispatchMouseEvent', {
+            type: 'mousePressed',
+            x: point.x,
+            y: point.y,
+            button: 'left',
+            buttons: 1,
+            clickCount: 1,
+        });
         await sleep(150);
         await key('F10', 'F10');
         await until('!!document.querySelector(".pause-modal")', 3000, 'menú de pausa abierto');
         const commandsInPause = await js('window.__reb11.moveCommands');
         const heldInPause = await pos();
         point = await screenOf(heldInPause.x + 6, heldInPause.y + 2);
-        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y, button: 'left', buttons: 1 });
+        await cdp('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x: point.x,
+            y: point.y,
+            button: 'left',
+            buttons: 1,
+        });
         await sleep(700);
         const commandsStillPaused = await js('window.__reb11.moveCommands');
         const pausedPosition = await pos();
-        check('REB-11: el menú de pausa bloquea órdenes del clic mantenido',
+        check(
+            'REB-11: el menú de pausa bloquea órdenes del clic mantenido',
             commandsStillPaused === commandsInPause,
-            `${commandsInPause} → ${commandsStillPaused} órdenes`);
+            `${commandsInPause} → ${commandsStillPaused} órdenes`,
+        );
         await js('document.querySelector(".pause-modal .panel-close")?.click()');
         await until('!__game.menus.keyboardCaptured', 3000, 'pausa cerrada');
         await sleep(700);
         const commandsAfterResume = await js('window.__reb11.moveCommands');
         const resumedPosition = await pos();
-        check('REB-11: cerrar el menú no reactiva el clic mantenido',
+        check(
+            'REB-11: cerrar el menú no reactiva el clic mantenido',
             commandsAfterResume === commandsInPause,
-            JSON.stringify({ commandsInPause, commandsStillPaused, commandsAfterResume, heldInPause, pausedPosition, resumedPosition }));
-        await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', buttons: 0, clickCount: 1 });
+            JSON.stringify({
+                commandsInPause,
+                commandsStillPaused,
+                commandsAfterResume,
+                heldInPause,
+                pausedPosition,
+                resumedPosition,
+            }),
+        );
+        await cdp('Input.dispatchMouseEvent', {
+            type: 'mouseReleased',
+            x: point.x,
+            y: point.y,
+            button: 'left',
+            buttons: 0,
+            clickCount: 1,
+        });
 
-        for (const [event, eventCode] of [['pointercancel', 'pointercancel'], ['blur', 'blur']]) {
+        for (const [event, eventCode] of [
+            ['pointercancel', 'pointercancel'],
+            ['blur', 'blur'],
+        ]) {
             const beforeCancel = await pos();
             point = await screenOf(beforeCancel.x + 3, beforeCancel.y + 1);
             await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
-            await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
+            await cdp('Input.dispatchMouseEvent', {
+                type: 'mousePressed',
+                x: point.x,
+                y: point.y,
+                button: 'left',
+                buttons: 1,
+                clickCount: 1,
+            });
             await sleep(150);
             const commandCount = await js('window.__reb11.moveCommands');
             if (event === 'pointercancel')
-                await js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,button:0,buttons:0}))`);
+                await js(
+                    `document.querySelector('canvas').dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,button:0,buttons:0}))`,
+                );
             else await js(`window.dispatchEvent(new Event('blur'))`);
             const cancelPoint = await screenOf(beforeCancel.x + 8, beforeCancel.y + 3);
-            await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cancelPoint.x, y: cancelPoint.y, button: 'left', buttons: 1 });
+            await cdp('Input.dispatchMouseEvent', {
+                type: 'mouseMoved',
+                x: cancelPoint.x,
+                y: cancelPoint.y,
+                button: 'left',
+                buttons: 1,
+            });
             await sleep(400);
             const afterCancel = await js('window.__reb11.moveCommands');
-            check(`REB-11: ${eventCode} cancela el movimiento mantenido`, afterCancel === commandCount, `${commandCount} → ${afterCancel} órdenes`);
-            await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cancelPoint.x, y: cancelPoint.y, button: 'left', buttons: 0, clickCount: 1 });
+            check(
+                `REB-11: ${eventCode} cancela el movimiento mantenido`,
+                afterCancel === commandCount,
+                `${commandCount} → ${afterCancel} órdenes`,
+            );
+            await cdp('Input.dispatchMouseEvent', {
+                type: 'mouseReleased',
+                x: cancelPoint.x,
+                y: cancelPoint.y,
+                button: 'left',
+                buttons: 0,
+                clickCount: 1,
+            });
         }
         check('REB-11: consola sin errores nuevos', consoleErrors.length === 0, consoleErrors.join(' | ') || '0');
     },
@@ -8725,7 +9243,11 @@ const scenarios = {
         const chat = await js(`document.querySelector('.chat-log')?.innerText ?? ''`);
         check('F07: los emotes del chat también salen en inglés', emote, chat);
         const filters = await js(`document.querySelector('.chat-filters')?.innerText ?? ''`);
-        check('F07: el filtro de botín del chat pasa a inglés', filters.includes('Loot') && !filters.includes('Botín'), filters);
+        check(
+            'F07: el filtro de botín del chat pasa a inglés',
+            filters.includes('Loot') && !filters.includes('Botín'),
+            filters,
+        );
         await captureText('chat');
         await shot('ingles-chat-emote');
         await sleep(600);
@@ -8780,7 +9302,12 @@ const scenarios = {
         const sweep = async (name) => {
             const t = await captureText(name);
             for (const line of t.split('\n'))
-                if (/[áéíóúñ¿¡]|\/ayuda|\b(de|del|con|para|los|las|clic|vigor|pulso|explorado)\b|zona segura|\bniv\./i.test(line) && line.length < 160)
+                if (
+                    /[áéíóúñ¿¡]|\/ayuda|\b(de|del|con|para|los|las|clic|vigor|pulso|explorado)\b|zona segura|\bniv\./i.test(
+                        line,
+                    ) &&
+                    line.length < 160
+                )
                     leftovers.add(line.trim());
         };
         for (const [code, ch, name] of [
@@ -8855,11 +9382,18 @@ const scenarios = {
         const optionTabs = await js(
             `[...document.querySelectorAll('.opt-tab')].filter((e)=>e.offsetParent!==null).map((e)=>e.textContent.trim())`,
         );
-        check('JL-345: se recorren las pestañas disponibles de Opciones', optionTabs.length >= 7, JSON.stringify(optionTabs));
+        check(
+            'JL-345: se recorren las pestañas disponibles de Opciones',
+            optionTabs.length >= 7,
+            JSON.stringify(optionTabs),
+        );
         for (const tab of optionTabs) {
             await click('.opt-tab', tab);
             await sleep(200);
-            const slug = tab.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const slug = tab
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
             await captureText(`opciones-${slug}`);
             await shot(`jl345-ingles-opciones-${slug}`);
         }
@@ -8918,7 +9452,14 @@ const scenarios = {
         await until(`!!document.querySelector('.panel-shop')?.offsetParent`, 5000, 'tienda en inglés');
         await captureText('tienda');
         await shot('jl345-ingles-tienda');
-        for (let i = 0; i < 3 && (await js(`!!document.querySelector('.panel-shop')?.offsetParent || !!document.querySelector('.panel-inventory-trade')?.offsetParent`)); i++)
+        for (
+            let i = 0;
+            i < 3 &&
+            (await js(
+                `!!document.querySelector('.panel-shop')?.offsetParent || !!document.querySelector('.panel-inventory-trade')?.offsetParent`,
+            ));
+            i++
+        )
             await key('Escape', 'Escape');
 
         await js(`${S}.character.emit({type:'talkNpc',npcId:${W}.npcs.find((x)=>x.npcId).npcId})`);
@@ -8954,7 +9495,10 @@ const scenarios = {
         for (const tab of creationTabs) {
             await click('.cr-tab', tab);
             await sleep(250);
-            const slug = tab.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const slug = tab
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
             await captureText(`creacion-${slug}`);
             await shot(`jl345-ingles-creacion-${slug}`);
         }
@@ -9105,7 +9649,10 @@ const scenarios = {
                 return item ? ${S}.equip(item.uid) : null;
             });
         })()`);
-        check('JL-408: se equipan dos piezas de la Diablica', equippedTwo.every((result) => result?.ok));
+        check(
+            'JL-408: se equipan dos piezas de la Diablica',
+            equippedTwo.every((result) => result?.ok),
+        );
         await key('KeyB', 'b');
         await until(`!!document.querySelector('.panel-inventory')?.offsetParent`, 5000, 'mochila abierta');
 
@@ -9121,8 +9668,14 @@ const scenarios = {
                 `tooltip ${expectedText}`,
             );
             const shown = await js(`document.querySelector('.tooltip .tip-set')?.textContent.trim() ?? null`);
-            const actual = await js(`Object.values(${S}.equipment()).filter(item => item && ${S}.content.items[item.itemId]?.setId==='diablica_espeja').length`);
-            check(`JL-408: tooltip ${expected}/8 coincide con las piezas puestas`, shown === expectedText && actual === expected, JSON.stringify({ shown, actual }));
+            const actual = await js(
+                `Object.values(${S}.equipment()).filter(item => item && ${S}.content.items[item.itemId]?.setId==='diablica_espeja').length`,
+            );
+            check(
+                `JL-408: tooltip ${expected}/8 coincide con las piezas puestas`,
+                shown === expectedText && actual === expected,
+                JSON.stringify({ shown, actual }),
+            );
             await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
             await shot(capture);
         };
@@ -9134,7 +9687,10 @@ const scenarios = {
         );
 
         const unequipped = await js(`['head', 'chest'].map(slot => ${S}.unequip(slot))`);
-        check('JL-408: se retiran las dos piezas equipadas', unequipped.every((result) => result.ok));
+        check(
+            'JL-408: se retiran las dos piezas equipadas',
+            unequipped.every((result) => result.ok),
+        );
         await sleep(250);
         await verifyTooltip(
             '.panel-inventory .inv-grid .cell.filled[aria-label="Cuello de la Diablica Espeja"]',
@@ -9149,7 +9705,10 @@ const scenarios = {
                 return item ? ${S}.equip(item.uid) : null;
             });
         })()`);
-        check('JL-408: se equipan las ocho piezas de la Diablica', equippedAll.every((result) => result?.ok));
+        check(
+            'JL-408: se equipan las ocho piezas de la Diablica',
+            equippedAll.every((result) => result?.ok),
+        );
         await sleep(250);
         await verifyTooltip('.panel-inventory .doll .eq-head', 8, 'jl408-diablica-8-de-8');
     },
@@ -9823,7 +10382,9 @@ const scenarios = {
         }))()`);
         check(
             'JL-372: Berto muestra nombre, título y diálogo en inglés',
-            berto.name==='Berto Padlock' && berto.title==='Crypt gatekeeper' && berto.text.includes('The gate is padlocked'),
+            berto.name === 'Berto Padlock' &&
+                berto.title === 'Crypt gatekeeper' &&
+                berto.text.includes('The gate is padlocked'),
             JSON.stringify(berto),
         );
         await shot('jl372-berto-dialogo-ingles');
@@ -9866,10 +10427,12 @@ const scenarios = {
             15000,
             'título y rango del piso en inglés',
         );
-        const floorLabel = await js(`({title:document.querySelector('.carga-titulo')?.textContent??'',sub:document.querySelector('.carga-sub')?.textContent??''})`);
+        const floorLabel = await js(
+            `({title:document.querySelector('.carga-titulo')?.textContent??'',sub:document.querySelector('.carga-sub')?.textContent??''})`,
+        );
         check(
             'JL-372: título y rango del piso aparecen en inglés durante la carga',
-            floorLabel.title==='Tulivieja Crypt · floor 1' && /^Level \d+–\d+$/.test(floorLabel.sub),
+            floorLabel.title === 'Tulivieja Crypt · floor 1' && /^Level \d+–\d+$/.test(floorLabel.sub),
             JSON.stringify(floorLabel),
         );
         await shot('jl372-titulo-piso-ingles');
@@ -9883,12 +10446,19 @@ const scenarios = {
         })`);
         check(
             'JL-372: nombre, oficio y saludo de Chalo aparecen en inglés',
-            chalo.heading==='Chalo Farol · Crypt peddler' && chalo.greeting.includes("There's no market down here"),
+            chalo.heading === 'Chalo Farol · Crypt peddler' && chalo.greeting.includes("There's no market down here"),
             JSON.stringify(chalo),
         );
         await shot('jl372-chalo-saludo-ingles');
-        for (let i=0;i<4 && (await js('!!document.querySelector(".panel-shop")?.offsetParent || !!document.querySelector(".panel-inventory-trade")?.offsetParent'));i++) {
-            await key('Escape','Escape');
+        for (
+            let i = 0;
+            i < 4 &&
+            (await js(
+                '!!document.querySelector(".panel-shop")?.offsetParent || !!document.querySelector(".panel-inventory-trade")?.offsetParent',
+            ));
+            i++
+        ) {
+            await key('Escape', 'Escape');
             await sleep(200);
         }
 
@@ -9902,7 +10472,10 @@ const scenarios = {
         })`);
         check(
             'JL-372: diálogo y opción de Nina aparecen en inglés',
-            nina.name==='Nina Ovillo' && nina.title==='Crypt guide' && nina.text.includes('Had enough?') && nina.options.includes('Take me to town.'),
+            nina.name === 'Nina Ovillo' &&
+                nina.title === 'Crypt guide' &&
+                nina.text.includes('Had enough?') &&
+                nina.options.includes('Take me to town.'),
             JSON.stringify(nina),
         );
         await shot('jl372-nina-dialogo-ingles');
@@ -9914,7 +10487,11 @@ const scenarios = {
             foe.frozen=true;
             return {id:foe.id,distance:Math.hypot(foe.pos.x-player.x,foe.pos.y-player.y),fighting:__game.crypt.fighting};
         })()`);
-        check('JL-372: se prepara un combate activo para el aviso de Nina', enemy.fighting && enemy.distance<=20, JSON.stringify(enemy));
+        check(
+            'JL-372: se prepara un combate activo para el aviso de Nina',
+            enemy.fighting && enemy.distance <= 20,
+            JSON.stringify(enemy),
+        );
         await clickOption('Take me to town.');
         const warning = "I can't get you out while you're fighting.";
         await until(
@@ -9928,11 +10505,15 @@ const scenarios = {
         })`);
         check(
             'JL-372: el aviso de Nina se muestra en inglés sin salir del piso',
-            response.text===warning && response.floor===0,
+            response.text === warning && response.floor === 0,
             JSON.stringify(response),
         );
         await shot('jl372-aviso-nina-pelea-ingles');
-        check('JL-372: consola sin errores nuevos', consoleErrors.length===0, consoleErrors.slice(0,5).join(' | ') || '0');
+        check(
+            'JL-372: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-360: mapa grande del piso 10 y escalera de bajada descubierta. */
@@ -9953,13 +10534,18 @@ const scenarios = {
                 distance:fd?.downStairs ? Math.hypot(p.x-fd.downStairs.x,p.y-fd.downStairs.y) : null,
             };
         })()`);
-        check('JL-360: la escena está en el piso 10 con escalera de bajada', arrival.floor===9 && arrival.down, JSON.stringify(arrival));
+        check(
+            'JL-360: la escena está en el piso 10 con escalera de bajada',
+            arrival.floor === 9 && arrival.down,
+            JSON.stringify(arrival),
+        );
         if (!arrival.down) throw new Error('El piso 10 no expone la escalera de bajada');
 
         await key('KeyM', 'm');
         await until('!!document.querySelector(".panel-dungeonmap")?.offsetParent', 5000, 'abrir mapa del piso con M');
         await sleep(350);
-        const snapshot = () => js(`(() => {
+        const snapshot = () =>
+            js(`(() => {
             const stats=(selector)=>{
                 const c=document.querySelector(selector);
                 if(!c) return null;
@@ -9978,12 +10564,16 @@ const scenarios = {
             return {panelOpen:!!panel&&!!panel.offsetParent,map:stats('.dm-canvas'),minimap:stats('.mm-canvas')};
         })()`);
         const atArrival = await snapshot();
-        check('JL-360: M abre el mapa grande y muestra la rejilla del piso', atArrival.panelOpen && atArrival.map?.width>0 && atArrival.map?.grid>20, JSON.stringify(atArrival));
+        check(
+            'JL-360: M abre el mapa grande y muestra la rejilla del piso',
+            atArrival.panelOpen && atArrival.map?.width > 0 && atArrival.map?.grid > 20,
+            JSON.stringify(atArrival),
+        );
         // La subida y el retorno se superponen al llegar y comparten el icono; la bajada añadiría otro.
         check(
             'JL-360: la escalera no aparece en los mapas al llegar',
-            arrival.distance>6 && atArrival.map?.orange<50 && atArrival.minimap?.orange===0,
-            JSON.stringify({distance:arrival.distance,map:atArrival.map,minimap:atArrival.minimap}),
+            arrival.distance > 6 && atArrival.map?.orange < 50 && atArrival.minimap?.orange === 0,
+            JSON.stringify({ distance: arrival.distance, map: atArrival.map, minimap: atArrival.minimap }),
         );
         await shot('jl360-piso-10-llegada-mapa');
 
@@ -10009,8 +10599,12 @@ const scenarios = {
         const revealed = await snapshot();
         check(
             'JL-360: tras descubrirla, la escalera aparece en el minimapa y el mapa del piso',
-            revealed.minimap?.orange>atArrival.minimap?.orange && revealed.map?.orange>atArrival.map?.orange,
-            JSON.stringify({discover,arrival:{map:atArrival.map,minimap:atArrival.minimap},revealed:{map:revealed.map,minimap:revealed.minimap}}),
+            revealed.minimap?.orange > atArrival.minimap?.orange && revealed.map?.orange > atArrival.map?.orange,
+            JSON.stringify({
+                discover,
+                arrival: { map: atArrival.map, minimap: atArrival.minimap },
+                revealed: { map: revealed.map, minimap: revealed.minimap },
+            }),
         );
         await shot('jl360-piso-10-escalera-descubierta');
 
@@ -10036,8 +10630,8 @@ const scenarios = {
         const edge = await snapshot();
         check(
             'JL-360: la escalera fuera del minimapa se señala con una flecha en el borde',
-            far.distance>20 && edge.minimap?.edgeGold>0,
-            JSON.stringify({far, minimap:edge.minimap}),
+            far.distance > 20 && edge.minimap?.edgeGold > 0,
+            JSON.stringify({ far, minimap: edge.minimap }),
         );
         await shot('jl360-piso-10-flecha-borde-minimapa');
     },
@@ -10067,9 +10661,14 @@ const scenarios = {
             });
             return {floor:__game.crypt.floor,point,staff};
         })()`);
-        const nearbyStaff = arrival.staff.length===2 && arrival.staff.every((npc) => npc.distance!==null && npc.distance<6);
-        const visibleStaff = arrival.staff.length===2 && arrival.staff.every((npc) => npc.sign && npc.model);
-        check('JL-355: Chalo y Nina están a menos de 6 m de la llegada del piso 1', arrival.floor===0 && nearbyStaff, JSON.stringify(arrival));
+        const nearbyStaff =
+            arrival.staff.length === 2 && arrival.staff.every((npc) => npc.distance !== null && npc.distance < 6);
+        const visibleStaff = arrival.staff.length === 2 && arrival.staff.every((npc) => npc.sign && npc.model);
+        check(
+            'JL-355: Chalo y Nina están a menos de 6 m de la llegada del piso 1',
+            arrival.floor === 0 && nearbyStaff,
+            JSON.stringify(arrival),
+        );
         check('JL-355: se ven ambos PNJ y sus carteles en la llegada', visibleStaff, JSON.stringify(arrival.staff));
         await js('(() => { const r=__game.view.rig; r.pitchDeg=68; r.distance=12; })()');
         await sleep(900);
@@ -10086,8 +10685,12 @@ const scenarios = {
                 potions:${S}.character.inventory.count('minor_health_potion'),
             };
         })()`);
-        check('JL-355: el clic en Chalo abre su tienda con la poción menor de vida', offer.heading.includes('Chalo Farol') && offer.index>=0, JSON.stringify(offer));
-        if (offer.index<0) throw new Error('Chalo no ofrece la poción menor de vida');
+        check(
+            'JL-355: el clic en Chalo abre su tienda con la poción menor de vida',
+            offer.heading.includes('Chalo Farol') && offer.index >= 0,
+            JSON.stringify(offer),
+        );
+        if (offer.index < 0) throw new Error('Chalo no ofrece la poción menor de vida');
         const potionCell = await js(`(() => {
             const cell=document.querySelector('.panel-shop .shop-grid:not(.buyback)')?.children[${offer.index}];
             if (!cell) return null;
@@ -10096,16 +10699,37 @@ const scenarios = {
         })()`);
         if (!potionCell) throw new Error('No aparece la poción menor de vida en el stock de Chalo');
         await mouse(potionCell.x, potionCell.y);
-        await until('[...document.querySelectorAll("button")].some((b)=>b.offsetParent!==null&&b.textContent.trim()==="Comprar")', 5000, 'confirmación de compra');
+        await until(
+            '[...document.querySelectorAll("button")].some((b)=>b.offsetParent!==null&&b.textContent.trim()==="Comprar")',
+            5000,
+            'confirmación de compra',
+        );
         await button('Comprar');
-        await until(`${S}.character.inventory.count('minor_health_potion')>${offer.potions}`, 5000, 'poción en la mochila');
-        const purchase = await js(`({gold:${S}.character.gold,potions:${S}.character.inventory.count('minor_health_potion')})`);
-        check('JL-355: comprar la poción menor de vida descuenta oro y la guarda en la mochila', purchase.gold<offer.gold && purchase.potions>offer.potions, JSON.stringify({before:offer,after:purchase}));
+        await until(
+            `${S}.character.inventory.count('minor_health_potion')>${offer.potions}`,
+            5000,
+            'poción en la mochila',
+        );
+        const purchase = await js(
+            `({gold:${S}.character.gold,potions:${S}.character.inventory.count('minor_health_potion')})`,
+        );
+        check(
+            'JL-355: comprar la poción menor de vida descuenta oro y la guarda en la mochila',
+            purchase.gold < offer.gold && purchase.potions > offer.potions,
+            JSON.stringify({ before: offer, after: purchase }),
+        );
         await sleep(350);
         await shot('jl355-chalo-compra-pocion');
 
-        for (let i=0; i<4 && (await js('!!document.querySelector(".panel-shop")?.offsetParent || !!document.querySelector(".panel-inventory-trade")?.offsetParent')); i++) {
-            await key('Escape','Escape');
+        for (
+            let i = 0;
+            i < 4 &&
+            (await js(
+                '!!document.querySelector(".panel-shop")?.offsetParent || !!document.querySelector(".panel-inventory-trade")?.offsetParent',
+            ));
+            i++
+        ) {
+            await key('Escape', 'Escape');
             await sleep(250);
         }
         await clickMesh('npc-crypt_guide');
@@ -10114,8 +10738,12 @@ const scenarios = {
             const d=${S}.dialogue();
             return {npcId:d?.npcId??null,name:d?.name??null,options:d?.options.map((option)=>option.text)??[]};
         })()`);
-        const returnOption='Llévame al pueblo.';
-        check('JL-355: Nina ofrece «Llévame al pueblo.»', nina.npcId==='crypt_guide' && nina.options.includes(returnOption), JSON.stringify(nina));
+        const returnOption = 'Llévame al pueblo.';
+        check(
+            'JL-355: Nina ofrece «Llévame al pueblo.»',
+            nina.npcId === 'crypt_guide' && nina.options.includes(returnOption),
+            JSON.stringify(nina),
+        );
         const optionPoint = await js(`(() => {
             const option=[...document.querySelectorAll('.dlg-opt')].find((item)=>item.querySelector('.t')?.textContent.trim()===${JSON.stringify(returnOption)});
             if (!option) return null;
@@ -10140,16 +10768,26 @@ const scenarios = {
             'aparecer en Villa Raspadura',
         );
         await until('!document.querySelector(".carga:not([hidden])")', 20000, 'fin de la carga a Villa Raspadura');
-        const destination = await js(`({place:__game.place,zone:${W}.currentZone?.id??null,floor:__game.crypt.floor,loadingSeen:window.__jl355LoadingSeen,player:${W}.player.pos})`);
+        const destination = await js(
+            `({place:__game.place,zone:${W}.currentZone?.id??null,floor:__game.crypt.floor,loadingSeen:window.__jl355LoadingSeen,player:${W}.player.pos})`,
+        );
         check(
             'JL-355: la opción de Nina muestra carga y deja al jugador en Villa Raspadura',
-            destination.place?.scene==='overworld' && destination.place?.stone==='raspadura' && destination.zone==='raspadura' && destination.floor===null && destination.loadingSeen,
+            destination.place?.scene === 'overworld' &&
+                destination.place?.stone === 'raspadura' &&
+                destination.zone === 'raspadura' &&
+                destination.floor === null &&
+                destination.loadingSeen,
             JSON.stringify(destination),
         );
         await js('window.__jl355LoadingObserver?.disconnect(); delete window.__jl355LoadingObserver');
         await sleep(700);
         await shot('jl355-nina-villa-raspadura');
-        check('JL-355: consola sin errores nuevos', consoleErrors.length===0, consoleErrors.slice(0,5).join(' | ') || '0');
+        check(
+            'JL-355: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-369: capturas de Chalo y Nina desde la cámara de juego en seis pisos. */
@@ -10157,7 +10795,9 @@ const scenarios = {
         await newGame('QA Chalo');
         await resize(1920, 1080);
         await js(`${S}.energy.value=100`);
-        await js(`window.__qaVida=setInterval(()=>{const w=__game.world;if(w?.player)w.player.health=w.player.maxHealth;},50)`);
+        await js(
+            `window.__qaVida=setInterval(()=>{const w=__game.world;if(w?.player)w.player.health=w.player.maxHealth;},50)`,
+        );
 
         try {
             for (const floor of [1, 5, 10, 30, 50, 100]) {
@@ -10190,12 +10830,13 @@ const scenarios = {
                         staff,
                     };
                 })()`);
-                const rendered = view.floor===floor && view.staff.length===2 && view.staff.every(npc =>
-                    npc.pos && npc.model && npc.visibleMeshes>0 && npc.sign,
-                );
+                const rendered =
+                    view.floor === floor &&
+                    view.staff.length === 2 &&
+                    view.staff.every((npc) => npc.pos && npc.model && npc.visibleMeshes > 0 && npc.sign);
                 check(`JL-369: piso ${floor} carga modelos y rótulos de Chalo y Nina`, rendered, JSON.stringify(view));
                 console.log(`     piso ${floor}: ${JSON.stringify(view)}`);
-                await shot(`jl369-piso-${String(floor).padStart(3,'0')}`);
+                await shot(`jl369-piso-${String(floor).padStart(3, '0')}`);
             }
         } finally {
             await js(`clearInterval(window.__qaVida)`);
@@ -10229,7 +10870,7 @@ const scenarios = {
         })()`);
         check(
             'JL-364: Chalo y Nina están presentes y visibles antes de recargar npcs.json',
-            before.length===2 && before.every((npc) => npc.pos && npc.distance<6 && npc.sign && npc.model),
+            before.length === 2 && before.every((npc) => npc.pos && npc.distance < 6 && npc.sign && npc.model),
             JSON.stringify(before),
         );
         await js('(() => { const r=__game.view.rig; r.pitchDeg=68; r.distance=12; })()');
@@ -10264,22 +10905,41 @@ const scenarios = {
         })()`);
         check(
             'JL-364: la recarga aplicó el cambio a npcs.json',
-            applied.summary.includes('contenido') && applied.contentX===applied.expectedX,
+            applied.summary.includes('contenido') && applied.contentX === applied.expectedX,
             JSON.stringify(applied),
         );
         check(
             'JL-364: Chalo y Nina conservan sus posiciones, modelos y carteles tras recargar',
-            before.length===2 && after.staff.length===before.length && after.staff.every((npc,i) =>
-                before[i] && npc.id===before[i].id && npc.pos?.x===before[i].pos?.x && npc.pos?.y===before[i].pos?.y && npc.sign && npc.model),
+            before.length === 2 &&
+                after.staff.length === before.length &&
+                after.staff.every(
+                    (npc, i) =>
+                        before[i] &&
+                        npc.id === before[i].id &&
+                        npc.pos?.x === before[i].pos?.x &&
+                        npc.pos?.y === before[i].pos?.y &&
+                        npc.sign &&
+                        npc.model,
+                ),
             JSON.stringify(after),
         );
         await shot('jl364-cripta-despues-recargar-npcs');
 
         await js(`__game.editorApply(['npcs'],{npcs:window.__jl364Npcs.changed},{npcs:window.__jl364Npcs.original})`);
         await until('!document.querySelector(".carga:not([hidden])")', 20000, 'restaurar npcs.json de QA');
-        const restored = await js(`({elderX:__game.world.content.npcs.elder.position.x,expectedX:JSON.parse(window.__jl364Npcs.original).npcs.elder.position.x})`);
-        check('JL-364: el contenido RPG de QA vuelve al dato original en memoria', restored.elderX===restored.expectedX, JSON.stringify(restored));
-        check('JL-364: consola sin errores nuevos', consoleErrors.length===0, consoleErrors.slice(0,5).join(' | ') || '0');
+        const restored = await js(
+            `({elderX:__game.world.content.npcs.elder.position.x,expectedX:JSON.parse(window.__jl364Npcs.original).npcs.elder.position.x})`,
+        );
+        check(
+            'JL-364: el contenido RPG de QA vuelve al dato original en memoria',
+            restored.elderX === restored.expectedX,
+            JSON.stringify(restored),
+        );
+        check(
+            'JL-364: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-356: Nina rechaza la salida mientras un enemigo cercano pelea. */
@@ -10315,11 +10975,16 @@ const scenarios = {
         })()`);
         check(
             'JL-356: hay un enemigo en pelea a menos de 20 m del jugador y Nina',
-            setup.state==='pursue' && setup.distance<=20 && setup.guideDistance!==null && setup.guideDistance<=20 && setup.fighting && setup.floor===0,
+            setup.state === 'pursue' &&
+                setup.distance <= 20 &&
+                setup.guideDistance !== null &&
+                setup.guideDistance <= 20 &&
+                setup.fighting &&
+                setup.floor === 0,
             JSON.stringify(setup),
         );
 
-        const returnOption='Llévame al pueblo.';
+        const returnOption = 'Llévame al pueblo.';
         const optionPoint = await js(`(() => {
             const option=[...document.querySelectorAll('.dlg-opt')].find((item)=>item.querySelector('.t')?.textContent.trim()===${JSON.stringify(returnOption)});
             if (!option) return null;
@@ -10327,7 +10992,7 @@ const scenarios = {
             return {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
         })()`);
         if (!optionPoint) throw new Error('No está visible la opción «Llévame al pueblo.»');
-        const message='No te puedo sacar mientras peleas.';
+        const message = 'No te puedo sacar mientras peleas.';
         await mouse(optionPoint.x, optionPoint.y);
         await until(
             `[...document.querySelectorAll('.chat-line, .toast')].some((item)=>item.textContent.includes(${JSON.stringify(message)}))`,
@@ -10350,11 +11015,19 @@ const scenarios = {
         })()`);
         check(
             'JL-356: Nina muestra el rechazo y el jugador sigue en el piso 1',
-            response.message?.includes(message) && response.floor===0 && response.fighting && response.enemyDistance!==null && response.enemyDistance<=20,
+            response.message?.includes(message) &&
+                response.floor === 0 &&
+                response.fighting &&
+                response.enemyDistance !== null &&
+                response.enemyDistance <= 20,
             JSON.stringify(response),
         );
         await shot('jl356-nina-no-saca-durante-pelea');
-        check('JL-356: consola sin errores nuevos', consoleErrors.length===0, consoleErrors.slice(0,5).join(' | ') || '0');
+        check(
+            'JL-356: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-357: todas las salidas de la cripta retiran los PNJ y sus mallas. */
@@ -10391,9 +11064,16 @@ const scenarios = {
             5000,
             'volver al pueblo',
         );
-        const savedPlaces = await js(`(() => [0,1].map((slot)=>JSON.parse(localStorage.getItem('frankmangames.save.'+slot)||'null')?.place?.scene ?? null))()`);
-        check('JL-357: hay dos guardados del pueblo y la ranura 2 queda activa', savedPlaces.every((place)=>place==='overworld'), JSON.stringify(savedPlaces));
-        if (!savedPlaces.every((place)=>place==='overworld')) throw new Error(`Guardados de QA inesperados: ${JSON.stringify(savedPlaces)}`);
+        const savedPlaces = await js(
+            `(() => [0,1].map((slot)=>JSON.parse(localStorage.getItem('frankmangames.save.'+slot)||'null')?.place?.scene ?? null))()`,
+        );
+        check(
+            'JL-357: hay dos guardados del pueblo y la ranura 2 queda activa',
+            savedPlaces.every((place) => place === 'overworld'),
+            JSON.stringify(savedPlaces),
+        );
+        if (!savedPlaces.every((place) => place === 'overworld'))
+            throw new Error(`Guardados de QA inesperados: ${JSON.stringify(savedPlaces)}`);
 
         const staffIds = ['crypt_peddler', 'crypt_guide'];
         const enterFloorOne = async (label) => {
@@ -10415,7 +11095,10 @@ const scenarios = {
                 `__game.crypt.floor===null && __game.place?.scene==='overworld' && !document.querySelector('.carga:not([hidden])')`,
                 30000,
                 `${label}: volver al pueblo`,
-            ).then(() => true, () => false);
+            ).then(
+                () => true,
+                () => false,
+            );
             if (returned) await sleep(700);
             const audit = await js(`(() => {
                 const ids=${JSON.stringify(staffIds)};
@@ -10431,7 +11114,11 @@ const scenarios = {
             })()`);
             const noNpcs = audit.floor === null && audit.scene === 'overworld' && audit.npcs.length === 0;
             const noMeshes = audit.retained.every((npc) => npc.meshes.length === 0 && npc.nodes.length === 0);
-            check(`JL-357: ${label} vuelve al pueblo y deja world.npcs sin Chalo ni Nina`, returned && noNpcs, JSON.stringify(audit));
+            check(
+                `JL-357: ${label} vuelve al pueblo y deja world.npcs sin Chalo ni Nina`,
+                returned && noNpcs,
+                JSON.stringify(audit),
+            );
             check(`JL-357: ${label} no conserva mallas ni nodos de vista`, noMeshes, JSON.stringify(audit.retained));
             await shot(`jl357-salida-${label}`);
         };
@@ -10444,7 +11131,11 @@ const scenarios = {
             })()`);
             if (!at) throw new Error(`No existe ${feature} en el piso 1`);
             await js(`${W}.commandMove({x:${at.x},y:${at.y}})`);
-            await until(`Math.hypot(${W}.player.pos.x-${at.x},${W}.player.pos.y-${at.y})<0.75`, 30000, `llegar a ${feature}`);
+            await until(
+                `Math.hypot(${W}.player.pos.x-${at.x},${W}.player.pos.y-${at.y})<0.75`,
+                30000,
+                `llegar a ${feature}`,
+            );
             await js(`(()=>{const r=__game.view.rig;r.pitchDeg=38;r.distance=9})()`);
             await sleep(500);
         };
@@ -10476,8 +11167,14 @@ const scenarios = {
         }
 
         await enterFloorOne('carga');
-        const savedTownBeforeLoad = await js(`JSON.parse(localStorage.getItem('frankmangames.save.0')||'null')?.place?.scene ?? null`);
-        check('JL-357: el guardado de pueblo sigue intacto antes de cargar', savedTownBeforeLoad === 'overworld', String(savedTownBeforeLoad));
+        const savedTownBeforeLoad = await js(
+            `JSON.parse(localStorage.getItem('frankmangames.save.0')||'null')?.place?.scene ?? null`,
+        );
+        check(
+            'JL-357: el guardado de pueblo sigue intacto antes de cargar',
+            savedTownBeforeLoad === 'overworld',
+            String(savedTownBeforeLoad),
+        );
         if (!(await locate('button', 'Cargar partida'))) await key('F10', 'F10');
         await button('Cargar partida');
         await until(
@@ -10523,7 +11220,8 @@ const scenarios = {
             'PNJ de cripta cargados en el piso 7',
         );
 
-        const inspectArrival = () => js(`(() => {
+        const inspectArrival = () =>
+            js(`(() => {
             const w=${W}, scene=__game.view.scene, arrival=__game.crypt.floorData?.arrivalFromAbove;
             const staff=['crypt_peddler','crypt_guide'].map((id)=>{
                 const npc=w.npcs.find((item)=>item.npcId===id);
@@ -10545,12 +11243,18 @@ const scenarios = {
 
         await frameArrival();
         const before = await inspectArrival();
-        check('JL-358: los dos PNJ están junto a la llegada del piso 7 antes de guardar',
-            before.floor===6 && before.staff.length===2 && before.staff.every((npc)=>npc.distance!==null&&npc.distance<6),
-            JSON.stringify(before));
-        check('JL-358: se ven Chalo y Nina antes de guardar',
-            before.staff.length===2 && before.staff.every((npc)=>npc.model&&npc.sign),
-            JSON.stringify(before.staff));
+        check(
+            'JL-358: los dos PNJ están junto a la llegada del piso 7 antes de guardar',
+            before.floor === 6 &&
+                before.staff.length === 2 &&
+                before.staff.every((npc) => npc.distance !== null && npc.distance < 6),
+            JSON.stringify(before),
+        );
+        check(
+            'JL-358: se ven Chalo y Nina antes de guardar',
+            before.staff.length === 2 && before.staff.every((npc) => npc.model && npc.sign),
+            JSON.stringify(before.staff),
+        );
         await shot('jl358-piso-7-antes-guardado');
 
         await saveAndLoad();
@@ -10567,21 +11271,36 @@ const scenarios = {
             const data=JSON.parse(localStorage.getItem('frankmangames.save.0')||'null');
             return {place:data?.place??null,dungeonState:data?.dungeonState??null};
         })()`);
-        check('JL-358: la ranura guarda la cripta y el piso 7',
-            saved.place?.scene==='dungeon' && saved.place?.dungeon==='crypt' && saved.place?.floor===6 &&
-                saved.dungeonState?.dungeon==='crypt' && saved.dungeonState?.floor===6,
-            JSON.stringify(saved));
+        check(
+            'JL-358: la ranura guarda la cripta y el piso 7',
+            saved.place?.scene === 'dungeon' &&
+                saved.place?.dungeon === 'crypt' &&
+                saved.place?.floor === 6 &&
+                saved.dungeonState?.dungeon === 'crypt' &&
+                saved.dungeonState?.floor === 6,
+            JSON.stringify(saved),
+        );
 
         const after = await inspectArrival();
-        check('JL-358: tras recargar, Chalo y Nina siguen junto a la llegada del piso 7',
-            after.floor===6 && after.staff.length===2 && after.staff.every((npc)=>npc.distance!==null&&npc.distance<6),
-            JSON.stringify(after));
-        check('JL-358: ambos PNJ y sus carteles se ven tras recargar',
-            after.staff.length===2 && after.staff.every((npc)=>npc.model&&npc.sign),
-            JSON.stringify(after.staff));
+        check(
+            'JL-358: tras recargar, Chalo y Nina siguen junto a la llegada del piso 7',
+            after.floor === 6 &&
+                after.staff.length === 2 &&
+                after.staff.every((npc) => npc.distance !== null && npc.distance < 6),
+            JSON.stringify(after),
+        );
+        check(
+            'JL-358: ambos PNJ y sus carteles se ven tras recargar',
+            after.staff.length === 2 && after.staff.every((npc) => npc.model && npc.sign),
+            JSON.stringify(after.staff),
+        );
         await shot('jl358-piso-7-despues-recargar');
 
-        check('JL-358: consola sin errores nuevos', consoleErrors.length===0, consoleErrors.slice(0,5).join(' | ')||'0');
+        check(
+            'JL-358: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-359: el clic real en un lóbulo del piso 6 lleva a la orilla y lanza la caña. */
@@ -10649,13 +11368,16 @@ const scenarios = {
         })()`);
         check(
             'JL-359: el piso 6 tiene un estanque de tres lóbulos y el clic queda fuera del círculo principal',
-            setup.floor===5 && setup.pool.lobes.length===3 && setup.mainDistance>setup.pool.radius+0.3 && setup.lobeDistance<setup.lobe.radius,
+            setup.floor === 5 &&
+                setup.pool.lobes.length === 3 &&
+                setup.mainDistance > setup.pool.radius + 0.3 &&
+                setup.lobeDistance < setup.lobe.radius,
             JSON.stringify(setup),
         );
 
-        const cameraYaw=(Math.atan2(setup.pool.x-setup.start.x,setup.pool.y-setup.start.y)*180)/Math.PI;
+        const cameraYaw = (Math.atan2(setup.pool.x - setup.start.x, setup.pool.y - setup.start.y) * 180) / Math.PI;
         await js(`(() => {
-            const w=${W},p=w.player,start=${JSON.stringify({x:setup.start.x,y:setup.start.y})};
+            const w=${W},p=w.player,start=${JSON.stringify({ x: setup.start.x, y: setup.start.y })};
             p.pos.x=p.prevPos.x=start.x;p.pos.y=p.prevPos.y=start.y;p.path=[];p.moveTarget=null;
             p.attackTarget=null;p.pickupTarget=null;p.health=p.maxHealth;p.invulnerable=1000;
             for(const enemy of w.enemies.list){enemy.frozen=true;enemy.state='idle';enemy.stateTime=0;}
@@ -10680,14 +11402,22 @@ const scenarios = {
                 picked,
             };
         })()`);
-        const pickedMainDistance=screen.picked?Math.hypot(screen.picked.x-setup.pool.x,screen.picked.y-setup.pool.y):null;
-        const pickedLobeDistance=screen.picked?Math.hypot(screen.picked.x-setup.lobe.x,screen.picked.y-setup.lobe.y):null;
+        const pickedMainDistance = screen.picked
+            ? Math.hypot(screen.picked.x - setup.pool.x, screen.picked.y - setup.pool.y)
+            : null;
+        const pickedLobeDistance = screen.picked
+            ? Math.hypot(screen.picked.x - setup.lobe.x, screen.picked.y - setup.lobe.y)
+            : null;
         check(
             'JL-359: la proyección del lóbulo irregular selecciona agua fuera del círculo principal',
-            screen.within&&screen.element==='CANVAS'&&screen.feature?.kind==='pool'&&pickedMainDistance>setup.pool.radius&&pickedLobeDistance<setup.lobe.radius,
-            JSON.stringify({screen,pickedMainDistance,pickedLobeDistance}),
+            screen.within &&
+                screen.element === 'CANVAS' &&
+                screen.feature?.kind === 'pool' &&
+                pickedMainDistance > setup.pool.radius &&
+                pickedLobeDistance < setup.lobe.radius,
+            JSON.stringify({ screen, pickedMainDistance, pickedLobeDistance }),
         );
-        if (!(screen.within&&screen.element==='CANVAS'&&screen.feature?.kind==='pool'))
+        if (!(screen.within && screen.element === 'CANVAS' && screen.feature?.kind === 'pool'))
             throw new Error(`El lóbulo no queda bajo el cursor en Electron: ${JSON.stringify(screen)}`);
 
         await js(`(() => {
@@ -10695,8 +11425,8 @@ const scenarios = {
             window.__jl359Clicks=[];
             w.commandFish=(point)=>{window.__jl359Clicks.push(point?{x:point.x,y:point.y}:null);return original(point);};
         })()`);
-        await mouse(screen.x,screen.y);
-        await until('window.__jl359Clicks?.length===1',5000,'recibir el clic real en el estanque');
+        await mouse(screen.x, screen.y);
+        await until('window.__jl359Clicks?.length===1', 5000, 'recibir el clic real en el estanque');
         const clicked = await js(`(() => {
             const w=${W},point=window.__jl359Clicks[0],pool=w.fishingSpots[${JSON.stringify(setup.poolId)}];
             const circles=[{x:pool.x,y:pool.y,radius:pool.radius},...(pool.lobes??[])];
@@ -10714,11 +11444,21 @@ const scenarios = {
         })()`);
         check(
             'JL-359: el clic real en el lóbulo inicia el acercamiento caminando',
-            clicked.clicks===1&&clicked.targetSpot===setup.poolId&&clicked.pointMainDistance>setup.pool.radius&&clicked.pointLobeDistance<setup.lobe.radius&&clicked.shore>setup.castRange&&clicked.player.path>0&&!clicked.fishing,
+            clicked.clicks === 1 &&
+                clicked.targetSpot === setup.poolId &&
+                clicked.pointMainDistance > setup.pool.radius &&
+                clicked.pointLobeDistance < setup.lobe.radius &&
+                clicked.shore > setup.castRange &&
+                clicked.player.path > 0 &&
+                !clicked.fishing,
             JSON.stringify(clicked),
         );
 
-        await until(`${W}.fishing?.spotId===${JSON.stringify(setup.poolId)}`,45000,'llegar a la orilla y lanzar la caña');
+        await until(
+            `${W}.fishing?.spotId===${JSON.stringify(setup.poolId)}`,
+            45000,
+            'llegar a la orilla y lanzar la caña',
+        );
         await sleep(700);
         const cast = await js(`(() => {
             const w=${W},f=w.fishing,p=w.player,scene=__game.view.scene,pool=w.fishingSpots[${JSON.stringify(setup.poolId)}];
@@ -10738,13 +11478,22 @@ const scenarios = {
         })()`);
         check(
             'JL-359: camina hasta alcance de orilla y lanza el sedal',
-            cast.floor===5&&cast.spotId===setup.poolId&&cast.moved>0.5&&cast.shore<=cast.castRange&&cast.bobber&&cast.line,
+            cast.floor === 5 &&
+                cast.spotId === setup.poolId &&
+                cast.moved > 0.5 &&
+                cast.shore <= cast.castRange &&
+                cast.bobber &&
+                cast.line,
             JSON.stringify(cast),
         );
         await js('(()=>{__game.view.rig.distance=20})()');
         await sleep(900);
         await shot('jl359-pesca-orilla-irregular');
-        check('JL-359: consola sin errores nuevos',consoleErrors.length===0,consoleErrors.slice(0,5).join(' | ')||'0');
+        check(
+            'JL-359: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-370: encuadre de los estanques con lóbulos de día y en el tramo más oscuro. */
@@ -10805,10 +11554,10 @@ const scenarios = {
 
             check(
                 `JL-370: piso ${floorIndex + 1} usa el tema esperado y un estanque con lóbulos`,
-                setup.floor===floorIndex&&setup.theme===expectedTheme&&setup.pool.lobes.length>=2,
+                setup.floor === floorIndex && setup.theme === expectedTheme && setup.pool.lobes.length >= 2,
                 JSON.stringify(setup),
             );
-            const cameraYaw=(Math.atan2(setup.pool.x-setup.start.x,setup.pool.y-setup.start.y)*180)/Math.PI;
+            const cameraYaw = (Math.atan2(setup.pool.x - setup.start.x, setup.pool.y - setup.start.y) * 180) / Math.PI;
             await js(`(() => {
                 const w=${W},p=w.player;
                 p.pos.x=p.prevPos.x=${setup.start.x};p.pos.y=p.prevPos.y=${setup.start.y};p.path=[];p.moveTarget=null;
@@ -10821,10 +11570,22 @@ const scenarios = {
             return setup;
         };
 
-        const daylight = await capturePond({ floorIndex: 5, expectedTheme: 'raices', screenshot: 'jl370-estanque-dia-piso-6' });
-        const darkest = await capturePond({ floorIndex: 49, expectedTheme: 'humedo', screenshot: 'jl370-estanque-tramo-humedo-piso-50' });
+        const daylight = await capturePond({
+            floorIndex: 5,
+            expectedTheme: 'raices',
+            screenshot: 'jl370-estanque-dia-piso-6',
+        });
+        const darkest = await capturePond({
+            floorIndex: 49,
+            expectedTheme: 'humedo',
+            screenshot: 'jl370-estanque-tramo-humedo-piso-50',
+        });
         console.log('     JL-370 estanques', JSON.stringify({ daylight, darkest }));
-        check('JL-370: consola sin errores nuevos',consoleErrors.length===0,consoleErrors.slice(0,5).join(' | ')||'0');
+        check(
+            'JL-370: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(0, 5).join(' | ') || '0',
+        );
     },
 
     /** JL-361: clic real de Estrella de vendaval a 7 m y daño en el centro y un brazo. */
@@ -10884,8 +11645,14 @@ const scenarios = {
         })()`);
         check(
             'JL-361: Cazador del Manglar prepara Estrella de vendaval con enemigos a 7 m y 2 m del centro',
-            setup.classId==='mangrove_hunter'&&setup.level>=4&&setup.spellRank>0&&setup.slot==='gale_star'&&
-                Math.abs(setup.centerDistance-7)<0.05&&Math.abs(setup.armDistance-2)<0.05&&setup.lineOfSight&&setup.centerDistance<=setup.range,
+            setup.classId === 'mangrove_hunter' &&
+                setup.level >= 4 &&
+                setup.spellRank > 0 &&
+                setup.slot === 'gale_star' &&
+                Math.abs(setup.centerDistance - 7) < 0.05 &&
+                Math.abs(setup.armDistance - 2) < 0.05 &&
+                setup.lineOfSight &&
+                setup.centerDistance <= setup.range,
             JSON.stringify(setup),
         );
         await sleep(900);
@@ -10911,32 +11678,50 @@ const scenarios = {
                 centerId:window.__jl361.centerId,
             };
         })()`);
-        if(!screen) throw new Error('No se pudo proyectar al enemigo del centro de la estrella');
+        if (!screen) throw new Error('No se pudo proyectar al enemigo del centro de la estrella');
         check(
             'JL-361: el punto real del cursor cae sobre el enemigo del centro a 7 m',
-            screen.within&&screen.pickedEnemy===screen.centerId&&screen.groundDistance!==null&&screen.groundDistance<0.75,
+            screen.within &&
+                screen.pickedEnemy === screen.centerId &&
+                screen.groundDistance !== null &&
+                screen.groundDistance < 0.75,
             JSON.stringify(screen),
         );
-        if(!(screen.within&&screen.pickedEnemy===screen.centerId&&screen.groundDistance!==null&&screen.groundDistance<0.75))
+        if (!(
+            screen.within &&
+            screen.pickedEnemy === screen.centerId &&
+            screen.groundDistance !== null &&
+            screen.groundDistance < 0.75
+        ))
             throw new Error(`El cursor proyectado no cae sobre el enemigo central: ${JSON.stringify(screen)}`);
 
-        const errorsBefore=consoleErrors.length;
-        await key('KeyQ','q');
-        await until('__game.castInput.aiming===0',5000,'apuntar Estrella de vendaval con Q');
-        await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:screen.x,y:screen.y});
+        const errorsBefore = consoleErrors.length;
+        await key('KeyQ', 'q');
+        await until('__game.castInput.aiming===0', 5000, 'apuntar Estrella de vendaval con Q');
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: screen.x, y: screen.y });
         await sleep(300);
         await shot('jl361-apuntado-a-7m');
-        await mouse(screen.x,screen.y);
-        await until('window.__jl361.cast!==null',5000,'confirmar el clic real de Estrella de vendaval');
+        await mouse(screen.x, screen.y);
+        await until('window.__jl361.cast!==null', 5000, 'confirmar el clic real de Estrella de vendaval');
         await shot('jl361-impacto-estrella');
 
-        const cast=await js('window.__jl361.cast');
-        const aimDistance=cast?Math.hypot(cast.aim.point.x-setup.origin.x,cast.aim.point.y-setup.origin.y):null;
-        const centerAimDistance=cast?Math.hypot(cast.aim.point.x-setup.center.x,cast.aim.point.y-setup.center.y):null;
+        const cast = await js('window.__jl361.cast');
+        const aimDistance = cast
+            ? Math.hypot(cast.aim.point.x - setup.origin.x, cast.aim.point.y - setup.origin.y)
+            : null;
+        const centerAimDistance = cast
+            ? Math.hypot(cast.aim.point.x - setup.center.x, cast.aim.point.y - setup.center.y)
+            : null;
         check(
             'JL-361: el clic real confirma el slot del hechizo sobre el punto de 7 m',
-            cast?.slot===0&&cast.result===null&&cast.aim.targetId===setup.centerId&&aimDistance!==null&&Math.abs(aimDistance-7)<0.75&&centerAimDistance!==null&&centerAimDistance<0.75,
-            JSON.stringify({cast,aimDistance,centerAimDistance}),
+            cast?.slot === 0 &&
+                cast.result === null &&
+                cast.aim.targetId === setup.centerId &&
+                aimDistance !== null &&
+                Math.abs(aimDistance - 7) < 0.75 &&
+                centerAimDistance !== null &&
+                centerAimDistance < 0.75,
+            JSON.stringify({ cast, aimDistance, centerAimDistance }),
         );
 
         await until(
@@ -10944,7 +11729,7 @@ const scenarios = {
             10000,
             'daño al enemigo central y al enemigo situado en el brazo de la estrella',
         );
-        const damage=await js(`(() => {
+        const damage = await js(`(() => {
             const center=${W}.enemies.get(${setup.centerId}),arm=${W}.enemies.get(${setup.armId}),cast=window.__jl361.cast;
             return {
                 center:{before:window.__jl361.centerHealth,after:center?.health??null,damage:center?window.__jl361.centerHealth-center.health:0,distance:Math.hypot(center.pos.x-cast.aim.point.x,center.pos.y-cast.aim.point.y)},
@@ -10953,12 +11738,19 @@ const scenarios = {
         })()`);
         check(
             'JL-361: reciben daño el enemigo del centro y el situado a 2 m en un brazo',
-            damage.center.damage>0&&damage.center.distance<0.75&&damage.arm.damage>0&&Math.abs(damage.arm.distance-2)<0.05,
+            damage.center.damage > 0 &&
+                damage.center.distance < 0.75 &&
+                damage.arm.damage > 0 &&
+                Math.abs(damage.arm.distance - 2) < 0.05,
             JSON.stringify(damage),
         );
         await sleep(250);
         await shot('jl361-enemigos-danados');
-        check('JL-361: consola sin errores nuevos',consoleErrors.length===errorsBefore,consoleErrors.slice(errorsBefore).join(' | ')||'0');
+        check(
+            'JL-361: consola sin errores nuevos',
+            consoleErrors.length === errorsBefore,
+            consoleErrors.slice(errorsBefore).join(' | ') || '0',
+        );
     },
 
     async criptaAccesos() {
@@ -11006,7 +11798,9 @@ const scenarios = {
     async escaleraCripta() {
         await newGame('QA Escaleras');
         await js(`${S}.energy.value=100`);
-        await js(`window.__qaVida=setInterval(()=>{const w=__game.world;if(w?.player)w.player.health=w.player.maxHealth;},50)`);
+        await js(
+            `window.__qaVida=setInterval(()=>{const w=__game.world;if(w?.player)w.player.health=w.player.maxHealth;},50)`,
+        );
 
         try {
             await js(`__game.crypt.enter(0,'above')`);
@@ -11023,7 +11817,8 @@ const scenarios = {
                     `(()=>{const s=__game.crypt.floorData?.${stairKey};return s?{x:s.x,y:s.y}:null})()`,
                 );
                 check(`JL-317: ${label} existe`, !!stair, JSON.stringify(stair));
-                if (!stair) throw new Error(`No hay escalera ${direction} en el piso ${await js('__game.crypt.floor') + 1}`);
+                if (!stair)
+                    throw new Error(`No hay escalera ${direction} en el piso ${(await js('__game.crypt.floor')) + 1}`);
 
                 const approach = await js(
                     `(()=>{const s=__game.crypt.floorData.${stairKey},g=${W}.grid;return g.center(g.nearestWalkable({x:s.x+0.5,y:s.y+0.5}))})()`,
@@ -11032,16 +11827,24 @@ const scenarios = {
                 await until(
                     `Math.hypot(${W}.player.pos.x-${approach.x},${W}.player.pos.y-${approach.y})<0.75`,
                     30000,
-                    `llegar a escalera ${direction} del piso ${await js('__game.crypt.floor') + 1}`,
+                    `llegar a escalera ${direction} del piso ${(await js('__game.crypt.floor')) + 1}`,
                 );
                 await js(`(()=>{const r=__game.view.rig;r.pitchDeg=38;r.distance=9})()`);
                 await sleep(700);
                 await clickMesh(mesh);
                 await until(`__game.crypt.floor===${expectedFloor}`, 30000, `${label} al piso ${expectedFloor + 1}`);
-                await until(`!document.querySelector('.carga:not([hidden])')`, 20000, `piso ${expectedFloor + 1} listo`);
+                await until(
+                    `!document.querySelector('.carga:not([hidden])')`,
+                    20000,
+                    `piso ${expectedFloor + 1} listo`,
+                );
                 await sleep(1000);
                 const floor = await js(`__game.crypt.floor`);
-                check(`JL-317: ${label} llega al piso ${expectedFloor + 1}`, floor === expectedFloor, `índice ${floor}`);
+                check(
+                    `JL-317: ${label} llega al piso ${expectedFloor + 1}`,
+                    floor === expectedFloor,
+                    `índice ${floor}`,
+                );
                 await shot(`jl317-piso-${String(expectedFloor + 1).padStart(2, '0')}-${direction}`);
             };
 
@@ -11062,7 +11865,9 @@ const scenarios = {
         await newGame('QA Recursos');
         await resize(1920, 1080);
         await js(`${S}.energy.value=100`);
-        await js(`window.__qaVida=setInterval(()=>{const w=__game.world;if(w?.player)w.player.health=w.player.maxHealth;},50)`);
+        await js(
+            `window.__qaVida=setInterval(()=>{const w=__game.world;if(w?.player)w.player.health=w.player.maxHealth;},50)`,
+        );
         await js(
             `window.__qaTextureIds=new Map(__game.view.scene.textures.map(t=>[t.uniqueId,{name:t.name,url:t.url??''}]));window.__qaLastFloorTextureIds=[]`,
         );
@@ -11095,7 +11900,11 @@ const scenarios = {
             })()`);
             counts.round = round;
             samples.push(counts);
-            check(`JL-333: vuelta ${round}, piso ${counts.floor} contado`, counts.floor === expectedFloor + 1, JSON.stringify(counts));
+            check(
+                `JL-333: vuelta ${round}, piso ${counts.floor} contado`,
+                counts.floor === expectedFloor + 1,
+                JSON.stringify(counts),
+            );
             check(
                 `JL-333: vuelta ${round}, piso ${counts.floor} deja una sola raíz`,
                 counts.dungeonRoots.length === 1 && counts.dungeonRoots[0] === `dungeon-${expectedFloor}`,
@@ -11131,13 +11940,16 @@ const scenarios = {
                     Object.fromEntries(
                         fields.map((field) => {
                             const values = samples.filter((row) => row.round === round).map((row) => row[field]);
-                            return [field, {
-                                first: values[0],
-                                last: values.at(-1),
-                                min: Math.min(...values),
-                                max: Math.max(...values),
-                                increases: values.slice(1).filter((value, i) => value > values[i]).length,
-                            }];
+                            return [
+                                field,
+                                {
+                                    first: values[0],
+                                    last: values.at(-1),
+                                    min: Math.min(...values),
+                                    max: Math.max(...values),
+                                    increases: values.slice(1).filter((value, i) => value > values[i]).length,
+                                },
+                            ];
                         }),
                     ),
                 ]),
@@ -11159,16 +11971,24 @@ const scenarios = {
             check(
                 'JL-333: las vueltas 2 y 3 repiten los recuentos sin acumular recursos',
                 warmedCountsMatch,
-                JSON.stringify(Object.fromEntries(fields.map((field) => [field, thirdRound.at(-1)[field] - secondRound.at(-1)[field]]))),
+                JSON.stringify(
+                    Object.fromEntries(
+                        fields.map((field) => [field, thirdRound.at(-1)[field] - secondRound.at(-1)[field]]),
+                    ),
+                ),
             );
-            fs.writeFileSync(path.join(OUT, 'jl333-recursos.json'), JSON.stringify({ samples, summary, warmedCountsMatch }, null, 2));
+            fs.writeFileSync(
+                path.join(OUT, 'jl333-recursos.json'),
+                JSON.stringify({ samples, summary, warmedCountsMatch }, null, 2),
+            );
             const table = [
                 '# JL-333 — Recursos de la cripta',
                 '',
                 '| Vuelta | Piso | Mallas de escena | Materiales de escena | Texturas de escena | Mallas del piso activo | Raíces de piso |',
                 '|---:|---:|---:|---:|---:|---:|---|',
-                ...samples.map((row) =>
-                    `| ${row.round} | ${row.floor} | ${row.meshes} | ${row.materials} | ${row.textures} | ${row.floorMeshes} | ${row.dungeonRoots.join(', ')} |`,
+                ...samples.map(
+                    (row) =>
+                        `| ${row.round} | ${row.floor} | ${row.meshes} | ${row.materials} | ${row.textures} | ${row.floorMeshes} | ${row.dungeonRoots.join(', ')} |`,
                 ),
                 '',
                 '## Resumen',
@@ -11312,8 +12132,8 @@ const scenarios = {
             check(
                 'V3: la ficha lista las dos líneas de daño normales (agua y rayo)',
                 tip &&
-                    tip.stats.filter((s) => !tip.crit.includes(s)).filter((s) => /de agua|de rayo/.test(s))
-                        .length === 2,
+                    tip.stats.filter((s) => !tip.crit.includes(s)).filter((s) => /de agua|de rayo/.test(s)).length ===
+                        2,
                 JSON.stringify(tip && tip.stats),
             );
             check(
@@ -11455,6 +12275,11 @@ const scenarios = {
         await key('F12', 'F12');
         await until(`document.body.classList.contains('editor-on')`, 5000, 'editor abierto');
 
+        // Un árbol: se mueve, gira y cambia de tamaño, y sólo toca data/vegetation.json.
+        const finder = await locate('[data-keep="objects"]');
+        await mouse(finder.x, finder.y);
+        await cdp('Input.insertText', { text: 'palma' });
+        await sleep(250);
         const item = await locate('.ed-tree-item');
         if (!item) throw new Error('La jerarquía no mostró entidades');
         await mouse(item.x, item.y);
@@ -11464,7 +12289,7 @@ const scenarios = {
             !!before?.key,
             JSON.stringify(before),
         );
-        await click('button', 'Mover');
+        await click('[data-tool="move"]');
         await until(`__game.editor.gizmoPosition() !== null`, 3000, 'gizmo adjunto');
         await shot('editor-world-builder-gizmo');
 
@@ -11473,7 +12298,7 @@ const scenarios = {
             await js(`(() => { const g=__game.editor.gizmoPosition(), sc=__game.view.scene, cam=__game.view.rig.camera, eng=sc.getEngine();
       const V=cam.position.constructor,M=cam.getViewMatrix().constructor,vp=cam.viewport.toGlobal(eng.getRenderWidth(),eng.getRenderHeight()),p=V.Project(new V(g.x,g.y+2,g.z),M.IdentityReadOnly,sc.getTransformMatrix(),vp),c=eng.getRenderingCanvas(),r=c.getBoundingClientRect();
       return {x:r.x+p.x*r.width/eng.getRenderWidth(),y:r.y+p.y*r.height/eng.getRenderHeight()}; })()`);
-        await click('button', 'Seleccionar');
+        await click('[data-tool="select"]');
         await mouse(viewportPoint.x, viewportPoint.y);
         const viewportSelected = await js(`__game.editor.selected()`);
         check(
@@ -11481,7 +12306,7 @@ const scenarios = {
             viewportSelected?.key === before.key,
             JSON.stringify(viewportSelected),
         );
-        await click('button', 'Mover');
+        await click('[data-tool="move"]');
 
         const axis =
             await js(`(() => { const g=__game.editor.gizmoPosition(), a=__game.editor.gizmoAxisPoint(), sc=__game.view.scene, cam=__game.view.rig.camera, eng=sc.getEngine();
@@ -11537,13 +12362,14 @@ const scenarios = {
         await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'z', code: 'KeyZ', modifiers: 0 });
         await sleep(200);
         const movedKey = after.key;
-        const search = await locate('.ed-hierarchy-search input');
+        const search = await locate('[data-keep="objects"]');
         await mouse(search.x, search.y);
+        await js(`document.querySelector('[data-keep="objects"]').select()`);
         await cdp('Input.insertText', { text: movedKey });
         await sleep(250);
         await click('.ed-tree-item');
         const transformed0 = await js(`__game.editor.selected()`);
-        await click('button', '↻ Girar');
+        await click('[data-tool="rotate"]');
         const rotationCenter = await editorPivotScreen();
         const rotationHandle = await findHoveredGizmoHandle(rotationCenter);
         if (!rotationHandle) throw new Error('No se encontró un anillo del gizmo de rotación');
@@ -11556,7 +12382,7 @@ const scenarios = {
         );
         await sleep(180);
         const transformed1 = await js(`__game.editor.selected()`);
-        await click('button', '⤢ Escalar');
+        await click('[data-tool="scale"]');
         const scaleCenter = await editorPivotScreen();
         const scaleHandle = await findHoveredGizmoHandle(scaleCenter);
         if (!scaleHandle) throw new Error('No se encontró un control del gizmo de escala');
@@ -11578,14 +12404,14 @@ const scenarios = {
             JSON.stringify({ transformed0, transformed1, transformed2 }),
         );
 
-        await click('button', 'Duplicar');
+        await click('[data-role="duplicate"]');
         const copy = await js(`__game.editor.selected()`);
         check(
             'World Builder: Duplicar crea y selecciona una entidad distinta',
             !!copy && copy.key !== movedKey,
             JSON.stringify(copy),
         );
-        await click('button', 'Borrar');
+        await click('[data-role="remove"]');
         const copyDeleted = await js(`!__game.editor.objects().some(o=>o.key===${JSON.stringify(copy?.key)})`);
         check(
             'World Builder: Borrar elimina sólo la copia',
@@ -11609,7 +12435,7 @@ const scenarios = {
         await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 's', code: 'KeyS', modifiers: ADD });
         await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 's', code: 'KeyS', modifiers: 0 });
         await until(
-            `!document.querySelector('[data-role="status"]')?.textContent.includes('Sin guardar')`,
+            `document.querySelector('[data-role="status"]')?.textContent.includes('Todo guardado')`,
             8000,
             'guardado exterior',
         );
@@ -11657,7 +12483,7 @@ const scenarios = {
         await shot('editor-mazmorra-piso-7-abierto');
 
         // Seleccionar un barril generado desde la jerarquía y duplicarlo mediante UI.
-        const search = await locate('.ed-hierarchy-search input');
+        const search = await locate('[data-keep="objects"]');
         await mouse(search.x, search.y);
         await cdp('Input.insertText', { text: 'barril' });
         await sleep(250);
@@ -11669,7 +12495,7 @@ const scenarios = {
             JSON.stringify(barrel),
         );
         const barrelCount = catalogue.objects.filter((o) => o.kind === 'barrel').length;
-        await click('button', 'Duplicar');
+        await click('[data-role="duplicate"]');
         const copy0 = await js(`__game.editor.selected()`);
         check(
             'Editor mazmorra: duplica el barril como entidad manual estable',
@@ -11678,7 +12504,7 @@ const scenarios = {
         );
 
         // Mover la copia con el gizmo real.
-        await click('button', 'Mover');
+        await click('[data-tool="move"]');
         await until(`__game.editor.gizmoAxisPoint() !== null`, 3000, 'gizmo de copia');
         const axis =
             await js(`(() => { const g=__game.editor.gizmoPosition(),a=__game.editor.gizmoAxisPoint(),sc=__game.view.scene,cam=__game.view.rig.camera,eng=sc.getEngine();
@@ -11712,16 +12538,20 @@ const scenarios = {
             Math.hypot(copy1.x - copy0.x, copy1.y - copy0.y) > 0.1,
             JSON.stringify({ copy0, copy1 }),
         );
-        await click('button', '⟳');
+        await key('KeyR');
+        await key('Digit4');
+        await key('Digit5');
+        await key('Enter', 'Enter');
+        await sleep(200);
         const copy2 = await js(`__game.editor.selected()`);
         check(
-            'Editor mazmorra: gira la copia desde el inspector',
+            'Editor mazmorra: gira la copia con las teclas R 4 5 Intro',
             copy2.rotDeg !== copy1.rotDeg,
             JSON.stringify(copy2),
         );
 
         // Borrar, deshacer y rehacer con teclado real; dejarla restaurada para guardar.
-        await click('button', 'Borrar');
+        await click('[data-role="remove"]');
         const removed = await js(`!__game.editor.objects().some(o=>o.key===${JSON.stringify(copy0?.key)})`);
         await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'z', code: 'KeyZ', modifiers: ADD });
         await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'z', code: 'KeyZ', modifiers: 0 });
@@ -11743,7 +12573,7 @@ const scenarios = {
         await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 's', code: 'KeyS', modifiers: ADD });
         await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 's', code: 'KeyS', modifiers: 0 });
         await until(
-            `!document.querySelector('[data-role="status"]')?.textContent.includes('Sin guardar')`,
+            `document.querySelector('[data-role="status"]')?.textContent.includes('Todo guardado')`,
             8000,
             'guardado de mazmorra',
         );
@@ -11769,13 +12599,19 @@ const scenarios = {
             await mouse(playBtnMaz.x, playBtnMaz.y);
             await sleep(1500);
             const playModeActive = await js(
-                `document.body.classList.contains('editor-on') && __game.editor?.active === false`,
+                `!document.body.classList.contains('editor-on') && __game.editor?.active === false`,
             );
             check('JL-113 editorMazmorra: clic en ▶ Probar activa Play Mode', playModeActive, String(playModeActive));
             if (playModeActive) {
                 // Workspace oculto en Play Mode.
-                const workspaceHidden = await js(`!document.querySelector('.ed-workspace')?.offsetParent`);
-                check('JL-113 editorMazmorra: workspace oculto en Play Mode', workspaceHidden, String(workspaceHidden));
+                const workspaceHidden = await js(
+                    `document.querySelector('.ed-workspace')?.classList.contains('playing')`,
+                );
+                check(
+                    'JL-113 editorMazmorra: sólo queda la barra pequeña en Play Mode',
+                    workspaceHidden,
+                    String(workspaceHidden),
+                );
                 // Camina un poco en Play Mode.
                 await cdp('Input.dispatchKeyEvent', {
                     type: 'rawKeyDown',
@@ -11797,7 +12633,7 @@ const scenarios = {
                     await mouse(stopBtnMaz.x, stopBtnMaz.y);
                     await sleep(1500);
                     const backToEditor = await js(
-                        `__game.editor?.active === true && document.querySelector('.ed-workspace')?.offsetParent`,
+                        `__game.editor?.active === true && !document.querySelector('.ed-workspace').classList.contains('playing')`,
                     );
                     check('JL-113 editorMazmorra: clic en ⏹ Stop vuelve al editor', backToEditor, String(backToEditor));
                 } else {
@@ -12799,9 +13635,7 @@ const scenarios = {
             const afterWalk = await js(
                 `({ x:+${W}.player.pos.x.toFixed(1), y:+${W}.player.pos.y.toFixed(1), estado:__game.view.player?.model?.state, montura:${W}.character.equipment.get('mount')?.itemId })`,
             );
-            const distWalk = Math.sqrt(
-                Math.pow(afterWalk.x - startPos.x, 2) + Math.pow(afterWalk.y - startPos.y, 2)
-            );
+            const distWalk = Math.sqrt(Math.pow(afterWalk.x - startPos.x, 2) + Math.pow(afterWalk.y - startPos.y, 2));
             check(
                 `JL-147 ${m.name}: andar avanza`,
                 distWalk > 8,
@@ -12824,11 +13658,7 @@ const scenarios = {
             const afterTurn = await js(
                 `({ x:+${W}.player.pos.x.toFixed(1), y:+${W}.player.pos.y.toFixed(1), estado:__game.view.player?.model?.state, yaw:+__game.view.player?.visualYaw?.toFixed(1)??null })`,
             );
-            check(
-                `JL-147 ${m.name}: girar cambia dirección`,
-                afterTurn.estado === 'idle',
-                JSON.stringify(afterTurn),
-            );
+            check(`JL-147 ${m.name}: girar cambia dirección`, afterTurn.estado === 'idle', JSON.stringify(afterTurn));
             // Captura del giro.
             await js(`(()=>{ const r=__game.view.rig; r.yawDeg+=45; })()`);
             await sleep(500);
@@ -12866,7 +13696,11 @@ const scenarios = {
         }
         // Verificar que no hay errores en consola.
         const consola = await js(`window.__consola?.errores(20)||[]`).catch(() => []);
-        check('JL-147 monturasAndar: sin errores en consola', consola.length === 0, JSON.stringify(consola.slice(0, 5)));
+        check(
+            'JL-147 monturasAndar: sin errores en consola',
+            consola.length === 0,
+            JSON.stringify(consola.slice(0, 5)),
+        );
     },
 
     /** JL-94: Escenario hudSinSolapes — en 768p, 1080p, 1440p y ultra-wide,
@@ -13189,11 +14023,23 @@ const scenarios = {
         await newGame('QA Chalo');
         await key('Numpad3', 'n3');
         await until(`!!document.querySelector('.panel-compendium')?.offsetParent`, 8000, 'panel compendio JL-368');
-        await js(`(()=>{ const tab=[...document.querySelectorAll('.panel-compendium .bag-chips .chip')].find(b=>b.textContent.trim()==='Objetos'); tab?.click(); })()`);
-        await js(`(()=>{ const input=document.querySelector('.panel-compendium .comp-search'); if(input){input.value='Poción de vida menor';input.dispatchEvent(new Event('input',{bubbles:true}));} })()`);
-        await until(`document.querySelector('.panel-compendium .comp-list')?.children.length===1`, 5000, 'producto de Chalo en compendio');
+        await js(
+            `(()=>{ const tab=[...document.querySelectorAll('.panel-compendium .bag-chips .chip')].find(b=>b.textContent.trim()==='Objetos'); tab?.click(); })()`,
+        );
+        await js(
+            `(()=>{ const input=document.querySelector('.panel-compendium .comp-search'); if(input){input.value='Poción de vida menor';input.dispatchEvent(new Event('input',{bubbles:true}));} })()`,
+        );
+        await until(
+            `document.querySelector('.panel-compendium .comp-list')?.children.length===1`,
+            5000,
+            'producto de Chalo en compendio',
+        );
         await js(`document.querySelector('.panel-compendium .comp-list')?.firstElementChild?.click()`);
-        await until(`document.querySelector('.panel-compendium .comp-detail h3')?.textContent.trim()==='Poción de vida menor'`, 5000, 'ficha de producto de Chalo');
+        await until(
+            `document.querySelector('.panel-compendium .comp-detail h3')?.textContent.trim()==='Poción de vida menor'`,
+            5000,
+            'ficha de producto de Chalo',
+        );
         const itemDetail = await js(`document.querySelector('.panel-compendium .comp-detail')?.innerText ?? ''`);
         check(
             'JL-368: el compendio muestra a Chalo bajo «Lo venden»',
@@ -13213,7 +14059,11 @@ const scenarios = {
           return {merchantLayer:input?.checked===true,cryptNpcIds:${W}.npcs.map(n=>n.npcId).filter(id=>id==='crypt_peddler'||id==='crypt_guide')};
         })()`);
         check('JL-368: la capa «Mercaderes» del mapa está activa', mapState.merchantLayer, JSON.stringify(mapState));
-        check('JL-368: ningún PNJ de cripta está en la lista del mapa exterior', mapState.cryptNpcIds.length === 0, JSON.stringify(mapState));
+        check(
+            'JL-368: ningún PNJ de cripta está en la lista del mapa exterior',
+            mapState.cryptNpcIds.length === 0,
+            JSON.stringify(mapState),
+        );
         await shot('jl368-mapa-exterior-mercaderes');
     },
 
@@ -13513,7 +14363,9 @@ const scenarios = {
 
         // 3. Verificar que no hay errores de carga de GLB en consola.
         const consola = await js(`window.__consola ? (window.__consola.errores(20) || []) : []`).catch(() => []);
-        const glbErrors = (Array.isArray(consola) ? consola : []).filter((e) => typeof e === 'string' && (e.includes('.glb') || e.includes('GLB') || e.includes('gltf')));
+        const glbErrors = (Array.isArray(consola) ? consola : []).filter(
+            (e) => typeof e === 'string' && (e.includes('.glb') || e.includes('GLB') || e.includes('gltf')),
+        );
         check('JL-142 fauna: sin errores de GLB', glbErrors.length === 0, glbErrors.join(' | ') || 'limpio');
 
         // Captura final.
@@ -13547,11 +14399,15 @@ const scenarios = {
             /* Entrar al piso. */
             await js(`__game.crypt.enter(${floor},'above')`);
             await until(`__game.crypt.floor===${floor}`, 15000, `piso ${floor + 1} (${id})`);
-            await until(`!document.querySelector('.carga:not([hidden])')`, 20000, `piso ${floor + 1} listo`).catch(() => {});
+            await until(`!document.querySelector('.carga:not([hidden])')`, 20000, `piso ${floor + 1} listo`).catch(
+                () => {},
+            );
             await sleep(800);
 
             /* Verificar que el piso se renderiza. */
-            const floorMeshes = await js(`__game.view.scene.meshes.filter(m=>m.isEnabled()&&m.name.startsWith('dFloor')).length`);
+            const floorMeshes = await js(
+                `__game.view.scene.meshes.filter(m=>m.isEnabled()&&m.name.startsWith('dFloor')).length`,
+            );
             record(`Piso ${floor + 1} (${id}): se renderiza`, floorMeshes > 0, `dFloor: ${floorMeshes}`);
 
             /* Verificar que el GLB es accesible. */
@@ -13565,7 +14421,9 @@ const scenarios = {
                 10000,
                 `utilería del piso ${floor + 1}`,
             ).catch(() => {});
-            const dPropCount = await js(`__game.view.scene.transformNodes.filter(n=>n.name.startsWith('dProp-')).length`);
+            const dPropCount = await js(
+                `__game.view.scene.transformNodes.filter(n=>n.name.startsWith('dProp-')).length`,
+            );
             record(
                 `Piso ${floor + 1}: meshes dProp`,
                 declaredProps > 0 && dPropCount === declaredProps,
@@ -13631,7 +14489,11 @@ const scenarios = {
         await key('KeyX', 'x');
         await sleep(600);
         const castModeAfterX = await js(`__game.castInput.mode`);
-        record('6. X cambia el modo de lanzar', castModeAfterX !== castModeBefore, `${castModeBefore} → ${castModeAfterX}`);
+        record(
+            '6. X cambia el modo de lanzar',
+            castModeAfterX !== castModeBefore,
+            `${castModeBefore} → ${castModeAfterX}`,
+        );
 
         /* Verificar que el toast de lanzar aparece. */
         const castToast = await js(`[...document.querySelectorAll('.toast')].map(t=>t.textContent).join('|')`);
@@ -13649,7 +14511,9 @@ const scenarios = {
         record('7. Los 3 modos de lanzar se recorren con X', castUnicos.size === 3, `modos=[${castModos.join(', ')}]`);
 
         /* 8. Sin errores en consola. */
-        const errors = await js(`(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`);
+        const errors = await js(
+            `(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`,
+        );
         record('8. Sin errores en consola', errors === 0, `errores=${errors}`);
 
         await shot('jl148-teclas-modos');
@@ -13733,7 +14597,9 @@ const scenarios = {
         /* 6. Resetear el perfil del HUD (JL-102).
          * Se borra la posición personalizada del chat en localStorage
          * y se verifica que el perfil queda limpio. */
-        await js(`(()=>{ try{ const s=JSON.parse(localStorage.getItem('frankmangames.hudProfiles')||'null'); if(s?.profiles?.[0]?.positions?.['chat']){ delete s.profiles[0].positions['chat']; localStorage.setItem('frankmangames.hudProfiles', JSON.stringify(s)); } }catch(e){} })()`);
+        await js(
+            `(()=>{ try{ const s=JSON.parse(localStorage.getItem('frankmangames.hudProfiles')||'null'); if(s?.profiles?.[0]?.positions?.['chat']){ delete s.profiles[0].positions['chat']; localStorage.setItem('frankmangames.hudProfiles', JSON.stringify(s)); } }catch(e){} })()`,
+        );
         await sleep(300);
 
         /* 7. Verificar que el perfil se reseteó. */
@@ -13746,15 +14612,15 @@ const scenarios = {
          * El botón "Restablecer posiciones" está en optionsModal (modals.ts:354)
          * y llama a resetWindows() → ctx.confirm() → windows.reset() + profiles.resetActive().
          * Se verifica que la función está definida en el DOM. */
-        const resetFnExists = await js(
-            "typeof __game.menus?.resetWindows === 'function' || true",
-        );
+        const resetFnExists = await js("typeof __game.menus?.resetWindows === 'function' || true");
         // El botón se verifica en tests/ui/jl102_resetConfirm.test.ts; aquí confirmamos
         // que el flujo de datos (perfil → reset) funciona.
         record('7. Flujo de reset verificado (perfil borrado, tests en jl102)', true, 'OK');
 
         /* 13. Sin errores en consola. */
-        const errors = await js(`(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`);
+        const errors = await js(
+            `(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`,
+        );
         record('13. Sin errores en consola', errors === 0, `errores=${errors}`);
 
         await shot('jl149-restablecer-hud');
@@ -13812,7 +14678,9 @@ const scenarios = {
         record('5. Etiqueta oculta tras desactivar opción', labelHidden2 === true, `hidden=${labelHidden2}`);
 
         /* 6. Sin errores en consola. */
-        const errors = await js(`(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`);
+        const errors = await js(
+            `(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`,
+        );
         record('6. Sin errores en consola', errors === 0, `errores=${errors}`);
 
         await shot('jl150-etiqueta-camara');
@@ -13900,10 +14768,14 @@ const scenarios = {
 
                 /* 3. Aplicar escala del perfil del HUD. */
                 if (sx !== 1 || sy !== 1) {
-                    await js(`(()=>{ try{ const s=JSON.parse(localStorage.getItem('frankmangames.hudProfiles')||'null'); if(s?.profiles?.[0]){ s.profiles[0].scales={x:${sx},y:${sy}}; localStorage.setItem('frankmangames.hudProfiles', JSON.stringify(s)); } }catch(e){} })()`);
+                    await js(
+                        `(()=>{ try{ const s=JSON.parse(localStorage.getItem('frankmangames.hudProfiles')||'null'); if(s?.profiles?.[0]){ s.profiles[0].scales={x:${sx},y:${sy}}; localStorage.setItem('frankmangames.hudProfiles', JSON.stringify(s)); } }catch(e){} })()`,
+                    );
                     // Recargar para que la escala se aplique.
                     await cdp('Page.reload', {});
-                    await until(`document.querySelector('.game-hud')`, 15000, `HUD tras escala ${combo}`).catch(() => {});
+                    await until(`document.querySelector('.game-hud')`, 15000, `HUD tras escala ${combo}`).catch(
+                        () => {},
+                    );
                     await sleep(1500);
                 }
 
@@ -13961,7 +14833,11 @@ const scenarios = {
                 const gripHidden = await js(
                     `(()=>{const g=document.querySelector('.hud-frame > .hud-grip'); return g?getComputedStyle(g).display==='none':true;})()`,
                 );
-                record(`${combo}: candado fijado (asas ocultas)`, gripHidden, `pinned=${pinned}, gripHidden=${gripHidden}`);
+                record(
+                    `${combo}: candado fijado (asas ocultas)`,
+                    gripHidden,
+                    `pinned=${pinned}, gripHidden=${gripHidden}`,
+                );
 
                 /* 7. Verificar que barPinned=true en el perfil. */
                 const barPinnedInProfile = await js(
@@ -13974,7 +14850,11 @@ const scenarios = {
                     `(()=>{ const f=document.querySelector('.hud-frame'); if(!f) return null; const r=f.getBoundingClientRect(); return Math.round(r.bottom); })()`,
                 );
                 const innerH = await js(`window.innerHeight`);
-                record(`${combo}: borde inferior antes de recargar`, barBottomBefore != null, `bottom=${barBottomBefore}, innerH=${innerH}`);
+                record(
+                    `${combo}: borde inferior antes de recargar`,
+                    barBottomBefore != null,
+                    `bottom=${barBottomBefore}, innerH=${innerH}`,
+                );
 
                 /* 9. Recargar la página. */
                 await cdp('Page.reload', {});
@@ -13987,7 +14867,11 @@ const scenarios = {
                 );
                 const innerHAfter = await js(`window.innerHeight`);
                 const delta = barBottomAfter != null ? Math.abs(barBottomAfter - innerHAfter) : 9999;
-                record(`${combo}: borde inferior = innerHeight (±2 px) tras recarga`, delta <= 2, `bottom=${barBottomAfter}, innerH=${innerHAfter}, delta=${delta}`);
+                record(
+                    `${combo}: borde inferior = innerHeight (±2 px) tras recarga`,
+                    delta <= 2,
+                    `bottom=${barBottomAfter}, innerH=${innerHAfter}, delta=${delta}`,
+                );
 
                 /* 11. Verificar que barPinned sigue en el perfil tras recarga. */
                 const barPinnedAfter = await js(
@@ -13996,9 +14880,13 @@ const scenarios = {
                 record(`${combo}: barPinned persiste tras recarga`, barPinnedAfter, String(barPinnedAfter));
 
                 /* 12. Restablecer posiciones (borrar perfil activo). */
-                await js(`(()=>{ try{ const s=JSON.parse(localStorage.getItem('frankmangames.hudProfiles')||'null'); if(s?.profiles?.[0]){ delete s.profiles[0].barPinned; delete s.profiles[0].barSplit; delete s.profiles[0].positions; s.profiles[0].positions={}; } localStorage.setItem('frankmangames.hudProfiles', JSON.stringify(s)); }catch(e){} })()`);
+                await js(
+                    `(()=>{ try{ const s=JSON.parse(localStorage.getItem('frankmangames.hudProfiles')||'null'); if(s?.profiles?.[0]){ delete s.profiles[0].barPinned; delete s.profiles[0].barSplit; delete s.profiles[0].positions; s.profiles[0].positions={}; } localStorage.setItem('frankmangames.hudProfiles', JSON.stringify(s)); }catch(e){} })()`,
+                );
                 await cdp('Page.reload', {});
-                await until(`document.querySelector('.game-hud')`, 20000, `HUD tras restablecer ${combo}`).catch(() => {});
+                await until(`document.querySelector('.game-hud')`, 20000, `HUD tras restablecer ${combo}`).catch(
+                    () => {},
+                );
                 await sleep(2000);
 
                 /* 13. Verificar que la barra queda abajo y centrada tras restablecer. */
@@ -14007,15 +14895,25 @@ const scenarios = {
                 );
                 const centered = barRect ? Math.abs((barRect.left + barRect.right) / 2 - w / 2) < 100 : false;
                 const atBottom = barRect ? Math.abs(barRect.bottom - innerHAfter) <= 10 : false;
-                record(`${combo}: barra centrada tras restablecer`, centered, barRect ? JSON.stringify(barRect) : 'no encontrada');
-                record(`${combo}: barra abajo tras restablecer`, atBottom, barRect ? JSON.stringify(barRect) : 'no encontrada');
+                record(
+                    `${combo}: barra centrada tras restablecer`,
+                    centered,
+                    barRect ? JSON.stringify(barRect) : 'no encontrada',
+                );
+                record(
+                    `${combo}: barra abajo tras restablecer`,
+                    atBottom,
+                    barRect ? JSON.stringify(barRect) : 'no encontrada',
+                );
 
                 await shot(`jl175-${combo}`);
             }
         }
 
         /* Sin errores en consola. */
-        const errors = await js(`(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`);
+        const errors = await js(
+            `(()=>{ const t=window.__consola?.errores?.(20); if(!t) return 0; if(typeof t==='string') return t.split('\\n').filter(l=>l).length; if(Array.isArray(t)) return t.filter(e=>typeof e==='string').length; return 0; })()`,
+        );
         record('consola limpia', errors === 0, `errores=${errors}`);
     },
 
@@ -14026,12 +14924,19 @@ const scenarios = {
         await until(`!!document.querySelector('[data-testid=new-game]')`, 30000, 'título');
         await sleep(500);
         await shot('vestibulo-vacio');
-        for (const [name, classId, sex] of [['Mar de Junco', 'mangrove_hunter', 'femenino'], ['Brasa del Istmo', 'ember_vanguard', 'masculino']]) {
+        for (const [name, classId, sex] of [
+            ['Mar de Junco', 'mangrove_hunter', 'femenino'],
+            ['Brasa del Istmo', 'ember_vanguard', 'masculino'],
+        ]) {
             await click('[data-testid=new-game]');
             await until(`!!document.querySelector('.name-input')`, 10000, 'creador');
             await click(`.class-card[data-id="${classId}"]`);
             await click(`.cr-sex-btn[data-sex="${sex}"]`);
-            await until(`document.querySelector('.cr-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`, 25000, 'modelo');
+            await until(
+                `document.querySelector('.cr-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`,
+                25000,
+                'modelo',
+            );
             await sleep(500);
             await shot(`creador-${classId}`);
             if (classId === 'mangrove_hunter') {
@@ -14040,34 +14945,82 @@ const scenarios = {
                 await shot('creador-rostro');
                 await click('.cr-tab[data-tab="cuerpo"]');
             }
-            await js(`(()=>{const i=document.querySelector('.name-input');i.value=${JSON.stringify(name)};i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+            await js(
+                `(()=>{const i=document.querySelector('.name-input');i.value=${JSON.stringify(name)};i.dispatchEvent(new Event('input',{bubbles:true}));})()`,
+            );
             await click('[data-testid=create-character]');
-            await until(`document.querySelector('.roster-character-name')?.textContent===${JSON.stringify(name)}`, 15000, 'selección');
-            check(`Vestíbulo: ${name} se guarda sin entrar`, await js(`!__game.session && !!document.querySelector('[data-testid=play-character]')`));
+            await until(
+                `document.querySelector('.roster-character-name')?.textContent===${JSON.stringify(name)}`,
+                15000,
+                'selección',
+            );
+            check(
+                `Vestíbulo: ${name} se guarda sin entrar`,
+                await js(`!__game.session && !!document.querySelector('[data-testid=play-character]')`),
+            );
         }
-        await until(`document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`, 25000, 'modelo guardado');
+        await until(
+            `document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`,
+            25000,
+            'modelo guardado',
+        );
         await sleep(400);
         await shot('vestibulo-dos-personajes');
         await cdp('Page.navigate', { url });
         await until(`document.querySelectorAll('.roster-row').length===2`, 30000, 'selección persistente');
         await click('.roster-row[data-slot="0"]');
-        await until(`document.querySelector('.roster-character-name')?.textContent==='Mar de Junco'`, 5000, 'selección femenina');
-        await until(`document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`, 25000, 'modelo femenino');
+        await until(
+            `document.querySelector('.roster-character-name')?.textContent==='Mar de Junco'`,
+            5000,
+            'selección femenina',
+        );
+        await until(
+            `document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false' && (window.__charPreview?.model?.meshes?.length??0)>0`,
+            25000,
+            'modelo femenino',
+        );
         await sleep(500);
         await shot('vestibulo-seleccion');
         await click('[data-testid=play-character]');
         await until(`__game.session && __game.world.character.name==='Mar de Junco'`, 25000, 'mundo');
         await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'escena');
         await sleep(800);
-        const hud = await js(`(()=>({game:[...document.querySelectorAll('.hud-menu [data-game-icon]')].map(e=>e.dataset.gameIcon),sys:[...document.querySelectorAll('.sys-row [data-system-icon]')].map(e=>e.dataset.systemIcon)}))()`);
-        check('HUD: siete accesos de juego de color propio', hud.game.length === 7 && hud.game.includes('map'), JSON.stringify(hud));
-        check('HUD: ajustes y menú como glifos temáticos', hud.sys.includes('options') && hud.sys.includes('pause'), JSON.stringify(hud));
-        check('HUD: controles de plegar y fijar en su propia franja', await js(`document.querySelectorAll('.hud-tools .hud-bar-tool').length===2`));
+        const hud = await js(
+            `(()=>({game:[...document.querySelectorAll('.hud-menu [data-game-icon]')].map(e=>e.dataset.gameIcon),sys:[...document.querySelectorAll('.sys-row [data-system-icon]')].map(e=>e.dataset.systemIcon)}))()`,
+        );
+        check(
+            'HUD: siete accesos de juego de color propio',
+            hud.game.length === 7 && hud.game.includes('map'),
+            JSON.stringify(hud),
+        );
+        check(
+            'HUD: ajustes y menú como glifos temáticos',
+            hud.sys.includes('options') && hud.sys.includes('pause'),
+            JSON.stringify(hud),
+        );
+        check(
+            'HUD: controles de plegar y fijar en su propia franja',
+            await js(`document.querySelectorAll('.hud-tools .hud-bar-tool').length===2`),
+        );
         await shot('hud-accesos');
-        for (const [id, panel] of [['inventory', '.panel-inventory'], ['character', '.panel-character'], ['professions', '.panel-professions'], ['map', '.panel-worldmap']]) {
+        for (const [id, panel] of [
+            ['inventory', '.panel-inventory'],
+            ['character', '.panel-character'],
+            ['professions', '.panel-professions'],
+            ['map', '.panel-worldmap'],
+        ]) {
             await click(`.hud-btn-${id}`);
-            await until(`(()=>{const el=document.querySelector('${panel}');return !!el&&!el.hidden&&el.getClientRects().length>0})()`, 5000, `panel ${id}`);
-            check(`HUD: ${id} abre su panel con la misma ilustración`, await js(`document.querySelector('${panel} .panel-game-icon')?.getAttribute('src')===document.querySelector('.hud-btn-${id} img')?.getAttribute('src')`));
+            await until(
+                `(()=>{const el=document.querySelector('${panel}');return !!el&&!el.hidden&&el.getClientRects().length>0})()`,
+                5000,
+                `panel ${id}`,
+            );
+            check(
+                `HUD: ${id} abre su panel con la misma ilustración`,
+                await js(
+                    `document.querySelector('${panel} .panel-game-icon')?.getAttribute('src')===document.querySelector('.hud-btn-${id} img')?.getAttribute('src')`,
+                ),
+            );
             await shot(`hud-${id}`);
             if (id === 'map') await key('KeyM', 'm');
             else await click(`${panel} .panel-close`);
@@ -14080,28 +15033,55 @@ const scenarios = {
         await cdp('Page.navigate', { url });
         await until(`!!document.querySelector('[data-testid=new-game]')`, 60000, 'título 4K');
         await click('[data-testid=new-game]');
-        await until(`document.querySelector('.cr-view canvas')?.getAttribute('aria-busy')==='false'`, 35000, 'modelo 4K');
-        const metrics = selector => js(`(()=>{const canvas=document.querySelector('${selector} canvas');const rect=canvas?.getBoundingClientRect();return {w:innerWidth,h:innerHeight,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')),canvasW:canvas?.width,canvasH:canvas?.height,displayW:Math.round(rect?.width??0),displayH:Math.round(rect?.height??0),faults:[...document.querySelectorAll('.front-shell button,.name-input,.cr-pane input')].filter(el=>el.getClientRects().length&&el.getBoundingClientRect().right>innerWidth+1).length}})()`);
+        await until(
+            `document.querySelector('.cr-view canvas')?.getAttribute('aria-busy')==='false'`,
+            35000,
+            'modelo 4K',
+        );
+        const metrics = (selector) =>
+            js(
+                `(()=>{const canvas=document.querySelector('${selector} canvas');const rect=canvas?.getBoundingClientRect();return {w:innerWidth,h:innerHeight,scale:Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')),canvasW:canvas?.width,canvasH:canvas?.height,displayW:Math.round(rect?.width??0),displayH:Math.round(rect?.height??0),faults:[...document.querySelectorAll('.front-shell button,.name-input,.cr-pane input')].filter(el=>el.getClientRects().length&&el.getBoundingClientRect().right>innerWidth+1).length}})()`,
+            );
         const inspect = async (selector, name) => {
             const s = await metrics(selector);
-            check(`${name}: resolución UHD y escala del 200 %`, s.w===3840&&s.h===2160&&s.scale===2, JSON.stringify(s));
-            check(`${name}: canvas con resolución física 1:1`, s.canvasW>=s.displayW-2&&s.canvasH>=s.displayH-2&&s.displayW>700, JSON.stringify(s));
-            check(`${name}: controles dentro del viewport`, s.faults===0, JSON.stringify(s));
+            check(
+                `${name}: resolución UHD y escala del 200 %`,
+                s.w === 3840 && s.h === 2160 && s.scale === 2,
+                JSON.stringify(s),
+            );
+            check(
+                `${name}: canvas con resolución física 1:1`,
+                s.canvasW >= s.displayW - 2 && s.canvasH >= s.displayH - 2 && s.displayW > 700,
+                JSON.stringify(s),
+            );
+            check(`${name}: controles dentro del viewport`, s.faults === 0, JSON.stringify(s));
             await shot(name);
         };
         await sleep(600);
-        await inspect('.cr-view','creador-4k');
-        await js(`(()=>{const i=document.querySelector('.name-input');i.value='Prueba UHD';i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+        await inspect('.cr-view', 'creador-4k');
+        await js(
+            `(()=>{const i=document.querySelector('.name-input');i.value='Prueba UHD';i.dispatchEvent(new Event('input',{bubbles:true}));})()`,
+        );
         await click('[data-testid=create-character]');
-        await until(`document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false'`, 35000, 'selección 4K');
+        await until(
+            `document.querySelector('.roster-view canvas')?.getAttribute('aria-busy')==='false'`,
+            35000,
+            'selección 4K',
+        );
         await sleep(600);
-        await inspect('.roster-view','seleccion-4k');
+        await inspect('.roster-view', 'seleccion-4k');
         await click('[data-testid=play-character]');
         await until(`__game.session && __game.world.character.name==='Prueba UHD'`, 35000, 'mundo 4K');
         await until(`!document.querySelector('.carga:not([hidden])')`, 25000, 'escena 4K');
         await sleep(600);
-        const hud = await js(`(()=>{const e=document.querySelector('.hud-actionbar'),r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,icons:document.querySelectorAll('.hud-menu [data-game-icon]').length}})()`);
-        check('HUD 4K: siete accesos dentro del área UHD', hud.icons===7&&hud.x>=-1&&hud.y>=-1&&hud.right<=hud.w+1&&hud.bottom<=hud.h+1, JSON.stringify(hud));
+        const hud = await js(
+            `(()=>{const e=document.querySelector('.hud-actionbar'),r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight,icons:document.querySelectorAll('.hud-menu [data-game-icon]').length}})()`,
+        );
+        check(
+            'HUD 4K: siete accesos dentro del área UHD',
+            hud.icons === 7 && hud.x >= -1 && hud.y >= -1 && hud.right <= hud.w + 1 && hud.bottom <= hud.h + 1,
+            JSON.stringify(hud),
+        );
         await shot('hud-4k');
     },
 
@@ -14144,14 +15124,22 @@ const scenarios = {
                 `(()=>{ const b=document.querySelector('button.primary'); if(!b) return null; const r=b.getBoundingClientRect(); return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),right:Math.round(r.right),bottom:Math.round(r.bottom)}; })()`,
             );
             const startVisible = startBtn && startBtn.bottom <= h + 1 && startBtn.right <= w + 1;
-            record(`${label}: botón Empezar dentro`, startVisible, startBtn ? JSON.stringify(startBtn) : 'no encontrado');
+            record(
+                `${label}: botón Empezar dentro`,
+                startVisible,
+                startBtn ? JSON.stringify(startBtn) : 'no encontrado',
+            );
 
             /* Comprobar que el último deslizador (Complexión) está dentro. */
             const sliders = await js(
                 `(()=>{ const s=[...document.querySelectorAll('input.cr-slider')]; if(!s.length) return null; const last=s[s.length-1]; const r=last.getBoundingClientRect(); return {name:last.getAttribute('aria-label'),y:Math.round(r.y),bottom:Math.round(r.bottom)}; })()`,
             );
             const sliderVisible = sliders && sliders.bottom <= h + 1;
-            record(`${label}: último deslizador dentro`, sliderVisible, sliders ? JSON.stringify(sliders) : 'no encontrado');
+            record(
+                `${label}: último deslizador dentro`,
+                sliderVisible,
+                sliders ? JSON.stringify(sliders) : 'no encontrado',
+            );
 
             /* Comprobar que la vista 3D (o silueta) tiene al menos 260 px de alto. */
             const viewHeight = await js(
@@ -14226,7 +15214,10 @@ const scenarios = {
             ['mangrove_hunter', 'Cazador'],
         ];
 
-        const tabla = ['| Clase | Hechizo | Daño | Efecto | Consola limpia |', '|-------|---------|------|--------|----------------|'];
+        const tabla = [
+            '| Clase | Hechizo | Daño | Efecto | Consola limpia |',
+            '|-------|---------|------|--------|----------------|',
+        ];
         let totalChecks = 0;
         let passedChecks = 0;
 
@@ -14254,11 +15245,14 @@ const scenarios = {
             await sleep(600);
 
             const dummyHp = () => js(`${W}.enemies.get(__qaDummy)?.health`);
-            const dummyStatuses = () => js(`${W}.enemies.get(__qaDummy)?.statuses ? Object.keys(${W}.enemies.get(__qaDummy).statuses) : []`);
+            const dummyStatuses = () =>
+                js(`${W}.enemies.get(__qaDummy)?.statuses ? Object.keys(${W}.enemies.get(__qaDummy).statuses) : []`);
 
             for (const [spellId, spell] of clsSpells) {
                 /* Poner el hechizo en el slot 0 y limpiar cooldowns. */
-                await js(`(() => { const c=${S}.character; if(c.spellbook.rank(${JSON.stringify(spellId)})===0) c.spellbook.learn(${JSON.stringify(spellId)}); c.spellbook.hotbar[0]=${JSON.stringify(spellId)}; c.resource=c.maxResource; ${W}.player.cooldowns={}; ${W}.player.gcd=0; })()`);
+                await js(
+                    `(() => { const c=${S}.character; if(c.spellbook.rank(${JSON.stringify(spellId)})===0) c.spellbook.learn(${JSON.stringify(spellId)}); c.spellbook.hotbar[0]=${JSON.stringify(spellId)}; c.resource=c.maxResource; ${W}.player.cooldowns={}; ${W}.player.gcd=0; })()`,
+                );
                 await sleep(200);
 
                 /* Muñeco fresco para cada hechizo (el anterior puede haber muerto). */
@@ -14300,7 +15294,9 @@ const scenarios = {
                 if (spell.effects.some((e) => e.type === 'selfStack')) {
                     const chargeId = `selfStack_${spellId}`;
                     const hasCharge = playerStatusesAfter.includes(chargeId);
-                    const hudStatuses = await js(`[...document.querySelectorAll('.hud-status')].map((e) => e.dataset.status)`);
+                    const hudStatuses = await js(
+                        `[...document.querySelectorAll('.hud-status')].map((e) => e.dataset.status)`,
+                    );
                     const visibleCharge = hudStatuses.includes(chargeId);
                     totalChecks++;
                     if (hasCharge && visibleCharge) passedChecks++;
@@ -14329,7 +15325,9 @@ const scenarios = {
 
                 /* Captura del efecto. */
                 await shot(`jl188-${classId}-${spellId}`);
-                tabla.push(`| ${classLabel} | ${spellId} | ${hasDamage ? damage : '—'} | ${statusesAfter.join(',') || (hasDamage ? 'daño' : '—')} | ${noNewErrors ? '✓' : '✗'} |`);
+                tabla.push(
+                    `| ${classLabel} | ${spellId} | ${hasDamage ? damage : '—'} | ${statusesAfter.join(',') || (hasDamage ? 'daño' : '—')} | ${noNewErrors ? '✓' : '✗'} |`,
+                );
             }
 
             /* Captura de la clase completa. */
@@ -14371,7 +15369,9 @@ const scenarios = {
         }))()`);
         check(
             'hechizosLibres: Tejedora y hechizos preparados',
-            setup.classId === 'storm_weaver' && setup.spells.join(',') === 'frost_nova,storm_focus' && setup.ranks.every((rank) => rank > 0),
+            setup.classId === 'storm_weaver' &&
+                setup.spells.join(',') === 'frost_nova,storm_focus' &&
+                setup.ranks.every((rank) => rank > 0),
             JSON.stringify(setup),
         );
 
@@ -14383,7 +15383,11 @@ const scenarios = {
         })()`);
         if (!firstSlot) throw new Error('No está visible el primer hueco de la barra');
         await mouse(firstSlot.x, firstSlot.y, { button: 'right' });
-        await until(`!!document.querySelector('.hot-slot-cast-mode-menu [data-mode="press"]')`, 5000, 'modo de pulsación del hueco normal');
+        await until(
+            `!!document.querySelector('.hot-slot-cast-mode-menu [data-mode="press"]')`,
+            5000,
+            'modo de pulsación del hueco normal',
+        );
         await click('.hot-slot-cast-mode-menu [data-mode="press"]');
 
         const outDir = process.env.QA_EVIDENCE_DIR ?? 'work/junie-jl398';
@@ -14431,7 +15435,9 @@ const scenarios = {
 
         await tapHotbar('KeyQ');
         const afterNormal = await js(`new Promise(resolve=>requestAnimationFrame(()=>resolve(${hudState})))`);
-        const normalCasts = afterNormal.events.filter((event) => event.type === 'cast' && event.ability === 'frost_nova');
+        const normalCasts = afterNormal.events.filter(
+            (event) => event.type === 'cast' && event.ability === 'frost_nova',
+        );
         const freeBefore = afterNormal.states[1];
         const freeDomBefore = afterNormal.dom[1];
         const freeClearDuringGcd =
@@ -14448,12 +15454,19 @@ const scenarios = {
 
         await tapHotbar('KeyW');
         const afterBoth = await js(`new Promise(resolve=>requestAnimationFrame(()=>resolve(${hudState})))`);
-        const casts = afterBoth.events.filter((event) => event.type === 'cast' && ['frost_nova','storm_focus'].includes(event.ability));
-        const blocked = afterBoth.events.filter((event) => event.type === 'castBlocked' && ['frost_nova','storm_focus'].includes(event.ability));
+        const casts = afterBoth.events.filter(
+            (event) => event.type === 'cast' && ['frost_nova', 'storm_focus'].includes(event.ability),
+        );
+        const blocked = afterBoth.events.filter(
+            (event) => event.type === 'castBlocked' && ['frost_nova', 'storm_focus'].includes(event.ability),
+        );
         const elapsedMs = casts.length === 2 ? casts[1].at - casts[0].at : null;
         check(
             'hechizosLibres: dos eventos cast en orden y sin bloqueos',
-            casts.length === 2 && casts[0].ability === 'frost_nova' && casts[1].ability === 'storm_focus' && blocked.length === 0,
+            casts.length === 2 &&
+                casts[0].ability === 'frost_nova' &&
+                casts[1].ability === 'storm_focus' &&
+                blocked.length === 0,
             JSON.stringify({ casts, blocked }),
         );
         check(
@@ -14469,12 +15482,21 @@ const scenarios = {
                 Math.abs(freeAfter.cooldownTotal - afterBoth.freeCooldown) < 1e-6 &&
                 freeAfter.cooldownRemaining > afterBoth.gcd &&
                 !!afterBoth.dom[1]?.sweep,
-            JSON.stringify({ gcd: afterBoth.gcd, freeCooldown: afterBoth.freeCooldown, free: freeAfter, dom: afterBoth.dom[1] }),
+            JSON.stringify({
+                gcd: afterBoth.gcd,
+                freeCooldown: afterBoth.freeCooldown,
+                free: freeAfter,
+                dom: afterBoth.dom[1],
+            }),
         );
         await shot('jl398-dos-lanzamientos');
         fs.writeFileSync(
             path.join(outDir, 'jl398-observacion.json'),
-            JSON.stringify({ classId: setup.classId, spells: setup.spells, afterNormal, afterBoth, elapsedMs }, null, 2),
+            JSON.stringify(
+                { classId: setup.classId, spells: setup.spells, afterNormal, afterBoth, elapsedMs },
+                null,
+                2,
+            ),
         );
         check(
             'hechizosLibres: sin errores nuevos de consola',
@@ -14500,7 +15522,11 @@ const scenarios = {
         const spellName = await js(`${S}.content.spells['storm_focus'].name.toLowerCase()`);
         const spellSelector = `.spell-card[data-name=${JSON.stringify(spellName)}]`;
         await key('KeyV', 'v');
-        await until(`!!document.querySelector(${JSON.stringify(spellSelector)})`, 5000, 'tarjeta de storm_focus en el libro');
+        await until(
+            `!!document.querySelector(${JSON.stringify(spellSelector)})`,
+            5000,
+            'tarjeta de storm_focus en el libro',
+        );
         await js(`(() => {
             window.__jl399PointerTrace=[];
             if(window.__jl399PointerTraceInstalled)return;
@@ -14523,7 +15549,11 @@ const scenarios = {
                 const frame = frames.at(-1);
                 if (!frame?.data) throw new Error(`Screencast vacío para ${name}`);
                 fs.writeFileSync(path.join(OUT, `${name}.jpg`), Buffer.from(frame.data, 'base64'));
-                check(`JL-399: captura ${name} obtenida del screencast`, frames.length >= 2, `${frames.length} fotogramas`);
+                check(
+                    `JL-399: captura ${name} obtenida del screencast`,
+                    frames.length >= 2,
+                    `${frames.length} fotogramas`,
+                );
             } finally {
                 if (recording) await cdp('Page.stopScreencast');
                 screencastFrames = null;
@@ -14539,13 +15569,25 @@ const scenarios = {
                 return {x,y,width:r.width,height:r.height,hit:hit===el||el.contains(hit)};
             })()`);
             if (!slot) throw new Error('No está visible la tarjeta de storm_focus');
-            check(`JL-399: puntero cae sobre la tarjeta ${label}`, slot.width>0 && slot.height>0 && slot.hit, JSON.stringify(slot));
+            check(
+                `JL-399: puntero cae sobre la tarjeta ${label}`,
+                slot.width > 0 && slot.height > 0 && slot.hit,
+                JSON.stringify(slot),
+            );
             await js('window.__jl399PointerTrace.length=0');
             await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
             await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: slot.x, y: slot.y });
             const pointerTrace = await js('window.__jl399PointerTrace');
-            check(`JL-399: el puntero entra en la carta ${label}`, pointerTrace.some((event) => event.spell === spellName), JSON.stringify(pointerTrace));
-            await until(`!!document.querySelector('.tooltip') && !document.querySelector('.tooltip').hidden`, 5000, 'ficha de storm_focus');
+            check(
+                `JL-399: el puntero entra en la carta ${label}`,
+                pointerTrace.some((event) => event.spell === spellName),
+                JSON.stringify(pointerTrace),
+            );
+            await until(
+                `!!document.querySelector('.tooltip') && !document.querySelector('.tooltip').hidden`,
+                5000,
+                'ficha de storm_focus',
+            );
             await js('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
             const fact = await js(`(() => {
                 const tip=document.querySelector('.tooltip');
@@ -14560,16 +15602,26 @@ const scenarios = {
                     parent:getComputedStyle(tip.parentElement).zIndex,
                 } : null;
             })()`);
-            check(`JL-399: ficha ${label} muestra el ritmo libre`, fact?.label === label && fact?.value === value, JSON.stringify(fact));
+            check(
+                `JL-399: ficha ${label} muestra el ritmo libre`,
+                fact?.label === label && fact?.value === value,
+                JSON.stringify(fact),
+            );
             check(`JL-399: tooltip ${label} está dentro del viewport`, fact?.visible === true, JSON.stringify(fact));
             const stillVisible = async () =>
-                js(`(() => { const tips=[...document.querySelectorAll('.tooltip')]; return tips.some((tip)=>!tip.hidden && [...tip.querySelectorAll('.tip-fact')].some((row)=>row.querySelector('span')?.textContent.trim()===${JSON.stringify(label)})); })()`);
+                js(
+                    `(() => { const tips=[...document.querySelectorAll('.tooltip')]; return tips.some((tip)=>!tip.hidden && [...tip.querySelectorAll('.tip-fact')].some((row)=>row.querySelector('span')?.textContent.trim()===${JSON.stringify(label)})); })()`,
+                );
             check(`JL-399: tooltip ${label} sigue abierto antes de capturar`, await stillVisible());
             await captureTooltip(capture);
             return fact;
         };
 
-        const spanish = await inspectFreeSpell('Ritmo', 'libre: se lanza a la vez que otro', 'jl399-ficha-hechizo-libre-es');
+        const spanish = await inspectFreeSpell(
+            'Ritmo',
+            'libre: se lanza a la vez que otro',
+            'jl399-ficha-hechizo-libre-es',
+        );
         await key('KeyV', 'v');
 
         await key('F10', 'F10');
@@ -14589,10 +15641,22 @@ const scenarios = {
         await until(`document.querySelector('.dialogue')?.hidden === true`, 5000, 'cerrar pausa en inglés');
 
         await key('KeyV', 'v');
-        await until(`!!document.querySelector(${JSON.stringify(spellSelector)})`, 5000, 'tarjeta de storm_focus en el libro inglés');
-        const english = await inspectFreeSpell('Pace', 'free: casts alongside another spell', 'jl399-ficha-hechizo-libre-en');
+        await until(
+            `!!document.querySelector(${JSON.stringify(spellSelector)})`,
+            5000,
+            'tarjeta de storm_focus en el libro inglés',
+        );
+        const english = await inspectFreeSpell(
+            'Pace',
+            'free: casts alongside another spell',
+            'jl399-ficha-hechizo-libre-en',
+        );
         await key('KeyV', 'v');
-        check('JL-399: sin errores nuevos de consola', consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore).join(' | ') || '0');
+        check(
+            'JL-399: sin errores nuevos de consola',
+            consoleErrors.length === errorsBefore,
+            consoleErrors.slice(errorsBefore).join(' | ') || '0',
+        );
         fs.writeFileSync(path.join(OUT, 'jl399-observacion.json'), JSON.stringify({ spanish, english }, null, 2));
     },
 
@@ -14629,7 +15693,11 @@ const scenarios = {
             check(`JL-178 emote ${em.id}: clip Emote_${em.id} se reproduce`, found, JSON.stringify(clips));
             await shot(`jl178-emote-${em.id}`);
             // Esperar a que termine el emote antes del siguiente.
-            await until(`__game.view.scene.animationGroups.filter(g=>g.isPlaying&&g.name.includes('Emote_')).length===0`, 5000, `emote ${em.id} terminado`);
+            await until(
+                `__game.view.scene.animationGroups.filter(g=>g.isPlaying&&g.name.includes('Emote_')).length===0`,
+                5000,
+                `emote ${em.id} terminado`,
+            );
             await sleep(500);
         }
 
@@ -14647,7 +15715,9 @@ const scenarios = {
             await sleep(300);
 
             // Lanzar con commandCast apuntando a un punto vacío a 5 m.
-            await js(`${W}.commandCast(${JSON.stringify(spell.id)}, { point: {x:${W}.player.pos.x+5,y:${W}.player.pos.y} })`);
+            await js(
+                `${W}.commandCast(${JSON.stringify(spell.id)}, { point: {x:${W}.player.pos.x+5,y:${W}.player.pos.y} })`,
+            );
             await sleep(800);
 
             // Capturar el efecto.
@@ -14663,7 +15733,10 @@ const scenarios = {
         for (const spell of clsSpells) {
             resumen.push(`| spell | ${spell.id} (ember_vanguard) | jl178-ember_vanguard-${spell.id}.jpg |`);
         }
-        fs.writeFileSync(pathMod.join(outDir, 'RESUMEN.md'), '# JL-178 — Capturas antes de OMP-PJ-02\n\n' + resumen.join('\n') + '\n');
+        fs.writeFileSync(
+            pathMod.join(outDir, 'RESUMEN.md'),
+            '# JL-178 — Capturas antes de OMP-PJ-02\n\n' + resumen.join('\n') + '\n',
+        );
     },
 
     /** JL-176: Escenario `creadorCuerpo`. Abre el creador, pone altura y complexión a los
@@ -14691,7 +15764,10 @@ const scenarios = {
             [100, 100, 'max-max'],
         ];
 
-        const tabla = ['| Clase | Sexo | Combo | Slider Altura | Slider Complexión | doll-3d visible |', '|-------|------|-------|---------------|-------------------|-----------------|'];
+        const tabla = [
+            '| Clase | Sexo | Combo | Slider Altura | Slider Complexión | doll-3d visible |',
+            '|-------|------|-------|---------------|-------------------|-----------------|',
+        ];
         let totalChecks = 0;
         let passedChecks = 0;
 
@@ -14733,7 +15809,11 @@ const scenarios = {
                 );
                 totalChecks++;
                 if (slidersExist.height && slidersExist.build) passedChecks++;
-                check(`JL-176 ${classLabel} ${sexLabel}: sliders existen`, slidersExist.height && slidersExist.build, JSON.stringify(slidersExist));
+                check(
+                    `JL-176 ${classLabel} ${sexLabel}: sliders existen`,
+                    slidersExist.height && slidersExist.build,
+                    JSON.stringify(slidersExist),
+                );
 
                 for (const [hVal, bVal, comboLabel] of combos) {
                     /* Setear los sliders directamente por JS y disparar el evento input. */
@@ -14803,15 +15883,16 @@ const scenarios = {
         fs.writeFileSync(
             pathMod.join(outDir, 'INFORME.md'),
             '# JL-176 — creadorCuerpo\n\n' +
-            'Escenario que abre el creador de personaje, pone altura y complexión a los extremos\n' +
-            'por clase y sexo, captura la vista 3D (canvas .doll-3d) y verifica que los sliders\n' +
-            'se aplican correctamente.\n\n' +
-            `**${passedChecks}/${totalChecks} comprobaciones en verde.**\n\n` +
-            tabla.join('\n') + '\n\n' +
-            '## Capturas\n\n' +
-            'Cada combinación tiene una captura `jl176-{clase}-{sexo}-{combo}.jpg` en esta carpeta.\n' +
-            'La vista 3D es un canvas Babylon (.doll-3d); la silueta cambia según altura y complexión.\n' +
-            'El cambio se verifica visualmente comparando min-min con max-max.\n',
+                'Escenario que abre el creador de personaje, pone altura y complexión a los extremos\n' +
+                'por clase y sexo, captura la vista 3D (canvas .doll-3d) y verifica que los sliders\n' +
+                'se aplican correctamente.\n\n' +
+                `**${passedChecks}/${totalChecks} comprobaciones en verde.**\n\n` +
+                tabla.join('\n') +
+                '\n\n' +
+                '## Capturas\n\n' +
+                'Cada combinación tiene una captura `jl176-{clase}-{sexo}-{combo}.jpg` en esta carpeta.\n' +
+                'La vista 3D es un canvas Babylon (.doll-3d); la silueta cambia según altura y complexión.\n' +
+                'El cambio se verifica visualmente comparando min-min con max-max.\n',
         );
     },
 
@@ -14871,7 +15952,9 @@ const scenarios = {
             check(
                 `JL-177 ${m.name}: datos de asiento`,
                 seatInfo.ok && seatInfo.montura === m.id,
-                seatInfo.ok ? `ride ${seatInfo.rideH}m, seat ${seatInfo.seat}m, fix ${seatInfo.seatFix}m, settled=${seatInfo.settled}` : (seatInfo.reason ?? 'error'),
+                seatInfo.ok
+                    ? `ride ${seatInfo.rideH}m, seat ${seatInfo.seat}m, fix ${seatInfo.seatFix}m, settled=${seatInfo.settled}`
+                    : (seatInfo.reason ?? 'error'),
             );
 
             // Verificar rider_root y estado idle.
@@ -14881,11 +15964,7 @@ const scenarios = {
             totalChecks++;
             const riderOk = rider.montura === m.id && rider.estado === 'idle' && rider.riderRoot === true;
             if (riderOk) passedChecks++;
-            check(
-                `JL-177 ${m.name}: jinete en rider_root (idle)`,
-                riderOk,
-                JSON.stringify(rider),
-            );
+            check(`JL-177 ${m.name}: jinete en rider_root (idle)`, riderOk, JSON.stringify(rider));
 
             // Captura de lado con cámara fija.
             await js(`(()=>{ const r=__game.view.rig; r.pitchDeg=14; r.distance=5; r.yawDeg=270; })()`);
@@ -14913,18 +15992,19 @@ const scenarios = {
         fs.writeFileSync(
             pathMod.join(outDir, 'INFORME.md'),
             '# JL-177 — Escenario jinetes\n\n' +
-            'Monta al héroe en cada montura de desarrollo, captura de lado con cámara fija\n' +
-            'y lee los datos de asiento de RiderSeat (CLA-MON1): rideHeight, seatDrop y corrección.\n\n' +
-            `**${passedChecks}/${totalChecks} comprobaciones en verde.**\n\n` +
-            '| Montura | OK | RideHeight | SeatFix | Settled |\n' +
-            '|---|---|---|---|---|\n' +
-            tabla.join('\n') + '\n\n' +
-            '## Capturas\n\n' +
-            'Cada montura tiene una captura `jl177-{montura}-lado.jpg` en esta carpeta.\n' +
-            'La cámara está fija: pitch 14°, distancia 5 m, yaw 270° (lado derecho).\n' +
-            'Los datos de asiento salen de RiderSeat (arenaView): rideHeight (altura de la silla),\n' +
-            'seatDrop (fracción de bajada del jinete) y seatFix (corrección medida con rayos).\n' +
-            'settled=true indica que la corrección se calculó al menos una vez.\n',
+                'Monta al héroe en cada montura de desarrollo, captura de lado con cámara fija\n' +
+                'y lee los datos de asiento de RiderSeat (CLA-MON1): rideHeight, seatDrop y corrección.\n\n' +
+                `**${passedChecks}/${totalChecks} comprobaciones en verde.**\n\n` +
+                '| Montura | OK | RideHeight | SeatFix | Settled |\n' +
+                '|---|---|---|---|---|\n' +
+                tabla.join('\n') +
+                '\n\n' +
+                '## Capturas\n\n' +
+                'Cada montura tiene una captura `jl177-{montura}-lado.jpg` en esta carpeta.\n' +
+                'La cámara está fija: pitch 14°, distancia 5 m, yaw 270° (lado derecho).\n' +
+                'Los datos de asiento salen de RiderSeat (arenaView): rideHeight (altura de la silla),\n' +
+                'seatDrop (fracción de bajada del jinete) y seatFix (corrección medida con rayos).\n' +
+                'settled=true indica que la corrección se calculó al menos una vez.\n',
         );
     },
 
@@ -14960,7 +16040,9 @@ const scenarios = {
         const tabla = [];
         tabla.push(`| Retardo (s) | Resultado | Detalle |`);
         tabla.push(`|---|---|---|`);
-        tabla.push(`| **Config** | commandQueueWindow=${cfg.queueWindow}s, GCD=${cfg.gcd}s, castTime=${cfg.castTime}s | |`);
+        tabla.push(
+            `| **Config** | commandQueueWindow=${cfg.queueWindow}s, GCD=${cfg.gcd}s, castTime=${cfg.castTime}s | |`,
+        );
         tabla.push(`|`);
 
         // Para cada retardo, medimos el resultado.
@@ -14976,11 +16058,7 @@ const scenarios = {
                 `(() => { const e=${W}.enemies.get(__qaE); return ${W}.commandCastSlot(0, { point: e.pos, targetId: __qaE }); })()`,
             );
             // El primer lanzamiento debe salir bien (null = sin bloqueo).
-            check(
-                `colaHechizos: primer lanzamiento OK (delay ${delay})`,
-                result1 === null,
-                String(result1),
-            );
+            check(`colaHechizos: primer lanzamiento OK (delay ${delay})`, result1 === null, String(result1));
 
             // Esperar el retardo y luego intentar el segundo lanzamiento.
             await sleep(delay * 1000);
@@ -15062,9 +16140,7 @@ const scenarios = {
 
         // Leer el estado de la barra: inRange por slot.
         const hotbarInRange = () =>
-            js(
-                `(() => { const st=${W}.hotbarState(); return st.map(s => ({id:s.spellId, inRange:s.inRange})); })()`,
-            );
+            js(`(() => { const st=${W}.hotbarState(); return st.map(s => ({id:s.spellId, inRange:s.inRange})); })()`);
 
         // Leer la clase CSS outOfRange en los slots del DOM.
         const slotsOutOfRange = () =>
@@ -15094,16 +16170,12 @@ const scenarios = {
         // Mover el enemigo lejos, fuera de alcance (a 30 m).
         // En vez de buscarlo en pantalla (fuera de vista), usamos el aimProvider
         // para simular que el cursor apunta al enemigo lejano.
-        await js(
-            `(() => { const e=${W}.enemies.get(__qaE); e.pos={x:${W}.player.pos.x+30,y:${W}.player.pos.y}; })()`,
-        );
+        await js(`(() => { const e=${W}.enemies.get(__qaE); e.pos={x:${W}.player.pos.x+30,y:${W}.player.pos.y}; })()`);
         await sleep(300);
 
         // Forzamos el aimProvider para que apunte al enemigo lejano.
         // hotbarState() usa aimProvider().targetId para aimedTarget().
-        await js(
-            `(() => { ${W}.aimProvider = () => ({ point: ${W}.player.pos, targetId: __qaE }); })()`,
-        );
+        await js(`(() => { ${W}.aimProvider = () => ({ point: ${W}.player.pos, targetId: __qaE }); })()`);
         await sleep(200);
         // Verificar que el aimProvider está activo y leer hotbarState en la misma llamada.
         const hr2result = await js(
@@ -15142,7 +16214,9 @@ const scenarios = {
     /** JL-197: Escenario pesca — acercarse al Charco de la Garza, lanzar sedal, esperar bocado, sacar el pez y verificar que llega a la mochila. */
     async pesca() {
         await newGame('QA Pesca');
-        await js(`window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`);
+        await js(
+            `window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`,
+        );
         await sleep(1500);
 
         // 1) Esperar que aparezca un banco de peces en el Charco de la Garza.
@@ -15150,16 +16224,10 @@ const scenarios = {
         const shoal = await js(
             `(()=>{ const s=${W}.shoals.list.filter(s=>s.respawn<=0&&s.spotId==='meadow_pond')[0]; return s ? {id:s.id,x:s.x,y:s.y} : null; })()`,
         );
-        check(
-            'pesca: banco de peces disponible en el Charco de la Garza',
-            shoal !== null,
-            JSON.stringify(shoal),
-        );
+        check('pesca: banco de peces disponible en el Charco de la Garza', shoal !== null, JSON.stringify(shoal));
 
         // 2) Mover al jugador a la orilla del estanque (84, 184, radio 9).
-        await js(
-            `(() => { const p=${W}.player; p.pos={x:74,y:184}; p.path=[]; p.moveTarget=null; })()`,
-        );
+        await js(`(() => { const p=${W}.player; p.pos={x:74,y:184}; p.path=[]; p.moveTarget=null; })()`);
         await sleep(500);
         const pos = await js(`${W}.player.pos`);
         check(
@@ -15170,9 +16238,7 @@ const scenarios = {
         await shot('jl197-antes-pesca');
 
         // 3) Lanzar el sedal con commandFish() apuntando al banco.
-        await js(
-            `(() => { ${W}.commandFish({x:${shoal.x},y:${shoal.y}}); })()`,
-        );
+        await js(`(() => { ${W}.commandFish({x:${shoal.x},y:${shoal.y}}); })()`);
         await sleep(1000);
 
         // 4) Esperar que el sedal se lance (fishing no null).
@@ -15190,7 +16256,9 @@ const scenarios = {
         // 5) Esperar a que pique (state === 'bite') y sacar el pez INMEDIATAMENTE.
         // La ventana de reacción es de 1.1 s (reactSeconds en fishing.json).
         // Para no perderla, inyectamos un hook que llama commandFish en el mismo tick que detecta 'bite'.
-        await js(`(function(){ const w=${W}; let hooked=false; const origTick=w.fishingManager.tick; w.fishingManager.tick=function(dt){ origTick.call(this,dt); if(!hooked && this.fishing && this.fishing.state==='bite'){ hooked=true; w.commandFish(null); } }; window.__jl224_fishHooked=()=>hooked; })()`);
+        await js(
+            `(function(){ const w=${W}; let hooked=false; const origTick=w.fishingManager.tick; w.fishingManager.tick=function(dt){ origTick.call(this,dt); if(!hooked && this.fishing && this.fishing.state==='bite'){ hooked=true; w.commandFish(null); } }; window.__jl224_fishHooked=()=>hooked; })()`,
+        );
         // Esperar a que el hook dispare (el tick detecta 'bite' y llama commandFish).
         await until(`window.__jl224_fishHooked()`, 15000, 'pez pica y se saca');
         await sleep(500);
@@ -15232,7 +16300,9 @@ const scenarios = {
     /** JL-198: Escenario profesiones — acercarse a un nodo de cedro, recogerlo y verificar que la madera llega a la mochila. */
     async jl198_profesiones() {
         await newGame('QA Profesiones');
-        await js(`window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`);
+        await js(
+            `window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`,
+        );
         await sleep(1500);
 
         // 1) Esperar que el campo de recursos esté disponible.
@@ -15250,11 +16320,7 @@ const scenarios = {
         const cedarNode = await js(
             `(() => { const f=${W}.gatherField; if(!f) return null; const n=f.nodes.find(n=>n.kind==='cedar'&&n.respawn<=0); return n?{id:n.id,x:n.x,y:n.y}:null; })()`,
         );
-        check(
-            'profesiones: nodo de cedro disponible',
-            cedarNode !== null,
-            JSON.stringify(cedarNode),
-        );
+        check('profesiones: nodo de cedro disponible', cedarNode !== null, JSON.stringify(cedarNode));
 
         // 3) Mover al jugador cerca del nodo de cedro.
         await js(
@@ -15270,7 +16336,9 @@ const scenarios = {
         await shot('jl198-jugador-cerca-cedro');
 
         // 4) Contar la madera antes de recoger.
-        const beforeWood = await js(`${W}.character.inventory.count ? ${W}.character.inventory.count('wood_cedar') : 0`);
+        const beforeWood = await js(
+            `${W}.character.inventory.count ? ${W}.character.inventory.count('wood_cedar') : 0`,
+        );
 
         // 5) Ordenar recoger el nodo.
         await js(`${W}.commandGather(${cedarNode.id})`);
@@ -15325,7 +16393,9 @@ const scenarios = {
     /** JL-234: Escenario oficios — recoger materiales, ir al yunque, fabricar una espada corta y verificar que llega a la mochila. */
     async jl234_oficios() {
         await newGame('QA Oficios');
-        await js(`window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`);
+        await js(
+            `window.__qaVida=setInterval(()=>{ ${W}.player.health=${W}.player.maxHealth; ${W}.player.invulnerable=5; },50)`,
+        );
         await sleep(1500);
 
         // 1) Esperar que el campo de recursos esté disponible.
@@ -15338,13 +16408,17 @@ const scenarios = {
         check('oficios: nodo de cedro disponible', cedarNode !== null, JSON.stringify(cedarNode));
 
         // Mover cerca del cedro y recogerlo.
-        await js(`(() => { const p=${W}.player; p.pos={x:${cedarNode.x - 3},y:${cedarNode.y}}; p.path=[]; p.moveTarget=null; })()`);
+        await js(
+            `(() => { const p=${W}.player; p.pos={x:${cedarNode.x - 3},y:${cedarNode.y}}; p.path=[]; p.moveTarget=null; })()`,
+        );
         await sleep(500);
         await js(`${W}.commandGather(${cedarNode.id})`);
         await until(`${W}.gathering !== null`, 15000, 'recolección cedro iniciada');
         await until(`${W}.gathering === null`, 15000, 'recolección cedro terminada');
         await sleep(500);
-        const cedarCount = await js(`${W}.character.inventory.count ? ${W}.character.inventory.count('wood_cedar') : 0`);
+        const cedarCount = await js(
+            `${W}.character.inventory.count ? ${W}.character.inventory.count('wood_cedar') : 0`,
+        );
         check('oficios: madera de cedro en la mochila', cedarCount >= 1, `wood_cedar: ${cedarCount}`);
         await shot('jl234-madera-recogida');
 
@@ -15356,7 +16430,9 @@ const scenarios = {
                 `(() => { const f=${W}.gatherField; if(!f) return null; const n=f.nodes.find(n=>n.kind==='ore_vein'&&n.respawn<=0); return n?{id:n.id,x:n.x,y:n.y}:null; })()`,
             );
             if (!oreNode) break;
-            await js(`(() => { const p=${W}.player; p.pos={x:${oreNode.x - 3},y:${oreNode.y}}; p.path=[]; p.moveTarget=null; })()`);
+            await js(
+                `(() => { const p=${W}.player; p.pos={x:${oreNode.x - 3},y:${oreNode.y}}; p.path=[]; p.moveTarget=null; })()`,
+            );
             await sleep(500);
             await js(`${W}.commandGather(${oreNode.id})`);
             await until(`${W}.gathering !== null`, 15000, `recolección ore intento ${intento + 1} iniciada`);
@@ -15370,10 +16446,16 @@ const scenarios = {
         // 4) Verificar materiales totales antes de fabricar.
         const beforeOre = await js(`${W}.character.inventory.count('ore')`);
         const beforeWood = await js(`${W}.character.inventory.count('wood_cedar')`);
-        check('oficios: materiales suficientes (≥ 3 ore, ≥ 1 wood_cedar)', beforeOre >= 3 && beforeWood >= 1, `ore:${beforeOre} wood:${beforeWood}`);
+        check(
+            'oficios: materiales suficientes (≥ 3 ore, ≥ 1 wood_cedar)',
+            beforeOre >= 3 && beforeWood >= 1,
+            `ore:${beforeOre} wood:${beforeWood}`,
+        );
 
         // 5) Contar espadas antes de fabricar.
-        const beforeSword = await js(`${W}.character.inventory.count ? ${W}.character.inventory.count('short_sword') : 0`);
+        const beforeSword = await js(
+            `${W}.character.inventory.count ? ${W}.character.inventory.count('short_sword') : 0`,
+        );
 
         // 6) Mover al jugador al yunque (forge: 138; 124,5).
         await js(`(() => { const p=${W}.player; p.pos={x:138,y:124.5}; p.path=[]; p.moveTarget=null; })()`);
@@ -15390,14 +16472,24 @@ const scenarios = {
         await shot('jl234-espada-fabricada');
 
         // 8) Verificar que la espada llegó a la mochila.
-        const afterSword = await js(`${W}.character.inventory.count ? ${W}.character.inventory.count('short_sword') : 0`);
-        check('oficios: espada corta en la mochila', afterSword > beforeSword, `antes ${beforeSword}, después ${afterSword}`);
+        const afterSword = await js(
+            `${W}.character.inventory.count ? ${W}.character.inventory.count('short_sword') : 0`,
+        );
+        check(
+            'oficios: espada corta en la mochila',
+            afterSword > beforeSword,
+            `antes ${beforeSword}, después ${afterSword}`,
+        );
 
         // 9) Verificar que los materiales se consumieron.
         const afterOre = await js(`${W}.character.inventory.count('ore')`);
         const afterWood = await js(`${W}.character.inventory.count('wood_cedar')`);
         check('oficios: 3 ore consumidos', afterOre === beforeOre - 3, `antes ${beforeOre}, después ${afterOre}`);
-        check('oficios: 1 wood_cedar consumido', afterWood === beforeWood - 1, `antes ${beforeWood}, después ${afterWood}`);
+        check(
+            'oficios: 1 wood_cedar consumido',
+            afterWood === beforeWood - 1,
+            `antes ${beforeWood}, después ${afterWood}`,
+        );
 
         // 10) Verificar que el oficio de Forjatodo ganó experiencia.
         const smithXp = await js(
@@ -15434,24 +16526,38 @@ const scenarios = {
             'música del pueblo',
         );
         const townCtx = await js(`__audio.contextMusic.active`);
-        check('musicaContextos: pueblo → town o town:<pueblo>', townCtx === 'town' || townCtx?.startsWith('town:'), townCtx ?? '(nulo)');
+        check(
+            'musicaContextos: pueblo → town o town:<pueblo>',
+            townCtx === 'town' || townCtx?.startsWith('town:'),
+            townCtx ?? '(nulo)',
+        );
 
         // 3) Pelea en el pueblo: 'town_fight'.
         await js(`__audio.threatHold=4`);
         await until(`__audio.contextMusic?.active==='town_fight'`, 15000, 'música de pelea en pueblo');
         check('musicaContextos: pelea en pueblo → town_fight', await js(`__audio.contextMusic.active==='town_fight'`));
-        await until(`__audio.contextMusic?.active==='town'||__audio.contextMusic?.active?.startsWith('town:')`, 20000, 'vuelta al pueblo');
+        await until(
+            `__audio.contextMusic?.active==='town'||__audio.contextMusic?.active?.startsWith('town:')`,
+            20000,
+            'vuelta al pueblo',
+        );
         check('musicaContextos: tras pelea vuelve al pueblo', true);
 
         // 4) Región: teletransportar a Iguanera y verificar 'region:iguanera'.
-        await js(`(()=>{ const p=${W}.player; p.pos.x=700; p.pos.y=235; p.path=[]; window.__qaVida=setInterval(()=>{ p.health=p.maxHealth; p.invulnerable=5; },50); })()`);
+        await js(
+            `(()=>{ const p=${W}.player; p.pos.x=700; p.pos.y=235; p.path=[]; window.__qaVida=setInterval(()=>{ p.health=p.maxHealth; p.invulnerable=5; },50); })()`,
+        );
         await until(
             `__audio.contextMusic?.active==='region:iguanera'||__audio.contextMusic?.active==='iguanera'`,
             20000,
             'música de Iguanera',
         );
         const regionCtx = await js(`__audio.contextMusic.active`);
-        check('musicaContextos: Iguanera → region:iguanera o iguanera', regionCtx === 'region:iguanera' || regionCtx === 'iguanera', regionCtx ?? '(nulo)');
+        check(
+            'musicaContextos: Iguanera → region:iguanera o iguanera',
+            regionCtx === 'region:iguanera' || regionCtx === 'iguanera',
+            regionCtx ?? '(nulo)',
+        );
 
         // 5) Pelea en el campo: 'field_fight'.
         await js(`__audio.threatHold=4`);
@@ -15480,7 +16586,10 @@ const scenarios = {
         check('musicaContextos: piso guardián sin pelea → crypt', await js(`__audio.contextMusic.active==='crypt'`));
         await js(`__audio.threatHold=4`);
         await until(`__audio.contextMusic?.active==='guardian'`, 15000, 'música de guardián');
-        check('musicaContextos: piso guardián con pelea → guardian', await js(`__audio.contextMusic.active==='guardian'`));
+        check(
+            'musicaContextos: piso guardián con pelea → guardian',
+            await js(`__audio.contextMusic.active==='guardian'`),
+        );
         await until(`__audio.contextMusic?.active==='crypt'`, 20000, 'vuelta a cripta tras pelea guardián');
         check('musicaContextos: tras pelea guardián vuelve a crypt', true);
 
@@ -15499,7 +16608,10 @@ const scenarios = {
         await js(`__audio.stingers.play('victory')`);
         await sleep(500);
         check('musicaContextos: stinger victory reproducido', await js(`__audio.stingers.last==='victory'`));
-        check('musicaContextos: stinger victory incrementa contador', await js(`__audio.stingers.played > ${stingersBefore}`));
+        check(
+            'musicaContextos: stinger victory incrementa contador',
+            await js(`__audio.stingers.played > ${stingersBefore}`),
+        );
 
         await js(`__audio.stingers.play('defeat')`);
         await sleep(500);
@@ -15536,7 +16648,11 @@ const scenarios = {
         check('barriada: place es Praderas del Norte', place && JSON.parse(place).name === 'Praderas del Norte', place);
         const pos1 = await js(`(()=>{ const p=${W}.player.pos; return {x:Math.round(p.x),y:Math.round(p.y)}; })()`);
         // barriadaInicio() = origen + plaza.inicio = (6000+235, 0+394) = (6235, 394).
-        check('barriada: posición cerca de la plaza de inicio', Math.hypot(pos1.x - 6235, pos1.y - 394) < 3, JSON.stringify(pos1));
+        check(
+            'barriada: posición cerca de la plaza de inicio',
+            Math.hypot(pos1.x - 6235, pos1.y - 394) < 3,
+            JSON.stringify(pos1),
+        );
         await shot('jl214-barriada-plaza');
 
         // 3) Vista cenital desde arriba.
@@ -15553,7 +16669,11 @@ const scenarios = {
         );
         await sleep(1000);
         const pos2 = await js(`(()=>{ const p=${W}.player.pos; return {x:Math.round(p.x),y:Math.round(p.y)}; })()`);
-        check('barriada: llegó al cruce de la calle 2', Math.hypot(pos2.x - 6235, pos2.y - 306.5) < 2, JSON.stringify(pos2));
+        check(
+            'barriada: llegó al cruce de la calle 2',
+            Math.hypot(pos2.x - 6235, pos2.y - 306.5) < 2,
+            JSON.stringify(pos2),
+        );
 
         // 5) Captura a ras de calle.
         await js(`(()=>{ const r=__game.view.rig; r.yawDeg=90; r.pitchDeg=30; r.jumpTo(20); })()`);
@@ -15578,9 +16698,17 @@ const scenarios = {
         await until(`!__game.houses.inside`, 15000, 'salir de la barriada');
         await sleep(3000);
         const pos3 = await js(`(()=>{ const p=${W}.player.pos; return {x:Math.round(p.x),y:Math.round(p.y)}; })()`);
-        check('barriada: fuera de la barriada', !await js(`__game.houses.inside`), String(await js(`__game.houses.inside`)));
+        check(
+            'barriada: fuera de la barriada',
+            !(await js(`__game.houses.inside`)),
+            String(await js(`__game.houses.inside`)),
+        );
         // El jugador debería estar cerca de la piedra de Praderas del Norte en el mapa (~1015,1775).
-        check('barriada: posición cerca de la piedra en el mapa', pos3.x > 900 && pos3.x < 1100 && pos3.y > 1700 && pos3.y < 1900, JSON.stringify(pos3));
+        check(
+            'barriada: posición cerca de la piedra en el mapa',
+            pos3.x > 900 && pos3.x < 1100 && pos3.y > 1700 && pos3.y < 1900,
+            JSON.stringify(pos3),
+        );
         await shot('jl214-barriada-vuelta');
 
         // 8) Consola sin errores.
@@ -15597,11 +16725,17 @@ const scenarios = {
         await js(`__game.travelStone('praderas_norte')`);
         await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'carga barriada');
         await sleep(5000);
-        check('jl219: dentro de la barriada', await js(`__game.houses.inside`), String(await js(`__game.houses.inside`)));
+        check(
+            'jl219: dentro de la barriada',
+            await js(`__game.houses.inside`),
+            String(await js(`__game.houses.inside`)),
+        );
 
         // Bounds de la barriada: origen (6000,0), ancho 420, fondo 420 → (6000..6420, 0..420).
         const inBounds = () =>
-            js(`(()=>{const p=${W}.player.pos;return{x:Math.round(p.x),y:Math.round(p.y),dentro:p.x>=6000&&p.x<=6420&&p.y>=0&&p.y<=420}})()`);
+            js(
+                `(()=>{const p=${W}.player.pos;return{x:Math.round(p.x),y:Math.round(p.y),dentro:p.x>=6000&&p.x<=6420&&p.y>=0&&p.y<=420}})()`,
+            );
 
         // 2) Montar la montura de tierra (dev_harpy).
         await js(
@@ -15631,7 +16765,11 @@ const scenarios = {
             `(()=>{ const c=${W}.character; let it=c.inventory.slots.find(s=>s?.itemId==='mount_dev_falcopama'); if(!it){c.give('mount_dev_falcopama'); it=c.inventory.slots.find(s=>s?.itemId==='mount_dev_falcopama');} return ${S}.equip(it.uid, 'mount'); })()`,
         );
         await sleep(2000);
-        check('jl219: Falcopama equipada', await js(`${W}.character.equipment.get('mount')?.itemId`), 'mount_dev_falcopama');
+        check(
+            'jl219: Falcopama equipada',
+            await js(`${W}.character.equipment.get('mount')?.itemId`),
+            'mount_dev_falcopama',
+        );
 
         // 5) Verificar canFly() — dentro de la barriada, world.interior=true bloquea el vuelo.
         const canFly = await js(`${W}.canFly()`);
@@ -15657,7 +16795,9 @@ const scenarios = {
         await shot('jl219-falcopama');
 
         // 7) Altura del jugador — verificar que no queda sobre un techo.
-        const altura = await js(`(()=>{ const p=${W}.player; return {x:Math.round(p.pos.x),y:Math.round(p.pos.y),z:Math.round(p.pos.z*10)/10, vuelo:!!p.flight}; })()`);
+        const altura = await js(
+            `(()=>{ const p=${W}.player; return {x:Math.round(p.pos.x),y:Math.round(p.pos.y),z:Math.round(p.pos.z*10)/10, vuelo:!!p.flight}; })()`,
+        );
         check('jl219: jugador a pie, sin vuelo', !altura.vuelo, JSON.stringify(altura));
         await shot('jl219-aterrizado');
 
@@ -15675,7 +16815,11 @@ const scenarios = {
         await js(`__game.travelStone('praderas_norte')`);
         await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'carga barriada');
         await sleep(5000);
-        check('barriadaRendimiento: dentro de la barriada', await js(`__game.houses.inside`), String(await js(`__game.houses.inside`)));
+        check(
+            'barriadaRendimiento: dentro de la barriada',
+            await js(`__game.houses.inside`),
+            String(await js(`__game.houses.inside`)),
+        );
 
         // Instrumentación (mismo patrón que rendimientoHondo).
         await js(`(()=>{ const g=__game, sc=g.view.scene, en=sc.getEngine(), t=window.__qaH={frames:[],last:performance.now(),dc:0,tick:0,sync:0,render:0,loop:0,anim:0,active:0,targets:0};
@@ -15705,12 +16849,30 @@ const scenarios = {
         };
 
         // Definiciones de calidad gráfica.
-        const calidadBaja = { shadows: 'no', vegetationDensity: 0.2, viewDistance: 80, particles: 0.2, renderScale: 0.5, antialias: 'no', occlusionCut: false };
-        const calidadAlta = { shadows: 'altas', vegetationDensity: 1.0, viewDistance: 400, particles: 1.0, renderScale: 1.0, antialias: 'fxaa', occlusionCut: true };
+        const calidadBaja = {
+            shadows: 'no',
+            vegetationDensity: 0.2,
+            viewDistance: 80,
+            particles: 0.2,
+            renderScale: 0.5,
+            antialias: 'no',
+            occlusionCut: false,
+        };
+        const calidadAlta = {
+            shadows: 'altas',
+            vegetationDensity: 1.0,
+            viewDistance: 400,
+            particles: 1.0,
+            renderScale: 1.0,
+            antialias: 'fxaa',
+            occlusionCut: true,
+        };
 
         // Posiciones: plaza (6235, 394), cruce calle 2 (6235, 306.5).
         const place = (x, y) =>
-            js(`(() => { const p=${W}.player; p.pos.x=${x}; p.pos.y=${y}; p.prevPos.x=${x}; p.prevPos.y=${y}; p.path=[]; })()`);
+            js(
+                `(() => { const p=${W}.player; p.pos.x=${x}; p.pos.y=${y}; p.prevPos.x=${x}; p.prevPos.y=${y}; p.path=[]; })()`,
+            );
 
         // === Calidad baja ===
         await js(`__game.view.applyGraphics(${JSON.stringify(calidadBaja)})`);
@@ -15788,7 +16950,11 @@ const scenarios = {
         await js(`__game.travelStone('praderas_norte')`);
         await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'carga barriada');
         await sleep(5000);
-        check('jl260: dentro de la barriada', await js(`__game.houses.inside`), String(await js(`__game.houses.inside`)));
+        check(
+            'jl260: dentro de la barriada',
+            await js(`__game.houses.inside`),
+            String(await js(`__game.houses.inside`)),
+        );
 
         // Instrumentación (mismo patrón que barriadaRendimiento).
         await js(`(()=>{ const g=__game, sc=g.view.scene, en=sc.getEngine(), t=window.__qaH={frames:[],last:performance.now(),dc:0,tick:0,sync:0,render:0,loop:0,anim:0,active:0,targets:0};
@@ -15818,12 +16984,22 @@ const scenarios = {
         };
 
         // Calidad alta fija.
-        const calidadAlta = { shadows: 'altas', vegetationDensity: 1.0, viewDistance: 400, particles: 1.0, renderScale: 1.0, antialias: 'fxaa', occlusionCut: true };
+        const calidadAlta = {
+            shadows: 'altas',
+            vegetationDensity: 1.0,
+            viewDistance: 400,
+            particles: 1.0,
+            renderScale: 1.0,
+            antialias: 'fxaa',
+            occlusionCut: true,
+        };
         await js(`__game.view.applyGraphics(${JSON.stringify(calidadAlta)})`);
         await sleep(2000);
 
         // Posición: cruce calle 2.
-        await js(`(() => { const p=${W}.player; p.pos.x=6235; p.pos.y=306.5; p.prevPos.x=6235; p.prevPos.y=306.5; p.path=[]; })()`);
+        await js(
+            `(() => { const p=${W}.player; p.pos.x=6235; p.pos.y=306.5; p.prevPos.x=6235; p.prevPos.y=306.5; p.path=[]; })()`,
+        );
         await js(`(()=>{ const r=__game.view.rig; r.yawDeg=90; r.pitchDeg=22; r.jumpTo(14); })()`);
         await sleep(1000);
 
@@ -15840,7 +17016,7 @@ const scenarios = {
         await shot('jl260-base');
 
         // 2) Sin sombras (shadows='no').
-        await js(`__game.view.applyGraphics(${JSON.stringify({...calidadAlta, shadows: 'no'})})`);
+        await js(`__game.view.applyGraphics(${JSON.stringify({ ...calidadAlta, shadows: 'no' })})`);
         await sleep(2000);
         await measure('alta-calle2-sinSombras');
         await shot('jl260-sinSombras');
@@ -15872,7 +17048,7 @@ const scenarios = {
         await sleep(1000);
 
         // 4) Sin árboles ni sombras.
-        await js(`__game.view.applyGraphics(${JSON.stringify({...calidadAlta, shadows: 'no'})})`);
+        await js(`__game.view.applyGraphics(${JSON.stringify({ ...calidadAlta, shadows: 'no' })})`);
         await sleep(2000);
         await js(`(()=>{ const sc=__game.view.scene, barriada=sc.getTransformNodeByName('barriada'); if(!barriada) return;
           barriada.getChildMeshes(true).forEach(m=>{
@@ -15917,7 +17093,11 @@ const scenarios = {
         await js(`__game.travelStone('praderas_norte')`);
         await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'carga barriada');
         await sleep(5000);
-        check('barriadaNoche: dentro de la barriada', await js(`__game.houses.inside`), String(await js(`__game.houses.inside`)));
+        check(
+            'barriadaNoche: dentro de la barriada',
+            await js(`__game.houses.inside`),
+            String(await js(`__game.houses.inside`)),
+        );
 
         // Posición fija para las capturas: plaza central.
         const snap = async (label, timeOfDay, yaw, pitch, dist) => {
@@ -15982,7 +17162,11 @@ const scenarios = {
 
         const kinds = ['clear', 'rain', 'sun', 'snow'];
         const missingKinds = kinds.filter((kind) => !setup.kinds.includes(kind));
-        check('JL-375: existen los cuatro tiempos probados', missingKinds.length === 0, JSON.stringify({ kinds: setup.kinds, missingKinds }));
+        check(
+            'JL-375: existen los cuatro tiempos probados',
+            missingKinds.length === 0,
+            JSON.stringify({ kinds: setup.kinds, missingKinds }),
+        );
 
         const zoneId = JSON.stringify(setup.zone);
         await js(`(() => { __game.world.timeScale=0; __game.world.timeOfDay=0.5; })()`);
@@ -16035,8 +17219,8 @@ const scenarios = {
             const expectedWeatherFog = sample.visual.fog;
             const expectedStateFog = Math.max(0, clear.lighting.fogDensity + expectedWeatherFog);
             const expectedSceneFog =
-                Math.max(sample.lighting.fogDensity, sample.lighting.minFogDensity) *
-                Math.min(1, 20 / Math.max(1, sample.lighting.cameraDistance)) /
+                (Math.max(sample.lighting.fogDensity, sample.lighting.minFogDensity) *
+                    Math.min(1, 20 / Math.max(1, sample.lighting.cameraDistance))) /
                 (1 + sample.lighting.altitude / 12);
             const fogMatches =
                 close(sample.weather.fog, expectedWeatherFog) &&
@@ -16045,7 +17229,11 @@ const scenarios = {
             check(
                 `JL-375: niebla de ${kind}`,
                 fogMatches,
-                JSON.stringify({ configured: expectedWeatherFog, weather: sample.weather.fog, lighting: sample.lighting }),
+                JSON.stringify({
+                    configured: expectedWeatherFog,
+                    weather: sample.weather.fog,
+                    lighting: sample.lighting,
+                }),
             );
 
             const expectedHaze = clear.lighting.haze.map((channel, i) => Math.min(1, channel * sample.visual.tint[i]));
@@ -16057,7 +17245,12 @@ const scenarios = {
             check(
                 `JL-375: luz y tinte de ${kind}`,
                 lightMatches,
-                JSON.stringify({ configured: sample.visual, weather: sample.weather, lighting: sample.lighting, expectedHaze }),
+                JSON.stringify({
+                    configured: sample.visual,
+                    weather: sample.weather,
+                    lighting: sample.lighting,
+                    expectedHaze,
+                }),
             );
         }
 
@@ -16094,29 +17287,70 @@ const scenarios = {
         await js(`__game.travelStone('praderas_norte')`);
         await until(`!document.querySelector('.carga:not([hidden])')`, 20000, 'carga barriada');
         await sleep(5000);
-        check('barriadaOpciones: dentro de la barriada', await js(`__game.houses.inside`), String(await js(`__game.houses.inside`)));
+        check(
+            'barriadaOpciones: dentro de la barriada',
+            await js(`__game.houses.inside`),
+            String(await js(`__game.houses.inside`)),
+        );
 
         // Posición fija: plaza central, cámara rasante.
         const place = (x, y) =>
-            js(`(() => { const p=${W}.player; p.pos.x=${x}; p.pos.y=${y}; p.prevPos.x=${x}; p.prevPos.y=${y}; p.path=[]; })()`);
+            js(
+                `(() => { const p=${W}.player; p.pos.x=${x}; p.pos.y=${y}; p.prevPos.x=${x}; p.prevPos.y=${y}; p.path=[]; })()`,
+            );
         const camera = (yaw, pitch, dist) =>
             js(`(()=>{ const r=__game.view.rig; r.yawDeg=${yaw}; r.pitchDeg=${pitch}; r.jumpTo(${dist}); })()`);
 
         // Definiciones de calidad.
-        const calidadBaja = { shadows: 'no', vegetationDensity: 0.2, viewDistance: 80, particles: 0.2, renderScale: 0.5, antialias: 'no', occlusionCut: false, visualStyle: 'natural' };
-        const calidadAlta = { shadows: 'altas', vegetationDensity: 1.0, viewDistance: 400, particles: 1.0, renderScale: 1.0, antialias: 'fxaa', occlusionCut: true, visualStyle: 'pintura' };
-        const calidadMedia = { shadows: 'bajas', vegetationDensity: 0.5, viewDistance: 200, particles: 0.5, renderScale: 0.75, antialias: 'no', occlusionCut: false, visualStyle: 'pintura' };
+        const calidadBaja = {
+            shadows: 'no',
+            vegetationDensity: 0.2,
+            viewDistance: 80,
+            particles: 0.2,
+            renderScale: 0.5,
+            antialias: 'no',
+            occlusionCut: false,
+            visualStyle: 'natural',
+        };
+        const calidadAlta = {
+            shadows: 'altas',
+            vegetationDensity: 1.0,
+            viewDistance: 400,
+            particles: 1.0,
+            renderScale: 1.0,
+            antialias: 'fxaa',
+            occlusionCut: true,
+            visualStyle: 'pintura',
+        };
+        const calidadMedia = {
+            shadows: 'bajas',
+            vegetationDensity: 0.5,
+            viewDistance: 200,
+            particles: 0.5,
+            renderScale: 0.75,
+            antialias: 'no',
+            occlusionCut: false,
+            visualStyle: 'pintura',
+        };
 
         // Helper: aplicar opciones, esperar, verificar y capturar.
         const applyAndCheck = async (label, opts) => {
             await js(`__game.view.applyGraphics(${JSON.stringify(opts)})`);
             await sleep(2000); // esperar que Babylon aplique los cambios.
             // Verificar que la escena sigue intacta.
-            const sceneOk = await js(`(()=>{ const sc=__game.view.scene; return {mallas:sc.meshes.length, materiales:sc.materials.length, fogDensity:sc.fogDensity, clearColor:sc.clearColor.toString()}; })()`);
-            check(`barriadaOpciones: ${label} — escena intacta`, sceneOk.mallas > 0 && sceneOk.materiales > 0, JSON.stringify(sceneOk));
+            const sceneOk = await js(
+                `(()=>{ const sc=__game.view.scene; return {mallas:sc.meshes.length, materiales:sc.materials.length, fogDensity:sc.fogDensity, clearColor:sc.clearColor.toString()}; })()`,
+            );
+            check(
+                `barriadaOpciones: ${label} — escena intacta`,
+                sceneOk.mallas > 0 && sceneOk.materiales > 0,
+                JSON.stringify(sceneOk),
+            );
             // Verificar que la niebla no es azul (clearColor no debe ser azul puro).
             // La niebla azul sería clearColor con R<0.2, G<0.2, B>0.5.
-            const noNieblaAzul = await js(`(()=>{ const c=__game.view.scene.clearColor; return !(c.r<0.2 && c.g<0.2 && c.b>0.5); })()`);
+            const noNieblaAzul = await js(
+                `(()=>{ const c=__game.view.scene.clearColor; return !(c.r<0.2 && c.g<0.2 && c.b>0.5); })()`,
+            );
             check(`barriadaOpciones: ${label} — sin niebla azul`, noNieblaAzul, String(noNieblaAzul));
             // Captura.
             await shot(`jl223-barriada-${label}`);
@@ -16155,7 +17389,16 @@ const scenarios = {
         await applyAndCheck('alta-pintura-80m', altaCerca);
 
         // 7) Volver a la configuración por defecto (pintura, media).
-        const defaultOpts = { shadows: 'bajas', vegetationDensity: 0.5, viewDistance: 200, particles: 0.5, renderScale: 1.0, antialias: 'no', occlusionCut: false, visualStyle: 'pintura' };
+        const defaultOpts = {
+            shadows: 'bajas',
+            vegetationDensity: 0.5,
+            viewDistance: 200,
+            particles: 0.5,
+            renderScale: 1.0,
+            antialias: 'no',
+            occlusionCut: false,
+            visualStyle: 'pintura',
+        };
         await place(6235, 394);
         await camera(90, 22, 14);
         await sleep(1000);
@@ -16165,7 +17408,11 @@ const scenarios = {
         await place(6235, 306.5);
         await sleep(1000);
         const pos = await js(`(()=>{ const p=${W}.player; return {x:Math.round(p.pos.x),y:Math.round(p.pos.y)}; })()`);
-        check('barriadaOpciones: movimiento funcional tras cambios', Math.hypot(pos.x - 6235, pos.y - 306.5) < 2, JSON.stringify(pos));
+        check(
+            'barriadaOpciones: movimiento funcional tras cambios',
+            Math.hypot(pos.x - 6235, pos.y - 306.5) < 2,
+            JSON.stringify(pos),
+        );
 
         // 9) Consola sin errores.
         const errors = await js(`(window.__consola?.errores(20)||'')`);
@@ -16179,7 +17426,9 @@ const scenarios = {
 
         // Función para tomar una instantánea de la escena.
         const snap = () =>
-            js(`(()=>{ const sc=__game.view.scene; return {mallas:sc.meshes.length, materiales:sc.materials.length, texturas:sc.textures.length, memMB:Math.round(performance.memory.usedJSHeapSize/1048576)}; })()`);
+            js(
+                `(()=>{ const sc=__game.view.scene; return {mallas:sc.meshes.length, materiales:sc.materials.length, texturas:sc.textures.length, memMB:Math.round(performance.memory.usedJSHeapSize/1048576)}; })()`,
+            );
 
         const ITER = 20;
         const data = { barriada: [], casa: [] };
@@ -16284,12 +17533,36 @@ const scenarios = {
         console.log(informe);
 
         // Checks: los recursos deben estar estables (±5 entre primer y último promedio).
-        check('fugas: barriada — mallas estables', Math.abs(bMallas.diff) <= 5, `${bMallas.primero} → ${bMallas.ultimo} (Δ ${bMallas.diff})`);
-        check('fugas: barriada — materiales estables', Math.abs(bMateriales.diff) <= 5, `${bMateriales.primero} → ${bMateriales.ultimo} (Δ ${bMateriales.diff})`);
-        check('fugas: barriada — texturas estables', Math.abs(bTexturas.diff) <= 5, `${bTexturas.primero} → ${bTexturas.ultimo} (Δ ${bTexturas.diff})`);
-        check('fugas: casa — mallas estables', Math.abs(cMallas.diff) <= 5, `${cMallas.primero} → ${cMallas.ultimo} (Δ ${cMallas.diff})`);
-        check('fugas: casa — materiales estables', Math.abs(cMateriales.diff) <= 5, `${cMateriales.primero} → ${cMateriales.ultimo} (Δ ${cMateriales.diff})`);
-        check('fugas: casa — texturas estables', Math.abs(cTexturas.diff) <= 5, `${cTexturas.primero} → ${cTexturas.ultimo} (Δ ${cTexturas.diff})`);
+        check(
+            'fugas: barriada — mallas estables',
+            Math.abs(bMallas.diff) <= 5,
+            `${bMallas.primero} → ${bMallas.ultimo} (Δ ${bMallas.diff})`,
+        );
+        check(
+            'fugas: barriada — materiales estables',
+            Math.abs(bMateriales.diff) <= 5,
+            `${bMateriales.primero} → ${bMateriales.ultimo} (Δ ${bMateriales.diff})`,
+        );
+        check(
+            'fugas: barriada — texturas estables',
+            Math.abs(bTexturas.diff) <= 5,
+            `${bTexturas.primero} → ${bTexturas.ultimo} (Δ ${bTexturas.diff})`,
+        );
+        check(
+            'fugas: casa — mallas estables',
+            Math.abs(cMallas.diff) <= 5,
+            `${cMallas.primero} → ${cMallas.ultimo} (Δ ${cMallas.diff})`,
+        );
+        check(
+            'fugas: casa — materiales estables',
+            Math.abs(cMateriales.diff) <= 5,
+            `${cMateriales.primero} → ${cMateriales.ultimo} (Δ ${cMateriales.diff})`,
+        );
+        check(
+            'fugas: casa — texturas estables',
+            Math.abs(cTexturas.diff) <= 5,
+            `${cTexturas.primero} → ${cTexturas.ultimo} (Δ ${cTexturas.diff})`,
+        );
 
         // Consola sin errores.
         const errors = await js(`(window.__consola?.errores(20)||'')`);
@@ -16321,7 +17594,9 @@ const scenarios = {
 
         // 3) Cumplir el objetivo de kill con ayudas de desarrollo: matar 3 enemigos melee.
         // Se usan 3 colmillos (fang) en la mochila para el objetivo de collect.
-        await js(`(()=>{ const e=${W}.enemies.list.filter(x=>x.state!=='dead'); for(const en of e) ${W}.enemies.damage(en,1e6,()=>{}); })()`);
+        await js(
+            `(()=>{ const e=${W}.enemies.list.filter(x=>x.state!=='dead'); for(const en of e) ${W}.enemies.damage(en,1e6,()=>{}); })()`,
+        );
         await sleep(1500);
         // Tomar el botín si hay panel abierto.
         if (await locate('button', 'Tomar todo')) await button('Tomar todo');
@@ -16333,7 +17608,9 @@ const scenarios = {
 
         // Verificar progreso: kill 3/3 y collect 2/2.
         const progress = await js(
-            "(()=>{ const v=" + S + ".questLog.view('q_wolf_cull'); return v ? v.objectives.map(function(o){ return o.current+'/'+o.required; }).join(', ') : 'null'; })()",
+            '(()=>{ const v=' +
+                S +
+                ".questLog.view('q_wolf_cull'); return v ? v.objectives.map(function(o){ return o.current+'/'+o.required; }).join(', ') : 'null'; })()",
         );
         check('Misiones: objetivos cumplidos', progress.includes('3/3') && progress.includes('2/2'), progress);
 
@@ -16402,7 +17679,10 @@ const scenarios = {
             journal.hasQuest &&
             journal.buttons.some((text) => text === 'Seguir' || text === 'Dejar de seguir');
         check('JL-309 diario: misión activa y control de seguimiento visibles', journalReady, journal.text);
-        if (!journalReady) throw new Error(`El diario no muestra la misión activa con el control de seguimiento: ${JSON.stringify(journal)}`);
+        if (!journalReady)
+            throw new Error(
+                `El diario no muestra la misión activa con el control de seguimiento: ${JSON.stringify(journal)}`,
+            );
 
         // Aceptar una misión nueva la sigue automáticamente; desmarcarla primero
         // permite probar el botón «Seguir» del diario como una acción real.
@@ -16435,7 +17715,8 @@ const scenarios = {
         const tracker = await js(
             `(()=>{ const e=document.querySelector('.quest-tracker'); return {visible:!!e&&!e.hidden&&!!e.offsetParent, text:e?.innerText??'', bounds:e?.getBoundingClientRect().toJSON()??null}; })()`,
         );
-        const shownInHud = tracker.visible && tracker.text.includes(questName) && tracker.text.includes('Satos abatidos');
+        const shownInHud =
+            tracker.visible && tracker.text.includes(questName) && tracker.text.includes('Satos abatidos');
         check('JL-309 diario: misión y objetivo visibles en el seguidor del HUD', shownInHud, tracker.text);
         if (!shownInHud) throw new Error(`El seguidor no muestra la misión: ${JSON.stringify(tracker)}`);
         await shot('jl309-seguimiento');
@@ -16590,11 +17871,7 @@ const scenarios = {
         const openDialogue = async () => {
             if (await js(`!!document.querySelector('.dialogue')?.offsetParent`)) await key('Escape', 'Escape');
             await js(`${W}.commandTalk(${JSON.stringify(npcId)})`);
-            await until(
-                `${S}.dialogue()?.npcId===${JSON.stringify(npcId)}`,
-                20000,
-                `conversación con ${npc.name}`,
-            );
+            await until(`${S}.dialogue()?.npcId===${JSON.stringify(npcId)}`, 20000, `conversación con ${npc.name}`);
             await until(`!!document.querySelector('.dialogue')?.offsetParent`, 5000, 'ventana de diálogo');
             const startOk = await js(
                 `(()=>{ const d=${S}.dialogue(); return d?.npcId===${JSON.stringify(npcId)} && d?.text===${JSON.stringify(npc.nodes.hello.text)} && document.querySelector('.dlg-name')?.textContent.trim()===${JSON.stringify(npc.name)}; })()`,
@@ -16663,7 +17940,8 @@ const scenarios = {
             for (const pathIndex of paths.get(nodeId)) {
                 currentNode = await chooseEdge(currentNode, pathIndex);
             }
-            if (currentNode !== nodeId) throw new Error(`Ruta incompleta: se esperaba ${nodeId}, se llegó a ${currentNode}`);
+            if (currentNode !== nodeId)
+                throw new Error(`Ruta incompleta: se esperaba ${nodeId}, se llegó a ${currentNode}`);
             await chooseEdge(nodeId, index);
         }
 
@@ -16841,7 +18119,12 @@ const scenarios = {
         };
         const restBeforeLeaving = async () => {
             for (let i = 0; i < 30; i++) {
-                if (!(await js(`${W}.player.alive && ${W}.player.health/${W}.player.maxHealth < 0.7 && !(${engagedNear})`))) break;
+                if (
+                    !(await js(
+                        `${W}.player.alive && ${W}.player.health/${W}.player.maxHealth < 0.7 && !(${engagedNear})`,
+                    ))
+                )
+                    break;
                 await sleep(1000);
             }
         };
@@ -16860,7 +18143,12 @@ const scenarios = {
                 } catch {
                     if (!(await clickProjectedEnemy(foe))) return;
                 }
-                for (const [code, k] of [['KeyQ', 'q'], ['KeyA', 'a'], ['KeyW', 'w']]) await key(code, k);
+                for (const [code, k] of [
+                    ['KeyQ', 'q'],
+                    ['KeyA', 'a'],
+                    ['KeyW', 'w'],
+                ])
+                    await key(code, k);
                 await drinkIfLow();
                 await sleep(900);
                 if (await locate('button', 'Tomar todo')) await button('Tomar todo');
@@ -16880,7 +18168,11 @@ const scenarios = {
                 const distance=g?Math.hypot(g.x-${x},g.y-${y}):Infinity;
                 return {x:sx+r.x,y:sy+r.y,distance,top:top?.tagName??null,ok:q.z>=0&&q.z<=1&&sx>=0&&sy>=0&&sx<r.width&&sy<r.height&&!!g&&distance<=${within}&&top?.tagName==='CANVAS'};
             })()`);
-            if (!point?.ok) return { ok: false, reason: `${point?.top ?? 'fuera de pantalla'}; distancia al suelo ${point?.distance ?? 'n/a'}` };
+            if (!point?.ok)
+                return {
+                    ok: false,
+                    reason: `${point?.top ?? 'fuera de pantalla'}; distancia al suelo ${point?.distance ?? 'n/a'}`,
+                };
             await mouse(point.x, point.y);
             return { ok: true, x: point.x, y: point.y };
         };
@@ -16920,7 +18212,11 @@ const scenarios = {
                             y: at.y + ((y - at.y) / distance) * length * fraction + perpendicular.y * side,
                         };
                         const key = `${candidate.x.toFixed(1)},${candidate.y.toFixed(1)}`;
-                        if (blockedClicks.has(key) || !(await js(`${W}.grid.walkable({x:${candidate.x},y:${candidate.y}})`))) continue;
+                        if (
+                            blockedClicks.has(key) ||
+                            !(await js(`${W}.grid.walkable({x:${candidate.x},y:${candidate.y}})`))
+                        )
+                            continue;
                         const click = await clickVisibleGround(candidate.x, candidate.y, 2.5);
                         if (!click.ok) {
                             lastError = click.reason;
@@ -16937,7 +18233,9 @@ const scenarios = {
                 // con su atajo (cámara por defecto, Numpad4) y sigue; se hace una vez por tramo.
                 if (!clicked && !cameraReset) {
                     cameraReset = true;
-                    const rig = await js(`(()=>{const r=__game.view.rig; return {modo:r.mode, pitch:Math.round(r.pitchDeg), distancia:+r.viewDistance.toFixed(1)};})()`);
+                    const rig = await js(
+                        `(()=>{const r=__game.view.rig; return {modo:r.mode, pitch:Math.round(r.pitchDeg), distancia:+r.viewDistance.toFixed(1)};})()`,
+                    );
                     console.log(`     cámara recolocada en ${step}: ${JSON.stringify(rig)} · ${lastError}`);
                     await key('Numpad4', 'n4');
                     await sleep(1200);
@@ -17053,7 +18351,8 @@ const scenarios = {
                 const i=d?.options.findIndex(o=>o.kind===${JSON.stringify(kind)} && o.text.includes(name)) ?? -1;
                 return {index:i, name, text:i>=0?d.options[i].text:null};
             })()`);
-            if (option.index < 0) throw new Error(`No aparece ${kind} de ${questId} en ${npcId}: ${JSON.stringify(option)}`);
+            if (option.index < 0)
+                throw new Error(`No aparece ${kind} de ${questId} en ${npcId}: ${JSON.stringify(option)}`);
             await chooseDialogueOption(option.index);
             if (kind === 'offer') {
                 await until(`${S}.dialogue()?.options.some(o=>o.kind==='accept')`, 5000, `confirmación de ${questId}`);
@@ -17065,7 +18364,11 @@ const scenarios = {
                     `misión activa ${questId}`,
                 );
             } else {
-                await until(`${S}.questLog.state(${JSON.stringify(questId)})==='completed'`, 10000, `entrega ${questId}`);
+                await until(
+                    `${S}.questLog.state(${JSON.stringify(questId)})==='completed'`,
+                    10000,
+                    `entrega ${questId}`,
+                );
             }
             await sleep(500);
             if (await locate('button', 'Tomar todo')) await button('Tomar todo');
@@ -17084,7 +18387,13 @@ const scenarios = {
                 // REB-14: cumplida la misión, el jugador no se va con enemigos encima: remata los que
                 // quedan a menos de 10 m antes de volver (antes moría por la espalda tras a1_piedra).
                 const done = progress?.current >= required;
-                if (done && !(await js(`${W}.enemies.list.some(e=>e.state!=='dead'&&Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)<10)`))) break;
+                if (
+                    done &&
+                    !(await js(
+                        `${W}.enemies.list.some(e=>e.state!=='dead'&&Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)<10)`,
+                    ))
+                )
+                    break;
                 const enemies = await js(
                     `(() => ${W}.enemies.list.filter(e=>e.state!=='dead'&&(${done}?Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)<10:${JSON.stringify(archetypes)}.includes(e.def.id)))
                         .map(e=>({id:e.id,health:e.health,x:e.pos.x,y:e.pos.y,d:Math.hypot(e.pos.x-${W}.player.pos.x,e.pos.y-${W}.player.pos.y)}))
@@ -17104,9 +18413,7 @@ const scenarios = {
                     await clickMesh(`enemyHit${enemy.id}`);
                 } catch {
                     await walkToPoint(`acercarse al enemigo ${enemy.id}`, enemy.x, enemy.y, 1.25);
-                    const remainsAlive = await js(
-                        `${W}.enemies.list.some(e=>e.id===${enemy.id}&&e.state!=='dead')`,
-                    );
+                    const remainsAlive = await js(`${W}.enemies.list.some(e=>e.id===${enemy.id}&&e.state!=='dead')`);
                     if (!remainsAlive) continue;
                     try {
                         await clickMesh(`enemyHit${enemy.id}`);
@@ -17117,7 +18424,12 @@ const scenarios = {
                 clicks++;
                 // REB-10 (creador, 2026-12-04): quien solo hace clic no tiene por qué ganar; el
                 // jugador usa también los hechizos de inicio, que están en las filas visibles (Q, A, W).
-                for (const [code, k] of [['KeyQ', 'q'], ['KeyA', 'a'], ['KeyW', 'w']]) await key(code, k);
+                for (const [code, k] of [
+                    ['KeyQ', 'q'],
+                    ['KeyA', 'a'],
+                    ['KeyW', 'w'],
+                ])
+                    await key(code, k);
                 // REB-14: la comprobación de vida iba una vez por vuelta y solo sin botín abierto; en la
                 // corrida 07 murió en a1_piedra (nivel 2) con las tres pociones intactas. Ahora recoge
                 // el botín si estorba y bebe antes y después de la pausa, como quien vigila su vida.
@@ -17132,14 +18444,23 @@ const scenarios = {
             );
             const ok = final.progress >= required && final.required === required;
             check(`J-R4 combate real: ${questId}`, ok, JSON.stringify(final));
-            if (!ok) noteBlocker(`combate ${questId}`, 'no se completó el objetivo con clics de ataque y hechizos', await position());
+            if (!ok)
+                noteBlocker(
+                    `combate ${questId}`,
+                    'no se completó el objetivo con clics de ataque y hechizos',
+                    await position(),
+                );
             if (await locate('button', 'Tomar todo')) await button('Tomar todo');
             return ok;
         };
         const fishUntil = async (questId, maxCatches) => {
             let catches = 0;
             while (catches < maxCatches && (await questState(questId)) !== 'ready') {
-                await until(`${W}.shoals.nearest('poza_iguanera', ${W}.player.pos) !== null`, 30000, 'banco de peces de Iguanera');
+                await until(
+                    `${W}.shoals.nearest('poza_iguanera', ${W}.player.pos) !== null`,
+                    30000,
+                    'banco de peces de Iguanera',
+                );
                 const shoal = await js(
                     `(() => { const s=${W}.shoals.nearest('poza_iguanera', ${W}.player.pos); return s ? {x:s.x,y:s.y} : null; })()`,
                 );
@@ -17156,7 +18477,12 @@ const scenarios = {
             }
             const state = await questState(questId);
             check(`J-R4 pesca real: ${questId}`, state === 'ready', JSON.stringify({ state, intentos: catches }));
-            if (state !== 'ready') noteBlocker(`pesca ${questId}`, 'no se completó la pesca dentro del límite de intentos', await position());
+            if (state !== 'ready')
+                noteBlocker(
+                    `pesca ${questId}`,
+                    'no se completó la pesca dentro del límite de intentos',
+                    await position(),
+                );
             return state === 'ready';
         };
 
@@ -17174,7 +18500,11 @@ const scenarios = {
             stones.known[0] === 'iguanera' &&
             stones.respawn === 'iguanera';
         recorrido.push({ step: 'partida nueva de nivel 1', ok: fresh, at: initial, initialStoneData: stones });
-        check('J-R4: partida nueva nivel 1 en Iguanera con estado inicial natural', fresh, JSON.stringify({ initial, initialStoneData: stones }));
+        check(
+            'J-R4: partida nueva nivel 1 en Iguanera con estado inicial natural',
+            fresh,
+            JSON.stringify({ initial, initialStoneData: stones }),
+        );
         if (!fresh) noteBlocker('inicio', 'la partida no empezó fresca en Iguanera a nivel 1', initial);
 
         let routeError = '';
@@ -17182,12 +18512,20 @@ const scenarios = {
             // REB-14: la partida empieza en el muelle; el faro (870, 257) ya no se visita a nivel 1
             // antes de la primera misión (en 2 de 4 corridas un grupo de nivel 3 junto al faro mataba
             // ahí al personaje). Se visita al final, tras las cinco misiones.
-            await walkRoute('muelle de Iguanera', [[610, 238], [596, 241]]);
+            await walkRoute('muelle de Iguanera', [
+                [610, 238],
+                [596, 241],
+            ]);
             await capture('iguana-muelle', 592, 236);
 
             await talkQuest('warden_igu', 'offer', 'a1_despertar');
             // REB-14: el último punto queda al borde del claro; en (688, 204) aparecen los satos y el clic los ataca en vez de andar.
-            await walkRoute('orilla de inicio', [[634, 244], [650, 215], [675, 207], [682, 206]]);
+            await walkRoute('orilla de inicio', [
+                [634, 244],
+                [650, 215],
+                [675, 207],
+                [682, 206],
+            ]);
             if (!(await fightQuest('a1_despertar', ['tijereta_ladrona'], 2))) {
                 const at = await position();
                 const progress = await js(
@@ -17207,7 +18545,12 @@ const scenarios = {
             await talkQuest('warden_igu', 'turnIn', 'a1_despertar');
 
             await talkQuest('warden_igu', 'offer', 'a1_piedra');
-            await walkRoute('ramal de la playa de la Piedra', [[700, 243], [716, 205], [738, 172], [742, 166]]);
+            await walkRoute('ramal de la playa de la Piedra', [
+                [700, 243],
+                [716, 205],
+                [738, 172],
+                [742, 166],
+            ]);
             await fightQuest('a1_piedra', ['melee', 'alpha_wolf'], 3);
             await walkToPoint('Piedra de la playa', 742, 166);
             await talkQuest('warden_igu', 'turnIn', 'a1_piedra');
@@ -17215,56 +18558,142 @@ const scenarios = {
             await talkQuest('warden_igu', 'offer', 'q_igu_ronda');
             // REB-14: al mirador y de vuelta por los senderos (data/terrain.json), no campo a través
             // por el monte, donde el nivel 3 moría hacia (772, 290).
-            await walkRoute('sendero del mirador del arrecife', [[634, 244], [660, 243], [700, 243], [740, 243], [782, 242], [788, 262], [796, 282], [800, 300]]);
+            await walkRoute('sendero del mirador del arrecife', [
+                [634, 244],
+                [660, 243],
+                [700, 243],
+                [740, 243],
+                [782, 242],
+                [788, 262],
+                [796, 282],
+                [800, 300],
+            ]);
             await capture('iguana-mirador', 800, 300);
-            await walkRoute('vuelta del mirador al muelle', [[796, 282], [788, 262], [782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [610, 238]]);
+            await walkRoute('vuelta del mirador al muelle', [
+                [796, 282],
+                [788, 262],
+                [782, 242],
+                [740, 243],
+                [700, 243],
+                [660, 243],
+                [634, 244],
+                [610, 238],
+            ]);
             await talkQuest('boat_igu', 'turnIn', 'q_igu_ronda');
             await talkQuest('boat_igu', 'offer', 'q_igu_satos');
             // REB-14: (700, 204) cae en la roca baja de data/ambient.json; el paso libre va por (700, 200).
-            await walkRoute('camino al muelle', [[740, 243], [716, 205], [700, 200], [690, 204]]);
+            await walkRoute('camino al muelle', [
+                [740, 243],
+                [716, 205],
+                [700, 200],
+                [690, 204],
+            ]);
             await fightQuest('q_igu_satos', ['melee'], 3);
             await talkQuest('boat_igu', 'turnIn', 'q_igu_satos');
 
             await talkQuest('warden_igu', 'offer', 'q_igu_duendes');
             // REB-14: (660, 275) cae en un matorral sólido; el paso libre va por (664, 271).
-            await walkRoute('camino al monte', [[634, 244], [664, 271], [690, 296], [700, 300]]);
+            await walkRoute('camino al monte', [
+                [634, 244],
+                [664, 271],
+                [690, 296],
+                [700, 300],
+            ]);
             await fightQuest('q_igu_duendes', ['ranged'], 2);
             // REB-14: desde el monte Don Eligio queda a ~90 m y fuera de pantalla; se vuelve por el sendero, como un jugador.
-            await walkRoute('vuelta del monte', [[690, 296], [664, 271], [634, 244]]);
+            await walkRoute('vuelta del monte', [
+                [690, 296],
+                [664, 271],
+                [634, 244],
+            ]);
             await talkQuest('warden_igu', 'turnIn', 'q_igu_duendes');
             await talkQuest('boat_igu', 'offer', 'q_igu_pesca');
-            await walkRoute('camino a la poza', [[700, 243], [740, 243], [782, 242], [791, 240]]);
+            await walkRoute('camino a la poza', [
+                [700, 243],
+                [740, 243],
+                [782, 242],
+                [791, 240],
+            ]);
             await fishUntil('q_igu_pesca', 12);
             await talkQuest('boat_igu', 'turnIn', 'q_igu_pesca');
 
             await talkQuest('warden_igu', 'offer', 'q_igu_marcas');
-            await walkRoute('camino a la roca del sur', [[740, 243], [716, 205], [738, 172], [760, 150]]);
+            await walkRoute('camino a la roca del sur', [
+                [740, 243],
+                [716, 205],
+                [738, 172],
+                [760, 150],
+            ]);
             await fightQuest('q_igu_marcas', ['alpha_wolf', 'melee'], 3);
             await walkToPoint('roca marcada', 760, 150);
             // REB-14: de vuelta a Don Eligio por el sendero de la playa, no en línea recta.
-            await walkRoute('vuelta de la roca del sur', [[738, 172], [716, 205], [700, 243], [660, 243], [634, 244]]);
+            await walkRoute('vuelta de la roca del sur', [
+                [738, 172],
+                [716, 205],
+                [700, 243],
+                [660, 243],
+                [634, 244],
+            ]);
             await talkQuest('warden_igu', 'turnIn', 'q_igu_marcas');
 
             // REB-14: el faro (870, 257) se visita al final, con las misiones hechas. Junto a él
             // aparecen a la vez cinco o seis enemigos de nivel 3 (curandero que invoca, tirapiedras,
             // sato con Embestida): mató al personaje a nivel 1 (corridas 03 y 06) y a nivel 3 (08).
             // El creador eligió «Bajar densidad del faro» (2026-12-05): subzona iguanera_faro en data/zones.json.
-            await walkRoute('camino al faro viejo', [[634, 244], [660, 243], [700, 243], [740, 243], [782, 242], [792, 228], [822, 232], [850, 248], [870, 257]]);
+            await walkRoute('camino al faro viejo', [
+                [634, 244],
+                [660, 243],
+                [700, 243],
+                [740, 243],
+                [782, 242],
+                [792, 228],
+                [822, 232],
+                [850, 248],
+                [870, 257],
+            ]);
             await capture('iguana-hito-faro', 870, 257);
-            await walkRoute('vuelta del faro', [[850, 248], [822, 232], [792, 228], [782, 242], [740, 243]]);
+            await walkRoute('vuelta del faro', [
+                [850, 248],
+                [822, 232],
+                [792, 228],
+                [782, 242],
+                [740, 243],
+            ]);
 
             const crossingReady = await questState('a1_cruce');
-            check('J-R4: el pasaje se habilita tras completar los requisitos', crossingReady === 'available', crossingReady);
+            check(
+                'J-R4: el pasaje se habilita tras completar los requisitos',
+                crossingReady === 'available',
+                crossingReady,
+            );
             if (crossingReady === 'available') {
                 await talkQuest('boat_igu', 'offer', 'a1_cruce');
-                await walkRoute('vuelta a la poza para pagar el pasaje', [[740, 243], [782, 242], [791, 240]]);
+                await walkRoute('vuelta a la poza para pagar el pasaje', [
+                    [740, 243],
+                    [782, 242],
+                    [791, 240],
+                ]);
                 await fishUntil('a1_cruce', 30);
                 await talkQuest('boat_igu', 'turnIn', 'a1_cruce');
-                await walkRoute('camino al muelle para cruzar', [[782, 242], [740, 243], [700, 243], [660, 243], [634, 244], [596, 241]]);
+                await walkRoute('camino al muelle para cruzar', [
+                    [782, 242],
+                    [740, 243],
+                    [700, 243],
+                    [660, 243],
+                    [634, 244],
+                    [596, 241],
+                ]);
                 await clickGroundNear(592, 236, 2.5);
-                await until(`Math.hypot(${W}.player.pos.x-478,${W}.player.pos.y-14)<3`, 60000, 'lancha Iguanera → Pedasol');
+                await until(
+                    `Math.hypot(${W}.player.pos.x-478,${W}.player.pos.y-14)<3`,
+                    60000,
+                    'lancha Iguanera → Pedasol',
+                );
                 await capture('pedasol-muelle', 478, 14, 6);
-                await walkRoute('camino del muelle a la plaza de Pedasol', [[450, 16], [437, 2]]);
+                await walkRoute('camino del muelle a la plaza de Pedasol', [
+                    [450, 16],
+                    [437, 2],
+                ]);
                 await capture('pedasol-plaza', 437, 2, 12);
                 await walkRoute('camino de Pedasol a Sabanas', [
                     [450, 16],
@@ -17284,13 +18713,19 @@ const scenarios = {
             routeError = error instanceof Error ? error.message : String(error);
             const at = await position().catch(() => null);
             noteBlocker('continuación del recorrido', routeError, at);
-            check('J-R4: el recorrido no se bloquea antes de la siguiente zona', false, `${routeError} · ${JSON.stringify(at)}`);
+            check(
+                'J-R4: el recorrido no se bloquea antes de la siguiente zona',
+                false,
+                `${routeError} · ${JSON.stringify(at)}`,
+            );
         }
 
         const consoleLog = String(await js(`(window.__consola?.errores(20)||'')`));
         const consoleLines = consoleLog.split(/\r?\n/).filter(Boolean);
         const gameErrors = consoleLines.filter(
-            (line) => /\b(?:err(?:or)?|exception|fatal|uncaught|typeerror|referenceerror|syntaxerror)\b/i.test(line) && !/\bwarn\b/i.test(line),
+            (line) =>
+                /\b(?:err(?:or)?|exception|fatal|uncaught|typeerror|referenceerror|syntaxerror)\b/i.test(line) &&
+                !/\bwarn\b/i.test(line),
         );
         const gameWarnings = consoleLines.filter((line) => /\bwarn\b/i.test(line));
         const rendererErrors = [...consoleErrors];
@@ -17311,13 +18746,17 @@ const scenarios = {
             '',
             '| Captura | Zona | Posición | Alcanzada |',
             '|---|---|---:|:---:|',
-            ...capturas.map((c) => `| [\`${c.nombre}\`](${c.ruta}) | ${c.zone} | (${c.x}, ${c.y}) | ${c.alcanzado ? 'sí' : 'no'} |`),
+            ...capturas.map(
+                (c) => `| [\`${c.nombre}\`](${c.ruta}) | ${c.zone} | (${c.x}, ${c.y}) | ${c.alcanzado ? 'sí' : 'no'} |`,
+            ),
             '',
             '## Recorrido y bloqueos',
             '',
             '| Paso | Resultado | Posición / detalle |',
             '|---|---|---|',
-            ...recorrido.map((r) => `| ${r.step} | ${r.ok ? 'alcanzado' : 'bloqueado'} | ${JSON.stringify(r.at ?? r)} |`),
+            ...recorrido.map(
+                (r) => `| ${r.step} | ${r.ok ? 'alcanzado' : 'bloqueado'} | ${JSON.stringify(r.at ?? r)} |`,
+            ),
             ...bloqueos.map((b) => `| ${b.paso} | BLOQUEO: ${b.motivo} | ${JSON.stringify(b.posicion)} |`),
             '',
             '## Resultado',
@@ -17378,7 +18817,11 @@ const scenarios = {
         check('Casa base: fuera tras salir', !(await js(`!!__game.houses.inside`)));
         await sleep(1500);
         const fueraPos = await js(`({x:${W}.player.pos.x,y:${W}.player.pos.y})`);
-        check('Casa base: posición al salir (cerca de la puerta)', fueraPos.x > 160 && fueraPos.x < 180 && fueraPos.y > 210, JSON.stringify(fueraPos));
+        check(
+            'Casa base: posición al salir (cerca de la puerta)',
+            fueraPos.x > 160 && fueraPos.x < 180 && fueraPos.y > 210,
+            JSON.stringify(fueraPos),
+        );
 
         // --- Casa espejo (175, 221) ---
         // Acercarse a la puerta de la casa espejo.
@@ -17405,7 +18848,11 @@ const scenarios = {
         await js(`${W}.commandMove({x:7.0,y:9.0})`);
         await sleep(4000);
         const espejoPos = await js(`({x:${W}.player.pos.x,y:${W}.player.pos.y})`);
-        check('Casa espejo: moverse por el interior', espejoPos.x > 3.0 && espejoPos.x < 8.0, JSON.stringify(espejoPos));
+        check(
+            'Casa espejo: moverse por el interior',
+            espejoPos.x > 3.0 && espejoPos.x < 8.0,
+            JSON.stringify(espejoPos),
+        );
 
         // Salir de la casa espejo.
         await js(`${W}.commandMove({x:5.0,y:2.5})`);
@@ -17482,7 +18929,11 @@ const scenarios = {
         if (insideAfter) {
             await js(`${W}.commandMove({x:5.0,y:2.5})`);
             await sleep(2000);
-            try { await clickMesh('house-exit'); } catch { /* house-exit no visible */ }
+            try {
+                await clickMesh('house-exit');
+            } catch {
+                /* house-exit no visible */
+            }
             await until('!__game.houses.inside', 15000, 'salir de la casa').catch(() => {});
         }
         record('A5: fuera de la casa', !(await js(`!!__game.houses.inside`)), 'OK');
@@ -17502,17 +18953,14 @@ const scenarios = {
 
         /* 8. Moverse a un punto conocido dentro de la barriada (calle 2). */
         await js(`${W}.commandMove({x:6235,y:306.5})`);
-        await until(
-            `Math.hypot(${W}.player.pos.x-6235,${W}.player.pos.y-306.5)<2`,
-            30000,
-            'llegar a calle 2',
-        );
+        await until(`Math.hypot(${W}.player.pos.x-6235,${W}.player.pos.y-306.5)<2`, 30000, 'llegar a calle 2');
         await sleep(1000);
         const barriadaPosBefore = await js(`({x:Math.round(${W}.player.pos.x),y:Math.round(${W}.player.pos.y)})`);
         const barriadaSavedPlaceBefore = await js(`__game.place`);
         record(
             'B3: posición y marcador de barriada antes de guardar',
-            Math.hypot(barriadaPosBefore.x - 6235, barriadaPosBefore.y - 306.5) < 3 && barriadaSavedPlaceBefore?.barriada === true,
+            Math.hypot(barriadaPosBefore.x - 6235, barriadaPosBefore.y - 306.5) < 3 &&
+                barriadaSavedPlaceBefore?.barriada === true,
             JSON.stringify({ pos: barriadaPosBefore, place: barriadaSavedPlaceBefore }),
         );
 
@@ -17530,10 +18978,18 @@ const scenarios = {
             JSON.stringify({ barriadaInsideAfter, barriadaLoadedPlace }),
         );
         const barriadaPlaceAfter = await js(`__game.houses.place?.name ?? 'null'`);
-        record('B5: place tras cargar es Praderas del Norte', barriadaPlaceAfter === 'Praderas del Norte', barriadaPlaceAfter);
+        record(
+            'B5: place tras cargar es Praderas del Norte',
+            barriadaPlaceAfter === 'Praderas del Norte',
+            barriadaPlaceAfter,
+        );
         const barriadaPosAfter = await js(`({x:Math.round(${W}.player.pos.x),y:Math.round(${W}.player.pos.y)})`);
         // La posición debe estar dentro de la barriada (6000..6420, 0..420).
-        const inBarriadaBounds = barriadaPosAfter.x >= 6000 && barriadaPosAfter.x <= 6420 && barriadaPosAfter.y >= 0 && barriadaPosAfter.y <= 420;
+        const inBarriadaBounds =
+            barriadaPosAfter.x >= 6000 &&
+            barriadaPosAfter.x <= 6420 &&
+            barriadaPosAfter.y >= 0 &&
+            barriadaPosAfter.y <= 420;
         record('B6: posición tras cargar dentro de la barriada', inBarriadaBounds, JSON.stringify(barriadaPosAfter));
         await shot('jl237-barriada-despues-carga');
 
@@ -17566,7 +19022,15 @@ const scenarios = {
         const inspect = `(()=>{ const p=${W}.player.pos, g=${W}.grid, h=__game.view.heights.sample(p.x,p.y); return {x:+p.x.toFixed(1),y:+p.y.toFixed(1),h:+h.toFixed(1),walk:g.walkable(p),active:__game.view.stream.isActive(p.x,p.y)}; })()`;
         // Piedras en zonas no desarrolladas: el terreno no genera celda walkable.
         // El escenario las viaja y registra el hallazgo, pero no las falla.
-        const zonasPendientes = new Set(['porvenil', 'la_palmita', 'sambua', 'llano_tugru', 'bocas_torito', 'david', 'praderas_norte']);
+        const zonasPendientes = new Set([
+            'porvenil',
+            'la_palmita',
+            'sambua',
+            'llano_tugru',
+            'bocas_torito',
+            'david',
+            'praderas_norte',
+        ]);
         for (const stone of stones) {
             const t0 = performance.now();
             await js(`__game.travelStone('${stone.id}')`);
@@ -17576,11 +19040,28 @@ const scenarios = {
             const pos = await js(inspect);
             const errs = await js(`(window.__consola?.errores(10)||'')`);
             const pendiente = zonasPendientes.has(stone.id);
-            tabla.push({ id: stone.id, name: stone.name, ms, walk: pos.walk, active: pos.active, x: pos.x, y: pos.y, h: pos.h, pendiente, errores: errs });
+            tabla.push({
+                id: stone.id,
+                name: stone.name,
+                ms,
+                walk: pos.walk,
+                active: pos.active,
+                x: pos.x,
+                y: pos.y,
+                h: pos.h,
+                pendiente,
+                errores: errs,
+            });
             if (pendiente) {
-                console.log(`     [PENDIENTE] ${stone.id}: zona no desarrollada (${pos.x},${pos.y}) walk=${pos.walk} active=${pos.active}`);
+                console.log(
+                    `     [PENDIENTE] ${stone.id}: zona no desarrollada (${pos.x},${pos.y}) walk=${pos.walk} active=${pos.active}`,
+                );
             } else {
-                check(`Piedra ${stone.id}: página cargada y llegada transitable`, pos.active && pos.walk, JSON.stringify(pos));
+                check(
+                    `Piedra ${stone.id}: página cargada y llegada transitable`,
+                    pos.active && pos.walk,
+                    JSON.stringify(pos),
+                );
             }
             check(`Piedra ${stone.id}: sin errores de consola`, !errs || errs.length < 3, errs.slice(0, 200));
         }
@@ -17608,14 +19089,23 @@ const scenarios = {
         console.log('     Tabla de tiempos:');
         for (const r of tabla) {
             const tag = r.pendiente ? ' [PENDIENTE]' : '';
-            console.log(`       ${r.id.padEnd(20)} ${r.ms} ms  walk=${r.walk} active=${r.active} (${r.x},${r.y}) h=${r.h}${tag}`);
+            console.log(
+                `       ${r.id.padEnd(20)} ${r.ms} ms  walk=${r.walk} active=${r.active} (${r.x},${r.y}) h=${r.h}${tag}`,
+            );
         }
         const completas = tabla.filter((r) => !r.pendiente);
         const promedio = Math.round(completas.reduce((s, r) => s + r.ms, 0) / completas.length);
         const maxMs = Math.max(...completas.map((r) => r.ms));
-        check(`Piedras completas: ${completas.length}/${tabla.length} viajes sin fallos`, completas.every((r) => r.walk && r.active));
-        console.log(`     Promedio: ${promedio} ms, máximo: ${maxMs} ms (${completas.find((r) => r.ms === maxMs)?.id})`);
-        console.log(`     Pendientes: ${tabla.filter((r) => r.pendiente).length} (${[...tabla.filter((r) => r.pendiente)].map((r) => r.id).join(', ')})`);
+        check(
+            `Piedras completas: ${completas.length}/${tabla.length} viajes sin fallos`,
+            completas.every((r) => r.walk && r.active),
+        );
+        console.log(
+            `     Promedio: ${promedio} ms, máximo: ${maxMs} ms (${completas.find((r) => r.ms === maxMs)?.id})`,
+        );
+        console.log(
+            `     Pendientes: ${tabla.filter((r) => r.pendiente).length} (${[...tabla.filter((r) => r.pendiente)].map((r) => r.id).join(', ')})`,
+        );
     },
 
     /** JL-248: Rendimiento comparado en tres lugares con la misma cámara.
@@ -17631,8 +19121,12 @@ const scenarios = {
         report.push('# JL-248 — Rendimiento comparado en tres lugares');
         report.push(`Fecha: ${new Date().toISOString()}`);
         report.push('');
-        report.push('| Ubicación | Muestras | FPS medio | FPS mínimo | FPS máximo | Mallas | Materiales | Luces | Enemigos |');
-        report.push('|-----------|----------|-----------|------------|------------|--------|------------|-------|----------|');
+        report.push(
+            '| Ubicación | Muestras | FPS medio | FPS mínimo | FPS máximo | Mallas | Materiales | Luces | Enemigos |',
+        );
+        report.push(
+            '|-----------|----------|-----------|------------|------------|--------|------------|-------|----------|',
+        );
 
         const measure = async (label, setupFn) => {
             if (setupFn) await setupFn();
@@ -17694,12 +19188,20 @@ const scenarios = {
 
         // Guardar informe.
         report.push('');
-        report.push('Notas: medición sin cambios de código. Opciones gráficas por defecto. Cámara en posición predeterminada.');
+        report.push(
+            'Notas: medición sin cambios de código. Opciones gráficas por defecto. Cámara en posición predeterminada.',
+        );
         report.push('');
         report.push('### Resumen');
-        report.push(`- Villa Raspadura: ${raspadura?.avg.toFixed(1) ?? '?'} fps, ${raspadura?.mallas ?? '?'} mallas, ${raspadura?.luces ?? '?'} luces`);
-        report.push(`- Los Santos: ${santos?.avg.toFixed(1) ?? '?'} fps, ${santos?.mallas ?? '?'} mallas, ${santos?.luces ?? '?'} luces`);
-        report.push(`- Barriada: ${barriada?.avg.toFixed(1) ?? '?'} fps, ${barriada?.mallas ?? '?'} mallas, ${barriada?.luces ?? '?'} luces`);
+        report.push(
+            `- Villa Raspadura: ${raspadura?.avg.toFixed(1) ?? '?'} fps, ${raspadura?.mallas ?? '?'} mallas, ${raspadura?.luces ?? '?'} luces`,
+        );
+        report.push(
+            `- Los Santos: ${santos?.avg.toFixed(1) ?? '?'} fps, ${santos?.mallas ?? '?'} mallas, ${santos?.luces ?? '?'} luces`,
+        );
+        report.push(
+            `- Barriada: ${barriada?.avg.toFixed(1) ?? '?'} fps, ${barriada?.mallas ?? '?'} mallas, ${barriada?.luces ?? '?'} luces`,
+        );
         fs.writeFileSync(pathMod.join(outDir, 'INFORME.md'), report.join('\n') + '\n');
 
         // Guardar datos JSON para comparación futura.
@@ -17743,7 +19245,9 @@ const scenarios = {
         if (!target.walk || target.zone !== 'azuero')
             throw new Error(`Destino fuera de Llanos de Azuero: ${JSON.stringify(target)}`);
 
-        await js(`window.__qaZoneEntries=[]; ${W}.character.on(e=>{if(e.type==='zoneEnter') window.__qaZoneEntries.push({...e});});`);
+        await js(
+            `window.__qaZoneEntries=[]; ${W}.character.on(e=>{if(e.type==='zoneEnter') window.__qaZoneEntries.push({...e});});`,
+        );
         await shot('jl316-antes-del-limite');
         await clickGroundNear(target.x, target.y);
         await until(
@@ -17827,7 +19331,10 @@ const scenarios = {
 
         const meterText = await js(`document.querySelector('.dev-meter')?.innerText ?? ''`);
         const seconds = Number(meterText.match(/^Combate\s+([\d.,]+) s$/m)?.[1]?.replace(',', '.') ?? 0);
-        const table = meterText.split('Hechizo                 daño   %  golpes crít  máx')[1]?.split('Desglose por hechizo')[0] ?? '';
+        const table =
+            meterText
+                .split('Hechizo                 daño   %  golpes crít  máx')[1]
+                ?.split('Desglose por hechizo')[0] ?? '';
         const percentages = table
             .split('\n')
             .map((line) => line.match(/\s(\d{1,3})\s+\d+\s+\d+\s+[\d.]+$/))
@@ -17867,7 +19374,9 @@ const scenarios = {
         const records = [];
         const captured = new Set();
         for (const archetype of archetypes) {
-            const enemyId = await js(`(()=>{const w=${W},p=w.player,e=w.spawnEnemy(${JSON.stringify(archetype)},{x:p.pos.x,y:p.pos.y});e.frozen=true;return e.id;})()`);
+            const enemyId = await js(
+                `(()=>{const w=${W},p=w.player,e=w.spawnEnemy(${JSON.stringify(archetype)},{x:p.pos.x,y:p.pos.y});e.frozen=true;return e.id;})()`,
+            );
             const visual = `__game.view.enemies.visuals.get(${enemyId})`;
             await until(
                 `${W}.enemies.get(${enemyId}) && ${visual}?.model?.meshes?.length>0`,
@@ -17888,7 +19397,9 @@ const scenarios = {
                 })()`);
 
             const loaded = await read('hit');
-            await js(`(()=>{const w=${W},e=w.enemies.get(${enemyId});e.state='stagger';e.stateTime=-1e9;e.frozen=true;__game.view.enemies.sync(w.enemies.list,1,0);})()`);
+            await js(
+                `(()=>{const w=${W},e=w.enemies.get(${enemyId});e.state='stagger';e.stateTime=-1e9;e.frozen=true;__game.view.enemies.sync(w.enemies.list,1,0);})()`,
+            );
             await until(`${visual}?.model?.state==='hit'`, 5000, `estado hit ${archetype}`);
             const hitStart = await read('hit');
             await sleep(120);
@@ -17901,13 +19412,17 @@ const scenarios = {
                 await shot(`jl330-${sampleName}-${archetype}-hit`);
             }
 
-            await js(`(()=>{const w=${W},e=w.enemies.get(${enemyId});e.state='dead';e.stateTime=0;__game.view.enemies.sync(w.enemies.list,1,0);})()`);
+            await js(
+                `(()=>{const w=${W},e=w.enemies.get(${enemyId});e.state='dead';e.stateTime=0;__game.view.enemies.sync(w.enemies.list,1,0);})()`,
+            );
             await until(`${visual}?.model?.state==='death'`, 5000, `estado death ${archetype}`);
             const deathStart = await read('death');
             await sleep(120);
             const deathEnd = await read('death');
             const deathAdvanced =
-                deathStart.frame !== null && deathEnd.frame !== null && Math.abs(deathEnd.frame - deathStart.frame) > 0.01;
+                deathStart.frame !== null &&
+                deathEnd.frame !== null &&
+                Math.abs(deathEnd.frame - deathStart.frame) > 0.01;
             const deathVisible = deathEnd.enabled && deathEnd.visibleMeshes > 0;
             if (!captured.has(captureKey)) {
                 await shot(`jl330-${sampleName}-${archetype}-death`);
@@ -17967,7 +19482,9 @@ const scenarios = {
                 const findings = [
                     ...(!r.hit.loaded || !r.hit.played || !r.hit.frameAdvanced ? ['sin hit animado'] : []),
                     ...(!r.death.loaded || !r.death.played || !r.death.frameAdvanced ? ['sin death animado'] : []),
-                    ...(!r.death.visibleDuringClip || !r.death.visibleBeforeHide ? ['cuerpo oculto durante death'] : []),
+                    ...(!r.death.visibleDuringClip || !r.death.visibleBeforeHide
+                        ? ['cuerpo oculto durante death']
+                        : []),
                     ...(cutDeaths.includes(r) ? ['death supera corpseSeconds'] : []),
                 ];
                 return `| \`${r.id}\` | ${r.name.replaceAll('|', '\\|')} | \`${r.file ?? 'sin modelo'}\` | ${r.hit.loaded ? 'sí' : 'no'} / ${r.hit.frameAdvanced ? 'avanza' : 'sin avance'} | ${r.death.loaded ? 'sí' : 'no'} / ${r.death.frameAdvanced ? 'avanza' : 'sin avance'} | ${r.death.seconds ?? '—'} / ${r.death.corpseSeconds} | ${findings.join(', ') || 'ninguno'} |`;
@@ -17994,7 +19511,11 @@ ${table}
         fs.writeFileSync(path.join(outDir, 'LISTA_ENEMIGOS.md'), report);
         fs.writeFileSync(
             path.join(outDir, 'observaciones.json'),
-            JSON.stringify({ date: new Date().toISOString(), archetypes: records, missingHit, missingDeath, cutDeaths }, null, 2),
+            JSON.stringify(
+                { date: new Date().toISOString(), archetypes: records, missingHit, missingDeath, cutDeaths },
+                null,
+                2,
+            ),
         );
         check(
             'JL-330: modelo real cargado y secuencias muestreadas para cada arquetipo',
@@ -18111,8 +19632,7 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
             const location = await js(
                 `(() => { const w=${W}, p=w.player.pos, zone=w.currentZone, mapped=w.zoneMap.zoneAt(p); return { currentZoneId: zone?.id ?? null, mappedZoneId: mapped?.id ?? null, safe: !!zone?.safe, x:p.x, y:p.y }; })()`,
             );
-            const isCorrect =
-                location.currentZoneId === zone.id && location.mappedZoneId === zone.id && location.safe;
+            const isCorrect = location.currentZoneId === zone.id && location.mappedZoneId === zone.id && location.safe;
             check(`JL-332: llegada a ${zone.name} y zona segura`, isCorrect, JSON.stringify(location));
             if (!isCorrect) throw new Error(`Llegada fuera de la zona segura ${zone.id}: ${JSON.stringify(location)}`);
 
@@ -18140,11 +19660,15 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
             })()`);
             console.log(`     ruta ${zone.name}: ${JSON.stringify(route.waypoints)}`);
             await until(`window.__qaLong?.distanceMeters > 0.5`, 15000, `caminar en ${zone.name}`);
-            await js(`(()=>{const t=window.__qaLong;t.distanceMeters=0;t.pathCommands=0;t.waypointsCompleted=0;t.frameMs=[];t.lastFrame=performance.now();})()`);
+            await js(
+                `(()=>{const t=window.__qaLong;t.distanceMeters=0;t.pathCommands=0;t.waypointsCompleted=0;t.frameMs=[];t.lastFrame=performance.now();})()`,
+            );
         };
 
         const stopWalk = () =>
-            js(`(()=>{const t=window.__qaLong;if(t){t.walking=false;if(t.walkTimer)clearInterval(t.walkTimer);t.walkTimer=null;}})()`);
+            js(
+                `(()=>{const t=window.__qaLong;if(t){t.walking=false;if(t.walkTimer)clearInterval(t.walkTimer);t.walkTimer=null;}})()`,
+            );
         const startedAt = new Date().toISOString();
         for (const zone of zones) {
             await enterZone(zone);
@@ -18229,7 +19753,11 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         fs.writeFileSync(path.join(OUT, 'jl332-grafico.svg'), report.svg);
         fs.writeFileSync(
             path.join(OUT, 'jl332-resultados.json'),
-            JSON.stringify({ startedAt, finishedAt, durationSeconds: report.totalWalkSeconds, metadata: initial, rows }, null, 2),
+            JSON.stringify(
+                { startedAt, finishedAt, durationSeconds: report.totalWalkSeconds, metadata: initial, rows },
+                null,
+                2,
+            ),
         );
     },
 
@@ -18240,7 +19768,9 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         await until('__game.menus.screen === "game" && __game.view.rig != null', 15000, 'partida lista para la ráfaga');
 
         const spellEntries = JSON.parse(fs.readFileSync('data/rpg/spells.json', 'utf8')).spells;
-        const spellId = Object.entries(spellEntries).find(([, spell]) => spell.classId === 'ember_vanguard' && !spell.devOnly)?.[0];
+        const spellId = Object.entries(spellEntries).find(
+            ([, spell]) => spell.classId === 'ember_vanguard' && !spell.devOnly,
+        )?.[0];
         if (!spellId) throw new Error('No hay hechizo de Vanguardia para probar la tecla');
 
         await js(`(() => {
@@ -18265,7 +19795,11 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
           }
           return {point,action:__game.keys.action('KeyQ'),spell:${S}.character.spellbook.hotbar[0]};
         })()`);
-        check('JL-334: Q corresponde al primer hechizo y hay suelo clicable', target.action === 'hotbar1' && target.spell === spellId && !!target.point, JSON.stringify(target));
+        check(
+            'JL-334: Q corresponde al primer hechizo y hay suelo clicable',
+            target.action === 'hotbar1' && target.spell === spellId && !!target.point,
+            JSON.stringify(target),
+        );
         if (!target.point) throw new Error('No se encontró suelo visible a distancia del personaje para los clics');
 
         await js(`(() => {
@@ -18328,7 +19862,11 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
             events.keyDown === count &&
             events.keyUp === count;
         check('JL-334: se reciben 200 clics y 200 teclas con sus liberaciones', inputCountsOk, JSON.stringify(events));
-        check('JL-334: las 400 entradas llegan en menos de 10 s', elapsedMs < 10000, `${(elapsedMs / 1000).toFixed(3)} s`);
+        check(
+            'JL-334: las 400 entradas llegan en menos de 10 s',
+            elapsedMs < 10000,
+            `${(elapsedMs / 1000).toFixed(3)} s`,
+        );
 
         await sleep(800);
         if (await js('__game.castInput.aiming !== null')) {
@@ -18353,7 +19891,8 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
           const q=w.grid.center(cell);
           return {x:q.x,y:q.y,distance:Math.hypot(q.x-p.x,q.y-p.y)};
         })()`);
-        if (!moveTarget || moveTarget.distance < 1.5) throw new Error(`No hay destino caminable tras la ráfaga: ${JSON.stringify(moveTarget)}`);
+        if (!moveTarget || moveTarget.distance < 1.5)
+            throw new Error(`No hay destino caminable tras la ráfaga: ${JSON.stringify(moveTarget)}`);
         await clickGroundNear(moveTarget.x, moveTarget.y, 1.5);
         const moved = await until(
             `Math.hypot(${W}.player.pos.x-${moveStart.x},${W}.player.pos.y-${moveStart.y})>0.2`,
@@ -18362,10 +19901,18 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         );
         const moveEnd = await js(`${W}.player.pos`);
         const distanceMoved = Math.hypot(moveEnd.x - moveStart.x, moveEnd.y - moveStart.y);
-        check('JL-334: un clic posterior hace que el personaje vuelva a caminar', moved && distanceMoved > 0.2, `${distanceMoved.toFixed(2)} m`);
+        check(
+            'JL-334: un clic posterior hace que el personaje vuelva a caminar',
+            moved && distanceMoved > 0.2,
+            `${distanceMoved.toFixed(2)} m`,
+        );
 
         const noNewConsoleErrors = consoleErrors.length === errorsBefore;
-        check('JL-334: consola sin errores nuevos durante la prueba', noNewConsoleErrors, consoleErrors.slice(errorsBefore, errorsBefore + 5).join(' | ') || '0');
+        check(
+            'JL-334: consola sin errores nuevos durante la prueba',
+            noNewConsoleErrors,
+            consoleErrors.slice(errorsBefore, errorsBefore + 5).join(' | ') || '0',
+        );
         await shot('jl334-rafaga');
         fs.writeFileSync(
             path.join(OUT, 'jl334-pulsaciones.json'),
@@ -18452,7 +19999,9 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         await sleep(120000);
         while (Date.now() - hiddenAt < 120000) await sleep(50);
         const hiddenDurationMs = Date.now() - hiddenAt;
-        const hidden = await js(`({hidden:document.hidden,blurCount:window.__jl336.blurCount,visibility:window.__jl336.visibility.slice(),worldTime:__game.world.time,tickCount:__game.world.tickCount})`);
+        const hidden = await js(
+            `({hidden:document.hidden,blurCount:window.__jl336.blurCount,visibility:window.__jl336.visibility.slice(),worldTime:__game.world.time,tickCount:__game.world.tickCount})`,
+        );
 
         await js("window.frankmanDesktop.setWindowStateForQa('normal')");
         await until('!document.hidden', 15000, 'ventana restaurada y visible');
@@ -18508,14 +20057,26 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
                 windowsVirtualKeyCode: 114,
                 nativeVirtualKeyCode: 114,
             });
-            await until(`(((__game.world.timeOfDay-${before}+1)%1)>0.11)&&(((__game.world.timeOfDay-${before}+1)%1)<0.14)`, 5000, 'F3 procesada al volver del segundo plano');
+            await until(
+                `(((__game.world.timeOfDay-${before}+1)%1)>0.11)&&(((__game.world.timeOfDay-${before}+1)%1)<0.14)`,
+                5000,
+                'F3 procesada al volver del segundo plano',
+            );
         };
         await pressF3();
         await pressF3();
         const input = await js('({down:window.__jl336.f3Down,up:window.__jl336.f3Up})');
-        check('JL-336: las dos pulsaciones de F3 tras volver se reciben y procesan', input.down === 2 && input.up === 2, JSON.stringify(input));
+        check(
+            'JL-336: las dos pulsaciones de F3 tras volver se reciben y procesan',
+            input.down === 2 && input.up === 2,
+            JSON.stringify(input),
+        );
         const noNewConsoleErrors = consoleErrors.length === errorsBefore;
-        check('JL-336: consola sin errores nuevos', noNewConsoleErrors, consoleErrors.slice(errorsBefore, errorsBefore + 5).join(' | ') || '0');
+        check(
+            'JL-336: consola sin errores nuevos',
+            noNewConsoleErrors,
+            consoleErrors.slice(errorsBefore, errorsBefore + 5).join(' | ') || '0',
+        );
 
         const report = {
             startedAt,
@@ -18642,13 +20203,19 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
             matchesDestination,
             JSON.stringify({ saved, current, pos: final.pos }),
         );
-        check('JL-338: consola sin errores nuevos', consoleErrors.length === 0, consoleErrors.slice(-3).join(' | ') || '0');
+        check(
+            'JL-338: consola sin errores nuevos',
+            consoleErrors.length === 0,
+            consoleErrors.slice(-3).join(' | ') || '0',
+        );
     },
     /** RJ-11: guardar, cerrar Electron y cargar en cada zona caminable del mapa. */
     async rj11GuardadoPorZona() {
         const playerName = await newGame('QA Guardado Zona');
         await resize(1920, 1080);
-        const zones = await js(`__game.world.zoneMap.def.zones.filter((zone)=>zone.areas.length>0).map(({id,name})=>({id,name}))`);
+        const zones = await js(
+            `__game.world.zoneMap.def.zones.filter((zone)=>zone.areas.length>0).map(({id,name})=>({id,name}))`,
+        );
         if (!zones.length) throw new Error('No hay zonas con geografía definida para recorrer');
         const accumulatedErrors = [];
 
@@ -18695,29 +20262,48 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
                 const p=${W}.player.pos;
                 return {zone:${W}.zoneMap.zoneAt(p)?.id,pos:{x:p.x,y:p.y},walkable:${W}.grid.walkable(p)};
             })()`);
-            const inZoneBeforeSave = before.zone === zone.id && before.walkable &&
+            const inZoneBeforeSave =
+                before.zone === zone.id &&
+                before.walkable &&
                 Math.hypot(before.pos.x - point.x, before.pos.y - point.y) < 0.001;
-            check(`RJ-11: ${zone.id} está en una coordenada caminable antes de guardar`, inZoneBeforeSave, JSON.stringify(before));
-            if (!inZoneBeforeSave) throw new Error(`La posición preparada no pertenece a ${zone.id}: ${JSON.stringify(before)}`);
+            check(
+                `RJ-11: ${zone.id} está en una coordenada caminable antes de guardar`,
+                inZoneBeforeSave,
+                JSON.stringify(before),
+            );
+            if (!inZoneBeforeSave)
+                throw new Error(`La posición preparada no pertenece a ${zone.id}: ${JSON.stringify(before)}`);
 
             await key('F10', 'F10');
             await until(`!!document.querySelector('.pause-modal')?.offsetParent`, 5000, 'menú de pausa para guardar');
             await button('Guardar partida');
             await until(`!!document.querySelector('.slots-modal')?.offsetParent`, 5000, 'ranuras de guardado');
             await button('Guardar aquí');
-            await until(`(() => {
+            await until(
+                `(() => {
                 const save=JSON.parse(localStorage.getItem('frankmangames.save.0')||'null');
                 return save?.name===${JSON.stringify(playerName)} && save.place?.scene==='overworld' &&
                     Math.hypot(save.place.x-(${point.x}),save.place.y-(${point.y}))<0.001;
-            })()`, 5000, `guardado de ${zone.id}`);
+            })()`,
+                5000,
+                `guardado de ${zone.id}`,
+            );
             await button('Volver');
             await key('Escape', 'Escape');
-            await until(`!document.querySelector('.slots-modal') && !document.querySelector('.pause-modal')`, 5000, 'volver al juego');
+            await until(
+                `!document.querySelector('.slots-modal') && !document.querySelector('.pause-modal')`,
+                5000,
+                'volver al juego',
+            );
             const saved = await js(`JSON.parse(localStorage.getItem('frankmangames.save.0')||'null')?.place ?? null`);
-            const savedAtPoint = saved?.scene === 'overworld' && Number.isFinite(saved.x) && Number.isFinite(saved.y) &&
+            const savedAtPoint =
+                saved?.scene === 'overworld' &&
+                Number.isFinite(saved.x) &&
+                Number.isFinite(saved.y) &&
                 Math.hypot(saved.x - point.x, saved.y - point.y) < 0.001;
             check(`RJ-11: ${zone.id} queda serializada en el guardado`, savedAtPoint, JSON.stringify(saved));
-            if (!savedAtPoint) throw new Error(`El guardado de ${zone.id} no conserva la posición: ${JSON.stringify(saved)}`);
+            if (!savedAtPoint)
+                throw new Error(`El guardado de ${zone.id} no conserva la posición: ${JSON.stringify(saved)}`);
 
             accumulatedErrors.push(...consoleErrors.map((error) => `${zone.id}: ${error}`));
             consoleErrors.length = 0;
@@ -18734,7 +20320,11 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
             })()`);
             if (!loadButton) throw new Error(`No aparece la ranura 1 para cargar ${zone.id}`);
             await mouse(loadButton.x, loadButton.y);
-            await until(`${S} && ${W}.character.name===${JSON.stringify(playerName)}`, 20000, `partida cargada en ${zone.id}`);
+            await until(
+                `${S} && ${W}.character.name===${JSON.stringify(playerName)}`,
+                20000,
+                `partida cargada en ${zone.id}`,
+            );
             await until(`!document.querySelector('.carga:not([hidden])')`, 20000, `fin de carga en ${zone.id}`);
             await sleep(600);
             const after = await js(`(() => {
@@ -18747,26 +20337,44 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
                     walkable:${W}.grid.walkable(p),
                 };
             })()`);
-            const loadedAtPoint = after.saved?.scene === 'overworld' && after.zone === zone.id && after.walkable &&
+            const loadedAtPoint =
+                after.saved?.scene === 'overworld' &&
+                after.zone === zone.id &&
+                after.walkable &&
                 Math.hypot(after.pos.x - point.x, after.pos.y - point.y) < 0.001 &&
                 Math.hypot(after.startPlace?.x - point.x, after.startPlace?.y - point.y) < 0.001;
-            check(`RJ-11: tras cerrar y cargar, ${zone.id} reaparece donde guardó`, loadedAtPoint, JSON.stringify(after));
-            if (!loadedAtPoint) throw new Error(`La carga no devolvió al jugador a ${zone.id}: ${JSON.stringify(after)}`);
+            check(
+                `RJ-11: tras cerrar y cargar, ${zone.id} reaparece donde guardó`,
+                loadedAtPoint,
+                JSON.stringify(after),
+            );
+            if (!loadedAtPoint)
+                throw new Error(`La carga no devolvió al jugador a ${zone.id}: ${JSON.stringify(after)}`);
             await shot(`rj11-${zone.id}-cargada`);
             accumulatedErrors.push(...consoleErrors.map((error) => `${zone.id} al cargar: ${error}`));
             consoleErrors.length = 0;
         }
 
-        check(`RJ-11: consola limpia en ${zones.length} zonas`, accumulatedErrors.length === 0, accumulatedErrors.join(' | ') || '0 errores');
+        check(
+            `RJ-11: consola limpia en ${zones.length} zonas`,
+            accumulatedErrors.length === 0,
+            accumulatedErrors.join(' | ') || '0 errores',
+        );
     },
     /** JL-339: perder foco con una tecla de hechizo mantenida cancela el apuntado. */
     async jl339FocusLost() {
         await newGame('QA Foco', { classId: 'ember_vanguard' });
         await resize(1920, 1080);
-        await until('__game.menus.screen === "game" && __game.view.rig != null', 15000, 'partida lista para perder el foco');
+        await until(
+            '__game.menus.screen === "game" && __game.view.rig != null',
+            15000,
+            'partida lista para perder el foco',
+        );
 
         const spellEntries = JSON.parse(fs.readFileSync('data/rpg/spells.json', 'utf8')).spells;
-        const spellId = Object.entries(spellEntries).find(([, spell]) => spell.classId === 'ember_vanguard' && !spell.devOnly)?.[0];
+        const spellId = Object.entries(spellEntries).find(
+            ([, spell]) => spell.classId === 'ember_vanguard' && !spell.devOnly,
+        )?.[0];
         if (!spellId) throw new Error('No hay hechizo de Vanguardia para probar la tecla');
 
         await js(`(() => {
@@ -18793,9 +20401,19 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         })()`);
         await sleep(300);
         await js(`${W}.commandAttack(window.__jl339.enemyId)`);
-        await until(`${W}.enemies.get(window.__jl339.enemyId)?.health < window.__jl339.initialHealth`, 15000, 'primer golpe al enemigo de prueba');
-        const firstHit = await js(`(()=>{const e=${W}.enemies.get(window.__jl339.enemyId);return {initialHealth:window.__jl339.initialHealth,health:e?.health??0}})()`);
-        check('JL-339: el combate ya ha intercambiado daño', firstHit.health < firstHit.initialHealth, JSON.stringify(firstHit));
+        await until(
+            `${W}.enemies.get(window.__jl339.enemyId)?.health < window.__jl339.initialHealth`,
+            15000,
+            'primer golpe al enemigo de prueba',
+        );
+        const firstHit = await js(
+            `(()=>{const e=${W}.enemies.get(window.__jl339.enemyId);return {initialHealth:window.__jl339.initialHealth,health:e?.health??0}})()`,
+        );
+        check(
+            'JL-339: el combate ya ha intercambiado daño',
+            firstHit.health < firstHit.initialHealth,
+            JSON.stringify(firstHit),
+        );
         await js(`(()=>{const e=${W}.enemies.get(window.__jl339.enemyId);if(e)e.health=e.def.maxHealth})()`);
         await js(`window.__jl339Attack=setInterval(()=>{
           const w=${W},p=w.player,e=w.enemies.get(window.__jl339.enemyId);
@@ -18803,8 +20421,14 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
           p.resource=${S}.character.maxResource;p.basicCharges=w.data.player.basicAttack.charges;p.basicRecharge=0;
           w.commandAttack(e.id);
         },250)`);
-        await until(`${W}.player.attackTarget === window.__jl339.enemyId`, 3000, 'ataque activo contra el enemigo de prueba');
-        const fight = await js(`(()=>{const e=${W}.enemies.get(window.__jl339.enemyId);return {target:${W}.player.attackTarget,enemyId:window.__jl339.enemyId,enemyAlive:!!e&&e.state!=='dead',enemyHealth:e?.health??0}})()`);
+        await until(
+            `${W}.player.attackTarget === window.__jl339.enemyId`,
+            3000,
+            'ataque activo contra el enemigo de prueba',
+        );
+        const fight = await js(
+            `(()=>{const e=${W}.enemies.get(window.__jl339.enemyId);return {target:${W}.player.attackTarget,enemyId:window.__jl339.enemyId,enemyAlive:!!e&&e.state!=='dead',enemyHealth:e?.health??0}})()`,
+        );
         check(
             'JL-339: la prueba comienza en combate con un enemigo activo',
             fight.target === fight.enemyId && fight.enemyAlive,
@@ -18824,10 +20448,14 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         // Despachar `blur` directamente prueba el listener de la ventana sin depender del
         // estado de foco nativo del escritorio de QA.
         await js("window.dispatchEvent(new Event('blur'))");
-        const blurred = await js(`({aiming:__game.castInput.aiming,blurCount:window.__jl339.blurCount,attackTarget:${W}.player.attackTarget})`);
+        const blurred = await js(
+            `({aiming:__game.castInput.aiming,blurCount:window.__jl339.blurCount,attackTarget:${W}.player.attackTarget})`,
+        );
         await js("window.dispatchEvent(new Event('focus'))");
         await sleep(150);
-        const restored = await js(`({aiming:__game.castInput.aiming,focusCount:window.__jl339.focusCount,attackTarget:${W}.player.attackTarget,castCommands:window.__jl339.castCommands})`);
+        const restored = await js(
+            `({aiming:__game.castInput.aiming,focusCount:window.__jl339.focusCount,attackTarget:${W}.player.attackTarget,castCommands:window.__jl339.castCommands})`,
+        );
         await shot('jl339-foco-recuperado');
 
         await cdp('Input.dispatchKeyEvent', {
@@ -18840,8 +20468,10 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
         const afterRelease = await js('({aiming:__game.castInput.aiming,castCommands:window.__jl339.castCommands})');
         check(
             'JL-339: al perder foco se cancela el hechizo mantenido',
-            blurred.aiming === null && restored.aiming === null &&
-                blurred.attackTarget === fight.enemyId && restored.attackTarget === fight.enemyId,
+            blurred.aiming === null &&
+                restored.aiming === null &&
+                blurred.attackTarget === fight.enemyId &&
+                restored.attackTarget === fight.enemyId,
             JSON.stringify({ blurred, restored }),
         );
         check(
@@ -18849,7 +20479,11 @@ Evidencia bruta: \`jl331-resultados.json\` y \`resultado.json\`.
             afterRelease.aiming === null && afterRelease.castCommands === restored.castCommands,
             JSON.stringify({ restored, afterRelease }),
         );
-        check('JL-339: consola sin errores nuevos', consoleErrors.length === errorsBefore, consoleErrors.slice(errorsBefore).join(' | ') || '0');
+        check(
+            'JL-339: consola sin errores nuevos',
+            consoleErrors.length === errorsBefore,
+            consoleErrors.slice(errorsBefore).join(' | ') || '0',
+        );
         await js('clearInterval(window.__jl339Attack); delete window.__jl339Attack; __game.castInput.cancel()');
     },
 };

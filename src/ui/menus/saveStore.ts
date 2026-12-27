@@ -192,6 +192,7 @@ export function normalizePlace(raw: unknown): SavePlace | null {
     if (scene === 'overworld') {
         if (o['barriada'] === true) place.barriada = true;
         if (o['navidad'] === true) place.navidad = true;
+        if (typeof o['mapa'] === 'string' && /^[a-z0-9-]{1,40}$/.test(o['mapa'])) place.mapa = o['mapa'];
         if (isSavedHouseRoom(o['houseRoom'])) place.houseRoom = o['houseRoom'];
     }
     return place;

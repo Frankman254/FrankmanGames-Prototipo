@@ -297,13 +297,24 @@ describe('EditorDoc', () => {
     it('PASTO-BLOQUES-01: la paleta ofrece los tres bloques de pasto y se colocan como piezas de 4 × 4 m', () => {
         const doc = make();
         const ids = doc.palette().map((p) => p.id);
-        expect(ids.filter((i) => i.startsWith('pasto:'))).toEqual(['pasto:grama_densa', 'pasto:grama_baja', 'pasto:grama_borde']);
+        expect(ids.filter((i) => i.startsWith('pasto:'))).toEqual([
+            'pasto:grama_densa',
+            'pasto:grama_baja',
+            'pasto:grama_borde',
+        ]);
         expect(ids).not.toContain('model:grama_modular');
         expect(ids).not.toContain('model:grama_matas');
         const key = doc.edit('Añadir', () => doc.add('pasto:grama_borde', 200, 90))!;
         expect(doc.dirtyFiles()).toEqual(['vegetation']);
         const props = parseVegetation(doc.copyOf('vegetation')).props;
-        expect(props[Number(key.split(':')[1])]).toMatchObject({ model: 'grama_modular', node: 'grama_borde', x: 200, y: 90, w: 4, d: 4 });
+        expect(props[Number(key.split(':')[1])]).toMatchObject({
+            model: 'grama_modular',
+            node: 'grama_borde',
+            x: 200,
+            y: 90,
+            w: 4,
+            d: 4,
+        });
     });
 
     it('mover un árbol generado lo convierte en colocado y excluye el original', () => {

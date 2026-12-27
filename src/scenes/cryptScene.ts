@@ -155,7 +155,12 @@ export class CryptScene {
     constructor(private readonly host: CryptHost) {
         this.current = host.def;
         for (const d of this.dungeonList()) {
-            const root = buildCryptEntrance(host.view.scene, d, host.ground, d === host.def ? undefined : `dungeonEntrance:${d.id}`);
+            const root = buildCryptEntrance(
+                host.view.scene,
+                d,
+                host.ground,
+                d === host.def ? undefined : `dungeonEntrance:${d.id}`,
+            );
             for (const m of root.getChildMeshes()) goldOutline(m);
             this.entrances.set(d.id, root);
         }
@@ -204,6 +209,7 @@ export class CryptScene {
     /** Ámbito exacto que debe editar F12; null impide mezclar el exterior. */
     editorContext(): {
         dungeonId: string;
+        title: string;
         floor: DungeonFloor;
         grid: NavGrid;
         apply(map: DungeonFloorMapDef): void;
@@ -211,6 +217,7 @@ export class CryptScene {
         if (!this.floorData) return null;
         return {
             dungeonId: this.floorData.map.dungeon,
+            title: floorTitle(this.def, this.floorData.index),
             floor: this.floorData,
             grid: this.host.world().grid,
             apply: (map) => this.applyEditorMap(map),
@@ -401,7 +408,9 @@ export class CryptScene {
                 if (this.opened.has(id)) return true; // abierto: no hace nada, pero el clic no atraviesa
             }
         } else {
-            const hit = [...this.entrances].find(([, root]) => pickEntrance(this.host.view.scene, root, screenX, screenY));
+            const hit = [...this.entrances].find(([, root]) =>
+                pickEntrance(this.host.view.scene, root, screenX, screenY),
+            );
             if (hit) {
                 const d = this.dungeonList().find((x) => x.id === hit[0])!;
                 // Creador (2026-11-25): la reja de la Cripta no abre sola; se entra hablando con Berto.
@@ -803,7 +812,10 @@ export class CryptScene {
         const v = this.host.view;
         if (!this.inside) {
             this.outdoorZoom = v.rig.zoom;
-            const outdoor: TransformNode[] = [v.ground, ...[...this.entrances.values()].flatMap((e) => e.getChildMeshes())];
+            const outdoor: TransformNode[] = [
+                v.ground,
+                ...[...this.entrances.values()].flatMap((e) => e.getChildMeshes()),
+            ];
             this.hiddenOutdoor = outdoor.filter((m) => m.isEnabled(false));
             for (const m of this.hiddenOutdoor) m.setEnabled(false);
             v.vegetation.setVisible(false);

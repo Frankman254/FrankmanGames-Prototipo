@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-26 · ED-MAPAS: el editor (F12) rehecho para crear mapas desde cero (Claude coordinador)
+
+- **Interfaz nueva** con iconos propios, fichas con miniatura de las piezas, lista de lo que hay en el mapa y guía de uso con F1.
+- **Orientar piezas con teclas, como en Blender:** G mueve, R gira, S cambia el tamaño; X o Z fijan el eje y un número da el valor exacto. Mayús+D duplica y Supr borra.
+- **Mapas propios:** se crean con nombre, medida y suelo; se pintan pasto, tierra, arena, nieve, losa y agua; se ponen casas, árboles, pasto, utilería, criaturas y personajes; P los prueba y Ctrl+S los guarda en `data/maps/propios/`. Los abiertos salen en la Piedra de Villa Raspadura.
+- El mismo editor retoca el mundo exterior y las mazmorras, que ahora se ven con luz pareja mientras se editan.
+- Los recorridos `editorWorldBuilder` (10/10) y `editorMazmorra` (16/16) de `scripts/qaElectron.mjs` cambian sus botones por los de la interfaz nueva; comprueban lo mismo. Sacaron dos fallos, ya corregidos: borrar con una copia a medias y duplicar en la mazmorra.
+- Límites: suelo llano, personajes ya existentes, sin minimapa dentro. Sin comprobar en Windows.
+- Evidencia: `work/claude-lote29/qa/shots/` (`n2-*` a `n5-*`), `qa/ew/` y `qa/em/`.
+
 ## 2026-12-26 · DANO-01: números de daño y aviso de crítico (Claude coordinador)
 
 - Números nuevos con cinco letras libres (Lilita, Titan, Changa, Philosopher y Bangers, licencia OFL), cinco acabados y tres movimientos. De serie: Lilita, contorno fino, saltan a un lado.

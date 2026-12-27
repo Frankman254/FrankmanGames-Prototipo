@@ -11,6 +11,7 @@ import { brush, paintFromData, paintToData, type BrushMode, type PaintState } fr
 import { FILE_IDS, type FileId } from './files';
 import { BLOCK_METERS, BLOCK_STYLES } from '../world/grassBlocks';
 import { GRASS_BLOCK_MODEL } from '../world/scatter';
+import { PIEZAS, type PiezaCatalogo } from '../world/ownMap';
 import ambientJson from '../../data/ambient.json';
 
 export { EDITOR_FILES, FILE_IDS, type FileId } from './files';
@@ -27,6 +28,16 @@ const PROP_HEIGHT: Record<string, number> = { house: 4.4, log: 0.9, boulder: 2, 
 /** Modelos que ya salen por su kind (la farola es la lámpara); no se repiten en la paleta. */
 const KNOWN_PROPS = ['farola'];
 /** PASTO-BLOQUES-01: el GLB no se ofrece entero; cada bloque de 4 × 4 m es su propia pieza, que se pisa. */
+/** Ficha del catálogo de cada modelo que es una pieza entera: de ahí salen su nombre y su altura. */
+const PIECE = new Map<string, PiezaCatalogo>(
+    PIEZAS.filter((c) => c.parts.length === 1 && !c.parts[0]!.node).map((c) => [c.parts[0]!.model, c]),
+);
+const PROP_NAME: Record<string, string> = { house: 'Casa', log: 'Tronco', boulder: 'Peñasco', lamp: 'Farola' };
+const capital = (id: string): string => {
+    const t = id.replaceAll('_', ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 const BLOCK_LABEL: Record<string, string> = {
     grama_densa: 'pasto tupido (4 × 4 m)',
     grama_baja: 'pasto bajo (4 × 4 m)',
@@ -427,6 +438,13 @@ export class EditorDoc {
 
     // ---- Objetos ----------------------------------------------------------------
 
+    private propName(p: RawVegetation['props'][number]): string {
+        const model = p.model ?? '';
+        if (model === GRASS_BLOCK_MODEL) return capital(BLOCK_LABEL[p.node ?? ''] ?? 'Pasto');
+        if (model) return PIECE.get(model)?.name ?? capital(model);
+        return PROP_NAME[p.kind] ?? capital(p.kind);
+    }
+
     objects(): EditorObject[] {
         const out: EditorObject[] = [];
         this.veg.props.forEach((p, i) => {
@@ -435,7 +453,7 @@ export class EditorDoc {
                     key: `prop:${i}`,
                     category: 'props',
                     kind: 'group',
-                    label: `grupo ${i + 1} (${p.parts?.length ?? 0})`,
+                    label: `Grupo ${i + 1} (${p.parts?.length ?? 0})`,
                     x: p.x,
                     y: p.y,
                     rotDeg: p.rotDeg,
@@ -447,11 +465,11 @@ export class EditorDoc {
                 key: `prop:${i}`,
                 category: 'props',
                 kind: p.kind,
-                label: `${p.kind} ${i + 1}`,
+                label: this.propName(p),
                 x: p.x,
                 y: p.y,
                 rotDeg: p.rotDeg,
-                shape: { type: 'box', w: p.w, d: p.d, h: PROP_HEIGHT[p.kind] ?? 2 },
+                shape: { type: 'box', w: p.w, d: p.d, h: PROP_HEIGHT[p.kind] ?? PIECE.get(p.model ?? '')?.h ?? 2 },
             });
         });
         for (const it of this.scatter().items) {
@@ -465,7 +483,7 @@ export class EditorDoc {
                     key: `placement:${it.placement}`,
                     category: 'trees',
                     kind: p.kind,
-                    label: `${p.kind} (a mano)`,
+                    label: `${capital(p.kind)} (a mano)`,
                     x: p.x,
                     y: p.y,
                     rotDeg: p.rotDeg,
@@ -476,7 +494,7 @@ export class EditorDoc {
                     key: `scatter:${it.kind}:${round2(it.x)}:${round2(it.y)}:${round2(it.scale)}:${Math.round(it.rotDeg)}`,
                     category: 'trees',
                     kind: it.kind,
-                    label: it.kind,
+                    label: capital(it.kind),
                     x: it.x,
                     y: it.y,
                     rotDeg: it.rotDeg,
@@ -551,7 +569,7 @@ export class EditorDoc {
                 key: `pond:${i}`,
                 category: 'water',
                 kind: 'pond',
-                label: `estanque ${i + 1}`,
+                label: `Estanque ${i + 1}`,
                 x: p.x,
                 y: p.y,
                 rotDeg: 0,
@@ -584,7 +602,7 @@ export class EditorDoc {
             key: 'start',
             category: 'start',
             kind: 'start',
-            label: 'inicio del jugador',
+            label: 'Inicio del jugador',
             x: s.x,
             y: s.y,
             rotDeg: 0,
@@ -939,7 +957,8 @@ export class EditorDoc {
         const out: PaletteEntry[] = BLOCK_STYLES.map((b) => ({ id: `pasto:${b}`, label: BLOCK_LABEL[b]! }));
         for (const k of Object.keys(PROP_DEFAULTS)) out.push({ id: `prop:${k}`, label: k });
         for (const m of this.models) {
-            if (m.startsWith('_') || KNOWN_PROPS.includes(m) || m === GRASS_BLOCK_MODEL || m === 'grama_matas') continue;
+            if (m.startsWith('_') || KNOWN_PROPS.includes(m) || m === GRASS_BLOCK_MODEL || m === 'grama_matas')
+                continue;
             out.push({ id: `model:${m}`, label: m });
         }
         for (const [id, k] of Object.entries(this.veg.kinds)) {
@@ -965,7 +984,16 @@ export class EditorDoc {
             key = `prop:${this.veg.props.length - 1}`;
         } else if (t === 'pasto') {
             const side = BLOCK_METERS;
-            this.veg.props.push({ kind: 'landmark', model: GRASS_BLOCK_MODEL, node: kind!, x, y, w: side, d: side, rotDeg: 0 });
+            this.veg.props.push({
+                kind: 'landmark',
+                model: GRASS_BLOCK_MODEL,
+                node: kind!,
+                x,
+                y,
+                w: side,
+                d: side,
+                rotDeg: 0,
+            });
             key = `prop:${this.veg.props.length - 1}`;
         } else if (t === 'model') {
             const footprint = getModelFootprint(kind!);

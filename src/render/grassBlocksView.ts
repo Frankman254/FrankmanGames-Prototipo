@@ -18,6 +18,45 @@ interface Tile {
     meshes: Array<{ mesh: Mesh; total: number; shown: number; inScene: boolean }>;
 }
 
+/** De dónde salen las matas: el mundo abierto o un mapa propio (ED-MAPAS). */
+export interface GrassSource {
+    wind: number;
+    has(x0: number, z0: number): boolean;
+    tufts(x0: number, z0: number): GrassTuft[];
+    /** Avisa de los trozos (por su esquina) que hay que rehacer. */
+    listen?(forget: (touched: (x0: number, z0: number) => boolean) => void): void;
+}
+
+/** El pasto de Villa Raspadura, Iguanera y lo puesto a mano en el mundo. */
+export function worldGrass(ow: Overworld): GrassSource {
+    const seaLevel = atlasToShape(ow.stream.ctx).seaLevel;
+    return {
+        wind: ow.vegetation.kinds['hierba']?.wind ?? 1,
+        has: (x0, z0) => ow.stream.isActive(x0, z0) && tileHasGrass(ow.vegetation.props, x0, z0),
+        tufts: (x0, z0) =>
+            grassTile(
+                {
+                    terrain: ow.def,
+                    padMargin: ow.def.structures.padMargin,
+                    vegetation: ow.vegetation,
+                    seaLevel,
+                    height: (x, z) => ow.heights.sample(x, z),
+                },
+                x0,
+                z0,
+            ),
+        // Una página que llega o se va (también al guardar en el editor) rehace sus trozos.
+        listen: (forget) => {
+            const f = (page: { px: number; pz: number }): void => {
+                const s = ow.stream.size;
+                const key = pageKey(page.px, page.pz);
+                forget((x0, z0) => pageKey(Math.floor(x0 / s), Math.floor(z0 / s)) === key);
+            };
+            ow.stream.listen({ name: 'pasto en bloques', ready: f, released: f });
+        },
+    };
+}
+
 /** Milisegundos por fotograma para hacer trozos nuevos. */
 const BUILD_BUDGET_MS = 2;
 
@@ -25,7 +64,6 @@ export class GrassBlocksView {
     private readonly bases: Mesh[];
     private readonly tiles = new Map<string, Tile>();
     private readonly queue: Array<() => void> = [];
-    private readonly seaLevel: number | null;
     private range = 1;
     private density = 1;
     private visible = true;
@@ -35,10 +73,9 @@ export class GrassBlocksView {
 
     constructor(
         private readonly scene: Scene,
-        private readonly ow: Overworld,
+        private readonly source: GrassSource,
     ) {
-        this.seaLevel = atlasToShape(ow.stream.ctx).seaLevel;
-        const mat = grassMaterial(scene, 'pasto-bloques:mat', ow.vegetation.kinds['hierba']?.wind ?? 1);
+        const mat = grassMaterial(scene, 'pasto-bloques:mat', source.wind);
         this.bases = Array.from({ length: TUFT_KINDS }, (_, i) => {
             const m = staticMesh(scene, `mata_0${i + 1}`, `pasto-bloques:${i + 1}`);
             m.material = mat;
@@ -46,13 +83,9 @@ export class GrassBlocksView {
             m.setEnabled(false);
             return m;
         });
-        // Una página que llega o se va (también al guardar en el editor) rehace sus trozos.
-        const forget = (page: { px: number; pz: number }): void => {
-            const s = ow.stream.size;
-            for (const [key, t] of this.tiles)
-                if (pageKey(Math.floor(t.x0 / s), Math.floor(t.z0 / s)) === pageKey(page.px, page.pz)) this.drop(key, t);
-        };
-        ow.stream.listen({ name: 'pasto en bloques', ready: forget, released: forget });
+        source.listen?.((touched) => {
+            for (const [key, t] of this.tiles) if (touched(t.x0, t.z0)) this.drop(key, t);
+        });
     }
 
     /** Matas que se dibujan ahora mismo. */
@@ -81,9 +114,9 @@ export class GrassBlocksView {
         this.refresh();
     }
 
-    /** Modo edición: bloques puestos, movidos o quitados a mano. */
-    rebuild(): void {
-        for (const [key, t] of this.tiles) this.drop(key, t);
+    /** Modo edición: bloques puestos, movidos o quitados a mano (o sólo los trozos que `touched` diga). */
+    rebuild(touched?: (x0: number, z0: number) => boolean): void {
+        for (const [key, t] of this.tiles) if (!touched || touched(t.x0, t.z0)) this.drop(key, t);
         this.recheck = 0;
     }
 
@@ -119,7 +152,7 @@ export class GrassBlocksView {
                 const key = `${x0}_${z0}`;
                 const d = this.distance(x0, z0);
                 if (d >= off || this.tiles.has(key)) continue;
-                if (!this.ow.stream.isActive(x0, z0) || !tileHasGrass(this.ow.vegetation.props, x0, z0)) continue;
+                if (!this.source.has(x0, z0)) continue;
                 missing.push({ key, x0, z0, d });
             }
         missing.sort((a, b) => a.d - b.d);
@@ -132,18 +165,7 @@ export class GrassBlocksView {
 
     private build(key: string, tile: Tile): void {
         if (this.tiles.get(key) !== tile) return;
-        const { ow } = this;
-        const tufts = grassTile(
-            {
-                terrain: ow.def,
-                padMargin: ow.def.structures.padMargin,
-                vegetation: ow.vegetation,
-                seaLevel: this.seaLevel,
-                height: (x, z) => ow.heights.sample(x, z),
-            },
-            tile.x0,
-            tile.z0,
-        );
+        const tufts = this.source.tufts(tile.x0, tile.z0);
         const byKind: GrassTuft[][] = Array.from({ length: TUFT_KINDS }, () => []);
         for (const t of tufts) byKind[t.kind]!.push(t);
         // Primero en la cola: el trozo que se empezó se termina antes de pasar al siguiente.
@@ -154,7 +176,12 @@ export class GrassBlocksView {
                     : [
                           () => {
                               if (this.tiles.get(key) !== tile) return;
-                              const m = { mesh: this.instances(kind, key, list), total: list.length, shown: -1, inScene: true };
+                              const m = {
+                                  mesh: this.instances(kind, key, list),
+                                  total: list.length,
+                                  shown: -1,
+                                  inScene: true,
+                              };
                               tile.meshes.push(m);
                               this.apply(tile, m);
                           },
@@ -210,6 +237,12 @@ export class GrassBlocksView {
         m.inScene = enabled;
         if (enabled) this.scene.addMesh(m.mesh as AbstractMesh);
         else this.scene.removeMesh(m.mesh as AbstractMesh);
+    }
+
+    dispose(): void {
+        this.rebuild();
+        this.queue.length = 0;
+        for (const b of this.bases) b.dispose(false, false);
     }
 
     private drop(key: string, t: Tile): void {

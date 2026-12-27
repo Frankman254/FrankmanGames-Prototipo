@@ -1091,6 +1091,8 @@ export interface SavePlace {
     barriada?: boolean;
     /** NAV-03: true si el jugador estaba en el mapa de Navidad. */
     navidad?: boolean;
+    /** ED-MAPAS: id del mapa propio (`data/maps/propios/`) en el que estaba el jugador. */
+    mapa?: string;
     /** JL-254: ID de la sala interior (hogar, taller, salon, casa, casaEspejo) si el jugador estaba dentro de una casa. */
     houseRoom?: string;
 }

@@ -9,6 +9,7 @@ import { OcclusionPlugin } from '../render/occlusion';
 import { staticMesh, staticTexture } from '../render/staticModels';
 import { BarriadaView } from '../render/barriadaView';
 import { NavidadView } from '../render/navidadView';
+import { OwnMapView } from '../render/ownMapView';
 import { NavGrid } from '../sim/navGrid';
 import { World } from '../sim/world';
 import type { Vec2 } from '../core/vec2';
@@ -23,6 +24,8 @@ import {
 } from '../world/casaCreador';
 import { BARRIADA, barriadaInicio, barriadaPiedra, barriadaSolids } from '../world/barriada';
 import { BAG_ARCHETYPE, PRACTICA, bagSpots, practicaSolids } from '../world/practica';
+import { OWN_MAP_ORIGIN, ownMapSolids, type OwnMapDef } from '../world/ownMap';
+import { Residents, type Resident } from '../world/residents';
 import { NAVIDAD, navidadInicio, navidadPiedra, navidadSolids } from '../world/navidad';
 import { surfaceHeight, type Platform } from '../world/steps';
 import type { SwitchableHeightField } from '../world/switchableGround';
@@ -32,6 +35,8 @@ export type HouseHost = Omit<BankHost, 'onBank' | 'ground' | 'switchInside'> & {
     ground?: SwitchableHeightField;
     /** `outdoor`: zona al aire libre (CLA-BARR1), con cielo y sol en vez de la luz de interior. */
     switchInside(inside: boolean, outdoor?: boolean): void;
+    /** Cuánto se mece el pasto en los mapas propios (como el del mundo). */
+    grassWind?(): number;
     /** CDX-PN1-03: una mesa de oficio de una sala (la del taller de pescadores) abre ese oficio. */
     onStation?(profession: string): void;
 };
@@ -77,7 +82,17 @@ export function castleGate(p: HouseProp): HouseDoor {
 
 const REACH = 1.6;
 
-type RoomId = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo' | 'barriada' | 'navidad' | 'pescadores' | 'practica';
+type RoomId =
+    | 'hogar'
+    | 'taller'
+    | 'salon'
+    | 'casa'
+    | 'casaEspejo'
+    | 'barriada'
+    | 'navidad'
+    | 'pescadores'
+    | 'practica'
+    | 'propio';
 
 /** Casa del creador en el mapa (landmark `casa_creador` o `casa_creador_espejo`). */
 export interface CreatorHouseProp extends HouseProp {
@@ -90,7 +105,7 @@ interface Room {
     depth: number;
     zoom: number;
     /** Lo que bloquea el paso. */
-    solids: readonly { x: number; z: number; w: number; d: number }[];
+    solids: readonly { x: number; z: number; w: number; d: number; round?: boolean }[];
     /** Suelos elevados a los que se sube andando: no son obstáculos. */
     platforms?: readonly Platform[];
     /** Sala hecha de un GLB entero de assets/models/ (CLA-CASA2), en vez de piezas de interiores.glb. */
@@ -107,6 +122,23 @@ interface Room {
     modelAt?: Vec2;
     /** CDX-PN1-03: mesas de oficio: el nodo del GLB que se pulsa, dónde se planta el jugador y qué oficio abre. */
     stations?: readonly { node: string; pos: Vec2; profession: string }[];
+}
+
+/** ED-MAPAS: la sala de un mapa propio; se rehace cada vez que se entra. */
+function ownRoom(def: OwnMapDef | null): Room {
+    const o = OWN_MAP_ORIGIN;
+    if (!def)
+        return { name: 'Mapa propio', width: 30, depth: 30, zoom: 16, solids: [], origin: { ...o }, outdoor: true };
+    return {
+        name: def.nombre,
+        width: def.ancho,
+        depth: def.fondo,
+        zoom: 16,
+        solids: ownMapSolids(def).map((s) => ({ x: s.x, z: s.y, w: s.w, d: s.d, ...(s.round ? { round: true } : {}) })),
+        start: { x: o.x + def.inicio.x, y: o.y + def.inicio.y },
+        origin: { ...o },
+        outdoor: true,
+    };
 }
 
 function casaRoom(espejo: boolean): Room {
@@ -189,6 +221,7 @@ export const ROOMS: Record<RoomId, Room> = {
         origin: { ...NAVIDAD.origen },
         outdoor: true,
     },
+    propio: ownRoom(null),
     // CDX-PN1-03: taller de pescadores de Iguanera (work/codex-cdxpn1-03/). El GLB va centrado: su
     // (x, z) de glTF queda en la sala en (x + 3.4, 2.75 − z). Las mesas y el sitio de cada una salen de
     // sus nodos (`mesa_*_modelo` y los vacíos `mesa_*`); la salida, del vacío `salida`.
@@ -292,6 +325,7 @@ const ROOM_PIECES: Record<RoomId, ReadonlyArray<readonly [string, string]>> = {
     casaEspejo: [],
     barriada: [],
     navidad: [],
+    propio: [],
     pescadores: [],
     practica: [],
 };
@@ -309,6 +343,9 @@ export class HouseScene {
     private barriada: BarriadaView | null = null;
     /** NAV-03: se construye la primera vez que se entra. */
     private navidad: NavidadView | null = null;
+    /** ED-MAPAS: el mapa propio en el que está el jugador. */
+    private propio: { def: OwnMapDef; view: OwnMapView } | null = null;
+    private residents: Residents | null = null;
 
     constructor(
         private readonly host: HouseHost,
@@ -327,7 +364,8 @@ export class HouseScene {
             m.parent = this.exterior;
             m.material = wood;
             // En las casas se ve la puerta del modelo, con su contorno; aquí solo se recibe el clic.
-            if (name === 'house-door' || name === 'creator-house-door' || name === 'fisher-house-door') m.visibility = 0;
+            if (name === 'house-door' || name === 'creator-house-door' || name === 'fisher-house-door')
+                m.visibility = 0;
             else goldOutline(m);
             this.targets.set(m, { action: 'enter', pos: d.outside, door: d, room });
         };
@@ -344,9 +382,18 @@ export class HouseScene {
     private readonly door?: (name: string, d: HouseDoor, w: number, h: number, room: RoomId) => void;
 
     /** CLA-CASA2: la puerta de reja (hueco P1 de la planta) lleva a la sala de la casa del creador. */
-    private creatorDoor(door: (name: string, d: HouseDoor, w: number, h: number, room: RoomId) => void, p: CreatorHouseProp): void {
+    private creatorDoor(
+        door: (name: string, d: HouseDoor, w: number, h: number, room: RoomId) => void,
+        p: CreatorHouseProp,
+    ): void {
         const c = casaCreadorDoor({ model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg });
-        door('creator-house-door', { door: c.door, outside: c.outside, rotDeg: c.rotDeg }, 1.0, 2.2, c.espejo ? 'casaEspejo' : 'casa');
+        door(
+            'creator-house-door',
+            { door: c.door, outside: c.outside, rotDeg: c.rotDeg },
+            1.0,
+            2.2,
+            c.espejo ? 'casaEspejo' : 'casa',
+        );
     }
 
     /** Modo edición: las puertas siguen a casas y castillos movidos o nuevos. */
@@ -379,6 +426,11 @@ export class HouseScene {
     /** NAV-03: true si el jugador está en el mapa de Navidad. */
     get inNavidad(): boolean {
         return this.room === 'navidad';
+    }
+
+    /** ED-MAPAS: el mapa propio en el que está el jugador, o null. */
+    get ownMap(): { def: OwnMapDef; view: OwnMapView } | null {
+        return this.room === 'propio' ? this.propio : null;
     }
 
     /** JL-254: ID de la sala actual (para guardar/cargar). */
@@ -421,9 +473,16 @@ export class HouseScene {
         const atmosphere = this.host.view.atmosphere;
         const inBarriada = this.room === 'barriada' && this.barriada !== null;
         const inNavidad = this.room === 'navidad' && this.navidad !== null;
-        atmosphere.zoneLamps = inBarriada ? this.barriada!.lamps : inNavidad ? this.navidad!.lamps : null;
+        atmosphere.zoneLamps = inBarriada
+            ? this.barriada!.lamps
+            : inNavidad
+              ? this.navidad!.lamps
+              : (this.ownMap?.view.lamps ?? null);
         if (inBarriada) this.barriada!.update(1 / 60, atmosphere.state.lampsOn);
         if (inNavidad) this.navidad!.update(1 / 60, atmosphere.state.lampsOn);
+        const player = this.host.world().player.pos;
+        this.ownMap?.view.update(1 / 60, atmosphere.state.lampsOn, player.x, player.y);
+        if (this.room) this.residents?.update(1 / 60);
         const target = this.pending;
         if (!target) return;
         const w = this.host.world();
@@ -464,7 +523,13 @@ export class HouseScene {
                 ...(room.navRadius ? { navRadius: room.navRadius } : {}),
                 playerStart: room.start ? { ...room.start } : { x: room.width / 2, y: 2.4 },
                 navPaint: undefined,
-                obstacles: room.solids.map((f) => ({ x: f.x, y: f.z, w: f.w, d: f.d })),
+                obstacles: room.solids.map((f) => ({
+                    x: f.x,
+                    y: f.z,
+                    w: f.w,
+                    d: f.d,
+                    ...(f.round ? { round: true } : {}),
+                })),
             },
         };
         const w = this.makeWorld(data, true);
@@ -542,6 +607,64 @@ export class HouseScene {
         goldOutline(this.barriada.stone);
     }
 
+    // ---- ED-MAPAS: mapas propios ------------------------------------------------
+
+    /** Viaja a un mapa hecho en el editor; al salir se vuelve a `back`. */
+    enterOwnMap(def: OwnMapDef, back: Vec2): boolean {
+        ROOMS.propio = ownRoom(def);
+        if (!this.enter({ door: back, outside: { ...back }, rotDeg: 0 }, 'propio')) return false;
+        const view = this.host.view;
+        this.dropOwnMap();
+        const v = new OwnMapView(view.scene, view.atmosphere, def, this.host.grassWind?.() ?? 1);
+        v.root.parent = this.rooms.get('propio')!;
+        const at = ROOMS.propio.start!;
+        const stone = { x: OWN_MAP_ORIGIN.x + def.piedra.x, y: OWN_MAP_ORIGIN.y + def.piedra.y };
+        const d = Math.hypot(at.x - stone.x, at.y - stone.y) || 1;
+        this.targets.set(v.stone, {
+            action: 'leave',
+            pos: { x: stone.x + ((at.x - stone.x) / d) * 1.6, y: stone.y + ((at.y - stone.y) / d) * 1.6 },
+        });
+        this.propio = { def, view: v };
+        this.settleOwnMap(def);
+        return true;
+    }
+
+    /** Pone las criaturas y los personajes de `def` en la sala; quita antes los que hubiera. */
+    settleOwnMap(def: OwnMapDef): void {
+        const w = this.host.world();
+        for (const e of [...w.enemies.list]) w.removeEnemy(e.id);
+        w.npcs.length = 0;
+        const o = OWN_MAP_ORIGIN;
+        this.populate(
+            def.criaturas.map((c) => ({ archetype: c.tipo, at: { x: o.x + c.x, y: o.y + c.y }, level: c.nivel })),
+        );
+        for (const n of def.personajes) {
+            const npc = w.content.npcs[n.npc];
+            if (npc) w.placeInteriorNpc(n.npc, npc.merchantId ?? null, { x: o.x + n.x, y: o.y + n.y });
+        }
+    }
+
+    private dropOwnMap(): void {
+        if (!this.propio) return;
+        this.targets.delete(this.propio.view.stone);
+        this.propio.view.dispose();
+        this.propio = null;
+    }
+
+    /** Criaturas fijas de la sala en la que se acaba de entrar. */
+    private populate(list: readonly Resident[]): void {
+        const w = this.host.world();
+        const known = list.filter((r) => w.content.enemies[r.archetype]);
+        this.residents = new Residents(known, {
+            spawn: (a, at, level) => w.spawnEnemy(a, at, level).id,
+            alive: (id) => {
+                const e = w.enemies.get(id);
+                return e !== undefined && e.state !== 'dead';
+            },
+            playerDistance: (at) => Math.hypot(at.x - w.player.pos.x, at.y - w.player.pos.y),
+        });
+    }
+
     private buildNavidad(): void {
         if (this.navidad) return;
         const view = this.host.view;
@@ -568,6 +691,8 @@ export class HouseScene {
         if (!this.room) return;
         this.rooms.get(this.room)!.setEnabled(false);
         this.room = null;
+        this.residents = null;
+        this.dropOwnMap();
         this.setRelief(undefined);
         this.host.switchInside(false);
         this.host.view.rig.jumpTo(this.outdoorZoom);
@@ -638,7 +763,9 @@ export class HouseScene {
         if (room.modelAt) turn.position.set(room.modelAt.x, 0, room.modelAt.y);
         void modelFile(scene, model)
             .then((c) => {
-                const entries = c.instantiateModelsToScene((n) => `${root.name}-${n}`, false, { doNotInstantiate: true });
+                const entries = c.instantiateModelsToScene((n) => `${root.name}-${n}`, false, {
+                    doNotInstantiate: true,
+                });
                 for (const node of entries.rootNodes) node.parent = turn;
                 const mats = new Set<NonNullable<Mesh['material']>>();
                 for (const node of entries.rootNodes)
@@ -649,13 +776,21 @@ export class HouseScene {
                 for (const m of mats) new OcclusionPlugin(m);
                 // CDX-PN1-03: las mesas de oficio se pulsan, con su contorno dorado.
                 for (const st of room.stations ?? []) {
-                    const node = entries.rootNodes.flatMap((n) => [n, ...n.getDescendants(false)]).find((n) => n.name === `${root.name}-${st.node}`);
-                    const meshes = node ? [...(node instanceof AbstractMesh ? [node] : []), ...node.getChildMeshes(false)] : [];
+                    const node = entries.rootNodes
+                        .flatMap((n) => [n, ...n.getDescendants(false)])
+                        .find((n) => n.name === `${root.name}-${st.node}`);
+                    const meshes = node
+                        ? [...(node instanceof AbstractMesh ? [node] : []), ...node.getChildMeshes(false)]
+                        : [];
                     if (meshes.length === 0) console.warn(`[casa] ${model}: falta la mesa ${st.node}`);
                     for (const m of meshes) {
                         m.isPickable = true;
                         goldOutline(m);
-                        this.targets.set(m as Mesh, { action: 'station', pos: { ...st.pos }, profession: st.profession });
+                        this.targets.set(m as Mesh, {
+                            action: 'station',
+                            pos: { ...st.pos },
+                            profession: st.profession,
+                        });
                     }
                 }
             })

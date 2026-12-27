@@ -132,18 +132,20 @@ export class NpcView {
         return hit?.hit ? NpcView.npcIdOf(hit.pickedMesh) : null;
     }
 
+    private show(els: NpcEls, on: boolean): void {
+        els.model.root.setEnabled(on);
+        els.model.setPaused?.(!on);
+        els.sign.setEnabled(on);
+        if (!on) {
+            els.marker.setEnabled(false);
+            for (const n of Object.values(els.marker3d)) n.setEnabled(false);
+        }
+        els.coin?.setEnabled(on);
+    }
+
     /** Muestra u oculta todos los PNJ ya creados (interiores: el mundo no los tiene). */
     setVisible(on: boolean): void {
-        for (const els of this.npcs.values()) {
-            els.model.root.setEnabled(on);
-            els.model.setPaused?.(!on);
-            els.sign.setEnabled(on);
-            if (!on) {
-                els.marker.setEnabled(false);
-                for (const n of Object.values(els.marker3d)) n.setEnabled(false);
-            }
-            els.coin?.setEnabled(on);
-        }
+        for (const els of this.npcs.values()) this.show(els, on);
     }
 
     /** `marker` dice qué signo lleva encima cada PNJ (sin él, ninguno). */
@@ -154,6 +156,10 @@ export class NpcView {
             this.signLanguage = language();
             for (const [id, els] of [...this.npcs]) if (this.nameOf(id) !== els.signKey) this.forget(id);
         }
+        // Un mapa propio puede traer a alguien que ya existía fuera, y quedarse sin él al borrarlo.
+        const here = new Set(world.npcs.map((n) => n.npcId));
+        for (const [id, els] of this.npcs)
+            if (els.model.root.isEnabled(false) !== here.has(id)) this.show(els, here.has(id));
         for (const n of world.npcs) {
             let els = this.npcs.get(n.npcId);
             if (!els) {

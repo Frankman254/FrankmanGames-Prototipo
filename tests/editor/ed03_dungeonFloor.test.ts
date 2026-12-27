@@ -291,16 +291,25 @@ describe('ED-03: Pisos de mazmorra editables', () => {
     describe('validación de objetos manuales', () => {
         it('todos los kinds válidos se aceptan', () => {
             const kinds: ManualObjectKind[] = [
-                'chest', 'barrel', 'jar', 'door', 'torch',
-                'spawn', 'npc', 'resource', 'decoration',
-                'structural', 'zone', 'trigger', 'entrance', 'exit',
+                'chest',
+                'barrel',
+                'jar',
+                'door',
+                'torch',
+                'spawn',
+                'npc',
+                'resource',
+                'decoration',
+                'structural',
+                'zone',
+                'trigger',
+                'entrance',
+                'exit',
             ];
             for (const kind of kinds) {
                 const map: DungeonFloorMapDef = {
                     ...makeValidMap(),
-                    manualObjects: [
-                        { id: `test-${kind}`, kind, position: { x: 0, y: 0 } },
-                    ],
+                    manualObjects: [{ id: `test-${kind}`, kind, position: { x: 0, y: 0 } }],
                 };
                 const parsed = parseDungeonFloorMap(map, {
                     dungeon: 'cripta-tulivieja',
@@ -334,9 +343,7 @@ describe('ED-03: Pisos de mazmorra editables', () => {
         it('posición sin x o y se omite', () => {
             const map: DungeonFloorMapDef = {
                 ...makeValidMap(),
-                manualObjects: [
-                    { id: 'sin-y', kind: 'chest', position: { x: 5 } as any },
-                ],
+                manualObjects: [{ id: 'sin-y', kind: 'chest', position: { x: 5 } as any }],
             };
             const parsed = parseDungeonFloorMap(map, {
                 dungeon: 'cripta-tulivieja',

@@ -24,8 +24,18 @@ import { StoneView } from './render/stoneView';
 import { WeatherView } from './render/weatherView';
 import { isGrassBlock } from './world/scatter';
 import { NAVIDAD, NAVIDAD_STONE } from './world/navidad';
+import { ownMapIdOfStone } from './world/ownMap';
+import { ownMap, ownMapDestinations } from './world/ownMaps';
 import { WEATHER_KINDS } from './data/zonesSchema';
-import { StoneBook, faceYawDeg, mapCoords, parseStones, prepareStoneArrival, stoneObstacles, type StoneDef } from './world/stones';
+import {
+    StoneBook,
+    faceYawDeg,
+    mapCoords,
+    parseStones,
+    prepareStoneArrival,
+    stoneObstacles,
+    type StoneDef,
+} from './world/stones';
 import type { RectObstacle } from './sim/navGrid';
 import {
     BoatRide,
@@ -285,8 +295,15 @@ if (!benchMode) {
             if (isCasaCreador(p.model))
                 return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: casaCreadorDoor(p).door };
             // CDX-PN1-03: el taller de pescadores también tiene la fachada en −Y de Blender.
-            if (p.model === FISHER_HOUSE) return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: houseDoor(p).door };
-            return { ...landmarkPiece(p), x: p.x, y: p.y, rotDeg: p.rotDeg, ...(afloat ? { afloat: afloat.draft } : {}) };
+            if (p.model === FISHER_HOUSE)
+                return { model: p.model, x: p.x, y: p.y, rotDeg: p.rotDeg + 180, groundAt: houseDoor(p).door };
+            return {
+                ...landmarkPiece(p),
+                x: p.x,
+                y: p.y,
+                rotDeg: p.rotDeg,
+                ...(afloat ? { afloat: afloat.draft } : {}),
+            };
         }),
         // PN1-06: tramos de muelle de Codex (CDX-VIEJO-02) sobre cada muelle, a la altura del tablado.
         ...(overworld.def.piers ?? []).flatMap((pier) =>
@@ -372,11 +389,17 @@ const stoneAt = (z: StoneDef): { x: number; y: number } => {
 };
 /** Donde se aparece al llegar a una Piedra: a su lado y no dentro de su malla (QA Q03). */
 const arriveAt = (z: StoneDef): { x: number; y: number } => {
-    const prepared = prepareStoneArrival(z, stoneAt(z), {
-        ensure: (x0, y0, x1, y1) => overworld.stream.ensure(x0, y0, x1, y1),
-        nearestWalkable: (p, maxRing) => outdoorGrid.nearestWalkable(p, maxRing),
-        center: (cell) => outdoorGrid.center(cell),
-    }, 4, settledStones.has(z.id));
+    const prepared = prepareStoneArrival(
+        z,
+        stoneAt(z),
+        {
+            ensure: (x0, y0, x1, y1) => overworld.stream.ensure(x0, y0, x1, y1),
+            nearestWalkable: (p, maxRing) => outdoorGrid.nearestWalkable(p, maxRing),
+            center: (cell) => outdoorGrid.center(cell),
+        },
+        4,
+        settledStones.has(z.id),
+    );
     if (!prepared) {
         console.warn(`[piedras] no hay llegada transitable para ${z.id}; se usa el inicio seguro`);
         return { ...overworld.def.playerStart };
@@ -392,8 +415,10 @@ const arriveAt = (z: StoneDef): { x: number; y: number } => {
 };
 let stones = new StoneBook(stonesDef);
 /** Piedra de un id, o la que da paso a un destino sin piedra propia (con el nombre del destino). */
+/** Mapas aparte sin piedra propia: los de siempre y los hechos en el editor (ED-MAPAS). */
+const destinations = () => [...stonesDef.destinations, ...ownMapDestinations(devAllStones())];
 const stoneOrDestination = (id: string): StoneDef | undefined => {
-    const d = stonesDef.destinations.find((x) => x.id === id);
+    const d = destinations().find((x) => x.id === id);
     const z = stones.get(d?.from ?? id);
     return z && d ? { ...z, name: d.name } : z;
 };
@@ -516,8 +541,7 @@ function updateBoatRide(dt: number): void {
     r.update(dt);
     const b = r.boat;
     landmarks.move('lancha', b.x, b.y, b.rotDeg);
-    ground.ride =
-        r.phase === 'done' ? null : { x: b.x, y: b.y, r: 3.6, top: overworld.atlas.seaLevel + RIDE_DECK };
+    ground.ride = r.phase === 'done' ? null : { x: b.x, y: b.y, r: 3.6, top: overworld.atlas.seaLevel + RIDE_DECK };
     const p = r.player;
     world.player.pos = { ...p };
     world.player.prevPos = { ...p };
@@ -563,7 +587,7 @@ function openStones(): void {
         home: z.id === home,
     }));
     // Mapas aparte sin piedra propia: salen debajo de la Piedra a la que pertenecen.
-    for (const d of stonesDef.destinations) {
+    for (const d of destinations()) {
         const at = list.findIndex((z) => z.id === d.from);
         if (at >= 0) list.splice(at + 1, 0, { id: d.id, name: d.name, current: false, home: false });
     }
@@ -588,7 +612,7 @@ function openStones(): void {
                 saveStones();
             }
             // JL-216: si viajas desde la barriada, salir primero para restaurar terreno, vegetación y cámara.
-            if (houses?.inBarriada || houses?.inNavidad) houses.leave();
+            if (houses?.inBarriada || houses?.inNavidad || houses?.ownMap) houses.leave();
             audio?.cue('stone_travel');
             const destination = arriveAt(z);
             veil(
@@ -604,6 +628,8 @@ function openStones(): void {
                     if (id === BARRIADA_STONE) houses?.enterBarriada(destination);
                     // NAV-03: «Navidad» de la lista lleva a su mapa, que está aparte.
                     if (id === NAVIDAD_STONE) houses?.enterNavidad(destination);
+                    const propio = ownMap(ownMapIdOfStone(id) ?? '');
+                    if (propio) houses?.enterOwnMap(propio, destination);
                 },
             );
         },
@@ -782,6 +808,7 @@ const houses: HouseScene | null = benchMode
               resumeOutdoor,
               nextSeed: () => data.loadTest.seed + ++runIndex,
               switchInside: switchInterior,
+              grassWind: () => overworld.vegetation.kinds['hierba']?.wind ?? 1,
               onStation: (profession) => {
                   if (!world.player.alive || world.character.spectral.active) return;
                   menus?.showProfessions(profession);
@@ -807,7 +834,9 @@ function pushExtraSolids(): void {
     }
     extraSolids = [];
     // Una huella con cajas propias se camina por dentro (la Piedra de los cangrejos): no tapa la cámara.
-    for (const p of overworld.vegetation.props.filter((q) => q.kind === 'landmark' && q.model && !q.solids && !isGrassBlock(q))) {
+    for (const p of overworld.vegetation.props.filter(
+        (q) => q.kind === 'landmark' && q.model && !q.solids && !isGrassBlock(q),
+    )) {
         extraSolids.push({
             x: p.x,
             z: p.y,
@@ -873,7 +902,9 @@ const menus = benchMode
                   : {}),
           }),
           professions: { def: data.rpg.professions, items: data.rpg.items },
-          ...(!benchMode ? { devPresets: devPresetsMenu({ data, dungeonDef, home: stonesDef.home, world: presetWorld() }) } : {}),
+          ...(!benchMode
+              ? { devPresets: devPresetsMenu({ data, dungeonDef, home: stonesDef.home, world: presetWorld() }) }
+              : {}),
           // MUE-02: la interfaz pide entrar en un piso concreto de la cripta.
           // UI-06: el personaje en 3D en la mochila (motor aparte, sólo con la mochila abierta).
           preview3d: new CharacterPreview(overworld.characters, () =>
@@ -1040,7 +1071,24 @@ const editor = menus
           data,
           keys: () => menus.keys.bindings.editor,
           apply: editorApply,
+          names: {
+              enemy: (id) => world.content.enemies[id]?.name ?? id,
+              npc: (id) => world.content.npcs[id]?.name ?? id,
+              level: (id) => world.content.enemies[id]?.level ?? 1,
+          },
           dungeon: () => crypt?.editorContext() ?? null,
+          ownMaps: houses
+              ? {
+                    current: () => houses.ownMap,
+                    open: (def) => {
+                        if (crypt?.inside || bank?.inside) return false;
+                        if (houses.inside) houses.leave();
+                        return houses.enterOwnMap(def, { ...world.player.pos });
+                    },
+                    settle: (def) => houses.settleOwnMap(def),
+                    leave: () => houses.leave(),
+                }
+              : undefined,
       })
     : null;
 // Minimapa y mapa grande: el mundo una vez; cada fotograma, `mapFrame()`.
@@ -1418,6 +1466,12 @@ function enterPlace(place: SavePlace | null, seed: number, dungeonState?: Dungeo
                 case 'navidad':
                     houses.enterNavidad(at);
                     break;
+                case 'propio': {
+                    // Si el mapa ya no existe, se queda junto a la Piedra de la que salió.
+                    const m = ownMap(interior.interior.map);
+                    if (m) houses.enterOwnMap(m, at);
+                    break;
+                }
                 case 'house':
                     houses.enter({ door: at, outside: { ...at }, rotDeg: 0 }, interior.interior.room);
                     break;
@@ -1461,19 +1515,22 @@ function currentPlace(): SavePlace {
     const inside = crypt?.inside ?? false;
     const inBarriada = houses?.inBarriada ?? false;
     const inNavidad = houses?.inNavidad ?? false;
+    const propio = houses?.ownMap ?? null;
     const zone = bank?.inside
         ? 'El Cruce'
         : inBarriada
           ? 'Praderas del Norte'
           : inNavidad
             ? NAVIDAD.nombre
-            : houses?.inside
-              ? 'Villa Raspadura'
-              : worldInfo().zone;
+            : propio
+              ? propio.def.nombre
+              : houses?.inside
+                ? 'Villa Raspadura'
+                : worldInfo().zone;
     // JL-254: guardar la sala si el jugador está dentro de una casa (no la barriada).
     // SACO-01: tampoco el templo de práctica: se carga junto a quien lleva a él.
     const houseRoom =
-        houses?.inside && !houses.inBarriada && !houses.inNavidad && !houses.inPractice
+        houses?.inside && !houses.inBarriada && !houses.inNavidad && !houses.inPractice && !propio
             ? (houses.currentRoom ?? null)
             : null;
     return {
@@ -1489,6 +1546,7 @@ function currentPlace(): SavePlace {
         ...(zone ? { name: zone } : {}),
         ...(inBarriada ? { barriada: true } : {}),
         ...(inNavidad ? { navidad: true } : {}),
+        ...(propio ? { mapa: propio.def.id } : {}),
         ...(houseRoom ? { houseRoom } : {}),
     };
 }
@@ -1689,6 +1747,8 @@ if (import.meta.env.DEV) {
                 teleport(arriveAt(z));
                 if (id === BARRIADA_STONE) houses?.enterBarriada(arriveAt(z));
                 if (id === NAVIDAD_STONE) houses?.enterNavidad(arriveAt(z));
+                const propio = ownMap(ownMapIdOfStone(id) ?? '');
+                if (propio) houses?.enterOwnMap(propio, arriveAt(z));
             },
             /** Pruebas: el modo edición y su aplicación en caliente, sin pasar por el POST de guardar. */
             editor,
@@ -1848,8 +1908,10 @@ input.onMiddleClick(() => menus?.pressBinding('MouseMiddle'));
 const FLIGHT_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space']);
 if (menus)
     menus.keyFilter = (code) =>
-        !!world.player.flight && 
-        (FLIGHT_KEYS.has(code) || /^hotbar/.test(menus.keys.action(code) ?? '') || accessState.thirdRowSlot(code) !== null);
+        !!world.player.flight &&
+        (FLIGHT_KEYS.has(code) ||
+            /^hotbar/.test(menus.keys.action(code) ?? '') ||
+            accessState.thirdRowSlot(code) !== null);
 menus?.onAction((a) => {
     const framing: Partial<Record<Action, FramingId>> = {
         cameraDefault: 'default',
@@ -2024,7 +2086,12 @@ menus?.onSession((s) => {
         const ds = crypt?.toSaveState() ?? null;
         const deepest = save.deepestFloor;
         // El piso más hondo es el de la Cripta (las demás mazmorras no lo mueven).
-        if (ds && ds.dungeon === CRYPT_DUNGEON_ID && ds.floor !== null && (deepest === undefined || ds.floor > deepest)) {
+        if (
+            ds &&
+            ds.dungeon === CRYPT_DUNGEON_ID &&
+            ds.floor !== null &&
+            (deepest === undefined || ds.floor > deepest)
+        ) {
             return { ...save, dungeonState: ds, deepestFloor: ds.floor };
         }
         if (ds) return { ...save, dungeonState: ds, ...(deepest !== undefined ? { deepestFloor: deepest } : {}) };
@@ -2277,7 +2344,8 @@ function frameControls(frameSeconds: number): boolean {
         const turn = (input.isHeld(holdKeys('cameraRight')) ? 1 : 0) - (input.isHeld(holdKeys('cameraLeft')) ? 1 : 0);
         if (turn !== 0) view.rig.turn(turn * cameraKeySpeed * frameSeconds);
         // CAM-PUL-01: zoom mantenido con teclas, suave como la rueda.
-        const zoom = (input.isHeld(holdKeys('cameraZoomOut')) ? 1 : 0) - (input.isHeld(holdKeys('cameraZoomIn')) ? 1 : 0);
+        const zoom =
+            (input.isHeld(holdKeys('cameraZoomOut')) ? 1 : 0) - (input.isHeld(holdKeys('cameraZoomIn')) ? 1 : 0);
         if (zoom !== 0) view.rig.zoomBy(zoom * view.rig.feel.zoomKeyNotchesPerSecond * frameSeconds);
     }
     // CAM-PUL-01: el fijado sigue al objetivo mientras viva; si muere, centra al personaje.
@@ -2440,7 +2508,13 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     {
         const nowSpectral = world.character.spectral.active;
         // El piso que se retoma hablando con Berto es de la Cripta: morir en otra mazmorra no lo cambia.
-        if (nowSpectral && !world.player.alive && crypt?.inside && crypt.def.id === CRYPT_DUNGEON_ID && crypt.floor !== null) {
+        if (
+            nowSpectral &&
+            !world.player.alive &&
+            crypt?.inside &&
+            crypt.def.id === CRYPT_DUNGEON_ID &&
+            crypt.floor !== null
+        ) {
             world.character.spectral.rememberFloor(crypt.floor);
         }
     }
@@ -2502,7 +2576,8 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     if (menus && session) menus.setMap(mapFrame(session));
     npcView.sync(world, frameSeconds, (id) => session?.questLog.markerState(id) ?? null);
     // MUN-04: las ventanas de las casas brillan de noche (mismo lampsOn que las farolas).
-    landmarks.update(world.player.pos.x, world.player.pos.y, view.seaY, view.atmosphere.state.lampsOn);
+    const eye = view.watch ?? world.player.pos;
+    landmarks.update(eye.x, eye.y, view.seaY, view.atmosphere.state.lampsOn);
     waterView.sync(world, view.player.model.root.position, frameSeconds);
     fireflyView.sync(world, world.player.pos, frameSeconds);
     gatherView.sync(world);
@@ -2669,7 +2744,9 @@ function mapFrame(s: GameSession): MapFrame {
         .filter((p) => p.kind === 'landmark' && p.model)
         .map((p) => {
             const kind = LANDMARK_MODEL_TO_KIND[p.model!];
-            return kind ? { x: p.x, y: p.y, kind, name: p.model === FISHER_HOUSE ? 'Taller de pescadores' : p.model } : null;
+            return kind
+                ? { x: p.x, y: p.y, kind, name: p.model === FISHER_HOUSE ? 'Taller de pescadores' : p.model }
+                : null;
         })
         .filter((l): l is NonNullable<typeof l> => l !== null);
     // DUN-06: puntos de interés del piso de la cripta.

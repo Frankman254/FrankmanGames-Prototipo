@@ -47,6 +47,7 @@ export function isEditorFilePath(path: string): boolean {
     return (
         Object.values(EDITOR_FILES).includes(path as (typeof EDITOR_FILES)[keyof typeof EDITOR_FILES]) ||
         /^data\/dungeons\/[a-z0-9-]+\/floors\/\d{3}\.json$/.test(path) ||
+        /^data\/maps\/propios\/[a-z0-9-]+\.json$/.test(path) ||
         /^data\/maps\/provinces\/[a-z0-9_-]+\/(terrain|vegetation|ambient|zones|navpaint)\.json$/.test(path)
     );
 }

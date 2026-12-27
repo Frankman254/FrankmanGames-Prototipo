@@ -1,14 +1,8 @@
-// Modo edición (herramienta de desarrollo, F12 por defecto): con el juego
-// abierto se pausa la simulación, la cámara pasa a ser libre y se pueden mover,
-// girar, escalar, borrar y añadir casas, árboles, rocas, PNJ, estanques y áreas
-// de zona, pintar celdas de navegación y guardar. En `npm run dev` guardar
-// escribe los JSON de `data/` con su formato (scripts/editorSave.ts) y el modo
-// edición los aplica al mundo sin recargar (src/editor/hotApply.ts); fuera de
-// desarrollo se exportan para descargarlos.
-//
-// Mientras está activo se queda con el ratón y el teclado (escucha en fase de
-// captura y corta la propagación), así que el juego no recibe clics ni teclas.
-import { Matrix, Vector3, type AbstractMesh } from '@babylonjs/core';
+// Editor de mapas (F12): crear mapas desde cero, y retocar el mundo exterior y las plantas de mazmorra.
+// Con él abierto se pausa la simulación, la cámara es libre y el ratón y el teclado son suyos: escucha en
+// fase de captura, así que el juego no recibe nada. Qué se edita lo decide dónde está el jugador:
+// `SceneDoc` iguala los tres casos y aquí nadie pregunta cuál es, salvo para poner, probar y guardar.
+import { Matrix, Vector3 } from '@babylonjs/core';
 import './editor.css';
 import terrainTxt from '../../../data/terrain.json?raw';
 import vegetationTxt from '../../../data/vegetation.json?raw';
@@ -22,7 +16,7 @@ import professionsTxt from '../../../data/rpg/professions.json?raw';
 import deathTxt from '../../../data/death.json?raw';
 import questsTxt from '../../../data/rpg/quests.json?raw';
 import type { GameData } from '../../data';
-import { dungeonFloorPath, type DungeonFloorMapDef } from '../../data/dungeonFloorMap';
+import { dungeonFloorPath, type DungeonFloorMapDef, type ManualObjectKind } from '../../data/dungeonFloorMap';
 import { parseNavPaint, parseTerrain, parseVegetation } from '../../data/worldSchema';
 import { parseZones } from '../../data/zonesSchema';
 import {
@@ -35,19 +29,27 @@ import {
 } from '../../editor/doc';
 import { DungeonEditorDoc } from '../../editor/dungeonDoc';
 import { EDITOR_SAVE_HEADER, EDITOR_SAVE_ROUTE } from '../../editor/files';
-import type { BrushMode } from '../../editor/navBrush';
+import { ModalTransform, type ModalKind } from '../../editor/modalTransform';
+import { OwnMapDoc } from '../../editor/ownMapDoc';
+import { PlayModeController } from '../../editor/playMode';
+import { abilities, dungeonScene, step, worldScene, type SceneDoc } from '../../editor/sceneDoc';
 import type { ArenaView } from '../../render/arenaView';
 import { modelFileNames } from '../../render/modelFiles';
-import { buildZoneGrid, type NavGrid, type RectObstacle } from '../../sim/navGrid';
-import type { Overworld } from '../../world/overworld';
+import type { OwnMapView } from '../../render/ownMapView';
+import { buildZoneGrid, NavGrid, type RectObstacle } from '../../sim/navGrid';
 import type { DungeonFloor } from '../../world/dungeon';
+import type { Overworld } from '../../world/overworld';
+import { OWN_MAP_ORIGIN, ownMapId, ownMapSolids, ownMapWarnings, type OwnMapDef, type Suelo } from '../../world/ownMap';
+import { ownMaps, setOwnMap } from '../../world/ownMaps';
 import { scatterVegetation } from '../../world/scatter';
-import { EditorView, FreeCamera } from './editorView';
-import type { Tool } from './panel';
-import { EditorWorkspace, type WorkspaceState, type WorkspaceTool } from './workspace';
-import { TransformGizmo, type GizmoCallbacks } from './gizmo';
-import type { ManualObjectKind } from '../../data/dungeonFloorMap';
-import { PlayModeController } from '../../editor/playMode';
+import { dungeonShelf, filterCards, GROUNDS, ownShelf, PASSES, pieceIcon, worldShelf, type Shelf } from './cards';
+import { kindIcon, type EditorIcon } from './editorIcons';
+import { EditorView, FreeCamera, LAYERS } from './editorView';
+import { TransformGizmo } from './gizmo';
+import { Thumbs } from './thumbs';
+import { EditorWorkspace, type WorkspaceTool } from './workspace';
+
+const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 export interface EditorHost {
     view: ArenaView;
@@ -67,7 +69,22 @@ export interface EditorHost {
         after: Partial<Record<FileId, string>>,
     ): string | Promise<string>;
     /** Si hay un piso activo, el editor cambia por completo a este ámbito. */
-    dungeon?(): { dungeonId: string; floor: DungeonFloor; grid: NavGrid; apply(map: DungeonFloorMapDef): void } | null;
+    dungeon?(): {
+        dungeonId: string;
+        title: string;
+        floor: DungeonFloor;
+        grid: NavGrid;
+        apply(map: DungeonFloorMapDef): void;
+    } | null;
+    /** Nombres del juego para la lista y las tarjetas. */
+    names?: { enemy(id: string): string; npc(id: string): string; level(enemy: string): number };
+    /** Mapas propios: el que se pisa ahora, entrar en uno, recolocar a sus habitantes y salir. */
+    ownMaps?: {
+        current(): { def: OwnMapDef; view: OwnMapView } | null;
+        open(def: OwnMapDef): boolean;
+        settle(def: OwnMapDef): void;
+        leave(): void;
+    };
 }
 
 export interface EditorHandle {
@@ -89,17 +106,15 @@ export interface EditorHandle {
     gizmoHovered(): boolean;
 }
 
-const STORE_KEY = 'fmg-editor';
-/** Mallas fusionadas de los props a mano (vegetationView.ts) que se pueden ocultar. */
-const PROP_MESHES = ['houseWalls', 'houseRoofs', 'houseTrims', 'logs', 'boulders', 'lampPosts', 'lanterns'];
+const STORE_KEY = 'fmg-editor-2';
+const NEARBY = 200;
 
 interface Stored {
     active: boolean;
     cam: { focus: { x: number; y: number }; yawDeg: number; pitchDeg: number; distance: number };
-    tool: Tool;
     layers: string[];
     showGrid: boolean;
-    hideOriginals: boolean;
+    snap: boolean;
 }
 
 function readStore(): Stored | null {
@@ -109,6 +124,38 @@ function readStore(): Stored | null {
     } catch {
         return null;
     }
+}
+
+/** Una pieza en movimiento: con G, R o S, arrastrándola, o recién sacada de una tarjeta. */
+interface Operation {
+    modal: ModalTransform;
+    key: string;
+    /** Medidas al empezar, para que la escala no acumule redondeos. */
+    sizes: Array<{ name: string; value: number }>;
+    /** Se suelta al levantar el botón del ratón. */
+    drag: boolean;
+    /** Tarjeta de la que sale: al confirmar se pone otra igual. */
+    card: string | null;
+}
+
+function download(name: string, text: string): void {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Escribe en `data/`; sólo existe con el servidor de desarrollo. */
+async function writeFiles(files: Record<string, string>): Promise<void> {
+    const res = await fetch(EDITOR_SAVE_ROUTE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', [EDITOR_SAVE_HEADER]: '1' },
+        body: JSON.stringify({ files }),
+    });
+    const body = (await res.json()) as { ok: boolean; error?: string };
+    if (!res.ok || !body.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
 }
 
 export function mountEditor(host: EditorHost): EditorHandle {
@@ -123,14 +170,15 @@ export function mountEditor(host: EditorHost): EditorHandle {
             .filter(([, k]) => k.blockRadius > 0)
             .map(([id]) => id),
     );
-
-    let status = '';
-    let statusAt = 0;
-    /** Mensaje en la línea de estado del panel (se borra solo a los 8 s). */
-    const say = (text: string): void => {
-        status = text;
-        statusAt = performance.now();
+    /** Sólo el mundo exterior tiene relieve; los mapas propios y las mazmorras son llanos. */
+    const heights = {
+        sample: (x: number, z: number): number =>
+            host.ownMaps?.current() || host.dungeon?.() ? 0 : view.heights.sample(x, z),
     };
+    let workspace: EditorWorkspace | null = null;
+    const say = (text: string): void => workspace?.notify(text);
+    const warn = (text: string): void => workspace?.notify(text, 'warn');
+
     let lastGood: ReturnType<ScatterFn> = { items: [], obstacles: [] };
     const scatterFn: ScatterFn = (veg, terrain) => {
         try {
@@ -149,7 +197,7 @@ export function mountEditor(host: EditorHost): EditorHandle {
             }
             lastGood = { items, obstacles: s.obstacles };
         } catch (e) {
-            say(`Datos inválidos: ${(e as Error).message}`);
+            warn(`Datos inválidos: ${(e as Error).message}`);
         }
         return lastGood;
     };
@@ -170,174 +218,85 @@ export function mountEditor(host: EditorHost): EditorHandle {
     });
     // La imagen aplicada arranca en lo que hay en disco: el primer diff sale fino.
     Object.assign(doc.applied, originals);
-    const edView = new EditorView(scene, view.heights);
+    const edView = new EditorView(scene, heights);
     const cam = new FreeCamera();
-
-    // ---- TransformGizmo (Hito 3) -------------------------------------------
-
-    // ---- Canvas integration: move Babylon.js canvas into workspace viewport ----
-    // The workspace overlays the full screen but the canvas must be inside the
-    // viewport div so that engine.resize(), mouse coordinates and gizmos work
-    // correctly. We move the canvas on open and restore it on close.
-    let canvasOriginalParent: HTMLElement | null = null;
-    let canvasOriginalNextSibling: ChildNode | null = null;
-    let viewportEl: HTMLElement | null = null;
-    // viewportEl is set after workspace is created (see below)
-
-    function moveCanvasIntoViewport(): void {
-        if (canvasOriginalParent) return; // already moved
-        canvasOriginalParent = canvas.parentElement;
-        canvasOriginalNextSibling = canvas.nextSibling;
-        if (viewportEl) {
-            // Remove any pointer-events block so the canvas receives events directly
-            viewportEl.style.pointerEvents = 'auto';
-            viewportEl.appendChild(canvas);
-            canvas.style.position = 'absolute';
-            canvas.style.left = '0';
-            canvas.style.top = '0';
-            canvas.style.width = '100%';
-            canvas.style.height = '100%';
-            canvas.style.display = 'block';
-            // Resize engine to match the new viewport dimensions
-            view.engine.resize();
-        }
-    }
-
-    function restoreCanvas(): void {
-        if (!canvasOriginalParent) return; // not moved
-        const parent = canvasOriginalParent;
-        const sibling = canvasOriginalNextSibling;
-        canvas.style.position = '';
-        canvas.style.left = '';
-        canvas.style.top = '';
-        canvas.style.width = '';
-        canvas.style.height = '';
-        canvas.style.display = '';
-        if (viewportEl) viewportEl.style.pointerEvents = '';
-        if (sibling) parent.insertBefore(canvas, sibling);
-        else parent.appendChild(canvas);
-        canvasOriginalParent = null;
-        canvasOriginalNextSibling = null;
-        view.engine.resize();
-    }
-
-    // Resize the engine when the viewport size changes (panel resize handles)
-    let resizeObserver: ResizeObserver | null = null;
-    function setupResizeObserver(): void {
-        if (resizeObserver) return;
-        resizeObserver = new ResizeObserver(() => {
-            if (active && canvasOriginalParent) {
-                view.engine.resize();
-            }
-        });
-        if (viewportEl) resizeObserver.observe(viewportEl);
-    }
-    function teardownResizeObserver(): void {
-        if (resizeObserver) {
-            resizeObserver.disconnect();
-            resizeObserver = null;
-        }
-    }
-
-    const gizmoCallbacks: GizmoCallbacks = {
-        onMove: (key, x, y) => {
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin(`Mover ${key}`);
-                dd.moveTo(key, x, y);
-                dd.commit();
-            } else {
-                doc.begin(`Mover ${key}`);
-                doc.dragging = true;
-                dragKey = key;
-                dragOffset = { x: x - (ground()?.x ?? x), y: y - (ground()?.y ?? y) };
-                const movedKey = doc.moveTo(key, x, y);
-                dragKey = movedKey;
-                doc.commit();
-                dragKey = null;
-            }
-            select(selected()?.key ?? null);
-        },
-        onRotate: (key, steps) => {
-            rotate(steps);
-        },
-        onScale: (key, factor) => {
-            const k = key;
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin(factor > 1 ? 'Agrandar' : 'Achicar');
-                dd.scale(k, factor);
-                dd.commit();
-            } else {
-                select(doc.edit(factor > 1 ? 'Agrandar' : 'Achicar', () => doc.scale(k, factor)));
-            }
-            select(selected()?.key ?? null);
-        },
-        onSelect: (key) => {
-            select(key);
-        },
-    };
-    const transformGizmo = new TransformGizmo(
-        scene,
-        (x, z) => (activeDungeon() ? 0 : view.heights.sample(x, z)),
-        gizmoCallbacks,
-    );
-    transformGizmo.setEnabled(false);
 
     const labels = document.createElement('div');
     labels.className = 'ed-labels';
     document.body.append(labels);
 
-    let active = false;
-    let inPlayMode = false;
-    let saving = false;
-    let tool: Tool = 'select';
-    let selectedKey: string | null = null;
-    let paletteId: string | null = 'prop:house';
-    let zoneIndex = 0;
-    let brushMode: BrushMode = 'block';
-    let brushRadius = 0.5;
-    let filter = '';
-    let hideOriginals = true;
-    let camRestored = false;
+    // ---- Qué se edita --------------------------------------------------------------
+
+    const world = worldScene(doc);
+    const drafts = new Map<string, OwnMapDoc>();
     let dungeonDoc: DungeonEditorDoc | null = null;
-    // Workspace state
-    let workspaceTool: WorkspaceTool = 'select';
-    let hierarchyFilter = '';
-    let assetFilter = '';
-    let assetCategory = '';
-    const activeDungeon = (): ReturnType<NonNullable<EditorHost['dungeon']>> => host.dungeon?.() ?? null;
+    let dungeonDocScene: SceneDoc | null = null;
+    const ownDoc = (): OwnMapDoc | null => {
+        const live = host.ownMaps?.current();
+        if (!live) return null;
+        let d = drafts.get(live.def.id);
+        if (!d) drafts.set(live.def.id, (d = new OwnMapDoc(structuredClone(live.def), host.names)));
+        return d;
+    };
     const activeDungeonDoc = (): DungeonEditorDoc | null => {
-        const ctx = activeDungeon();
-        if (!ctx) {
-            dungeonDoc = null;
-            return null;
+        const ctx = host.dungeon?.() ?? null;
+        if (!ctx) return (dungeonDoc = null);
+        if (dungeonDoc?.scopeId !== `${ctx.dungeonId}:${ctx.floor.index + 1}`) {
+            dungeonDoc = new DungeonEditorDoc(ctx.floor);
+            dungeonDocScene = dungeonScene(dungeonDoc);
         }
-        const scope = `${ctx.dungeonId}:${ctx.floor.index + 1}`;
-        if (!dungeonDoc || dungeonDoc.scopeId !== scope) dungeonDoc = new DungeonEditorDoc(ctx.floor);
         return dungeonDoc;
     };
-    const activeObjects = (): EditorObject[] => activeDungeonDoc()?.objects() ?? doc.objects();
+    const current = (): SceneDoc => ownDoc() ?? (activeDungeonDoc() ? dungeonDocScene! : world);
+    const scopeId = (): string => {
+        const own = ownDoc();
+        return own ? `mapa:${own.map.id}` : (activeDungeonDoc()?.scopeId ?? 'overworld');
+    };
+    const sceneLabel = (): string => {
+        const d = host.dungeon?.();
+        return ownDoc()?.map.nombre ?? d?.title ?? 'Mundo exterior';
+    };
 
+    // ---- Estado --------------------------------------------------------------------
+
+    let active = false;
+    let playing = false;
+    let saving = false;
+    let tool: WorkspaceTool = 'select';
+    let selectedKey: string | null = null;
+    let op: Operation | null = null;
+    /** Tarjeta elegida: la pieza aparece en cuanto el ratón entra en el mapa. */
+    let card: string | null = null;
+    /** Giro y tamaño con los que sale la siguiente copia. */
+    let nextRot = 0;
+    let nextScale = 1;
+    let zoneIndex = 0;
+    let brushRadius = 1.5;
+    const brushMode = { propio: 'tierra', otro: 'block' };
+    let snapOn = false;
+    /** Se trabaja con luz de mediodía, sea la hora que sea en el juego. */
+    let daylight = true;
+    const NOON = 0.5;
+    let objectSearch = '';
+    let cardSearch = '';
+    let category = '';
+    let camScope = '';
     const stored = readStore();
     if (stored) {
         Object.assign(cam, stored.cam);
-        camRestored = true;
-        tool = stored.tool;
         edView.layers.clear();
         for (const l of stored.layers) edView.layers.add(l);
         edView.showGrid = stored.showGrid;
-        hideOriginals = stored.hideOriginals;
+        snapOn = stored.snap;
     }
     const persist = (): void => {
         try {
             const s: Stored = {
                 active,
                 cam: { focus: { ...cam.focus }, yawDeg: cam.yawDeg, pitchDeg: cam.pitchDeg, distance: cam.distance },
-                tool,
                 layers: [...edView.layers],
                 showGrid: edView.showGrid,
-                hideOriginals,
+                snap: snapOn,
             };
             sessionStorage.setItem(STORE_KEY, JSON.stringify(s));
         } catch {
@@ -345,542 +304,627 @@ export function mountEditor(host: EditorHost): EditorHandle {
         }
     };
 
-    // ---- Play Mode ---------------------------------------------------------------
-
-    const playModeCtrl = new PlayModeController({
-        onToggleSimulation: (paused) => {
-            // main.ts lee editor.active para pausar. Durante Play Mode,
-            // active debe devolver false para que la simulación corra.
-            // Cuando salimos (paused=true), active vuelve a true.
-            inPlayMode = !paused;
-            if (!paused) {
-                // Entrando en Play Mode: ocultar UI del editor.
-                active = false;
-                workspace.setVisible(false);
-                labels.style.display = 'none';
-                edView.setEnabled(false);
-                transformGizmo.setEnabled(false);
-                transformGizmo.detach();
-                restoreCanvas();
-            } else {
-                // Saliendo de Play Mode: restaurar UI del editor.
-                active = true;
-                workspace.setVisible(true);
-                labels.style.display = '';
-                edView.setEnabled(true);
-                document.body.classList.add('editor-on');
-                moveCanvasIntoViewport();
-                setupResizeObserver();
-            }
-            refreshWorkspace(true);
-        },
-        onApply: () => {
-            // Aplicar el documento actual al mundo sin escribir en disco.
-            const dd = activeDungeonDoc();
-            if (dd) {
-                const dungeon = activeDungeon();
-                if (dungeon) {
-                    dungeon.apply(dd.data);
-                    dungeon.floor.map = JSON.parse(dd.serialize()) as DungeonFloorMapDef;
-                }
-            } else if (host.apply) {
-                // Overworld: aplicar en caliente los archivos sucios.
-                const dirty = doc.dirtyFiles();
-                if (dirty.length > 0) {
-                    const texts: Partial<Record<FileId, string>> = {};
-                    const before = { ...doc.applied };
-                    for (const f of dirty) texts[f] = doc.serialize(f);
-                    // Aplicar en caliente (no escribimos en disco en Play Mode).
-                    const result = host.apply(dirty, before, texts);
-                    const handleResult = (summary: string) => {
-                        for (const [f, text] of Object.entries(texts)) {
-                            doc.applied[f as FileId] = text;
-                        }
-                        doc.markSaved(texts);
-                        if (summary) say(summary);
-                    };
-                    if (typeof result === 'string') {
-                        handleResult(result);
-                    } else {
-                        result.then(handleResult).catch(() => {
-                            say('No se pudo aplicar el mundo en caliente');
-                        });
-                    }
-                }
-            }
-        },
-        onStateChange: (_state) => {
-            // onToggleSimulation ya actualiza inPlayMode y la UI.
-            refreshWorkspace(true);
-        },
-    });
-
-    function enterPlayMode(): void {
-        if (!active) return;
-        // Actualizar los documentos activos en el controlador.
-        playModeCtrl.setDocuments(activeDungeonDoc(), doc);
-        const ok = playModeCtrl.enterPlayMode();
-        if (!ok) {
-            say('No se puede entrar en Play Mode');
-            refreshWorkspace(true);
-        }
-    }
-
-    function stopPlayMode(): void {
-        if (!inPlayMode) return;
-        // Asegurar que los documentos están actualizados antes de restaurar.
-        playModeCtrl.setDocuments(activeDungeonDoc(), doc);
-        const ok = playModeCtrl.stopPlayMode();
-        if (!ok) {
-            say('No se puede salir de Play Mode');
-            refreshWorkspace(true);
-        }
-        // Re-aplicar los objetos en la vista del editor.
-        const dungeon = activeDungeonDoc();
-        edView.update(
-            activeObjects,
-            dungeon ? () => [] : exclusions,
-            dungeon?.version ?? doc.version,
-            cam.focus,
-            true,
-        );
-        edView.select(selected());
-    }
-
-    // ---- Estado derivado ---------------------------------------------------------
-
-    const selected = (): EditorObject | null => {
-        if (!selectedKey) return null;
-        const dungeon = activeDungeonDoc();
-        return dungeon ? dungeon.find(selectedKey) : doc.find(selectedKey);
-    };
-    const select = (key: string | null): void => {
+    const selected = (): EditorObject | null => (selectedKey ? current().find(selectedKey) : null);
+    const isTransform = (t: WorkspaceTool): t is ModalKind => t === 'move' || t === 'rotate' || t === 'scale';
+    function select(key: string | null): void {
         selectedKey = key;
-        edView.select(selected());
-        // Actualizar gizmo 3D
-        const sel = selected();
-        if (sel && workspaceTool !== 'select' && workspaceTool !== 'add' && workspaceTool !== 'paint') {
-            transformGizmo.attach(sel);
-        } else {
-            transformGizmo.detach();
-        }
-        refreshWorkspace(true);
-    };
-
-    let liveGrid: NavGrid | null = null;
-    let gridVersion = -1;
-    let gridBuiltAt = 0;
-    /** Rejilla tal como quedaría al guardar (se rehace como mucho 10 veces por segundo). */
-    const currentGrid = (): NavGrid | null => {
-        if (!edView.showGrid && tool !== 'paint') return null;
-        const dungeon = activeDungeon();
-        const dungeonMap = activeDungeonDoc();
-        if (dungeon && dungeonMap) return dungeonMap.previewGrid(dungeon.grid);
-        const now = performance.now();
-        if (doc.version !== gridVersion && (now - gridBuiltAt > 100 || !liveGrid)) {
-            gridVersion = doc.version;
-            gridBuiltAt = now;
-            liveGrid = buildZoneGrid(
-                {
-                    width: zone.width,
-                    depth: zone.depth,
-                    cellSize: zone.cellSize,
-                    navRadius: zone.navRadius,
-                    obstacles: doc.obstacles() as RectObstacle[],
-                    navPaint: parseNavPaintSafe(),
-                },
-                doc.water(),
-            );
-        }
-        return liveGrid;
-    };
-    const parseNavPaintSafe = (): ReturnType<typeof parseNavPaint> | undefined => {
-        try {
-            return parseNavPaint(doc.copyOf('navpaint'));
-        } catch {
-            return undefined;
-        }
-    };
-
-    const exclusions = (): Array<{ x: number; y: number }> =>
-        (doc.data.vegetation as { exclusions?: Array<{ x: number; y: number }> }).exclusions ?? [];
-
-    // ---- EditorWorkspace (nuevo) ------------------------------------------------
-
-    const sceneLabel = () => {
-        const d = activeDungeon();
-        return d ? `Mazmorra · ${d.dungeonId} · Piso ${d.floor.index + 1}` : 'Mundo exterior';
-    };
-
-    /** Controlador único para botones y atajos de las seis herramientas. */
-    function activateWorkspaceTool(t: WorkspaceTool): WorkspaceTool {
-        const sel = selected();
-        const fields = sel ? (activeDungeonDoc()?.fields(sel.key) ?? doc.fields(sel.key)) : [];
-        if (sel && t === 'rotate' && !fields.some((f) => f.name === 'rotDeg')) {
-            say('Este tipo no admite giro en el juego');
-            t = 'select';
-        }
-        if (sel && t === 'scale' && !fields.some((f) => f.name === 'scale')) {
-            say('Este tipo no admite escala en el juego');
-            t = 'select';
-        }
-        workspaceTool = t;
-        setTool(t === 'add' ? 'add' : t === 'paint' ? 'paint' : 'select');
-        if (t === 'move' || t === 'rotate' || t === 'scale') {
-            transformGizmo.setEnabled(true);
-            transformGizmo.setMode(t);
-            if (sel) transformGizmo.attach(sel);
-        } else {
-            transformGizmo.setEnabled(false);
-        }
-        refreshWorkspace(true);
-        return t;
+        const o = selected();
+        edView.select(o);
+        if (o && isTransform(tool) && !op) gizmo.attach(o);
+        else gizmo.detach();
+        refresh();
     }
 
-    const workspace = new EditorWorkspace(document.body, {
-        close: () => setActive(false),
-        tool: activateWorkspaceTool,
-        layer: (cat, on) => {
-            if (on) edView.layers.add(cat);
-            else edView.layers.delete(cat);
-            edView.update(() => doc.objects(), exclusions, doc.version, cam.focus, true);
-            persist();
-            refreshWorkspace(true);
+    // ---- Mover, girar, escalar y poner -----------------------------------------------
+
+    const gizmo = new TransformGizmo(scene, (x, z) => heights.sample(x, z), {
+        onMove: (key, x, y) => select(step(current(), 'Mover', () => current().moveTo(key, x, y))),
+        onRotate: (key, steps) => {
+            const sd = current();
+            const o = sd.find(key);
+            if (o) select(step(sd, 'Girar', () => sd.setRot(key, o.rotDeg + steps * sd.rotStep(key))));
         },
-        showGrid: (on) => {
-            edView.showGrid = on;
-            persist();
-            refreshWorkspace(true);
-        },
-        field: (name, value) => {
-            if (!selectedKey) return;
-            const key = selectedKey;
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin(`Cambiar ${name}`);
-                dd.setField(key, name, value);
-                dd.commit();
-            } else {
-                doc.edit(`Cambiar ${name}`, () => doc.setField(key, name, value));
-            }
-            select(selected()?.key ?? null);
-        },
-        rotate: (steps) => {
-            if (!selectedKey) return;
-            const key = selectedKey;
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin('Girar');
-                dd.rotate(key, steps);
-                dd.commit();
-            } else {
-                select(doc.edit('Girar', () => doc.rotate(key, steps)));
-            }
-            select(selected()?.key ?? null);
-        },
-        scale: (f) => {
-            if (!selectedKey) return;
-            const key = selectedKey;
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin(f > 1 ? 'Agrandar' : 'Achicar');
-                dd.scale(key, f);
-                dd.commit();
-            } else {
-                select(doc.edit(f > 1 ? 'Agrandar' : 'Achicar', () => doc.scale(key, f)));
-            }
-            select(selected()?.key ?? null);
-        },
-        remove: () => {
-            const sel = selected();
-            if (!sel) return;
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin(`Borrar ${sel.label}`);
-                dd.removeObject(sel.key);
-                dd.commit();
-            } else if (doc.canRemove(sel.key)) {
-                doc.edit(`Borrar ${sel.label}`, () => doc.remove(sel.key));
-            } else {
-                say('Esto no se borra desde el editor');
-                refreshWorkspace();
-                return;
-            }
-            say('');
-            select(null);
-        },
-        focus: () => focusSelected(),
-        palette: (id) => {
-            paletteId = id;
-            refreshWorkspace(true);
-        },
-        brushMode: (m) => {
-            brushMode = m;
-            refreshWorkspace(true);
-        },
-        brushRadius: (r) => {
-            brushRadius = r;
-            refreshWorkspace();
-        },
-        pickFromList: (key) => {
-            select(key);
-            focusSelected();
-        },
-        filter: (text) => {
-            filter = text;
-            refreshWorkspace(true);
-        },
-        hierarchyFilter: (text) => {
-            hierarchyFilter = text;
-            refreshWorkspace(true);
-        },
-        assetFilter: (text) => {
-            assetFilter = text;
-            refreshWorkspace(true);
-        },
-        assetCategory: (cat) => {
-            assetCategory = cat;
-            refreshWorkspace(true);
-        },
-        undo: () => undo(),
-        redo: () => redo(),
-        save: () => void save(),
-        exportJson: () => exportJson(),
-        play: () => {
-            enterPlayMode();
-        },
-        stopPlay: () => {
-            stopPlayMode();
-        },
-        addObject: (kind, x, y) => {
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.addObject(kind, x, y);
-            } else {
-                say('Añadir objetos al mundo exterior se hace con la paleta');
-            }
-            refreshWorkspace(true);
-        },
-        duplicate: () => {
-            const sel = selected();
-            if (!sel) return;
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin(`Duplicar ${sel.label}`);
-                const copy = dd.duplicate(sel.key);
-                dd.commit();
-                if (copy) select(copy);
-            } else if (!dd) {
-                const copy = doc.duplicate(sel.key);
-                if (copy) select(copy);
-            }
-            refreshWorkspace(true);
-        },
-        rename: (name) => {
-            const sel = selected();
-            if (!sel) return;
-            const dd = activeDungeonDoc();
-            if (dd && sel.key.startsWith('d-manual:')) {
-                const parts = sel.key.split(':');
-                const id = parts.slice(1).join(':');
-                const obj = (dd.data.manualObjects ?? []).find((m) => m.id === id);
-                if (obj) {
-                    dd.begin(`Renombrar ${sel.label}`);
-                    obj.name = name;
-                    dd.version++;
-                    dd.commit();
-                }
-            }
-            refreshWorkspace(true);
-        },
-        toggleVisibility: (key) => {
-            const dd = activeDungeonDoc();
-            if (dd) {
-                dd.begin('Cambiar visibilidad');
-                dd.toggleVisibility(key);
-                dd.commit();
-            }
-            refreshWorkspace(true);
-        },
+        onScale: (key, factor) => select(step(current(), 'Cambiar tamaño', () => current().scale(key, factor))),
+        onSelect: (key) => select(key),
     });
-    workspace.setVisible(false);
+    gizmo.setEnabled(false);
 
-    // Set viewportEl now that workspace exists
-    viewportEl = workspace.el.querySelector<HTMLElement>('[data-role="viewport"]');
+    let mouse = { x: 0, y: 0 };
+    let mouseInside = false;
+    const ground = (): { x: number; y: number } | null => view.pickGround(mouse.x, mouse.y);
 
-    /** Construye el estado del workspace y lo renderiza. */
-    let wsListCache: EditorObject[] = [];
-    let wsListAt = { x: Infinity, y: Infinity, v: -1, scope: '', filter: '' };
-    function workspaceObjects(): EditorObject[] {
-        const dungeon = activeDungeonDoc();
-        const scope = dungeon?.scopeId ?? 'overworld';
-        const version = dungeon?.version ?? doc.version;
-        const moved = Math.hypot(cam.focus.x - wsListAt.x, cam.focus.y - wsListAt.y) > 6;
-        const query = hierarchyFilter.trim().toLowerCase();
-        if (moved || wsListAt.v !== version || wsListAt.scope !== scope || wsListAt.filter !== query) {
-            wsListAt = { x: cam.focus.x, y: cam.focus.y, v: version, scope, filter: query };
-            const all = activeObjects().filter((o) => edView.layers.has(o.category));
-            // Sin búsqueda mantenemos una lista cercana acotada. Al buscar se recorre
-            // el catálogo completo (incluido el ID estable), separado de los proxies 3D.
-            wsListCache = query
-                ? all.filter(
-                      (o) =>
-                          o.key.toLowerCase().includes(query) ||
-                          o.label.toLowerCase().includes(query) ||
-                          o.kind.toLowerCase().includes(query),
-                  )
-                : all
-                      .filter((o) => edView.layers.has(o.category))
-                      .map((o) => ({ o, d: Math.hypot(o.x - cam.focus.x, o.y - cam.focus.y) }))
-                      .sort((a, b) => a.d - b.d)
-                      .slice(0, 200)
-                      .map((e) => e.o);
-            const sel = selected();
-            if (sel && !wsListCache.some((o) => o.key === sel.key)) wsListCache.unshift(sel);
-        }
-        return wsListCache;
+    /** Punto del mundo en píxeles del lienzo. */
+    function project(x: number, y: number, z: number): { x: number; y: number; z: number } {
+        const e = view.engine;
+        const w = e.getRenderWidth();
+        const hgt = e.getRenderHeight();
+        const p = Vector3.Project(
+            new Vector3(x, y, z),
+            Matrix.IdentityReadOnly,
+            scene.getTransformMatrix(),
+            view.rig.camera.viewport.toGlobal(w, hgt),
+        );
+        return { x: (p.x * canvas.clientWidth) / w, y: (p.y * canvas.clientHeight) / hgt, z: p.z };
     }
 
-    function refreshWorkspace(_structural = false): void {
-        if (!active) return;
-        const sel = selected();
-        const dungeon = activeDungeonDoc();
-        const fields = sel ? (dungeon ? dungeon.fields(sel.key) : doc.fields(sel.key)) : [];
-        const supportedDungeonKind = !!sel && ['barrel', 'jar', 'chest', 'door'].includes(sel.kind);
-        const state: WorkspaceState = {
-            tool: workspaceTool,
-            layers: edView.layers,
-            showGrid: edView.showGrid,
-            selected: sel,
-            fields,
-            objects: workspaceObjects(),
-            palette: dungeon ? [] : doc.palette(),
-            paletteId,
-            brushMode,
-            brushRadius,
-            filter,
-            hierarchyFilter,
-            assetFilter,
-            assetCategory,
-            undoLabel: dungeon ? dungeon.undoLabel() : doc.history.undoLabel,
-            redoLabel: dungeon ? dungeon.redoLabel() : doc.history.redoLabel,
-            dirty: dungeon
-                ? dungeon.dirty
-                    ? [dungeonFloorPath(dungeon.data.dungeon, dungeon.floor.index).replace(/^data\//, '')]
-                    : []
-                : doc.dirtyFiles().map((f) => EDITOR_FILES[f].replace(/^data\//, '')),
-            canSave: import.meta.env.DEV,
-            canRemove: dungeon
-                ? !!sel && (sel.key.startsWith('d-manual:') || supportedDungeonKind)
-                : sel
-                  ? doc.canRemove(sel.key)
-                  : false,
-            canDuplicate:
-                !!sel &&
-                (dungeon
-                    ? ['barrel', 'jar', 'chest'].includes(sel.kind)
-                    : /^(prop|placement|scatter|pond):/.test(sel.key)),
-            canRotate: fields.some((f) => f.name === 'rotDeg'),
-            canScale: fields.some((f) => f.name === 'scale'),
-            status: performance.now() - statusAt < 8000 ? status : '',
-            sceneLabel: sceneLabel(),
-            isDungeon: !!dungeon,
-            isPlaying: inPlayMode,
-        };
-        workspace.render(state);
-    }
-
-    // ---- Acciones ------------------------------------------------------------------
-
-    function setTool(t: Tool): void {
-        tool = t;
-        edView.brush(null, 0);
-        persist();
-        refreshWorkspace(true);
-    }
-
-    function rotate(steps: number): void {
-        if (!selectedKey) return;
-        const key = selectedKey;
-        const dd = activeDungeonDoc();
-        if (dd) {
-            dd.begin('Girar');
-            dd.rotate(key, steps);
-            dd.commit();
-            select(selected()?.key ?? null);
-        } else {
-            select(doc.edit('Girar', () => doc.rotate(key, steps)));
-        }
-    }
-    function scale(f: number): void {
-        if (!selectedKey) return;
-        const key = selectedKey;
-        const dd = activeDungeonDoc();
-        if (dd) {
-            dd.begin(f > 1 ? 'Agrandar' : 'Achicar');
-            dd.scale(key, f);
-            dd.commit();
-            select(selected()?.key ?? null);
-        } else {
-            select(doc.edit(f > 1 ? 'Agrandar' : 'Achicar', () => doc.scale(key, f)));
-        }
-    }
-    function remove(): void {
-        const sel = selected();
-        if (!sel) return;
-        const dd = activeDungeonDoc();
-        if (dd) {
-            dd.begin(`Borrar ${sel.label}`);
-            dd.removeObject(sel.key);
-            dd.commit();
-        } else if (!doc.canRemove(sel.key)) {
-            say('Esto no se borra desde el editor (lleva contenido en otros archivos)');
-            refreshWorkspace();
+    function begin(kind: ModalKind, o: EditorObject, opts: { drag?: boolean; card?: string } = {}): void {
+        const sd = current();
+        const can = abilities(sd, o.key);
+        if ((kind === 'rotate' && !can.rotate) || (kind === 'scale' && !can.scale)) {
+            warn(kind === 'rotate' ? 'Esto no se puede girar' : 'Esto no cambia de tamaño');
             return;
-        } else {
-            doc.edit(`Borrar ${sel.label}`, () => doc.remove(sel.key));
         }
-        say('');
+        if (!opts.card) sd.begin(`${{ move: 'Mover', rotate: 'Girar', scale: 'Cambiar tamaño de' }[kind]} ${o.label}`);
+        const at = ground();
+        const turn = sd.rotStep(o.key);
+        op = {
+            key: o.key,
+            drag: opts.drag ?? false,
+            card: opts.card ?? null,
+            sizes: sd.fields(o.key).filter((f) => ['scale', 'w', 'd', 'radius'].includes(f.name)),
+            modal: new ModalTransform({
+                kind,
+                origin: { x: o.x, y: o.y },
+                rotDeg: o.rotDeg,
+                pivot: project(o.x, heights.sample(o.x, o.y), o.y),
+                mouse,
+                ground: at,
+                ...(turn >= 90 ? { rotStep: turn } : {}),
+            }),
+        };
+        edView.setHover(null);
+        select(o.key);
+    }
+
+    function applyOp(): void {
+        if (!op) return;
+        const sd = current();
+        const r = op.modal.result();
+        if (op.modal.kind === 'move') op.key = sd.moveTo(op.key, r.x, r.y);
+        else if (op.modal.kind === 'rotate') op.key = sd.setRot(op.key, r.rotDeg);
+        else for (const f of op.sizes) op.key = sd.setField(op.key, f.name, Math.round(f.value * r.factor * 100) / 100);
+        selectedKey = op.key;
+        edView.select(selected());
+    }
+
+    /** Termina la operación: la deja así o vuelve atrás. */
+    function endOp(keep: boolean): void {
+        if (!op) return;
+        const { card: from, key } = op;
+        const sd = current();
+        op = null;
+        workspace!.setHud(null);
+        const changed = sd.commit();
+        if (!keep && changed) sd.undo();
+        if (from && keep) {
+            const o = sd.find(key);
+            nextRot = o?.rotDeg ?? 0;
+            nextScale = sd.fields(key).find((f) => f.name === 'scale')?.value ?? 1;
+        }
+        if (!keep) card = null;
+        select(from ? null : sd.find(key) ? key : null);
+        if (from && keep) carry();
+    }
+
+    /** Saca de la tarjeta una pieza nueva, pegada al ratón. */
+    function carry(): void {
+        const at = mouseInside ? ground() : null;
+        if (!card || op || !at) return;
+        const sd = current();
+        const own = ownDoc();
+        sd.begin(`Poner ${cardName(card)}`);
+        let key: string | null;
+        if (own) {
+            const [t, id] = [card.slice(0, card.indexOf(':')), card.slice(card.indexOf(':') + 1)];
+            const nivel = t === 'criatura' ? host.names?.level(id) : undefined;
+            key = own.add(card, at.x, at.y, { rot: nextRot, escala: nextScale, nivel });
+        } else if (dungeonDoc) key = dungeonDoc.addObject(card as ManualObjectKind, at.x, at.y);
+        else {
+            key = doc.add(card, at.x, at.y, zoneIndex);
+            if (key && nextRot) key = doc.setField(key, 'rotDeg', nextRot);
+        }
+        const o = key ? sd.find(key) : null;
+        if (!o) {
+            sd.commit();
+            warn('Aquí no se puede poner');
+            card = null;
+            return;
+        }
+        begin('move', o, { card });
+    }
+
+    function pick(id: string): void {
+        const same = card === id;
+        if (op) endOp(false);
+        nextRot = 0;
+        nextScale = 1;
+        card = same ? null : id;
+        if (card) setTool('select', true);
         select(null);
     }
+
+    function setTool(t: WorkspaceTool, keepCard = false): void {
+        if (op) endOp(false);
+        if (!keepCard) card = null;
+        const o = selected();
+        if (o && (t === 'rotate' || t === 'scale') && !abilities(current(), o.key)[t]) {
+            warn(t === 'rotate' ? 'Esto no se puede girar' : 'Esto no cambia de tamaño');
+            t = 'select';
+        }
+        tool = t;
+        edView.brush(null, 0);
+        gizmo.setEnabled(isTransform(t));
+        if (isTransform(t)) gizmo.setMode(t);
+        select(t === 'paint' ? null : selectedKey);
+    }
+
+    function remove(): void {
+        if (op) endOp(true);
+        const o = selected();
+        if (!o) return;
+        const sd = current();
+        if (!sd.canRemove(o.key)) return warn('Esto no se puede borrar desde el editor');
+        step(sd, `Borrar ${o.label}`, () => sd.remove(o.key));
+        select(null);
+    }
+
+    function duplicate(): void {
+        if (op) endOp(true);
+        const o = selected();
+        if (!o) return;
+        const sd = current();
+        const copy = step(sd, `Duplicar ${o.label}`, () => sd.duplicate(o.key));
+        const made = copy ? sd.find(copy) : null;
+        if (!made) return warn('Esto no se puede duplicar');
+        begin('move', made);
+    }
+
     function focusSelected(): void {
         const o = selected();
         if (!o) return;
+        const s = o.shape;
         cam.focus = { x: o.x, y: o.y };
-        const size =
-            o.shape.type === 'box'
-                ? Math.max(o.shape.w, o.shape.d)
-                : o.shape.type === 'rect'
-                  ? Math.max(o.shape.w, o.shape.d)
-                  : o.shape.type === 'circle'
-                    ? o.shape.r * 2
-                    : 2;
-        cam.distance = Math.min(220, Math.max(10, size * 1.6));
+        const size = s.type === 'circle' || s.type === 'cyl' ? s.r * 2 : Math.max(s.w, s.d);
+        cam.distance = Math.min(220, Math.max(10, size * 2.2));
     }
-    function afterHistory(label: string | null, verb: string, nothing: string): void {
-        say(label ? `${verb}: ${label}` : nothing);
+
+    function history(run: 'undo' | 'redo'): void {
+        if (op) return endOp(false);
+        const label = current()[run]();
+        say(label ? `${run === 'undo' ? 'Deshecho' : 'Rehecho'}: ${label}` : 'No hay nada más');
+        select(selected() ? selectedKey : null);
+    }
+
+    // ---- Interfaz --------------------------------------------------------------------
+
+    const byName = (a: { name: string }, b: { name: string }): number => a.name.localeCompare(b.name, 'es');
+    let shelfCache: { kind: string; shelf: Shelf } | null = null;
+    function shelf(): Shelf {
+        const kind = current().kind;
+        if (shelfCache?.kind !== kind) {
+            const enemies = Object.keys(data.enemies.archetypes)
+                .map((id) => ({ id, name: host.names?.enemy(id) ?? id, level: host.names?.level(id) ?? 1 }))
+                .sort((a, b) => a.level - b.level || byName(a, b));
+            const npcs = Object.keys((JSON.parse(npcsTxt) as { npcs: object }).npcs)
+                .map((id) => ({ id, name: host.names?.npc(id) ?? id }))
+                .sort(byName);
+            shelfCache = {
+                kind,
+                shelf:
+                    kind === 'propio'
+                        ? ownShelf(enemies, npcs)
+                        : kind === 'mazmorra'
+                          ? dungeonShelf()
+                          : worldShelf(doc),
+            };
+            category = shelfCache.shelf.categories[0]?.id ?? '';
+        }
+        return shelfCache.shelf;
+    }
+    const cardName = (id: string): string => shelf().cards.find((c) => c.id === id)?.name ?? id;
+
+    const thumbs = new Thumbs((id, url) => workspace?.setThumb(id, url));
+
+    const ui = new EditorWorkspace(document.body, {
+        close: () => void setActive(false),
+        tool: (t) => setTool(t),
+        layer: (id, on) => {
+            if (on) edView.layers.add(id);
+            else edView.layers.delete(id);
+            sync(true);
+            refresh();
+        },
+        grid: (on) => {
+            edView.showGrid = on;
+            refresh();
+        },
+        daylight: (on) => {
+            daylight = on;
+            refresh();
+        },
+        snap: (on) => {
+            snapOn = on;
+            refresh();
+        },
+        field: (name, value) => {
+            const key = selectedKey;
+            if (key) select(step(current(), 'Cambiar medida', () => current().setField(key, name, value)));
+        },
+        remove,
+        duplicate,
+        focus: focusSelected,
+        toggleHidden: (key) => {
+            const d = activeDungeonDoc();
+            if (d) step(dungeonDocScene!, 'Ocultar o mostrar', () => d.toggleVisibility(key));
+            select(selected() ? selectedKey : null);
+        },
+        selectFromList: (key) => {
+            if (op) endOp(false);
+            select(key);
+            focusSelected();
+        },
+        objectSearch: (q) => {
+            objectSearch = q;
+            refresh();
+        },
+        category: (id) => {
+            category = id;
+            cardSearch = '';
+            refresh();
+        },
+        cardSearch: (q) => {
+            cardSearch = q;
+            refresh();
+        },
+        pick,
+        brushMode: (m) => {
+            brushMode[current().kind === 'propio' ? 'propio' : 'otro'] = m;
+            refresh();
+        },
+        brushRadius: (r) => {
+            brushRadius = r;
+            refresh();
+        },
+        zone: (i) => {
+            zoneIndex = i;
+            refresh();
+        },
+        mapName: (n) => {
+            const own = ownDoc();
+            if (own && n.trim()) step(own, 'Cambiar el nombre', () => own.rename(n.trim()));
+            refresh();
+        },
+        mapOpen: (on) => {
+            const own = ownDoc();
+            if (own) step(own, on ? 'Abrir a los jugadores' : 'Cerrar a los jugadores', () => own.setOpen(on));
+            refresh();
+        },
+        undo: () => history('undo'),
+        redo: () => history('redo'),
+        save: () => void save(),
+        exportJson,
+        play: enterPlay,
+        stop: stopPlay,
+        maps: showMaps,
+        thumb: (id) => thumbs.get(id),
+    });
+    workspace = ui;
+    const viewport = ui.viewport;
+
+    /** Lista de la derecha: lo más cercano a la cámara o, si se busca, todo lo que coincida. */
+    let list: { key: string; total: number; items: EditorObject[] } = { key: '', total: 0, items: [] };
+    function listed(): typeof list {
+        const sd = current();
+        const q = objectSearch.trim().toLowerCase();
+        const near = sd.kind === 'mundo' ? `${Math.round(cam.focus.x / 6)},${Math.round(cam.focus.y / 6)}` : '';
+        const key = [scopeId(), sd.version, q, near, selectedKey, [...edView.layers]].join('|');
+        if (key !== list.key && !op) {
+            const all = sd.objects().filter((o) => edView.layers.has(o.category));
+            const hits = q ? all.filter((o) => `${o.key} ${o.label} ${o.kind}`.toLowerCase().includes(q)) : all;
+            const d = (o: EditorObject): number => Math.hypot(o.x - cam.focus.x, o.y - cam.focus.y);
+            const items = near && !q ? [...hits].sort((a, b) => d(a) - d(b)).slice(0, NEARBY) : hits.slice(0, NEARBY);
+            const sel = selected();
+            if (sel && !items.some((o) => o.key === sel.key)) items.unshift(sel);
+            list = { key, total: hits.length, items };
+        }
+        return list;
+    }
+
+    function hint(): string {
+        if (op?.card) return 'Clic poner · R girar 15° · Ctrl saltos exactos · Esc soltar';
+        if (op?.modal.kind === 'move')
+            return 'X/Z un solo eje · 0–9 metros · Mayús fino · Ctrl saltos exactos · Clic dejar · Esc cancelar';
+        if (op)
+            return `0–9 ${op.modal.kind === 'rotate' ? 'grados' : 'veces'} · Mayús fino · Ctrl saltos exactos · Clic dejar · Esc cancelar`;
+        if (card) return 'Clic poner en el mapa · Esc soltar';
+        if (tool === 'paint') return 'Clic pintar · Mayús+Rueda tamaño · Q terminar';
+        if (selectedKey)
+            return 'G mover · R girar · S tamaño · Mayús+D duplicar · Supr borrar · F enfocar · Esc soltar';
+        return 'Clic elegir · Clic derecho girar la vista · Rueda acercar · WASD pasear · B pincel · P probar · F1 guía';
+    }
+
+    const iconFor = (o: EditorObject): EditorIcon => {
+        const piece = o.key.startsWith('pieza:') && ownDoc()?.map.piezas[Number(o.key.slice(6))];
+        return piece ? pieceIcon(piece.pieza) : kindIcon(o.kind, o.category);
+    };
+
+    function refresh(): void {
+        if (!active && !playing) return;
+        const sd = current();
+        const own = ownDoc();
+        const o = selected();
+        const can = o ? abilities(sd, o.key) : { rotate: false, scale: false };
+        const s = shelf();
+        const l = listed();
+        const dirty = sd.dirty();
+        ui.render({
+            scene: { kind: sd.kind, label: sceneLabel() },
+            tool,
+            selected: o && {
+                key: o.key,
+                label: o.label,
+                icon: iconFor(o),
+                note: can.rotate && sd.rotStep(o.key) >= 90 ? 'Esta pieza gira de 90 en 90 grados.' : undefined,
+            },
+            fields: o ? sd.fields(o.key) : [],
+            can: {
+                ...can,
+                remove: !!o && sd.canRemove(o.key),
+                duplicate:
+                    !!o &&
+                    (sd.kind === 'mundo'
+                        ? /^(prop|placement|scatter|pond):/.test(o.key)
+                        : sd.kind === 'mazmorra'
+                          ? ['barrel', 'jar', 'chest', 'door'].includes(o.kind)
+                          : sd.canRemove(o.key)),
+            },
+            objects: l.items.map((x) => ({
+                key: x.key,
+                label: x.label,
+                icon: iconFor(x),
+                hidden: sd.kind === 'mazmorra' ? false : undefined,
+            })),
+            objectsTotal: l.total,
+            objectSearch,
+            layers: LAYERS.filter((x) => (own ? ['props', 'npcs', 'start', 'stones'].includes(x.id) : true)).map(
+                (x) => ({
+                    ...x,
+                    on: edView.layers.has(x.id),
+                }),
+            ),
+            showGrid: edView.showGrid,
+            snap: snapOn,
+            daylight,
+            categories: s.categories,
+            category: cardSearch ? '' : category,
+            cards: filterCards(s, category, cardSearch),
+            cardSearch,
+            picked: card,
+            brush: own
+                ? { mode: brushMode.propio, radius: brushRadius, modes: GROUNDS }
+                : { mode: brushMode.otro, radius: brushRadius, modes: PASSES },
+            zones: sd.kind === 'mundo' && category === 'zonas' ? { index: zoneIndex, list: doc.zoneList() } : null,
+            map: own && {
+                nombre: own.map.nombre,
+                abierto: own.map.abierto,
+                size: `${own.map.ancho} × ${own.map.fondo} m · ${count(own.map.piezas.length, 'pieza')} · ${count(own.map.criaturas.length, 'criatura')}`,
+                warnings: ownMapWarnings(own.map),
+            },
+            undoLabel: sd.undoLabel(),
+            redoLabel: sd.redoLabel(),
+            dirty: dirty.length,
+            status: saving ? 'Guardando…' : dirty.length ? 'Sin guardar' : 'Todo guardado',
+            hint: hint(),
+            playing,
+            canPlay: true,
+        });
+        ui.setHud(op ? op.modal.hud() : null);
+    }
+
+    // ---- Mapas -----------------------------------------------------------------------
+
+    function showMaps(): void {
+        if (op) endOp(false);
+        const api = host.ownMaps;
+        if (!api) return warn('Los mapas propios no están disponibles en esta partida');
+        if (host.dungeon?.()) return warn('Sal primero de la mazmorra para cambiar de mapa');
+        const here = ownDoc()?.map.id ?? '';
+        const all = new Map(ownMaps().map((m) => [m.id, m]));
+        for (const [id, d] of drafts) all.set(id, d.map);
+        ui.showMaps(
+            [
+                { id: '', label: 'Mundo exterior', sub: 'El mapa grande del juego', current: here === '' },
+                ...[...all.values()].map((m) => ({
+                    id: m.id,
+                    label: m.nombre,
+                    sub: `${m.ancho} × ${m.fondo} m · ${drafts.get(m.id)?.dirty().length ? 'sin guardar' : m.abierto ? 'abierto a los jugadores' : 'en obras'}`,
+                    current: m.id === here,
+                })),
+            ],
+            GROUNDS,
+            (id) => {
+                if (id === '') api.leave();
+                else openMap(drafts.get(id)?.map ?? all.get(id)!);
+                enterScope();
+            },
+            (nombre, ancho, fondo, base) => {
+                const name = nombre.trim() || 'Mapa nuevo';
+                const id = ownMapId(name, all.keys());
+                const d = OwnMapDoc.create(id, name, ancho, fondo, base as Suelo, host.names);
+                drafts.set(id, d);
+                if (openMap(d.map)) say(`«${name}» listo: elige una pieza a la izquierda o pinta el suelo con B`);
+                enterScope();
+            },
+        );
+    }
+    function openMap(def: OwnMapDef): boolean {
+        const ok = host.ownMaps!.open(def);
+        if (!ok) warn('Ahora no se puede entrar en ese mapa');
+        return ok;
+    }
+
+    /** Fotogramas que la cámara sigue pegada al jugador. */
+    let toPlayer = 0;
+    /** Se acaba de abrir el editor o de cambiar de mapa. */
+    function enterScope(): void {
+        card = null;
+        selectedKey = null;
+        shelfCache = null;
+        objectSearch = cardSearch = '';
+        const own = ownDoc();
+        if (camScope !== scopeId() && (camScope !== '' || !stored || own)) {
+            if (own) cam.focus = { x: OWN_MAP_ORIGIN.x + own.map.ancho / 2, y: OWN_MAP_ORIGIN.y + own.map.fondo / 2 };
+            // Al salir de un mapa propio el modelo del jugador tarda un par de fotogramas en estar en su sitio.
+            else toPlayer = 4;
+            cam.yawDeg = own ? 0 : view.rig.yawDeg;
+            cam.pitchDeg = 50;
+            cam.distance = own ? Math.min(60, own.map.fondo * 0.8) : 30;
+        }
+        camScope = scopeId();
+        edView.setShown(own ? null : current().objects());
+        ownSynced = { version: -1, grass: -1, folk: own ? folkOf(own.map) : '' };
+        sync(true);
+        setTool('select');
+    }
+
+    // ---- Lo dibujado sigue al documento -------------------------------------------------
+
+    const folkOf = (m: OwnMapDef): string => JSON.stringify([m.criaturas, m.personajes]);
+    let ownSynced = { version: -1, grass: -1, folk: '' };
+    function sync(force = false): void {
+        const sd = current();
+        const own = ownDoc();
+        const live = host.ownMaps?.current();
+        if (own && live) {
+            if (ownSynced.version !== own.version) {
+                ownSynced.version = own.version;
+                live.def = own.map;
+                live.view.sync(own.map);
+            }
+            // El pasto y los habitantes, al soltar: rehacerlos en cada movimiento daría tirones.
+            if (!op && !painting && ownSynced.grass !== own.version) {
+                ownSynced.grass = own.version;
+                live.view.syncGrass();
+                const folk = folkOf(own.map);
+                if (folk !== ownSynced.folk) {
+                    ownSynced.folk = folk;
+                    host.ownMaps!.settle(own.map);
+                }
+            }
+        }
+        edView.update(() => sd.objects(), sd.version, cam.focus, force);
+    }
+
+    let liveGrid: NavGrid | null = null;
+    let gridKey = '';
+    let gridAt = 0;
+    /** Por dónde se podría caminar tal como está ahora (se rehace como mucho 10 veces por segundo). */
+    function walkGrid(): NavGrid | null {
+        const own = ownDoc();
+        if (!edView.showGrid && (own || tool !== 'paint')) return null;
+        const d = host.dungeon?.();
         const dd = activeDungeonDoc();
-        const finder = dd ? () => dd.find(selectedKey!) : () => doc.find(selectedKey!);
-        if (selectedKey && !finder()) selectedKey = null;
-        edView.select(selected());
-        refreshWorkspace(true);
+        if (d && dd) return dd.previewGrid(d.grid);
+        const key = `${scopeId()}|${current().version}`;
+        const now = performance.now();
+        if (key === gridKey || (liveGrid && now - gridAt < 100)) return liveGrid;
+        gridKey = key;
+        gridAt = now;
+        if (own) {
+            const { ancho, fondo } = own.map;
+            liveGrid = new NavGrid(ancho, fondo, 0.5, OWN_MAP_ORIGIN.x, OWN_MAP_ORIGIN.y);
+            for (const s of ownMapSolids(own.map)) liveGrid.stamp(s, zone.navRadius);
+            return liveGrid;
+        }
+        let navPaint: ReturnType<typeof parseNavPaint> | undefined;
+        try {
+            navPaint = parseNavPaint(doc.copyOf('navpaint'));
+        } catch {
+            navPaint = undefined;
+        }
+        liveGrid = buildZoneGrid(
+            {
+                width: zone.width,
+                depth: zone.depth,
+                cellSize: zone.cellSize,
+                navRadius: zone.navRadius,
+                obstacles: doc.obstacles() as RectObstacle[],
+                navPaint,
+            },
+            doc.water(),
+        );
+        return liveGrid;
     }
-    const undo = (): void => {
-        const dungeon = activeDungeonDoc();
-        if (dungeon) {
-            afterHistory(dungeon.undo(), 'Deshecho', 'Nada que deshacer');
-        } else {
-            afterHistory(doc.undo(), 'Deshecho', 'Nada que deshacer');
+
+    // ---- Probar -----------------------------------------------------------------------
+
+    const playMode = new PlayModeController({
+        onToggleSimulation: (paused) => showPlaying(!paused),
+        onApply: () => {
+            const dd = activeDungeonDoc();
+            const d = host.dungeon?.();
+            if (dd && d) {
+                d.apply(dd.data);
+                d.floor.map = JSON.parse(dd.serialize()) as DungeonFloorMapDef;
+                return;
+            }
+            const dirty = doc.dirtyFiles();
+            if (!host.apply || dirty.length === 0) return;
+            const texts: Partial<Record<FileId, string>> = {};
+            for (const f of dirty) texts[f] = doc.serialize(f);
+            // Se ve en el mundo sin escribir en disco.
+            Promise.resolve(host.apply(dirty, { ...doc.applied }, texts))
+                .then(() => {
+                    Object.assign(doc.applied, texts);
+                    doc.markSaved(texts);
+                })
+                .catch(() => warn('No se pudieron aplicar los cambios al mundo'));
+        },
+        onStateChange: () => refresh(),
+    });
+
+    function showPlaying(on: boolean): void {
+        playing = on;
+        active = !on;
+        document.body.classList.toggle('editor-on', !on);
+        labels.style.display = on ? 'none' : '';
+        edView.setEnabled(!on);
+        gizmo.setEnabled(false);
+        gizmo.detach();
+        held.clear();
+        if (on) restoreCanvas();
+        else moveCanvas();
+        refresh();
+    }
+
+    function enterPlay(): void {
+        if (!active) return;
+        if (op) endOp(false);
+        card = null;
+        const own = ownDoc();
+        if (own) {
+            if (openMap(own.map)) showPlaying(true);
+            return;
         }
-    };
-    const redo = (): void => {
-        const dungeon = activeDungeonDoc();
-        if (dungeon) {
-            afterHistory(dungeon.redo(), 'Rehecho', 'Nada que rehacer');
+        playMode.setDocuments(activeDungeonDoc(), doc);
+        if (!playMode.enterPlayMode()) warn('Ahora no se puede probar');
+    }
+
+    function stopPlay(): void {
+        if (!playing) return;
+        const own = camScope.startsWith('mapa:') ? drafts.get(camScope.slice(5)) : null;
+        if (own) {
+            // Pudo salir por la Piedra, morir o matar criaturas: el mapa vuelve a como está en el editor.
+            openMap(own.map);
+            showPlaying(false);
         } else {
-            afterHistory(doc.redo(), 'Rehecho', 'Nada que rehacer');
+            playMode.setDocuments(activeDungeonDoc(), doc);
+            if (!playMode.stopPlayMode()) return warn('Ahora no se puede volver');
         }
-    };
+        enterScope();
+    }
+
+    // ---- Guardar ------------------------------------------------------------------------
 
     /** Comprueba con los parsers del juego que lo que se va a escribir se puede leer. */
     function validate(): string | null {
@@ -904,503 +948,431 @@ export function mountEditor(host: EditorHost): EditorHandle {
     }
 
     async function save(): Promise<void> {
-        if (saving) {
-            say('Ya se está guardando…');
-            refreshWorkspace();
-            return;
-        }
-        const dungeon = activeDungeon();
-        const dungeonMap = activeDungeonDoc();
-        if (dungeon && dungeonMap) {
-            if (!import.meta.env.DEV || !dungeonMap.dirty) return;
-            const filePath = dungeonFloorPath(dungeon.dungeonId, dungeon.floor.index);
-            const text = dungeonMap.serialize();
-            say('Guardando piso…');
-            refreshWorkspace();
-            saving = true;
-            try {
-                const res = await fetch(EDITOR_SAVE_ROUTE, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', [EDITOR_SAVE_HEADER]: '1' },
-                    body: JSON.stringify({ files: { [filePath]: text } }),
-                });
-                const body = (await res.json()) as { ok: boolean; error?: string };
-                if (!res.ok || !body.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-                // El archivo se escribió en disco. Ahora aplicar al mundo.
-                try {
-                    dungeon.apply(dungeonMap.data);
-                    dungeon.floor.map = JSON.parse(text) as DungeonFloorMapDef;
-                    dungeonDoc = new DungeonEditorDoc(dungeon.floor);
-                    say(`Guardado: ${filePath}. Objetos y navegación aplicados al piso ${dungeon.floor.index + 1}`);
-                } catch (e) {
-                    say(
-                        `Error al aplicar: ${(e as Error).message}. El piso se escribió en disco pero no se aplicó al mundo; reabre el editor para recuperarlo.`,
-                    );
-                }
-            } catch (e) {
-                say(`Error al escribir: ${(e as Error).message}. El piso no se guardó en disco.`);
-            }
+        if (saving) return;
+        if (op) endOp(true);
+        const sd = current();
+        if (sd.dirty().length === 0) return say('No hay cambios que guardar');
+        if (!import.meta.env.DEV) return warn('Guardar sólo funciona en modo desarrollo: usa «Descargar»');
+        saving = true;
+        refresh();
+        try {
+            const own = ownDoc();
+            const d = host.dungeon?.();
+            const dd = activeDungeonDoc();
+            if (own) {
+                await writeFiles({ [own.file]: own.serialize() });
+                own.markSaved();
+                setOwnMap(structuredClone(own.map));
+                say(`«${own.map.nombre}» guardado`);
+            } else if (d && dd) {
+                const text = dd.serialize();
+                await writeFiles({ [dungeonFloorPath(d.dungeonId, d.floor.index)]: text });
+                d.apply(dd.data);
+                d.floor.map = JSON.parse(text) as DungeonFloorMapDef;
+                dungeonDoc = null;
+                edView.setShown(current().objects());
+                say(`Piso ${d.floor.index + 1} guardado`);
+            } else await saveWorld();
+        } catch (e) {
+            warn(`No se guardó: ${(e as Error).message}`);
+        } finally {
             saving = false;
-            refreshWorkspace(true);
-            return;
+            select(selected() ? selectedKey : null);
         }
-        const dirty = doc.dirtyFiles();
-        if (!import.meta.env.DEV || dirty.length === 0) return;
+    }
+
+    async function saveWorld(): Promise<void> {
         const err = validate();
-        if (err) {
-            say(`No se guarda: ${err}`);
-            refreshWorkspace();
-            return;
-        }
+        if (err) throw new Error(err);
         const files: Record<string, string> = {};
         const texts: Partial<Record<FileId, string>> = {};
+        const dirty = doc.dirtyFiles();
         for (const f of dirty) files[EDITOR_FILES[f]] = texts[f] = doc.serialize(f);
-        say('Guardando…');
-        refreshWorkspace();
-        persist();
-        saving = true;
+        await writeFiles(files);
         try {
-            const res = await fetch(EDITOR_SAVE_ROUTE, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', [EDITOR_SAVE_HEADER]: '1' },
-                body: JSON.stringify({ files }),
-            });
-            const body = (await res.json()) as { ok: boolean; error?: string; written?: string[] };
-            if (!res.ok || !body.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
-            // Los archivos se escribieron en disco. Ahora aplicar al mundo.
-            try {
-                const before = { ...doc.applied };
-                const summary = (await host.apply?.(dirty, before, { ...texts })) ?? 'recarga para ver los cambios';
-                // Solo actualizar doc.applied y marcar guardado si la aplicación en caliente no falló.
-                for (const [f, text] of Object.entries(texts)) doc.applied[f as FileId] = text;
-                doc.markSaved(texts);
-                say(`Guardado: ${(body.written ?? []).join(', ')}. ${summary}`);
-            } catch (e) {
-                say(
-                    `Error al aplicar: ${(e as Error).message}. Los archivos se escribieron en disco pero no se aplicaron al mundo; reabre el editor para recuperarlo.`,
-                );
-            }
+            await host.apply?.(dirty, { ...doc.applied }, { ...texts });
         } catch (e) {
-            say(`Error al escribir: ${(e as Error).message}. Los archivos no se guardaron en disco.`);
+            throw new Error(
+                `está en disco, pero el mundo no lo enseña hasta reabrir el juego (${(e as Error).message})`,
+            );
         }
-        saving = false;
-        refreshWorkspace();
+        Object.assign(doc.applied, texts);
+        doc.markSaved(texts);
+        edView.setShown(doc.objects());
+        sync(true);
+        say('Mundo guardado');
     }
 
     function exportJson(): void {
-        const dungeon = activeDungeonDoc();
-        if (dungeon) {
-            if (!dungeon.dirty) {
-                say('Nada que exportar');
-                refreshWorkspace();
-                return;
-            }
-            const url = URL.createObjectURL(new Blob([dungeon.serialize()], { type: 'application/json' }));
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = dungeonFloorPath(dungeon.data.dungeon, dungeon.floor.index).split('/').pop()!;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            say(`Exportado el piso ${dungeon.floor.index + 1}`);
-            refreshWorkspace();
-            return;
-        }
-        const dirty = doc.dirtyFiles();
-        const err = validate();
-        if (err) {
-            say(`Aviso: ${err}`);
-        }
-        for (const f of dirty) {
-            const url = URL.createObjectURL(new Blob([doc.serialize(f)], { type: 'application/json' }));
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = EDITOR_FILES[f].split('/').pop()!;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-        if (!err)
-            say(
-                dirty.length
-                    ? `Exportados: ${dirty.map((f) => EDITOR_FILES[f]).join(', ')} (cópialos en esas rutas)`
-                    : 'Nada que exportar',
-            );
-        refreshWorkspace();
+        const own = ownDoc();
+        const dd = activeDungeonDoc();
+        if (own) download(`${own.map.id}.json`, own.serialize());
+        else if (dd) download(dungeonFloorPath(dd.data.dungeon, dd.floor.index).split('/').pop()!, dd.serialize());
+        else for (const f of doc.dirtyFiles()) download(EDITOR_FILES[f].split('/').pop()!, doc.serialize(f));
     }
 
-    let hiddenMeshes: AbstractMesh[] = [];
-    function applyOriginals(): void {
-        for (const m of hiddenMeshes) m.setEnabled(true);
-        hiddenMeshes = [];
-        if (!active || !hideOriginals) return;
-        for (const name of PROP_MESHES) {
-            const m = scene.getMeshByName(name);
-            if (m && m.isEnabled()) {
-                m.setEnabled(false);
-                hiddenMeshes.push(m);
-            }
-        }
-    }
+    // ---- Abrir y cerrar -------------------------------------------------------------------
 
-    function hasUnsavedChanges(): boolean {
-        const dungeon = activeDungeonDoc();
-        if (dungeon && dungeon.dirty) return true;
-        if (!dungeon && doc.dirtyFiles().length > 0) return true;
-        return false;
+    // El lienzo del juego se muda al hueco central para que ratón y tamaño cuadren.
+    let home: { parent: HTMLElement; next: ChildNode | null } | null = null;
+    const resizer = new ResizeObserver(() => active && home && view.engine.resize());
+    function moveCanvas(): void {
+        if (home) return;
+        home = { parent: canvas.parentElement!, next: canvas.nextSibling };
+        viewport.prepend(canvas);
+        resizer.observe(viewport);
+        view.engine.resize();
+    }
+    function restoreCanvas(): void {
+        if (!home) return;
+        resizer.disconnect();
+        home.parent.insertBefore(canvas, home.next);
+        home = null;
+        view.engine.resize();
     }
 
     async function setActive(on: boolean): Promise<void> {
-        if (on === active) return;
-        if (!on && hasUnsavedChanges()) {
-            const choice = confirm(
-                'Hay cambios sin guardar.\n\nPulse Aceptar para Guardar y aplicar.\nPulse Cancelar para seguir editando.',
-            );
-            if (!choice) return; // Cancelar — seguir editando
-            // Aceptar — guardar y aplicar antes de cerrar
-            await save();
-            if (hasUnsavedChanges()) {
-                // Si aún hay cambios sin guardar después de intentar, NO cerrar
-                say('Algunos cambios no se pudieron guardar. El editor permanece abierto.');
-                return;
+        if (on === active || (on && playing)) return;
+        if (!on) {
+            if (op) endOp(false);
+            // Si se cierra a mitad de un guardado, se espera a que acabe en vez de preguntar por él.
+            while (saving) await new Promise((r) => setTimeout(r, 50));
+            if (current().dirty().length > 0) {
+                const answer = await ui.ask(
+                    'Hay cambios sin guardar',
+                    'Si sales sin guardar, siguen en el editor hasta que cierres el juego.',
+                    [
+                        { id: 'leave', label: 'Salir sin guardar' },
+                        { id: 'save', label: 'Guardar y salir', main: true },
+                    ],
+                );
+                if (!answer) return;
+                if (answer === 'save') {
+                    await save();
+                    if (current().dirty().length > 0) return;
+                }
             }
         }
         active = on;
-        if (!on) {
-            if (dragKey || painting) doc.commit();
-            dragKey = null;
-            painting = false;
-            transformGizmo.setEnabled(false);
-            transformGizmo.detach();
-            teardownResizeObserver();
-            restoreCanvas();
-        }
         document.body.classList.toggle('editor-on', on);
-        workspace.setVisible(on);
+        ui.setVisible(on);
         labels.style.display = on ? '' : 'none';
         edView.setEnabled(on);
-        applyOriginals();
+        gizmo.setEnabled(false);
+        gizmo.detach();
+        held.clear();
         if (on) {
-            moveCanvasIntoViewport();
-            setupResizeObserver();
-            if (!camRestored) {
-                const p = view.player.model.root.position;
-                cam.focus = { x: p.x, y: p.z };
-                cam.yawDeg = view.rig.yawDeg;
-                cam.pitchDeg = Math.max(35, view.rig.pitchDeg);
-                cam.distance = 30;
-            }
-            camRestored = true;
-            const dungeon = activeDungeonDoc();
-            edView.update(
-                activeObjects,
-                dungeon ? () => [] : exclusions,
-                dungeon?.version ?? doc.version,
-                cam.focus,
-                true,
-            );
-            edView.select(selected());
-            refreshWorkspace(true);
+            moveCanvas();
+            enterScope();
+        } else {
+            painting = orbiting = panning = false;
+            restoreCanvas();
         }
         persist();
     }
 
-    // ---- Ratón -----------------------------------------------------------------------
+    // ---- Ratón ---------------------------------------------------------------------------
 
     let orbiting = false;
     let panning = false;
-    let dragKey: string | null = null;
-    let dragOffset = { x: 0, y: 0 };
     let painting = false;
     let lastPaint: { x: number; y: number } | null = null;
-    let mouse = { x: 0, y: 0 };
+    /** Botón izquierdo sobre una pieza: si el ratón se aleja, empieza a moverla. */
+    let press: { x: number; y: number; key: string } | null = null;
+    let hoverDirty = false;
 
-    const ground = (): { x: number; y: number } | null => view.pickGround(mouse.x, mouse.y);
-    const paintMode = (e: PointerEvent | MouseEvent): BrushMode =>
-        e.shiftKey ? 'clear' : e.altKey ? 'erase' : brushMode;
-
-    function paintTo(p: { x: number; y: number }, mode: BrushMode): void {
+    function paintTo(p: { x: number; y: number }): void {
         // Trazo continuo aunque el ratón vaya rápido: pinceladas cada medio radio.
+        const sd = current();
         const from = lastPaint ?? p;
-        const cellSize = activeDungeon()?.grid.cellSize ?? zone.cellSize;
-        const step = Math.max(cellSize * 0.5, brushRadius * 0.5);
-        const n = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / step));
-        const dungeon = activeDungeonDoc();
-        for (let i = 1; i <= n; i++) {
-            const x = from.x + ((p.x - from.x) * i) / n;
-            const y = from.y + ((p.y - from.y) * i) / n;
-            if (dungeon) dungeon.paintAt(x, y, brushRadius, mode);
-            else doc.paintAt(x, y, brushRadius, mode);
-        }
+        const n = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / Math.max(0.25, brushRadius * 0.5)));
+        const mode = sd.kind === 'propio' ? brushMode.propio : brushMode.otro;
+        for (let i = 1; i <= n; i++)
+            sd.paint(from.x + ((p.x - from.x) * i) / n, from.y + ((p.y - from.y) * i) / n, brushRadius, mode);
         lastPaint = p;
     }
 
-    const onCanvas = (e: Event): boolean => {
-        const target = e.target as HTMLElement;
-        // Canvas is now inside the viewport; accept events on the canvas itself
-        // or on the viewport container (which forwards to the canvas).
-        return target === canvas || (viewportEl !== null && viewportEl.contains(target));
-    };
-
-    /** Get mouse coordinates relative to the canvas, regardless of which element fired the event. */
-    function getCanvasCoords(e: PointerEvent | MouseEvent): { x: number; y: number } {
-        const rect = canvas.getBoundingClientRect();
-        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const onCanvas = (e: Event): boolean => e.target === canvas || e.target === viewport;
+    function track(e: MouseEvent): void {
+        const r = canvas.getBoundingClientRect();
+        mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+        mouseInside = onCanvas(e);
     }
 
-    window.addEventListener(
-        'pointerdown',
-        (e) => {
-            if (!active || !onCanvas(e)) return;
-            const transforming = workspaceTool === 'move' || workspaceTool === 'rotate' || workspaceTool === 'scale';
-            // Babylon controla por completo los ejes/anillos. Capturarlos aquí impedía
-            // que la UtilityLayer del GizmoManager recibiera el pointerdown.
-            if (e.button === 0 && transforming && selected()) return;
-            e.stopPropagation();
-            e.preventDefault();
-            const coords = getCanvasCoords(e);
-            mouse = coords;
-            canvas.setPointerCapture(e.pointerId);
-            if (e.button === 2) orbiting = true;
-            if (e.button === 1) panning = true;
-            if (e.button !== 0) return;
+    function under(): EditorObject | null {
+        const live = host.ownMaps?.current();
+        let exact: { key: string; distance: number } | null | undefined;
+        if (live) {
+            const hit = live.view.pick(
+                scene.createPickingRay(mouse.x, mouse.y, Matrix.IdentityReadOnly as Matrix, view.rig.camera),
+            );
+            exact = hit && { key: `pieza:${hit.index}`, distance: hit.distance };
+        }
+        return edView.pick(view.rig.camera, mouse.x, mouse.y, ground(), cam.focus, exact);
+    }
+
+    const grab = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void): void =>
+        window.addEventListener(type, (e) => active && !ui.dialogOpen && fn(e), { capture: true, passive: false });
+
+    grab('pointerdown', (e) => {
+        if (!onCanvas(e)) return;
+        (document.activeElement as HTMLElement | null)?.blur();
+        track(e);
+        // Los ejes y anillos de la herramienta los mueve Babylon.
+        if (e.button === 0 && !op && isTransform(tool) && gizmo.isHovered) return;
+        e.stopPropagation();
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        if (e.button === 2) {
+            if (op) endOp(false);
+            else orbiting = true;
+        }
+        if (e.button === 1) panning = true;
+        if (e.button !== 0) return;
+        if (op) return endOp(true);
+        const g = ground();
+        if (tool === 'paint') {
+            if (!g) return;
+            current().begin(current().kind === 'propio' ? 'Pintar el suelo' : 'Pintar el paso');
+            painting = true;
+            lastPaint = null;
+            paintTo(g);
+            return;
+        }
+        if (card) return carry();
+        const hit = under();
+        select(hit?.key ?? null);
+        press = hit && { ...mouse, key: hit.key };
+    });
+
+    grab('pointermove', (e) => {
+        track(e);
+        if (!mouseInside && !orbiting && !panning && !painting && !op) return;
+        // Babylon necesita los movimientos para sus ejes.
+        if (!isTransform(tool) || orbiting || panning || op) e.stopPropagation();
+        if (orbiting) return cam.orbit(e.movementX, e.movementY);
+        if (panning) return cam.pan(e.movementX, e.movementY);
+        if (press && Math.hypot(mouse.x - press.x, mouse.y - press.y) > 5) {
+            const o = current().find(press.key);
+            press = null;
+            if (o) begin('move', o, { drag: true });
+        }
+        if (card && !op) carry();
+        if (op) {
+            op.modal.pointer(mouse, ground(), { fine: e.shiftKey, snap: snapOn !== e.ctrlKey });
+            applyOp();
+            ui.setHud(op.modal.hud());
+            return;
+        }
+        if (tool === 'paint') {
             const g = ground();
-            if (tool === 'select') {
-                const hit = edView.pick(view.rig.camera, mouse.x, mouse.y, g, cam.focus);
-                select(hit?.key ?? null);
-                if (hit && g && !transforming) {
-                    const dd = activeDungeonDoc();
-                    if (dd) {
-                        dd.begin(`Mover ${hit.label}`);
-                        dragKey = hit.key;
-                        dragOffset = { x: hit.x - g.x, y: hit.y - g.y };
-                    } else {
-                        doc.begin(`Mover ${hit.label}`);
-                        doc.dragging = true;
-                        dragKey = hit.key;
-                        dragOffset = { x: hit.x - g.x, y: hit.y - g.y };
-                    }
-                }
-            } else if (tool === 'add' && g) {
-                const dd = activeDungeonDoc();
-                if (dd && paletteId && typeof paletteId === 'string' && !paletteId.includes(':')) {
-                    // Dungeon mode: añadir objeto manual desde el asset browser
-                    dd.addObject(paletteId as ManualObjectKind, g.x, g.y);
-                    refreshWorkspace(true);
-                } else if (!dd && paletteId) {
-                    // Overworld mode: añadir desde la paleta existente
-                    const id = paletteId;
-                    const key = doc.edit('Añadir', () => doc.add(id, g.x, g.y, zoneIndex));
-                    if (key) select(key);
-                    else say('Elige qué añadir en la paleta');
-                } else if (dd) {
-                    say('Elige un asset en el panel inferior');
-                }
-            } else if (tool === 'paint' && g) {
-                const dungeon = activeDungeonDoc();
-                if (dungeon) dungeon.begin('Pintar navegación');
-                else doc.begin('Pintar navegación');
-                painting = true;
-                lastPaint = null;
-                paintTo(g, paintMode(e));
-            }
-        },
-        true,
-    );
+            edView.brush(g, brushRadius);
+            if (painting && g) paintTo(g);
+        } else hoverDirty = true;
+    });
 
-    window.addEventListener(
-        'pointermove',
-        (e) => {
-            if (!active || (!onCanvas(e) && !orbiting && !panning && !dragKey && !painting)) return;
-            const transforming = workspaceTool === 'move' || workspaceTool === 'rotate' || workspaceTool === 'scale';
-            // No cortar los movimientos sobre el viewport en modo transformar: Babylon
-            // los necesita tanto para hover como durante el arrastre del gizmo.
-            if (transforming && !orbiting && !panning && !dragKey && !painting) {
-                mouse = getCanvasCoords(e);
-                return;
-            }
-            e.stopPropagation();
-            const coords = getCanvasCoords(e);
-            mouse = coords;
-            if (orbiting) cam.orbit(e.movementX, e.movementY);
-            if (panning) cam.pan(e.movementX, e.movementY);
-            const g = ground();
-            if (dragKey && g) {
-                const dd = activeDungeonDoc();
-                const before = dragKey;
-                if (dd) {
-                    dragKey = dd.moveTo(dragKey, g.x + dragOffset.x, g.y + dragOffset.y);
-                } else {
-                    dragKey = doc.moveTo(dragKey, g.x + dragOffset.x, g.y + dragOffset.y);
-                }
-                selectedKey = dragKey;
-                const o = dd ? dd.find(dragKey) : doc.find(dragKey);
-                if (o) {
-                    edView.moveInstance(before, o);
-                    edView.select(o);
-                    // Actualizar gizmo si está activo
-                    if (transformGizmo.attachedKey === dragKey) {
-                        transformGizmo.updateFromObject(o);
-                    }
-                }
-            }
-            if (tool === 'paint') {
-                edView.brush(g, brushRadius);
-                if (painting && g) paintTo(g, paintMode(e));
-            }
-        },
-        true,
-    );
+    grab('pointerup', (e) => {
+        press = null;
+        if (gizmo.isDragging) return;
+        if (onCanvas(e) || orbiting || panning || painting) e.stopPropagation();
+        if (e.button === 2) orbiting = false;
+        if (e.button === 1) panning = false;
+        if (e.button !== 0) return;
+        if (op?.drag) endOp(true);
+        if (painting) {
+            painting = false;
+            lastPaint = null;
+            current().commit();
+            refresh();
+        }
+    });
 
-    window.addEventListener(
-        'pointerup',
-        (e) => {
-            if (!active) return;
-            if (transformGizmo.isDragging || transformGizmo.isHovered) return;
-            if (onCanvas(e) || orbiting || panning || dragKey || painting) e.stopPropagation();
-            if (e.button === 2) orbiting = false;
-            if (e.button === 1) panning = false;
-            if (e.button === 0) {
-                if (dragKey) {
-                    const dd = activeDungeonDoc();
-                    if (dd) dd.commit();
-                    else doc.commit();
-                    dragKey = null;
-                    const dungeon = activeDungeonDoc();
-                    edView.update(
-                        activeObjects,
-                        dungeon ? () => [] : exclusions,
-                        dungeon?.version ?? doc.version,
-                        cam.focus,
-                        true,
-                    );
-                    edView.select(selected());
-                    refreshWorkspace(true);
-                    refreshWorkspace(true);
-                }
-                if (painting) {
-                    const dungeon = activeDungeonDoc();
-                    if (dungeon) dungeon.commit();
-                    else doc.commit();
-                    painting = false;
-                    lastPaint = null;
-                    refreshWorkspace();
-                }
-            }
-        },
-        true,
-    );
+    grab('contextmenu', (e) => {
+        if (onCanvas(e)) e.preventDefault();
+    });
 
-    window.addEventListener(
-        'wheel',
-        (e) => {
-            if (!active || !onCanvas(e)) return;
-            e.stopPropagation();
-            e.preventDefault();
-            // Rueda de ratón (±100 por muesca) o trackpad (pasos pequeños y seguidos).
-            cam.zoom(Math.max(-4, Math.min(4, e.deltaY / 100)));
-        },
-        { capture: true, passive: false },
-    );
+    grab('wheel', (e) => {
+        if (!onCanvas(e)) return;
+        e.stopPropagation();
+        e.preventDefault();
+        // Con Mayús muchos ratones mandan la rueda en horizontal.
+        const d = e.deltaY || e.deltaX;
+        if (e.shiftKey && tool === 'paint') {
+            brushRadius = Math.min(12, Math.max(0.5, brushRadius - Math.sign(d) * 0.5));
+            edView.brush(ground(), brushRadius);
+            refresh();
+        }
+        // Rueda de ratón (±100 por muesca) o trackpad (pasos pequeños y seguidos).
+        else cam.zoom(Math.max(-4, Math.min(4, d / 100)));
+    });
 
-    // ---- Teclado -----------------------------------------------------------------------
+    // ---- Teclado -------------------------------------------------------------------------
 
     const held = new Set<string>();
     const typing = (e: KeyboardEvent): boolean => {
-        const t = e.target as HTMLElement | null;
-        return !!t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
+        const t = e.target as HTMLInputElement | null;
+        if (!t || !['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName)) return false;
+        return t.type !== 'checkbox' && t.type !== 'range';
     };
+    const CAMERA = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+
+    /** Teclas con el editor abierto. Devuelve si la tecla era suya. */
+    function shortcut(e: KeyboardEvent): boolean {
+        const ctrl = e.ctrlKey || e.metaKey;
+        if (op && !ctrl) {
+            if (op.card && e.code === 'KeyR') {
+                const sd = current();
+                const o = sd.find(op.key);
+                if (o && abilities(sd, op.key).rotate)
+                    op.key = sd.setRot(op.key, o.rotDeg + (e.shiftKey ? -1 : 1) * sd.rotStep(op.key));
+                select(op.key);
+                return true;
+            }
+            const what = op.modal.key(e.key);
+            if (what === 'confirm') endOp(true);
+            else if (what === 'cancel') endOp(false);
+            else if (what === 'update') {
+                applyOp();
+                ui.setHud(op.modal.hud());
+            }
+            if (what !== 'ignored') return true;
+            // Cambiar de mover a girar sin soltar, como en Blender.
+        }
+        if (ctrl) {
+            if (e.code === 'KeyZ') history(e.shiftKey ? 'redo' : 'undo');
+            else if (e.code === 'KeyY') history('redo');
+            else if (e.code === 'KeyS') void save();
+            else return false;
+            return true;
+        }
+        const o = selected();
+        const kind = ({ KeyG: 'move', KeyR: 'rotate', KeyS: 'scale' } as Record<string, ModalKind>)[e.code];
+        if (o && kind && !op?.card && !orbiting) {
+            if (op) endOp(true);
+            const now = selected();
+            if (now) begin(kind, now);
+            return true;
+        }
+        if (o && !op && e.code === 'KeyD' && e.shiftKey) {
+            duplicate();
+            return true;
+        }
+        if (o && !op && (e.code === 'KeyX' || e.code === 'Delete' || e.code === 'Backspace')) {
+            remove();
+            return true;
+        }
+        if (CAMERA.includes(e.code)) {
+            if (e.code.startsWith('Arrow') || !o || orbiting) held.add(e.code);
+            return true;
+        }
+        switch (e.code) {
+            case 'ShiftLeft':
+            case 'ShiftRight':
+                held.add('Shift');
+                return true;
+            case 'F1':
+                ui.showGuide();
+                return true;
+            case 'KeyF':
+                focusSelected();
+                return true;
+            case 'KeyQ':
+                setTool('select');
+                return true;
+            case 'KeyB':
+                setTool(tool === 'paint' ? 'select' : 'paint');
+                return true;
+            case 'KeyP':
+                enterPlay();
+                return true;
+            case 'Escape':
+                if (card) {
+                    card = null;
+                    refresh();
+                } else if (tool !== 'select') setTool('select');
+                else select(null);
+                return true;
+        }
+        return false;
+    }
+
     window.addEventListener(
         'keydown',
         (e) => {
-            const isToggle = host.keys().includes(e.code);
+            const toggle = host.keys().includes(e.code);
             if (!active) {
-                if (isToggle && !typing(e) && !e.repeat) {
-                    e.stopPropagation();
+                if (e.repeat || typing(e) || !(toggle || (playing && e.code === 'Escape'))) return;
+                e.stopPropagation();
+                e.preventDefault();
+                if (playing) stopPlay();
+                else void setActive(true);
+                return;
+            }
+            if (ui.dialogOpen) {
+                e.stopPropagation();
+                if (e.code === 'Escape' || e.code === 'F1') {
                     e.preventDefault();
-                    // Si estamos en Play Mode, la tecla de toggle sale de Play Mode
-                    // (restaura el snapshot y vuelve al editor), no solo abre el editor.
-                    if (inPlayMode) {
-                        stopPlayMode();
-                    } else {
-                        setActive(true);
-                    }
+                    ui.closeDialog();
                 }
                 return;
             }
-            if (typing(e)) return;
+            if (typing(e)) {
+                e.stopPropagation();
+                if (e.code === 'Enter' || e.code === 'Escape') (e.target as HTMLElement).blur();
+                return;
+            }
             e.stopPropagation();
-            const ctrl = e.ctrlKey || e.metaKey;
-            let handled = true;
-            if (isToggle) {
-                if (!e.repeat) setActive(false);
-            } else if (ctrl && e.code === 'KeyZ') {
-                if (e.shiftKey) redo();
-                else undo();
-            } else if (ctrl && e.code === 'KeyY') redo();
-            else if (ctrl && e.code === 'KeyS') void save();
-            else if (e.code === 'Delete' || e.code === 'Backspace') remove();
-            else if (e.code === 'KeyR' && !ctrl) rotate(e.shiftKey ? -1 : 1);
-            else if (e.code === 'BracketRight') scale(1.1);
-            else if (e.code === 'BracketLeft') scale(1 / 1.1);
-            else if (e.code === 'KeyF' && !ctrl) focusSelected();
-            else if (e.code === 'Escape') {
-                if (workspaceTool !== 'select') workspaceTool = activateWorkspaceTool('select');
-                else if (tool !== 'select') setTool('select');
-                else select(null);
-            } else if (e.code === 'Digit1') workspaceTool = activateWorkspaceTool('select');
-            else if (e.code === 'Digit2') workspaceTool = activateWorkspaceTool('move');
-            else if (e.code === 'Digit3') workspaceTool = activateWorkspaceTool('rotate');
-            else if (e.code === 'Digit4') workspaceTool = activateWorkspaceTool('scale');
-            else if (e.code === 'Digit5') workspaceTool = activateWorkspaceTool('add');
-            else if (e.code === 'Digit6') workspaceTool = activateWorkspaceTool('paint');
-            else if (
-                [
-                    'KeyW',
-                    'KeyA',
-                    'KeyS',
-                    'KeyD',
-                    'ArrowUp',
-                    'ArrowDown',
-                    'ArrowLeft',
-                    'ArrowRight',
-                    'ShiftLeft',
-                    'ShiftRight',
-                ].includes(e.code)
-            )
-                held.add(e.code);
-            else handled = false;
-            if (handled) e.preventDefault();
+            if (toggle) {
+                if (!e.repeat) void setActive(false);
+                e.preventDefault();
+            } else if (shortcut(e)) e.preventDefault();
         },
         true,
     );
-    window.addEventListener('keyup', (e) => held.delete(e.code), true);
+    window.addEventListener('keyup', (e) => held.delete(e.code.startsWith('Shift') ? 'Shift' : e.code), true);
     window.addEventListener('blur', () => held.clear());
 
-    // ---- Fotograma ----------------------------------------------------------------------
+    // ---- Fotograma -------------------------------------------------------------------------
 
     let panelTimer = 0;
     scene.onBeforeRenderObservable.add(() => {
+        view.fixedTime = active && daylight ? NOON : null;
+        view.atmosphere.workLight = active && daylight;
+        view.watch = active ? cam.focus : null;
+        // De lejos la bruma lo pintaría todo de azul: mientras se edita no hay.
+        if (scene.fogEnabled === active) scene.fogEnabled = !active;
         if (!active) return;
         const dt = Math.min(0.1, view.engine.getDeltaTime() / 1000);
-        const fwd =
-            (held.has('KeyW') || held.has('ArrowUp') ? 1 : 0) - (held.has('KeyS') || held.has('ArrowDown') ? 1 : 0);
-        const right =
-            (held.has('KeyD') || held.has('ArrowRight') ? 1 : 0) - (held.has('KeyA') || held.has('ArrowLeft') ? 1 : 0);
-        if (fwd || right) cam.move(fwd, right, dt * (held.has('ShiftLeft') || held.has('ShiftRight') ? 3 : 1));
-        // Encima de la cámara del juego (que `view.sync` ya colocó siguiendo al jugador).
-        const dungeon = activeDungeonDoc();
-        const bounds = dungeon ? { width: dungeon.floor.width, depth: dungeon.floor.depth } : zone;
-        cam.apply(view.rig.camera, view.heights, bounds);
-        if (!dragKey)
-            edView.update(activeObjects, dungeon ? () => [] : exclusions, dungeon?.version ?? doc.version, cam.focus);
-        const g = tool === 'paint' ? ground() : null;
-        edView.syncGrid(currentGrid(), g ?? cam.focus, tool === 'paint');
-        panelTimer -= dt;
-        if (panelTimer <= 0) {
-            panelTimer = 0.25;
-            refreshWorkspace();
-            refreshWorkspace();
-            persist();
+        const on = (a: string, b: string): number => (held.has(a) || held.has(b) ? 1 : 0);
+        const fwd = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown');
+        const right = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft');
+        if (fwd || right) cam.move(fwd, right, dt * (held.has('Shift') ? 3 : 1));
+        if (toPlayer > 0) {
+            toPlayer--;
+            const p = view.player.model.root.position;
+            cam.focus = { x: p.x, y: p.z };
         }
+        const own = ownDoc();
+        const floor = host.dungeon?.()?.floor;
+        cam.apply(
+            view.rig.camera,
+            heights,
+            own ? { width: own.map.ancho, depth: own.map.fondo, ...OWN_MAP_ORIGIN } : (floor ?? zone),
+        );
+        host.ownMaps?.current()?.view.update(dt, view.atmosphere.state.lampsOn, cam.focus.x, cam.focus.y);
+        sync();
+        if (hoverDirty) {
+            hoverDirty = false;
+            const o = tool === 'paint' || card || op || !mouseInside ? null : under();
+            edView.setHover(o && o.key !== selectedKey && o.category !== 'zones' ? o : null);
+        }
+        edView.syncGrid(walkGrid(), (tool === 'paint' && ground()) || cam.focus, tool === 'paint' && !own);
+        panelTimer -= dt;
+        if (panelTimer > 0) return;
+        panelTimer = 0.25;
+        refresh();
+        thumbs.want(ui.visibleThumbs());
+        persist();
     });
 
     // Etiquetas: nombres de zona en cada área y el objeto elegido.
@@ -1415,22 +1387,23 @@ export function mountEditor(host: EditorHost): EditorHandle {
         const tm = scene.getTransformMatrix();
         const sx = canvas.clientWidth / w;
         const sy = canvas.clientHeight / h;
+        const sd = current();
         const items: Array<{ text: string; x: number; y: number; cls: string }> = [];
         const zonesById = new Map(doc.zoneList().map((z) => [z.id, z]));
-        if (!activeDungeonDoc() && edView.layers.has('zones')) {
+        if (sd.kind === 'mundo' && edView.layers.has('zones')) {
             for (const o of edView.visibleObjects(cam.focus)) {
                 if (o.category !== 'zones') continue;
                 const z = zonesById.get(o.zoneId ?? '');
                 items.push({ text: z?.name ?? o.label, x: o.x, y: o.y, cls: z?.safe ? 'safe' : '' });
             }
         }
-        const sel = selected();
+        const sel = op ? null : selected();
         if (sel) items.push({ text: sel.label, x: sel.x, y: sel.y, cls: 'sel' });
         let used = 0;
         for (const it of items) {
             const lift = it.cls === 'sel' && sel && 'h' in sel.shape ? sel.shape.h + 0.6 : 2;
             const p = Vector3.Project(
-                new Vector3(it.x, view.heights.sample(it.x, it.y) + lift, it.y),
+                new Vector3(it.x, heights.sample(it.x, it.y) + lift, it.y),
                 Matrix.IdentityReadOnly,
                 tm,
                 vp,
@@ -1449,31 +1422,32 @@ export function mountEditor(host: EditorHost): EditorHandle {
     });
 
     labels.style.display = 'none';
-    if (stored?.active) setActive(true);
+    if (stored?.active) void setActive(true);
 
     return {
         get active() {
-            // Durante Play Mode, main.ts debe ver false para reanudar la simulación,
-            // aunque internamente el editor sigue "abierto" (workspace restaurable).
-            return active && !inPlayMode;
+            return active;
         },
-        setActive,
+        setActive: (on) => void setActive(on),
         serialize: (f) => doc.serialize(f),
         applied: (f) => doc.applied[f],
-        scope: () => activeDungeonDoc()?.scopeId ?? 'overworld',
-        objects: () => activeObjects().map(({ key, kind, label }) => ({ key, kind, label })),
+        scope: scopeId,
+        objects: () =>
+            current()
+                .objects()
+                .map(({ key, kind, label }) => ({ key, kind, label })),
         selected: () => {
             const o = selected();
-            const scale = o
-                ? (activeDungeonDoc()?.fields(o.key) ?? doc.fields(o.key)).find((f) => f.name === 'scale')?.value
-                : undefined;
-            return o
-                ? { key: o.key, x: o.x, y: o.y, rotDeg: o.rotDeg, ...(scale === undefined ? {} : { scale }) }
-                : null;
+            const scale =
+                o &&
+                current()
+                    .fields(o.key)
+                    .find((f) => f.name === 'scale')?.value;
+            return o ? { key: o.key, x: o.x, y: o.y, rotDeg: o.rotDeg, ...(scale ? { scale } : {}) } : null;
         },
-        gizmoPosition: () => transformGizmo.position,
-        gizmoAxisPoint: () => transformGizmo.moveAxisPoint,
-        gizmoHandlePoint: () => transformGizmo.activeHandlePoint,
-        gizmoHovered: () => transformGizmo.isHovered,
+        gizmoPosition: () => gizmo.position,
+        gizmoAxisPoint: () => gizmo.moveAxisPoint,
+        gizmoHandlePoint: () => gizmo.activeHandlePoint,
+        gizmoHovered: () => gizmo.isHovered,
     };
 }

@@ -64,17 +64,27 @@ export function areaCover(x: number, z: number, def: GrassBlocksDef = GRASS_BLOC
 }
 
 /** Número estable 0–1 de un punto. */
-function hash(x: number, z: number): number {
+export function hash(x: number, z: number): number {
     const h = Math.sin(x * 39.3468 + z * 11.135) * 24634.6345;
     return h - Math.floor(h);
 }
 
 /** Bloque y cuartos de giro de un cuadro: `borde` junto a un sendero, con su lado abierto hacia él. */
-export function blockAt(paths: readonly PathDef[], seed: number, cx: number, cz: number): { style: BlockStyle; turns: number } {
+export function blockAt(
+    paths: readonly PathDef[],
+    seed: number,
+    cx: number,
+    cz: number,
+): { style: BlockStyle; turns: number } {
     const d = pathEdgeDistance(paths, cx, cz);
     if (d < BLOCK_METERS * 0.75) {
         // El lado abierto es +z; se gira hacia donde el sendero queda más cerca.
-        const sides: Array<[number, number]> = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+        const sides: Array<[number, number]> = [
+            [0, 1],
+            [1, 0],
+            [0, -1],
+            [-1, 0],
+        ];
         let turns = 0;
         let near = Infinity;
         sides.forEach(([dx, dz], i) => {
@@ -91,7 +101,12 @@ export function blockAt(paths: readonly PathDef[], seed: number, cx: number, cz:
 }
 
 /** Matas de un bloque giradas y llevadas a su sitio (sin altura ni descartes). */
-function* placeBlock(style: BlockStyle, cx: number, cz: number, rotY: number): Generator<Omit<GrassTuft, 'y' | 'tint' | 'tone'>> {
+export function* placeBlock(
+    style: BlockStyle,
+    cx: number,
+    cz: number,
+    rotY: number,
+): Generator<Omit<GrassTuft, 'y' | 'tint' | 'tone'>> {
     const c = Math.cos(rotY);
     const s = Math.sin(rotY);
     for (const [kind, x, z, turn, scale] of GRASS_BLOCKS.bloques[style])
@@ -117,11 +132,16 @@ export function tileHasGrass(props: readonly FlatProp[], x0: number, z0: number)
 export function grassTile(site: GrassSite, x0: number, z0: number): GrassTuft[] {
     const { terrain, vegetation: veg, seaLevel } = site;
     const paths = pathsNear(terrain.paths, x0, z0, TILE_METERS, TILE_METERS, BLOCK_METERS * 2);
-    const hands = handBlocks(veg.props).filter((p) => nearRect(x0 + TILE_METERS / 2, z0 + TILE_METERS / 2, p, TILE_METERS / 2));
-    const props = veg.props.filter((p) => !isGrassBlock(p) && nearRect(x0 + TILE_METERS / 2, z0 + TILE_METERS / 2, p, TILE_METERS));
+    const hands = handBlocks(veg.props).filter((p) =>
+        nearRect(x0 + TILE_METERS / 2, z0 + TILE_METERS / 2, p, TILE_METERS / 2),
+    );
+    const props = veg.props.filter(
+        (p) => !isGrassBlock(p) && nearRect(x0 + TILE_METERS / 2, z0 + TILE_METERS / 2, p, TILE_METERS),
+    );
     const reach = TILE_METERS / 2 + 1;
     const pads = (terrain.pads ?? []).filter(
-        (p) => Math.abs(x0 + TILE_METERS / 2 - p.x) < p.hw + reach && Math.abs(z0 + TILE_METERS / 2 - p.y) < p.hd + reach,
+        (p) =>
+            Math.abs(x0 + TILE_METERS / 2 - p.x) < p.hw + reach && Math.abs(z0 + TILE_METERS / 2 - p.y) < p.hd + reach,
     );
     const margin = site.padMargin;
     const out: GrassTuft[] = [];
@@ -138,7 +158,8 @@ export function grassTile(site: GrassSite, x0: number, z0: number): GrassTuft[] 
     for (let cz = z0 + BLOCK_METERS / 2; cz < z0 + TILE_METERS; cz += BLOCK_METERS)
         for (let cx = x0 + BLOCK_METERS / 2; cx < x0 + TILE_METERS; cx += BLOCK_METERS) {
             // El centro puede quedar fuera y el cuadro seguir tocando el área.
-            if (areaCover(cx, cz) === 0 && ![-2, 2].some((a) => [-2, 2].some((b) => areaCover(cx + a, cz + b) > 0))) continue;
+            if (areaCover(cx, cz) === 0 && ![-2, 2].some((a) => [-2, 2].some((b) => areaCover(cx + a, cz + b) > 0)))
+                continue;
             const { style, turns } = blockAt(paths, veg.seed, cx, cz);
             for (const t of placeBlock(style, cx, cz, (turns * Math.PI) / 2)) {
                 const roll = hash(t.x, t.z);
@@ -149,7 +170,8 @@ export function grassTile(site: GrassSite, x0: number, z0: number): GrassTuft[] 
                 if (hands.some((p) => nearRect(t.x, t.z, p, 0))) continue;
                 if (props.some((p) => nearRect(t.x, t.z, p, 0.15))) continue;
                 // Piso de Piedras, talleres, mazmorras y demás construcciones.
-                if (pads.some((p) => Math.abs(t.x - p.x) < p.hw - margin && Math.abs(t.z - p.y) < p.hd - margin)) continue;
+                if (pads.some((p) => Math.abs(t.x - p.x) < p.hw - margin && Math.abs(t.z - p.y) < p.hd - margin))
+                    continue;
                 if (terrain.ponds.some((p) => pondReach(p, t.x, t.z) < p.radius + p.shore * 0.6 + 0.6)) continue;
                 const y = site.height(t.x, t.z);
                 // La arena de la playa se queda limpia; el pasto entra poco a poco tierra adentro.
@@ -162,6 +184,10 @@ export function grassTile(site: GrassSite, x0: number, z0: number): GrassTuft[] 
     // Los de mano van donde los pusieron, enteros; cada mata cae en el trozo que le toca.
     for (const p of hands)
         for (const t of placeBlock(p.node as BlockStyle, p.x, p.y, (p.rotDeg * Math.PI) / 180))
-            if (Math.floor(t.x / TILE_METERS) * TILE_METERS === x0 && Math.floor(t.z / TILE_METERS) * TILE_METERS === z0) add(t);
+            if (
+                Math.floor(t.x / TILE_METERS) * TILE_METERS === x0 &&
+                Math.floor(t.z / TILE_METERS) * TILE_METERS === z0
+            )
+                add(t);
     return out;
 }

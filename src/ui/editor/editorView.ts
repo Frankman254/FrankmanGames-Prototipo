@@ -1,9 +1,6 @@
-// Lo que el modo edición dibuja sobre el mundo: cámara libre, cajas y
-// cilindros translúcidos de los objetos editables (sólo los cercanos a la
-// cámara), contornos de estanques y áreas de zona, cruces donde se quitó un
-// árbol generado, el pincel de navegación y la cuadrícula de la rejilla tal
-// como quedaría al guardar. Elegir con el ratón es geométrico (rayo contra
-// cajas y punto del suelo), sin picking de mallas.
+// Lo que el editor dibuja sobre el mapa: cámara libre, contorno de lo elegido y de lo que hay bajo el
+// ratón, orillas de estanques y zonas, el pincel y las celdas que se pisan. Las piezas se ven tal como
+// son; sólo lo que se cambió y el mundo aún no enseña (hasta guardar) lleva una caja dorada.
 import {
     Color3,
     Color4,
@@ -67,9 +64,15 @@ export class FreeCamera {
         this.distance = Math.min(220, Math.max(3, this.distance * Math.pow(1.12, steps)));
     }
 
-    apply(camera: TargetCamera, ground: Heights, bounds: { width: number; depth: number }): void {
-        this.focus.x = Math.min(bounds.width, Math.max(0, this.focus.x));
-        this.focus.y = Math.min(bounds.depth, Math.max(0, this.focus.y));
+    apply(
+        camera: TargetCamera,
+        ground: Heights,
+        bounds: { width: number; depth: number; x?: number; y?: number },
+    ): void {
+        const x0 = bounds.x ?? 0;
+        const y0 = bounds.y ?? 0;
+        this.focus.x = Math.min(x0 + bounds.width, Math.max(x0, this.focus.x));
+        this.focus.y = Math.min(y0 + bounds.depth, Math.max(y0, this.focus.y));
         const gy = ground.sample(this.focus.x, this.focus.y);
         const p = this.pitchDeg * DEG;
         const y = this.yawDeg * DEG;
@@ -84,7 +87,7 @@ export class FreeCamera {
     }
 }
 
-function mat(scene: Scene, name: string, rgb: [number, number, number], alpha: number): StandardMaterial {
+function mat(scene: Scene, name: string, rgb: Rgb, alpha: number): StandardMaterial {
     const m = new StandardMaterial(name, scene);
     m.diffuseColor = new Color3(...rgb);
     m.emissiveColor = new Color3(rgb[0] * 0.5, rgb[1] * 0.5, rgb[2] * 0.5);
@@ -94,30 +97,45 @@ function mat(scene: Scene, name: string, rgb: [number, number, number], alpha: n
     return m;
 }
 
-/** Colores por categoría (RGB 0–1). */
-const COLORS: Record<string, [number, number, number]> = {
-    props: [0.95, 0.65, 0.25],
-    trees: [0.35, 0.85, 0.35],
-    npcs: [0.35, 0.65, 1],
-    start: [1, 1, 1],
-    water: [0.3, 0.75, 1],
-    zones: [1, 0.85, 0.3],
-    safe: [0.45, 1, 0.6],
-};
+type Rgb = [number, number, number];
+const GOLD: Rgb = [1, 0.74, 0.3];
+const WATER: Rgb = [0.3, 0.75, 1];
+const ZONE: Rgb = [1, 0.85, 0.3];
+
+/** Lo que distingue a un objeto de otro, sin su clave: las claves se corren al borrar. */
+const signature = (o: EditorObject): string =>
+    [o.kind, o.x, o.y, o.rotDeg, ...Object.values(o.shape)]
+        .map((v) => (typeof v === 'number' ? v.toFixed(2) : v))
+        .join('|');
+
+export const LAYERS = [
+    { id: 'props', label: 'Piezas' },
+    { id: 'trees', label: 'Árboles y rocas' },
+    { id: 'npcs', label: 'Personajes y criaturas' },
+    { id: 'water', label: 'Agua' },
+    { id: 'zones', label: 'Zonas' },
+    { id: 'start', label: 'Inicio del jugador' },
+    { id: 'stones', label: 'Piedras Pintadas' },
+    { id: 'stations', label: 'Talleres' },
+];
 
 export class EditorView {
     /** Categorías que se dibujan y se pueden elegir. */
-    readonly layers = new Set<string>(['props', 'trees', 'npcs', 'water', 'zones', 'start']);
+    readonly layers = new Set<string>(LAYERS.map((l) => l.id));
     showGrid = false;
     private readonly root: Mesh;
-    private readonly sources = new Map<string, { box: Mesh; cyl: Mesh }>();
+    private readonly proxies: { box: Mesh; cyl: Mesh };
+    /** Lo que el mundo ya enseña; null = lo enseña todo (mapa propio, que se ve al momento). */
+    private shown: Set<string> | null = null;
+    private hover: LinesMesh | null = null;
+    private hoverKey: string | null = null;
     private instances: InstancedMesh[] = [];
     private outlines: LinesMesh[] = [];
     private selection: LinesMesh | null = null;
     private readonly brushRing: Mesh;
     private readonly grid: GridView;
     private objects: EditorObject[] = [];
-    private exclusions: Array<{ x: number; y: number }> = [];
+    private shownObjects: EditorObject[] = [];
     private builtAt = { x: Infinity, y: Infinity };
     private builtVersion = -1;
 
@@ -126,24 +144,18 @@ export class EditorView {
         private readonly heights: Heights,
     ) {
         this.root = new Mesh('editorRoot', scene);
-        for (const cat of ['props', 'trees', 'npcs', 'start']) {
-            const m = mat(scene, `ed_${cat}`, COLORS[cat]!, cat === 'props' ? 0.55 : 0.4);
-            const box = MeshBuilder.CreateBox(`ed_box_${cat}`, { size: 1 }, scene);
-            const cyl = MeshBuilder.CreateCylinder(
-                `ed_cyl_${cat}`,
-                { diameter: 1, height: 1, tessellation: 12 },
-                scene,
-            );
-            for (const s of [box, cyl]) {
-                s.material = m;
-                s.isPickable = false;
-                s.isVisible = false;
-                s.parent = this.root;
-            }
-            this.sources.set(cat, { box, cyl });
+        const m = mat(scene, 'ed_proxy', GOLD, 0.45);
+        const box = MeshBuilder.CreateBox('ed_box', { size: 1 }, scene);
+        const cyl = MeshBuilder.CreateCylinder('ed_cyl', { diameter: 1, height: 1, tessellation: 16 }, scene);
+        for (const s of [box, cyl]) {
+            s.material = m;
+            s.isPickable = false;
+            s.isVisible = false;
+            s.parent = this.root;
         }
+        this.proxies = { box, cyl };
         this.brushRing = MeshBuilder.CreateTorus('ed_brush', { diameter: 2, thickness: 0.08, tessellation: 40 }, scene);
-        this.brushRing.material = mat(scene, 'ed_brushMat', [1, 0.3, 0.3], 0.9);
+        this.brushRing.material = mat(scene, 'ed_brushMat', GOLD, 0.9);
         this.brushRing.isPickable = false;
         this.brushRing.isVisible = false;
         this.grid = new GridView(scene, heights, 22);
@@ -155,26 +167,26 @@ export class EditorView {
         for (const m of [...this.instances, ...this.outlines]) m.setEnabled(on);
         this.selection?.setEnabled(on);
         if (!on) {
+            this.setHover(null);
             this.brushRing.isVisible = false;
             this.grid.visible = false;
             this.grid.sync(null as unknown as NavGrid, 0, 0);
         }
     }
 
+    /** Lo que hay puesto de verdad en el mundo; lo que no coincida lleva caja. */
+    setShown(objects: EditorObject[] | null): void {
+        this.shownObjects = objects ?? [];
+        this.shown = objects && new Set(objects.map(signature));
+    }
+
     /** Nuevos datos (versión del documento) o la cámara se alejó: se rehace lo cercano. */
-    update(
-        objects: () => EditorObject[],
-        exclusions: () => Array<{ x: number; y: number }>,
-        version: number,
-        focus: { x: number; y: number },
-        force = false,
-    ): void {
+    update(objects: () => EditorObject[], version: number, focus: { x: number; y: number }, force = false): void {
         const moved = Math.hypot(focus.x - this.builtAt.x, focus.y - this.builtAt.y) > REBUILD_STEP;
         if (!force && !moved && version === this.builtVersion) return;
         this.builtVersion = version;
         this.builtAt = { ...focus };
         this.objects = objects();
-        this.exclusions = exclusions();
         this.rebuild(focus);
     }
 
@@ -196,8 +208,8 @@ export class EditorView {
         this.instances = [];
         this.outlines = [];
         for (const o of this.visibleObjects(focus)) {
-            const src = this.sources.get(o.category);
-            if (src && (o.shape.type === 'box' || o.shape.type === 'cyl')) {
+            const src = this.proxies;
+            if (this.shown && !this.shown.has(signature(o)) && (o.shape.type === 'box' || o.shape.type === 'cyl')) {
                 const g = this.heights.sample(o.x, o.y);
                 const inst = (o.shape.type === 'box' ? src.box : src.cyl).createInstance(`ed_${o.key}`);
                 inst.isPickable = false;
@@ -207,14 +219,16 @@ export class EditorView {
                 inst.rotation.y = o.rotDeg * DEG;
                 this.instances.push(inst);
             } else if (o.shape.type === 'circle' || o.shape.type === 'rect') {
-                const color = o.category === 'water' ? COLORS['water']! : COLORS['zones']!;
+                const color = o.category === 'water' ? WATER : ZONE;
                 this.outlines.push(this.outline(o, color, 0.35));
             }
         }
-        // Árboles generados que se quitaron: cruz roja en el suelo.
-        if (this.layers.has('trees')) {
+        // Lo que se quitó o se movió y el mundo aún enseña: cruz roja en el suelo.
+        if (this.shown) {
+            const now = new Set(this.objects.map(signature));
             const lines: Vector3[][] = [];
-            for (const e of this.exclusions) {
+            for (const e of this.shownObjects) {
+                if (now.has(signature(e)) || (e.shape.type !== 'box' && e.shape.type !== 'cyl')) continue;
                 if (Math.hypot(e.x - focus.x, e.y - focus.y) > NEAR) continue;
                 const y = this.heights.sample(e.x, e.y) + 0.15;
                 lines.push(
@@ -232,7 +246,7 @@ export class EditorView {
     }
 
     /** Contorno de un círculo o rectángulo siguiendo el terreno. */
-    private outline(o: EditorObject, rgb: [number, number, number], lift: number): LinesMesh {
+    private outline(o: EditorObject, rgb: Rgb, lift: number): LinesMesh {
         const pts: Vector3[] = [];
         const at = (x: number, z: number): Vector3 => new Vector3(x, this.heights.sample(x, z) + lift, z);
         if (o.shape.type === 'circle') {
@@ -269,15 +283,23 @@ export class EditorView {
         return m;
     }
 
-    /** Marco del objeto elegido (amarillo). Durante un arrastre se mueve sin rehacer todo. */
+    /** Marco del objeto elegido. Al arrastrar se mueve sin rehacer todo. */
     select(o: EditorObject | null): void {
         this.selection?.dispose();
-        this.selection = null;
-        if (!o) return;
-        if (o.shape.type === 'circle' || o.shape.type === 'rect') {
-            this.selection = this.outline(o, [1, 1, 0.2], 0.6);
-            return;
-        }
+        this.selection = o && this.frame(o, GOLD);
+    }
+
+    /** Marco fino de lo que hay bajo el ratón. */
+    setHover(o: EditorObject | null): void {
+        if ((o?.key ?? null) === this.hoverKey) return;
+        this.hoverKey = o?.key ?? null;
+        this.hover?.dispose();
+        this.hover = o && this.frame(o, [0.95, 0.93, 0.88]);
+        if (this.hover) this.hover.alpha = 0.55;
+    }
+
+    private frame(o: EditorObject, rgb: Rgb): LinesMesh {
+        if (o.shape.type === 'circle' || o.shape.type === 'rect') return this.outline(o, rgb, 0.6);
         const g = this.heights.sample(o.x, o.y);
         const hw = o.shape.type === 'box' ? o.shape.w / 2 + 0.15 : o.shape.r + 0.15;
         const hd = o.shape.type === 'box' ? o.shape.d / 2 + 0.15 : o.shape.r + 0.15;
@@ -290,7 +312,7 @@ export class EditorView {
         ] as const;
         const angle = o.rotDeg * DEG;
         const rotated = c.map(
-            ([x, z]) => [x * Math.cos(angle) - z * Math.sin(angle), x * Math.sin(angle) + z * Math.cos(angle)] as const,
+            ([x, z]) => [x * Math.cos(angle) + z * Math.sin(angle), z * Math.cos(angle) - x * Math.sin(angle)] as const,
         );
         const lines: Vector3[][] = [];
         for (let i = 0; i < 4; i++) {
@@ -308,21 +330,12 @@ export class EditorView {
             const r = (Math.abs(dx) > 0.5 ? hw : hd) + 1.5;
             lines.push([new Vector3(o.x, g + 0.3, o.y), new Vector3(o.x + dx * r, g + 0.3, o.y + dz * r)]);
         }
-        this.selection = MeshBuilder.CreateLineSystem('ed_sel', { lines }, this.scene);
-        this.selection.color = new Color3(1, 1, 0.2);
-        this.selection.isPickable = false;
-    }
-
-    /** Mueve una instancia ya dibujada (arrastre) sin rehacer la escena. */
-    moveInstance(key: string, o: EditorObject): void {
-        const inst = this.instances.find((m) => m.name === `ed_${key}`);
-        if (inst && (o.shape.type === 'box' || o.shape.type === 'cyl')) {
-            const g = this.heights.sample(o.x, o.y);
-            inst.position.set(o.x, g + o.shape.h / 2 - (o.shape.type === 'box' ? 0.1 : 0), o.y);
-            inst.rotation.y = o.rotDeg * DEG;
-            if (o.shape.type === 'box') inst.scaling.set(o.shape.w, o.shape.h, o.shape.d);
-            inst.name = `ed_${o.key}`;
-        }
+        const m = MeshBuilder.CreateLineSystem('ed_frame', { lines }, this.scene);
+        m.color = new Color3(...rgb);
+        m.isPickable = false;
+        // Se ve aunque la tape otra pieza.
+        m.renderingGroupId = 1;
+        return m;
     }
 
     brush(at: { x: number; y: number } | null, radius: number): void {
@@ -351,6 +364,8 @@ export class EditorView {
         sy: number,
         ground: { x: number; y: number } | null,
         focus: { x: number; y: number },
+        /** Pieza que toca el rayo malla a malla (mapa propio): gana a las cajas de atrás. */
+        exact?: { key: string; distance: number } | null,
     ): EditorObject | null {
         const ray = this.scene.createPickingRay(sx, sy, Matrix.Identity(), camera);
         const o = ray.origin;
@@ -358,7 +373,12 @@ export class EditorView {
         let best: EditorObject | null = null;
         let bestT = Infinity;
         const candidates = this.visibleObjects(focus);
+        if (exact) {
+            best = candidates.find((ob) => ob.key === exact.key) ?? null;
+            if (best) bestT = exact.distance;
+        }
         for (const ob of candidates) {
+            if (exact !== undefined && ob.key.startsWith('pieza:')) continue;
             if (ob.shape.type !== 'box' && ob.shape.type !== 'cyl') continue;
             const g = this.heights.sample(ob.x, ob.y);
             const hw = ob.shape.type === 'box' ? ob.shape.w / 2 : Math.max(0.4, ob.shape.r);

@@ -60,7 +60,7 @@ import { TerrainView } from './terrainView';
 import type { WorldStream } from '../world/stream';
 import { groundTintAt } from '../world/scatter';
 import { tr } from '../i18n';
-import { GrassBlocksView } from './grassBlocksView';
+import { GrassBlocksView, worldGrass } from './grassBlocksView';
 import { buildVegetation, type VegetationView } from './vegetationView';
 import { visibleEnemyLabelIds } from './enemyLabels';
 import { FairyView } from './fairyView';
@@ -174,6 +174,11 @@ export class ArenaView {
     private readonly msaa: boolean;
     private renderScale = 1;
 
+    /** Punto alrededor del que se carga y anima el mundo si no es el jugador: la cámara del editor. */
+    watch: { x: number; y: number } | null = null;
+    /** Hora con la que se dibuja (0–1) si no es la del mundo: el editor trabaja de día. */
+    fixedTime: number | null = null;
+
     constructor(canvas: HTMLCanvasElement, data: GameData, overworld: Overworld, opts: ArenaViewOptions = {}) {
         this.msaa = opts.msaa ?? true;
         this.engine = new Engine(
@@ -211,7 +216,7 @@ export class ArenaView {
         this.sea = new SeaView(this.scene, overworld.atlas.seaLevel, this.ground);
         this.stream = overworld.stream;
         this.vegetation = buildVegetation(this.scene, overworld, overworld.detail);
-        this.grassBlocks = new GrassBlocksView(this.scene, overworld);
+        this.grassBlocks = new GrassBlocksView(this.scene, worldGrass(overworld));
 
         // Personajes: procedurales o glTF según data/assets.json.
         const chars = overworld.characters;
@@ -276,7 +281,9 @@ export class ArenaView {
         this.floating = new FloatingText(this.scene, fx, this.spellFx.bursts);
         this.crits = new CritMarks(this.scene, (id, out) => {
             const w = this.lastWorld;
-            return w && this.spellFx.entityPos(w, id, out, (this.enemies.heightOf(id) ?? this.heightOfOther(id)) + 0.75);
+            return (
+                w && this.spellFx.entityPos(w, id, out, (this.enemies.heightOf(id) ?? this.heightOfOther(id)) + 0.75)
+            );
         });
         const shownAt = (id: number) =>
             this.playerSlide.shown(id) ?? this.enemies.slide.shown(id) ?? this.pets.slide.shown(id);
@@ -417,7 +424,11 @@ export class ArenaView {
         for (const e of events) {
             if (e.type === 'damage') {
                 const g = groups.get(e);
-                if (g && this.showDamageNumbers && this.spellFx.entityPos(world, e.targetId, at, heightOf(e.targetId) + 0.3))
+                if (
+                    g &&
+                    this.showDamageNumbers &&
+                    this.spellFx.entityPos(world, e.targetId, at, heightOf(e.targetId) + 0.3)
+                )
                     this.floating.damage(g, at);
             } else if (
                 e.type === 'heal' &&
@@ -581,25 +592,26 @@ export class ArenaView {
             p.moveTarget ? this.heights.sample(p.moveTarget.x, p.moveTarget.y) : 0,
             frameSeconds,
         );
+        const at = this.watch ?? p.pos;
         const focus = this.rig.camera.position;
-        this.vegetation.update(frameSeconds, p.pos.x, p.pos.y);
-        this.grassBlocks.update(frameSeconds, p.pos.x, p.pos.y);
-        this.ambient.update(frameSeconds, p.pos.x, p.pos.y);
+        this.vegetation.update(frameSeconds, at.x, at.y);
+        this.grassBlocks.update(frameSeconds, at.x, at.y);
+        this.ambient.update(frameSeconds, at.x, at.y);
         if (this.ground.isEnabled()) {
             // En vuelo se ve más lejos: más páginas cargadas, plano lejano más allá y menos bruma.
             const alt = p.flight?.altitude ?? 0;
             this.stream.scale = 1 + Math.min(0.75, alt / 40);
             this.atmosphere.altitude = alt;
             this.rig.camera.maxZ = FAR_PLANE + alt * 25;
-            this.stream.update(p.pos.x, p.pos.y);
-            this.terrain.update(p.pos.x, p.pos.y);
-            this.sea.update(p.pos.x, p.pos.y, frameSeconds);
+            this.stream.update(at.x, at.y);
+            this.terrain.update(at.x, at.y);
+            this.sea.update(at.x, at.y, frameSeconds);
             const light = this.atmosphere.state;
             this.far.update(focus, light.haze, Math.min(1, light.sun * 0.7 + light.ambient * 0.6));
         }
         this.chasers.sync(world.chasers.list, alpha, this.heights);
         this.enemies.targetId = p.attackTarget ?? p.lastTarget;
-        this.enemies.focus = p.pos;
+        this.enemies.focus = at;
         // Dentro se ve menos lejos: los modelos de más allá sólo gastarían animación.
         this.enemies.detail = world.interior ? this.enemyDetailInside : this.enemyDetail;
         // En una pelea grande, un cartel por criatura tapa tanto a los modelos como
@@ -629,7 +641,7 @@ export class ArenaView {
         this.tmp.set(x, y, z);
         this.syncFairy(world, x, y, z, frameSeconds);
         this.atmosphere.cameraDistance = this.rig.viewDistance;
-        this.atmosphere.update(frameSeconds, this.tmp, world.timeOfDay);
+        this.atmosphere.update(frameSeconds, this.tmp, this.fixedTime ?? world.timeOfDay);
         // Encuadre de combate y automático encuadran a quien pelea contigo; cerca de 18 m.
         this.rig.threats =
             this.rig.mode === 'manual' || this.rig.mode === 'semiAuto' || this.rig.mode === 'zone'

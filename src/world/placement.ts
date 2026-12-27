@@ -43,7 +43,11 @@ export type Placement =
 
 export type SavedHouseRoom = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo';
 
-export type SavedInterior = { kind: 'house'; room: SavedHouseRoom } | { kind: 'barriada' } | { kind: 'navidad' };
+export type SavedInterior =
+    | { kind: 'house'; room: SavedHouseRoom }
+    | { kind: 'barriada' }
+    | { kind: 'navidad' }
+    | { kind: 'propio'; map: string };
 
 export interface InteriorPlacement {
     interior: SavedInterior;
@@ -112,14 +116,17 @@ export function resolveInteriorPlace(place: SavePlace | null | undefined, w: Pla
         ? { kind: 'barriada' }
         : place.navidad
           ? { kind: 'navidad' }
-          : isSavedHouseRoom(place.houseRoom)
-            ? { kind: 'house', room: place.houseRoom as SavedHouseRoom }
-            : null;
+          : place.mapa
+            ? { kind: 'propio', map: place.mapa }
+            : isSavedHouseRoom(place.houseRoom)
+              ? { kind: 'house', room: place.houseRoom as SavedHouseRoom }
+              : null;
     if (!interior) return null;
 
     const exteriorPlace = { ...place };
     delete exteriorPlace.barriada;
     delete exteriorPlace.navidad;
+    delete exteriorPlace.mapa;
     delete exteriorPlace.houseRoom;
     const exterior = resolvePlace(exteriorPlace, w);
     if (exterior.kind === 'dungeon') return null;

@@ -99,6 +99,14 @@ function lightOn(light: PointLight, on: boolean): void {
 /** Distancia de cámara con la que se ajustó la niebla de los datos. */
 const FOG_REFERENCE_DISTANCE = 20;
 
+const WORK_LIGHT = {
+    sun: 1.5,
+    sunColor: [1, 0.97, 0.9] as [number, number, number],
+    ambient: 1.1,
+    skyColor: [0.95, 0.96, 1] as [number, number, number],
+    groundColor: [0.6, 0.57, 0.52] as [number, number, number],
+};
+
 export class Atmosphere {
     readonly sun: DirectionalLight;
     readonly ambient: HemisphericLight;
@@ -322,6 +330,9 @@ export class Atmosphere {
         this.shadows.setDarkness(LIGHT_MODE_DEFS[mode].shadowDarkness ?? this.def.shadows.darkness);
     }
 
+    /** Luz pareja para trabajar en un interior: la pone el editor. */
+    workLight = false;
+
     /** Entra en un interior (o vuelve al exterior con null). El reloj del día se detiene dentro. */
     setInterior(light: DungeonLightDef | null, torches: readonly LampPost[] = []): void {
         this.interior = light ? { light, torches, time: 0 } : null;
@@ -347,7 +358,7 @@ export class Atmosphere {
         const l = it.light;
         const dv = devVisual();
         this.syncShadowMode(dv.lightMode);
-        const lit = applyLightMode(l, dv.lightMode);
+        const lit = this.workLight ? { ...l, ...WORK_LIGHT, fogDensity: 0 } : applyLightMode(l, dv.lightMode);
         it.time += frameSeconds;
         this.sun.direction.set(0.25, -1, 0.35);
         this.sun.position.set(focus.x - 0.25 * 60, focus.y + 60, focus.z - 0.35 * 60);
@@ -358,7 +369,7 @@ export class Atmosphere {
         this.ambient.diffuse.set(...lit.skyColor);
         this.ambient.groundColor.set(...lit.groundColor);
         this.ambient.specular.set(0, 0, 0);
-        this.scene.fogDensity = l.fogDensity;
+        this.scene.fogDensity = this.workLight ? 0 : l.fogDensity;
         this.scene.fogColor.set(...l.fogColor);
         this.scene.clearColor.set(l.fogColor[0], l.fogColor[1], l.fogColor[2], 1);
         this.lanternMat.emissiveColor.set(0, 0, 0);
