@@ -884,26 +884,6 @@ input[type='search'] {
     border: 1px solid #000;
     border-radius: var(--br-2xl);
 }
-.boss-bar {
-    top: 34px;
-    width: min(460px, calc(100vw - 32px));
-    padding: 4px 10px;
-    background: rgba(var(--bg-rgb), 0.9);
-    border: 1px solid #000;
-    border-radius: var(--br-2xl);
-}
-.boss-name {
-    font: 700 var(--fs-12) var(--sans);
-    color: var(--ink);
-}
-.boss-phase {
-    font-size: var(--fs-sm);
-    color: var(--ink-dim);
-}
-.boss-head {
-    margin-bottom: 2px;
-}
-
 /* Cada módulo del HUD y el tooltip llevan un hilo de chaquira arriba. */
 .hud-actionbar:not(.split)::before,
 .minimap::before,
@@ -2059,9 +2039,6 @@ input[type='search'].opt-search {
     padding: 3px 12px;
     border-color: #000;
 }
-.levelup-banner .big {
-    font: 700 var(--fs-32) var(--serif);
-}
 .hud-layout-bar {
     top: 40px;
     padding: 5px 8px;
@@ -2232,13 +2209,6 @@ input[type='search'].opt-search {
 }
 .hud-log {
     background: rgba(18, 14, 12, 0.78);
-}
-.levelup-banner {
-    background: rgba(18, 14, 12, 0.72);
-}
-.levelup-banner {
-    border-radius: var(--br-3xl);
-    padding: 6px 18px;
 }
 /* El color del tema en los módulos del HUD: fondo oscuro teñido con la banda y marco del tema. */
 .chat,

@@ -9,7 +9,6 @@ import zonesJson from '../../../data/zones.json';
 import type { ChatCategory, ChatPart } from '../chatLog';
 import { systemIcon, type SystemIconId } from './systemIcons';
 import type { CharacterSex } from '../../rpg/contracts';
-import { patternCssUrl, zonePattern } from '../../art/patterns';
 import '../styles/menus.css';
 import '../styles/themes.css';
 import '../styles/options.css';
@@ -22,6 +21,7 @@ import '../styles/menuLayouts.css';
 import '../styles/systemIcons.css';
 import '../styles/frontScreens.css';
 import '../styles/vitales.css';
+import '../styles/rotulos.css';
 import keybindingsJson from '../../../data/ui/keybindings.json';
 import { HudLayout } from '../map/hudLayout';
 import { HudProfileBook, autoUiScale, uiViewportBounds } from '../map/hudProfiles';
@@ -113,7 +113,8 @@ import { Tooltip } from './tooltip';
 import { onUiSound as subscribeUiSound, type UiSoundEvent } from './uiSound';
 import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
-import { BANNER_PRIORITY, BannerQueue, deathContextText, inCombatFrom } from './banners';
+import { BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
+import { bannerAccent, bannerFrame, placeKind, type BannerKind } from './bannerFrame';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -597,8 +598,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const el = h(
             'div.danger-flash',
             null,
-            h('div.df-title', { text: 'Zona de alto riesgo' }),
-            h('div.df-sub', { text: `${zone} · ${diff} niveles por encima del tuyo` }),
+            bannerFrame('peligro', 'Zona de alto riesgo', `${zone} · ${diff} niveles por encima del tuyo`),
         );
         toastLayer.appendChild(el);
         setTimeout(() => el.remove(), 4200);
@@ -608,18 +608,12 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let inCombat = false;
 
     // UI-16: cola de banners para evitar solapamiento (lógica en banners.ts).
-    type BannerEntry = { text: string; sub: string; zoneId?: string; priority: number };
+    type BannerEntry = { kind: BannerKind; text: string; sub: string; zoneId?: string; priority: number };
     const banners = new BannerQueue<BannerEntry>(
         (entry) => {
             clear(banner);
-            banner.append(h('div.big', { text: entry.text }), h('div.sub', { text: entry.sub }));
-            // Cada zona firma con su lenguaje geométrico.
-            const pattern = entry.zoneId ? zonePattern(entry.zoneId) : null;
-            if (pattern) {
-                const band = h('div.zone-band');
-                band.style.backgroundImage = patternCssUrl(pattern.family, pattern.palette);
-                banner.append(band);
-            }
+            banner.append(bannerFrame(entry.kind, entry.text, entry.sub, bannerAccent(entry.kind, entry.zoneId)));
+            banner.style.setProperty('--rot-time', `${bannerDuration(inCombat)}ms`);
             // UI-16: durante combate, banner más discreto (MAPA-RUTA-03: según el mundo, no una clase de CSS).
             banner.classList.toggle('combat', inCombat);
             banner.classList.remove('on');
@@ -633,8 +627,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         },
     );
 
-    function showBanner(text: string, sub: string, zoneId?: string, priority: number = BANNER_PRIORITY.pulseLow): void {
-        banners.push({ text, sub, zoneId, priority });
+    function showBanner(kind: BannerKind, text: string, sub: string, priority: number, zoneId?: string): void {
+        banners.push({ kind, text, sub, zoneId, priority });
     }
 
     // ─── Modales ──────────────────────────────────────────────────────────────
@@ -1021,6 +1015,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         switch (e.type) {
             case 'levelUp':
                 showBanner(
+                    'nivel',
                     trf('¡Nivel {level}!', { level: e.level }),
                     trf('+{pts} puntos · +{hp} vida · +{briznas} Briznas ({key})', {
                         pts: s.content.progression.statPointsPerLevel,
@@ -1028,7 +1023,6 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                         briznas: s.content.progression.inventoryWeightPerLevel,
                         key: keys.label('character'),
                     }),
-                    undefined,
                     BANNER_PRIORITY.levelUp, // UI-16: prioridad más alta
                 );
                 if (currentSlot !== null) {
@@ -1054,7 +1048,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 // Un solo hechizo sube de rango (p. ej. al leer un pergamino).
                 const spell = s.content.spells[e.spellId];
                 const name = spell?.name ?? e.spellId;
-                showBanner(`${name}`, `sube a rango ${e.rank}`, undefined, BANNER_PRIORITY.rankUp);
+                showBanner('rango', name, `sube a rango ${e.rank}`, BANNER_PRIORITY.rankUp);
                 toast(`${name} sube a rango ${e.rank}`, 'level');
                 break;
             }
@@ -1067,7 +1061,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     return `${name} → rango ${item.rank}`;
                 });
                 if (e.items.length > maxShow) lines.push(`+${e.items.length - maxShow} más`);
-                showBanner('Rangos actualizados', lines.join(' · '), undefined, BANNER_PRIORITY.rankUpBatch);
+                showBanner('rango', 'Rangos actualizados', lines.join(' · '), BANNER_PRIORITY.rankUpBatch);
                 // En el chat, un mensaje por hechizo.
                 for (const item of e.items) {
                     const name = s.content.spells[item.spellId]?.name ?? item.spellId;
@@ -1082,13 +1076,13 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             case 'guardianDefeated': {
                 // DUN-07: aviso de piso superado.
                 const floorNum = e.floor + 1;
-                showBanner(`¡Piso ${floorNum} superado!`, 'Guardián derrotado · cofre de recompensa', undefined, BANNER_PRIORITY.guardianDefeated);
+                showBanner('hazana', `¡Piso ${floorNum} superado!`, 'Guardián derrotado · cofre de recompensa', BANNER_PRIORITY.guardianDefeated);
                 chat?.system(`¡Piso ${floorNum} superado!`);
                 break;
             }
             case 'pulseLow': {
                 // MUE-01: aviso de Pulso bajo en el banner y en el chat.
-                showBanner(tr('⚠ Pulso bajo'), tr('Si vuelves a caer, te convertirás en fantasma'), undefined, BANNER_PRIORITY.pulseLow);
+                showBanner('peligro', tr('⚠ Pulso bajo').replace('⚠ ', ''), tr('Si vuelves a caer, te convertirás en fantasma'), BANNER_PRIORITY.pulseLow);
                 chat?.system(tr('Si vuelves a caer, te convertirás en fantasma'));
                 break;
             }
@@ -1130,10 +1124,11 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             case 'zoneEnter': {
                 // "Pradera de los lobos · niv. 5–12"; si la franja queda muy por encima, también un aviso.
                 showBanner(
+                    placeKind(e),
                     e.name,
                     e.safe ? 'zona segura' : trf('niv. {min}–{max}', { min: e.levelMin, max: e.levelMax }),
-                    e.zoneId,
                     BANNER_PRIORITY.zoneEnter,
+                    e.zoneId,
                 );
                 if (!e.safe && e.levelMin >= s.player().level + zonesJson.dangerLevelGap)
                     dangerFlash(e.name, e.levelMin - s.player().level);
@@ -1157,7 +1152,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 break;
             }
             case 'questCompleted':
-                showBanner('Misión completada', s.content.quests?.[e.questId]?.name ?? e.questId, undefined, BANNER_PRIORITY.questCompleted);
+                showBanner('mision', 'Misión completada', s.content.quests?.[e.questId]?.name ?? e.questId, BANNER_PRIORITY.questCompleted);
                 break;
             case 'questAbandoned':
                 toast(`Misión abandonada: ${s.content.quests?.[e.questId]?.name ?? e.questId}`, 'warn');
@@ -1844,7 +1839,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         },
         setWorld(info, list, boss) {
             worldInfo?.update(info);
-            combatBar?.update(list);
+            combatBar?.update(list.filter((c) => !c.boss));
             inCombat = inCombatFrom(list);
             bossBar?.update(boss ?? null);
         },

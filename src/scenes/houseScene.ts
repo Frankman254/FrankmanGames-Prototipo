@@ -588,7 +588,19 @@ export class HouseScene {
         const w = this.host.world();
         for (const n of Object.values(w.content.npcs))
             if (n.navidad) w.placeInteriorNpc(n.id, n.merchantId, n.position);
+        this.announceNavidad(w);
         return true;
+    }
+
+    /** El mismo aviso que las zonas de fuera, también al volver de una de sus mazmorras. */
+    private announceNavidad(w: World): void {
+        w.character.emit({
+            type: 'zoneEnter',
+            zoneId: 'navidad',
+            name: ROOMS.navidad.name.replace(' (provisional)', ''),
+            ...navidadNiveles(),
+            safe: false,
+        });
     }
 
     /** Se entra en una mazmorra de Navidad: la isla queda en espera, tal como está. */
@@ -631,6 +643,7 @@ export class HouseScene {
         this.host.switchInside(true, true);
         this.host.install(w);
         this.host.view.rig.jumpTo(ROOMS.navidad.zoom);
+        this.announceNavidad(w);
         return true;
     }
 

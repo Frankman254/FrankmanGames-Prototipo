@@ -19260,7 +19260,7 @@ const scenarios = {
             `(() => { const w=${W}, p=w.player, b=document.querySelector('.levelup-banner.on');
       return {x:p.pos.x,y:p.pos.y,moved:Math.hypot(p.pos.x-${start.x},p.pos.y-${start.y}),
         currentZone:w.currentZone?.id,mapZone:w.zoneMap.zoneAt(p.pos)?.id,events:window.__qaZoneEntries,
-        banner:{title:b?.querySelector('.big')?.textContent.trim()??'',subtitle:b?.querySelector('.sub')?.textContent.trim()??'',pattern:!!b?.querySelector('.zone-band')}}; })()`,
+        banner:{title:b?.querySelector('.big')?.textContent.trim()??'',subtitle:b?.querySelector('.sub')?.textContent.trim()??'',marco:!!b?.querySelector('.rotulo[data-kind="zona"] .rot-metal')}}; })()`,
         );
         check(
             'JL-316: el jugador cruza andando al otro lado del límite',
@@ -19273,10 +19273,10 @@ const scenarios = {
             JSON.stringify(crossing.events),
         );
         check(
-            'JL-316: el banner muestra nombre, franja y patrón de zona',
+            'JL-316: el banner muestra nombre, franja y marco de zona',
             crossing.banner.title === 'Llanos de Azuero' &&
                 crossing.banner.subtitle.includes('niv. 1–10') &&
-                crossing.banner.pattern,
+                crossing.banner.marco,
             JSON.stringify(crossing.banner),
         );
         await shot('jl316-aviso-zona');

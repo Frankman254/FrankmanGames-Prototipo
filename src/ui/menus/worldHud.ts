@@ -19,6 +19,8 @@ export interface WorldInfoView {
 
 /** Un enemigo con agro (ya resuelto por `main.ts`). */
 export interface Combatant {
+    /** Ya sale en la barra del jefe: aquí no se repite. */
+    boss?: boolean;
     archetype: string;
     name: string;
     level: number;
@@ -60,7 +62,7 @@ export class BossBar {
             'section.boss-bar',
             { 'aria-label': 'Vida del jefe' },
             h('div.boss-head', null, this.name, this.phase),
-            this.meter.el,
+            h('div.boss-frame', null, this.meter.el),
         );
         this.el.hidden = true;
     }

@@ -50,6 +50,11 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
 2. **Enfriamiento global de al menos 1 s** en todo hechizo con enfriamiento propio (antes, de 0,5 a 0,8 s). Es lo que de verdad limita la apertura que lanza toda la barra, porque marca el ritmo: un hechizo por segundo.
 3. **Los hechizos de relleno sin enfriamiento propio** (Chispa y Flecha del cazador) conservan 0,8 s. Su límite es el recurso: el coste dividido entre el enfriamiento global debe superar la regeneración.
    - **Cambio del creador (2026-12-24):** Flecha de caza (`hunter_arrow`) deja de ser relleno. Con las reglas 1 y 2 le tocan 6 s de enfriamiento (345 de daño por lanzamiento) y 1 s de global. Su Carga pasa de 6 a 10 s para que se siga acumulando. Solo Chispa queda sin enfriamiento.
+   - **Cambio del creador (2026-12-27):** ningún efecto debe acabarse antes de poder aprovecharlo (HZ-EFECTOS-01, cifras `PROPUESTA`):
+     - La Carga de Flecha de caza y de Tajo sísmico dura 30 s.
+     - La carga estática de Mazo de trueno, Tejido de trueno y Flecha de relámpago pasa de 3–4 s a 14 s, para que se junte con sus 10–11 s de enfriamiento.
+     - Cinco potenciadores que estaban activos solo del 20 al 27 % del tiempo suben a un tercio: `steady_aim`, `anvil_rhythm`, `charged_loom`, `gale_tempo` y `hunt_drum`, a 10 s. `macabre_shot` se queda en 8 s: es un estallido de crítico y con 12 s el duelo entre dos Cazadores de nivel 200 bajaba de 10 s.
+     - Flecha de relámpago (`lightning_arrow`) sube de 10 a 11 s de enfriamiento: al acumular carga pega más, y así cumple la regla 1.
 
 **Hechizos que suben** (potencia = daño medio por lanzamiento a nivel 200):
 

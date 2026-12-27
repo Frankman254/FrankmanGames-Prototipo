@@ -6,6 +6,13 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Avisos grandes y duración de los efectos (2026-12-27)
+
+- Zona, zona segura, mazmorra, nivel, rango, misión y peligro usan el mismo marco animado (`src/ui/menus/bannerFrame.ts`, `src/ui/styles/rotulos.css`), con el color de cada zona. Sin animaciones de interfaz sale ya montado. La Plaza de la Navidad también se anuncia.
+- La barra del jefe sale con el guardián de cualquier mazmorra y con el jefe de campo.
+- La Carga de Flecha de caza y Tajo sísmico dura 30 s y la carga estática 14 s: ambas se acumulan. Ningún potenciador de clase está activo menos de un tercio del tiempo, salvo las defensas casi totales y el estallido de `macabre_shot`.
+- Evidencia: `work/claude-lote29/qa/shots/` (`rot*`, `hz-carga`).
+
 ## Combate y mazmorra (2026-12-24)
 
 - Los diez temas de la cripta usan los kits de Codex (`mazmorra_<tema>.glb` en `assets/models/`): suelo, muros, esquinas, puertas, antorcha y adornos propios, repetidos cada diez pisos. El kit se carga al entrar en el piso y el del siguiente se adelanta. Montaje en `src/render/dungeonKit.ts`; adornos por tema en `data/dungeon.json` (`decor.byTheme`).

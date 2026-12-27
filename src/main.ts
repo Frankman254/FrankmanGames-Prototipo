@@ -58,6 +58,7 @@ import { GameSession, RpgSessionFactory } from './rpg/session';
 import { FixedStepClock } from './sim/loop';
 import { FrameStats } from './sim/frameStats';
 import { Telemetry } from './sim/telemetry';
+import { COMEJENAL_MAYOR_LAIR } from './sim/bossPhases';
 import { needsAim, World } from './sim/world';
 import { AimCards, aimText, type AimCardData } from './ui/aimCards';
 import { AimGhosts, type AimGhost } from './render/fx/aimGhosts';
@@ -2805,9 +2806,11 @@ function combatants(): Array<{
     maxHealth: number;
     diff: number;
     casting: string | null;
+    boss: boolean;
 }> {
     const out = [];
     const lvl = world.character.level;
+    const boss = bossEnemy();
     for (const e of world.enemies.list) {
         if (e.state === 'idle' || e.state === 'dead' || e.returning) continue;
         out.push({
@@ -2818,20 +2821,35 @@ function combatants(): Array<{
             maxHealth: e.def.maxHealth,
             diff: e.level - lvl,
             casting: e.state === 'telegraph' && e.current.name ? e.current.name : null,
+            boss: e === boss,
         });
     }
     return out;
 }
 
+/** A esta distancia (m) se enseña la barra del jefe aunque aún no pelee. */
+const BOSS_BAR_RANGE = 16;
+
+/** El guardián de cualquier mazmorra, o el jefe de campo, cuando pelea o está a la vista. */
+function bossEnemy(): (typeof world.enemies.list)[number] | undefined {
+    const p = world.player.pos;
+    return world.enemies.list.find(
+        (e) =>
+            (e.guardian || e.def.id === COMEJENAL_MAYOR_LAIR.archetype) &&
+            e.state !== 'dead' &&
+            ((e.state !== 'idle' && !e.returning) || Math.hypot(e.pos.x - p.x, e.pos.y - p.y) < BOSS_BAR_RANGE),
+    );
+}
+
 function bossView(): { name: string; phase: string; health: number; maxHealth: number; enraged: boolean } | null {
-    if (!crypt?.inside) return null;
-    const boss = world.enemies.list.find((e) => e.def.id === 'crypt_warden' && e.state !== 'dead');
+    const boss = bossEnemy();
     if (!boss) return null;
     const fraction = boss.def.maxHealth > 0 ? boss.health / boss.def.maxHealth : 0;
+    const matriarca = boss.def.id === 'crypt_warden';
     const phase = fraction <= 0.33 ? 'Hilo roto' : fraction <= 0.66 ? 'Nudos vivos' : 'Telar quieto';
     return {
-        name: 'Matriarca del Hilo Roto',
-        phase,
+        name: matriarca ? 'Matriarca del Hilo Roto' : (world.content.enemies[boss.def.id]?.name ?? boss.def.id),
+        phase: matriarca ? phase : trf('Nivel {level}', { level: boss.level }),
         health: boss.health,
         maxHealth: boss.def.maxHealth,
         enraged: false,

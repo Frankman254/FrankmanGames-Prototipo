@@ -1,0 +1,424 @@
+/* ROTULOS-01: avisos grandes con marco propio. Una placa oscura con canto de oro labrado que se abre
+   desde el centro, un emblema arriba que dice qué clase de aviso es y una gema abajo con el color de
+   la zona. Un brillo recorre el canto mientras está en pantalla. DOM en `menus/bannerFrame.ts`.
+   Con «sin animaciones de interfaz» (options.css) cada pieza aparece ya en su sitio. */
+
+.levelup-banner {
+    position: absolute;
+    top: 9vh;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    opacity: 0;
+    --rot-time: 3.2s;
+}
+.levelup-banner.on {
+    animation: rot-show var(--rot-time) linear forwards;
+}
+/* UI-16: durante el combate, más pequeño y más arriba para no tapar la pelea. */
+.levelup-banner.combat {
+    top: 2vh;
+    transform: translateX(-50%) scale(0.72);
+    transform-origin: 50% 0;
+}
+@keyframes rot-show {
+    0%,
+    88% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.rotulo {
+    --rot-accent: #3fc4ae;
+    --rot-hi: #fff0bd;
+    --rot-mid: #d9a441;
+    --rot-low: #6e4315;
+    /* Punta a cada lado, y muesca donde se apoyan el emblema y la gema. */
+    --rot-shape: polygon(
+        30px 0,
+        calc(50% - 40px) 0,
+        calc(50% - 32px) 5px,
+        calc(50% + 32px) 5px,
+        calc(50% + 40px) 0,
+        calc(100% - 30px) 0,
+        100% 50%,
+        calc(100% - 30px) 100%,
+        calc(50% + 22px) 100%,
+        calc(50% + 16px) calc(100% - 4px),
+        calc(50% - 16px) calc(100% - 4px),
+        calc(50% - 22px) 100%,
+        30px 100%,
+        0 50%
+    );
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: 330px;
+    max-width: min(660px, 86vw);
+    margin: 24px 62px 12px;
+    padding: 27px 56px 17px;
+    text-align: center;
+    filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.6));
+}
+.rotulo[data-kind='peligro'] {
+    --rot-hi: #ffd3c4;
+    --rot-mid: #d1452f;
+    --rot-low: #4f0f0b;
+}
+.rot-metal,
+.rot-plate,
+.rot-line {
+    position: absolute;
+    inset: 0;
+    clip-path: var(--rot-shape);
+    animation: rot-open 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.rot-metal {
+    overflow: hidden;
+    background: linear-gradient(
+        180deg,
+        var(--rot-hi) 0%,
+        var(--rot-mid) 16%,
+        var(--rot-low) 48%,
+        var(--rot-mid) 82%,
+        var(--rot-hi) 100%
+    );
+}
+.rot-shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%);
+    transform: translateX(-100%);
+    animation: rot-sweep 1.5s 0.45s ease-in-out 2 both;
+}
+.rot-plate {
+    inset: 3px 4px;
+    background:
+        radial-gradient(
+            ellipse 58% 95% at 50% 0%,
+            color-mix(in srgb, var(--rot-accent) 46%, transparent),
+            transparent 100%
+        ),
+        linear-gradient(180deg, #241d2a 0%, #15111b 55%, #0d0a12 100%);
+}
+/* Hilo de oro por dentro del canto. */
+.rot-line {
+    inset: 7px 11px;
+    background: linear-gradient(90deg, transparent, var(--rot-mid) 22% 78%, transparent);
+    opacity: 0.75;
+}
+.rot-line::after {
+    content: '';
+    position: absolute;
+    inset: 1px 1.5px;
+    clip-path: var(--rot-shape);
+    background:
+        radial-gradient(
+            ellipse 58% 95% at 50% 0%,
+            color-mix(in srgb, var(--rot-accent) 34%, #1a1520),
+            transparent 100%
+        ),
+        linear-gradient(180deg, #1f1925 0%, #15111b 55%, #0f0b14 100%);
+}
+@keyframes rot-open {
+    from {
+        transform: scaleX(0.12);
+        opacity: 0;
+    }
+    35% {
+        opacity: 1;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+@keyframes rot-sweep {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(100%);
+    }
+}
+
+/* Remates laterales: rombo y filete que sale hacia fuera. */
+.rot-wing {
+    position: absolute;
+    top: calc(50% - 6px);
+    width: 62px;
+    height: 12px;
+    background: linear-gradient(90deg, transparent, var(--rot-mid) 70%, var(--rot-hi));
+    clip-path: polygon(0 47%, 72% 42%, 80% 8%, 88% 42%, 100% 46%, 100% 54%, 88% 58%, 80% 92%, 72% 58%, 0 53%);
+    animation: rot-wing 0.5s 0.32s ease-out both;
+}
+.rot-wing.left {
+    right: calc(100% - 2px);
+    transform-origin: 100% 50%;
+}
+.rot-wing.right {
+    left: calc(100% - 2px);
+    transform-origin: 0 50%;
+    rotate: 180deg;
+    transform-origin: 50% 50%;
+}
+@keyframes rot-wing {
+    from {
+        transform: scaleX(0);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.rot-emblem {
+    position: absolute;
+    left: calc(50% - 23px);
+    top: -24px;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 20deg,
+        var(--rot-hi),
+        var(--rot-mid) 18%,
+        var(--rot-low) 36%,
+        var(--rot-mid) 52%,
+        var(--rot-hi) 62%,
+        var(--rot-low) 82%,
+        var(--rot-hi)
+    );
+    animation: rot-pop 0.5s 0.18s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+.rot-emblem::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 28%,
+        color-mix(in srgb, var(--rot-accent) 75%, #fff),
+        color-mix(in srgb, var(--rot-accent) 78%, #000) 48%,
+        color-mix(in srgb, var(--rot-accent) 28%, #08060c) 100%
+    );
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+/* Halo que respira detrás del emblema. */
+.rot-emblem::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--rot-accent) 70%, transparent), transparent 68%);
+    animation: rot-breathe 1.6s ease-in-out infinite alternate;
+}
+.rot-emblem svg {
+    position: relative;
+    width: 25px;
+    height: 25px;
+    fill: #fffaf0;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
+}
+@keyframes rot-pop {
+    from {
+        transform: scale(0) rotate(-50deg);
+    }
+    to {
+        transform: none;
+    }
+}
+@keyframes rot-breathe {
+    from {
+        opacity: 0.45;
+        transform: scale(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+}
+.rot-gem {
+    position: absolute;
+    left: calc(50% - 7px);
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    rotate: 45deg;
+    border: 2px solid var(--rot-mid);
+    border-radius: 2px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #fff, var(--rot-accent) 45%, color-mix(in srgb, var(--rot-accent) 50%, #000));
+    animation: rot-gem 0.35s 0.4s ease-out both;
+}
+@keyframes rot-gem {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: none;
+    }
+}
+
+.rot-text {
+    position: relative;
+}
+.rotulo .big {
+    font:
+        700 var(--fs-32) / 1.1 'FG Philosopher',
+        var(--serif);
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    color: #ffe7a6;
+    text-shadow:
+        0 1px 0 #6b3f10,
+        0 2px 3px #000,
+        0 0 18px color-mix(in srgb, var(--rot-accent) 65%, transparent);
+    animation: rot-title 0.5s 0.24s ease-out both;
+}
+.rotulo[data-kind='peligro'] .big {
+    color: #ffd0c4;
+}
+.rotulo .sub {
+    margin-top: 4px;
+    font: 600 var(--fs-md) / 1.35 var(--sans);
+    color: #efe6d6;
+    text-shadow: 0 1px 2px #000;
+    animation: rot-title 0.45s 0.42s ease-out both;
+}
+@keyframes rot-title {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Chispas que suben del canto. */
+.rot-sparks {
+    position: absolute;
+    inset: 0 24px;
+}
+.rot-sparks i {
+    position: absolute;
+    bottom: 4px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--rot-accent) 45%, #fff);
+    box-shadow: 0 0 6px 1px var(--rot-accent);
+    opacity: 0;
+    animation: rot-spark 1.7s ease-out 2;
+}
+@keyframes rot-spark {
+    0% {
+        opacity: 0;
+        transform: none;
+    }
+    20% {
+        opacity: 0.9;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-74px) scale(0.3);
+    }
+}
+
+/* ─── Barra del jefe ─────────────────────────────────────────────────────── */
+
+/* Mismo canto de oro que los avisos, con una gema roja a cada lado de la vida. */
+.boss-bar {
+    --rot-hi: #fff0bd;
+    --rot-mid: #d9a441;
+    --rot-low: #6e4315;
+    /* Absoluta, no fija: la cola de arriba (topStack.ts) no ve lo fijo y la ficha de combate la tapaba. */
+    position: absolute;
+    z-index: 35;
+    top: 34px;
+    left: 50%;
+    width: min(520px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    pointer-events: none;
+    text-align: center;
+}
+.boss-bar.enraged {
+    --rot-mid: #e2472f;
+    --rot-low: #6b120c;
+}
+.boss-head {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    justify-content: center;
+    min-width: 0;
+    margin-bottom: 2px;
+}
+.boss-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font:
+        700 var(--fs-2xl) / 1.2 'FG Philosopher',
+        var(--serif);
+    color: #ffe7a6;
+    text-shadow:
+        0 1px 0 #6b3f10,
+        0 0 4px #000,
+        0 2px 5px #000;
+}
+.boss-phase {
+    flex: none;
+    font: 600 var(--fs-12) var(--sans);
+    color: #f0e2cf;
+    text-shadow:
+        0 0 3px #000,
+        0 1px 3px #000;
+}
+.boss-frame {
+    position: relative;
+    padding: 3px 16px;
+    animation: rot-open 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+    background: linear-gradient(180deg, var(--rot-hi), var(--rot-mid) 25%, var(--rot-low) 60%, var(--rot-mid));
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+.boss-frame::before,
+.boss-frame::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    rotate: 45deg;
+    background: linear-gradient(135deg, #ffc2b0, #d3222d 50%, #5e0a12);
+    box-shadow: 0 0 0 1px #3a1408;
+}
+.boss-frame::before {
+    left: 6px;
+}
+.boss-frame::after {
+    right: 6px;
+}
+.boss-meter.progress-bar {
+    min-height: 16px;
+    border: 1px solid #1a0b06;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #0e070a, #27131a);
+}
+.boss-meter .fill {
+    background: linear-gradient(180deg, #ff8a6a 0%, #dd3036 32%, #97121f 72%, #6b0a18 100%);
+    box-shadow: 0 0 8px rgba(255, 80, 60, 0.7);
+}
+.boss-meter .progress-text {
+    line-height: 16px;
+}

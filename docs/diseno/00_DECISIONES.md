@@ -335,3 +335,8 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Editor:** interfaz pulida, iconos propios, orientar piezas con teclas como en Blender, guía de uso, y como fin «crear mapas desde cero en nuestro juego a futuro».
 - **Navidad:** misiones propias, PNJ, «su propia familia de bichos y mazmorra». Entran las tres familias propuestas: juguetes del nacimiento, diablicos de la pascua y espíritus del frío (nombres provisionales).
 - **Código:** «mejor deja de hacer copias del proyecto o si las vas a hacer asegurate de trasladar los cambios a la principal».
+
+## Decisión del creador (2026-12-27): rótulos y duración de los efectos
+
+- **Rótulos:** los avisos de zona y mazmorra dejan la franja de patrones; «deberia tener un diseño con un marco animado bien pulido».
+- **Efectos:** «que por ejemplo no existan hechizos rotos como ese que demora mas el enfriemaiento del hechizo que el efecto que da». La Carga dura «al menos unos 30 segundos»; 30 s y las demás cifras son `PROPUESTA` (HZ-EFECTOS-01).

@@ -782,7 +782,7 @@ export type SessionEvent =
     /** PN1-10: la misión se quedó con objetos tuyos (se entregaron o se dejaron en un sitio). */
     | { type: 'questItemsTaken'; questId: string; itemId: string; quantity: number }
     /** Zonas con franja de niveles: el jugador entró en otra zona (la interfaz enseña el aviso). */
-    | { type: 'zoneEnter'; zoneId: string; name: string; levelMin: number; levelMax: number; safe: boolean }
+    | { type: 'zoneEnter'; zoneId: string; name: string; levelMin: number; levelMax: number; safe: boolean; dungeon?: boolean }
     /** Añadido en `muerte-botin`: acabó un combate con botín (la interfaz abre la ventana de botín). */
     | { type: 'spoils'; spoils: SpoilsView }
     /** MUE-01: el Pulso bajó a 20 o menos por primera vez (aviso de que el siguiente golpe mata). */

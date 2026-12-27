@@ -483,7 +483,7 @@ Esto cumple las reglas de la sección 4:
 
 ### Cambios a hechizos que ya existen
 
-- **Ganan Carga** (`selfStack` 25 %, máx. 2, 6 s; 10 s en Flecha de caza), uno por clase: Tajo sísmico, Chispa y Flecha de caza.
+- **Ganan Carga** (`selfStack` 25 %, máx. 2; 6 s en Chispa y 30 s en Tajo sísmico y Flecha de caza, creador 2026-12-27), uno por clase: Tajo sísmico, Chispa y Flecha de caza.
 - **Lluvia de flechas** baja de coste, de 50 a 24, porque el daño de hoy no paga ese coste.
 - **Carcaj final y Estero helado** intercambian nivel: el carcaj pasa al 200 y el estero al 165, como pedía el calendario.
 - Las cifras de daño pasan a `base + por nivel`. Lo marcado «(sin cambio)» conserva su efecto actual y solo cambia de escalera de rangos.
@@ -495,7 +495,7 @@ Esto cumple las reglas de la sección 4:
 | 1 | `ember_whirl` | Remolino de brasas | Fuego | Daño | círculo 3,2 m · cuerpo | 18 · 5 s | damage 13–17 + 0,11/nv · burn 3 s | 21 · 61 · 141 · 241 · 361 |
 | 1 | `iron_shout` | Rugido de hierro | Tierra | Potenc. | uno mismo | 10 · 16 s | status iron_shout (sin cambio) | 21 · 61 · 141 · 241 · 361 |
 | 2 | `ember_mine` | Mina de brasa | Fuego | Daño | círculo 1 m · 6 m | 14 · 6 s | trap → damage 10–14 + 0,09/nv · burn 3 s | 22 · 62 · 142 · 241 · 361 |
-| 3 | `fiery_slash` | Tajo sísmico — *gana Carga* | Tierra | Daño | uno · 1,8 m | 12 · 2,5 s | damage 15–21 + 0,14/nv · selfStack 25 %, máx. 2, 6 s (Carga) | 23 · 63 · 142 · 242 · 361 |
+| 3 | `fiery_slash` | Tajo sísmico — *gana Carga* | Tierra | Daño | uno · 1,8 m | 12 · 2,5 s | damage 15–21 + 0,14/nv · selfStack 25 %, máx. 2, 30 s (Carga) | 23 · 63 · 142 · 242 · 361 |
 | 5 | `searing_mark` | Marca abrasadora | Fuego | Daño | uno · 8 m | 10 · 4 s | damage 10–13 + 0,08/nv · burn 6 s | 25 · 65 · 144 · 242 · 361 |
 | 6 | `stunning_pommel` | Golpe aturdidor | Rayo | Control | uno · 1,8 m | 12 · 8 s | damage 11–14 + 0,09/nv · dazed | 26 · 66 · 144 · 243 · 361 |
 | 7 | `bulwark` | Baluarte de roca — *escudo por nivel* | Tierra | Defensa | uno mismo | 20 · 18 s | shield 20 + 5,5/nv, 8 s | 27 · 66 · 145 · 243 · 361 |

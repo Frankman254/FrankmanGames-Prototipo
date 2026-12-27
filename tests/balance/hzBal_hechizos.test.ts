@@ -86,6 +86,36 @@ describe('HZ-BAL: regla de enfriamientos', () => {
         }, 60_000);
 });
 
+describe('HZ-EFECTOS-01: ningún efecto se acaba antes de poder aprovecharlo (creador, 2026-12-27)', () => {
+    /** Defensas casi totales: son un instante a propósito y no siguen la regla de los potenciadores. */
+    const INSTANTS = ['time_echo', 'still_aegis', 'ward_ranged', 'ward_melee', 'regeneration'];
+    /** Estallido (+25 % de crítico): en 8 s caben varios disparos; con 12 el duelo entre dos Cazadores baja de 10 s. */
+    const BURSTS = ['macabre_shot'];
+
+    it('la Carga aguanta al menos tres vueltas del hechizo que la da', () => {
+        for (const s of Object.values(data.rpg.spells))
+            for (const e of s.effects)
+                if (e.type === 'selfStack') expect(e.duration, s.id).toBeGreaterThanOrEqual(3 * Math.max(s.cooldown, s.globalCooldown));
+    });
+
+    it('la carga estática dura más que el enfriamiento del hechizo que la pone', () => {
+        for (const s of classSpells)
+            for (const e of s.effects)
+                if (e.type === 'status' && e.statusId === 'static_charge')
+                    expect(e.duration ?? 0, s.id).toBeGreaterThan(s.cooldown + 1);
+    });
+
+    it('los potenciadores están activos al menos un tercio de lo que tardan en volver', () => {
+        for (const s of classSpells)
+            for (const e of s.effects) {
+                if (e.type !== 'status') continue;
+                const st = data.rpg.statuses[e.statusId]!;
+                if (st.kind !== 'buff' || INSTANTS.includes(st.id) || BURSTS.includes(s.id)) continue;
+                expect((e.duration ?? st.duration) / s.cooldown, s.id).toBeGreaterThanOrEqual(1 / 3);
+            }
+    });
+});
+
 describe('CREADOR-02: Flecha de caza con enfriamiento', () => {
     it('la carga dura más que la espera: lanzarla en cuanto vuelve sigue sumando daño', () => {
         const s = data.rpg.spells['hunter_arrow']!;

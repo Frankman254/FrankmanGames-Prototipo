@@ -632,6 +632,7 @@ export class CryptScene {
             levelMin: f.def.levelMin,
             levelMax: f.def.levelMax,
             safe: false,
+            dungeon: true,
         });
         this.host.floorEntered?.(def.id, index, index === def.floors.length - 1);
     }

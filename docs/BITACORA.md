@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-27 · ROTULOS-01 y HZ-EFECTOS-01: avisos con marco y efectos que duran (Claude coordinador)
+
+- **Avisos grandes** con placa oscura, canto de oro que se abre y brilla, emblema según el tipo y gema con el color de la zona. Sustituyen a la franja de patrones. La Plaza de la Navidad también se anuncia.
+- **Barra del jefe** con el mismo canto, para el guardián de cualquier mazmorra y el jefe de campo; antes solo salía con la Matriarca. Arreglado: la ficha de combate la tapaba, porque la cola de arriba no la veía.
+- **Repaso de los 108 hechizos:** Tajo sísmico nunca acumulaba (6 s de Carga con 6 s de enfriamiento) y la carga estática tampoco. Cifras en `docs/diseno/08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md`; tres pruebas nuevas guardan la regla.
+- La prueba que fijaba en 10 s la Carga de Flecha de caza pasa a 30 s, y `jl316` busca el marco en vez de la franja, por los cambios del creador.
+- Sin comprobar en Windows. Evidencia: `work/claude-lote29/qa/shots/` (`rot*`, `hz-carga`).
+
 ## 2026-12-27 · NAV-VIDA-01: la isla de Navidad con familias, vecinos, misiones y mazmorras (Claude coordinador)
 
 - **Tres rincones**, uno por familia, elegidas por el creador: juguetes del nacimiento al sur (niveles 5–6), diablicos de la pascua al oeste (10–12) y espíritus del frío al este (16–18). 22 bichos reaparecen cada 60 s.
@@ -1370,3 +1378,8 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 
 - Pulgar y dedos retrabajados en ambos lados para los seis héroes. Nueve acciones editables por personaje en `work/codex-manos-01/editables/`, con clips originales y jerarquía verificados. Autoría FrankmanGames y Codex, licencia propia.
 - Comparación antes y después en `work/codex-manos-01/vanguardia.jpg` y `seis_heroes.jpg`. El visor Electron compara la malla de juego con las poses calibradas, incluida la prueba con dos bastones. Queda reproducir la captura con los guantes y el equipo exactos tras la integración.
+
+## 2026-12-27 · CDX-MANOS-02 (Codex)
+
+- Cuerpos reparados en `work/codex-manos-malla/`. Los tres cuerpos masculinos tenían dos costuras de 26 bordes abiertos por personaje; se soldaron y se suavizó la flexión de muñeca en los seis modelos. Los modelos alternativos comparten la anatomía continua y el guante de la Diablica se ajusta a la misma superficie. Autoría FrankmanGames y Codex, adaptación propia sobre las bases VRoid CC0 ya registradas.
+- `vanguardia.jpg` y `validacion.log` documentan la comparación antes y después, con las poses vigentes y 144 capturas. La integración de malla se encola antes de CDX-MANOS-01.
