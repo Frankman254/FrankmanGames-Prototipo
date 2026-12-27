@@ -20,6 +20,8 @@ import type { GatherView } from '../render/gatherView';
 import type { LandmarkView } from '../render/landmarkView';
 import type { NpcView } from '../render/npcView';
 import type { ResurrectorView } from '../render/resurrectorView';
+import type { GrassBlocksView } from '../render/grassBlocksView';
+import { isGrassBlock } from '../world/scatter';
 import type { VegetationView } from '../render/vegetationView';
 import type { WaterView } from '../render/waterView';
 import { refreshWorldObstacles, type Overworld } from '../world/overworld';
@@ -41,6 +43,7 @@ export interface ApplyHost {
         landmarks: LandmarkView;
         resurrector: ResurrectorView;
         vegetation: VegetationView;
+        grassBlocks: GrassBlocksView;
     };
     /** Piedras y lanchas nuevas (`stones.json`): `main.ts` rehace su estado y su vista. */
     applyStones(raw: unknown): void;
@@ -178,7 +181,7 @@ export function applyHotEdits(
     // — Vistas ligadas a las mallas de vegetación.
     if (plan.vegetation) {
         const props = ow.vegetation.props;
-        const landmarks = props.filter((p) => p.kind === 'landmark' && p.model);
+        const landmarks = props.filter((p) => p.kind === 'landmark' && p.model && !isGrassBlock(p));
         void host.views.landmarks.setDefs([
             ...landmarks.map((p) => {
                 const afloat = ow.def.structures.afloat[p.model!];
@@ -199,6 +202,7 @@ export function applyHotEdits(
                 .map(naturePlacement),
         ]);
         host.views.vegetation.refreshProps();
+        host.views.grassBlocks.rebuild();
         host.refreshPropSolids();
     }
 

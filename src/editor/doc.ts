@@ -9,6 +9,8 @@ import { formatLike } from './jsonFormat';
 import { brush, paintFromData, paintToData, type BrushMode, type PaintState } from './navBrush';
 
 import { FILE_IDS, type FileId } from './files';
+import { BLOCK_METERS, BLOCK_STYLES } from '../world/grassBlocks';
+import { GRASS_BLOCK_MODEL } from '../world/scatter';
 import ambientJson from '../../data/ambient.json';
 
 export { EDITOR_FILES, FILE_IDS, type FileId } from './files';
@@ -24,6 +26,12 @@ const PROP_DEFAULTS: Record<string, { w: number; d: number }> = {
 const PROP_HEIGHT: Record<string, number> = { house: 4.4, log: 0.9, boulder: 2, lamp: 3.1 };
 /** Modelos que ya salen por su kind (la farola es la lámpara); no se repiten en la paleta. */
 const KNOWN_PROPS = ['farola'];
+/** PASTO-BLOQUES-01: el GLB no se ofrece entero; cada bloque de 4 × 4 m es su propia pieza, que se pisa. */
+const BLOCK_LABEL: Record<string, string> = {
+    grama_densa: 'pasto tupido (4 × 4 m)',
+    grama_baja: 'pasto bajo (4 × 4 m)',
+    grama_borde: 'pasto de orilla (4 × 4 m)',
+};
 /** Modelos de landmark grande sin piezas en ambient.json — usan esta huella fija. */
 const LARGE_MODEL_FOOTPRINT: Record<string, { w: number; d: number }> = {
     castillo: { w: 10, d: 10 },
@@ -928,9 +936,10 @@ export class EditorDoc {
     }
 
     palette(): PaletteEntry[] {
-        const out: PaletteEntry[] = Object.keys(PROP_DEFAULTS).map((k) => ({ id: `prop:${k}`, label: k }));
+        const out: PaletteEntry[] = BLOCK_STYLES.map((b) => ({ id: `pasto:${b}`, label: BLOCK_LABEL[b]! }));
+        for (const k of Object.keys(PROP_DEFAULTS)) out.push({ id: `prop:${k}`, label: k });
         for (const m of this.models) {
-            if (m.startsWith('_') || KNOWN_PROPS.includes(m)) continue;
+            if (m.startsWith('_') || KNOWN_PROPS.includes(m) || m === GRASS_BLOCK_MODEL || m === 'grama_matas') continue;
             out.push({ id: `model:${m}`, label: m });
         }
         for (const [id, k] of Object.entries(this.veg.kinds)) {
@@ -953,6 +962,10 @@ export class EditorDoc {
         let key: string | null = null;
         if (t === 'prop' && PROP_DEFAULTS[kind!]) {
             this.veg.props.push({ kind: kind!, x, y, ...PROP_DEFAULTS[kind!]!, rotDeg: 0 });
+            key = `prop:${this.veg.props.length - 1}`;
+        } else if (t === 'pasto') {
+            const side = BLOCK_METERS;
+            this.veg.props.push({ kind: 'landmark', model: GRASS_BLOCK_MODEL, node: kind!, x, y, w: side, d: side, rotDeg: 0 });
             key = `prop:${this.veg.props.length - 1}`;
         } else if (t === 'model') {
             const footprint = getModelFootprint(kind!);

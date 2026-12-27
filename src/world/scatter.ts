@@ -110,8 +110,16 @@ export interface PropSolid {
     d: number;
 }
 
+/** PASTO-BLOQUES-01: modelo de los bloques de pasto; se pisan y siguen el terreno (src/world/grassBlocks.ts). */
+export const GRASS_BLOCK_MODEL = 'grama_modular';
+
+export function isGrassBlock(p: { model?: string }): boolean {
+    return p.model === GRASS_BLOCK_MODEL;
+}
+
 /** Rectángulos que bloquean el paso de un prop: sus `solids` girados, o la huella entera. */
 export function propObstacles(p: {
+    model?: string;
     x: number;
     y: number;
     w: number;
@@ -119,6 +127,7 @@ export function propObstacles(p: {
     rotDeg: number;
     solids?: readonly PropSolid[];
 }): RectObstacle[] {
+    if (isGrassBlock(p)) return [];
     if (!p.solids || p.solids.length === 0) return [{ x: p.x, y: p.y, w: p.w, d: p.d }];
     const rad = (p.rotDeg * Math.PI) / 180;
     const cos = Math.round(Math.cos(rad));
@@ -353,7 +362,7 @@ export function scatterRegion(
     const obstacles: RectObstacle[] = [];
     // Los que bloquean comparten separación entre tipos (ningún árbol dentro de una roca).
     const occ = new Occupancy(4);
-    for (const p of veg.props) occ.add(p.x, p.y, Math.hypot(p.w, p.d) / 2);
+    for (const p of veg.props) if (!isGrassBlock(p)) occ.add(p.x, p.y, Math.hypot(p.w, p.d) / 2);
     const margin = dryAbove === null ? 2 : 0; // la parcela sola no planta en su borde exterior
     const excluded = (id: string, x: number, z: number): boolean =>
         veg.exclusions.some(
@@ -411,7 +420,7 @@ export function scatterRegion(
                 // cubre la orilla donde se lanza (PN1-22, aviso de Oficios en el estanque de Iguanera).
                 const crown = tree ? veg.treeClearance.ponds : 0;
                 if (terrain.ponds.some((p) => pondReach(p, x, z) < p.radius + (p.clear ?? p.shore + 1) + crown)) continue;
-                if (veg.props.some((p) => insideRect({ x, y: z }, p, 0.8))) continue;
+                if (veg.props.some((p) => insideRect({ x, y: z }, p, 0.8) && (k.shape === 'grass' || !isGrassBlock(p)))) continue;
                 // CLA-CASA2: en los lotes de la urbanización sólo hierba; en la calle, nada.
                 // Árboles y arbustos más lejos, para que la copa no tape la calzada ni el lote.
                 const copa = k.shape === 'grass' ? 0 : 3;

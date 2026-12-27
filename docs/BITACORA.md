@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-26 · PASTO-BLOQUES-01 y una sola Piedra en Villa Raspadura (Claude coordinador)
+
+- Los bloques de pasto de 4 × 4 m de Codex cubren Villa Raspadura e Iguanera en lugar del pasto suelto. Cada mata se apoya en el terreno y se saltan senderos, casas, Piedras, charcas y arena. Se dibujan hasta 60 m del jugador y se sueltan al alejarse.
+- Coste en el Mac: cerca de 1 ms por fotograma; de 84 a 107 fps. Obedece a la densidad de vegetación de Opciones. Sin comprobar en Windows.
+- La Navidad ya no tiene Piedra en el pueblo: sale en la lista de la de Villa Raspadura. Ida y vuelta probadas con clics.
+- Editor (F12): los tres bloques se colocan, se pisan y se guardan. El panel de abajo enseñaba en el mundo exterior piezas de mazmorra que ahí no hacían nada; ahora enseña las del mundo.
+- Cambió la prueba de NAV-03 que pedía la segunda Piedra, por la regla nueva del creador.
+- Evidencia: `work/claude-lote28/qa/shots/`.
+
 ## 2026-12-24 · Lo demás que entregó Codex, en el juego (Claude coordinador)
 
 - Integrados CDX-VIEJO-06…12, CDX-MASC-03, CDX-PUL-01d, CDX-GRAMA-01, AGARRE-ARMAS-01a y CDX-NAV-02. Vistos en Electron: `work/claude-lote27/qa/shots/`.

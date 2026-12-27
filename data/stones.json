@@ -9,7 +9,6 @@
   "start": "iguanera",
   "stones": [
     { "id": "raspadura", "name": "Piedra Pintada de Villa Raspadura", "x": 131, "y": 118 },
-    { "id": "navidad", "name": "Piedra Pintada de la Navidad", "x": 128, "y": 130 },
     { "id": "garza", "name": "Piedra Pintada del Charco de la Garza", "x": 96, "y": 172 },
     { "id": "bajareque", "name": "Piedra Pintada de Guararé", "x": 182, "y": 56 },
     { "id": "iguanera", "name": "Piedra Pintada de Iguanera", "x": 628, "y": 244, "face": { "x": 618, "y": 232 } },
@@ -33,6 +32,10 @@
     { "id": "llano_tugru", "name": "Piedra Pintada de Llano Tugrú", "x": -1382, "y": 1062 },
     { "id": "bocas_torito", "name": "Piedra Pintada de Bocas del Torito", "x": -1972, "y": 2053 },
     { "id": "david", "name": "Piedra Pintada de Davíd", "x": -2168, "y": 1006 }
+  ],
+  "_destinations": "Mapas aparte sin piedra propia en el mundo: salen en la lista de la Piedra `from` y se vuelve a ella. La de la Navidad tenía su piedra en la plaza; el creador pidió dejar una sola en Villa Raspadura (2026-12-26).",
+  "destinations": [
+    { "id": "navidad", "name": "Piedra Pintada de la Navidad", "from": "raspadura" }
   ],
   "_boats": "Lanchas (PN1-06): una sola lancha va y viene con Nena. Clic en el casco de la lancha, o «Vamos.» en el diálogo de Nena: el jugador va al punto de subida (x, y), Nena sube, la lancha sigue `via` hasta el atraque (`boat`) del otro muelle y lo deja en `to`, unos metros muelle adentro. Nena espera en `boatman`. El primer cruce no se cobra; después, `fare` monedas (PROPUESTA).",
   "boats": [

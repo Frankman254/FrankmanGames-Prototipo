@@ -91,6 +91,14 @@ function material(
     return m;
 }
 
+/** Pasto de Codex: color por vértice, hoja a dos caras y viento de hierba. */
+export function grassMaterial(scene: Scene, name: string, wind: number): StandardMaterial {
+    const m = material(scene, name, [1, 1, 1], wind);
+    m.backFaceCulling = false;
+    m.twoSidedLighting = true;
+    return m;
+}
+
 /** Material que se recorta alrededor de los personajes cuando los tapa (árboles, rocas, casas). */
 function occluding(m: StandardMaterial): StandardMaterial {
     new OcclusionPlugin(m);

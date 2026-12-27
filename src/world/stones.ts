@@ -85,6 +85,12 @@ export function faceYawDeg(z: StoneDef, from: { x: number; y: number }): number 
     return (Math.atan2(z.face.x - from.x, z.face.y - from.y) * 180) / Math.PI;
 }
 
+export interface StoneDestination {
+    id: string;
+    name: string;
+    from: string;
+}
+
 export interface StonesDef {
     activateRadius: number;
     coordCellMeters: number;
@@ -93,6 +99,8 @@ export interface StonesDef {
     /** Piedra donde empieza un personaje nuevo (por defecto, home). */
     start: string;
     stones: StoneDef[];
+    /** Mapas aparte sin piedra propia en el mundo: salen en la lista de la Piedra `from`. */
+    destinations: StoneDestination[];
 }
 
 export function parseStones(raw: unknown): StonesDef {
@@ -118,12 +126,21 @@ export function parseStones(raw: unknown): StonesDef {
     if (!ids.has(home)) r.fail('home', `piedra desconocida "${home}"`);
     const start = o['start'] === undefined ? home : r.str(o, 'start');
     if (!ids.has(start)) r.fail('start', `piedra desconocida "${start}"`);
+    const destinations = (o['destinations'] === undefined ? [] : r.arr(o, 'destinations')).map((v, i) => {
+        const c = r.child(`destinations.${i}`);
+        const d = c.obj(v);
+        const out = { id: c.str(d, 'id'), name: c.str(d, 'name'), from: c.str(d, 'from') };
+        if (ids.has(out.id)) c.fail('id', `id repetido "${out.id}"`);
+        if (!ids.has(out.from)) c.fail('from', `piedra desconocida "${out.from}"`);
+        return out;
+    });
     return {
         activateRadius: r.num(o, 'activateRadius', { min: 0.5, max: 20 }),
         coordCellMeters: r.num(o, 'coordCellMeters', { min: 1, max: 256 }),
         home,
         start,
         stones,
+        destinations,
     };
 }
 

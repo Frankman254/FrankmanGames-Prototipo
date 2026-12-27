@@ -495,6 +495,27 @@ class AssetBrowser {
         const filter = s.assetFilter.trim().toLowerCase();
         const category = s.assetCategory;
 
+        // Mundo exterior: las piezas de su paleta. Los prefabs de abajo son de mazmorra y aquí no hacen nada.
+        const outdoors = s.palette.length > 0;
+        this.el.querySelector<HTMLElement>('.ed-assets-categories')!.style.display = outdoors ? 'none' : '';
+        if (outdoors) {
+            for (const p of s.palette) {
+                if (filter && !p.label.toLowerCase().includes(filter)) continue;
+                const card = el('div', 'ed-asset-card');
+                const name = el('div', 'ed-asset-name');
+                name.textContent = p.label;
+                card.append(name);
+                card.title = `${p.label} (clic aquí y luego en el suelo)`;
+                card.addEventListener('click', () => {
+                    this.act.palette(p.id);
+                    this.act.tool('add');
+                });
+                if (s.paletteId === p.id) card.classList.add('on');
+                grid.append(card);
+            }
+            return;
+        }
+
         // Determinar qué kinds mostrar usando PrefabRegistry
         let entries = prefabRegistry.getAll();
         if (category) {

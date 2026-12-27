@@ -2,6 +2,7 @@
 // asientan en el terreno. Una sola lista para tres usos: las plataformas que aplanan el
 // suelo bajo cada huella (`terrain.pads`), la altura a la que se dibuja cada pieza y la
 // auditoría que comprueba que ninguna queda enterrada ni flotando. Puro: sin DOM ni render.
+import { isGrassBlock } from './scatter';
 import type { PadDef } from './terrain';
 
 export interface Vec2 {
@@ -89,6 +90,8 @@ export function listStructures(src: StructureSources, rules: StructureRules): St
     const out: Structure[] = [];
     const seatFor = (w: number, d: number): SeatRule => (Math.min(w, d) >= rules.padMinSize ? 'pad' : 'point');
     for (const p of src.props) {
+        // El pasto en bloques sigue el terreno: no lo aplana ni se asienta.
+        if (isGrassBlock(p)) continue;
         const id = `${p.model ?? p.kind}@${p.x},${p.y}`;
         const base = { id, kind: p.kind, x: p.x, y: p.y, w: p.w, d: p.d, ...(p.model ? { model: p.model } : {}) };
         const afloat = p.model ? rules.afloat[p.model] : undefined;

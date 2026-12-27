@@ -98,6 +98,7 @@ describe('RJ-35: ciclo de vida de escenas y World', () => {
             ground: new TransformNode('ground', scene),
             rig: { zoom: 28, jumpTo: vi.fn(), blockers: [], blockerMode: 'ray', distanceCap: null },
             vegetation: { solids: [], setVisible: vi.fn() },
+            grassBlocks: { solids: [], setVisible: vi.fn() },
             ambient: { setVisible: vi.fn() },
             atmosphere: { setInterior: vi.fn() },
         };

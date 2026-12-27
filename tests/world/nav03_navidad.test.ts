@@ -1,4 +1,4 @@
-// NAV-03: mapa de Navidad (data/navidad.json) — mapa aparte con su Piedra Pintada de entrada en Villa
+// NAV-03: mapa de Navidad (data/navidad.json) — mapa aparte al que se llega desde la Piedra Pintada de Villa
 // Raspadura y su piedra de vuelta en la plaza; cada pieza es un nodo de navidad.glb y todo se recorre
 // andando desde la llegada.
 import { readFileSync } from 'fs';
@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import stonesJson from '../../data/stones.json';
 import enContent from '../../data/i18n/en.content.json';
 import { NavGrid } from '../../src/sim/navGrid';
+import { parseStones } from '../../src/world/stones';
 import { BARRIADA } from '../../src/world/barriada';
 import {
     NAVIDAD,
@@ -63,13 +64,21 @@ describe('NAV-03 mapa de Navidad', () => {
         expect(nodes.has('guirnalda')).toBe(true);
     });
 
-    it('la Piedra Pintada `navidad` existe en el mundo, cerca de la de Villa Raspadura, con nombre en inglés', () => {
-        const stones = stonesJson.stones as Array<{ id: string; name: string; x: number; y: number }>;
-        const nav = stones.find((s) => s.id === NAVIDAD_STONE);
-        const ras = stones.find((s) => s.id === 'raspadura')!;
-        expect(nav, 'falta la piedra navidad en data/stones.json').toBeDefined();
-        expect(Math.hypot(nav!.x - ras.x, nav!.y - ras.y)).toBeLessThan(40);
+    // Regla cambiada por el creador (2026-12-26): «hay 2 piedras de teletransporte en villa raspadura
+    // hay que dejar solo una». La Navidad ya no tiene piedra en el pueblo: sale en la lista de la suya.
+    it('se llega desde la Piedra de Villa Raspadura, que es la única del pueblo, con nombre en inglés', () => {
+        const def = parseStones(stonesJson);
+        const ras = def.stones.find((s) => s.id === 'raspadura')!;
+        expect(def.stones.filter((s) => Math.hypot(s.x - ras.x, s.y - ras.y) < 60).map((s) => s.id)).toEqual(['raspadura']);
+        const nav = def.destinations.find((d) => d.id === NAVIDAD_STONE);
+        expect(nav?.from).toBe('raspadura');
         expect((enContent as Record<string, string>)[nav!.name]).toBeTruthy();
+    });
+
+    it('un destino necesita una piedra que exista y un id propio', () => {
+        const bad = (d: object) => () => parseStones({ ...stonesJson, destinations: [d] });
+        expect(bad({ id: 'navidad', name: 'N', from: 'nada' })).toThrow(/desconocida/);
+        expect(bad({ id: 'raspadura', name: 'N', from: 'raspadura' })).toThrow(/repetido/);
     });
 
     it('la piedra de vuelta y la llegada están dentro, en el paseo, y la llegada es pisable', () => {

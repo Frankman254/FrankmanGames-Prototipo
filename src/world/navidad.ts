@@ -1,13 +1,13 @@
 // NAV-03 (creador, 2026-11-27: «me gustaria armar un mapa estilo navidad […]»; «el mapa de navidad
 // recuerda ponerle una piedra de teletransporte»). Mapa aparte como la barriada (docs/COMO_CREAR.md §3.2):
-// se llega por la Piedra Pintada `navidad` de Villa Raspadura y se sale por la piedra de su plaza.
+// se llega eligiéndolo en la lista de la Piedra Pintada de Villa Raspadura y se sale por la piedra de su plaza.
 // Puro: lo usan la escena, el dibujo y las pruebas. Todo lo que devuelve está en metros del mundo
 // (zona + `origen`). Las piezas son nodos de assets/models/navidad.glb (NAV-02).
 import navidadJson from '../../data/navidad.json';
 import type { RectObstacle } from '../sim/navGrid';
 import type { Vec2 } from '../core/vec2';
 
-/** Piedra Pintada del mapa del mundo que lleva al mapa de Navidad (data/stones.json). */
+/** Destino de la Piedra Pintada de Villa Raspadura que lleva aquí (data/stones.json → destinations). */
 export const NAVIDAD_STONE = 'navidad';
 
 interface Sitio {

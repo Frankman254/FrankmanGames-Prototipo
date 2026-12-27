@@ -323,3 +323,8 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Barras:** «las 3 barras permitidas de hechizos son insuficientes para la cantidad total de hechizos del juego por clase». Pasan a cinco filas, con acceso desde la mano izquierda.
 - **Conjuntos:** «tendriamos que agregar sistema de conjuntos de objetos y hechizos». Cinco por personaje; el número es `PROPUESTA`.
 - **Crítico:** «la animacion del critico solo debe salir encima del personaje que lanza el hechizo no en el que lo recibe».
+
+## Decisión del creador (2026-12-26): pasto en bloques y una Piedra por pueblo
+
+- **Pasto:** los bloques de pasto van en Iguanera y Villa Raspadura, «ya que si se ve mejor que el pasto suelto que tenemos ahorita».
+- **Piedras:** «hay 2 piedras de teletransporte en villa raspadura hay que dejar solo una». La Navidad se elige en la lista de esa Piedra.

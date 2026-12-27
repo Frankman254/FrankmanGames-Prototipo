@@ -59,7 +59,7 @@ Reparto habitual:
 
 ### 3.2 Mapa aparte, al que se llega por una Piedra Pintada
 Es el patrón de la barriada de Praderas del Norte (CLA-BARR1). Lo sigue el mapa de Navidad (NAV-01…04).
-- **Datos:** `data/<mapa>.json` (`PROPUESTA`) con calles, lotes, piezas y punto de llegada. La piedra de entrada va en `data/stones.json`.
+- **Datos:** `data/<mapa>.json` (`PROPUESTA`) con calles, lotes, piezas y punto de llegada. La entrada va en `data/stones.json`: una piedra propia en `stones` o, si el pueblo ya tiene una, un destino en `destinations` que sale en su lista (así la Navidad).
 - **Código:**
   - `src/world/<mapa>.ts`: trazado puro, con sólidos, inicio y piedra de salida, como `barriada.ts`;
   - `src/render/<mapa>View.ts`: dibujo, como `barriadaView.ts`;

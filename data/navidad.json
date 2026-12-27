@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "NAV-01 (creador, 2026-11-27: «me gustaria armar un mapa estilo navidad […]»; «el mapa de navidad recuerda ponerle una piedra de teletransporte»). Mapa aparte, como la barriada (docs/COMO_CREAR.md §3.2): se llega por la Piedra Pintada `navidad` de la plaza de Villa Raspadura y se vuelve o se viaja con la Piedra Pintada propia del mapa. Metros de la zona (se suma `origen`); rotDeg 0 = fachada a −y. Nombre, nieve y apertura (todo el año o solo en diciembre) los decide el creador: de momento nieve ligera, abierto siempre y sin misiones, objetos ni cifras nuevas. Modelos en assets/models/navidad.glb (NAV-02).",
+  "_nota": "NAV-01 (creador, 2026-11-27: «me gustaria armar un mapa estilo navidad […]»; «el mapa de navidad recuerda ponerle una piedra de teletransporte»). Mapa aparte, como la barriada (docs/COMO_CREAR.md §3.2): se llega eligiendo la Navidad en la lista de la Piedra Pintada de Villa Raspadura y se vuelve o se viaja con la Piedra Pintada propia del mapa. Metros de la zona (se suma `origen`); rotDeg 0 = fachada a −y. Nombre, nieve y apertura (todo el año o solo en diciembre) los decide el creador: de momento nieve ligera, abierto siempre y sin misiones, objetos ni cifras nuevas. Modelos en assets/models/navidad.glb (NAV-02).",
   "nombre": "Plaza de la Navidad (provisional)",
   "origen": {
     "x": 7000,

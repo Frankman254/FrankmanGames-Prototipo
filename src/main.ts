@@ -22,6 +22,7 @@ import { ZoneBorderView } from './render/zoneBorderView';
 import { housePlacement, landmarkPiece, LandmarkView, naturePlacement } from './render/landmarkView';
 import { StoneView } from './render/stoneView';
 import { WeatherView } from './render/weatherView';
+import { isGrassBlock } from './world/scatter';
 import { NAVIDAD, NAVIDAD_STONE } from './world/navidad';
 import { WEATHER_KINDS } from './data/zonesSchema';
 import { StoneBook, faceYawDeg, mapCoords, parseStones, prepareStoneArrival, stoneObstacles, type StoneDef } from './world/stones';
@@ -273,7 +274,7 @@ if (!benchMode) {
     // PN1-06: los atraques de lancha de vegetation.json sólo sirven al asiento de estructuras; la
     // lancha que se ve es una y la pone abajo `boats` (data/stones.json).
     const placed = loadWorldData().vegetation.props.filter(
-        (p) => p.kind === 'landmark' && p.model && p.model !== 'lancha',
+        (p) => p.kind === 'landmark' && p.model && p.model !== 'lancha' && !isGrassBlock(p),
     );
     void landmarks.add([
         ...placed.map((p) => {
@@ -390,6 +391,12 @@ const arriveAt = (z: StoneDef): { x: number; y: number } => {
     return prepared.arrival;
 };
 let stones = new StoneBook(stonesDef);
+/** Piedra de un id, o la que da paso a un destino sin piedra propia (con el nombre del destino). */
+const stoneOrDestination = (id: string): StoneDef | undefined => {
+    const d = stonesDef.destinations.find((x) => x.id === id);
+    const z = stones.get(d?.from ?? id);
+    return z && d ? { ...z, name: d.name } : z;
+};
 stoneView.build(stonesDef.stones, stoneAt);
 /** Piedra Pintada a la que se va andando tras hacerle clic (al llegar se abre la lista). */
 let stoneTarget: string | null = null;
@@ -555,6 +562,11 @@ function openStones(): void {
         current: z.id === atStone?.id,
         home: z.id === home,
     }));
+    // Mapas aparte sin piedra propia: salen debajo de la Piedra a la que pertenecen.
+    for (const d of stonesDef.destinations) {
+        const at = list.findIndex((z) => z.id === d.from);
+        if (at >= 0) list.splice(at + 1, 0, { id: d.id, name: d.name, current: false, home: false });
+    }
     const saveHome = atStone
         ? {
               name: atStone.name,
@@ -569,9 +581,9 @@ function openStones(): void {
     menus?.pickStone(
         list,
         (id) => {
-            const z = stones.get(id);
+            const z = stoneOrDestination(id);
             if (!z) return;
-            if (all && !stones.knows(id)) {
+            if (all && !stones.knows(id) && stones.get(id)) {
                 stones.progress.known.push(id);
                 saveStones();
             }
@@ -589,9 +601,9 @@ function openStones(): void {
                 () => {
                     teleport(destination);
                     // CLA-BARR1: la piedra de Praderas del Norte lleva al mundo aparte.
-                    if (z.id === BARRIADA_STONE) houses?.enterBarriada(destination);
-                    // NAV-03: la Piedra Pintada de la Navidad lleva al mapa de Navidad, que está aparte.
-                    if (z.id === NAVIDAD_STONE) houses?.enterNavidad(destination);
+                    if (id === BARRIADA_STONE) houses?.enterBarriada(destination);
+                    // NAV-03: «Navidad» de la lista lleva a su mapa, que está aparte.
+                    if (id === NAVIDAD_STONE) houses?.enterNavidad(destination);
                 },
             );
         },
@@ -717,6 +729,7 @@ const crypt = benchMode
 function switchInterior(inside: boolean, outdoor = false): void {
     view.ground.setEnabled(!inside);
     view.vegetation.setVisible(!inside);
+    view.grassBlocks.setVisible(!inside);
     view.ambient.setVisible(!inside);
     landmarks.setVisible(!inside);
     streetView?.setVisible(!inside);
@@ -794,7 +807,7 @@ function pushExtraSolids(): void {
     }
     extraSolids = [];
     // Una huella con cajas propias se camina por dentro (la Piedra de los cangrejos): no tapa la cámara.
-    for (const p of overworld.vegetation.props.filter((q) => q.kind === 'landmark' && q.model && !q.solids)) {
+    for (const p of overworld.vegetation.props.filter((q) => q.kind === 'landmark' && q.model && !q.solids && !isGrassBlock(q))) {
         extraSolids.push({
             x: p.x,
             z: p.y,
@@ -999,6 +1012,7 @@ function editorApply(
                         landmarks,
                         resurrector: resurrectorView,
                         vegetation: view.vegetation,
+                        grassBlocks: view.grassBlocks,
                     },
                     applyStones: applyStonesJson,
                     refreshMap: refreshMapWorld,
@@ -1670,11 +1684,11 @@ if (import.meta.env.DEV) {
             skipRide: () => boatRide?.skip(),
             /** Pruebas: mismo destino seguro que el menú de una Piedra Pintada. */
             travelStone: (id: string) => {
-                const z = stonesDef.stones.find((s) => s.id === id);
+                const z = stoneOrDestination(id);
                 if (!z) return;
                 teleport(arriveAt(z));
-                if (z.id === BARRIADA_STONE) houses?.enterBarriada(arriveAt(z));
-                if (z.id === NAVIDAD_STONE) houses?.enterNavidad(arriveAt(z));
+                if (id === BARRIADA_STONE) houses?.enterBarriada(arriveAt(z));
+                if (id === NAVIDAD_STONE) houses?.enterNavidad(arriveAt(z));
             },
             /** Pruebas: el modo edición y su aplicación en caliente, sin pasar por el POST de guardar. */
             editor,

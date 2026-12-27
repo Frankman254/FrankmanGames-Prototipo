@@ -60,6 +60,7 @@ import { TerrainView } from './terrainView';
 import type { WorldStream } from '../world/stream';
 import { groundTintAt } from '../world/scatter';
 import { tr } from '../i18n';
+import { GrassBlocksView } from './grassBlocksView';
 import { buildVegetation, type VegetationView } from './vegetationView';
 import { visibleEnemyLabelIds } from './enemyLabels';
 import { FairyView } from './fairyView';
@@ -117,6 +118,7 @@ export class ArenaView {
      */
     readonly groundExact: { sample(x: number, z: number): number };
     readonly vegetation: VegetationView;
+    readonly grassBlocks: GrassBlocksView;
     readonly ambient: AmbientView;
     readonly atmosphere: Atmosphere;
     readonly assets: AssetCache;
@@ -209,6 +211,7 @@ export class ArenaView {
         this.sea = new SeaView(this.scene, overworld.atlas.seaLevel, this.ground);
         this.stream = overworld.stream;
         this.vegetation = buildVegetation(this.scene, overworld, overworld.detail);
+        this.grassBlocks = new GrassBlocksView(this.scene, overworld);
 
         // Personajes: procedurales o glTF según data/assets.json.
         const chars = overworld.characters;
@@ -296,10 +299,12 @@ export class ArenaView {
     applyGraphics(g: GraphicsQuality): void {
         this.atmosphere.setShadowQuality(g.shadows);
         this.vegetation.setDensity(g.vegetationDensity);
+        this.grassBlocks.setDensity(g.vegetationDensity);
         this.ambient.setDensity(g.vegetationDensity);
         // El plano lejano llega a las cordilleras; lo que dibuja cada cosa lo decide su anillo.
         this.rig.camera.maxZ = FAR_PLANE;
         this.vegetation.setRange(g.viewDistance / REFERENCE_VIEW);
+        this.grassBlocks.setRange(g.viewDistance / REFERENCE_VIEW);
         this.ambient.setRange(g.viewDistance / REFERENCE_VIEW);
         // Niebla exponencial al ~95 % en el plano lejano: exp(-(d·k)²) = 0,05 → d·k ≈ 1,73.
         this.atmosphere.minFogDensity = 1.73 / g.viewDistance;
@@ -578,6 +583,7 @@ export class ArenaView {
         );
         const focus = this.rig.camera.position;
         this.vegetation.update(frameSeconds, p.pos.x, p.pos.y);
+        this.grassBlocks.update(frameSeconds, p.pos.x, p.pos.y);
         this.ambient.update(frameSeconds, p.pos.x, p.pos.y);
         if (this.ground.isEnabled()) {
             // En vuelo se ve más lejos: más páginas cargadas, plano lejano más allá y menos bruma.

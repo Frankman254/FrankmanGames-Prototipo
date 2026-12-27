@@ -20,7 +20,7 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 - Satos, Trampero, Curandero, Diablico Sucio, gallotes, Talingo, Matón, Sacristán y los monstruos propios de la cripta usan los modelos nuevos. Ratas, guardianes y brutos cambian de aspecto en los pisos 31 y 71.
 - El zorro de compañía tiene seis aspectos que se eligen en su amuleto, igual que el búho y la tortuga. El lobo espiritual trae seis, pero sale siempre con el suyo: es una invocación temporal, sin amuleto.
-- El pasto del terreno son matas modeladas (`src/render/grassTufts.ts`). Los módulos de 4 × 4 m todavía no sirven en el editor: colocaría las tres piezas encimadas y sólidas.
+- El pasto del terreno son matas modeladas (`src/render/grassTufts.ts`). En Villa Raspadura e Iguanera va en bloques de 4 × 4 m (`src/world/grassBlocks.ts`, `data/grass_blocks.json`), que también se colocan en el editor. En Villa Raspadura hay una sola Piedra; la Navidad sale en su lista.
 - Cada arma se coge por la marca de agarre de su modelo (`Grip_*` en `equipo.glb`).
 - La casa, el taller, el salón, el banco y la plaza de Navidad usan las piezas nuevas.
 - Evidencia: `work/claude-lote27/qa/shots/`. Falta el visto bueno del creador y la prueba en Windows.
