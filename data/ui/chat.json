@@ -7,7 +7,9 @@
     { "id": "general", "label": "General", "prefix": null, "color": "#e8e2d0" },
     { "id": "group", "label": "Grupo", "prefix": "g", "color": "#8fd0ff" },
     { "id": "trade", "label": "Comercio", "prefix": "c", "color": "#ffd27a" },
-    { "id": "combat", "label": "Combate", "prefix": null, "color": "#d6cbb6", "readOnly": true },
+    { "id": "combat", "label": "Combate", "prefix": null, "color": "#ff9c8a", "readOnly": true },
+    { "id": "loot", "label": "Botín", "prefix": null, "color": "#b7e07a", "readOnly": true },
+    { "id": "quests", "label": "Misiones", "prefix": null, "color": "#e6b0ff", "readOnly": true },
     { "id": "system", "label": "Sistema", "prefix": null, "color": "#a9b1bc", "readOnly": true }
   ],
   "emotes": [

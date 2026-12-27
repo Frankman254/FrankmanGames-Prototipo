@@ -1,6 +1,9 @@
 // ROTULOS-01 (creador, 2026-12-27): el marco de los avisos grandes (zona, mazmorra, nivel, rango, misión y
 // peligro). Aquí solo se arma el DOM; el dibujo y el movimiento están en `styles/rotulos.css`.
+// MARCOS-01: el marco se elige en Opciones › Desarrollo; el texto y el emblema son los mismos en todos.
 import { paletteColors, zonePattern } from '../../art/patterns';
+import { bannerFrameOf, devVisual, type BannerFrameId } from '../../render/devVisual';
+import { beadArt, cloudArt } from './bannerArt';
 import { h } from './dom';
 
 export type BannerKind = 'zona' | 'segura' | 'mazmorra' | 'nivel' | 'rango' | 'hazana' | 'mision' | 'peligro';
@@ -54,7 +57,16 @@ export function placeKind(e: { safe: boolean; dungeon?: boolean }): BannerKind {
 }
 
 /** El marco completo, listo para colgar de `.levelup-banner` o de `.danger-flash`. */
-export function bannerFrame(kind: BannerKind, text: string, sub: string, accent = ACCENTS[kind]): HTMLElement {
+export function bannerFrame(
+    kind: BannerKind,
+    text: string,
+    sub: string,
+    accent = ACCENTS[kind],
+    style: Exclude<BannerFrameId, 'interfaz'> = bannerFrameOf(devVisual()),
+): HTMLElement {
+    const art = h('div.rot-art');
+    if (style === 'nubes') art.innerHTML = cloudArt();
+    else if (style === 'tembleque') art.innerHTML = beadArt();
     const emblem = h('div.rot-emblem');
     emblem.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${EMBLEMS[kind]}</svg>`;
     const sparks = h('div.rot-sparks');
@@ -67,7 +79,8 @@ export function bannerFrame(kind: BannerKind, text: string, sub: string, accent 
     }
     const frame = h(
         'div.rotulo',
-        { 'data-kind': kind },
+        { 'data-kind': kind, 'data-frame': style },
+        art,
         h('div.rot-wing.left'),
         h('div.rot-wing.right'),
         h('div.rot-metal', null, h('div.rot-shine')),

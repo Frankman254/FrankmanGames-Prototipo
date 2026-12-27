@@ -45,7 +45,36 @@ export type DamageMotion = (typeof DAMAGE_MOTIONS)[number];
 export const CRIT_MARKS = ['filo', 'sol', 'sello', 'letrero', 'clasico', 'ninguno'] as const;
 export type CritMarkStyle = (typeof CRIT_MARKS)[number];
 
+/**
+ * MARCOS-01 (creador, 2026-12-27): un mismo estilo para ventanas, HUD, chat y minimapa
+ * (`ui/styles/decor.css`).
+ */
+export const UI_FRAMES = ['oro', 'nubes', 'mola', 'pollera', 'tembleque', 'sobria', 'lisa'] as const;
+export type UiFrame = (typeof UI_FRAMES)[number];
+
+/** Marco de los avisos grandes (`ui/styles/rotulos.css`); `interfaz` = el que va con `uiFrame`. */
+export const BANNER_FRAMES = ['interfaz', 'placa', 'nubes', 'cinta', 'mola', 'tembleque', 'lineas'] as const;
+export type BannerFrameId = (typeof BANNER_FRAMES)[number];
+
+const FRAME_OF_UI: Record<UiFrame, Exclude<BannerFrameId, 'interfaz'>> = {
+    oro: 'placa',
+    nubes: 'nubes',
+    mola: 'mola',
+    pollera: 'cinta',
+    tembleque: 'tembleque',
+    sobria: 'lineas',
+    lisa: 'lineas',
+};
+
+/** Marco que llevan de verdad los avisos con estos ajustes. */
+export const bannerFrameOf = (v: Pick<DevVisual, 'uiFrame' | 'bannerFrame'>): Exclude<BannerFrameId, 'interfaz'> =>
+    v.bannerFrame === 'interfaz' ? FRAME_OF_UI[v.uiFrame] : v.bannerFrame;
+
 export interface DevVisual {
+    /** Estilo de los marcos de toda la interfaz. */
+    uiFrame: UiFrame;
+    /** Marco de los avisos grandes. */
+    bannerFrame: BannerFrameId;
     tonemap: Tonemap;
     /** Exposición antes de la curva (1 = sin cambio). */
     exposure: number;
@@ -81,6 +110,8 @@ export interface DevVisual {
 }
 
 export const DEV_VISUAL_DEFAULTS: DevVisual = {
+    uiFrame: 'nubes',
+    bannerFrame: 'interfaz',
     tonemap: 'aces',
     exposure: 1.3,
     contrast: 1.18,
@@ -145,6 +176,8 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
     const pick = <T extends string>(k: string, list: readonly T[], def: T): T =>
         list.includes(o[k] as T) ? (o[k] as T) : def;
     return {
+        uiFrame: pick('uiFrame', UI_FRAMES, d.uiFrame),
+        bannerFrame: pick('bannerFrame', BANNER_FRAMES, d.bannerFrame),
         tonemap: pick('tonemap', TONEMAPS, d.tonemap),
         exposure: num('exposure'),
         contrast: num('contrast'),

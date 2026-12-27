@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-27 · MARCOS-01 y CHAT-02: estilos para toda la interfaz y chat rehecho (Claude coordinador)
+
+- **Siete estilos** (nubes, oro, mola, pollera, tembleque, sobria y lisa) que cambian a la vez ventanas, barra, minimapa, chat, misiones, tarjetas y pantalla de carga. Por defecto, «Nubes».
+- **Seis marcos de aviso** (placa, nubes en espiral animadas, cinta, mola, tembleque y líneas), con muestra en vivo. Por defecto siguen al estilo de la interfaz.
+- Los dos se eligen en Opciones › Desarrollo. El selector «Decoración» de Opciones › Interfaz desaparece y lo que tuviera guardado no se traslada.
+- **Chat:** una fila de pestañas con dibujo y color por canal, canales nuevos Botín y Misiones, embudo para elegir qué sale en «Todo», aviso de mensajes sin leer y líneas iguales seguidas juntas («×3»). Arreglado: las líneas del registro perdían su canal al llegar al chat.
+- Pruebas cambiadas porque cambió la regla, no para tapar fallos: filtros del chat (`ui12`, `chatLogic`), `chat01_gestosFuera` y `pn1_10_chatRegistro`. Nueva: `marcos01_estilos`.
+- Dibujos hechos en código, sin archivos de asset. Sin comprobar en Windows. Evidencia: `work/claude-lote29/qa/shots/` (`S_estilos`, `S_marcos`, `S_fin`).
+
 ## 2026-12-27 · ROTULOS-01 y HZ-EFECTOS-01: avisos con marco y efectos que duran (Claude coordinador)
 
 - **Avisos grandes** con placa oscura, canto de oro que se abre y brilla, emblema según el tipo y gema con el color de la zona. Sustituyen a la franja de patrones. La Plaza de la Navidad también se anuncia.

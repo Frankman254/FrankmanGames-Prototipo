@@ -886,9 +886,9 @@ onDevVisual((v) => aimGhosts.setSkin(v.aimSkin));
 const buildMs = performance.now() - buildStart;
 const clock = new FixedStepClock(SIM_HZ);
 const input = new Input(canvas);
-// U01: lo que pasa en el mundo va al chat (canal «Combate» o «Sistema»), en trozos de color.
+// U01: lo que pasa en el mundo va al chat (Combate, Botín o Sistema), en trozos de color.
 // Las barras y el cartel de medición, solo cuando no hay interfaz (`?bench`).
-const combatLog = new CombatLog((channel, parts) => menus?.chatFeed(channel, parts));
+const combatLog = new CombatLog((channel, parts, category) => menus?.chatFeed(category ?? channel, parts));
 const benchHud = benchMode
     ? new BenchHud(document.getElementById('hud')!, data, [
           { id: 'basic', key: 'Clic' },

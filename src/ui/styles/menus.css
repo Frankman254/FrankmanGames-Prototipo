@@ -2307,31 +2307,6 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     gap: 4px;
     font: var(--fs-base) var(--sans);
 }
-.chat-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    opacity: 0.6;
-}
-.chat.active .chat-tabs,
-.chat:hover .chat-tabs {
-    opacity: 1;
-}
-/* UI-12: barra de filtros de categoría */
-.chat-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    opacity: 0.5;
-}
-.chat.active .chat-filters,
-.chat:hover .chat-filters {
-    opacity: 1;
-}
-.btn.chat-filter.off {
-    opacity: 0.35;
-    text-decoration: line-through;
-}
 .chat-log {
     max-height: 130px;
     overflow-y: auto;

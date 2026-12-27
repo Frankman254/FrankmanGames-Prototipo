@@ -4,6 +4,7 @@
 // aplican al momento; la muestra de abajo dibuja el número como saldrá en el juego.
 import {
     AIM_SKINS,
+    BANNER_FRAMES,
     CRIT_MARKS,
     DAMAGE_FONTS,
     DAMAGE_MOTIONS,
@@ -11,6 +12,7 @@ import {
     DEV_VISUAL_DEFAULTS,
     DEV_VISUAL_LIMITS,
     TONEMAPS,
+    UI_FRAMES,
     devVisual,
     setDevVisual,
     type DamageFont,
@@ -18,6 +20,7 @@ import {
 } from '../../../render/devVisual';
 import { LIGHT_MODE_DEFS, LIGHT_MODES } from '../../../render/lightModes';
 import { button, h } from '../dom';
+import { bannerPreview } from './bannerPreview';
 import { damagePreview } from './damagePreview';
 import { devVisualOptionPatch } from './devVisualOptionsLogic';
 
@@ -30,6 +33,24 @@ const STYLE_NAMES = {
     plano: 'Plano',
 };
 const MOTION_NAMES = { salta: 'Salta a un lado', sube: 'Sube recto', quieto: 'Casi quieto' };
+const UI_FRAME_NAMES = {
+    nubes: 'Nubes (volutas doradas)',
+    oro: 'Filo de oro',
+    mola: 'Mola (triángulos y capas)',
+    pollera: 'Pollera (encaje)',
+    tembleque: 'Tembleque (flores de cuentas)',
+    sobria: 'Sobria (una línea)',
+    lisa: 'Lisa (sin adornos)',
+};
+const BANNER_NAMES = {
+    interfaz: 'El de la interfaz',
+    placa: 'Placa de oro',
+    nubes: 'Nubes en espiral (animado)',
+    cinta: 'Cinta de tela',
+    mola: 'Mola en capas',
+    tembleque: 'Tembleque (flores que tiemblan)',
+    lineas: 'Dos hilos',
+};
 const CRIT_NAMES = {
     filo: 'Filo dorado',
     sol: 'Sol de mola',
@@ -44,9 +65,10 @@ export function devVisualOptions(): HTMLElement[] {
     const set = (patch: Partial<DevVisual>): void => {
         setDevVisual(patch);
         preview.restart();
+        if ('uiFrame' in patch || 'bannerFrame' in patch) banner.restart();
     };
     const pick = <
-        K extends 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'lightMode' | 'aimSkin',
+        K extends 'uiFrame' | 'bannerFrame' | 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'lightMode' | 'aimSkin',
     >(
         label: string,
         key: K,
@@ -94,12 +116,24 @@ export function devVisualOptions(): HTMLElement[] {
 
     const critWaves = lightCheck('critWaves');
     const preview = damagePreview();
+    const banner = bannerPreview();
 
     const pct = (v: number): string => `${Math.round(v * 100)} %`;
     const times = (v: number): string => `× ${v.toFixed(2).replace('.', ',')}`;
     const dec = (v: number): string => v.toFixed(2).replace('.', ',');
     const fonts = Object.keys(DAMAGE_FONTS) as DamageFont[];
     return [
+        h('h4', { text: 'Marcos de la interfaz' }),
+        h(
+            'div.dmg-options',
+            null,
+            banner.el,
+            pick('Estilo de toda la interfaz', 'uiFrame', UI_FRAMES, (v) => UI_FRAME_NAMES[v]),
+            pick('Marco de los avisos', 'bannerFrame', BANNER_FRAMES, (v) => BANNER_NAMES[v]),
+            h('p.hint', {
+                text: 'El estilo cambia a la vez ventanas, barra, minimapa, chat, misiones y tarjetas. El marco de los avisos va con él, o se elige aparte.',
+            }),
+        ),
         h('h4', { text: 'Imagen de la escena' }),
         pick('Curva de tono', 'tonemap', TONEMAPS, (v) => TONEMAP_NAMES[v]),
         slider('Exposición', 'exposure', dec),

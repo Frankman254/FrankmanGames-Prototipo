@@ -334,6 +334,393 @@
     }
 }
 
+/* ─── MARCOS-01: otros marcos para los mismos avisos ─────────────────────── */
+
+/* La placa de oro de arriba es `placa`. Los demás se dibujan en `.rot-art` o cambian las piezas. */
+.rot-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.rotulo:is([data-frame='nubes'], [data-frame='tembleque'], [data-frame='lineas'])
+    :is(.rot-wing, .rot-metal, .rot-plate, .rot-line, .rot-gem),
+.rotulo:is([data-frame='cinta'], [data-frame='mola']) .rot-wing {
+    display: none;
+}
+
+/* Nubes: la bruma se junta, los rizos se dibujan enrollándose hacia fuera y el texto aparece dentro.
+   Al irse, los rizos se desenrollan y la bruma se abre hacia los lados. */
+.rotulo[data-frame='nubes'] {
+    --out: calc(var(--rot-time, 4.2s) - 0.95s);
+    min-width: 300px;
+    margin: 24px 130px 26px;
+    padding: 30px 44px 24px;
+    filter: none;
+}
+.nb-mist {
+    position: absolute;
+    inset: -26px -96px -22px;
+    filter: blur(16px);
+}
+.nb-mist i {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--rot-accent) 16%, rgba(18, 14, 26, 0.94)),
+        color-mix(in srgb, var(--rot-accent) 14%, rgba(18, 14, 26, 0.8)) 55%,
+        transparent
+    );
+    animation:
+        nb-in 0.7s calc(var(--o) * 0.05s) ease-out backwards,
+        nb-out 0.8s var(--out) ease-in forwards;
+}
+@keyframes nb-in {
+    from {
+        opacity: 0;
+        transform: scale(0.35);
+    }
+}
+@keyframes nb-out {
+    to {
+        opacity: 0;
+        transform: translateX(var(--dx)) scale(1.35);
+    }
+}
+.rot-art :is(.nb-side, .nb-foot) {
+    position: absolute;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.rot-art .nb-side {
+    top: calc(50% - 66px);
+    width: 196px;
+    height: 124px;
+    animation: nb-float 2.6s ease-in-out infinite alternate;
+}
+.rot-art .nb-side.left {
+    right: calc(100% - 46px);
+}
+.rot-art .nb-side.right {
+    left: calc(100% - 46px);
+    scale: -1 1;
+}
+.rot-art .nb-foot {
+    left: calc(50% - 80px);
+    bottom: -20px;
+    width: 160px;
+    height: 30px;
+}
+.nb-side path,
+.nb-foot path {
+    stroke-dasharray: 1 1.1;
+    animation:
+        nb-draw 0.85s calc(0.12s + var(--o) * 0.13s) cubic-bezier(0.35, 0.1, 0.25, 1) backwards,
+        nb-undraw 0.7s calc(var(--out) + (3 - var(--o)) * 0.06s) ease-in forwards;
+}
+.nb-ink {
+    stroke: rgba(24, 14, 8, 0.72);
+}
+.nb-gold {
+    stroke: color-mix(in srgb, var(--rot-mid) 72%, var(--rot-hi));
+}
+.rotulo[data-kind='peligro'] .nb-gold {
+    stroke: #f0755a;
+}
+@keyframes nb-draw {
+    from {
+        stroke-dashoffset: 1.05;
+        opacity: 0;
+    }
+    12% {
+        opacity: 1;
+    }
+}
+@keyframes nb-undraw {
+    85% {
+        opacity: 1;
+    }
+    to {
+        stroke-dashoffset: 1.05;
+        opacity: 0;
+    }
+}
+@keyframes nb-float {
+    from {
+        translate: 0 -2px;
+    }
+    to {
+        translate: 0 3px;
+    }
+}
+.rotulo[data-frame='nubes'] :is(.rot-text, .rot-emblem) {
+    animation:
+        rot-title 0.55s 0.42s ease-out backwards,
+        nb-text-out 0.55s calc(var(--out) + 0.1s) ease-in forwards;
+}
+.rotulo[data-frame='nubes'] :is(.big, .sub) {
+    animation: none;
+}
+@keyframes nb-text-out {
+    to {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+}
+
+/* Cinta: tela del color de la zona que se desenrolla, con pespunte de oro y las puntas dobladas. */
+.rotulo[data-frame='cinta'] {
+    isolation: isolate;
+    margin: 24px 74px 14px;
+    padding: 24px 46px 15px;
+}
+.rotulo[data-frame='cinta'] :is(.rot-metal, .rot-plate, .rot-line) {
+    clip-path: none;
+}
+.rotulo[data-frame='cinta'] .rot-metal {
+    inset: 0;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--rot-hi), var(--rot-mid) 8% 92%, var(--rot-low));
+}
+.rotulo[data-frame='cinta'] .rot-plate {
+    inset: 3px 0;
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.42), transparent 14% 86%, rgba(0, 0, 0, 0.42)),
+        linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--rot-accent) 42%, #1a1014),
+            color-mix(in srgb, var(--rot-accent) 26%, #120b0e)
+        );
+}
+.rotulo[data-frame='cinta'] .rot-line {
+    inset: 8px 4px;
+    background: none;
+    border: solid var(--rot-mid);
+    border-width: 0;
+    border-block: 1.5px dashed color-mix(in srgb, var(--rot-hi) 70%, transparent);
+}
+.rotulo[data-frame='cinta'] .rot-line::after {
+    display: none;
+}
+.rotulo[data-frame='cinta']::before,
+.rotulo[data-frame='cinta']::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 13px;
+    bottom: -9px;
+    width: 58px;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--rot-accent) 32%, #150d10),
+        color-mix(in srgb, var(--rot-accent) 20%, #0e080a)
+    );
+    border-block: 2px solid var(--rot-low);
+    animation: rot-cola 0.4s 0.34s ease-out both;
+}
+.rotulo[data-frame='cinta']::before {
+    right: calc(100% - 14px);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 16px 50%);
+    transform-origin: 100% 50%;
+}
+.rotulo[data-frame='cinta']::after {
+    left: calc(100% - 14px);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%);
+    transform-origin: 0 50%;
+}
+@keyframes rot-cola {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* Mola: telas recortadas una sobre otra, con el borde en escalera. */
+.rotulo[data-frame='mola'] {
+    --e: 9px;
+    --rot-shape: polygon(
+        0 calc(var(--e) * 2),
+        var(--e) calc(var(--e) * 2),
+        var(--e) var(--e),
+        calc(var(--e) * 2) var(--e),
+        calc(var(--e) * 2) 0,
+        calc(100% - var(--e) * 2) 0,
+        calc(100% - var(--e) * 2) var(--e),
+        calc(100% - var(--e)) var(--e),
+        calc(100% - var(--e)) calc(var(--e) * 2),
+        100% calc(var(--e) * 2),
+        100% calc(100% - var(--e) * 2),
+        calc(100% - var(--e)) calc(100% - var(--e) * 2),
+        calc(100% - var(--e)) calc(100% - var(--e)),
+        calc(100% - var(--e) * 2) calc(100% - var(--e)),
+        calc(100% - var(--e) * 2) 100%,
+        calc(var(--e) * 2) 100%,
+        calc(var(--e) * 2) calc(100% - var(--e)),
+        var(--e) calc(100% - var(--e)),
+        var(--e) calc(100% - var(--e) * 2),
+        0 calc(100% - var(--e) * 2)
+    );
+    margin-inline: 20px;
+    padding: 30px 54px 24px;
+}
+.rotulo[data-frame='mola'] .rot-metal {
+    background: #d8402a;
+}
+.rotulo[data-frame='mola'] .rot-plate {
+    inset: 4px;
+    background: #f2b134;
+}
+.rotulo[data-frame='mola'] .rot-line {
+    inset: 8px;
+    opacity: 1;
+    background: color-mix(in srgb, var(--rot-accent) 70%, #0d2a2c);
+}
+.rotulo[data-frame='mola'] .rot-line::after {
+    inset: 4px;
+    background: #17100f;
+}
+.rotulo[data-frame='mola'] .rot-metal {
+    animation-delay: 0s;
+}
+.rotulo[data-frame='mola'] .rot-plate {
+    animation-delay: 0.08s;
+}
+.rotulo[data-frame='mola'] .rot-line {
+    animation-delay: 0.16s;
+}
+
+/* Tembleque: flores de cuentas en alambres que tiemblan a los lados del texto. */
+.rotulo[data-frame='tembleque'] {
+    margin: 24px 120px 12px;
+    padding: 28px 40px 18px;
+    filter: none;
+}
+.rotulo[data-frame='tembleque']::before,
+.rotulo[data-frame='lineas']::before {
+    content: '';
+    position: absolute;
+    inset: -6px -70px;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--rot-accent) 14%, rgba(16, 12, 20, 0.93)),
+        rgba(16, 12, 20, 0.8) 58%,
+        transparent
+    );
+    animation: rot-open 0.5s ease-out both;
+}
+.rot-art .tb-side {
+    position: absolute;
+    top: calc(50% - 50px);
+    width: 180px;
+    height: 100px;
+    overflow: visible;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
+}
+.rot-art .tb-side.left {
+    right: calc(100% - 44px);
+}
+.rot-art .tb-side.right {
+    left: calc(100% - 44px);
+    scale: -1 1;
+}
+.tb-hilo {
+    fill: none;
+    stroke: var(--rot-mid);
+    stroke-width: 2.2;
+    stroke-dasharray: 1 1.1;
+    animation: nb-draw 0.6s ease-out backwards;
+}
+.tb-nacar {
+    fill: #fff6e6;
+    stroke: #b99a72;
+}
+.tb-oro {
+    fill: #f3c14b;
+    stroke: #8a5a16;
+}
+.tb-zona {
+    fill: color-mix(in srgb, var(--rot-accent) 75%, #fff);
+    stroke: color-mix(in srgb, var(--rot-accent) 50%, #000);
+}
+.tb-centro {
+    fill: #c9302c;
+    stroke: #fbe3a4;
+    stroke-width: 1.4;
+}
+.tb-flor {
+    animation:
+        rot-pop 0.45s calc(0.3s + var(--o) * 0.12s) cubic-bezier(0.3, 1.7, 0.5, 1) backwards,
+        tb-temblar 0.32s calc(0.8s + var(--o) * 0.12s) ease-in-out infinite alternate;
+}
+@keyframes tb-temblar {
+    from {
+        transform: rotate(-3.5deg);
+    }
+    to {
+        transform: rotate(3.5deg);
+    }
+}
+
+/* Líneas: solo el texto entre dos hilos que se abren desde el centro. */
+.rotulo[data-frame='lineas'] {
+    margin: 14px 60px 8px;
+    padding: 26px 40px 14px;
+    filter: none;
+}
+.rotulo[data-frame='lineas'] .rot-art::before,
+.rotulo[data-frame='lineas'] .rot-art::after {
+    content: '';
+    position: absolute;
+    inset-inline: -30px;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--rot-mid) 25%,
+        var(--rot-hi) 50%,
+        var(--rot-mid) 75%,
+        transparent
+    );
+    animation: rot-hilo 0.55s 0.1s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.rotulo[data-frame='lineas'] .rot-art::before {
+    top: 0;
+}
+.rotulo[data-frame='lineas'] .rot-art::after {
+    bottom: 0;
+}
+.rotulo[data-frame='lineas'] .rot-emblem {
+    scale: 0.8;
+}
+.rotulo[data-frame='lineas'] .rot-sparks {
+    display: none;
+}
+@keyframes rot-hilo {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* Sin animaciones de interfaz: lo que se deshace al final se queda quieto y a la vista. */
+html.no-ui-anim .rotulo:is([data-frame='nubes'], [data-frame='tembleque']) * {
+    animation: none !important;
+}
+
+/* Muestra en Opciones › Desarrollo. */
+.frame-preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 190px;
+    overflow: hidden;
+    border-radius: var(--br-md);
+    background: linear-gradient(100deg, #7d9a52 0 50%, #2a2733 50%);
+}
+.frame-preview .rotulo {
+    zoom: 0.8;
+}
+
 /* ─── Barra del jefe ─────────────────────────────────────────────────────── */
 
 /* Mismo canto de oro que los avisos, con una gema roja a cada lado de la vida. */

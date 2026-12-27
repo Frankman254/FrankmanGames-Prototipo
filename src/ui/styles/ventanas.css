@@ -810,10 +810,6 @@ input[type='search'] {
     border-radius: var(--br-2xl);
     box-shadow: 0 0 0 1px rgba(var(--sheen-rgb), 0.05);
 }
-.chat-tabs {
-    gap: 2px;
-    opacity: 1;
-}
 .chat-log {
     height: 104px;
     max-height: none;
@@ -851,16 +847,6 @@ input[type='search'] {
 .chat-emotes-open img.art-icon-ui {
     width: 24px;
     height: 24px;
-    margin: 0;
-}
-.chat-filter {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-}
-.chat-filter img.art-icon-ui {
-    width: 16px;
-    height: 16px;
     margin: 0;
 }
 @media (max-width: 1240px) {
@@ -2879,19 +2865,6 @@ img.art-icon-spells {
 .spell-card.unknown .spell-icon {
     opacity: 0.45;
 }
-/* Filtros del chat: en reposo se atenúan sin perder la lectura; apagado = gris y tachado. */
-.chat-filters {
-    opacity: 0.85;
-}
-.btn.chat-filter.off {
-    opacity: 1;
-    filter: grayscale(1);
-}
-.btn.chat-filter.off span {
-    color: var(--ink-dim);
-    text-decoration: line-through;
-}
-
 /* CHAT-01: la fila que escribe el gesto en el campo va en la ventana de gestos, fuera del chat. */
 .emote-pop-write {
     grid-column: 1 / -1;

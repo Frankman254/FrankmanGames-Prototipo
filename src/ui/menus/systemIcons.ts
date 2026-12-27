@@ -45,6 +45,17 @@ const glyphs = {
     chat_combat: face('M4 4h16v7q0 6-8 10-8-4-8-10z') + engraving('M13 7l-4 5h5l-3 5'),
     chat_loot: face('M3 8 12 3l9 5v9l-9 5-9-5z') + engraving('M5 8l7 4 7-4m-7 4v7m-4-13 8 4'),
     chat_system: face('M3 4h18v14H3zm6 15h6v2H9z') + engraving('M6 8l3 3-3 3m6 0h5'),
+    // CHAT-02: canales del chat, el filtro y el aviso de que hay líneas nuevas abajo.
+    chat_all: face('M3 4h18v4H3zm0 6h18v4H3zm0 6h12v4H3z') + engraving('M5 6h4m-4 6h7m-7 6h3'),
+    chat_general: face('M4 3h16l2 2v10l-2 2h-8l-6 5v-5H4l-2-2V5z') + engraving('M6 8h12M6 12h8'),
+    chat_group:
+        face(
+            'M8 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8zm9 2a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM8 13a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7zm9 0q-1.6 0-2.6.8 2.4 2.6 2.6 6.2h6a6 6 0 0 0-6-7z',
+        ) + engraving('M5 17q3-2 6 0'),
+    chat_trade:
+        face('M8 2h8l-2 4q7 4 7 10a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6Q3 10 10 6z') +
+        engraving('M9 7h6m-3 4v7m-2.5-1.5q5 2 5-.7T9.5 13q0-2.5 5-1'),
+    filter: face('M2 4h20l-8 9v6l-4 3v-9z') + engraving('M6 6.5h11'),
     split_bar: face('M3 6h7v12H3zm11 0h7v12h-7z') + engraving('M5 9h3m8 0h3'),
     lock: face('M5 10h2V6a5 5 0 0 1 10 0v4h2l1 1v9l-1 1H5l-1-1v-9zm4 0h6V6a3 3 0 0 0-6 0z') + engraving('M12 14v3'),
     unlock: face('M5 10h2V6a5 5 0 0 1 10 0h-2a3 3 0 0 0-6 0v4h10l1 1v9l-1 1H5l-1-1v-9z') + engraving('M12 14v3'),

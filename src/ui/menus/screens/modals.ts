@@ -25,7 +25,6 @@ import {
     LOADING_STYLES,
     MENU_STYLES,
     THEMES,
-    DECORS,
     applyGraphicsPreset,
     graphicsPresetOf,
     WINDOW_SIZES,
@@ -39,7 +38,6 @@ import {
     type ShadowLevel,
     type SlotSummary,
     type ThemeId,
-    type DecorId,
 } from '../saveStore';
 import { CAST_MODE_NAMES, CAST_MODES, type CastMode } from '../../../sim/castModes';
 import { LOCK_MODES, type LockMode } from '../../../sim/lock';
@@ -132,15 +130,6 @@ export const CAMERA_MODE_SHORT: Record<CameraMode, string> = {
     zone: 'Cámara: Estática',
 };
 
-/** F05: nombres de las decoraciones en el menú de opciones. */
-export const DECOR_NAMES: Record<DecorId, string> = {
-    mola: 'Mola (triángulos y capas)',
-    pollera: 'Pollera (hilo dorado y puntos)',
-    tembleque: 'Tembleque (flores doradas)',
-    sobria: 'Sobria (una línea)',
-    lisa: 'Lisa (sin adornos)',
-};
-
 export const THEME_NAMES: Record<ThemeId, string> = {
     pergamino: 'Mola',
     fuego: 'Fuego',
@@ -211,7 +200,6 @@ type PickKey =
     | 'menuStyle'
     | 'loadingStyle'
     | 'critSound'
-    | 'decor'
     | 'font'
     | 'fpsCap'
     | 'shadows'
@@ -358,7 +346,6 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 select('Diseño de la pantalla de carga', 'loadingStyle', LOADING_STYLES, (v) =>
                     ({ clasico: 'Clásico', postal: 'Postal', panoramico: 'Panorámico' })[v],
                 ),
-                select('Decoración', 'decor', DECORS, (v) => DECOR_NAMES[v]),
                 select('Letra', 'font', FONTS, (v) => FONT_NAMES[v]),
                 h('h4', { text: 'Tamaño' }),
                 check('Tamaño automático (según la pantalla)', 'uiScaleAuto'),

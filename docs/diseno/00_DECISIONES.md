@@ -340,3 +340,8 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 
 - **Rótulos:** los avisos de zona y mazmorra dejan la franja de patrones; «deberia tener un diseño con un marco animado bien pulido».
 - **Efectos:** «que por ejemplo no existan hechizos rotos como ese que demora mas el enfriemaiento del hechizo que el efecto que da». La Carga dura «al menos unos 30 segundos»; 30 s y las demás cifras son `PROPUESTA` (HZ-EFECTOS-01).
+
+## Decisión del creador (2026-12-27): marcos y chat
+
+- **Interfaz:** «hay que darle congruencia a toda la interfaz del juego»; las franjas y los marcos tienen varios diseños «activables desde las herramientas de desarrollo», uno animado con «espirales como de nubes que aparecen y desaparecen». El estilo por defecto sigue pendiente de elegir (MARCOS-01).
+- **Chat:** «filtrar los canales de forma mas facil y evitar duplicaciones e incogruencias en el chat» (CHAT-02).

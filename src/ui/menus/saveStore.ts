@@ -507,12 +507,6 @@ export const THEMES = [
 export type ThemeId = (typeof THEMES)[number];
 /** Temas que ya no existen → su sucesor (guardados de versiones anteriores). */
 const OLD_THEMES: Record<string, ThemeId> = { noche: 'agua', bosque: 'naturaleza' };
-/**
- * F05: decoración de ventanas y HUD (`src/ui/styles/decor.css`). `mola` es la de siempre
- * (triángulos de chaquira y capas de mola); las otras son más limpias para que el creador elija.
- */
-export const DECORS = ['mola', 'pollera', 'tembleque', 'sobria', 'lisa'] as const;
-export type DecorId = (typeof DECORS)[number];
 /** Juegos de letra del sistema (sin descargas). */
 export const FONTS = ['clasica', 'libro', 'moderna', 'legible', 'futurista', 'retro'] as const;
 export type FontId = (typeof FONTS)[number];
@@ -587,7 +581,6 @@ export interface GameOptions {
     theme: ThemeId;
     menuStyle: (typeof MENU_STYLES)[number];
     loadingStyle: (typeof LOADING_STYLES)[number];
-    decor: DecorId;
     font: FontId;
     /** Escala de toda la interfaz (paneles, HUD y ventanas). */
     uiScale: number;
@@ -749,7 +742,6 @@ export const DEFAULT_OPTIONS: GameOptions = {
     theme: 'pergamino',
     menuStyle: 'clasico',
     loadingStyle: 'clasico',
-    decor: 'mola',
     font: 'clasica',
     language: 'es',
     uiScale: 1,
@@ -859,7 +851,6 @@ export function normalizeOptions(raw: unknown): GameOptions {
         theme: pick('theme', THEMES, theme),
         menuStyle: pick('menuStyle', MENU_STYLES),
         loadingStyle: pick('loadingStyle', LOADING_STYLES),
-        decor: pick('decor', DECORS, o.decor),
         font: pick('font', FONTS),
         language: pick('language', LANGUAGES),
         uiScale: num('uiScale'),

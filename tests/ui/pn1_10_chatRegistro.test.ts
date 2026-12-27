@@ -44,7 +44,8 @@ describe('PN1-10: el chat como registro', () => {
         expect(text({ type: 'questProgress', questId: 'q_wolf_cull', objective: 0, text: 'Satos', current: 1, required: 3 })).toEqual([]);
         const [l] = sessionChatLines({ type: 'questCompleted', questId: 'q_wolf_cull' }, rpg);
         expect(l!.parts.at(-1)!.kind).toBe('quest');
-        expect(l!.category).toBe('system');
+        // CHAT-02: las misiones tienen su propio canal.
+        expect(l!.category).toBe('quests');
         expect(sessionChatLines({ type: 'loot', itemId: 'fang', quantity: 2 }, rpg)[0]!.category).toBe('loot');
     });
 });

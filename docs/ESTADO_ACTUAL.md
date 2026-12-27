@@ -6,6 +6,12 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Estilos de la interfaz y chat (2026-12-27)
+
+- Opciones › Desarrollo › «Marcos de la interfaz»: siete estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Nubes») y seis marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo.
+- Chat: pestañas por canal con Botín y Misiones, filtro de lo que sale en «Todo», líneas iguales seguidas juntas y aviso de no leídos (`src/ui/chatLog.ts`, `src/ui/menus/chat.ts`, `chatLogic.ts`, `data/ui/chat.json`).
+- Sin comprobar en Windows.
+
 ## Avisos grandes y duración de los efectos (2026-12-27)
 
 - Zona, zona segura, mazmorra, nivel, rango, misión y peligro usan el mismo marco animado (`src/ui/menus/bannerFrame.ts`, `src/ui/styles/rotulos.css`), con el color de cada zona. Sin animaciones de interfaz sale ya montado. La Plaza de la Navidad también se anuncia.

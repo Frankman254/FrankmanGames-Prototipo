@@ -22,6 +22,7 @@ import '../styles/systemIcons.css';
 import '../styles/frontScreens.css';
 import '../styles/vitales.css';
 import '../styles/rotulos.css';
+import '../styles/chat.css';
 import keybindingsJson from '../../../data/ui/keybindings.json';
 import { HudLayout } from '../map/hudLayout';
 import { HudProfileBook, autoUiScale, uiViewportBounds } from '../map/hudProfiles';
@@ -115,6 +116,7 @@ import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
 import { BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
 import { bannerAccent, bannerFrame, placeKind, type BannerKind } from './bannerFrame';
+import { devVisual, onDevVisual } from '../../render/devVisual';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -215,7 +217,7 @@ export interface MenusController {
     /** Aviso breve en pantalla. */
     toast(text: string, tone?: ToastTone): void;
     /** U01: línea del mundo (combate, zonas…) al chat, en trozos de color. */
-    chatFeed(channel: string, parts: ChatPart[], category?: ChatCategory): void;
+    chatFeed(channel: ChatCategory, parts: ChatPart[]): void;
     /** F27-INT: el jugador envió un emote; el render debe reproducir el clip. */
     onEmote(fn: (emoteId: string) => void): void;
     /** MAPA-RUTA-01: clic en el minimapa: botón del ratón y punto del mundo que hay debajo. */
@@ -1152,7 +1154,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 break;
             }
             case 'questCompleted':
-                showBanner('mision', 'Misión completada', s.content.quests?.[e.questId]?.name ?? e.questId, BANNER_PRIORITY.questCompleted);
+                showBanner('mision', 'Misión cumplida', s.content.quests?.[e.questId]?.name ?? e.questId, BANNER_PRIORITY.questCompleted);
                 break;
             case 'questAbandoned':
                 toast(`Misión abandonada: ${s.content.quests?.[e.questId]?.name ?? e.questId}`, 'warn');
@@ -1164,8 +1166,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 break;
         }
         // PN1-10: el chat como registro de misiones, objetos, monedas y hechizos.
-        for (const line of sessionChatLines(e, s.content))
-            chat?.feed(line.category === 'loot' ? 'combat' : 'system', line.parts, line.category);
+        for (const line of sessionChatLines(e, s.content)) chat?.feed(line.category, line.parts);
         if (e.type === 'changed') dialogue?.refresh();
     }
 
@@ -1271,6 +1272,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (setLanguage(o.language)) languageChanged();
     }
 
+    // MARCOS-01: el estilo de los marcos se cambia en Opciones › Desarrollo y se ve al momento.
+    onDevVisual((v) => (document.documentElement.dataset['decor'] = v.uiFrame));
+
     /** Tema, letra, escalas, opacidad, animaciones, tooltips, ventanas bloqueadas y pantalla completa. */
     function applyLook(o: GameOptions): void {
         const html = document.documentElement;
@@ -1279,7 +1283,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         html.dataset['theme'] = o.theme;
         html.dataset['menuStyle'] = o.menuStyle;
         html.dataset['loadingStyle'] = o.loadingStyle;
-        html.dataset['decor'] = o.decor;
+        html.dataset['decor'] = devVisual().uiFrame;
         html.dataset['font'] = o.font;
         html.style.setProperty('--ui-scale', String(uiScale));
         // Los overlays ocupan el viewport sin escalar; sus contenidos sí escalan,
@@ -1829,7 +1833,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             return shop?.merchantId ?? null;
         },
         toast: (text, tone) => toast(text, tone),
-        chatFeed: (channel, parts, category) => chat?.feed(channel, parts, category),
+        chatFeed: (channel, parts) => chat?.feed(channel, parts),
         onMinimapWalk: (fn) => {
             minimapWalk = fn;
         },

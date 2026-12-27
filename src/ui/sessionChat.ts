@@ -15,6 +15,7 @@ type Names = Pick<ContentDb, 'quests' | 'npcs' | 'items' | 'spells'>;
 /** Líneas de chat de un suceso de la sesión (vacío = no se escribe nada). */
 export function sessionChatLines(e: SessionEvent, c: Names): SessionChatLine[] {
     const sys = (...parts: ChatPart[]): SessionChatLine[] => [{ parts, category: 'system' }];
+    const mission = (...parts: ChatPart[]): SessionChatLine[] => [{ parts, category: 'quests' }];
     const loot = (...parts: ChatPart[]): SessionChatLine[] => [{ parts, category: 'loot' }];
     const quest = (id: string): ChatPart => ({ text: c.quests?.[id]?.name ?? id, kind: 'quest' });
     const items = (id: string, n: number): ChatPart[] => [
@@ -24,22 +25,22 @@ export function sessionChatLines(e: SessionEvent, c: Names): SessionChatLine[] {
     const spell = (id: string): ChatPart => ({ text: c.spells[id]?.name ?? id, kind: 'spell' });
     switch (e.type) {
         case 'questAccepted':
-            return sys({ text: tr('Nueva misión: ') }, quest(e.questId));
+            return mission({ text: tr('Nueva misión: ') }, quest(e.questId));
         case 'questProgress':
             // Sólo las fases cumplidas: las cuentas (1/3, 2/3) siguen en el aviso flotante.
             if (e.current < e.required) return [];
-            return sys({ text: tr('Fase cumplida: ') }, { text: e.text, kind: 'quest' }, { text: ' · ' }, quest(e.questId));
+            return mission({ text: tr('Fase cumplida: ') }, { text: e.text, kind: 'quest' }, { text: ' · ' }, quest(e.questId));
         case 'questReady': {
             const q = c.quests?.[e.questId];
             const to = q ? c.npcs?.[q.turnIn]?.name : undefined;
             return to
-                ? sys(quest(e.questId), { text: tr(': vuelve con ') }, { text: to, kind: 'npc' })
-                : sys(quest(e.questId), { text: tr(': lista para entregar') });
+                ? mission(quest(e.questId), { text: tr(': vuelve con ') }, { text: to, kind: 'npc' })
+                : mission(quest(e.questId), { text: tr(': lista para entregar') });
         }
         case 'questCompleted':
-            return sys({ text: tr('Misión cumplida: ') }, quest(e.questId));
+            return mission({ text: tr('Misión cumplida: ') }, quest(e.questId));
         case 'questAbandoned':
-            return sys({ text: tr('Misión abandonada: ') }, quest(e.questId));
+            return mission({ text: tr('Misión abandonada: ') }, quest(e.questId));
         case 'questItemsTaken':
             return loot({ text: tr('Entregas: ') }, ...items(e.itemId, e.quantity), { text: ' · ' }, quest(e.questId));
         case 'loot':

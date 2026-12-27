@@ -1,0 +1,179 @@
+/* CHAT-02 (creador, 2026-12-27): una fila de canales con dibujo, el embudo y el campo con el canal en
+   el que se habla. El tamaño, el sitio y el fondo del chat siguen en `ventanas.css`. */
+
+.chat-tabs {
+    container-type: inline-size;
+    display: flex;
+    flex: none;
+    gap: 3px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid color-mix(in srgb, var(--marco-canto) 55%, transparent);
+}
+.chat .btn.chip:is(.chat-tab, .chat-funnel) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    height: 24px;
+    padding: 0 5px;
+    color: var(--canal, var(--ink-dim));
+}
+.chat .chat-tab.on {
+    padding-inline: 7px 9px;
+    border-color: var(--canal);
+    background: color-mix(in srgb, var(--canal) 20%, rgba(18, 14, 12, 0.9));
+}
+.chat .chat-tab span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.chat .chat-tab.muted:not(.on) {
+    opacity: 0.5;
+}
+/* Con el chat al mínimo solo caben los dibujos. */
+@container (max-width: 262px) {
+    .chat .chat-tab span {
+        display: none;
+    }
+}
+/* Hay algo sin leer en un canal que no está a la vista. */
+.chat .chat-tab.unread::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--canal);
+    box-shadow: 0 0 0 1.5px #140d0b;
+}
+.chat .chat-funnel {
+    margin-left: auto;
+}
+.chat :is(.chat-tab, .chat-funnel) .system-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--canal, var(--ink-dim));
+}
+
+.chat-line {
+    padding: 1px 0;
+}
+.chat .chat-mark .system-icon {
+    color: inherit;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 5px;
+    vertical-align: -1px;
+    opacity: 0.85;
+}
+.chat-count {
+    margin-left: 6px;
+    padding: 0 5px;
+    font-size: 0.9em;
+    font-weight: 700;
+    color: #1b1310;
+    background: var(--gold);
+    border-radius: 8px;
+    text-shadow: none;
+}
+.chat .btn.chat-new {
+    position: absolute;
+    right: 14px;
+    bottom: 36px;
+    z-index: 2;
+    border-color: var(--gold);
+}
+.chat .btn.chat-speak {
+    flex: none;
+    max-width: 84px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--canal);
+    border-color: color-mix(in srgb, var(--canal) 55%, #000);
+}
+
+/* Ventana del filtro: fuera del chat, como la de gestos. */
+.emote-window.chat-filter-window {
+    box-sizing: border-box;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 340px;
+}
+.chat-filter-title,
+.chat-filter-quick {
+    grid-column: 1 / -1;
+}
+.chat-filter-title {
+    font: 600 var(--fs-md) var(--serif);
+    color: var(--gold-hi);
+}
+.chat-filter-quick {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    padding-top: 6px;
+    border-top: 1px solid color-mix(in srgb, var(--marco-canto) 55%, transparent);
+}
+.btn.chat-switch {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    font-size: var(--fs-base);
+    text-align: left;
+    color: var(--canal);
+}
+.btn.chat-switch .system-icon {
+    flex: none;
+    width: 17px;
+    height: 17px;
+}
+.btn.chat-switch span {
+    flex: 1;
+}
+.chat-knob {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--canal);
+    transition: background 0.15s;
+}
+.chat-knob::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #17100e;
+    transition: left 0.15s;
+}
+.btn.chat-switch[aria-checked='false'] {
+    color: var(--ink-dim);
+}
+.btn.chat-switch[aria-checked='false'] .chat-knob {
+    background: #5b4c44;
+}
+.btn.chat-switch[aria-checked='false'] .chat-knob::after {
+    left: 2px;
+}
+/* Temas claros: los botones son claros, así que el color del canal se oscurece para leerse. */
+:root:is([data-theme='claro'], [data-theme='viento'])
+    :is(
+        .chat .btn.chat-speak,
+        .chat .chat-tab:not(.on) .system-icon,
+        .chat .chat-funnel .system-icon,
+        .chat-switch,
+        .chat-switch .system-icon
+    ) {
+    color: color-mix(in srgb, var(--canal, #6b5a48) 24%, #24180e);
+}

@@ -1,26 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { chatLineMatchesView } from '../../src/ui/menus/chatLogic';
+import { nextSpeakChannel, parseHidden } from '../../src/ui/menus/chatLogic';
 
-describe('chatLineMatchesView', () => {
-    const allFilters = { combat: true, loot: true, system: true };
+const ids = ['general', 'group', 'combat', 'loot', 'quests', 'system'];
 
-    it('matches the selected channel, or every channel when none is selected', () => {
-        const line = { channel: 'general', author: null, text: 'hola' };
-
-        expect(chatLineMatchesView('general', line, allFilters)).toBe(true);
-        expect(chatLineMatchesView('group', line, allFilters)).toBe(false);
-        expect(chatLineMatchesView(null, line, allFilters)).toBe(true);
+describe('CHAT-02: canales ocultos guardados', () => {
+    it('lee los canales y descarta los que no existen', () => {
+        expect([...parseHidden({ hidden: ['loot', 'inventado', 3] }, ids)]).toEqual(['loot']);
     });
 
-    it('uses the enabled category and treats lines without one as system', () => {
-        const filters = { combat: false, loot: true, system: false };
+    it('entiende los tres filtros de antes; «Sistema» llevaba también las misiones', () => {
+        expect([...parseHidden({ combat: false, loot: true, system: true }, ids)]).toEqual(['combat']);
+        expect([...parseHidden({ system: false }, ids)]).toEqual(['quests', 'system']);
+    });
 
-        expect(
-            chatLineMatchesView(null, { channel: 'general', author: null, text: 'golpe', category: 'combat' }, filters),
-        ).toBe(false);
-        expect(
-            chatLineMatchesView(null, { channel: 'general', author: null, text: 'botín', category: 'loot' }, filters),
-        ).toBe(true);
-        expect(chatLineMatchesView(null, { channel: 'system', author: null, text: 'aviso' }, filters)).toBe(false);
+    it('sin nada guardado, o roto, no oculta nada', () => {
+        for (const raw of [null, undefined, 7, 'x', { hidden: 'loot' }]) expect(parseHidden(raw, ids).size).toBe(0);
+    });
+});
+
+describe('CHAT-02: canal en el que se habla', () => {
+    it('pasa por los que dejan escribir y vuelve al primero', () => {
+        const ch = [
+            { id: 'general', readOnly: false },
+            { id: 'group', readOnly: false },
+            { id: 'combat', readOnly: true },
+        ];
+        expect(nextSpeakChannel(ch, 'general')).toBe('group');
+        expect(nextSpeakChannel(ch, 'group')).toBe('general');
     });
 });

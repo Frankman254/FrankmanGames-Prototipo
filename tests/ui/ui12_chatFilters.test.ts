@@ -5,91 +5,46 @@ import { ChatLog, type ChatCategory } from '../../src/ui/chatLog';
 import { CombatLog } from '../../src/ui/combatLog';
 
 describe('UI-12: filtros de categoría del chat', () => {
-    const maxLines = 200;
+    // CHAT-02 (creador, 2026-12-27): cada línea es de un solo canal y el filtro va por canal. Antes
+    // había canales y categorías a la vez, y «Combate» y «Sistema» salían dos veces.
+    describe('ChatLog.view: «Todo» menos los canales ocultos', () => {
+        const filled = (): ChatLog => {
+            const log = new ChatLog(200);
+            log.add({ channel: 'general', author: 'Yo', text: 'hola' });
+            log.add({ channel: 'combat', author: null, text: 'daño' });
+            log.add({ channel: 'loot', author: null, text: 'botín' });
+            log.add({ channel: 'quests', author: null, text: 'misión' });
+            log.add({ channel: 'system', author: null, text: 'zona' });
+            return log;
+        };
+        const texts = (channel: string | null, hidden: string[] = []): string[] =>
+            filled()
+                .view(channel, new Set(hidden))
+                .map((l) => l.text);
 
-    describe('ChatLog.viewWithFilters', () => {
-        it('sin filtros activos oculta todo', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'combat', author: null, text: 'botín', category: 'loot' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: false, loot: false, system: false };
-            expect(log.viewWithFilters(null, filters)).toHaveLength(0);
+        it('sin nada oculto sale todo', () => {
+            expect(texts(null)).toEqual(['hola', 'daño', 'botín', 'misión', 'zona']);
         });
 
-        it('con todos activos muestra todo', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'combat', author: null, text: 'botín', category: 'loot' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: true, loot: true, system: true };
-            expect(log.viewWithFilters(null, filters)).toHaveLength(3);
+        it('ocultar un canal quita ese y ninguno más', () => {
+            expect(texts(null, ['combat'])).toEqual(['hola', 'botín', 'misión', 'zona']);
+            expect(texts(null, ['loot'])).toEqual(['hola', 'daño', 'misión', 'zona']);
         });
 
-        it('desactivar combate oculta solo combate', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'combat', author: null, text: 'botín', category: 'loot' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: false, loot: true, system: true };
-            const visible = log.viewWithFilters(null, filters);
-            expect(visible).toHaveLength(2);
-            expect(visible[0]!.text).toBe('botín');
-            expect(visible[1]!.text).toBe('zona');
+        it('ocultar Sistema no esconde lo que uno escribe', () => {
+            expect(texts(null, ['system'])).toContain('hola');
         });
 
-        it('desactivar botín oculta solo botín', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'combat', author: null, text: 'botín', category: 'loot' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: true, loot: false, system: true };
-            const visible = log.viewWithFilters(null, filters);
-            expect(visible).toHaveLength(2);
-            expect(visible[0]!.text).toBe('daño');
-            expect(visible[1]!.text).toBe('zona');
+        it('un canal oculto en «Todo» se sigue leyendo en su botón', () => {
+            expect(texts('combat', ['combat'])).toEqual(['daño']);
         });
 
-        it('desactivar sistema oculta solo sistema', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'combat', author: null, text: 'botín', category: 'loot' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: true, loot: true, system: false };
-            const visible = log.viewWithFilters(null, filters);
-            expect(visible).toHaveLength(2);
-            expect(visible[0]!.text).toBe('daño');
-            expect(visible[1]!.text).toBe('botín');
-        });
-
-        it('línea sin categoría se trata como sistema', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'sin cat' });
-            const filters = { combat: true, loot: true, system: false };
-            const visible = log.viewWithFilters(null, filters);
-            expect(visible).toHaveLength(0);
-        });
-
-        it('combina canal y filtros', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: true, loot: true, system: true };
-            // Solo canal combat
-            const visible = log.viewWithFilters('combat', filters);
-            expect(visible).toHaveLength(1);
-            expect(visible[0]!.text).toBe('daño');
-        });
-
-        it('dos categorías desactivadas deja solo una', () => {
-            const log = new ChatLog(maxLines);
-            log.add({ channel: 'combat', author: null, text: 'daño', category: 'combat' });
-            log.add({ channel: 'combat', author: null, text: 'botín', category: 'loot' });
-            log.add({ channel: 'system', author: null, text: 'zona', category: 'system' });
-            const filters = { combat: false, loot: false, system: true };
-            const visible = log.viewWithFilters(null, filters);
-            expect(visible).toHaveLength(1);
-            expect(visible[0]!.category).toBe('system');
+        it('lo mismo dos veces seguidas suma una cuenta; lo escrito por alguien, no', () => {
+            const log = new ChatLog(200);
+            for (let i = 0; i < 3; i++) log.add({ channel: 'loot', author: null, text: '+5 monedas' });
+            for (let i = 0; i < 2; i++) log.add({ channel: 'general', author: 'Yo', text: 'hola' });
+            log.add({ channel: 'loot', author: null, text: '+5 monedas' });
+            expect(log.lines.map((l) => l.count ?? 1)).toEqual([3, 1, 1, 1]);
         });
     });
 

@@ -134,8 +134,8 @@ export interface ChatPart {
     kind?: ChatPartKind;
 }
 
-/** Categoría de filtro: combate, botín o sistema. */
-export type ChatCategory = 'combat' | 'loot' | 'system';
+/** De qué va una línea del juego: es el canal donde se escribe (CHAT-02). */
+export type ChatCategory = 'combat' | 'loot' | 'quests' | 'system';
 
 export interface ChatLine {
     channel: string;
@@ -143,8 +143,10 @@ export interface ChatLine {
     text: string;
     /** Trozos con su tipo (si no, todo el texto en el color del canal). */
     parts?: ChatPart[];
-    /** UI-12: categoría para los filtros del chat. */
-    category?: ChatCategory;
+    /** Hora en que se escribió («14:05»). */
+    at?: string;
+    /** Veces seguidas que ha salido la misma línea (sin valor = una). */
+    count?: number;
 }
 
 export class ChatLog {
@@ -152,23 +154,35 @@ export class ChatLog {
 
     constructor(private readonly maxLines: number) {}
 
-    add(line: ChatLine): void {
+    /**
+     * Guarda la línea. CHAT-02: un aviso del juego idéntico al último de la lista no se repite: suma
+     * uno a su cuenta («×3»). Devuelve la línea guardada; `merged` si ya estaba.
+     */
+    add(line: ChatLine): { line: ChatLine; merged: boolean } {
+        const last = this.lines.at(-1);
+        if (
+            last &&
+            line.author === null &&
+            last.author === null &&
+            last.channel === line.channel &&
+            last.text === line.text
+        ) {
+            last.count = (last.count ?? 1) + 1;
+            last.at = line.at;
+            return { line: last, merged: true };
+        }
         this.lines.push(line);
         if (this.lines.length > this.maxLines) this.lines.splice(0, this.lines.length - this.maxLines);
+        return { line, merged: false };
     }
 
-    /** Líneas de un canal; null = todos. */
-    view(channel: string | null): ChatLine[] {
-        return channel === null ? this.lines : this.lines.filter((l) => l.channel === channel);
+    /** Líneas de un canal; `null` = «Todo», menos los canales de `hidden`. */
+    view(channel: string | null, hidden: ReadonlySet<string> = new Set()): ChatLine[] {
+        return this.lines.filter((l) => chatLineVisible(channel, l, hidden));
     }
+}
 
-    /** UI-12: líneas cuya categoría está activa. Si todas están activadas, devuelve todas. */
-    viewWithFilters(channel: string | null, filters: { combat: boolean; loot: boolean; system: boolean }): ChatLine[] {
-        const base = this.view(channel);
-        if (filters.combat && filters.loot && filters.system) return base;
-        return base.filter((l) => {
-            const cat = l.category ?? 'system';
-            return cat === 'combat' ? filters.combat : cat === 'loot' ? filters.loot : filters.system;
-        });
-    }
+/** ¿Se ve la línea en esta pestaña? En la de un canal manda el canal; en «Todo», lo que no esté oculto. */
+export function chatLineVisible(channel: string | null, line: ChatLine, hidden: ReadonlySet<string>): boolean {
+    return channel === null ? !hidden.has(line.channel) : line.channel === channel;
 }
