@@ -420,6 +420,25 @@ export interface EnemiesDef {
 }
 
 /**
+ * HZ-NOM-01: una criatura que hereda los hechizos de su base les pone su nombre, en el mismo orden.
+ * Los golpes pasan a ser del elemento de la criatura; daño, forma y tiempos son los heredados.
+ * Con `{ name, status }` cambia además qué estado deja (una gota de escarcha no quema).
+ */
+function renameSpells(r: Reader, inherited: unknown, names: unknown): unknown[] {
+  const spells = Array.isArray(inherited) ? (inherited as Record<string, unknown>[]) : [];
+  const list = Array.isArray(names) ? (names as unknown[]) : [];
+  return spells.map((spell, i) => {
+    const n = list[i];
+    if (n === undefined) return spell; // el recuento se comprueba en `parseEnemies`, tras leer la base
+    const own = typeof n === 'string' ? { name: n } : r.obj(n);
+    const { element: _element, ...rest } = spell;
+    const out: Record<string, unknown> = { ...rest, name: own['name'] };
+    if ('status' in own && own['status'] !== undefined) out['status'] = { ...(spell['status'] as object | undefined), id: own['status'] };
+    return out;
+  });
+}
+
+/**
  * Variantes por datos: un arquetipo con `base` copia el arquetipo base y
  * sustituye sólo lo que define; `look` y `attack` se mezclan campo a campo.
  */
@@ -439,6 +458,11 @@ function resolveVariants(r: Reader, archRaw: Record<string, unknown>): Record<st
     if (a['temper'] === undefined) delete merged['temper'];
     // HZ-CONTROL: `traitSpells` también es de cada monstruo; va antes que lo heredado.
     if (a['traitSpells'] === undefined) delete merged['traitSpells'];
+    if (a['spellNames'] !== undefined) {
+      if (a['spells'] !== undefined) c.fail('spellNames', 'sólo vale con los hechizos heredados de `base`');
+      merged['spells'] = renameSpells(c.child('spellNames'), b['spells'], a['spellNames']);
+    }
+    delete merged['spellNames'];
     for (const k of ['look', 'attack']) {
       if (a[k] !== undefined) merged[k] = { ...c.child(k).obj(b[k]), ...c.child(k).obj(a[k]) };
     }
@@ -565,6 +589,12 @@ export function parseEnemies(raw: unknown): EnemiesDef {
             })(),
       stealLootRadius: c.num(a, 'stealLootRadius', { min: 0, max: 30, def: 0 }),
     };
+  }
+  const rawArchetypes = r.child('archetypes').obj(o['archetypes']) as Record<string, { base?: string; spellNames?: unknown[] } | undefined>;
+  for (const [id, v] of Object.entries(archRaw)) {
+    const names = rawArchetypes[id]?.spellNames;
+    const count = names ? (v as { spells?: unknown[] }).spells?.length ?? 0 : 0;
+    if (names && names.length !== count) r.fail(`archetypes.${id}.spellNames`, `hacen falta ${count} nombres, uno por hechizo heredado`);
   }
   for (const a of Object.values(archetypes)) {
     for (const [k, at] of [['attack', a.attack], ...a.spells.map((sp, i) => [`spells.${i}`, sp] as const)] as const) {

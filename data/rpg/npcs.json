@@ -19,7 +19,7 @@
         ],
         "nodes": {
           "hello": {
-            "text": "El Charco de la Garza está al suroeste, pasado el boticario. Si el corcho tiembla, no tires: espera a que se hunda del todo.",
+            "text": "El Charco de la Garza está al noroeste, pasado el boticario. Si el corcho tiembla, no tires: espera a que se hunda del todo.",
             "options": [
               {
                 "text": "¿Cómo se pesca?",
@@ -122,7 +122,7 @@
             ]
           },
           "roads": {
-            "text": "Satos al norte, duendes al este y un curandero que levanta huesos. Somos tres guardias para todo el llano.",
+            "text": "Satos al sur, duendes al este y un curandero que levanta huesos. Somos tres guardias para todo el llano.",
             "options": [
               {
                 "text": "Ya veo.",
@@ -131,7 +131,7 @@
             ]
           },
           "thanks": {
-            "text": "El camino del norte vuelve a ser transitable gracias a ti. Los carreteros brindan a tu salud.",
+            "text": "El camino del sur vuelve a ser transitable gracias a ti. Los carreteros brindan a tu salud.",
             "options": [
               {
                 "text": "¿Necesitas algo más?",
@@ -193,7 +193,7 @@
             "text": "Siéntate, siéntate. A mi edad las visitas se agradecen más que el pan.",
             "options": [
               {
-                "text": "¿Qué sabéis del viento del este?",
+                "text": "¿Qué sabe usted del viento del este?",
                 "conditions": [
                   {
                     "type": "level",
@@ -203,7 +203,7 @@
                 "next": "wind"
               },
               {
-                "text": "¿Qué sabéis del viento del este?",
+                "text": "¿Qué sabe usted del viento del este?",
                 "conditions": [
                   {
                     "type": "level",
@@ -213,7 +213,7 @@
                 "next": "tooYoung"
               },
               {
-                "text": "¿Por qué la sargento os reclama unos dados?",
+                "text": "¿Por qué la sargento le reclama unos dados?",
                 "conditions": [
                   {
                     "type": "quest",
@@ -1115,7 +1115,7 @@
                 "next": "giro"
               },
               {
-                "text": "¿Para qué bailáis, en verdad?",
+                "text": "¿Para qué bailan, en verdad?",
                 "next": "razon"
               },
               {
@@ -1148,7 +1148,7 @@
                 "next": "giro"
               },
               {
-                "text": "¿Para qué bailáis, en verdad?",
+                "text": "¿Para qué bailan, en verdad?",
                 "next": "razon"
               },
               {
@@ -1181,7 +1181,7 @@
                 "next": "brinco"
               },
               {
-                "text": "¿Para qué bailáis, en verdad?",
+                "text": "¿Para qué bailan, en verdad?",
                 "next": "razon"
               },
               {

@@ -369,6 +369,8 @@ export function parseLighting(raw: unknown): LightingDef {
 export interface Palette {
   skin: Rgb;
   cloth: Rgb;
+  /** Pantalón o falda de los cuerpos que lo traen aparte (`…_trousers:cloth`); sin él, como `cloth`. */
+  legs?: Rgb;
   trim: Rgb;
   hair: Rgb;
   gear: Rgb;

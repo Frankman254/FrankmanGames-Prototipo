@@ -47,6 +47,7 @@ export class CombatLog {
         return en && name
             ? [
                   { text: name, kind: 'enemy' },
+                  { text: ' ' },
                   { text: trf('(niv. {level})', { level: en.level }), kind: 'level' },
               ]
             : null;

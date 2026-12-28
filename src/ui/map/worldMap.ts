@@ -11,6 +11,7 @@ import { Panel } from '../menus/panel';
 import type { KeyValueStore } from '../menus/saveStore';
 import {
     FogLayer,
+    MARKER_HALF,
     drawBackdrop,
     drawMapVectors,
     drawLabel,
@@ -758,12 +759,12 @@ export class WorldMap extends Panel {
                     icons.push({
                         id: `stone:${z.id}`,
                         ...q,
-                        paint: (x, y) => drawMarker(ctx, 'stone', x, y, s, z.known ? C.stone : C.stoneUnknown),
+                        paint: (x, y) => drawMarker(ctx, z.known ? 'stone' : 'stoneUnknown', x, y, s, z.known ? C.stone : C.stoneUnknown),
                         name: z.name,
                         nameColor: '#d8c8ff',
                         thing: { ...z, kind: 'stone' },
                     });
-                    if (v.zoom >= 2.5 && z.name) addLabel(z.name, q.x, q.y + s + 9, 12, '#d8c8ff');
+                    if (v.zoom >= 2.5 && z.name) addLabel(z.name, q.x, q.y + s * MARKER_HALF + 8, 12, '#d8c8ff');
                 }
             }
             for (const n of f.npcs) {
@@ -783,7 +784,7 @@ export class WorldMap extends Panel {
                     nameColor: '#ecdfc3',
                     thing: { ...n, kind: n.merchant ? 'merchant' : 'npc' },
                 });
-                if (v.zoom >= 4) addLabel(n.name, q.x, q.y + s + 7, 12, '#ecdfc3');
+                if (v.zoom >= 4) addLabel(n.name, q.x, q.y + s * 0.85 * MARKER_HALF + 8, 12, '#ecdfc3');
             }
             if (this.layers.quests && f.quest && here(f.quest)) {
                 const q = P(f.quest);
@@ -796,7 +797,7 @@ export class WorldMap extends Panel {
                     nameColor: C.quest,
                     thing: { x: f.quest.x, y: f.quest.y, kind: 'quest', name: f.quest.label },
                 });
-                addLabel(f.quest.label, q.x, q.y - s - 11, 12, C.quest);
+                addLabel(f.quest.label, q.x, q.y - s * 1.2 * MARKER_HALF - 8, 12, C.quest);
             }
             // F09: edificios y puntos de interés del mundo.
             if (this.layers.landmarks) {
@@ -811,7 +812,7 @@ export class WorldMap extends Panel {
                         thing: lm,
                         ...(lm.name ? { name: tr(lm.name), nameColor: '#d8c8ff' } : {}),
                     });
-                    if (v.zoom >= 3 && lm.name) addLabel(tr(lm.name), q.x, q.y + s + 9, 12, '#d8c8ff');
+                    if (v.zoom >= 3 && lm.name) addLabel(tr(lm.name), q.x, q.y + s * 1.1 * MARKER_HALF + 8, 12, '#d8c8ff');
                 }
             }
         }
@@ -869,7 +870,7 @@ export class WorldMap extends Panel {
             for (const ic of open) {
                 const o = this.offsets.get(ic.id)!;
                 ic.paint(ic.x + o.x, ic.y + o.y);
-                if (ic.name && !this.spreading) drawLabel(ctx, ic.name, ic.x + o.x, ic.y + o.y + s + 9, 12, ic.nameColor ?? '#ecdfc3');
+                if (ic.name && !this.spreading) drawLabel(ctx, ic.name, ic.x + o.x, ic.y + o.y + s * 1.1 * MARKER_HALF + 8, 12, ic.nameColor ?? '#ecdfc3');
             }
         }
 

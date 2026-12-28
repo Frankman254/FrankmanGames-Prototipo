@@ -51,14 +51,14 @@ describe('hechizos de enemigos', () => {
         expect(() => parseEnemies(bad)).toThrow(/target/);
     });
 
-    it('el hostigador lanza su lluvia de flechas a los pies del jugador y moverse la esquiva', () => {
+    it('el hostigador lanza su lluvia de piedras a los pies del jugador y moverse la esquiva', () => {
         const w = arena();
         const e = w.spawnEnemy('ranged', { x: 18, y: 10 });
         e.spellCooldowns = e.spellCooldowns.map(() => 0);
         let seen = false;
         for (let i = 0; i < 600 && !seen; i++) {
             w.tick(DT);
-            if (e.state === 'telegraph' && e.current.name === 'Lluvia de flechas') seen = true;
+            if (e.state === 'telegraph' && e.current.name === 'Lluvia de piedras') seen = true;
         }
         expect(seen).toBe(true);
         expect(e.telegraph!.origin.x).toBeCloseTo(w.player.pos.x, 0);

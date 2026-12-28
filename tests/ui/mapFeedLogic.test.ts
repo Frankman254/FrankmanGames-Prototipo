@@ -18,4 +18,11 @@ describe('mapEnemyMarkers', () => {
             { x: 12, y: 16, color: '#e05050' },
         ]);
     });
+    it('marca como jefe al guardián de piso y a los jefes con fases', () => {
+        const at = { pos: { x: 0, y: 0 }, level: 5, state: 'idle' };
+        const marks = mapEnemyMarkers([at, { ...at, guardian: true }, { ...at, bossPhaseIndex: 0 }], 5, [
+            { minDiff: -10, color: '#fff' },
+        ]);
+        expect(marks.map((m) => m.boss)).toEqual([undefined, true, true]);
+    });
 });

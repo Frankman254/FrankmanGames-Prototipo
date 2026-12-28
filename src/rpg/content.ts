@@ -1594,6 +1594,7 @@ function parseObjective(r: Reader, raw: unknown): QuestObjectiveDef {
             // PN1-04: `itemId` = hay que llevarlo encima al hablar («enséñale la anguila»).
             const def: QuestObjectiveDef = { type, npcId: r.str(o, 'npcId'), text };
             if (o['itemId'] !== undefined) def.itemId = r.str(o, 'itemId');
+            if (o['reply'] !== undefined) def.reply = r.str(o, 'reply');
             return def;
         }
         case 'leave':

@@ -93,4 +93,29 @@ describe('PN1-09 · diálogos según el estado', () => {
         s.questLog.restore({ active: [], completed: ['a1_cruce', 'a1_llegada'], tracked: null });
         expect(s.talk('boat_igu')!.text).toBe(rpg.npcs['boat_igu']!.dialogue.nodes['fare']!.text);
     });
+
+    it('MIS-RESPUESTAS-01: a quien te mandan a preguntar contesta sobre la misión mientras dura', () => {
+        const s = session();
+        s.questLog.accept('v_igl_vela');
+        const o = q['v_igl_vela']!.objectives.flatMap((x) => (x.type === 'talk' ? [x] : []));
+        const talk = (id: string) => {
+            s.questLog.signal({ type: 'talk', npcId: id }); // abrir la conversación ya cuenta
+            return s.talk(id)!.text;
+        };
+        // Odila no tiene nada que decir hasta que Nieves te manda a ella.
+        expect(talk('guard')).not.toBe(o[1]!.reply);
+        expect(talk('iglesia_vecina')).toBe(o[0]!.reply);
+        expect(talk('guard')).toBe(o[1]!.reply);
+        talk('iglesia_sacristana');
+        expect(s.questLog.state('v_igl_vela')).toBe('ready');
+        s.questLog.turnIn('v_igl_vela');
+        expect(s.talk('iglesia_vecina')!.text).not.toBe(o[0]!.reply);
+    });
+
+    it('todo paso intermedio de «habla con» tiene su respuesta', () => {
+        for (const [id, d] of Object.entries(q))
+            d!.objectives.slice(0, -1).forEach((o) => {
+                if (o.type === 'talk') expect(o.reply, `${id}: ${o.npcId}`).toBeTruthy();
+            });
+    });
 });

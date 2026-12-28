@@ -67,7 +67,7 @@ export interface MapStone extends Vec {
 
 /** Un punto de interés del mundo (castillo, banco, taller, etc.). */
 export interface MapLandmark extends Vec {
-    /** Tipo de marcador: 'castle', 'bank', 'workshop', 'dock', 'boat', 'dungeon', 'house'. */
+    /** Tipo de marcador: 'castle', 'bank', 'workshop', 'dock', 'boat', 'dungeon', 'house', 'church'. */
     kind: string;
     name?: string;
     /** MAPA-MAZ-01: se ve aunque esa parte del mapa siga sin explorar (las bocas de mazmorra). */
@@ -81,7 +81,7 @@ export interface MapLandmark extends Vec {
 /** Punto de interés de un piso de mazmorra (DUN-06). */
 export interface DungeonFeature extends Vec {
     /** 'down', 'up', 'return', 'chest'. */
-    kind: string;
+    kind: 'down' | 'up' | 'return' | 'chest';
     /** Id del cofre (solo kind === 'chest'). */
     id?: string;
     /** true si el cofre ya está abierto. */
@@ -108,7 +108,7 @@ export interface MapFrame {
     dungeonFloor?: number | null;
     /** Puntos de interés del piso: escaleras, hilo de retorno, cofres (DUN-06). */
     dungeonFeatures?: readonly DungeonFeature[] | null;
-    enemies: readonly (Vec & { color: string; name?: string; level?: number })[];
+    enemies: readonly (Vec & { color: string; name?: string; level?: number; boss?: true })[];
     npcs: readonly MapNpc[];
     loot: readonly Vec[];
     stones: readonly MapStone[];

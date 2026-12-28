@@ -444,8 +444,9 @@ export class Minimap {
         for (const e of f.enemies) {
             const q = P(e);
             if (!inBox(q)) continue;
-            drawMarker(ctx, 'enemy', q.x, q.y, s * 0.8, e.color);
-            this.spot(q, s * 0.8, { ...e, kind: 'enemy' });
+            const kind = e.boss ? 'boss' : 'enemy';
+            drawMarker(ctx, kind, q.x, q.y, s * (e.boss ? 1.1 : 0.72), e.color);
+            this.spot(q, s * 0.8, { ...e, kind });
         }
         const at = apart.stone();
         const piedra = P(at);
@@ -535,21 +536,19 @@ export class Minimap {
         for (const l of f.loot) place('loot', C.loot, s * 0.8, { ...l, kind: 'loot' });
         // MAPA-02: cofres, subida e hilo ya descubiertos, además de la bajada.
         for (const d of f.dungeonFeatures ?? []) {
-            if (d.kind === 'chest') place('loot', d.opened ? '#8a8a6a' : '#f5d060', s, d);
-            else if (d.kind !== 'down' && seen(d)) {
-                const q = P(d);
-                drawLabel(ctx, d.kind === 'up' ? '↑' : '↩', q.x, q.y, s * 2.2, d.kind === 'up' ? '#6cb4ee' : '#a8e84c');
-                this.spot(q, s, d);
-            }
+            if (d.kind !== 'down') place(d.kind === 'chest' && d.opened ? 'chestOpened' : d.kind, C.loot, s, d);
         }
-        for (const e of f.enemies) place('enemy', e.color, s * 0.8, { ...e, kind: 'enemy' });
+        for (const e of f.enemies) {
+            const kind = e.boss ? 'boss' : 'enemy';
+            place(kind, e.color, s * (e.boss ? 1.1 : 0.72), { ...e, kind });
+        }
         this.drawNpcs(ctx, f, P, (_q, n) => seen(n), s);
         // Creador (2026-11-25): la escalera de bajada se marca solo tras descubrirla; si queda
         // fuera del minimapa, una flecha en el borde apunta hacia ella.
         const down = f.dungeonFeatures?.find((d) => d.kind === 'down');
         if (down && seen(down)) {
             const b = clampToBox(P(down), px, 12 * scale, py);
-            if (!b.outside) drawMarker(ctx, 'quest', b.x, b.y, s * 1.2, DOWN_STAIRS_COLOR);
+            if (!b.outside) drawMarker(ctx, 'down', b.x, b.y, s * 1.2, DOWN_STAIRS_COLOR);
             else drawEdgeArrow(ctx, b, DOWN_STAIRS_COLOR, scale);
             this.spot(b, s * 1.2, down);
         }
@@ -637,7 +636,7 @@ export class Minimap {
         for (const z of f.stones) {
             const q = P(z);
             if (!inBox(q) || !(z.known || seen(z))) continue;
-            drawMarker(ctx, 'stone', q.x, q.y, s, z.known ? C.stone : C.stoneUnknown);
+            drawMarker(ctx, z.known ? 'stone' : 'stoneUnknown', q.x, q.y, s, z.known ? C.stone : C.stoneUnknown);
             this.spot(q, s, { ...z, kind: 'stone' });
         }
         for (const l of f.loot) {
@@ -656,8 +655,9 @@ export class Minimap {
         for (const e of f.enemies) {
             const q = P(e);
             if (!inBox(q)) continue;
-            drawMarker(ctx, 'enemy', q.x, q.y, s * 0.8, e.color);
-            this.spot(q, s * 0.8, { ...e, kind: 'enemy' });
+            const kind = e.boss ? 'boss' : 'enemy';
+            drawMarker(ctx, kind, q.x, q.y, s * (e.boss ? 1.1 : 0.72), e.color);
+            this.spot(q, s * 0.8, { ...e, kind });
         }
         this.drawNpcs(ctx, f, P, (q, n) => inBox(q) && seen(n), s);
         for (const fl of st.flags?.list ?? []) {

@@ -8,7 +8,8 @@ import { Panel } from '../menus/panel';
 import type { UiContext } from '../menus/context';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors } from './interiorMap';
-import { drawLabel, drawMarker } from './mapDraw';
+import { drawMarker, MARKER_ART, type MarkerKind } from './mapDraw';
+import { artIcon } from '../menus/artIcons';
 import { playerArrowAngle } from './mapLogic';
 import { fitZoom, floorView, MAX_FLOOR_ZOOM } from './floorView';
 import type { MapState } from './mapState';
@@ -18,17 +19,6 @@ import { zoomButtons } from './zoomButtons';
 
 /** Colores del mapa del piso. */
 const DUNGEON_COLORS: InteriorColors = { floor: [120, 110, 90], wall: [50, 42, 32] };
-
-/** Colores de los marcadores del piso. */
-const MARKER_COLORS = {
-    down: '#e8a84c',
-    up: '#6cb4ee',
-    return: '#a8e84c',
-    chest: '#f5d060',
-    chestOpened: '#8a8a6a',
-};
-
-const FEATURE_SYMBOL = { down: '↓', up: '↑', return: '↩' } as const;
 
 export class DungeonFloorMap extends Panel {
     private readonly canvas: HTMLCanvasElement;
@@ -57,11 +47,12 @@ export class DungeonFloorMap extends Panel {
             null,
             h('h4', { text: 'Leyenda' }),
             h('div.dm-legend', null,
-                this.legendItem(FEATURE_SYMBOL.down, 'Escalera de bajada', MARKER_COLORS.down),
-                this.legendItem(FEATURE_SYMBOL.up, 'Escalera de subida', MARKER_COLORS.up),
-                this.legendItem(FEATURE_SYMBOL.return, 'Hilo de retorno', MARKER_COLORS.return),
-                this.legendItem('◆', 'Cofre cerrado', MARKER_COLORS.chest),
-                this.legendItem('◆', 'Cofre abierto', MARKER_COLORS.chestOpened),
+                this.legendItem('down', 'Escalera de bajada'),
+                this.legendItem('up', 'Escalera de subida'),
+                this.legendItem('return', 'Hilo de retorno'),
+                this.legendItem('chest', 'Cofre cerrado'),
+                this.legendItem('chestOpened', 'Cofre abierto'),
+                this.legendItem('boss', 'Jefe'),
             ),
             this.infoEl,
             h('p.hint', { text: 'Rueda: zoom · arrastrar: mover' }),
@@ -74,9 +65,9 @@ export class DungeonFloorMap extends Panel {
         this.bindCanvas();
     }
 
-    private legendItem(symbol: string, label: string, color: string): HTMLElement {
-        const icon = h('span.dm-legend-icon', { text: symbol });
-        icon.style.color = color;
+    private legendItem(kind: MarkerKind, label: string): HTMLElement {
+        const icon = h('span.dm-legend-icon');
+        icon.innerHTML = artIcon('map', MARKER_ART[kind]) ?? '';
         return h('div.dm-legend-item', null, icon, h('span', { text: label }));
     }
 
@@ -216,8 +207,9 @@ export class DungeonFloorMap extends Panel {
             if (!seen(e)) continue;
             const q = toScreen(e);
             if (q.x > -20 && q.x < cw + 20 && q.y > -20 && q.y < ch + 20) {
-                drawMarker(ctx, 'enemy', q.x, q.y, s * 0.8, e.color);
-                spots.push({ x: q.x, y: q.y, r: s, thing: { ...e, kind: 'enemy' } });
+                const kind = e.boss ? 'boss' : 'enemy';
+                drawMarker(ctx, kind, q.x, q.y, s * (e.boss ? 1.3 : 0.8), e.color);
+                spots.push({ x: q.x, y: q.y, r: s, thing: { ...e, kind } });
             }
         }
 
@@ -241,12 +233,8 @@ export class DungeonFloorMap extends Panel {
             // Los mismos símbolos de la leyenda: con letreros se pisaban unos a otros.
             const at = { x: q.x, y: q.y };
             spots.push({ ...at, r: s * 1.4, thing: feat });
-            if (feat.kind === 'chest')
-                drawMarker(ctx, 'loot', at.x, at.y, s, feat.opened ? MARKER_COLORS.chestOpened : MARKER_COLORS.chest);
-            else {
-                const kind = feat.kind as keyof typeof FEATURE_SYMBOL;
-                if (kind in FEATURE_SYMBOL) drawLabel(ctx, FEATURE_SYMBOL[kind], at.x, at.y, 26, MARKER_COLORS[kind]);
-            }
+            const kind = feat.kind === 'chest' && feat.opened ? 'chestOpened' : feat.kind;
+            drawMarker(ctx, kind, at.x, at.y, s * 1.2, C.loot);
         }
 
         // El jugador va en su sitio del mapa: al arrastrar se mueve con él.

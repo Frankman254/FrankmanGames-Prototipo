@@ -510,10 +510,14 @@ body.hud-editing .quest-tracker.behind {
 }
 
 .dm-legend-icon {
-    font-size: var(--fs-lg);
-    width: 18px;
-    text-align: center;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
+}
+.dm-legend-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .dm-info {

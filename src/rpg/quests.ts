@@ -273,6 +273,15 @@ class ActiveQuest {
         return this.open(i, c) && this.raw(i, c) >= this.objectives[i]!.required;
     }
 
+    /** MIS-RESPUESTAS-01: lo que contesta un PNJ al que te mandaron a preguntar, ya cumplido el encargo. */
+    replyOf(npcId: string, c: Character): string | null {
+        const i = this.objectives.findIndex(
+            ({ def: o }, k) => o.type === 'talk' && o.npcId === npcId && o.reply !== undefined && this.done(k, c),
+        );
+        const o = this.objectives[i]?.def;
+        return o?.type === 'talk' ? (o.reply ?? null) : null;
+    }
+
     /** Objetivos de la fase en curso que faltan (vacío = lista para entregar). */
     pending(c: Character): number[] {
         const p = this.walk(c).current;
@@ -479,6 +488,8 @@ export class QuestLog {
         const st = this.state(questId);
         if (st === 'ready') return d.turnIn === npcId ? (d.readyText ?? null) : null;
         if (st !== 'active') return null;
+        const asked = this.active.get(questId)?.replyOf(npcId, this.character);
+        if (asked) return asked;
         if (d.giver === npcId) return d.progressText;
         return d.turnIn === npcId ? (d.waitText ?? null) : null;
     }

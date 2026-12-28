@@ -75,10 +75,12 @@ function withWeather(s: LightState, w: Atmosphere['weather']): LightState {
         Math.min(1, c[1] * w.tint[1]),
         Math.min(1, c[2] * w.tint[2]),
     ];
+    const day = 1 - s.stars;
     return {
         ...s,
-        sun: s.sun * (1 - w.dim),
-        ambient: s.ambient * (1 - w.dim * 0.5),
+        // Las nubes tapan el sol. De noche ya no hay sol que tapar: sin esto, con aguacero no se veía nada.
+        sun: s.sun * (1 - w.dim * day),
+        ambient: s.ambient * (1 - w.dim * 0.5 * day),
         fogDensity: Math.max(0, s.fogDensity + w.fog),
         zenith: tint(s.zenith),
         horizon: tint(s.horizon),

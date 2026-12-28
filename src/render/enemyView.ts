@@ -28,6 +28,7 @@ import { inDetailRange, type DetailDef } from '../world/detail';
 import { devVisual } from './devVisual';
 import { starOutline } from './starOutline';
 import { plateSize, type PlateSize } from './plateSize';
+import { stackLabels } from './labelStack';
 import { VisualSlide } from './visualSlide';
 
 interface EnemyVisual {
@@ -39,7 +40,7 @@ interface EnemyVisual {
     height: number;
     lastState: EnemyState | null;
     /** Cartel de nombre y nivel (se crea con el primer texto). */
-    plate: { mesh: Mesh; tex: DynamicTexture; mat: StandardMaterial; text: string; key: string } | null;
+    plate: { mesh: Mesh; tex: DynamicTexture; mat: StandardMaterial; text: string; key: string; width: number } | null;
     /** Texto de vida "HP / maxHP" (UI-04: jefes siempre, hover para el resto). */
     healthText: { mesh: Mesh; tex: DynamicTexture; mat: StandardMaterial; text: string } | null;
 }
@@ -68,6 +69,8 @@ const HEALTH_TEXT_W = 256;
 const HEALTH_TEXT_H = 48;
 const HEALTH_FONT_SIZE = 28;
 const PLATE_H = 80;
+/** Medio alto del texto del cartel, en metros. */
+const PLATE_HALF = 0.22;
 
 /** Mide el texto con el canvas real y devuelve textura, fuente y plano (J15, `plateSize.ts`). */
 function measurePlate(text: string): PlateSize {
@@ -271,7 +274,8 @@ export class EnemyView {
             mesh.material = mat;
             mesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
             mesh.isPickable = false;
-            v.plate = { mesh, tex, mat, text: label.text, key: '' };
+            mesh.renderingGroupId = 1; // por encima de la hierba y las palmas, que se comían las letras
+            v.plate = { mesh, tex, mat, text: label.text, key: '', width: dims.planeWidth };
         }
         const p = v.plate;
         // Redibujar si cambió el color (el texto es el mismo por el key check).
@@ -457,6 +461,26 @@ export class EnemyView {
         for (const [id, v] of this.visuals) {
             if (!seen.has(id)) this.release(id, v);
         }
+        this.stackPlates();
+    }
+
+    /** ROTULOS-02: los nombres de dos criaturas juntas no se pisan. */
+    private stackPlates(): void {
+        const view = this.scene.activeCamera?.getViewMatrix().m;
+        const plates = [...this.visuals.values()].flatMap((v) => (v.plate?.mesh.isEnabled(false) ? [v.plate] : []));
+        if (!view || plates.length < 2) return;
+        const upY = Math.max(0.25, view[5]!);
+        const lifts = stackLabels(
+            plates.map(({ mesh: { position: p }, width }) => ({
+                across: view[0]! * p.x + view[4]! * p.y + view[8]! * p.z,
+                up: view[1]! * p.x + view[5]! * p.y + view[9]! * p.z,
+                width,
+                below: PLATE_HALF,
+                above: PLATE_HALF,
+            })),
+            2 * upY,
+        );
+        plates.forEach((p, i) => (p.mesh.position.y += lifts[i]! / upY));
     }
 
     /** Quita el modelo de un enemigo: desapareció o quedó lejos. La simulación no se entera. */

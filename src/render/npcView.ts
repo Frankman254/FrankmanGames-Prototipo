@@ -13,6 +13,7 @@ import {
     type AbstractMesh,
     type AssetContainer,
     type Scene,
+    Vector3,
 } from '@babylonjs/core';
 import { language } from '../i18n';
 import type { NpcMarkerState } from '../rpg/contracts';
@@ -31,7 +32,8 @@ import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import type { HeightField } from '../world/terrain';
 import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
-import { npcModelAssetId, npcSignText, npcYawTowardPlayer } from './npcVisualLogic';
+import { stackLabels, type StackedLabel } from './labelStack';
+import { npcModelAssetId, npcOutfit, npcSignText, npcYawTowardPlayer } from './npcVisualLogic';
 
 interface NpcEls {
     model: CharacterModel;
@@ -45,6 +47,9 @@ interface NpcEls {
     phase: number;
     x: number;
     z: number;
+    /** Ancho del cartel pintado y lo que sube para no pisar a otro (ROTULOS-02). */
+    signWidth: number;
+    lift: number;
     /** Nombre y oficio pintados en el cartel: si cambian, hay que rehacerlo. */
     signKey: string;
 }
@@ -73,6 +78,25 @@ const ANIMATE_RANGE = 12;
  * alta, a 0,7 m de centro el cartel tapaba la corona de los PNJ con tocado (La Espeja).
  */
 const SIGN_LIFT = 1.15;
+/** Medio alto del cartel pintado y lo más que puede subir uno para no pisar a otro (m). */
+const SIGN_HALF = 0.36;
+const MAX_LIFT = 3;
+const COIN_HALF = [
+    [0, 0.034],
+    [0.07, 0.03],
+    [0.085, 0.012],
+    [0.15, 0.012],
+    [0.165, 0.036],
+    [0.205, 0.036],
+    [0.215, 0.022],
+] as const;
+/** Media sección de la moneda del mercader (radio, alto) y su espejo por debajo. */
+const COIN_PROFILE = [
+    ...COIN_HALF.map(([r, y]) => new Vector3(r, y, 0)),
+    ...[...COIN_HALF].reverse().map(([r, y]) => new Vector3(r, -y, 0)),
+];
+const NAME_FONT = 'bold 46px "Trebuchet MS", "Segoe UI", sans-serif';
+const TITLE_FONT = '30px "Trebuchet MS", "Segoe UI", sans-serif';
 
 const MARKER_URLS: Record<string, string> = import.meta.glob('/assets/models/mision/*.glb', {
     query: '?url',
@@ -101,7 +125,7 @@ export class NpcView {
     ) {
         this.coinMat = new StandardMaterial('npcCoin', scene);
         this.coinMat.diffuseColor = new Color3(1, 0.82, 0.25);
-        this.coinMat.emissiveColor = new Color3(0.55, 0.42, 0.1);
+        this.coinMat.emissiveColor = new Color3(0.42, 0.3, 0.06);
         this.markerMats = {
             available: this.markerMaterial('available'),
             ready: this.markerMaterial('ready'),
@@ -163,6 +187,7 @@ export class NpcView {
         const here = new Set(world.npcs.map((n) => n.npcId));
         for (const [id, els] of this.npcs)
             if (els.model.root.isEnabled(false) && !here.has(id)) this.show(els, false);
+        this.stackSigns(dt);
         for (const n of world.npcs) {
             let els = this.npcs.get(n.npcId);
             if (!els) {
@@ -188,7 +213,7 @@ export class NpcView {
             if (!m.gesturing && m.state !== 'idle') m.play('idle');
             m.update(dt, 0);
             m.setPaused?.(dx * dx + dz * dz > ANIMATE_RANGE * ANIMATE_RANGE && !this.onScreen(m));
-            const top = y + m.height;
+            const top = y + m.height + els.lift;
             els.sign.position.set(els.x, top + SIGN_LIFT, els.z);
             // El nombre sólo se lee de cerca: a más de 22 m era una llamada por fotograma sin
             // servicio. La moneda del mercader aguanta más (buscas la tienda desde el muelle).
@@ -219,6 +244,38 @@ export class NpcView {
                 els.coin.rotation.y = this.time * 1.8;
             }
         }
+    }
+
+    /** ROTULOS-02: decide cuánto sube cada cartel visible, con lo que se dibujó en el fotograma anterior. */
+    private stackSigns(dt: number): void {
+        const camera = this.scene.activeCamera;
+        if (!camera) return;
+        const view = camera.getViewMatrix().m;
+        const shown: NpcEls[] = [];
+        const labels: StackedLabel[] = [];
+        // La subida del mundo se ve más corta cuanto más desde arriba mira la cámara.
+        const upY = Math.max(0.25, view[5]!);
+        for (const els of this.npcs.values()) {
+            if (!els.sign.isEnabled(false) || !els.sign.isVisible) {
+                els.lift = 0;
+                continue;
+            }
+            const p = els.sign.position;
+            const y = p.y - els.lift;
+            const signed = els.marker.isEnabled(false) || Object.values(els.marker3d).some((m) => m.isEnabled(false));
+            shown.push(els);
+            labels.push({
+                across: view[0]! * p.x + view[4]! * y + view[8]! * p.z,
+                up: view[1]! * p.x + view[5]! * y + view[9]! * p.z,
+                width: els.signWidth,
+                below: SIGN_HALF,
+                above: signed ? 1.7 * upY : els.coin ? 1.05 * upY : SIGN_HALF,
+            });
+        }
+        const lifts = stackLabels(labels, MAX_LIFT * upY);
+        shown.forEach((els, i) => {
+            els.lift += (lifts[i]! / upY - els.lift) * Math.min(1, dt * 10);
+        });
     }
 
     private onScreen(m: CharacterModel): boolean {
@@ -266,17 +323,26 @@ export class NpcView {
         };
         if (model.ready) void model.ready.then(tag);
         else tag();
+        const palette = entry.palettes[assetId === 'npc' ? def.look : 'default'] ?? entry.palettes['default'];
+        if (palette && !this.defs[id]?.model?.startsWith('npc_')) model.setColors?.({ ...palette, ...npcOutfit(id) });
         model.play('idle');
 
         const { name, title, key: signKey } = npcSignText(def);
-        const sign = this.nameplate(id, name, title);
+        const { sign, width: signWidth } = this.nameplate(id, name, title);
         let coin: Mesh | null = null;
         if (merchant) {
-            coin = MeshBuilder.CreateCylinder(
-                `npc-coin-${id}`,
-                { diameter: 0.42, height: 0.06, tessellation: 20 },
-                this.scene,
-            );
+            // Perfil torneado: canto alto, fondo hundido y botón en el centro, para que se lea como moneda.
+            coin = MeshBuilder.CreateLathe(`npc-coin-${id}`, { shape: COIN_PROFILE, tessellation: 28 }, this.scene);
+            coin.convertToFlatShadedMesh();
+            // El fondo hundido, más oscuro: de lejos el relieve solo no se ve.
+            const at = coin.getVerticesData('position')!;
+            const tone: number[] = [];
+            for (let i = 0; i < at.length; i += 9) {
+                const r = [0, 3, 6].reduce((sum, k) => sum + Math.hypot(at[i + k]!, at[i + k + 2]!), 0) / 3;
+                const c = r > 0.075 && r < 0.16 ? 0.45 : 1;
+                for (let k = 0; k < 3; k++) tone.push(c, c * (c < 1 ? 0.85 : 1), c * (c < 1 ? 0.6 : 1), 1);
+            }
+            coin.setVerticesData('color', tone);
             coin.rotation.x = Math.PI / 2;
             coin.bakeCurrentTransformIntoVertices();
             coin.material = this.coinMat;
@@ -286,7 +352,7 @@ export class NpcView {
         marker.billboardMode = Mesh.BILLBOARDMODE_ALL;
         marker.isPickable = false;
         marker.setEnabled(false);
-        return { model, sign, coin, marker, marker3d: {}, phase: questMarkerPhase(id), x: 0, z: 0, signKey };
+        return { model, sign, coin, marker, marker3d: {}, phase: questMarkerPhase(id), x: 0, z: 0, signWidth, lift: 0, signKey };
     }
 
     /**
@@ -336,24 +402,29 @@ export class NpcView {
     }
 
     /** Cartel que siempre mira a la cámara, con el nombre y el oficio. */
-    private nameplate(id: string, name: string, title: string): Mesh {
+    private nameplate(id: string, name: string, title: string): { sign: Mesh; width: number } {
         const w = 512;
         const h = 128;
         const tex = new DynamicTexture(`npc-sign-tex-${id}`, { width: w, height: h }, this.scene, true);
         tex.hasAlpha = true;
         const ctx = tex.getContext() as CanvasRenderingContext2D;
         ctx.clearRect(0, 0, w, h);
+        // El fondo, a la medida del texto: un nombre corto no tapa al vecino con cartel vacío.
+        ctx.font = NAME_FONT;
+        const nameWidth = ctx.measureText(name).width;
+        ctx.font = TITLE_FONT;
+        const box = Math.min(w - 16, Math.max(nameWidth, ctx.measureText(title).width) + 52);
         ctx.fillStyle = 'rgba(20, 16, 12, 0.72)';
         ctx.beginPath();
-        ctx.roundRect(36, 10, w - 72, h - 20, 24);
+        ctx.roundRect((w - box) / 2, 10, box, h - 20, 24);
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.fillStyle = '#f2d98a';
-        ctx.font = 'bold 46px "Trebuchet MS", "Segoe UI", sans-serif';
-        ctx.fillText(name, w / 2, 60);
+        ctx.font = NAME_FONT;
+        ctx.fillText(name, w / 2, 60, w - 48);
         ctx.fillStyle = '#d8cbb0';
-        ctx.font = '30px "Trebuchet MS", "Segoe UI", sans-serif';
-        ctx.fillText(title, w / 2, 100);
+        ctx.font = TITLE_FONT;
+        ctx.fillText(title, w / 2, 100, w - 48);
         tex.update();
         const mat = new StandardMaterial(`npc-sign-mat-${id}`, this.scene);
         mat.diffuseTexture = tex;
@@ -365,7 +436,7 @@ export class NpcView {
         plane.material = mat;
         plane.billboardMode = Mesh.BILLBOARDMODE_ALL;
         plane.isPickable = false;
-        return plane;
+        return { sign: plane, width: (box / w) * 3.4 };
     }
 
     /**

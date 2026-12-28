@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLanguage } from '../../src/i18n';
-import { npcModelAssetId, npcSignText, npcYawTowardPlayer } from '../../src/render/npcVisualLogic';
+import { npcModelAssetId, npcOutfit, npcSignText, npcYawTowardPlayer } from '../../src/render/npcVisualLogic';
 
 describe('npcModelAssetId', () => {
     const assets = { npc: {}, player: {}, npc_diablica_espejo: {} };
@@ -47,5 +47,18 @@ describe('npcSignText', () => {
         const en = npcSignText(def);
         expect(en).toMatchObject({ name: 'Eligio Vergara', title: 'Park ranger' });
         expect(en.key).not.toBe(es.key);
+    });
+});
+
+describe('ROPA-VECINOS-01: npcOutfit', () => {
+    it('da siempre la misma ropa al mismo vecino, con camisa y pantalón distintos', () => {
+        for (const id of ['fisher', 'elder', 'boat_igu', 'crypt_guide']) {
+            expect(npcOutfit(id)).toBe(npcOutfit(id));
+            expect(npcOutfit(id).cloth).not.toEqual(npcOutfit(id).legs);
+        }
+    });
+
+    it('la guardia comparte uniforme', () => {
+        expect(npcOutfit('castillo_guardia')).toBe(npcOutfit('guard'));
     });
 });

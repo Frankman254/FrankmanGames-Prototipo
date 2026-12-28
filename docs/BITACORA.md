@@ -2,6 +2,21 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-01: hechizos, interfaz y misiones (Claude coordinador)
+
+Encargo del creador: «revisa como vamos detecta bugs en incongruencias en hechizos interfaz y misiones».
+
+- **Hechizos (HZ-NOM-01).** Cada criatura nombra sus propios hechizos: un duende tira piedras y ya no «flechas», y los secuaces que no son de fuego enfrían, mojan, dan estática o cansan en vez de quemar. Eso último cambia el efecto, no el daño, la forma ni los tiempos. Nombres provisionales.
+- **Misiones.** Leídas las 55 contra sus coordenadas. Rumbos al revés en Villa Raspadura (el Charco de la Garza está al noroeste y los satos al suroeste), en la isla y en la cueva de hielo; Nena hablaba de sí misma como si fuera otra; Estrella decía entregar algo que no daba; y frases de España pasadas a español de aquí.
+- **Respuestas (MIS-RESPUESTAS-01).** Un vecino al que te mandan a preguntar contesta sobre la misión (`reply` del objetivo «talk»): Nieves y Odila hablan de la vela, y el recado de Tito se cumple hablando con él, no pasando cerca. Seis frases nuevas, `PROPUESTA`.
+- **Rótulos (ROTULOS-02).** Los nombres de vecinos y criaturas que se pisaban ahora se apartan, y el fondo del cartel mide lo que el texto (`src/render/labelStack.ts`).
+- **Ropa (ROPA-VECINOS-01).** Camisa y pantalón de colores distintos por vecino; la guardia lleva uniforme y el cura va de negro. Antes parecían monos de un solo color.
+- **Codex integrado.** 24 iconos del mapa (CDX-MAPA-ICONOS-01) y caimán, garza, pecarí y jabalí (CDX-ENE-01).
+- **Descripciones de hechizos.** Cruzadas las 108 con sus efectos y corregidas nueve: Golpe aturdidor no aturde, deja embotado; las tres nubes no ocultan, desorientan; Paso de relámpago hablaba de «casillas»; y a cuatro les faltaba decir que queman o frenan. Los efectos no cambian.
+- **Interfaz.** En el chat, el nivel ya no sale pegado al nombre; la hierba y las palmas no tapan el nombre de las criaturas; la moneda del mercader tiene relieve; y el aguacero ya no oscurece más la noche. La noche en campo abierto sigue muy oscura: decide el creador.
+- **Pruebas ajustadas por los textos nuevos:** `enemySpells`, `mun01_npcDialogueI18n`, `mundoClima` y `reb02d_duendes`; las dos últimas siguen exigiendo las mismas cifras, forma y tiempos heredados, sin comparar nombre, elemento ni estado.
+- Evidencia: `work/claude-lote29/qa/shots/` (`ic.jpg`, `ro.jpg`, `mr.jpg`, `nl34.jpg`). Las respuestas nuevas de los vecinos solo tienen prueba automática. Sin comprobar en Windows.
+
 ## 2026-12-28 · ISLA-NAV-01: isla de Navidad con cuatro zonas (Claude coordinador)
 
 - **Isla.** Pasa a 500 × 400 m. El pueblo de antes sigue igual y a su alrededor hay cuatro zonas: Pueblo de los duendes (50), Bosque de los adornos (100), Salón de los espejos helados (150) y Cumbre de la parranda (200). El suelo va pintado en una sola imagen, con caminos de borde roto.

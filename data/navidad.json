@@ -1,7 +1,7 @@
 {
     "_estado": "PROPUESTA",
     "_nota": "NAV-01 (creador, 2026-11-27: «me gustaria armar un mapa estilo navidad […]»; «el mapa de navidad recuerda ponerle una piedra de teletransporte»). Mapa aparte, como la barriada (docs/COMO_CREAR.md §3.2): se llega eligiendo la Navidad en la lista de la Piedra Pintada de Villa Raspadura y se vuelve o se viaja con la Piedra Pintada propia del mapa. Metros de la zona (se suma `origen`); rotDeg 0 = fachada a −y. Nombre, nieve y apertura (todo el año o solo en diciembre) los decide el creador: de momento nieve ligera, abierto siempre. Modelos en assets/models/navidad.glb (NAV-02). NAV-VIDA-01 (creador, 2026-12-26: «esa zona hay que darle mas cariño con sus misiones propias, npcs y su propia familia de bichos y mazmorra»; «las 3 opciones que me estan dando me agradan»): el mapa crece y `rincones` añade un claro por familia, con el color de su suelo, sus faroles y la boca de su mazmorra. Quién vive en cada rincón está en data/navidad_vida.json; las mazmorras, en data/dungeons/navidad_*/.",
-    "nombre": "Isla de la Navidad (provisional)",
+    "nombre": "Isla de la Navidad",
     "origen": {"x": 6860, "y": -200},
     "ancho": 500,
     "fondo": 400,

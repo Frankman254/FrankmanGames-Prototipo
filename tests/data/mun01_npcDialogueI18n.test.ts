@@ -97,8 +97,8 @@ describe('MUN-01: PNJ con diálogo en español e inglés', () => {
             // fisher / Marina Junco — primer nodo hello.
             expect(tr('Marina Junco')).toBe('Marina Junco');
             expect(tr('Pescadora')).toBe('Fisher');
-            expect(tr('El Charco de la Garza está al suroeste, pasado el boticario. Si el corcho tiembla, no tires: espera a que se hunda del todo.')).toBe(
-                "Heron Pond is to the southwest, past the apothecary. If the float trembles, don't pull: wait until it sinks all the way.",
+            expect(tr('El Charco de la Garza está al noroeste, pasado el boticario. Si el corcho tiembla, no tires: espera a que se hunda del todo.')).toBe(
+                "Heron Pond is to the northwest, past the apothecary. If the float trembles, don't pull: wait until it sinks all the way.",
             );
             expect(tr('¿Cómo se pesca?')).toBe('How do I fish?');
             setLanguage('es');

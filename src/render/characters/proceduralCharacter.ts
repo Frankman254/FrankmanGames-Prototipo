@@ -522,7 +522,7 @@ function skinnedMesh(
         // Sin coordenadas de textura (no se usan y las soldadas no las conservan igual).
         m.removeVerticesData(VertexBuffer.UVKind);
         const n = m.getTotalVertices();
-        const base = p.color ?? palette[p.slot];
+        const base = p.color ?? palette[p.slot] ?? palette.cloth;
         const k = p.shade ?? 1;
         const colors = new Float32Array(n * 4);
         const idx = new Float32Array(n * 4);

@@ -2760,7 +2760,7 @@ function placeLabel(p: { x: number; y: number }, zone: string | null): string | 
 /** Mapea los modelos de landmark de vegetation.json a MarkerKind del mapa. */
 const LANDMARK_MODEL_TO_KIND: Record<string, string> = {
     castillo: 'castle',
-    iglesia: 'house',
+    iglesia: 'church',
     banco: 'bank',
     taller: 'workshop',
     mazmorra: 'dungeon',

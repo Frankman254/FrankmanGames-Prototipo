@@ -707,8 +707,9 @@ export class GltfCharacter implements CharacterModel {
             seen.add(mat);
             const slot = paletteSlot(mat.name);
             const glows = slot.startsWith('brillo_');
-            const key = glows ? slot.slice(7) : slot;
-            const rgb = this.palette?.[key as keyof Palette];
+            // ROPA-VECINOS-01: el pantalón es una ranura aparte, que sin color propio sigue a la camisa.
+            const key = glows ? slot.slice(7) : slot === 'cloth' && mat.name.includes('_trousers:') ? 'legs' : slot;
+            const rgb = slotColor(this.palette, key);
             if (rgb) {
                 mat.albedoColor = new Color3(rgb[0], rgb[1], rgb[2]).toLinearSpace();
                 if (glows && mat.emissiveColor) mat.emissiveColor = mat.albedoColor.clone();
@@ -761,7 +762,7 @@ export class GltfCharacter implements CharacterModel {
         this.palette = palette;
         // Aún cargando: `applyPalette` usará la nueva al terminar.
         for (const t of this.tints) {
-            const rgb = palette[t.slot as keyof Palette];
+            const rgb = slotColor(palette, t.slot);
             if (!rgb) continue;
             t.base = new Color3(rgb[0], rgb[1], rgb[2]).toLinearSpace().scale(paletteGain(t.slot, this.entry.file));
             if (t.glows && t.mat.emissiveColor) t.mat.emissiveColor = t.base.clone();
@@ -973,6 +974,11 @@ export class GltfCharacter implements CharacterModel {
         for (const s of this.inst?.skeletons ?? []) s.dispose();
         this.inst = null;
     }
+}
+
+/** Color de una ranura en la paleta; `legs` sin color propio es el de `cloth`. */
+function slotColor(palette: Palette | undefined, slot: string): Palette['cloth'] | undefined {
+    return palette?.[slot as keyof Palette] ?? (slot === 'legs' ? palette?.cloth : undefined);
 }
 
 /**

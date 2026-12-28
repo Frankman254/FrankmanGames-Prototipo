@@ -6,6 +6,13 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Repaso de hechizos, misiones y rótulos (2026-12-28)
+
+- Los nombres de hechizo de cada criatura salen de `spellNames` en `data/enemies.json`; el arquetipo base solo pone el de reserva.
+- Un objetivo «talk» puede llevar `reply`: lo que contesta ese vecino mientras dura la misión.
+- Los carteles de nombre se apartan entre sí (`src/render/labelStack.ts`) y la ropa de cada vecino sale de `npcOutfit` (`src/render/npcVisualLogic.ts`).
+- El mapa, el minimapa y los pisos de mazmorra usan los 24 iconos de Codex; el jefe tiene el suyo.
+
 ## Modelos de Codex integrados (2026-12-28)
 
 Manos soldadas y dedos por tipo de arma en los seis héroes, carrera y paso nuevos, 66 armas con agarre común, Diablica Espeja con uno o dos bastones y once enemigos remodelados. Visto en Electron con el Cazador; falta la revisión del creador y Windows.

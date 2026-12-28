@@ -654,7 +654,7 @@ export class HouseScene {
         const zona = navidadSitio(w.player.pos.x, w.player.pos.y);
         this.zonaIsla = zona?.id ?? null;
         const { levelMin, levelMax } = zona ?? navidadNiveles();
-        const name = zona?.nombre ?? ROOMS.navidad.name.replace(' (provisional)', '');
+        const name = zona?.nombre ?? ROOMS.navidad.name;
         w.character.emit({ type: 'zoneEnter', zoneId: 'navidad', name, levelMin, levelMax, safe: false });
     }
 

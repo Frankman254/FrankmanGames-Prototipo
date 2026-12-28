@@ -101,7 +101,7 @@
     },
     "ember_whirl": {
       "name": "Remolino de brasas",
-      "description": "Golpe de fuego en área inmediata alrededor de ti. Úsalo cuando quedes rodeado.",
+      "description": "Golpe de fuego a tu alrededor que deja quemando a los enemigos. Úsalo cuando quedes rodeado.",
       "icon": "🌀",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -517,7 +517,7 @@
     },
     "lightning_step": {
       "name": "Paso de relámpago",
-      "description": "Telepórtate a una casilla vacía a distancia.",
+      "description": "Un salto de rayo: apareces en el sitio libre que señales.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -1131,7 +1131,7 @@
     },
     "ember_mine": {
       "name": "Mina de brasa",
-      "description": "Coloca una mina de brasa en el suelo. Explota cuando un enemigo la pisa.",
+      "description": "Coloca una mina de brasa en el suelo. Explota y quema cuando un enemigo la pisa.",
       "icon": "💣",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -1177,7 +1177,7 @@
     },
     "stunning_pommel": {
       "name": "Golpe aturdidor",
-      "description": "Golpe de rayo que aturde al objetivo brevemente.",
+      "description": "Golpe de rayo que deja embotado al objetivo: su próximo hechizo tarda más o se le pierde.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "ember_vanguard",
@@ -2494,7 +2494,7 @@
     },
     "night_dew": {
       "name": "Sereno",
-      "description": "Golpe frío de escarcha a corta distancia.",
+      "description": "Golpe de escarcha a corta distancia que frena al objetivo.",
       "icon": "🌙",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -2581,7 +2581,7 @@
     },
     "smoke_screen": {
       "name": "Humareda",
-      "description": "Crea una nube de humo que oculta el área.",
+      "description": "Una nube de humo que desorienta a los enemigos de dentro: no pueden usar hechizos de desplazamiento.",
       "icon": "💨",
       "element": "air",
       "classId": "ember_vanguard",
@@ -2772,7 +2772,7 @@
     },
     "flood_furrow": {
       "name": "Surco anegado",
-      "description": "Crea una zona anegada en línea que controla el terreno.",
+      "description": "Anega el suelo en línea: quien lo pisa va más despacio.",
       "icon": "🌊",
       "element": "water",
       "classId": "ember_vanguard",
@@ -3071,7 +3071,7 @@
     },
     "mist_veil": {
       "name": "Velo de bajareque",
-      "description": "Crea una nube de niebla que oculta el área.",
+      "description": "Una nube de niebla que desorienta a los enemigos de dentro: no pueden usar hechizos de desplazamiento.",
       "icon": "🌫️",
       "element": "air",
       "classId": "storm_weaver",
@@ -3829,7 +3829,7 @@
     },
     "charcoal_cloud": {
       "name": "Nube de carbón",
-      "description": "Nube de humo que oculta el área.",
+      "description": "Nube de carbón que desorienta a los enemigos de dentro: no pueden usar hechizos de desplazamiento.",
       "icon": "💨",
       "element": "fire",
       "classId": "mangrove_hunter",

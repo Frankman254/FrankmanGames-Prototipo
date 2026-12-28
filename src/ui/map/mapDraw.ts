@@ -227,9 +227,16 @@ export type MarkerKind =
     | 'dock'
     | 'workshop'
     | 'fishery'
-    | 'boat';
+    | 'boat'
+    | 'church'
+    | 'boss'
+    | 'stoneUnknown'
+    | 'down'
+    | 'up'
+    | 'return'
+    | 'chest'
+    | 'chestOpened';
 
-/** Un marcador centrado en (x, y); `s` es el tamaño base en píxeles. `angle` gira la flecha del jugador. */
 /** Zona de una misión: círculo relleno y borde a trazos, en el color de las misiones (F08). */
 export function drawQuestArea(
     ctx: CanvasRenderingContext2D,
@@ -254,24 +261,38 @@ export function drawQuestArea(
     ctx.restore();
 }
 
-/** Marcadores con arte de Codex (assets/icons/map/<tipo>.png); los demás se dibujan por código. */
-const MARKER_ART: Partial<Record<MarkerKind, string>> = {
-    stone: 'piedra_pintada',
+/** CDX-MAPA-ICONOS-01: el pictograma de Codex de cada marcador (`assets/icons/map/<nombre>.png`). */
+export const MARKER_ART: Readonly<Record<MarkerKind, string>> = {
+    player: 'player',
+    enemy: 'enemy',
+    boss: 'boss',
+    npc: 'npc',
     merchant: 'mercader',
+    loot: 'loot',
+    stone: 'piedra_pintada',
+    stoneUnknown: 'piedra_pintada',
+    flag: 'flag',
     quest: 'mision',
     bank: 'banco',
     house: 'casa',
+    church: 'iglesia',
     castle: 'castillo',
     dungeon: 'mazmorra',
     dock: 'muelle',
     workshop: 'taller',
     fishery: 'taller_pescadores',
     boat: 'lancha',
+    down: 'stairs_down',
+    up: 'stairs_up',
+    return: 'return',
+    chest: 'chest',
+    chestOpened: 'chest_open',
 };
+/** Medio lado del pictograma, en veces el tamaño base del marcador. */
+export const MARKER_HALF = 1.45;
 const markerImages = new Map<string, HTMLImageElement>();
 function markerImage(kind: MarkerKind): HTMLImageElement | null {
-    const name = MARKER_ART[kind];
-    const url = name ? artIconUrl('map', name) : null;
+    const url = artIconUrl('map', MARKER_ART[kind]);
     if (!url || typeof Image === 'undefined') return null;
     let img = markerImages.get(url);
     if (!img) {
@@ -282,6 +303,7 @@ function markerImage(kind: MarkerKind): HTMLImageElement | null {
     return img.complete && img.naturalWidth > 0 ? img : null;
 }
 
+/** Un marcador centrado en (x, y); `s` es el tamaño base en píxeles. `angle` gira la flecha del jugador. */
 export function drawMarker(
     ctx: CanvasRenderingContext2D,
     kind: MarkerKind,
@@ -293,17 +315,25 @@ export function drawMarker(
 ): void {
     const art = markerImage(kind);
     if (art) {
-        // MAPA-02: base oscura redonda para que el icono se despegue del suelo.
+        const half = s * MARKER_HALF;
         ctx.save();
-        ctx.beginPath();
-        ctx.arc(x, y, s * 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(18,12,8,.62)';
-        ctx.fill();
-        ctx.lineWidth = Math.max(1, s * 0.14);
-        ctx.strokeStyle = 'rgba(240,207,138,.75)';
-        ctx.stroke();
+        ctx.translate(x, y);
+        if (kind === 'enemy' || kind === 'boss') {
+            // El aro dice la dificultad: su color sale de la diferencia de nivel con el jugador.
+            ctx.beginPath();
+            ctx.arc(0, 0, half * 1.05, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(18,12,8,.72)';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.5, s * 0.26);
+            ctx.strokeStyle = color;
+            ctx.stroke();
+            ctx.drawImage(art, -half * 0.78, -half * 0.78, half * 1.56, half * 1.56);
+        } else {
+            if (kind === 'player') ctx.rotate(angle);
+            if (kind === 'stoneUnknown') ctx.globalAlpha = 0.45;
+            ctx.drawImage(art, -half, -half, half * 2, half * 2);
+        }
         ctx.restore();
-        ctx.drawImage(art, x - s * 1.7, y - s * 1.7, s * 3.4, s * 3.4);
         return;
     }
     ctx.save();
@@ -322,6 +352,7 @@ export function drawMarker(
             ctx.closePath();
             break;
         case 'enemy':
+        case 'boss':
             ctx.arc(0, 0, s * 0.62, 0, Math.PI * 2);
             break;
         case 'npc':
@@ -339,6 +370,11 @@ export function drawMarker(
             ctx.rect(-s * 0.7, -s * 0.7, s * 1.4, s * 1.4);
             break;
         case 'loot':
+        case 'chest':
+        case 'chestOpened':
+        case 'down':
+        case 'up':
+        case 'return':
             ctx.moveTo(0, -s * 0.6);
             ctx.lineTo(s * 0.6, 0);
             ctx.lineTo(0, s * 0.6);
@@ -346,6 +382,7 @@ export function drawMarker(
             ctx.closePath();
             break;
         case 'stone':
+        case 'stoneUnknown':
             ctx.moveTo(0, -s * 1.1);
             ctx.lineTo(s * 0.65, s * 0.8);
             ctx.lineTo(-s * 0.65, s * 0.8);
@@ -371,6 +408,7 @@ export function drawMarker(
             ctx.rect(-s * 0.8, -s * 0.6, s * 1.6, s * 1.2);
             break;
         case 'house':
+        case 'church':
             ctx.moveTo(0, -s * 1.1);
             ctx.lineTo(s * 0.9, -s * 0.2);
             ctx.lineTo(s * 0.9, s * 0.9);

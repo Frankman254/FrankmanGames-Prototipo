@@ -28,6 +28,9 @@ export interface MapEnemyMarkerInput {
     state: string;
     /** Arquetipo, para su nombre (MAPA-02). */
     def?: { id: string };
+    /** Guardián de piso, o jefe con fases: lleva la calavera. */
+    guardian?: boolean;
+    bossPhaseIndex?: number;
 }
 
 export function mapEnemyMarkers(
@@ -35,11 +38,16 @@ export function mapEnemyMarkers(
     playerLevel: number,
     colors: readonly LevelColorDef[],
     names?: Readonly<Record<string, { name: string } | undefined>>,
-): Array<{ x: number; y: number; color: string; name?: string; level?: number }> {
+): Array<{ x: number; y: number; color: string; name?: string; level?: number; boss?: true }> {
     return enemies
         .filter((e) => e.state !== 'dead')
         .map((e) => {
-            const mark = { x: e.pos.x, y: e.pos.y, color: levelColor(e.level - playerLevel, colors) };
+            const mark = {
+                x: e.pos.x,
+                y: e.pos.y,
+                color: levelColor(e.level - playerLevel, colors),
+                ...(e.guardian || e.bossPhaseIndex !== undefined ? { boss: true as const } : {}),
+            };
             const name = e.def && names?.[e.def.id]?.name;
             return name ? { ...mark, name, level: e.level } : mark;
         });

@@ -2,7 +2,7 @@
 // Verifica que los PNG de Codex existen y que el sistema de fallback funciona.
 import { describe, it, expect } from 'vitest';
 import { artIcon, artIconUrl, artIconIds } from '../../src/ui/menus/artIcons';
-import type { MarkerKind } from '../../src/ui/map/mapDraw';
+import { MARKER_ART, type MarkerKind } from '../../src/ui/map/mapDraw';
 
 describe('F06: iconos de interfaz (artIcons)', () => {
     it('los 12 iconos UI tienen PNG', () => {
@@ -57,6 +57,12 @@ describe('F09: marcadores del mapa', () => {
         }
     });
 
+    // CDX-MAPA-ICONOS-01
+    it('cada tipo de marcador tiene su pictograma', () => {
+        const ids = artIconIds('map');
+        for (const [kind, name] of Object.entries(MARKER_ART)) expect(ids, kind).toContain(name);
+    });
+
     it('artIconUrl devuelve null para un marcador que no existe', () => {
         expect(artIconUrl('map', 'no-existe')).toBeNull();
     });
@@ -75,9 +81,9 @@ describe('F09: marcadores del mapa', () => {
         const modelosConPng = new Set(['castillo', 'iglesia', 'lancha']); // los que están en vegetation.json hoy
         for (const lm of landmarks) {
             if (modelosConPng.has(lm.model!)) {
-                // castillo → castle, iglesia → house, lancha → boat
-                const esperado = lm.model === 'castillo' ? 'castle' : lm.model === 'iglesia' ? 'house' : 'boat';
-                expect(['castle', 'house', 'boat'], `modelo ${lm.model} sin MarkerKind`).toContain(esperado);
+                // castillo → castle, iglesia → church, lancha → boat
+                const esperado = lm.model === 'castillo' ? 'castle' : lm.model === 'iglesia' ? 'church' : 'boat';
+                expect(['castle', 'church', 'boat'], `modelo ${lm.model} sin MarkerKind`).toContain(esperado);
             }
         }
     });

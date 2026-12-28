@@ -210,7 +210,7 @@
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
       "_cuenta": "Los duendes se llevaron cosas del pueblo; solo las devuelven si se les deja algo a cambio.",
       "_familia": "Duendes Tirapiedras y Ladrones (REB-02d; REB-16, 2026-12-19).",
-      "summary": "En Pedasol los duendes tiran piedras a pleno día y se llevan lo que pillan, hasta la pesa de la tienda de Chabela. Ahuyenta a los que rondan su escondite y déjales algo a cambio en la piedra donde dejan lo robado: así devuelven.",
+      "summary": "En Pedasol los duendes tiran piedras a pleno día y se llevan lo que encuentran, hasta la pesa de la tienda de Chabela. Ahuyenta a los que rondan su escondite y déjales algo a cambio en la piedra donde dejan lo robado: así devuelven.",
       "giver": "tienda_ped",
       "minLevel": 5,
       "requires": [
@@ -277,7 +277,7 @@
       "_cuenta": "La Compañía compra lo que no tiene dueño en papel; las Piedras Pintadas no tienen papel.",
       "_aurelio": "PRIN-NIVEL (creador 2026-12-20, pregunta 36): Aurelio se queda en la fonda (zona segura); el resumen y el último objetivo lo dicen.",
       "_familia": "Gallotes Pelones y Talingos Carteristas (REB-02c; REB-16, 2026-12-19): pican sobre el herido. Salen a nivel 5–7 (su rango), algo por debajo del 8 de la misión.",
-      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, quita de en medio a los gallotes que se las roban y vuelve a la fonda a hablar con el ingeniero, Aurelio, que come allí.",
+      "summary": "Por las Sabanas andan topógrafos de la Compañía del Atajo clavando estacas. Doña Toña quiere saber qué miden. Sigue la fila de estacas desde la fonda, espanta a los gallotes que se las roban y vuelve a la fonda a hablar con el ingeniero, Aurelio, que come allí.",
       "giver": "fonda_sab",
       "turnIn": "topo_sab",
       "minLevel": 8,
@@ -357,7 +357,7 @@
       "name": "Ceniza en la orilla",
       "chain": "Misión de clase",
       "_estado": "PROPUESTA (REB-04): texto en borrador pendiente del visto del creador (pregunta 5 de RESPONDER_AHORA); XP y oro PROPUESTA.",
-      "summary": "La marea dejó en Iguanera un machete quemado con la marca de tu cuadrilla de quema. Ve a la orilla donde lo encontró Don Eligio, quita de en medio a los satos que se llevaron la vaina y vuelve a contarle.",
+      "summary": "La marea dejó en Iguanera un machete quemado con la marca de tu cuadrilla de quema. Ve a la orilla donde lo encontró Don Eligio, espanta a los satos que se llevaron la vaina y vuelve a contarle.",
       "giver": "warden_igu",
       "zone": "iguanera",
       "minLevel": 5,
@@ -620,11 +620,10 @@
       ],
       "objectives": [
         {
-          "type": "reach",
-          "x": 446,
-          "y": 6,
-          "radius": 4,
-          "text": "Lleva el recado a Tito, en el muelle"
+          "type": "talk",
+          "npcId": "pesca_ped",
+          "text": "Dale el recado a Tito, en el muelle",
+          "reply": "¿Arroz para el viernes? ¿Dos libras? ¡Ajá! Arroz y viernes... ¡Chabela se casa! Con razón andaba tan callada. Ya mismo lo cuento en la plaza."
         },
         {
           "type": "talk",
@@ -778,7 +777,7 @@
         { "type": "fish", "count": 3, "site": { "x": 84, "y": 184 }, "text": "Capturas en el estanque" },
         { "type": "collect", "itemId": "fish_silver_perch", "count": 2, "text": "Percas plateadas" }
       ],
-      "offerText": "Me he torcido la muñeca y la posada me pide percas para la cena. ¿Te animas? El estanque está al suroeste. Tres capturas, y tráeme dos percas.",
+      "offerText": "Me torcí la muñeca y la posada me pide percas para la cena. ¿Te animas? El estanque está al noroeste. Tres capturas, y tráeme dos percas.",
       "progressText": "¿Ya pican? Las percas son las plateadas, de aleta corta.",
       "completeText": "¡Qué buenas! Toma, por las molestias. Y quédate con lo demás que saques: el estanque es de todos.",
       "rewards": { "xp": 60, "gold": 12, "items": [{ "itemId": "minor_health_potion", "quantity": 3 }] }
@@ -786,13 +785,13 @@
     "q_wolf_cull": {
       "name": "Satos junto al camino",
       "chain": "Encargos del pueblo",
-      "summary": "Una manada ronda el camino del noroeste. La sargento Odila Brezo pide abatir tres satos y traer dos colmillos como prueba.",
+      "summary": "Una manada ronda el camino del suroeste. La sargento Odila Brezo pide abatir tres satos y traer dos colmillos como prueba.",
       "giver": "guard",
       "objectives": [
         { "type": "kill", "archetypes": ["melee", "alpha_wolf"], "count": 3, "text": "Satos abatidos", "spawn": { "x": 98, "y": 92, "radius": 5 } },
         { "type": "collect", "itemId": "fang", "count": 2, "text": "Colmillos como prueba" }
       ],
-      "offerText": "Una manada se ha instalado junto al camino del noroeste y los carreteros ya no pasan. Abate tres satos y tráeme dos colmillos, que el alcalde no se fía de nadie.",
+      "offerText": "Una manada se instaló junto al camino del suroeste y los carreteros ya no pasan. Abate tres satos y tráeme dos colmillos, que el alcalde no se fía de nadie.",
       "progressText": "Los satos siguen ahí, ¿no? Se les oye de noche.",
       "completeText": "Dos colmillos, bien afilados. Buen trabajo. Esto es de la guardia, que no se diga que no pagamos.",
       "rewards": { "xp": 105, "gold": 25, "items": [{ "itemId": "wolf_tooth_amulet", "quantity": 1 }] }
@@ -809,7 +808,7 @@
         { "type": "talk", "npcId": "elder", "text": "Cuéntaselo a Celso Musgo" }
       ],
       "offerText": "Ya que tienes buenas piernas: al este hay una piedra donde antes se vigilaba el llano. Mira si sigue en pie y cuéntaselo al viejo Celso. Él la plantó.",
-      "progressText": "La piedra del vigía, al este. No tiene pérdida.",
+      "progressText": "La piedra del vigía, al este. Es la única por allá.",
       "completeText": "¿Sigue en pie? Ja, como yo. Gracias por venir a contármelo: a mí ya no me llegan las piernas hasta allí.",
       "rewards": { "xp": 75, "gold": 10, "items": [] }
     },
@@ -824,9 +823,9 @@
         { "type": "collect", "itemId": "resource_tonic", "count": 1, "text": "Tónico de recurso" },
         { "type": "collect", "itemId": "hide", "count": 1, "text": "Cuero para la rodillera" }
       ],
-      "offerText": "Las rodillas, ya sabes. Tobías tiene un tónico que me alivia, y si me traes un trozo de cuero me apaño una rodillera. Los satos lo sueltan.",
+      "offerText": "Las rodillas, ya sabes. Tobías tiene un tónico que me alivia, y si me traes un trozo de cuero me hago una rodillera. Los satos lo sueltan.",
       "progressText": "El tónico lo vende Tobías, el boticario. El cuero, cualquier sato.",
-      "completeText": "Ah, mucho mejor. Te has portado. Vuelve a verme: hay algo que quiero enseñarte.",
+      "completeText": "Ah, mucho mejor. Te portaste bien. Vuelve a verme: hay algo que quiero enseñarte.",
       "rewards": { "xp": 90, "gold": 20, "items": [{ "itemId": "resource_tonic", "quantity": 2 }] }
     },
     "q_east_wind": {
@@ -844,7 +843,7 @@
       "completeText": "Bien. Ahora escucha y mira mis manos: el viento no se empuja, se acompaña… Así. Ya es tuyo.",
       "rewards": { "xp": 180, "gold": 30, "items": [], "learnSpell": "gust" }
     },
-    "q_igu_ronda": {"name":"La ronda del guardaparque","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Don Eligio Vergara cuida la isla. Acompaña su ronda: sube al mirador del arrecife y luego saluda a Nena Cedeño, la lanchera.","giver":"warden_igu","zone":"iguanera","requires":["a1_despertar"],"objectives":[{"type":"reach","x":800,"y":300,"radius":8,"text":"Sube al mirador del arrecife (noreste)"},{"type":"talk","npcId":"boat_igu","text":"Saluda a Nena, en el muelle (oeste)"}],"phases":[{"id":"mirador","objectives":[0]},{"id":"nena","objectives":[1]}],"offerText":"Ahora que ya te tienes en pie, una vuelta para que conozcas la isla: gira la cámara con el botón derecho. Sube al mirador del noreste y mira el arrecife. Luego pasa por el muelle: Nena quiere conocerte.","progressText":"El mirador queda al noreste, pasadas las rocas. Con la M ves el mapa.","readyText":"Así que tú eres el que Eligio sacó del agua. Ven acá, que te quiero ver bien.","waitText":"Eligio me dijo que vendrías. Termina primero su ronda, que si no me regaña a mí.","completeText":"Nena dice que tienes buena pinta para el mar. Eso, viniendo de ella, es mucho.","turnIn":"boat_igu","rewards":{"xp":30,"gold":5}},
+    "q_igu_ronda": {"name":"La ronda del guardaparque","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Don Eligio Vergara cuida la isla. Acompaña su ronda: sube al mirador del arrecife y luego saluda a Nena Cedeño, la lanchera.","giver":"warden_igu","zone":"iguanera","requires":["a1_despertar"],"objectives":[{"type":"reach","x":800,"y":300,"radius":8,"text":"Sube al mirador del arrecife (noreste)"},{"type":"talk","npcId":"boat_igu","text":"Saluda a Nena, en el muelle (oeste)"}],"phases":[{"id":"mirador","objectives":[0]},{"id":"nena","objectives":[1]}],"offerText":"Ahora que ya te tienes en pie, una vuelta para que conozcas la isla: gira la cámara con el botón derecho. Sube al mirador del noreste y mira el arrecife. Luego pasa por el muelle: Nena quiere conocerte.","progressText":"El mirador queda al noreste, pasadas las rocas. Con la M ves el mapa.","readyText":"Así que tú eres el que Eligio sacó del agua. Ven acá, que te quiero ver bien.","waitText":"Eligio me dijo que vendrías. Termina primero su ronda, que si no me regaña a mí.","completeText":"Tienes buena pinta para el mar. Y eso, viniendo de mí, es mucho.","turnIn":"boat_igu","rewards":{"xp":30,"gold":5}},
     "q_igu_satos": {"name":"Satos en el muelle","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Unos satos cimarrones rondan el muelle y no dejan descargar a Nena. Aparta a tres.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_ronda"],"objectives":[{"type":"kill","archetypes":["melee"],"count":3,"text":"Satos apartados","spawn":{"x":690,"y":200,"radius":5}}],"phases":[{"id":"satos","objectives":[0]}],"offerText":"Los satos llegaron en una barca de pesca y ahora se creen dueños del muelle. Están al sur del claro. Haz clic sobre uno para atacarlo; tus hechizos están en la barra de abajo.","progressText":"Si un sato se pone delante, gira y atácalo. No dejes que te rodeen.","readyText":"El muelle está despejado. Ven, que te debo algo por los golpes.","completeText":"¡Por fin puedo descargar! Toma, para los golpes.","rewards":{"xp":40,"gold":8,"items":[{"itemId":"minor_health_potion","quantity":2}]}},
     "q_igu_duendes": {"name":"Piedras desde el monte","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Dos duendes tiran piedras desde el bosque seco. Sus tiros se avisan con una marca en el suelo: sal de ella a tiempo.","giver":"warden_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"kill","archetypes":["ranged"],"count":2,"text":"Duendes ahuyentados","spawn":{"x":700,"y":300,"radius":4}}],"phases":[{"id":"duendes","objectives":[0]}],"offerText":"Del monte del norte vuelan piedras. Son duendes tirapiedras: antes de tirar marcan el sitio en el suelo. Cuando la veas, apártate y luego respóndeles. Cada hechizo gasta [[resource]], y vuelve poco a poco: vigílalo.","progressText":"Fíjate en la marca del suelo antes de cada pedrada.","readyText":"Ya no se oyen pedradas en el monte. ¿Fuiste tú?","completeText":"Ni una piedra más. Has aprendido a leer el monte.","rewards":{"xp":50,"gold":10}},
     "q_igu_pesca": {"name":"La cena de Nena","chain":"Mañana en Iguanera","_estado":"PROPUESTA (etapa C de Iguanera; secundaria desde REB-04): texto provisional.","summary":"Nena no ha tenido tiempo de pescar. En la poza de marea, al este, saca dos capturas.","giver":"boat_igu","zone":"iguanera","requires":["q_igu_satos"],"objectives":[{"type":"fish","count":2,"site":{"x":800,"y":240},"text":"Capturas en la poza de marea"}],"phases":[{"id":"pesca","objectives":[0]}],"offerText":"Con tanto sato no he pescado nada. En la poza de marea, al este, hay peces atrapados. Haz clic en el agua y espera: cuando el corcho se hunda, clic otra vez.","progressText":"Paciencia: si tiras antes de que se hunda, se va.","readyText":"¿Ya picaron? Trae acá, que tengo la sartén caliente.","completeText":"Con esto ceno yo y cenas tú. Lo demás que saques es tuyo.","rewards":{"xp":30,"items":[{"itemId":"minor_health_potion","quantity":1}]}},
@@ -1218,10 +1217,10 @@
     "n_luces": {"name": "Los que apagan los faroles", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "Los diablicos de la pascua se llevan las luces del árbol. Baltasar quiere recuperar el camino.", "giver": "navidad_baltasar", "turnIn": "navidad_baltasar", "zone": "navidad", "minLevel": 10, "requires": ["n_nacimiento"], "objectives": [{"type": "kill", "archetypes": ["pascua_ratero"], "count": 4, "text": "Rateros de la Pascua"}, {"type": "kill", "archetypes": ["pascua_tamborero", "pascua_vejiga"], "count": 4, "text": "Los que bailan y tocan"}], "offerText": "El truco es viejo: unos tocan, otros bailan y el tercero te limpia. Empieza por los rateros. Lo que te quiten, lo sueltan al caer.", "progressText": "Cuatro rateros y cuatro de los que hacen ruido.", "readyText": "Hoy me ha durado encendido un farol entero.", "completeText": "Así se cuida un camino. Ahora falta lo que ya se llevaron.", "rewards": {"xp": 9000, "gold": 150, "items": [{"itemId": "health_potion", "quantity": 3}]}},
     "n_robado": {"name": "Regalos con otro nombre", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "En la cueva de los diablicos hay luces y regalos de media isla. El Diablo Mayor duerme encima.", "giver": "navidad_baltasar", "turnIn": "navidad_baltasar", "zone": "navidad", "minLevel": 11, "requires": ["n_luces"], "objectives": [{"type": "dungeon", "dungeon": "navidad_robado", "text": "Llega al fondo de la cueva de los regalos"}, {"type": "kill", "archetypes": ["pascua_mayor"], "count": 1, "text": "Diablo Mayor de la Pascua"}], "offerText": "Al fondo está el Mayor. Cuando zapatea, apártate; cuando brinca, no te quedes donde estabas.", "progressText": "Sigue bajando. Donde haya más regalos, ahí está él.", "readyText": "Se oyó el golpe desde aquí. ¿Fue él o fuiste tú?", "completeText": "Repartiré esto casa por casa. Pero hay algo raro: varias cajas venían cubiertas de escarcha. Habla con Estrella, al este.", "rewards": {"xp": 15000, "gold": 220, "items": [{"itemId": "greater_health_potion", "quantity": 2}]}},
     "n_frio": {"name": "Un paso cada noche", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "El hielo del este avanza sobre la plaza. Estrella necesita frenar a los que lo traen.", "giver": "navidad_estrella", "turnIn": "navidad_estrella", "zone": "navidad", "minLevel": 16, "requires": ["n_robado"], "objectives": [{"type": "kill", "archetypes": ["frio_zorro", "frio_tigrillo"], "count": 5, "text": "Fieras de escarcha"}, {"type": "kill", "archetypes": ["frio_soplon"], "count": 3, "text": "Soplones de escarcha"}], "offerText": "Cada mañana clavo una estaca donde termina el hielo. Llevo nueve. Si llega al árbol, no habrá luz que valga. Quítame de encima a los que soplan.", "progressText": "Cinco fieras y tres soplones. No dejes que te enfríen los pies.", "readyText": "Hoy la estaca está donde la dejé.", "completeText": "Primera noche en semanas que no retrocedo. Falta el que está abajo.", "rewards": {"xp": 24000, "gold": 300, "items": [{"itemId": "greater_health_potion", "quantity": 3}]}},
-    "n_hielo": {"name": "El que no despierta del todo", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "Bajo el árbol hay una cueva de hielo y un guardián medio dormido que enfría toda la isla.", "giver": "navidad_estrella", "turnIn": "navidad_estrella", "zone": "navidad", "minLevel": 17, "requires": ["n_frio"], "objectives": [{"type": "dungeon", "dungeon": "navidad_hielo", "text": "Llega al fondo de la cueva de hielo"}, {"type": "kill", "archetypes": ["frio_guardian"], "count": 1, "text": "Guardián Congelado"}], "offerText": "Es lento, y eso engaña. Cuando junte aire, aléjate, que después de la ventisca no vas a poder mover las piernas.", "progressText": "Al fondo de la cueva de hielo. Ve bien de pociones.", "readyText": "El suelo ha dejado de crujir. ¿Lo lograste?", "completeText": "Entonces ya puede dormir. Toma: apareció en el hielo cuando se partió. Es de Melchora, seguro. Llévasela.", "rewards": {"xp": 34000, "gold": 420, "items": [{"itemId": "greater_health_potion", "quantity": 3}]}},
+    "n_hielo": {"name": "El que no despierta del todo", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "Al este de la plaza hay una cueva de hielo y un guardián medio dormido que enfría toda la isla.", "giver": "navidad_estrella", "turnIn": "navidad_estrella", "zone": "navidad", "minLevel": 17, "requires": ["n_frio"], "objectives": [{"type": "dungeon", "dungeon": "navidad_hielo", "text": "Llega al fondo de la cueva de hielo"}, {"type": "kill", "archetypes": ["frio_guardian"], "count": 1, "text": "Guardián Congelado"}], "offerText": "Es lento, y eso engaña. Cuando junte aire, aléjate, que después de la ventisca no vas a poder mover las piernas.", "progressText": "Al fondo de la cueva de hielo. Ve bien de pociones.", "readyText": "El suelo ha dejado de crujir. ¿Lo lograste?", "completeText": "Entonces ya puede dormir. Cuando se partió el hielo apareció una estrella de papel. Es de Melchora, seguro, y ya se la mandé. Ve a verla.", "rewards": {"xp": 34000, "gold": 420, "items": [{"itemId": "greater_health_potion", "quantity": 3}]}},
     "n_estrella": {"name": "La estrella que faltaba", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "La estrella del árbol estaba en el hielo. Solo queda ponerla en su sitio.", "giver": "navidad_melchora", "turnIn": "navidad_melchora", "zone": "navidad", "minLevel": 17, "requires": ["n_hielo"], "objectives": [{"type": "leave", "itemId": "q_estrella_navidad", "count": 1, "x": 7110, "y": 126, "radius": 4, "text": "Deja la estrella al pie del árbol"}, {"type": "talk", "npcId": "navidad_melchora", "text": "Cuéntaselo a Melchora"}], "grants": [{"itemId": "q_estrella_navidad"}], "offerText": "¡La estrella de mi madre! La di por perdida hace años. Yo ya no alcanzo. Ponla tú, que te la has ganado.", "progressText": "Al pie del árbol. Ella sube sola, ya verás.", "readyText": "Mira cómo alumbra.", "completeText": "Cuarenta luces y una estrella. Feliz Navidad, y que el año te trate como tú nos has tratado.", "rewards": {"xp": 12000, "gold": 250, "items": [{"itemId": "greater_health_potion", "quantity": 2}]}},
     "i_costuras": {"name": "Costuras torcidas", "chain": "La isla sorpresa", "_estado": "PROPUESTA (ISLA-NAV-01, 2026-12-28): texto, cifras y recompensas provisionales.", "summary": "Los duendes del pueblo cosen juguetes que muerden. Pascuala quiere que paren.", "giver": "isla_guia_duendes", "turnIn": "isla_guia_duendes", "zone": "navidad", "minLevel": 40, "requires": [], "objectives": [{"type": "kill", "archetypes": ["nav_duende_monte"], "count": 4, "text": "Duendes del monte"}, {"type": "kill", "archetypes": ["nav_duende_honda"], "count": 3, "text": "Duendes de la honda"}], "offerText": "Le vendieron una muñeca a mi nieta y la muñeca la mordió. Así no se trabaja. Espántame unos cuantos y hablamos del taller.", "progressText": "Andan entre las casitas, cerca del trencito.", "readyText": "Hoy no se oye tanto martillo. ¿Fuiste tú?", "completeText": "Buen pulso tienes. Ahora viene lo difícil: el que los manda.", "rewards": {"xp": 40000, "gold": 500, "items": [{"itemId": "greater_health_potion", "quantity": 3}]}},
-    "i_cascabelon": {"name": "El cascabel de Don Cascabelón", "chain": "La isla sorpresa", "_estado": "PROPUESTA (ISLA-NAV-01, 2026-12-28): texto, cifras y recompensas provisionales.", "summary": "Diez pisos bajo el taller, Don Cascabelón no para de crecer.", "giver": "isla_guia_duendes", "turnIn": "isla_guia_duendes", "zone": "navidad", "minLevel": 42, "requires": ["i_costuras"], "objectives": [{"type": "dungeon", "dungeon": "isla_duendes", "text": "Llega al fondo del taller de los duendes"}, {"type": "kill", "archetypes": ["don_cascabelon"], "count": 1, "text": "Don Cascabelón"}], "offerText": "Baja los diez pisos y quítale el cascabel. Si suena tres veces seguidas, apártate: va a brincar. Al fondo hay quien te saque.", "progressText": "Mientras lo oigas sonar, falta.", "readyText": "¡Silencio! Bendito silencio.", "completeText": "Voy a colgar ese cascabel en la puerta, para que nadie se olvide. Si sigues al norte, pregunta por Ceferino.", "rewards": {"xp": 140000, "gold": 1500, "items": [{"itemId": "greater_health_potion", "quantity": 5}]}},
+    "i_cascabelon": {"name": "El cascabel de Don Cascabelón", "chain": "La isla sorpresa", "_estado": "PROPUESTA (ISLA-NAV-01, 2026-12-28): texto, cifras y recompensas provisionales.", "summary": "Diez pisos bajo el taller, Don Cascabelón no para de crecer.", "giver": "isla_guia_duendes", "turnIn": "isla_guia_duendes", "zone": "navidad", "minLevel": 42, "requires": ["i_costuras"], "objectives": [{"type": "dungeon", "dungeon": "isla_duendes", "text": "Llega al fondo del taller de los duendes"}, {"type": "kill", "archetypes": ["don_cascabelon"], "count": 1, "text": "Don Cascabelón"}], "offerText": "Baja los diez pisos y quítale el cascabel. Si suena tres veces seguidas, apártate: va a brincar. Al fondo hay quien te saque.", "progressText": "Mientras lo oigas sonar, falta.", "readyText": "¡Silencio! Bendito silencio.", "completeText": "Voy a colgar ese cascabel en la puerta, para que nadie se olvide. Si sigues hacia el sur, pregunta por Ceferino.", "rewards": {"xp": 140000, "gold": 1500, "items": [{"itemId": "greater_health_potion", "quantity": 5}]}},
     "i_adornos": {"name": "Adornos sueltos", "chain": "La isla sorpresa", "_estado": "PROPUESTA (ISLA-NAV-01, 2026-12-28): texto, cifras y recompensas provisionales.", "summary": "Los adornos del bosque se bajaron del pino y andan por su cuenta.", "giver": "isla_guia_adornos", "turnIn": "isla_guia_adornos", "zone": "navidad", "minLevel": 85, "requires": [], "objectives": [{"type": "kill", "archetypes": ["nav_regalito"], "count": 4, "text": "Regalitos"}, {"type": "kill", "archetypes": ["nav_bola"], "count": 3, "text": "Bolas de nieve"}, {"type": "kill", "archetypes": ["nav_cubo"], "count": 3, "text": "Cubos de hielo"}], "offerText": "No aceptes ningún regalo de este bosque, y menos si te guiña el ojo. Recógeme unos cuantos, a las buenas o a las malas.", "progressText": "Se esconden entre las bolas grandes. El que tiembla es de verdad.", "readyText": "Ya se puede caminar sin que te muerda un lazo.", "completeText": "Eso era lo de arriba. Lo de abajo lo sembré yo, y me pesa.", "rewards": {"xp": 240000, "gold": 1200, "items": [{"itemId": "supreme_health_potion", "quantity": 3}]}},
     "i_gran_pino": {"name": "Apagar el Gran Pino", "chain": "La isla sorpresa", "_estado": "PROPUESTA (ISLA-NAV-01, 2026-12-28): texto, cifras y recompensas provisionales.", "summary": "La raíz del pino baja diez pisos. Hay que apagarlo desde el fondo.", "giver": "isla_guia_adornos", "turnIn": "isla_guia_adornos", "zone": "navidad", "minLevel": 88, "requires": ["i_adornos"], "objectives": [{"type": "dungeon", "dungeon": "isla_adornos", "text": "Llega al fondo de la raíz del Gran Pino"}, {"type": "kill", "archetypes": ["gran_pino_prendido"], "count": 1, "text": "El Gran Pino Prendido"}], "offerText": "No te pido que lo cortes, te pido que lo apagues. Que vuelva a dar sombra y ya.", "progressText": "Sigue bajando. Donde la raíz esté caliente, por ahí es.", "readyText": "La punta dejó de zumbar. ¿Llegaste hasta abajo?", "completeText": "Descansa, viejo. Y tú también. La vidriera Nieves, al este, tiene un problema peor que el mío.", "rewards": {"xp": 850000, "gold": 3200, "items": [{"itemId": "supreme_health_potion", "quantity": 4}]}},
     "i_reflejos": {"name": "Reflejos ajenos", "chain": "La isla sorpresa", "_estado": "PROPUESTA (ISLA-NAV-01, 2026-12-28): texto, cifras y recompensas provisionales.", "summary": "De los espejos helados salieron bailarinas que no se parecen a nadie.", "giver": "isla_guia_espejos", "turnIn": "isla_guia_espejos", "zone": "navidad", "minLevel": 140, "requires": [], "objectives": [{"type": "kill", "archetypes": ["nav_espejita"], "count": 4, "text": "Espejitas"}, {"type": "kill", "archetypes": ["nav_espejito"], "count": 4, "text": "Espejitos"}, {"type": "kill", "archetypes": ["nav_vela"], "count": 2, "text": "Velas de escarcha"}], "offerText": "Un espejo bueno te devuelve lo que eres. Estos te devuelven lo que te faltó. Rompe unos cuantos, que yo te los perdono.", "progressText": "Pasa el arco de hielo y busca donde brille de más.", "readyText": "Oí los vidrios. Sonaba limpio.", "completeText": "Siete años de mala suerte por cada uno, dicen. Tranquilo: los hice yo y yo respondo.", "rewards": {"xp": 680000, "gold": 2400, "items": [{"itemId": "supreme_health_potion", "quantity": 4}]}},
@@ -1241,12 +1240,14 @@
         {
           "type": "talk",
           "npcId": "iglesia_vecina",
-          "text": "Pregunta a Nieves, junto a las velas"
+          "text": "Pregunta a Nieves, junto a las velas",
+          "reply": "¿La azul? Esa la prendió un muchacho la noche antes de irse a trabajar a los llanos. No dijo su nombre. La sargento Odila apunta a todo el que sale: búscala en la plaza."
         },
         {
           "type": "talk",
           "npcId": "guard",
-          "text": "Pregunta a la sargento Odila Brezo, en la plaza"
+          "text": "Pregunta a la sargento Odila Brezo, en la plaza",
+          "reply": "A ver el cuaderno... Aquí está. Salió antes de las lluvias, solo, a trabajar a los llanos. Le pregunté si había avisado en su casa y miró para otro lado. Dile a Justa que todavía no lo apunto de regreso."
         },
         {
           "type": "talk",
@@ -1361,17 +1362,20 @@
         {
           "type": "talk",
           "npcId": "castillo_cocinera",
-          "text": "Preséntate a Eufemia, en la cocina"
+          "text": "Preséntate a Eufemia, en la cocina",
+          "reply": "¿Te mandó la señora? Entonces toma cuchara y prueba. Si no haces mala cara, ya nos conocemos."
         },
         {
           "type": "talk",
           "npcId": "castillo_capitan",
-          "text": "Preséntate al capitán Rogelio, en el cuartel"
+          "text": "Preséntate al capitán Rogelio, en el cuartel",
+          "reply": "Rogelio Tejada, seis guardias y ninguna noche libre. Ya sé tu cara; la próxima vez pasas sin que te pregunten."
         },
         {
           "type": "talk",
           "npcId": "castillo_archivero",
-          "text": "Preséntate a Ifigenio, en la biblioteca"
+          "text": "Preséntate a Ifigenio, en la biblioteca",
+          "reply": "Un nombre más para el libro de visitas. Escríbelo clarito, que después me toca leerlo a mí."
         },
         {
           "type": "talk",
@@ -1413,7 +1417,7 @@
         }
       ],
       "offerText": "Tengo ñame, tengo culantro y tengo a seis guardias con hambre. Lo que no tengo es qué echarle al caldo. Tráeme tres percas, que estén brillosas, y no me vengas con botas viejas.",
-      "progressText": "Con caña y paciencia, las percas salen en el muelle de Marina, la pescadora.",
+      "progressText": "Con caña y paciencia, las percas salen en el Charco de la Garza, al noroeste. Marina, la pescadora, te dice cómo.",
       "completeText": "Mira qué gordas. Siéntate, que el primer plato es de quien pesca. Y si el capitán pregunta, tú no repetiste.",
       "rewards": {
         "xp": 12,

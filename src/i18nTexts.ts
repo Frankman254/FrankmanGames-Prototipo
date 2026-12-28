@@ -5,6 +5,7 @@
 /** Campos de los datos que llevan texto para el jugador. */
 export const TEXT_KEYS: ReadonlySet<string> = new Set([
     'name',
+    'spellNames',
     'description',
     'text',
     'title',
