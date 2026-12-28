@@ -171,7 +171,7 @@ export class ProfessionsPanel extends Panel {
         const near = station ? (session.nearStation?.(station.id) ?? false) : false;
         into.appendChild(h('h4', { text: `Recetas · ${station?.name ?? ''}` }));
         if (!near && station)
-            into.appendChild(h('p.hint', { text: `Ve al ${station.name.toLowerCase()} del pueblo para fabricar.` }));
+            into.appendChild(h('p.hint', { text: trf('Ve al {place} del pueblo para fabricar.', { place: tr(station.name).toLowerCase() }) }));
         const bag = session.inventory();
         const have = (itemId: string): number =>
             bag.slots.reduce((a, s) => a + (s?.itemId === itemId ? s.quantity : 0), 0);
@@ -192,7 +192,7 @@ export class ProfessionsPanel extends Panel {
             const direct = button('Fabricar', () => this.craft(r, 0), 'small');
             const tune = button('Afinar', () => this.startGame(r), 'small');
             direct.disabled = tune.disabled = !canCraft;
-            tune.title = 'Minijuego opcional: mejores tiradas si aciertas. Fallar no gasta de más.';
+            tune.title = tr('Minijuego opcional: mejores tiradas si aciertas. Fallar no gasta de más.');
             const row = h(
                 'div.job-recipe',
                 null,
@@ -265,7 +265,7 @@ export class ProfessionsPanel extends Panel {
         g.center = bandHalfWidth + Math.random() * (1 - 2 * bandHalfWidth);
         g.band.style.left = `${(g.center - bandHalfWidth) * 100}%`;
         g.band.style.width = `${bandHalfWidth * 200}%`;
-        g.progress.textContent = `Golpe ${g.scores.length + 1} de ${rounds}${g.scores.length ? ` · precisión hasta ahora ${Math.round((g.scores.reduce((a, b) => a + b, 0) / g.scores.length) * 100)} %` : ''}`;
+        g.progress.textContent = tr(`Golpe ${g.scores.length + 1} de ${rounds}${g.scores.length ? ` · precisión hasta ahora ${Math.round((g.scores.reduce((a, b) => a + b, 0) / g.scores.length) * 100)} %` : ''}`);
     }
 
     private strike(): void {

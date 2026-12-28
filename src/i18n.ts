@@ -7,6 +7,7 @@
 import en from '../data/i18n/en.json';
 import enContent from '../data/i18n/en.content.json';
 import enUi from '../data/i18n/en.ui.json';
+import { EN_LAST, EN_SENTENCES } from './i18nPatterns';
 
 export const LANGUAGES = ['es', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -24,10 +25,11 @@ const TABLES: Record<Language, Readonly<Record<string, string>>> = {
 const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
     es: [],
     en: [
+        ...EN_SENTENCES,
         [/^Daño ([\d.,]+)–([\d.,]+) de (tierra|fuego|aire|agua|hielo|rayo)$/, 'Damage $1–$2 of $3'],
         [/^([\d.,]+) golpes\/s$/, '$1 hits/s'],
         [/^alcance ([\d.,]+) m$/, 'range $1 m'],
-        [/^1 briznas$/, '1 wisp'],
+        [/^1 briznas?$/, '1 wisp'],
         [/^([\d.,]+) briznas$/, '$1 wisps'],
         [/^([\d.,]+) en esta pila$/, '$1 in this stack'],
         [/^Requiere nivel (\d+)$/, 'Requires level $1'],
@@ -36,10 +38,6 @@ const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
             'Can be learned at any level; it goes on the bar starting at level $1',
         ],
         [/^Enseña «(.+)» \(o sube su rango\)$/, 'Teaches «$1» (or improves its rank)'],
-        [/^Valor de venta: 1 monedas \(×(\d+)\)$/, 'Sale value: 1 coin (×$1)'],
-        [/^Valor de venta: ([\d.,]+) monedas \(×(\d+)\)$/, 'Sale value: $1 coins (×$2)'],
-        [/^Valor de venta: 1 monedas$/, 'Sale value: 1 coin'],
-        [/^Valor de venta: ([\d.,]+) monedas$/, 'Sale value: $1 coins'],
         [/^\((\d+) piezas\)$/, '($1 pieces)'],
         [/^Daño de (tierra|fuego|aire|agua|hielo|rayo)$/, '$1 damage'],
         [/^Resistencia a (tierra|fuego|aire|agua|hielo|rayo)$/, '$1 resistance'],
@@ -92,7 +90,6 @@ const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
         [/^da (.+)$/, 'gives $1'],
         [/^([^\p{L}\p{N}\s]+) (.+)$/u, '$1 $2'],
         [/^Entras en: (.+)$/, 'Entering: $1'],
-        [/^(\d+) monedas$/, '$1 coins'],
         [/^(\d+) pilas$/, '$1 stacks'],
         [/^(\d+) de (\d+) pilas$/, '$1 of $2 stacks'],
         [/^Peso: (\S+) \/ (\S+) (.+)$/, 'Weight: $1 / $2 $3'],
@@ -107,6 +104,7 @@ const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
         [/^Item (\d+): (.+); key (.+)$/, 'Item $1: $2; key $3'],
         [/^Entregar: (.+)$/, 'Turn in: $1'],
         [/^Sobre «(.+)»…$/, 'About «$1»…'],
+        ...EN_LAST,
     ],
 };
 
@@ -184,6 +182,11 @@ export function hasTranslation(language: Language, text: string): boolean {
 /** Número con separador de miles según el idioma: 1.400.000 o 1,400,000. */
 export function grouped(n: number): string {
     return Math.round(n).toLocaleString(current === 'en' ? 'en-US' : 'es-ES');
+}
+
+/** «1 moneda», «4.500 monedas». */
+export function coins(n: number): string {
+    return `${grouped(n)} ${n === 1 ? 'moneda' : 'monedas'}`;
 }
 
 /** «niv. 5–12», o «niv. 50» cuando es un solo nivel. */

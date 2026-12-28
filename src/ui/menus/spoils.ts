@@ -2,7 +2,7 @@
 // que le tocaron al jugador. No es modal (el juego sigue). Clic en un objeto =
 // tomarlo; «Tomar todo» se lleva lo que quepa; se cierra sola tras
 // `autoCloseSeconds` y entonces recoge lo que quepa (lo demás cae a los pies).
-import { tr } from '../../i18n';
+import { grouped, tr } from '../../i18n';
 import type { SpoilsView } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { button, clear, h } from './dom';
@@ -94,7 +94,7 @@ export class SpoilsPanel extends Panel {
             'button.spoils-gold',
             { type: 'button', disabled: v.gold <= 0, title: tr('Tomar las monedas') },
             coin,
-            h('b', { text: String(v.gold) }),
+            h('b', { text: grouped(v.gold) }),
             ' ' + tr('monedas'),
         );
         gold.addEventListener('click', () => {
@@ -104,7 +104,7 @@ export class SpoilsPanel extends Panel {
         const who = v.participants.length > 1 ? ` · ${tr('tu parte')} ${Math.round(v.share * 100)} %` : '';
         this.summary.append(
             h('div', {
-                text: `${v.kills} ${v.kills === 1 ? tr('baja') : tr('bajas')} · ${v.xp} XP · ${Math.round(v.seconds)} s${who}`,
+                text: `${v.kills} ${v.kills === 1 ? tr('baja') : tr('bajas')} · ${grouped(v.xp)} XP · ${Math.round(v.seconds)} s${who}`,
             }),
             gold,
         );

@@ -2,7 +2,7 @@
 // «Combate» y lo demás (entrar en una zona) a «Sistema». Cada línea va en trozos con su tipo,
 // para que el chat pinte cada cosa con su color: lugares, enemigos (con nivel), objetos, otros
 // personajes, y el daño del color de su elemento. Antes era un recuadro aparte de seis líneas.
-import { trf } from '../i18n';
+import { grouped, trf } from '../i18n';
 import type { Element } from '../rpg/contracts';
 import type { GameEvent } from '../sim/events';
 import { groupDamage, type DamageEvent, type DamageGroup } from '../sim/damageGroups';
@@ -186,7 +186,7 @@ export class CombatLog {
                 ]) : null;
             }
             case 'xp':
-                return combat([{ text: trf('+{amount} XP', { amount: e.amount }), kind: 'xp' }]);
+                return combat([{ text: trf('+{amount} XP', { amount: grouped(e.amount) }), kind: 'xp' }]);
             case 'levelUp':
                 return sys([{ text: trf('¡Nivel {level}!', { level: e.level }), kind: 'xp' }]);
             case 'lootPickup':

@@ -948,7 +948,7 @@ export function keybindsModal(
                     e.stopPropagation();
                     if (capturing) capturing.btn.textContent = keys.label(capturing.action) || '—';
                     capturing = { action, btn };
-                    btn.textContent = 'Pulsa una tecla…';
+                    btn.textContent = tr('Pulsa una tecla…');
                     btn.classList.add('capturing');
                 });
                 grid.appendChild(h('div.keybind-row', null, h('span', { text: label }), btn));

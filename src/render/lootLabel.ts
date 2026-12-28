@@ -1,3 +1,4 @@
+import { coins } from '../i18n';
 import type { Rarity } from '../rpg/contracts';
 
 export interface LootLabel {
@@ -17,6 +18,6 @@ export function lootLabelFor(
     rarityColor: Record<Rarity, string>,
 ): LootLabel | null {
     if (!loot) return null;
-    if (!loot.item) return { text: `${loot.gold} monedas`, color: '#ffd45a' };
+    if (!loot.item) return { text: coins(loot.gold), color: '#ffd45a' };
     return { text: itemName ?? loot.item.itemId, color: rarityColor[loot.rarity] };
 }

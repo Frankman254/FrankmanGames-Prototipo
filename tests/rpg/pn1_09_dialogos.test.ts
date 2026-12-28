@@ -73,6 +73,8 @@ describe('PN1-09 · diálogos según el estado', () => {
         log.signal({ type: 'fish', itemId: 'fish_storm_eel' });
         log.signal({ type: 'talk', npcId: 'boat_igu' }); // abrir la conversación ya cuenta
         expect(log.state('s_igu_anguila')).toBe('ready');
+        // REVISION-05: entregar va delante de la charla, nunca escondido tras «Ver más».
+        expect(options(s, 'boat_igu')[0]).toBe('Entregar: La apuesta de la anguila');
         // Lo que está para entregar va antes que lo que falta, aunque se aceptó después.
         expect(s.talk('boat_igu')!.text).toBe(q['s_igu_anguila']!.readyText);
         expect(options(s, 'boat_igu')).toContain('Entregar: La apuesta de la anguila');

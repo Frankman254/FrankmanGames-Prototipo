@@ -11,7 +11,7 @@ import { ELEMENTS, type Element } from '../../rpg/contracts';
 import { creatureLabel, creatureNamed, distinctZones, zoneLevels } from './compendiumLabels';
 import type { UiContext } from './context';
 import { button, h } from './dom';
-import { ELEMENT_LABEL, RARITY_LABEL, statLabel, formatModValue } from './format';
+import { ELEMENT_LABEL, RARITY_LABEL, statLabel, formatModValue, weightText } from './format';
 import { ELEMENT_COLOR, RARITY_COLOR, itemIcon } from './icons';
 import { Panel } from './panel';
 import type { CreaturePreview3d } from './compendiumPreview';
@@ -350,7 +350,7 @@ export class CompendiumPanel extends Panel {
         const parts: string[] = [RARITY_LABEL[i.rarity]];
         if (i.slot) parts.push(SLOT_LABELS[i.slot] ?? i.slot);
         if (i.level > 1) parts.push(`nivel ${i.level}`);
-        if (i.weight) parts.push(`${i.weight} briznas`);
+        if (i.weight) parts.push(weightText(i.weight));
         const sub = h('p.comp-item-sub', { text: parts.join(' · ') });
         nameWrap.appendChild(sub);
         header.appendChild(nameWrap);

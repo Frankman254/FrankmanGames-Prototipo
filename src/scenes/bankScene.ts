@@ -7,6 +7,7 @@ import { createCharacter, type CharacterModel } from '../render/characters/chara
 import { chestModel } from '../render/dungeonView';
 import { goldOutline } from '../render/interactOutline';
 import { solidMaterial } from '../render/materials';
+import { OcclusionPlugin } from '../render/occlusion';
 import { modelFile } from '../render/modelFiles';
 import { quietInstantiate } from '../render/assetCache';
 import { staticMesh, staticTexture } from '../render/staticModels';
@@ -88,6 +89,8 @@ export class BankScene {
         const wood = this.material('bank-wood', [0.42, 0.26, 0.14], 'madera');
         const brass = this.material('bank-brass', [0.76, 0.57, 0.18]);
         const roof = this.material('bank-roof', [0.24, 0.37, 0.35]);
+        // Como las demás casas: se abre un hueco donde tapa al personaje (el boticario atiende detrás).
+        for (const m of [stone, wood, roof]) new OcclusionPlugin(m);
         const rug = this.material('bank-rug', [1, 1, 1], 'patron_rombos_tierra', true);
         const lamp = this.material('bank-lamp', [1, 0.8, 0.45]);
         lamp.emissiveColor.set(1, 0.72, 0.35);

@@ -95,7 +95,7 @@ export class LoadingScreen {
                 peak = Math.max(peak, n);
                 this.progress(
                     0.5 + 0.38 * (1 - n / peak),
-                    n > 0 ? `Cargando modelos (${n})…` : tr('Preparando la escena…'),
+                    n > 0 ? tr(`Cargando modelos (${n})…`) : tr('Preparando la escena…'),
                 );
                 calm = n === 0 ? calm + 1 : 0;
                 if (calm >= 3) break;

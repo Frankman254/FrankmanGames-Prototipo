@@ -540,7 +540,6 @@
   "Misión abandonada: ": "Quest abandoned: ",
   "Entregas: ": "You hand over: ",
   "Recibes: ": "You receive: ",
-  "+{amount} monedas": "+{amount} coins",
   "Hechizo aprendido: ": "Spell learned: ",
   " sube a rango {rank}": " rises to rank {rank}",
   "Aún no te acompaña ningún hada.": "No fairy is with you yet.",
@@ -654,5 +653,6 @@
   "Espejos": "Mirrors",
   "Tembleque": "Tembleque",
   "Abanico": "Fan",
-  "Cañas": "Canes"
+  "Cañas": "Canes",
+  "Ve al {place} del pueblo para fabricar.": "Go to the {place} in town to craft."
 }

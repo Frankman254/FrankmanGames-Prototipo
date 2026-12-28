@@ -58,7 +58,7 @@ import { JournalPanel } from './journal';
 import { CompendiumPanel } from './compendium';
 import { ProfessionsPanel, type ProfessionsPanelData } from './professions';
 import { ChatBox } from './chat';
-import { levelBand, setLanguage, tr, trf } from '../../i18n';
+import { coins, levelBand, setLanguage, tr, trf } from '../../i18n';
 import chatJson from '../../../data/ui/chat.json';
 import { sessionChatLines } from '../sessionChat';
 import { parseChatDef } from '../chatLog';
@@ -572,8 +572,8 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         ctx.confirm({
             title: `Vender ${def.name}`,
             text: stack
-                ? `${unit} monedas cada uno.${rare} ¿Cuántos?`
-                : `¿Venderlo por ${s.sellValue(uid)} monedas?${rare}`,
+                ? `${coins(unit)} cada uno.${rare} ¿Cuántos?`
+                : `¿Venderlo por ${coins(s.sellValue(uid))}?${rare}`,
             yes: 'Vender',
             input: p.mode === 'quantity' ? { min: 1, max: it.quantity, value: it.quantity } : undefined,
             skip: p.skippable,
@@ -1044,7 +1044,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 break;
             }
             case 'gold':
-                toast(`+ ${e.amount} monedas`, 'gold');
+                toast(`+ ${coins(e.amount)}`, 'gold');
                 break;
             case 'learned':
                 toast(`Hechizo aprendido: ${s.content.spells[e.spellId]?.name ?? e.spellId}`, 'level');
@@ -1952,7 +1952,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     () => {
                         saveHome.onSave();
                         save.disabled = true;
-                        save.textContent = `«${saveHome.name}» ya es tu punto de regreso`;
+                        save.textContent = tr(`«${saveHome.name}» ya es tu punto de regreso`);
                     },
                     'small',
                 );

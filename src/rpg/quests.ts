@@ -911,7 +911,8 @@ export class Conversation {
             for (const q of log.questsFor(this.npc.id)) {
                 const d = this.content.quests[q.questId]!;
                 if (q.state === 'ready' && q.role === 'turnIn') {
-                    out.push({
+                    // La primera: con cinco opciones a la vista, detrás de la charla podía quedar escondida.
+                    out.unshift({
                         text: `Entregar: ${d.name}`,
                         kind: 'turnIn',
                         run: () => (log.report(log.turnIn(d.id, this.npc.id)) ? DONE + d.id : node),

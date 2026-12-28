@@ -5,7 +5,7 @@
 // JUI-02: filtros combinables por elemento, conjunto y enfoque.
 // UI-14: botón "Vender basura" para vender de golpe los objetos comunes de nivel inferior.
 import type { MerchantOffer, MerchantView } from '../../rpg/contracts';
-import { tr, trf } from '../../i18n';
+import { coins, grouped, tr, trf } from '../../i18n';
 import type { UiContext } from './context';
 import { getJunkItems } from './bagView';
 import { button, clear, h } from './dom';
@@ -114,13 +114,13 @@ export class ShopPanel extends Panel {
             return;
         }
         const totalValue = junk.reduce((sum, j) => sum + j.sellValue, 0);
-        const lines = junk.map((j) => `${j.name}${j.quantity > 1 ? ` (×${j.quantity})` : ''} — ${j.sellValue} monedas`);
+        const lines = junk.map((j) => `${j.name}${j.quantity > 1 ? ` (×${j.quantity})` : ''} — ${coins(j.sellValue)}`);
         // Máximo 8 líneas visibles; si hay más, se resume.
         const showLines = lines.slice(0, 8);
-        const extra = lines.length > 8 ? `\n… y ${lines.length - 8} objetos más.` : '';
+        const extra = lines.length > 8 ? `\n${tr(`… y ${lines.length - 8} objetos más.`)}` : '';
         this.ctx.confirm({
             title: tr('Vender basura'),
-            text: `${trf('¿Vender {count} objetos por {value} monedas en total?', { count: junk.length, value: totalValue })}${extra}\n\n${showLines.join('\n')}`,
+            text: `${trf('¿Vender {count} objetos por {value} monedas en total?', { count: junk.length, value: grouped(totalValue) })}${extra}\n\n${showLines.map((l) => tr(l)).join('\n')}`,
             yes: tr('Vender'),
             skip: true,
             onYes: (_n, skip) => {
@@ -195,7 +195,7 @@ export class ShopPanel extends Panel {
         clear(this.gold);
         const coin = h('span.coin');
         coin.innerHTML = namedIcon('coin', '#e7c25a');
-        this.gold.append(coin, h('b', { text: String(s.player().gold) }), ' monedas');
+        this.gold.append(coin, h('b', { text: grouped(s.player().gold) }), h('span', { text: ' monedas' }));
     }
 
     private fill(grid: HTMLElement, v: MerchantView, offers: MerchantOffer[], kind: 'stock' | 'buyback'): void {
@@ -228,8 +228,8 @@ export class ShopPanel extends Panel {
                     showRollRanges: this.ctx.tooltip.detailsHeld,
                     priceLine:
                         kind === 'buyback'
-                            ? `Recomprar: ${totalCost} monedas`
-                            : `Precio: ${unitCost} monedas${def.maxStack > 1 ? ' cada uno' : ''}`,
+                            ? `Recomprar: ${coins(totalCost)}`
+                            : `Precio: ${coins(unitCost)}${def.maxStack > 1 ? ' cada uno' : ''}`,
                 }),
             );
             const buyOneNow = (): void => {
@@ -248,7 +248,7 @@ export class ShopPanel extends Panel {
                 if (p.mode === 'direct') return buyOneNow();
                 this.ctx.confirm({
                     title: kind === 'buyback' ? `Recomprar ${def.name}` : `Comprar ${def.name}`,
-                    text: `¿${kind === 'buyback' ? 'Recomprarlo' : 'Comprarlo'} por ${totalCost} monedas?`,
+                    text: `¿${kind === 'buyback' ? 'Recomprarlo' : 'Comprarlo'} por ${coins(totalCost)}?`,
                     yes: kind === 'buyback' ? 'Recomprar' : 'Comprar',
                     skip: p.skippable,
                     onYes: (_n, skip) => {
@@ -263,7 +263,7 @@ export class ShopPanel extends Panel {
                     const max = Math.max(1, Math.min(def.maxStack, o.quantity ?? def.maxStack, afford));
                     this.ctx.confirm({
                         title: `Comprar ${def.name}`,
-                        text: `${unitCost} monedas cada uno (tienes ${gold}). ¿Cuántos?`,
+                        text: `${coins(unitCost)} cada uno (tienes ${grouped(gold)}). ¿Cuántos?`,
                         yes: 'Comprar',
                         input: { min: 1, max, value: 1 },
                         onYes: (n) => this.report(s.buy!(v.id, o.index, n)),

@@ -1,7 +1,7 @@
 // PN1-10 (creador, 2026-12-15): el chat como registro. Lo que antes salía sólo en avisos
 // flotantes (misión nueva, fase cumplida, «Misión cumplida», objetos recibidos y entregados,
 // monedas, hechizos) también queda escrito en el chat, en trozos con su color. Puro: sin DOM.
-import { tr, trf } from '../i18n';
+import { coins, grouped, tr, trf } from '../i18n';
 import type { ContentDb, SessionEvent } from '../rpg/contracts';
 import type { ChatCategory, ChatPart } from './chatLog';
 
@@ -46,7 +46,7 @@ export function sessionChatLines(e: SessionEvent, c: Names): SessionChatLine[] {
         case 'loot':
             return loot({ text: tr('Recibes: ') }, ...items(e.itemId, e.quantity));
         case 'gold':
-            return loot({ text: trf('+{amount} monedas', { amount: e.amount }), kind: 'item' });
+            return loot({ text: tr(`+${coins(e.amount)}`), kind: 'item' });
         case 'learned':
             return sys({ text: tr('Hechizo aprendido: ') }, spell(e.spellId));
         case 'rankUp':

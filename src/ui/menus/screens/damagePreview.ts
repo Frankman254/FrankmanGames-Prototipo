@@ -1,6 +1,7 @@
 // Muestra animada de los números de daño y del aviso de crítico en Opciones › Desarrollo. Usa los
 // mismos dibujos y movimientos que el juego (`fx/damageLook`, `fx/critArt`), así que no hace falta
 // salir a pelear para elegir. Se para sola al cerrar el menú.
+import { tr } from '../../../i18n';
 import fxJson from '../../../../data/fx.json';
 import type { DamageInk } from '../../../data/fxSchema';
 import { DAMAGE_FONTS, damagePaint, damageTiltOf, devVisual } from '../../../render/devVisual';
@@ -88,7 +89,7 @@ const SAMPLES: Sample[] = [
 
 export function damagePreview(): { el: HTMLElement; restart(): void } {
     const canvas = h('canvas.dmg-preview', { width: W * 2, height: H * 2 }) as HTMLCanvasElement;
-    canvas.setAttribute('aria-label', 'Muestra de los números de daño');
+    canvas.setAttribute('aria-label', tr('Muestra de los números de daño'));
     const layer = (w: number, hh: number): HTMLCanvasElement => {
         const c = document.createElement('canvas');
         c.width = w;

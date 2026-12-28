@@ -2,7 +2,7 @@ import { createFrameLoop } from './app/frameLoop';
 import { rebuildOnContextRestore } from './render/contextRestore';
 import { loadGameData } from './data';
 import { routeClick, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
-import { tr, trf } from './i18n';
+import { coins, tr, trf } from './i18n';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
 import { casaCreadorDoor, isCasaCreador } from './world/casaCreador';
 import { StreetView } from './render/streetView';
@@ -518,12 +518,12 @@ function startBoatRide(b: BoatDef): void {
     const fare = boatFare(b, boatState);
     if (fare > 0) {
         if (world.character.gold < fare) {
-            menus?.toast(b.fareText || `El pasaje cuesta ${fare} monedas`, 'warn');
+            menus?.toast(b.fareText || `El pasaje cuesta ${coins(fare)}`, 'warn');
             return;
         }
         world.character.gold -= fare;
         world.character.emit({ type: 'changed' });
-        menus?.toast(`Pasaje: ${fare} monedas`, 'info');
+        menus?.toast(`Pasaje: ${coins(fare)}`, 'info');
     }
     const man = b.boatman ? (world.npcs.find((n) => n.npcId === b.boatman!.npc)?.pos ?? b.boatman) : null;
     boatRide = new BoatRide(b, dest, man, world.player.pos);
@@ -666,6 +666,11 @@ function syncWeather(): void {
         return;
     }
     weatherView?.update(focus, world.interior ? null : kind, s?.intensity ?? 0, view.atmosphere);
+    // En la portada el mundo sigue de fondo: el tiempo sólo se anuncia a quien ya está jugando.
+    if (!menus?.session) {
+        lastWeather = '';
+        return;
+    }
     const key = kind && zone && !world.interior ? `${zone}:${kind}` : '';
     if (kind && key && key !== lastWeather && lastWeather !== '' && kind !== 'clear') {
         const fire =

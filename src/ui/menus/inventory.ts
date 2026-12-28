@@ -5,7 +5,7 @@
 // la regla de manos. A la derecha, la mochila con filtros (grupo, tipo y
 // rareza) y orden por criterio. Arrastrar y soltar, clic derecho para usar o
 // equipar (Mayús + clic derecho: mano izquierda) y monedas, como antes.
-import { tr } from '../../i18n';
+import { grouped, tr } from '../../i18n';
 import {
     BAG_FILTER_DEFAULT,
     BAG_GROUPS,
@@ -476,7 +476,7 @@ export class InventoryPanel extends Panel {
                 // La mano izquierda la ocupa el arma de dos manos: se ve su silueta apagada.
                 cell.innerHTML = itemIcon(main);
                 cell.classList.add('blocked');
-                cell.title = `Ocupada por ${main.name} (dos manos)`;
+                cell.title = tr(`Ocupada por ${main.name} (dos manos)`);
                 cell.appendChild(h('span.lbl', { text: '2 manos' }));
             } else {
                 // Guantes y botas: el hueco vacío enseña el par (una sola pieza, dos siluetas).
@@ -676,7 +676,7 @@ export class InventoryPanel extends Panel {
         clear(this.gold);
         const coin = h('span.coin');
         coin.innerHTML = namedIcon('coin', '#e7c25a');
-        this.gold.append(coin, h('b', { text: String(p.gold) }), h('span', { text: ' monedas' }));
+        this.gold.append(coin, h('b', { text: grouped(p.gold) }), h('span', { text: ' monedas' }));
     }
 }
 

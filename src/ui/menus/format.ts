@@ -1,5 +1,5 @@
 // Textos y modelos de tooltip; los valores localizados usan el idioma actual.
-import { tr, trf } from '../../i18n';
+import { coins, tr, trf } from '../../i18n';
 import { TWO_HANDED_KINDS } from '../../rpg/contracts';
 import { rankDistance, statusAtRank } from '../../rpg/effects';
 import { scaleAreaDef, spellCost } from '../../rpg/spells';
@@ -147,6 +147,11 @@ const BASE_LABEL: Record<string, string> = {
     castStability: 'Concentración',
     elementalDamage: 'Daño a todos los elementos',
 };
+
+/** «1 brizna», «2,5 briznas». */
+export function weightText(n: number, unit = 'briznas'): string {
+    return `${trim(n, 2)} ${n === 1 && unit === 'briznas' ? 'brizna' : unit}`;
+}
 
 export function statLabel(stat: StatId): string {
     const [head, el] = stat.split('.') as [string, Element | undefined];
@@ -333,7 +338,7 @@ export function itemTooltip(it: ItemInstance, ctx: ItemTipContext): TipLine[] {
         {
             kind: 'fact',
             label: 'Peso',
-            value: `${trim(weight, 2)} ${ctx.content.progression.weightUnit ?? 'briznas'} · ${trim(weight * it.quantity, 2)} en esta pila`,
+            value: `${weightText(weight, ctx.content.progression.weightUnit)} · ${trim(weight * it.quantity, 2)} en esta pila`,
         },
     );
     if (def.level > ctx.playerLevel) lines.push({ kind: 'hint', text: `Requiere nivel ${def.level}` });
@@ -410,7 +415,7 @@ export function itemTooltip(it: ItemInstance, ctx: ItemTipContext): TipLine[] {
         }
     }
     const qty = it.quantity > 1 ? ` (×${it.quantity})` : '';
-    lines.push({ kind: 'hint', text: ctx.priceLine ?? `Valor de venta: ${ctx.sellValue} monedas${qty}` });
+    lines.push({ kind: 'hint', text: ctx.priceLine ?? `Valor de venta: ${coins(ctx.sellValue)}${qty}` });
     if (!ctx.inShop) lines.push({ kind: 'hint', text: hintFor(def.category, ctx.equipped) });
     return lines;
 }
@@ -447,10 +452,11 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
             colors: 'Al usar: cambias los colores de piel, pelo, ojos y ropa',
             body: 'Al usar: cambias el sexo, la cara, las cejas, el peinado y la figura',
         }[use.part];
-    if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada · espera ${trim(use.cooldown, 1)} s`;
+    const wait = use.cooldown > 0 ? ` · espera ${trim(use.cooldown, 1)} s` : '';
+    if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada${wait}`;
     if (use.kind === 'dungeonReturn')
-        return `Al usar: vuelves a la superficie desde la cripta · espera ${trim(use.cooldown, 1)} s`;
-    return `Al usar: ${use.effects.map((e) => effectText(e, content, 1)).join('; ')} · espera ${trim(use.cooldown, 1)} s`;
+        return `Al usar: vuelves a la superficie desde la cripta${wait}`;
+    return `Al usar: ${use.effects.map((e) => effectText(e, content, 1)).join('; ')}${wait}`;
 }
 
 /**
@@ -494,6 +500,8 @@ export function effectText(
             return `invoca ${e.count > 1 ? `${e.count} × ` : ''}${who} durante ${trim(e.duration, 1)} s`;
         }
         case 'zone':
+            // Sin efectos por pulso (nubes que desorientan): lo que pasa dentro lo dice la descripción.
+            if (!e.effects.length) return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s`;
             return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s; cada ${trim(e.every, 1)} s: ${e.effects.map((x) => effectText(x, content, scale, level, rank)).join(', ')}`;
         case 'blink':
             return `aparece en el punto elegido (hasta ${trim(e.maxDistance, 1)} m)`;

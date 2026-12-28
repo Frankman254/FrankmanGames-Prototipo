@@ -1,7 +1,7 @@
 // Barra de experiencia del HUD (creador, 2026-12-24): grosor fijo y, al pulsarla, se elige si
 // enseña la del personaje o la de un oficio. La elección es de la máquina, como el resto del HUD.
 import type { ProfessionView } from '../../rpg/professions';
-import { tr, trf } from '../../i18n';
+import { grouped, tr, trf } from '../../i18n';
 import { artIcon } from './artIcons';
 import type { UiContext } from './context';
 import { h } from './dom';
@@ -23,7 +23,7 @@ export function xpLine(
     const job = choice ? jobs.find((j) => j.id === choice) : undefined;
     const s = job ?? p;
     const top = s.xpToNext <= 0;
-    const vars = { name: job ? tr(job.name) : '', level: s.level, xp: s.xp, xpToNext: s.xpToNext };
+    const vars = { name: job ? tr(job.name) : '', level: s.level, xp: grouped(s.xp), xpToNext: grouped(s.xpToNext) };
     const text = top
         ? job
             ? trf('{name} · nivel {level} · al máximo', vars)

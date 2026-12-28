@@ -233,7 +233,7 @@ export function showItemContextMenu(
                 const members = Object.values(s.content.items).filter((item) => item.setId === set.id);
                 const lines: TipLine[] = [
                     { kind: 'text', text: set.name },
-                    ...members.map((item): TipLine => ({ kind: 'text', text: `• ${item.name} · nivel ${item.level}` })),
+                    ...members.map((item): TipLine => ({ kind: 'text', text: `• ${tr(item.name)} · nivel ${item.level}` })),
                     ...set.bonuses.map((bonus): TipLine => ({
                         kind: 'text',
                         text: `${bonus.pieces} piezas: ${bonus.modifiers.map(formatModifier).join(', ')}`,
@@ -244,7 +244,7 @@ export function showItemContextMenu(
             'small',
         );
         setButton.disabled = !set;
-        if (!set) setButton.title = 'Este objeto no pertenece a un conjunto registrado';
+        if (!set) setButton.title = tr('Este objeto no pertenece a un conjunto registrado');
         menu.append(
             setButton,
             button(

@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-05: una misión de principio a fin, tienda e inglés (Claude coordinador)
+
+- **Misión completa.** «La parranda que no se acaba» (isla de Navidad) se jugó en Electron hasta la entrega: cuenta las bajas, avisa al terminar y paga la recompensa. Para no tardar, a los enemigos se les bajó la vida solo en la prueba. «Entregar» sale ahora la primera del diálogo; antes iba detrás de la charla, y con más de cinco opciones quedaba escondida tras «Ver más».
+- **Banco de Villa Raspadura.** Su techo tapaba al boticario y a quien se le acercaba. Ahora se abre un hueco sobre el personaje, como en las demás casas.
+- **Cifras.** Monedas y experiencia llevan separador en el botín, el chat, la mochila, la tienda y la barra. «1 moneda» y «1 brizna» en singular; las pociones sin espera ya no dicen «espera 0 s»; las nubes que desorientan ya no terminan en «cada 1 s:».
+- **Inglés (I18N-FRASES-01).** Unas 90 frases con cifras o nombres dentro (avisos, compras, efectos, partidas) salían en español. Están en `src/i18nPatterns.ts`, y una prueba exige que ningún efecto de hechizo se quede sin traducir.
+- El aviso del tiempo ya no sale en la portada.
+- Evidencia: `work/claude-lote29/qa/shots/q.jpg` (misión), `ingles.jpg` (techo del banco, opciones y tienda en inglés). Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-04: Compendio, mochila y nombres de cerca (Claude coordinador)
 
 - **Compendio (COMPENDIO-01).** 53 criaturas decían «no aparece en ninguna zona». Ahora la ficha nombra la mazmorra, el rincón de la isla, la misión o quien la invoca. Las filas habían perdido su estilo y no se veía cuál estaba elegida: `h()` borraba las clases de la etiqueta cuando también se le pasaba `class`. Clima en español, zonas seguras sin «0–0», nombres repetidos distinguidos por su zona, y el nivel de la lista coincide con el de la ficha.
