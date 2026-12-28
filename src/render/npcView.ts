@@ -32,7 +32,7 @@ import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import type { HeightField } from '../world/terrain';
 import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
-import { stackLabels, type StackedLabel } from './labelStack';
+import { labelInView, stackLabels, topBarCeiling, type StackedLabel } from './labelStack';
 import { npcModelAssetId, npcOutfit, npcSignText, npcYawTowardPlayer } from './npcVisualLogic';
 
 interface NpcEls {
@@ -81,6 +81,8 @@ const SIGN_LIFT = 1.15;
 /** Medio alto del cartel pintado y lo más que puede subir uno para no pisar a otro (m). */
 const SIGN_HALF = 0.36;
 const MAX_LIFT = 3;
+/** Cuánto puede bajar un cartel para librar la barra de arriba, en metros. */
+const MAX_DROP = 1.2;
 const COIN_HALF = [
     [0, 0.034],
     [0.07, 0.03],
@@ -253,6 +255,8 @@ export class NpcView {
         const view = camera.getViewMatrix().m;
         const shown: NpcEls[] = [];
         const labels: StackedLabel[] = [];
+        const scales: number[] = [];
+        const ceiling = topBarCeiling(camera.fov, this.scene.getEngine().getRenderingCanvas()?.clientHeight ?? 0);
         // La subida del mundo se ve más corta cuanto más desde arriba mira la cámara.
         const upY = Math.max(0.25, view[5]!);
         for (const els of this.npcs.values()) {
@@ -264,17 +268,23 @@ export class NpcView {
             const y = p.y - els.lift;
             const signed = els.marker.isEnabled(false) || Object.values(els.marker3d).some((m) => m.isEnabled(false));
             shown.push(els);
+            const seen = labelInView(view, { x: p.x, y, z: p.z });
+            const k = seen.scale;
+            scales.push(k);
             labels.push({
-                across: view[0]! * p.x + view[4]! * y + view[8]! * p.z,
-                up: view[1]! * p.x + view[5]! * y + view[9]! * p.z,
-                width: els.signWidth,
-                below: SIGN_HALF,
-                above: signed ? 1.7 * upY : els.coin ? 1.05 * upY : SIGN_HALF,
+                across: seen.across * k,
+                up: seen.up * k,
+                width: els.signWidth * k,
+                below: SIGN_HALF * k,
+                above: (signed ? 1.7 * upY : els.coin ? 1.05 * upY : SIGN_HALF) * k,
+                text: SIGN_HALF * k,
+                maxDrop: MAX_DROP * upY * k,
             });
         }
-        const lifts = stackLabels(labels, MAX_LIFT * upY);
+        const lifts = stackLabels(labels, MAX_LIFT * upY, ceiling);
         shown.forEach((els, i) => {
-            els.lift += (lifts[i]! / upY - els.lift) * Math.min(1, dt * 10);
+            const lift = scales[i] ? lifts[i]! / scales[i]! : 0;
+            els.lift += (lift / upY - els.lift) * Math.min(1, dt * 10);
         });
     }
 

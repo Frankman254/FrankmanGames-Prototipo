@@ -378,7 +378,7 @@ export class WaterView {
     }
 
     /** `hand`: punto de la caña (aprox. la mano del jugador), en coordenadas del mundo. */
-    sync(world: World, hand: Vector3, dt: number): void {
+    sync(world: World, hand: Vector3, dt: number, rodTip: Vector3 | null = null): void {
         this.time += dt;
         this.ripples.uOffset = (this.time * 0.03) % 1;
         this.ripples.vOffset = (this.time * 0.02) % 1;
@@ -416,7 +416,7 @@ export class WaterView {
         this.bobber.setEnabled(true);
         this.bobber.position.set(f.bobber.x + shake, this.waterY + 0.04 + bob + sink, f.bobber.y);
 
-        const tip = new Vector3(hand.x, hand.y + 1.1, hand.z);
+        const tip = rodTip?.clone() ?? new Vector3(hand.x, hand.y + 1.1, hand.z);
         const mid = Vector3.Lerp(tip, this.bobber.position, 0.5);
         mid.y -= 0.6; // el sedal cuelga
         const pts = [

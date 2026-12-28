@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { currentWork, workAnim, workForProfession } from '../../src/render/characters/workAnim';
@@ -31,5 +32,22 @@ describe('CLA-OFI-01: gesto de trabajo', () => {
         // Minar y talar no son la espera: se ve el golpe.
         expect(workAnim('mine').fallback).not.toBe('idle');
         expect(workAnim('chop').fallback).not.toBe('idle');
+    });
+
+    it('los seis héroes traen los cinco clips y el archivo de herramientas, las cuatro', () => {
+        const json = (f: string) => {
+            const b = readFileSync(`assets/models/${f}.glb`);
+            return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))) as {
+                nodes: Array<{ name?: string }>;
+                animations?: Array<{ name: string }>;
+            };
+        };
+        const works = (['mine', 'chop', 'pick', 'fishWait', 'fishBite'] as const).map(workAnim);
+        for (const h of ['cazador', 'cazador_f', 'centinela', 'centinela_f', 'oraculo', 'oraculo_f']) {
+            const clips = json(`heroes_vroid/${h}`).animations!.map((a) => a.name);
+            expect(clips, h).toEqual(expect.arrayContaining(works.map((w) => w.clip)));
+        }
+        const nodes = json('herramientas_oficio').nodes.map((n) => n.name);
+        for (const w of works) expect(nodes).toContain(w.tool);
     });
 });

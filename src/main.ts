@@ -2612,7 +2612,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     // MUN-04: las ventanas de las casas brillan de noche (mismo lampsOn que las farolas).
     const eye = view.watch ?? world.player.pos;
     landmarks.update(eye.x, eye.y, view.seaY, view.atmosphere.state.lampsOn);
-    waterView.sync(world, view.player.model.root.position, frameSeconds);
+    waterView.sync(world, view.player.model.root.position, frameSeconds, view.player.model.workToolTip?.() ?? null);
     fireflyView.sync(world, world.player.pos, frameSeconds);
     gatherView.sync(world);
     zoneBorder.sync(view.rig.zoneCell);

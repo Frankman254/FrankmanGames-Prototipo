@@ -28,7 +28,7 @@ import { inDetailRange, type DetailDef } from '../world/detail';
 import { devVisual } from './devVisual';
 import { starOutline } from './starOutline';
 import { plateSize, type PlateSize } from './plateSize';
-import { stackLabels } from './labelStack';
+import { labelInView, stackLabels, topBarCeiling } from './labelStack';
 import { VisualSlide } from './visualSlide';
 
 interface EnemyVisual {
@@ -466,21 +466,28 @@ export class EnemyView {
 
     /** ROTULOS-02: los nombres de dos criaturas juntas no se pisan. */
     private stackPlates(): void {
-        const view = this.scene.activeCamera?.getViewMatrix().m;
+        const camera = this.scene.activeCamera;
+        const view = camera?.getViewMatrix().m;
         const plates = [...this.visuals.values()].flatMap((v) => (v.plate?.mesh.isEnabled(false) ? [v.plate] : []));
-        if (!view || plates.length < 2) return;
+        if (!camera || !view || plates.length === 0) return;
         const upY = Math.max(0.25, view[5]!);
+        const seen = plates.map(({ mesh }) => labelInView(view, mesh.position));
         const lifts = stackLabels(
-            plates.map(({ mesh: { position: p }, width }) => ({
-                across: view[0]! * p.x + view[4]! * p.y + view[8]! * p.z,
-                up: view[1]! * p.x + view[5]! * p.y + view[9]! * p.z,
-                width,
-                below: PLATE_HALF,
-                above: PLATE_HALF,
+            seen.map(({ across, up, scale: k }, i) => ({
+                across: across * k,
+                up: up * k,
+                width: plates[i]!.width * k,
+                below: PLATE_HALF * k,
+                above: PLATE_HALF * k,
+                maxDrop: 1.2 * upY * k,
             })),
             2 * upY,
+            topBarCeiling(camera.fov, this.scene.getEngine().getRenderingCanvas()?.clientHeight ?? 0),
         );
-        plates.forEach((p, i) => (p.mesh.position.y += lifts[i]! / upY));
+        plates.forEach((p, i) => {
+            const k = seen[i]!.scale;
+            if (k > 0) p.mesh.position.y += lifts[i]! / k / upY;
+        });
     }
 
     /** Quita el modelo de un enemigo: desapareció o quedó lejos. La simulación no se entera. */

@@ -11,6 +11,8 @@ import { LIGHT_MODES, type LightMode } from './lightModes';
 /** Curva de tono: ACES (filmica, colores vivos), Khronos neutra, o ninguna (como antes). */
 export const TONEMAPS = ['aces', 'neutra', 'ninguna'] as const;
 export type Tonemap = (typeof TONEMAPS)[number];
+export const GRADE_STYLES = ['intenso', 'limpio'] as const;
+export type GradeStyle = (typeof GRADE_STYLES)[number];
 
 /** Letras de los números de daño: primero las del juego (`fx/gameFonts.ts`), luego las del sistema. */
 export const DAMAGE_FONTS = {
@@ -175,6 +177,8 @@ export interface DevVisual {
     uiTextureHud: boolean;
     uiFinish: UiFinish;
     tonemap: Tonemap;
+    /** Con el estilo pintura: `intenso` revela dos veces (material y pase, el de siempre); `limpio`, una (REVELADO-01). */
+    gradeStyle: GradeStyle;
     /** Exposición antes de la curva (1 = sin cambio). */
     exposure: number;
     contrast: number;
@@ -231,6 +235,7 @@ export const DEV_VISUAL_DEFAULTS: DevVisual = {
     uiTextureHud: true,
     uiFinish: 'mola',
     tonemap: 'aces',
+    gradeStyle: 'intenso',
     exposure: 1.3,
     contrast: 1.18,
     vibrance: 20,
@@ -317,6 +322,7 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
         uiTextureHud: typeof o.uiTextureHud === 'boolean' ? o.uiTextureHud : d.uiTextureHud,
         uiFinish: pick('uiFinish', UI_FINISHES, d.uiFinish),
         tonemap: pick('tonemap', TONEMAPS, d.tonemap),
+        gradeStyle: pick('gradeStyle', GRADE_STYLES, d.gradeStyle),
         exposure: num('exposure'),
         contrast: num('contrast'),
         vibrance: num('vibrance'),

@@ -419,7 +419,7 @@ function getDescription(s) {
     ember_chain: 'Atrae a un enemigo hacia ti con una cadena de fuego.',
     retaliation: 'Activa un efecto de retaliación: el daño recibido se devuelve.',
     tide_cleave: 'Golpe de agua en cono que empuja y empapa a los enemigos.',
-    salt_temper: 'Golpe de escarcha en cono que enfría al objetivo.',
+    salt_temper: 'Golpe de escarcha en cono que enfría a los enemigos.',
     thunder_maul: 'Golpe pesado de rayo en área que deja carga estática.',
     forge_fervor: 'Potencia a un aliado o a ti mismo con el fuego de la fragua.',
     guarapo_splash: 'Salpica agua a los enemigos cercanos, empapándolos.',
@@ -439,7 +439,7 @@ function getDescription(s) {
     frozen_furrow: 'Carga helada que inmoviliza a los enemigos en su camino.',
     numbing_stomp: 'Pisotón que entumece a los enemigos cercanos, ralentizando sus enfriamientos.',
     magma_ram: 'Carga de magma que empuja y quema a los enemigos.',
-    volcanic_fury: 'Explosión volcánica de fuego en área. El golpe más fuerte de la Vanguardia.',
+    volcanic_fury: 'Explosión volcánica de fuego en área. El golpe más fuerte de la Vanguardia, y deja ardiendo.',
   };
   return descs[s.id] || 'Hechizo de la Vanguardia.';
 }

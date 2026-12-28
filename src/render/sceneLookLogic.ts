@@ -11,9 +11,11 @@ export interface SceneLookParameters {
 }
 
 export function sceneLookParameters(v: DevVisual, inPaint: boolean): SceneLookParameters {
-    const toneMappingEnabled = v.tonemap !== 'ninguna';
+    const wanted = v.tonemap !== 'ninguna';
+    // El pase de pintura ya revela. En `limpio` los materiales no lo hacen también (REVELADO-01).
+    const toneMappingEnabled = wanted && !(inPaint && v.gradeStyle === 'limpio');
     return {
-        postProcess: toneMappingEnabled && !inPaint,
+        postProcess: wanted && !inPaint,
         toneMappingEnabled,
         exposure: toneMappingEnabled ? v.exposure : 1,
         contrast: toneMappingEnabled ? v.contrast : 1,

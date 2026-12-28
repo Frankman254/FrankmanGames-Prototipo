@@ -3,30 +3,36 @@
 //
 // Lógica pura, sin Babylon: qué animación pone el avatar mientras trabaja. Primero busca el clip
 // propio del oficio en el GLB (`Minar`, `Talar`, `Recolectar`, `Pescar_Espera`, `Pescar_Tirar`:
-// los hará Codex, CDX-ANIM-OFI-01). Mientras no existan, usa un clip que ya tienen los héroes:
+// de Codex, CDX-ANIM-OFI-01). Un modelo sin ellos usa un clip que ya tienen los héroes:
 // el golpe del arma en bucle para minar y talar (gesto de hachazo/picazo), el de lanzar para
 // cosechar y pescar.
 import type { AnimState } from '../../world/rigs';
 
 export type WorkKind = 'mine' | 'chop' | 'pick' | 'fishWait' | 'fishBite';
 
+/** Herramienta en la mano (nodo de `herramientas_oficio.glb`). */
+export type WorkTool = 'herr_pico' | 'herr_hacha' | 'herr_hoz' | 'herr_cana';
+
 export interface WorkAnim {
     /** Clip propio del oficio en el GLB (si el modelo lo tiene, manda). */
     readonly clip: string;
+    readonly tool: WorkTool;
+    /** Agarre con el que se calibró la herramienta (`GRIP_POSES`). */
+    readonly grip: 'axe' | 'dagger' | 'staff';
     /** Estado de reserva con los clips que ya hay. */
     readonly fallback: AnimState;
-    /** Velocidad de reproducción (el golpe de trabajo, más pausado que el de combate). */
+    /** Velocidad de la reserva; el clip propio va a la suya (el golpe de trabajo, más pausado que el de combate). */
     readonly speed: number;
     /** Se repite al terminar (true) o se queda en el último fotograma hasta cambiar (false). */
     readonly loop: boolean;
 }
 
 const WORK: Record<WorkKind, WorkAnim> = {
-    mine: { clip: 'Minar', fallback: 'attack', speed: 0.7, loop: true },
-    chop: { clip: 'Talar', fallback: 'attack', speed: 0.7, loop: true },
-    pick: { clip: 'Recolectar', fallback: 'cast', speed: 0.8, loop: true },
-    fishWait: { clip: 'Pescar_Espera', fallback: 'idle', speed: 1, loop: true },
-    fishBite: { clip: 'Pescar_Tirar', fallback: 'cast', speed: 1.4, loop: true },
+    mine: { clip: 'Minar', tool: 'herr_pico', grip: 'axe', fallback: 'attack', speed: 0.7, loop: true },
+    chop: { clip: 'Talar', tool: 'herr_hacha', grip: 'axe', fallback: 'attack', speed: 0.7, loop: true },
+    pick: { clip: 'Recolectar', tool: 'herr_hoz', grip: 'dagger', fallback: 'cast', speed: 0.8, loop: true },
+    fishWait: { clip: 'Pescar_Espera', tool: 'herr_cana', grip: 'staff', fallback: 'idle', speed: 1, loop: true },
+    fishBite: { clip: 'Pescar_Tirar', tool: 'herr_cana', grip: 'staff', fallback: 'cast', speed: 1.4, loop: true },
 };
 
 /** Oficio de recolección (`data/rpg/professions.json`) → gesto. Desconocido: cosechar. */

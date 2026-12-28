@@ -86,6 +86,8 @@ describe('assets/models', () => {
             'taller_pescadores_iguanera_interior.glb',
             // SACO-01: sala fija del templo de práctica.
             'templo_practica_interior.glb',
+            // CDX-ANIM-OFI-01: pico, hacha, hoz y caña de mano, fijas.
+            'herramientas_oficio.glb',
         ];
         const missing = readdirSync(DIR).filter(
             (f) => f.endsWith('.glb') && !FIXED.includes(f) && clips(f).length === 0,

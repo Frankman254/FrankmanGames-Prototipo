@@ -470,7 +470,7 @@ function getDescription(s) {
     tide_pull: 'Arrastra al enemigo hacia ti.',
     heron_feather: 'Flecha que hiela y marca al objetivo para un golpe crítico.',
     charcoal_cloud: 'Nube de humo que oculta el área.',
-    mangrove_spike: 'Púas de mangle que brotan en cruz e inmovilizan.',
+    mangrove_spike: 'Púas de mangle que brotan en cruz, apartan un poco a los enemigos y los inmovilizan.',
     cleansing_arrow: 'Flecha que quita potenciadores y escudos del enemigo.',
     fog_arrow: 'Flecha de neblina que hiela y frena a los enemigos.',
     macabre_shot: 'Disparo macabro que otorga daño fijo y probabilidad de crítico.',

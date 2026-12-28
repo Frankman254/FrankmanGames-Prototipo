@@ -1932,7 +1932,7 @@
     },
     "salt_temper": {
       "name": "Templado de sal",
-      "description": "Golpe de escarcha en cono que enfría al objetivo.",
+      "description": "Golpe de escarcha en cono que enfría a los enemigos.",
       "icon": "❄️",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -3026,7 +3026,7 @@
     },
     "volcanic_fury": {
       "name": "Furia volcánica",
-      "description": "Explosión volcánica de fuego en área. El golpe más fuerte de la Vanguardia.",
+      "description": "Explosión volcánica de fuego en área. El golpe más fuerte de la Vanguardia, y deja ardiendo.",
       "icon": "🌋",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -4740,7 +4740,7 @@
     },
     "mangrove_spike": {
       "name": "Púa de mangle",
-      "description": "Púas de mangle que brotan en cruz e inmovilizan.",
+      "description": "Púas de mangle que brotan en cruz, apartan un poco a los enemigos y los inmovilizan.",
       "icon": "🌿",
       "element": "earth",
       "classId": "mangrove_hunter",

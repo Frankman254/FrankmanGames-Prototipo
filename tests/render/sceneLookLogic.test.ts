@@ -45,6 +45,21 @@ describe('sceneLookParameters', () => {
             vignetteWeight: 0,
         });
     });
+
+    it('en «limpio» el pase de pintura revela solo: los materiales no lo repiten', () => {
+        expect(sceneLookParameters(visual({ gradeStyle: 'limpio' }), true)).toMatchObject({
+            postProcess: false,
+            toneMappingEnabled: false,
+            exposure: 1,
+            contrast: 1,
+            colorCurvesEnabled: false,
+            vignetteEnabled: false,
+        });
+        // Sin pintura revela el pase propio: la opción no cambia nada.
+        expect(sceneLookParameters(visual({ gradeStyle: 'limpio' }), false)).toEqual(
+            sceneLookParameters(visual(), false),
+        );
+    });
 });
 
 describe('gradeUniforms', () => {

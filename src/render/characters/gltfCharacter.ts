@@ -37,13 +37,15 @@ import {
 } from './heldGear';
 import { addFaceOverlay, applyBrows, browPiece, softenFaceAlpha, type FaceMaterial } from './faceDetails';
 import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
-import { SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
+import { pieceItemId, SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
 import { cordClipFor } from './setCordsMath';
 import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
 import { freeProfile, handGrips, handProfiles } from './gripPose';
 import { HandGrip, type BakedHands } from './handGrip';
 import { RestGestures } from './restGestures';
+import type { WorkTool } from './workAnim';
+import { mountWorkTool, toolTip } from './workTools';
 import { dropsHair, hoodHairDrops } from './headHair';
 import { SecondaryPhysics, DEFAULT_CHAIN_CONFIG, type Vec3 } from './secondaryPhysics';
 
@@ -93,9 +95,10 @@ export class GltfCharacter implements CharacterModel {
     /** Todos los AnimationGroups del GLB por nombre de pista (para `playNamed`). */
     private readonly byName = new Map<string, AnimationGroup>();
     /** Clip suelto en curso (máscara, saludo): se reproduce una vez y devuelve al reposo. */
-    private gesture: { group: AnimationGroup; onDone?: () => void; speed: number } | null = null;
+    private gesture: { group: AnimationGroup; onDone?: () => void; speed: number; loop: boolean; t: number } | null =
+        null;
     /** `playNamed` pedido antes de que el GLB terminara de cargar. */
-    private pendingNamed: { clip: string; onDone?: () => void; speed?: number } | null = null;
+    private pendingNamed: { clip: string; onDone?: () => void; speed?: number; loop?: boolean } | null = null;
     /** `spell`: el clip es una danza de hechizo (`spellClips`) que hace de `cast` hasta que cambie el estado. */
     private cur: { state: AnimState; key: string; group: AnimationGroup; last: number; spell?: boolean } | null = null;
     private fading: Array<{ group: AnimationGroup; w: number }> = [];
@@ -265,7 +268,7 @@ export class GltfCharacter implements CharacterModel {
                 if (this.pendingNamed) {
                     const n = this.pendingNamed;
                     this.pendingNamed = null;
-                    this.playNamed(n.clip, n.onDone, n.speed);
+                    this.playNamed(n.clip, n.onDone, n.speed, n.loop);
                 }
             })
             .catch((err: unknown) => console.error(`[gltf] ${name}: no se pudo cargar`, err));
@@ -579,22 +582,75 @@ export class GltfCharacter implements CharacterModel {
         return undefined;
     }
 
-    playNamed(clip: string, onDone?: () => void, speed = 1): boolean {
+    playNamed(clip: string, onDone?: () => void, speed = 1, loop = false): boolean {
         const g = this.named(clip);
         if (!g) return false;
         const v = Math.max(0.25, speed);
         if (!this.cur) {
-            this.pendingNamed = { clip, onDone, speed: v };
+            this.pendingNamed = { clip, onDone, speed: v, loop };
             return true;
         }
         this.setPaused(false);
         this.gesture?.group.stop();
         // Entra fundiéndose desde el reposo (`blendGesture`); antes aparecía de golpe.
         this.cur.group.setWeightForAllAnimatables(1);
-        g.start(false, v, g.from, g.to, false);
+        g.start(loop, v, g.from, g.to, false);
         g.setWeightForAllAnimatables(MIN_WEIGHT);
-        this.gesture = { group: g, onDone, speed: v };
+        this.gesture = { group: g, onDone, speed: v, loop, t: 0 };
         return true;
+    }
+
+    /** Herramienta del oficio en la mano (CDX-ANIM-OFI-01) y lo que se apagó para tomarla. */
+    private workTool: WorkTool | null = null;
+    private readonly workTools = new Map<WorkTool, TransformNode>();
+    private readonly stowed: AbstractMesh[] = [];
+
+    setWorkTool(tool: WorkTool | null, grip = 'axe'): void {
+        if (tool === this.workTool) return;
+        for (const t of this.workTools.values()) t.setEnabled(false);
+        for (const m of this.stowed.splice(0)) if (!m.isDisposed()) m.setEnabled(true);
+        this.workTool = tool;
+        if (!tool) return;
+        for (const m of this.heldMeshes()) {
+            if (!m.isEnabled(false)) continue;
+            m.setEnabled(false);
+            this.stowed.push(m);
+        }
+        const ready = this.workTools.get(tool);
+        if (ready) return ready.setEnabled(true);
+        const hand = this.joints.get(HAND_JOINT.weapon) as TransformNode | undefined;
+        const hold = this.handGrip?.holdMatrix('R', grip, true);
+        if (!hand || !hold) return;
+        void mountWorkTool(this.sceneRef, tool, hand, this.root.name, hold).then((node) => {
+            if (!node) return;
+            if (this.disposed || this.workTools.has(tool)) return node.dispose(false, false);
+            this.workTools.set(tool, node);
+            this.meshes.push(...node.getChildMeshes(false));
+            node.setEnabled(this.workTool === tool);
+        });
+    }
+
+    workToolTip(): Vector3 | null {
+        const node = this.workTool ? this.workTools.get(this.workTool) : undefined;
+        return node ? Vector3.TransformCoordinates(toolTip(node), node.computeWorldMatrix(true)) : null;
+    }
+
+    /** Mallas de lo que lleva en las manos: arma y escudo sueltos, del diseño o del ajuar con piel. */
+    private heldMeshes(): AbstractMesh[] {
+        const look = this.look;
+        const held = new Set([look?.weaponItem, look?.offhandItem].filter((i): i is string => !!i));
+        const design = [...DESIGN_PARTS.weapon, ...DESIGN_PARTS.offhand];
+        const tools = new Set([...this.workTools.values()].flatMap((t) => t.getChildMeshes(false)));
+        const hands = [HAND_JOINT.weapon, HAND_JOINT.offhand].map((j) => this.joints.get(j));
+        return this.meshes.filter((m) => {
+            if (m.isDisposed() || tools.has(m)) return false;
+            const part = m.name.slice(m.name.indexOf(':') + 1).replace(/_primitive\d+$/, '');
+            if (design.includes(part)) return true;
+            const item = pieceItemId(m.name);
+            if (item && held.has(item)) return true;
+            // Un guante a medida (`obj_x@handR`) se queda puesto.
+            return !m.name.includes('@') && hands.some((h) => h && m.isDescendantOf(h));
+        });
     }
 
     private paused = false;
@@ -647,11 +703,14 @@ export class GltfCharacter implements CharacterModel {
 
     /** Peso del clip suelto: sube al empezar y baja antes de acabar, para que no dé tirones. */
     private blendGesture(dt: number): void {
-        const { group, speed } = this.gesture!;
+        const gesture = this.gesture!;
+        const { group, speed } = gesture;
+        gesture.t += dt;
         const fps = group.targetedAnimations[0]?.animation.framePerSecond ?? 60;
         const seconds = (group.to - group.from) / fps / speed;
         const t = this.normalized(group) * seconds;
-        const w = gestureWeight(t, seconds);
+        // En bucle solo hay entrada: entre vuelta y vuelta no asoma el reposo.
+        const w = gesture.loop ? gestureWeight(gesture.t, Infinity) : gestureWeight(t, seconds);
         group.setWeightForAllAnimatables(w);
         // El estado anterior sigue apagándose por debajo (saludar justo al dejar de correr).
         this.cur!.group.setWeightForAllAnimatables((1 - w) * this.fadePrevious(dt, 1 - w));
@@ -844,8 +903,14 @@ export class GltfCharacter implements CharacterModel {
     private applyPoseAndSecondary(): void {
         if (this.pose) this.riderPose?.apply(this.poseMount, this.cur?.state === 'idle' && !this.gesture);
         this.rest?.apply();
+        // El clip del oficio trae sus propios dedos, cerrados sobre la herramienta.
+        if (this.workTool) return this.finishPose();
         this.handGrip?.setFree(this.gesture || this.pose ? null : freeProfile(this.cur?.state ?? null));
         this.handGrip?.apply();
+        this.finishPose();
+    }
+
+    private finishPose(): void {
         // Cintas y falda del ajuar con piel, al compás del clip que suena.
         if (this.skinnedSets.length > 0) {
             const clip = this.cur && this.cur.key === this.cur.state ? cordClipFor(this.cur.state) : null;

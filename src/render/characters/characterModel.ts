@@ -8,6 +8,7 @@ import type { AnimState } from '../../world/rigs';
 import type { AssetCache } from '../assetCache';
 import { GltfCharacter } from './gltfCharacter';
 import { ProceduralCharacter } from './proceduralCharacter';
+import type { WorkTool } from './workAnim';
 
 export interface PlayOptions {
     /** Multiplicador de velocidad de reproducción. */
@@ -43,9 +44,13 @@ export interface CharacterModel {
      * Reproduce un clip extra del GLB por su nombre de pista (`MascaraOn`, un
      * emote…): una vez, y avisa al terminar. `speed` lo reproduce más despacio
      * (0,8 = un 20 % más largo, para danzas de diálogo pausadas). Devuelve false
-     * si el modelo no lo tiene (o no es GLB).
+     * si el modelo no lo tiene (o no es GLB). `loop` lo repite sin volver al reposo hasta `stopGesture`.
      */
-    playNamed?(clip: string, onDone?: () => void, speed?: number): boolean;
+    playNamed?(clip: string, onDone?: () => void, speed?: number, loop?: boolean): boolean;
+    /** Cambia el arma por la herramienta del oficio mientras trabaja; `null` devuelve el arma. */
+    setWorkTool?(tool: WorkTool | null, grip?: string): void;
+    /** Punta de la herramienta en la mano, en el mundo (de ahí sale el sedal); null sin herramienta. */
+    workToolTip?(): Vector3 | null;
     /** MASC-SKINS: variante de material del GLB (`KHR_materials_variants`); sin variantes no hace nada. */
     setVariant?(id: string | null): void;
     /**

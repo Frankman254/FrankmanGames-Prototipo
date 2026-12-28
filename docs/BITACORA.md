@@ -2,6 +2,17 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-03: oficios con herramienta y color de la imagen (Claude coordinador)
+
+- **Oficios (CDX-ANIM-OFI-01).** Los cinco bucles de Codex están en los seis héroes (`assets/models/heroes_vroid/`) y las cuatro herramientas en `herramientas_oficio.glb`. Al trabajar, el héroe guarda el arma y toma pico, hacha, hoz o caña; al parar, moverse, lanzar o caer, el arma vuelve. El clip va en bucle sin asomar el reposo entre golpes, y el sedal sale de la punta de la caña (antes, de un punto sobre la cabeza).
+- **Color (REVELADO-01).** Con el estilo «pintura», que es el de serie, el revelado de color se aplica dos veces: en los materiales y en el pase de pintura. Por eso la tierra sale naranja y las noches tan oscuras. Ese aspecto lo aprobó el creador, así que sigue de serie. En Opciones › Desarrollo hay un selector para probar «Limpio», que lo aplica una vez.
+- **Criaturas.** Las patas del jaguar y la pinza del cangrejo están separadas en el propio modelo, y tiburón, calamar, ostra y tití son un perro teñido: encargo CDX-ENE-02.
+- **Rótulos (ROTULOS-03).** El nombre de un vecino cercano tapaba el de otro más lejano, porque el reparto comparaba metros sin contar la distancia a la cámara. Ahora se compara lo que ocupan en pantalla. Tampoco quedan bajo la barra de arriba: si uno no cabe encima, baja el de abajo.
+- **Hechizos.** Se cruzaron las 108 descripciones con sus efectos. Se completan tres textos: Furia volcánica no decía que quema, las púas de mangle no decían que apartan y el golpe de escarcha en cono hablaba de un solo objetivo. Las cifras no cambian.
+- Las herramientas de oficio tienen generador y validador (`scripts/blender/herramientas_oficio.py`, `validar_herramientas_oficio.py`).
+- Misiones: se cruzaron cantidades, textos y niveles de todas; no hubo que cambiar nada.
+- Evidencia: `work/claude-lote29/qa/shots/ofi.jpg`, `oz.jpg` y `pe.jpg` (oficios, con el Cazador), `rev.jpg` (color: izquierda Intenso, derecha Limpio) y `cri.jpg` (criaturas). Los seis héroes se miraron en Electron minando o talando (`fe.jpg` y `fef.jpg`); cosechar y pescar, solo con el Cazador. Rótulos: `rb-antes.jpg` y `rb.jpg`, con vecinos; en las criaturas, solo con prueba automática. Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-02: mapa sin cuadrado negro y textos de objetos (Claude coordinador)
 
 Segunda pasada del mismo encargo.

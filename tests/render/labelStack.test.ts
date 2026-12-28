@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stackLabels, type StackedLabel } from '../../src/render/labelStack';
+import { labelInView, stackLabels, topBarCeiling, type StackedLabel } from '../../src/render/labelStack';
 
 const at = (across: number, up: number, extra: Partial<StackedLabel> = {}): StackedLabel => ({
     across,
@@ -55,5 +55,59 @@ describe('ROTULOS-02: carteles que no se pisan', () => {
             2,
         );
         for (const l of lifts) expect(l).toBeLessThanOrEqual(2);
+    });
+});
+
+describe('ROTULOS-03: carteles bajo la barra de arriba', () => {
+    // Con 90° de campo, el borde de arriba está a 10; la barra de 36 px tapa los últimos 0,72.
+    const ceiling = topBarCeiling(Math.PI / 2, 1000);
+    const lift = (...ups: number[]): number[] =>
+        stackLabels(
+            ups.map((up) => at(0, up, { maxDrop: 1.2 })),
+            3,
+            ceiling,
+        );
+
+    it('baja lo justo el que queda tapado y no toca el que se lee', () => {
+        expect(ceiling).toBeCloseTo(9.28);
+        expect(lift(8.8)).toEqual([0]);
+        expect(lift(9.4)[0]).toBeCloseTo(-0.52);
+    });
+
+    it('si uno no cabe encima, el de abajo cede y ninguno se tapa', () => {
+        const labels = [at(0, 8.2), at(0.5, 8.4)];
+        const lifts = stackLabels(
+            labels.map((l) => ({ ...l, maxDrop: 1.2 })),
+            3,
+            ceiling,
+        );
+        expect(overlaps(labels, lifts)).toBe(false);
+        labels.forEach((l, i) => expect(l.up + lifts[i]! + l.above).toBeLessThanOrEqual(ceiling + 1e-6));
+    });
+
+    it('deja en su sitio el de quien ya está fuera de la vista', () => {
+        expect(lift(12)).toEqual([0]);
+    });
+});
+
+describe('ROTULOS-03: carteles cercanos y lejanos', () => {
+    // Cámara en el origen que mira hacia +z.
+    const view = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+    it('dos carteles en la misma línea de visión se separan aunque estén a distinta distancia', () => {
+        const label = (x: number, y: number, z: number): StackedLabel => {
+            const v = labelInView(view, { x, y, z });
+            const k = v.scale;
+            return { across: v.across * k, up: v.up * k, width: 3 * k, below: 0.4 * k, above: 0.4 * k };
+        };
+        // En metros están a 1,5 de altura uno de otro; en pantalla, uno tapa al otro.
+        const labels = [label(0, 1.5, 5), label(0, 3, 10)];
+        const lifts = stackLabels(labels);
+        expect(Math.max(...lifts)).toBeGreaterThan(0);
+        expect(overlaps(labels, lifts)).toBe(false);
+    });
+
+    it('lo de detrás de la cámara no cuenta', () => {
+        expect(labelInView(view, { x: 0, y: 0, z: -4 }).scale).toBe(0);
     });
 });

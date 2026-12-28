@@ -102,7 +102,7 @@ export class PlayerAvatar {
     private readonly foot = new Vector3();
     private visualYaw: number | null = null;
     /** CLA-OFI-01: el clip propio del oficio está sonando (para cortarlo al dejar de trabajar). */
-    private workGesture = false;
+    private workGesture: string | null = null;
     /** Clips de oficio que el modelo actual no tiene (no se reintentan en cada fotograma). */
     private missingWorkClips = new Set<string>();
 
@@ -131,7 +131,7 @@ export class PlayerAvatar {
         m.play(old.state ?? 'idle');
         this.current = m;
         this.missingWorkClips = new Set();
-        this.workGesture = false;
+        this.workGesture = null;
         return old;
     }
 
@@ -238,6 +238,8 @@ export class PlayerAvatar {
                 this.offhandAttack = false;
             }
         }
+        // El gesto del oficio va en bucle: se corta en cuanto deja de trabajar por lo que sea.
+        if (work === null || moving || riding || !p.alive || p.casting) this.stopWork();
         if (!p.alive) {
             if (m.state !== 'death') m.play('death');
             this.oneShot = null;
@@ -256,7 +258,6 @@ export class PlayerAvatar {
             this.playWork(work);
         } else {
             this.oneShot = null;
-            this.stopWork();
             if (!moving) {
                 m.play('idle');
             } else {
@@ -309,15 +310,18 @@ export class PlayerAvatar {
         const m = this.model;
         const w = workAnim(kind);
         if (!this.missingWorkClips.has(w.clip)) {
-            if (this.workGesture && m.gesturing) return;
-            const ok = m.playNamed?.(w.clip, undefined, w.speed) ?? false;
+            if (this.workGesture === w.clip && m.gesturing) return;
+            // Por debajo del gesto queda el reposo, no el paso con el que llegó.
+            m.play('idle');
+            const ok = m.playNamed?.(w.clip, undefined, 1, true) ?? false;
             if (ok) {
-                this.workGesture = true;
+                this.workGesture = w.clip;
+                m.setWorkTool?.(w.tool, w.grip);
                 return;
             }
             this.missingWorkClips.add(w.clip);
         }
-        this.workGesture = false;
+        this.workGesture = null;
         const restart = w.loop && m.state === w.fallback && m.finished;
         if (m.state !== w.fallback || restart) m.play(w.fallback, { speed: w.speed, restart });
     }
@@ -325,7 +329,8 @@ export class PlayerAvatar {
     /** Deja de trabajar: corta el clip propio del oficio si sonaba. */
     private stopWork(): void {
         if (!this.workGesture) return;
-        this.workGesture = false;
+        this.workGesture = null;
+        this.model.setWorkTool?.(null);
         this.model.stopGesture?.();
     }
 

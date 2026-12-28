@@ -13,6 +13,7 @@ import {
     DEV_VISUAL_DEFAULTS,
     DEV_VISUAL_LIMITS,
     ENEMY_SPELL_LOOKS,
+    GRADE_STYLES,
     TONEMAPS,
     UI_FINISHES,
     UI_FRAMES,
@@ -30,6 +31,7 @@ import { damagePreview } from './damagePreview';
 import { devVisualOptionPatch } from './devVisualOptionsLogic';
 
 const TONEMAP_NAMES = { aces: 'ACES (filmica, viva)', neutra: 'Neutra (Khronos)', ninguna: 'Ninguna (como antes)' };
+const GRADE_NAMES = { intenso: 'Intenso (el de siempre)', limpio: 'Limpio (más claro, colores fieles)' };
 const STYLE_NAMES = {
     limpio: 'Limpio (contorno fino)',
     resplandor: 'Resplandor (halo de su elemento)',
@@ -137,7 +139,7 @@ export function devVisualOptions(): HTMLElement[] {
         if ('uiFrame' in patch || 'bannerFrame' in patch) banner.restart();
     };
     const pick = <
-        K extends 'uiFrame' | 'bannerFrame' | 'uiTexture' | 'uiHeadTexture' | 'uiFinish' | 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'critMotion' | 'lightMode' | 'enemySpells' | 'aimSkin',
+        K extends 'uiFrame' | 'bannerFrame' | 'uiTexture' | 'uiHeadTexture' | 'uiFinish' | 'tonemap' | 'gradeStyle' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'critMotion' | 'lightMode' | 'enemySpells' | 'aimSkin',
     >(
         label: string,
         key: K,
@@ -218,6 +220,7 @@ export function devVisualOptions(): HTMLElement[] {
         h('p.hint', { text: 'La textura solo aclara y oscurece: el color sigue siendo el del tema.' }),
         h('h4', { text: 'Imagen de la escena' }),
         pick('Curva de tono', 'tonemap', TONEMAPS, (v) => TONEMAP_NAMES[v]),
+        pick('Color con estilo pintura', 'gradeStyle', GRADE_STYLES, (v) => GRADE_NAMES[v]),
         slider('Exposición', 'exposure', dec),
         slider('Contraste', 'contrast', dec),
         slider('Viveza del color', 'vibrance', (v) => String(v)),
