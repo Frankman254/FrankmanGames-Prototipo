@@ -8,13 +8,14 @@ import {
     BLOCK_METERS,
     BLOCK_STYLES,
     GRASS_BLOCKS,
+    grassCover,
     grassTile,
     TILE_METERS,
     tileHasGrass,
     TUFT_KINDS,
     type GrassSite,
 } from '../../src/world/grassBlocks';
-import { GRASS_BLOCK_MODEL, isGrassBlock, propObstacles, type FlatProp } from '../../src/world/scatter';
+import { GRASS_BLOCK_MODEL, isGrassBlock, propObstacles, type BiomeDef, type FlatProp } from '../../src/world/scatter';
 
 const block = (x: number, y: number, node = 'grama_densa'): FlatProp => ({
     kind: 'landmark', model: GRASS_BLOCK_MODEL, node, x, y, w: 4, d: 4, rotDeg: 0,
@@ -50,12 +51,12 @@ describe('bloques de pasto', () => {
         expect(a.every((t) => t.y === 10)).toBe(true);
     });
 
-    it('lejos de las áreas no hay nada, y el borde del pueblo se aclara', () => {
+    it('lejos de las áreas no hay nada, y dentro del pueblo el pasto es entero', () => {
         expect(tileHasGrass([], 3000, 3000)).toBe(false);
         expect(grassTile(site(), 3200, 3200)).toEqual([]);
-        expect(areaCover(127, 131)).toBe(1);
-        const edge = areaCover(127 + 42, 131);
-        expect(edge > 0 && edge < 1).toBe(true);
+        expect(areaCover(128, 128)).toBe(1);
+        // PASTO-BLOQUES-02: el pueblo entero y sus orillas, con la misma cobertura.
+        expect(areaCover(128 + 55, 128)).toBe(1);
     });
 
     it('no crece en senderos, casas, construcciones, charcas ni arena', () => {
@@ -89,7 +90,15 @@ describe('bloques de pasto', () => {
 
     it('donde hay bloques no sale además el pasto suelto', () => {
         const biomes = overworldJson.biomes as unknown as Array<{ id: string; weights: Record<string, number> }>;
-        for (const id of ['raspadura', 'iguanera', 'iguanera_muelle', 'iguanera_faro'])
-            expect(biomes.find((b) => b.id === id)!.weights['hierba']).toBe(0);
+        for (const b of biomes) expect(b.weights['hierba'] ?? 0, b.id).toBe(0);
+    });
+
+    it('el bioma que llevaba hierba suelta se cubre de bloques, y solo él', () => {
+        const biomes = overworldJson.biomes as unknown as BiomeDef[];
+        for (const id of Object.keys(GRASS_BLOCKS.biomas)) expect(biomes.some((b) => b.id === id), id).toBe(true);
+        // Los Llanos, fuera de las áreas puestas a mano.
+        expect(areaCover(300, 100)).toBe(0);
+        expect(grassCover(biomes, 300, 100)).toBe(1);
+        expect(tileHasGrass([], 304, 96, biomes)).toBe(true);
     });
 });

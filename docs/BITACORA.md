@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · PASTO-BLOQUES-02, MARCOS-04, VENTANAS-01, AJUSTES-01 y DANO-02: pasto, ventanas, ajustes y daños (Claude coordinador)
+
+- **Pasto.** Villa Raspadura usa los bloques de césped de Codex en vez de las matas sueltas.
+- **Ventanas.** Los marcos quedan pegados a su ventana (antes dejaban un hueco). Cuatro marcos nuevos (barro, coral, orquídea, espejos), once texturas para las zonas lisas, texturas propias para la cabecera y cuatro acabados de botón. La textura solo aclara y oscurece: el color sigue siendo el del tema. Por defecto, lino en la ventana y mola en la cabecera; todo se cambia o se quita en Opciones › Desarrollo.
+- **Ajustes.** Pestañas de lo más usado a lo menos usado (Juego, Gráficos, Sonido, Controles, Interfaz, Desarrollo), botón para callar cada canal con un clic sin perder su nivel, y un índice en Desarrollo.
+- **Daños.** Siete acabados 3D, con fondo, inclinación, giro y tumbado a elegir; cinco avisos de crítico nuevos, seis formas de entrar, chispas y seis sonidos. Lo anterior sigue estando y sigue siendo lo que viene por defecto; lo único nuevo encendido son las chispas. La muestra enseña ahora criaturas y héroes del juego.
+- **Prueba actualizada:** `audio.test.ts` cuenta 37 sonidos propios en vez de 31, por los seis nuevos.
+- Sin comprobar en Windows. Los sonidos nuevos no los ha oído nadie todavía. Evidencia: `work/claude-lote29/qa/shots/` (`d2`, `d3`, `z`, `aj_*`), `tests/ui/ajustes01_texturas_sonido.test.ts`.
+
 ## 2026-12-28 · ESTUDIO-01: catorce canciones con sonido de estudio (Claude coordinador)
 
 - **Mismas canciones, mejor sonido.** Pedasol, Punta Venada, Cambutal, Fonda del camino, Herrera, Iguanera, Chame, islas, pelea en el camino, guardián, «Oro de los hondos» rápida y los avisos de victoria, derrota y peligro: mismas notas, tocadas con instrumentos grabados y mezcla nueva. El creador las comparó con las anteriores y las marcó una por una.

@@ -25,6 +25,12 @@
     "crit_ring_voz":       { "file": "crit_trinin_voz_01.wav", "gain": 0.6 },
     "crit_ring_marimba":   { "file": "crit_trinin_marimba_01.wav", "gain": 0.6 },
     "crit_ring_acordeon":  { "file": "crit_trinin_acordeon_01.wav", "gain": 0.5 },
+    "crit_ring_cascabel": { "file": "crit_cascabel_01.wav", "gain": 0.6 },
+    "crit_ring_tambor": { "file": "crit_tambor_01.wav", "gain": 0.6 },
+    "crit_ring_vidrio": { "file": "crit_vidrio_01.wav", "gain": 0.6 },
+    "crit_ring_machete": { "file": "crit_machete_01.wav", "gain": 0.6 },
+    "crit_ring_trueno": { "file": "crit_trueno_01.wav", "gain": 0.6 },
+    "crit_ring_monedas": { "file": "crit_monedas_01.wav", "gain": 0.6 },
     "crit_taken":      { "file": "hit_blade_heavy_01.wav", "gain": 0.9 },
     "evade":           { "file": "evade_whoosh_01.wav", "gain": 0.62 },
     "cast_physical":   { "file": "cast_physical_01.wav", "gain": 0.62 },
@@ -140,6 +146,30 @@
       { "wave": "sine", "freq": 784, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
       { "wave": "sine", "freq": 1047, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.09 },
       { "wave": "sine", "freq": 1319, "attack": 0.002, "decay": 0.45, "gain": 0.2, "delay": 0.18 } ] },
+    "crit_ring_cascabel": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
+      { "wave": "sine", "freq": 3520, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
+      { "wave": "sine", "freq": 4310, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.07 },
+      { "wave": "sine", "freq": 4700, "attack": 0.002, "decay": 0.4, "gain": 0.18, "delay": 0.14 } ] },
+    "crit_ring_tambor": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
+      { "wave": "sine", "freq": 210, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
+      { "wave": "sine", "freq": 170, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.07 },
+      { "wave": "sine", "freq": 120, "attack": 0.002, "decay": 0.4, "gain": 0.18, "delay": 0.14 } ] },
+    "crit_ring_vidrio": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
+      { "wave": "triangle", "freq": 2400, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
+      { "wave": "triangle", "freq": 3377, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.07 },
+      { "wave": "triangle", "freq": 4354, "attack": 0.002, "decay": 0.4, "gain": 0.18, "delay": 0.14 } ] },
+    "crit_ring_machete": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
+      { "wave": "triangle", "freq": 1870, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
+      { "wave": "triangle", "freq": 2820, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.07 },
+      { "wave": "triangle", "freq": 4900, "attack": 0.002, "decay": 0.4, "gain": 0.18, "delay": 0.14 } ] },
+    "crit_ring_trueno": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
+      { "wave": "sawtooth", "freq": 110, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
+      { "wave": "sawtooth", "freq": 80, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.07 },
+      { "wave": "sawtooth", "freq": 55, "attack": 0.002, "decay": 0.4, "gain": 0.18, "delay": 0.14 } ] },
+    "crit_ring_monedas": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
+      { "wave": "triangle", "freq": 2637, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
+      { "wave": "triangle", "freq": 3136, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.07 },
+      { "wave": "triangle", "freq": 4186, "attack": 0.002, "decay": 0.4, "gain": 0.18, "delay": 0.14 } ] },
     "crit_ring_acordeon": { "bus": "sfx", "vary": { "pitch": 0.015, "gain": 0.05 }, "layers": [
       { "wave": "sawtooth", "freq": 784, "attack": 0.002, "decay": 0.1, "gain": 0.12, "delay": 0 },
       { "wave": "sawtooth", "freq": 1047, "attack": 0.002, "decay": 0.12, "gain": 0.14, "delay": 0.09 },

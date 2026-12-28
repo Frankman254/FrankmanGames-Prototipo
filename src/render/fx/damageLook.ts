@@ -4,6 +4,8 @@
 import type { DamageInk } from '../../data/fxSchema';
 import type { DamageMotion, DamageStyle } from '../devVisual';
 import type { Rgb } from '../../world/dayNight';
+import { is3d, paint3d, STYLE_DEPTH } from './damage3d';
+import { blend, css, lighten, scaled } from './inkMath';
 
 /** Medidas lógicas del dibujo; la textura real es `TEX_RES` veces mayor para que el filo salga limpio. */
 export const TEX_W = 256;
@@ -15,19 +17,13 @@ export interface DamagePaint {
     family: { css: string; weight: string };
     /** Grosor del contorno: 1 = lo propuesto, 0 = sin contorno. */
     outline: number;
+    /** Volumen: 1 = lo propuesto; el ángulo es hacia dónde cae el fondo (90 = abajo). */
+    depth: number;
+    depthAngle: number;
+    /** Grados: girado en fuga y letra tumbada. */
+    turn: number;
+    lean: number;
 }
-
-const css = (c: Rgb, k = 1, a = 1): string => {
-    const v = c.map((x) => Math.round(Math.min(1, x * k) * 255)).join(',');
-    return a === 1 ? `rgb(${v})` : `rgba(${v},${a})`;
-};
-const scaled = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
-const blend = (a: Rgb, b: Rgb, k: number): Rgb => [
-    a[0] + (b[0] - a[0]) * k,
-    a[1] + (b[1] - a[1]) * k,
-    a[2] + (b[2] - a[2]) * k,
-];
-const lighten = (c: Rgb, k: number): Rgb => blend(c, [1, 1, 1], k);
 
 const asInk = (color: Rgb | DamageInk): DamageInk =>
     'top' in color ? color : { top: lighten(color, 0.55), bottom: scaled(color, 0.7), edge: scaled(color, 0.14) };
@@ -36,7 +32,8 @@ const asInk = (color: Rgb | DamageInk): DamageInk =>
  * Dibuja el número con la letra y el acabado elegidos:
  *  - limpio: color vivo, contorno fino del tono del elemento y sombra corta;
  *  - resplandor: cara casi blanca con un halo del color del elemento;
- *  - relieve: degradado biselado; bloque: extruido; plano: relleno y contorno.
+ *  - relieve: degradado biselado; bloque: extruido; plano: relleno y contorno;
+ *  - los de volumen, en `damage3d.ts`.
  * Si el texto no cabe, la letra se reduce.
  */
 export function paintText(
@@ -45,16 +42,50 @@ export function paintText(
     color: Rgb | DamageInk,
     px: number,
     look: DamagePaint,
-    /** Centro del texto (por defecto, el del dibujo). */
-    cx = TEX_W / 2,
+): void {
+    ctx.font = `${look.family.weight} ${px}px ${look.family.css}`;
+    turned(ctx, look, ctx.measureText(text).width, px, () => paintFace(ctx, text, color, px, look, TEX_W / 2));
+}
+
+/** Gira y tumba lo que se dibuja dentro, encogiéndolo lo justo para que no se salga del cuadro. */
+function turned(ctx: CanvasRenderingContext2D, look: DamagePaint, width: number, px: number, draw: () => void): void {
+    if (!look.turn && !look.lean) return draw();
+    const t = (look.turn * Math.PI) / 180;
+    // En fuga: se estrecha y sube hacia un lado, como un cartel visto de esquina.
+    const across = Math.cos(t);
+    const climb = -Math.sin(t) * 0.36;
+    const lean = -Math.tan((look.lean * Math.PI) / 180);
+    const w = Math.min(width, TEX_W - 24) + px * 0.3;
+    const tall = px * 1.1 + w * Math.abs(climb);
+    const wide = w * across + px * Math.abs(lean);
+    const fit = Math.min(1, TEX_H / tall, TEX_W / wide);
+    ctx.save();
+    ctx.translate(TEX_W / 2, TEX_H / 2);
+    ctx.transform(across * fit, climb * fit, lean * fit, fit, 0, 0);
+    ctx.translate(-TEX_W / 2, -TEX_H / 2);
+    draw();
+    ctx.restore();
+}
+
+function paintFace(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    color: Rgb | DamageInk,
+    px: number,
+    look: DamagePaint,
+    cx: number,
 ): void {
     const ink = asInk(color);
     const mid = blend(ink.top, ink.bottom, 0.5);
     const { style, family } = look;
-    const depth = style === 'bloque' ? Math.round(px * 0.1) : 0;
+    const depth = Math.round(px * (STYLE_DEPTH[style] ?? 0) * look.depth);
+    const angle = (look.depthAngle * Math.PI) / 180;
+    // A 45° son (1, 1) por paso, como siempre.
+    const dirX = Math.cos(angle) * Math.SQRT2;
+    const dirY = Math.sin(angle) * Math.SQRT2;
     let size = px;
     ctx.font = `${family.weight} ${size}px ${family.css}`;
-    const room = TEX_W - 24 - depth;
+    const room = TEX_W - 24 - Math.abs(depth * dirX);
     const w = ctx.measureText(text).width;
     if (w > room) {
         size = Math.floor((size * room) / w);
@@ -63,8 +94,9 @@ export function paintText(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    const x = cx - depth / 2;
-    const y = TEX_H / 2 - depth / 2;
+    const x = cx - (depth * dirX) / 2;
+    const y = TEX_H / 2 - (depth * dirY) / 2;
+    if (is3d(style)) return paint3d(ctx, { text, ink, size, x, y, depth, dirX, dirY, outline: look.outline }, style);
     const stroke = (width: number, paint: string, dx = 0, dy = 0): void => {
         if (width * look.outline <= 0) return;
         ctx.lineWidth = width * look.outline;
@@ -111,12 +143,12 @@ export function paintText(
         return;
     }
     // Contorno exterior de toda la pieza (la cara y, en bloque, su fondo).
-    stroke(9, css(ink.edge), depth, depth);
+    stroke(9, css(ink.edge), depth * dirX, depth * dirY);
     stroke(9, css(ink.edge));
     // Capas de la extrusión: más oscuras hacia el fondo.
     for (let i = depth; i >= 1; i--) {
         ctx.fillStyle = css(ink.bottom, 0.45 + 0.3 * (1 - i / depth));
-        ctx.fillText(text, x + i, y + i);
+        ctx.fillText(text, x + i * dirX, y + i * dirY);
     }
     face([
         [0, css(ink.top)],
@@ -160,10 +192,13 @@ export function paintRuns(
         size = Math.floor((size * room) / total);
         w = widths();
     }
-    let x = (TEX_W - w.reduce((a, b) => a + b, 0)) / 2;
-    runs.forEach((r, i) => {
-        paintText(ctx, r.text, r.ink ?? SIGN_INK, size, look, x + w[i]! / 2);
-        x += w[i]!;
+    const all = w.reduce((a, b) => a + b, 0);
+    turned(ctx, look, all, size, () => {
+        let x = (TEX_W - all) / 2;
+        runs.forEach((r, i) => {
+            paintFace(ctx, r.text, r.ink ?? SIGN_INK, size, look, x + w[i]! / 2);
+            x += w[i]!;
+        });
     });
 }
 

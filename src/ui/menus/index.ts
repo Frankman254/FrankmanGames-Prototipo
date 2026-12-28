@@ -16,6 +16,7 @@ import '../styles/map.css';
 import '../styles/ventanas.css';
 import '../styles/personaje.css';
 import '../styles/decor.css';
+import '../styles/acabados.css';
 import '../styles/creacion.css';
 import '../styles/menuLayouts.css';
 import '../styles/systemIcons.css';
@@ -117,6 +118,7 @@ import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
 import { BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
 import { bannerAccent, bannerFrame, placeKind, type BannerKind } from './bannerFrame';
 import { devVisual, isRelief, onDevVisual } from '../../render/devVisual';
+import { applyUiTexture } from './uiTexture';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -1275,9 +1277,11 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     // MARCOS-01: el estilo de los marcos se cambia en Opciones › Desarrollo y se ve al momento.
     function applyFrame(): void {
-        const { uiFrame } = devVisual();
+        const v = devVisual();
+        const { uiFrame } = v;
         document.documentElement.dataset['decor'] = uiFrame;
         document.documentElement.classList.toggle('relieve', isRelief(uiFrame));
+        applyUiTexture(v);
     }
     onDevVisual(applyFrame);
 

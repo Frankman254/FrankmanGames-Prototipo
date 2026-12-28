@@ -59,6 +59,10 @@ const glyphs = {
     split_bar: face('M3 6h7v12H3zm11 0h7v12h-7z') + engraving('M5 9h3m8 0h3'),
     lock: face('M5 10h2V6a5 5 0 0 1 10 0v4h2l1 1v9l-1 1H5l-1-1v-9zm4 0h6V6a3 3 0 0 0-6 0z') + engraving('M12 14v3'),
     unlock: face('M5 10h2V6a5 5 0 0 1 10 0h-2a3 3 0 0 0-6 0v4h10l1 1v9l-1 1H5l-1-1v-9z') + engraving('M12 14v3'),
+    sound_on:
+        face('M3 9h4l6-5v16l-6-5H3z') + face('M15.5 8.2q3 3.8 0 7.6l1.4 1.3q4.2-5.1 0-10.2zM18.3 5.4q5 6.6 0 13.2l1.4 1.3q6.2-7.9 0-15.8z'),
+    sound_off:
+        face('M3 9h4l6-5v16l-6-5H3z') + face('M15.4 9.6 16.8 8.2l2.2 2.3 2.2-2.3 1.4 1.4-2.3 2.4 2.3 2.4-1.4 1.4-2.2-2.3-2.2 2.3-1.4-1.4 2.3-2.4z'),
 } as const;
 
 export type SystemIconId = keyof typeof glyphs;

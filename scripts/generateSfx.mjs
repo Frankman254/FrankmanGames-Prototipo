@@ -490,6 +490,76 @@ export const RECIPES = {
             { size: 0.7, wet: 0.14 },
         ),
     crit_trinin_voz_01: () => room(voice(), { size: 0.8, wet: 0.16 }),
+    // DANO-02: seis timbres más para el crítico.
+    crit_cascabel_01: () =>
+        room(
+            mix(0.75, [
+                ...[0, 0.05, 0.1, 0.17, 0.26].flatMap((d, k) => [
+                    [strike(0.22, 3520 + k * 210, BELL, 9), 0.5, d],
+                    [strike(0.2, 4310 - k * 160, BELL, 10), 0.42, d + 0.008],
+                    [click(0.012, 401 + k, 6000), 0.3, d],
+                ]),
+                [strike(0.45, 2349, BELL, 6), 0.6, 0.26],
+            ]),
+            { size: 0.6, wet: 0.14 },
+        ),
+    crit_tambor_01: () =>
+        room(
+            mix(0.8, [
+                [shape(osc(0.12, 210, 150, 'sine'), 0.002, 8), 0.5, 0],
+                [shape(osc(0.12, 230, 160, 'sine'), 0.002, 8), 0.6, 0.075],
+                [shape(osc(0.55, 170, 62, 'sine'), 0.002, 6), 1, 0.16],
+                [shape(biquad(noise(0.14, 411), 'bandpass', 900, 1.1), 0.001, 9), 0.5, 0.16],
+                [click(0.008, 412, 2500), 0.35, 0.16],
+                [strike(0.5, 1568, BELL, 7), 0.22, 0.17],
+            ]),
+            { size: 0.9, wet: 0.2 },
+        ),
+    crit_vidrio_01: () =>
+        room(
+            mix(0.85, [
+                [shape(biquad(noise(0.16, 421), 'highpass', 3200, 0.8), 0.0005, 8), 0.8, 0],
+                ...Array.from({ length: 11 }, (_, k) => [
+                    strike(0.26, 2400 + ((k * 977) % 3700), BELL, 11),
+                    0.42 - k * 0.022,
+                    0.012 + k * 0.034 + (k % 3) * 0.009,
+                ]),
+                [shape(osc(0.12, 240, 90, 'sine'), 0.001, 8), 0.5, 0],
+            ]),
+            { size: 0.7, wet: 0.18 },
+        ),
+    crit_machete_01: () =>
+        room(
+            mix(0.7, [
+                [bell(biquad(noise(0.16, 431), 'bandpass', sweep(0.16, 1400, 5200, 6400), 1.2), 0.7, 2), 0.7, 0],
+                [strike(0.5, 1870, [[1, 1], [1.51, 0.7], [2.63, 0.5], [4.1, 0.3]], 7), 0.75, 0.13],
+                [shape(biquad(noise(0.08, 432), 'highpass', 4200, 0.8), 0.0004, 9), 0.7, 0.13],
+                [shape(osc(0.16, 190, 70, 'sine'), 0.001, 8), 0.7, 0.13],
+            ]),
+            { size: 0.5, wet: 0.12 },
+        ),
+    crit_trueno_01: () =>
+        room(
+            mix(1, [
+                [shape(biquad(noise(0.1, 441), 'highpass', 2200, 0.8), 0.0004, 8), 0.9, 0],
+                [shape(biquad(noise(0.07, 442), 'highpass', 3000, 0.8), 0.0004, 9), 0.6, 0.055],
+                [shape(biquad(noise(0.9, 443), 'lowpass', 340, 0.8), 0.004, 5), 1, 0.05],
+                [shape(osc(0.5, 110, 38, 'sine'), 0.002, 5), 0.9, 0.03],
+                [strike(0.5, 2093, BELL, 7), 0.16, 0.06],
+            ]),
+            { size: 1.2, wet: 0.24 },
+        ),
+    crit_monedas_01: () =>
+        room(
+            mix(0.9, [
+                ...[0, 0.06, 0.11, 0.19, 0.25, 0.34, 0.45].map((d, k) => [
+                    strike(0.3, [2637, 3136, 2794, 3520, 3136, 3951, 4186][k], [[1, 1], [1.48, 0.6], [2.2, 0.3]], 8),
+                    0.75 - k * 0.05,
+                    d,
+                ]),
+            ]),
+            { size: 0.6, wet: 0.16 },
+        ),
     // Esquiva: soplo rápido, tela que aletea y un roce de pie.
     evade_whoosh_01: () =>
         room(
@@ -771,6 +841,12 @@ const LAYERED = new Set([
     'crit_trinin_marimba_01',
     'crit_trinin_acordeon_01',
     'crit_trinin_voz_01',
+    'crit_cascabel_01',
+    'crit_tambor_01',
+    'crit_vidrio_01',
+    'crit_machete_01',
+    'crit_trueno_01',
+    'crit_monedas_01',
     'evade_whoosh_01',
     'cast_physical_01',
     'spell_heal_01',

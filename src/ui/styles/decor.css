@@ -197,7 +197,7 @@
 
 /* ─── MARCOS-02: marcos con relieve ──────────────────────────────────────── */
 
-/* Seis estilos pintados con volumen (`scripts/art/render_marcos.py`). Cada uno trae tres piezas: el marco
+/* Diez estilos pintados con volumen (`scripts/art/render_marcos.py`). Cada uno trae tres piezas: el marco
    de nueve trozos, el copete de encima y las alas de los avisos. Las mismas variables sirven a la interfaz
    (`data-decor`) y a los avisos (`data-frame`); las imágenes solo se cargan cuando el estilo está puesto. */
 
@@ -285,13 +285,70 @@
     --copete-y: 30;
 }
 
+:root[data-decor='barro'] {
+    --marco-canto: #5a2412;
+}
+:is(:root[data-decor='barro'], .rotulo[data-frame='barro']) {
+    --pieza: url('../../../assets/art/marcos/barro_marco.webp');
+    --copete: url('../../../assets/art/marcos/barro_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/barro_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/barro_ala_d.webp');
+    --metal-hi: #f3dcb0;
+    --metal-mid: #c4633a;
+    --metal-low: #4a1c0e;
+    --copete-y: 28;
+}
+
+:root[data-decor='coral'] {
+    --marco-canto: #8a5a3c;
+}
+:is(:root[data-decor='coral'], .rotulo[data-frame='coral']) {
+    --pieza: url('../../../assets/art/marcos/coral_marco.webp');
+    --copete: url('../../../assets/art/marcos/coral_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/coral_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/coral_ala_d.webp');
+    --metal-hi: #fff3d8;
+    --metal-mid: #e8806a;
+    --metal-low: #7a3428;
+    --copete-y: 38;
+}
+
+:root[data-decor='orquidea'] {
+    --marco-canto: #3a4a1e;
+}
+:is(:root[data-decor='orquidea'], .rotulo[data-frame='orquidea']) {
+    --pieza: url('../../../assets/art/marcos/orquidea_marco.webp');
+    --copete: url('../../../assets/art/marcos/orquidea_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/orquidea_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/orquidea_ala_d.webp');
+    --metal-hi: #f3e6ff;
+    --metal-mid: #9a6cc4;
+    --metal-low: #35501f;
+    --copete-y: 28;
+}
+
+:root[data-decor='espejos'] {
+    --marco-canto: #7a1c18;
+}
+:is(:root[data-decor='espejos'], .rotulo[data-frame='espejos']) {
+    --pieza: url('../../../assets/art/marcos/espejos_marco.webp');
+    --copete: url('../../../assets/art/marcos/espejos_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/espejos_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/espejos_ala_d.webp');
+    --metal-hi: #ffe9a6;
+    --metal-mid: #d9a02e;
+    --metal-low: #7a1c18;
+    --copete-y: 38;
+}
+
 /* MARCOS-03 (creador, 2026-12-28): «más delgado, para que no tape contenido». El marco es la imagen de
    borde de la propia caja: crece hacia fuera, queda detrás del contenido y no cambia el tamaño de nada. En
    una capa aparte lo recortaban las ventanas que se estiran, y les salían barras de desplazamiento. */
 html.relieve[data-decor][data-decor] :is(.panel, .dialogue, .hud-actionbar:not(.split)) {
     --talla: 24px;
-    border-radius: 3px;
-    border-image: var(--pieza) 80 / var(--talla) / calc(var(--talla) * 0.55) round;
+    /* Recto: con textura de fondo y esquina redonda, Chromium recorta el marco por el borde de la caja. */
+    border-radius: 0;
+    border-image: var(--pieza) 80 / var(--talla) / calc(var(--talla) * 0.29) round;
 }
 html.relieve[data-decor][data-decor] .hud-actionbar:not(.split) {
     --talla: 20px;
@@ -333,6 +390,8 @@ html.relieve[data-decor] .hud-actionbar:not(.split) {
 }
 html.relieve[data-decor] .modal.panel {
     --copete-w: 124px;
+    /* El cuerpo ya se desplaza solo; si se recorta aquí, se pierde el copete. */
+    overflow: visible;
 }
 html.relieve[data-decor] .dialogue::before {
     display: none;

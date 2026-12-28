@@ -5,7 +5,7 @@
 import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, Vector3, type Scene } from '@babylonjs/core';
 import type { DamageInk, FxDef } from '../../data/fxSchema';
 import type { DamageGroup } from '../../sim/damageGroups';
-import { damagePaint, devVisual, type DamageMotion } from '../devVisual';
+import { damagePaint, damageTiltOf, devVisual, type DamageMotion } from '../devVisual';
 import type { Rgb } from '../../world/dayNight';
 import { floatPose, paintRuns, paintText, TEX_H, TEX_RES, TEX_W, type TextRun } from './damageLook';
 import { loadGameFonts } from './gameFonts';
@@ -86,7 +86,7 @@ export class FloatingText {
         color: Rgb | DamageInk,
         scale = 1,
         seconds = this.fx.damageNumbers.seconds,
-        opts: { pop?: number; px?: number; runs?: TextRun[]; motion?: DamageMotion } = {},
+        opts: { pop?: number; px?: number; runs?: TextRun[]; motion?: DamageMotion; tilt?: number } = {},
     ): Floater {
         const f = this.pool[this.next]!;
         this.next = (this.next + 1) % this.pool.length;
@@ -112,6 +112,7 @@ export class FloatingText {
         this.side = -this.side;
         f.drift = this.side * (0.55 + Math.random() * 0.4) * v.damageSize;
         f.rise = this.fx.damageNumbers.rise * (scale > 1 ? 1.2 : 1);
+        f.mesh.rotation.z = opts.tilt ?? damageTiltOf(v, this.side);
         f.mesh.setEnabled(true);
         return f;
     }
@@ -136,8 +137,12 @@ export class FloatingText {
         const up = this.scene.activeCamera?.getDirection(Vector3.Up()) ?? Vector3.Up();
         if (multi) {
             // Los sumandos, cada uno de su color, viajan con el total.
-            const below = this.show('', at.add(up.scale(-h * 0.64)), ink, 1.1, seconds, {
+            const right = this.scene.activeCamera?.getDirection(Vector3.Right()) ?? Vector3.Right();
+            const tilt = n.mesh.rotation.z;
+            const under = up.scale(-h * 0.64 * Math.cos(tilt)).add(right.scale(h * 0.64 * Math.sin(tilt)));
+            const below = this.show('', at.add(under), ink, 1.1, seconds, {
                 px: 58,
+                tilt,
                 runs: g.parts.flatMap((p, i) => [
                     { text: i ? ' + ' : '(', ink: null },
                     { text: `${Math.round(p.amount)}`, ink: d.elements[p.element] },
@@ -157,8 +162,10 @@ export class FloatingText {
     levelUp(level: number, feet: Vector3, height: number): void {
         const c = this.fx.levelUp.color;
         const s = this.fx.levelUp.seconds;
-        this.show(`¡Nivel ${level}!`, feet.add(new Vector3(0, height + 0.8, 0)), c, 2.2, s, { motion: 'sube' }).drift =
-            0;
+        this.show(`¡Nivel ${level}!`, feet.add(new Vector3(0, height + 0.8, 0)), c, 2.2, s, {
+            motion: 'sube',
+            tilt: 0,
+        }).drift = 0;
         for (let i = 0; i < 2; i++) {
             const mesh = MeshBuilder.CreateTorus(
                 'levelRing',

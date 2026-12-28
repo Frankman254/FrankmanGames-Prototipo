@@ -34,7 +34,21 @@ export const DAMAGE_FONTS = {
 export type DamageFont = keyof typeof DAMAGE_FONTS;
 
 /** Acabado del número (`fx/damageLook.ts`). */
-export const DAMAGE_STYLES = ['limpio', 'resplandor', 'relieve', 'bloque', 'plano'] as const;
+export const DAMAGE_STYLES = [
+    'limpio',
+    'resplandor',
+    'relieve',
+    'bloque',
+    'plano',
+    // DANO-02: con volumen (`fx/damage3d.ts`).
+    'macizo',
+    'oro',
+    'gema',
+    'caramelo',
+    'escalones',
+    'tallado',
+    'neon',
+] as const;
 export type DamageStyle = (typeof DAMAGE_STYLES)[number];
 
 /** Cómo sale el número: en arco hacia un lado, recto hacia arriba o casi quieto. */
@@ -42,14 +56,42 @@ export const DAMAGE_MOTIONS = ['salta', 'sube', 'quieto'] as const;
 export type DamageMotion = (typeof DAMAGE_MOTIONS)[number];
 
 /** Dibujo del aviso de crítico sobre quien golpea (`fx/critArt.ts`). */
-export const CRIT_MARKS = ['filo', 'sol', 'sello', 'letrero', 'clasico', 'ninguno'] as const;
+export const CRIT_MARKS = [
+    'filo',
+    'sol',
+    'sello',
+    'letrero',
+    'clasico',
+    // DANO-02: con volumen (`fx/critArt3d.ts`).
+    'estrella',
+    'rayo',
+    'garra',
+    'diablico',
+    'cartel',
+    'ninguno',
+] as const;
 export type CritMarkStyle = (typeof CRIT_MARKS)[number];
+
+/** Cómo entra el aviso de crítico (`critPose` en `fx/critArt.ts`); «sello» es el de siempre. */
+export const CRIT_MOTIONS = ['sello', 'moneda', 'resorte', 'zarpazo', 'latido', 'temblor'] as const;
+export type CritMotion = (typeof CRIT_MOTIONS)[number];
 
 /**
  * MARCOS-02 (creador, 2026-12-27: «más diseños que se vean de mejor calidad, dejando los actuales»): marcos
  * con relieve, pintados por `scripts/art/render_marcos.py`. Valen para la interfaz y para los avisos.
  */
-export const RELIEF_FRAMES = ['filigrana', 'huaca', 'caoba', 'forja', 'nacar', 'nimbo'] as const;
+export const RELIEF_FRAMES = [
+    'filigrana',
+    'huaca',
+    'caoba',
+    'forja',
+    'nacar',
+    'nimbo',
+    'barro',
+    'coral',
+    'orquidea',
+    'espejos',
+] as const;
 export type ReliefFrame = (typeof RELIEF_FRAMES)[number];
 export const isRelief = (id: string): id is ReliefFrame => (RELIEF_FRAMES as readonly string[]).includes(id);
 
@@ -87,11 +129,47 @@ const FRAME_OF_UI: Record<Exclude<UiFrame, ReliefFrame>, Exclude<BannerFrameId, 
 export const bannerFrameOf = (v: Pick<DevVisual, 'uiFrame' | 'bannerFrame'>): Exclude<BannerFrameId, 'interfaz'> =>
     v.bannerFrame !== 'interfaz' ? v.bannerFrame : isRelief(v.uiFrame) ? v.uiFrame : FRAME_OF_UI[v.uiFrame];
 
+/**
+ * VENTANAS-01 (creador, 2026-12-28: «para las zonas donde hay color sólido podemos poner unas texturas
+ * activables desde desarrollo pero manteniendo el color del tema»): dibujos en blanco y negro con
+ * transparencia (`assets/art/texturas-ui/`, de `scripts/art/render_texturas_ui.py`) sobre el color del tema.
+ */
+export const UI_TEXTURES = [
+    'ninguna',
+    'lino',
+    'petate',
+    'mola',
+    'caoba',
+    'cuero',
+    'barro',
+    'martillo',
+    'encaje',
+    'marmol',
+    'papel',
+    'olas',
+    'hojas',
+] as const;
+export type UiTexture = (typeof UI_TEXTURES)[number];
+/** Textura de la cabecera: la de la ventana, ninguna u otra. */
+export const UI_HEAD_TEXTURES = ['igual', ...UI_TEXTURES] as const;
+export type UiHeadTexture = (typeof UI_HEAD_TEXTURES)[number];
+/** Acabado de botones y casillas (`ui/styles/acabados.css`); `mola` es el de siempre. */
+export const UI_FINISHES = ['mola', 'labrado', 'vidrio', 'piedra'] as const;
+export type UiFinish = (typeof UI_FINISHES)[number];
+
 export interface DevVisual {
     /** Estilo de los marcos de toda la interfaz. */
     uiFrame: UiFrame;
     /** Marco de los avisos grandes. */
     bannerFrame: BannerFrameId;
+    /** Textura sobre el color de las ventanas, y la de su cabecera. */
+    uiTexture: UiTexture;
+    uiHeadTexture: UiHeadTexture;
+    /** Cuánto se nota (1 = como está dibujada). */
+    uiTextureForce: number;
+    /** También en barra, chat, misiones y minimapa. */
+    uiTextureHud: boolean;
+    uiFinish: UiFinish;
     tonemap: Tonemap;
     /** Exposición antes de la curva (1 = sin cambio). */
     exposure: number;
@@ -109,8 +187,20 @@ export interface DevVisual {
     damageSize: number;
     damageTime: number;
     damageOutline: number;
+    /** Volumen del número: cuánto fondo tiene y hacia dónde cae (grados; 90 = hacia abajo). */
+    damageDepth: number;
+    damageDepthAngle: number;
+    /** Grados: inclinado en pantalla, girado hacia un lado (en fuga) y letra tumbada. */
+    damageTilt: number;
+    damageTurn: number;
+    damageLean: number;
+    /** El número se inclina hacia el lado por el que salta, en vez de siempre igual. */
+    damageSway: boolean;
     critNumber: number;
     critMark: CritMarkStyle;
+    critMotion: CritMotion;
+    /** Chispas que saltan del aviso al caer. */
+    critSparks: boolean;
     critMarkSize: number;
     critMarkTime: number;
     critWaves: boolean;
@@ -129,6 +219,11 @@ export interface DevVisual {
 export const DEV_VISUAL_DEFAULTS: DevVisual = {
     uiFrame: 'huaca',
     bannerFrame: 'interfaz',
+    uiTexture: 'lino',
+    uiHeadTexture: 'mola',
+    uiTextureForce: 1,
+    uiTextureHud: true,
+    uiFinish: 'mola',
     tonemap: 'aces',
     exposure: 1.3,
     contrast: 1.18,
@@ -141,8 +236,16 @@ export const DEV_VISUAL_DEFAULTS: DevVisual = {
     damageSize: 1,
     damageTime: 1,
     damageOutline: 1,
+    damageDepth: 1,
+    damageDepthAngle: 45,
+    damageTilt: 0,
+    damageTurn: 0,
+    damageLean: 0,
+    damageSway: false,
     critNumber: 1,
     critMark: 'filo',
+    critMotion: 'sello',
+    critSparks: true,
     critMarkSize: 1,
     critMarkTime: 1,
     critWaves: true,
@@ -155,6 +258,7 @@ export const DEV_VISUAL_DEFAULTS: DevVisual = {
 
 /** Límites de los deslizadores (también acotan lo que se lee del almacenamiento). */
 export const DEV_VISUAL_LIMITS = {
+    uiTextureForce: { min: 0.2, max: 2, step: 0.1 },
     exposure: { min: 0.6, max: 2, step: 0.05 },
     contrast: { min: 0.8, max: 1.6, step: 0.02 },
     vibrance: { min: 0, max: 80, step: 2 },
@@ -162,6 +266,11 @@ export const DEV_VISUAL_LIMITS = {
     damageSize: { min: 0.6, max: 2, step: 0.05 },
     damageTime: { min: 0.6, max: 2.5, step: 0.1 },
     damageOutline: { min: 0, max: 2, step: 0.1 },
+    damageDepth: { min: 0, max: 2, step: 0.1 },
+    damageDepthAngle: { min: 0, max: 360, step: 15 },
+    damageTilt: { min: -30, max: 30, step: 1 },
+    damageTurn: { min: -40, max: 40, step: 2 },
+    damageLean: { min: -25, max: 25, step: 1 },
     critNumber: { min: 0.7, max: 2, step: 0.05 },
     critMarkSize: { min: 0.5, max: 2, step: 0.05 },
     critMarkTime: { min: 0.6, max: 2.5, step: 0.1 },
@@ -195,6 +304,11 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
     return {
         uiFrame: pick('uiFrame', UI_FRAMES, d.uiFrame),
         bannerFrame: pick('bannerFrame', BANNER_FRAMES, d.bannerFrame),
+        uiTexture: pick('uiTexture', UI_TEXTURES, d.uiTexture),
+        uiHeadTexture: pick('uiHeadTexture', UI_HEAD_TEXTURES, d.uiHeadTexture),
+        uiTextureForce: num('uiTextureForce'),
+        uiTextureHud: typeof o.uiTextureHud === 'boolean' ? o.uiTextureHud : d.uiTextureHud,
+        uiFinish: pick('uiFinish', UI_FINISHES, d.uiFinish),
         tonemap: pick('tonemap', TONEMAPS, d.tonemap),
         exposure: num('exposure'),
         contrast: num('contrast'),
@@ -207,8 +321,16 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
         damageSize: num('damageSize'),
         damageTime: num('damageTime'),
         damageOutline: num('damageOutline'),
+        damageDepth: num('damageDepth'),
+        damageDepthAngle: num('damageDepthAngle'),
+        damageTilt: num('damageTilt'),
+        damageTurn: num('damageTurn'),
+        damageLean: num('damageLean'),
+        damageSway: typeof o.damageSway === 'boolean' ? o.damageSway : d.damageSway,
         critNumber: num('critNumber'),
         critMark: pick('critMark', CRIT_MARKS, d.critMark),
+        critMotion: pick('critMotion', CRIT_MOTIONS, d.critMotion),
+        critSparks: typeof o.critSparks === 'boolean' ? o.critSparks : d.critSparks,
         critMarkSize: num('critMarkSize'),
         critMarkTime: num('critMarkTime'),
         critWaves: typeof o.critWaves === 'boolean' ? o.critWaves : d.critWaves,
@@ -220,14 +342,30 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
     };
 }
 
-/** Letra, acabado y contorno elegidos para los números. */
+/** Letra, acabado, contorno, volumen y giro elegidos para los números. */
 export const damagePaint = (
     v: DevVisual,
-): { style: DamageStyle; family: { css: string; weight: string }; outline: number } => ({
+): {
+    style: DamageStyle;
+    family: { css: string; weight: string };
+    outline: number;
+    depth: number;
+    depthAngle: number;
+    turn: number;
+    lean: number;
+} => ({
     style: v.damageStyle,
     family: DAMAGE_FONTS[v.damageFont],
     outline: v.damageOutline,
+    depth: v.damageDepth,
+    depthAngle: v.damageDepthAngle,
+    turn: v.damageTurn,
+    lean: v.damageLean,
 });
+
+/** Inclinación en pantalla (radianes, positiva = sube hacia la derecha) de un número que sale hacia `side`. */
+export const damageTiltOf = (v: DevVisual, side: number): number =>
+    ((v.damageSway && side < 0 ? -v.damageTilt : v.damageTilt) * Math.PI) / 180;
 
 let current: DevVisual | null = null;
 const listeners = new Set<(v: DevVisual) => void>();

@@ -1,9 +1,12 @@
 // Dibujos del aviso de crítico (creador, 2026-12-26: «aun se ve feo el efecto de critico»; que se
 // pueda elegir en Opciones › Desarrollo). Todos dibujados aquí, en un cuadrado de `CRIT_ART` de lado.
-import type { CritMarkStyle } from '../devVisual';
+import type { CritMarkStyle, CritMotion } from '../devVisual';
+import { drawCartel, drawDiablico, drawEstrella, drawGarra, drawRayo } from './critArt3d';
+import { CRIT_ART, type Ctx } from './critCanvas';
 
-export const CRIT_ART = 512;
-type Ctx = CanvasRenderingContext2D;
+export { CRIT_ART };
+/** Los letreros son anchos y bajos: necesitan más lado para leerse. */
+export const critWide = (style: CritMarkStyle): number => (style === 'letrero' || style === 'cartel' ? 1.75 : 1);
 
 function gold(c: Ctx, top: number, bottom: number): CanvasGradient {
     const g = c.createLinearGradient(0, top, 0, bottom);
@@ -251,6 +254,11 @@ export function drawCritSign(c: Ctx, style: CritMarkStyle, font: { css: string; 
     else if (style === 'sello') drawSello(c);
     else if (style === 'letrero') drawLetrero(c, font);
     else if (style === 'clasico') drawClasico(c);
+    else if (style === 'estrella') drawEstrella(c);
+    else if (style === 'rayo') drawRayo(c);
+    else if (style === 'garra') drawGarra(c);
+    else if (style === 'diablico') drawDiablico(c);
+    else if (style === 'cartel') drawCartel(c, font);
 }
 
 /** Onda: un aro fino y nítido con un borde de luz por dentro. */
@@ -265,10 +273,83 @@ export function drawCritWave(c: Ctx): void {
     c.fillRect(0, 0, CRIT_ART, CRIT_ART);
 }
 
-/** Tamaño y transparencia del aviso a los `k` (0–1) de su vida: cae como un sello y se va subiendo. */
-export function critPose(k: number): { scale: number; alpha: number; lift: number } {
+/** Chispas sueltas en corro: se abren solas al crecer el plano. */
+export function drawCritSparks(c: Ctx): void {
+    for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + (i % 3) * 0.12;
+        const r = CRIT_ART * (0.34 + 0.1 * ((i * 7) % 5) * 0.2);
+        const len = i % 2 ? 26 : 44;
+        c.save();
+        c.translate(M + Math.cos(a) * r, M + Math.sin(a) * r);
+        c.rotate(a);
+        c.beginPath();
+        c.moveTo(-len, 0);
+        c.quadraticCurveTo(0, -len * 0.16, len * 0.5, 0);
+        c.quadraticCurveTo(0, len * 0.16, -len, 0);
+        c.closePath();
+        c.lineWidth = 5;
+        c.strokeStyle = 'rgba(190,84,10,0.75)';
+        c.stroke();
+        c.fillStyle = i % 3 ? 'rgb(255,226,120)' : 'rgb(255,252,232)';
+        c.fill();
+        c.restore();
+    }
+}
+
+/** Dónde van las chispas a los `k` de la vida del aviso, o null si no se ven. */
+export function critSparkPose(k: number): { scale: number; alpha: number; turn: number } | null {
+    const q = (k - 0.1) / 0.42;
+    if (q <= 0 || q >= 1) return null;
+    const out = 1 - (1 - q) ** 3;
+    return { scale: 0.6 + 1.7 * out, alpha: q < 0.5 ? 1 : 1 - (q - 0.5) / 0.5, turn: q * 0.5 };
+}
+
+export interface CritPose {
+    scale: number;
+    alpha: number;
+    lift: number;
+    /** Ancho sobre alto: 1 = normal, negativo = visto por detrás (la moneda que gira). */
+    squash: number;
+    /** Giro en pantalla (radianes) y corrimiento a un lado, en partes de su tamaño. */
+    turn: number;
+    side: number;
+}
+
+/** Cómo está el aviso a los `k` (0–1) de su vida. A partir de 0,45 todos están quietos y se van subiendo. */
+export function critPose(k: number, motion: CritMotion = 'sello'): CritPose {
     const t = Math.min(1, Math.max(0, k));
-    const scale = t < 0.12 ? 1.9 - 1.0 * (t / 0.12) : t < 0.22 ? 0.9 + 0.1 * ((t - 0.12) / 0.1) : 1;
-    const alpha = t < 0.08 ? t / 0.08 : t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
-    return { scale, alpha, lift: t < 0.7 ? 0 : ((t - 0.7) / 0.3) * 0.35 };
+    const p: CritPose = {
+        scale: 1,
+        alpha: t < 0.08 ? t / 0.08 : t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3,
+        lift: t < 0.7 ? 0 : ((t - 0.7) / 0.3) * 0.35,
+        squash: 1,
+        turn: 0,
+        side: 0,
+    };
+    const u = Math.min(1, t / 0.45);
+    if (u >= 1) return p;
+    const out = 1 - (1 - u) ** 3;
+    if (motion === 'moneda') {
+        // Dos vueltas y media de moneda que se frena de cara.
+        p.scale = 0.5 + 0.5 * Math.min(1, u * 2.4);
+        p.squash = Math.cos((1 - out) * Math.PI * 4);
+        p.lift += Math.sin(u * Math.PI) * 0.4;
+    } else if (motion === 'resorte') {
+        p.scale = 1 - Math.exp(-5.2 * u) * Math.cos(u * 17) * (1 - u);
+        p.squash = 1 + Math.exp(-4 * u) * Math.sin(u * 17) * 0.35 * (1 - u);
+    } else if (motion === 'zarpazo') {
+        const q = Math.min(1, u / 0.4);
+        p.side = -1.5 * (1 - q) ** 2;
+        p.squash = q < 1 ? 1 + 1.1 * (1 - q) : 1 - 0.18 * Math.sin(((u - 0.4) / 0.6) * Math.PI);
+        p.turn = -0.35 * (1 - q);
+    } else if (motion === 'latido') {
+        const beat = (at: number): number => Math.max(0, 1 - Math.abs(u - at) / 0.17);
+        p.scale = u < 0.15 ? 0.6 + u * 2.7 : 1 + 0.42 * beat(0.3) + 0.24 * beat(0.68);
+    } else if (motion === 'temblor') {
+        p.scale = u < 0.25 ? 2.3 - 1.3 * (u / 0.25) : 1;
+        const shake = u < 0.25 ? 0 : (1 - (u - 0.25) / 0.75) ** 2;
+        p.turn = Math.sin(u * 60) * 0.2 * shake;
+        p.side = Math.sin(u * 47) * 0.09 * shake;
+    } else p.scale = t < 0.12 ? 1.9 - t / 0.12 : t < 0.22 ? 0.9 + 0.1 * ((t - 0.12) / 0.1) : 1;
+    return p;
 }

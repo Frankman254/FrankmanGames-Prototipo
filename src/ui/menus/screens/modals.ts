@@ -23,6 +23,7 @@ import {
     SLOT_COUNT,
     LABEL_MAX,
     CRIT_SOUNDS,
+    type SoundChannel,
     LOADING_STYLES,
     MENU_STYLES,
     THEMES,
@@ -190,6 +191,20 @@ const WINDOW_SIZE_NAMES: Record<WindowSizeId, string> = {
     '3840x2160': '3840 × 2160 (4K)',
 };
 
+const CRIT_SOUND_NAMES: Record<(typeof CRIT_SOUNDS)[number], string> = {
+    campanas: 'Trininín de campanillas',
+    voz: 'Trininín cantado',
+    marimba: 'Trininín de marimba',
+    acordeon: 'Trininín de acordeón',
+    cascabel: 'Cascabeles de diablico',
+    tambor: 'Golpe de tambor',
+    vidrio: 'Espejo que estalla',
+    machete: 'Machetazo',
+    trueno: 'Trueno seco',
+    monedas: 'Lluvia de monedas',
+    clasico: 'Campanada (el de antes)',
+};
+
 /** Claves de opciones que son una lista cerrada de valores. */
 type PickKey =
     | 'devInfo'
@@ -212,9 +227,8 @@ type PickKey =
     | 'cameraMode';
 
 /**
- * Opciones en pestañas (como las de DOFUS 3): gráficos, interfaz, juego,
- * pantalla, cámara, controles y sonido. Cada cambio se aplica y se guarda al
- * momento.
+ * Opciones en pestañas: juego, gráficos, sonido, controles, interfaz y desarrollo. Cada cambio se
+ * aplica y se guarda al momento.
  */
 export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void, a: OptionsActions): HTMLElement {
     let cur = { ...o };
@@ -252,6 +266,41 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
             out.textContent = fmt(cur[key]);
         });
         return h('label.opt-row', null, h('span', { text: label }), inp, out);
+    };
+    /** AJUSTES-01: volumen con botón de silencio; callado guarda su nivel, y mover la barra lo devuelve. */
+    const volume = (label: string, key: SoundChannel): HTMLElement => {
+        const row = range(label, key, pct);
+        row.classList.add('sound');
+        const btn = h('button.opt-mute', { type: 'button', 'data-opt': `mute.${key}` });
+        const sync = (): void => {
+            const off = cur.muted.includes(key);
+            btn.innerHTML = systemIcon(off ? 'sound_off' : 'sound_on');
+            btn.setAttribute('aria-pressed', String(off));
+            const name = `${tr(off ? 'Activar' : 'Silenciar')}: ${tr(label)}`;
+            btn.setAttribute('aria-label', name);
+            btn.title = name;
+            row.classList.toggle('muted', off);
+            row.querySelector('output')!.textContent = off ? tr('Mudo') : pct(cur[key]);
+        };
+        const mute = (off: boolean): void => {
+            if (cur.muted.includes(key) === off) return;
+            cur.muted = off ? [...cur.muted, key] : cur.muted.filter((k) => k !== key);
+            emit('muted');
+        };
+        btn.addEventListener('click', (e) => {
+            // Está dentro de la etiqueta: sin esto el clic también enfoca la barra.
+            e.preventDefault();
+            mute(!cur.muted.includes(key));
+            sync();
+        });
+        row.querySelector('input')!.addEventListener('input', () => {
+            mute(false);
+            sync();
+        });
+        refreshers.push(sync);
+        row.prepend(btn);
+        sync();
+        return row;
     };
     const check = (label: string, key: BoolKey, action?: Action): HTMLElement => {
         const inp = h('input', { type: 'checkbox', 'data-opt': key });
@@ -311,11 +360,42 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
         return h('label.opt-row.pick', null, h('span', { text: 'Calidad gráfica' }), sel);
     };
 
+    // AJUSTES-01 (creador, 2026-12-28): de lo que más se toca a lo que menos. Pantalla vive con los gráficos
+    // y la cámara con los controles; lo de probar va todo en Desarrollo.
     const tabs: [string, HTMLElement[]][] = [
+        [
+            'Juego',
+            [
+                h('h4', { text: 'Combate' }),
+                select('Lanzar hechizos', 'castMode', CAST_MODES, (v) => CAST_MODE_NAMES[v]),
+                h('p.hint', {
+                    text: tr('Pulsar dos veces: apunta, luego confirma. Mantener y soltar: ves el área y sueltas. Pulsar una vez: sale al instante. Los hechizos sobre ti salen al momento en cualquier modo. Clic derecho en un hueco de la barra para elegir el modo de ese hechizo.'),
+                }),
+                select('Placaje (experimental)', 'lockMode', LOCK_MODES, (v) => LOCK_MODE_NAMES[v]),
+                h('p.hint', {
+                    text: 'Libre: atraviesas a la gente y alejarte de un enemigo pegado te frena un instante. Bloqueo de cuerpo: nadie atraviesa a nadie y zafarte de un enemigo pegado te frena más rato.',
+                }),
+                check('Alcance del hechizo al apuntarlo o cargarlo', 'showSpellRange'),
+                check('Mostrar la trayectoria del personaje', 'showPath', 'togglePath'),
+                check('Mostrar la cuadrícula de movimiento', 'showGrid', 'toggleGrid'),
+                h('h4', { text: 'Enemigos' }),
+                select('Barras de vida', 'enemyBars', ENEMY_BAR_MODES, (v) => BAR_NAMES[v]),
+                check('Nombre y nivel', 'enemyLabels'),
+                check('Números de daño flotantes', 'damageNumbers'),
+                check(tr('Pausa de impacto y sacudida de cámara'), 'hitPause'),
+                check(tr('Hada guía (luz y objetivo fijado)'), 'guideFairy'),
+                h('h4', { text: 'Comercio' }),
+                check('Confirmar antes de vender objetos raros o mejores', 'confirmRareSell'),
+            ],
+        ],
         [
             'Gráficos',
             [
                 preset(),
+                h('h4', { text: 'Pantalla' }),
+                check('Pantalla completa', 'fullscreen', 'fullscreen'),
+                select('Tamaño de ventana', 'windowSize', WINDOW_SIZES, (v) => WINDOW_SIZE_NAMES[v]),
+                select('Límite de FPS', 'fpsCap', FPS_CAPS, (v) => (v === 0 ? 'Sin límite' : `${v} FPS`)),
                 h('h4', { text: 'Detalle' }),
                 select('Sombras', 'shadows', SHADOW_LEVELS, (v) => SHADOW_NAMES[v]),
                 range('Hierba y vegetación', 'vegetationDensity', pct),
@@ -330,6 +410,44 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 check('Recortar lo que tapa al personaje', 'occlusionCut'),
                 h('p.hint', {
                     text: 'Todo se aplica al momento salvo MSAA, que pide volver a abrir el juego. Con menos resolución interna el juego va más ligero y la interfaz sigue nítida.',
+                }),
+            ],
+        ],
+        [
+            'Sonido',
+            [
+                volume('General', 'volume'),
+                volume('Música', 'musicVolume'),
+                volume('Efectos', 'sfxVolume'),
+                volume('Ambiente', 'ambienceVolume'),
+                volume('Interfaz', 'uiVolume'),
+                h('p.hint', { text: 'El altavoz calla el canal con un clic y guarda su nivel.' }),
+                h('h4', { text: 'Golpe crítico' }),
+                select('Sonido del crítico', 'critSound', CRIT_SOUNDS, (v) => CRIT_SOUND_NAMES[v]),
+                h('h4', { text: 'Créditos de sonido' }),
+                ...SOUND_CREDITS.map((text) => h('p.hint', { text })),
+            ],
+        ],
+        [
+            'Controles',
+            [
+                h(
+                    'div.opt-row.check',
+                    null,
+                    h('span', { text: 'Atajos de teclado' }),
+                    button('Configurar…', a.keybinds),
+                ),
+                h('p.hint', { text: 'Hechizos en QWERTYUIOP y ASDFGHJKLÑ; todo se puede cambiar.' }),
+                h('h4', { text: 'Cámara' }),
+                range('Sensibilidad', 'cameraSensitivity', (v) => `${v.toFixed(1).replace('.', ',')}×`),
+                range('Giro con teclas', 'cameraKeySpeed', (v) => `${v}°/s`),
+                select('Modo', 'cameraMode', CAMERA_MODES, (v) => CAMERA_MODE_NAMES[v]),
+                range('Suavidad', 'cameraSmoothing', (v) => `${Math.round(v * 100)} %`),
+                check('Invertir eje horizontal', 'invertCameraX'),
+                check('Invertir eje vertical', 'invertCameraY'),
+                check('Mostrar modo de cámara en el minimapa', 'showCameraModeLabel'),
+                h('p.hint', {
+                    text: `Girar: ${a.keyLabel('cameraDrag')} y arrastrar, rueda pulsada, mantener ${a.keyLabel('cameraOrbit')} y mover el cursor, o ${a.keyLabel('cameraLeft')} / ${a.keyLabel('cameraRight')}. Zoom: rueda o pellizco.`,
                 }),
             ],
         ],
@@ -378,94 +496,15 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 ),
             ],
         ],
-        [
-            'Juego',
-            [
-                h('h4', { text: 'Enemigos' }),
-                select('Barras de vida', 'enemyBars', ENEMY_BAR_MODES, (v) => BAR_NAMES[v]),
-                check('Nombre y nivel', 'enemyLabels'),
-                check('Números de daño flotantes', 'damageNumbers'),
-                check(tr('Pausa de impacto y sacudida de cámara'), 'hitPause'),
-                check(tr('Hada guía (luz y objetivo fijado)'), 'guideFairy'),
-                h('h4', { text: 'Combate' }),
-                select('Lanzar hechizos', 'castMode', CAST_MODES, (v) => CAST_MODE_NAMES[v]),
-                h('p.hint', {
-                    text: tr('Pulsar dos veces: apunta, luego confirma. Mantener y soltar: ves el área y sueltas. Pulsar una vez: sale al instante. Los hechizos sobre ti salen al momento en cualquier modo. Clic derecho en un hueco de la barra para elegir el modo de ese hechizo.'),
-                }),
-                select('Placaje (experimental)', 'lockMode', LOCK_MODES, (v) => LOCK_MODE_NAMES[v]),
-                h('p.hint', {
-                    text: 'Libre: atraviesas a la gente y alejarte de un enemigo pegado te frena un instante. Bloqueo de cuerpo: nadie atraviesa a nadie y zafarte de un enemigo pegado te frena más rato.',
-                }),
-                check('Alcance del hechizo al apuntarlo o cargarlo', 'showSpellRange'),
-                check('Mostrar la trayectoria del personaje', 'showPath', 'togglePath'),
-                check('Mostrar la cuadrícula de movimiento', 'showGrid', 'toggleGrid'),
-                h('h4', { text: 'Comercio' }),
-                check('Confirmar antes de vender objetos raros o mejores', 'confirmRareSell'),
-            ],
-        ],
-        [
-            'Pantalla',
-            [
-                check('Pantalla completa', 'fullscreen', 'fullscreen'),
-                select('Tamaño de ventana', 'windowSize', WINDOW_SIZES, (v) => WINDOW_SIZE_NAMES[v]),
-                select('Límite de FPS', 'fpsCap', FPS_CAPS, (v) => (v === 0 ? 'Sin límite' : `${v} FPS`)),
-                select('Información de desarrollo', 'devInfo', DEV_INFO_MODES, (v) => DEV_INFO_NAMES[v]),
-            ],
-        ],
-        [
-            'Cámara',
-            [
-                range('Sensibilidad', 'cameraSensitivity', (v) => `${v.toFixed(1).replace('.', ',')}×`),
-                range('Giro con teclas', 'cameraKeySpeed', (v) => `${v}°/s`),
-                select('Modo', 'cameraMode', CAMERA_MODES, (v) => CAMERA_MODE_NAMES[v]),
-                range('Suavidad', 'cameraSmoothing', (v) => `${Math.round(v * 100)} %`),
-                check('Invertir eje horizontal', 'invertCameraX'),
-                check('Invertir eje vertical', 'invertCameraY'),
-                check('Mostrar modo de cámara en el minimapa', 'showCameraModeLabel'),
-                h('p.hint', {
-                    text: `Girar: ${a.keyLabel('cameraDrag')} y arrastrar, rueda pulsada, mantener ${a.keyLabel('cameraOrbit')} y mover el cursor, o ${a.keyLabel('cameraLeft')} / ${a.keyLabel('cameraRight')}. Zoom: rueda o pellizco.`,
-                }),
-            ],
-        ],
-        [
-            'Controles',
-            [
-                h(
-                    'div.opt-row.check',
-                    null,
-                    h('span', { text: 'Atajos de teclado' }),
-                    button('Configurar…', a.keybinds),
-                ),
-                h('p.hint', { text: 'Hechizos en QWERTYUIOP y ASDFGHJKLÑ; todo se puede cambiar.' }),
-                ...devSpellAccessOptions(),
-            ],
-        ],
-        [
-            'Sonido',
-            [
-                range('Volumen general', 'volume', pct),
-                range('Música', 'musicVolume', pct),
-                range('Efectos', 'sfxVolume', pct),
-                select('Sonido del crítico', 'critSound', CRIT_SOUNDS, (v) =>
-                    ({
-                        campanas: 'Trininín de campanillas',
-                        voz: 'Trininín cantado',
-                        marimba: 'Trininín de marimba',
-                        acordeon: 'Trininín de acordeón',
-                        clasico: 'Campanada (el de antes)',
-                    })[v],
-                ),
-                range('Ambiente', 'ambienceVolume', pct),
-                range('Interfaz', 'uiVolume', pct),
-                h('h4', { text: 'Créditos de sonido' }),
-                ...SOUND_CREDITS.map((text) => h('p.hint', { text })),
-            ],
-        ],
     ];
     if (a.development)
         tabs.push([
             tr('Desarrollo'),
             [
+                ...devVisualOptions(),
+                h('h4', { text: 'Medidor' }),
+                select('Información de desarrollo', 'devInfo', DEV_INFO_MODES, (v) => DEV_INFO_NAMES[v]),
+                ...devSpellAccessOptions(),
                 h('h4', { text: 'Reloj del mundo' }),
                 select('Duración del día', 'dayLengthMinutes', DAY_LENGTH_MINUTES, (v) => `${v} min`),
                 h('p.hint', {
@@ -491,7 +530,6 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                     text: 'Sólo se aplica al crear una partida desde «Partidas de prueba». Cada partida conserva su propia configuración; producción no cambia.',
                 }),
                 ...devKitOption(),
-                ...devVisualOptions(),
             ],
         ]);
 
@@ -529,6 +567,7 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
             }
             card.appendChild(row);
         }
+        if (page.querySelectorAll('.opt-card').length > LONG_PAGE) sectionIndex(page);
         page.hidden = i !== lastTab;
         const tab = h(`button.opt-tab${i === lastTab ? '.on' : ''}` as 'button', { type: 'button', text: name });
         tab.addEventListener('click', (e) => {
@@ -558,6 +597,34 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
             button('Volver', a.back, 'primary'),
         ),
     );
+}
+
+/** Con más bloques que estos, la página lleva índice y se ve un bloque cada vez. */
+const LONG_PAGE = 6;
+/** Bloque que se vio la última vez, por página. */
+const lastSection = new Map<string, number>();
+
+/** Índice de una página larga: un botón por bloque. Con el buscador en uso se ven todos. */
+function sectionIndex(page: HTMLElement): void {
+    const name = page.querySelector('.opt-page-title')?.textContent ?? '';
+    const cards = [...page.querySelectorAll<HTMLElement>(':scope > .opt-card')];
+    const bar = h('div.opt-index');
+    const show = (at: number): void => {
+        lastSection.set(name, at);
+        cards.forEach((c, i) => c.classList.toggle('folded', i !== at));
+        [...bar.children].forEach((b, i) => b.classList.toggle('on', i === at));
+        if (page.parentElement) page.parentElement.scrollTop = 0;
+    };
+    cards.forEach((c, i) => {
+        const b = h('button.btn.chip', { type: 'button', text: c.querySelector('h4')?.textContent ?? name });
+        b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            show(i);
+        });
+        bar.appendChild(b);
+    });
+    page.querySelector('.opt-page-title')!.after(bar);
+    show(Math.min(lastSection.get(name) ?? 0, cards.length - 1));
 }
 
 /** Pestaña que se vio la última vez (dentro de la sesión). */

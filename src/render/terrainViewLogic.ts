@@ -16,9 +16,14 @@ export interface TerrainSurfaceTintInput {
     coastDistance: number;
     height: number;
     seaLevel: number;
+    /** Parte del suelo cubierta de pasto (0–1). */
+    grass?: number;
 }
 
-/** Variación determinista de superficie: bioma, relieve, caminos y costa. */
+/** Lo que multiplica al color de la tierra que queda debajo del pasto. */
+const TURF_SOIL = [0.4, 0.68, 0.56] as const;
+
+/** Variación determinista de superficie: bioma, pasto, relieve, caminos y costa. */
 export function terrainSurfaceTint(input: TerrainSurfaceTintInput): [number, number, number] {
     const { x, z, seed } = input;
     const macro = fbm(x, z, TERRAIN_MACRO_NOISE, seed + 401);
@@ -37,6 +42,10 @@ export function terrainSurfaceTint(input: TerrainSurfaceTintInput): [number, num
             color[2] + (target[2] - color[2]) * amount,
         ];
     };
+
+    // PASTO-BLOQUES-02: bajo el pasto la tierra es húmeda y oscura, no naranja (como en la lámina de Codex).
+    const turf = (input.grass ?? 0) * smoothstep(0.1, 1.1, input.pathEdgeDistance + (grain - 0.5) * 0.8);
+    mix([color[0] * TURF_SOIL[0], color[1] * TURF_SOIL[1], color[2] * TURF_SOIL[2]], turf);
 
     const slope = smoothstep(0.16, 0.78, input.slope) * 0.3;
     mix([0.78, 0.74, 0.66], slope);

@@ -8,7 +8,7 @@ import { GRASS_BLOCKS, grassTile, TILE_METERS, tileHasGrass, TUFT_KINDS, type Gr
 import type { Overworld } from '../world/overworld';
 import { atlasToShape } from '../world/pageContext';
 import { pageKey } from '../world/pages';
-import { PlantStand, type PlantGroup } from './plantStand';
+import { PlantStand, spread, type PlantGroup } from './plantStand';
 import { staticMesh } from './staticModels';
 import { grassMaterial, vegetationChunkState } from './vegetationView';
 
@@ -32,7 +32,7 @@ export function worldGrass(ow: Overworld): GrassSource {
     const seaLevel = atlasToShape(ow.stream.ctx).seaLevel;
     return {
         wind: ow.vegetation.kinds['hierba']?.wind ?? 1,
-        has: (x0, z0) => ow.stream.isActive(x0, z0) && tileHasGrass(ow.vegetation.props, x0, z0),
+        has: (x0, z0) => ow.stream.isActive(x0, z0) && tileHasGrass(ow.vegetation.props, x0, z0, ow.vegetation.biomes),
         tufts: (x0, z0) =>
             grassTile(
                 {
@@ -56,6 +56,12 @@ export function worldGrass(ow: Overworld): GrassSource {
         },
     };
 }
+
+/**
+ * Las matas que siguen a la vista de lejos (`spread` bajo) son más anchas: tapan la tierra que
+ * dejan las que se van aclarando.
+ */
+const tuftSpan = (order: number): number => 1.35 - 0.4 * order;
 
 /** Milisegundos por fotograma para hacer trozos nuevos. */
 const BUILD_BUDGET_MS = 2;
@@ -180,7 +186,7 @@ export class GrassBlocksView {
                     : [
                           () => {
                               if (this.tiles.get(key) !== tile) return;
-                              const items = list.map((t) => ({ ...t, rotY: t.turn }));
+                              const items = list.map((t) => ({ ...t, rotY: t.turn, scale: t.scale * tuftSpan(spread({ ...t, rotY: t.turn })) }));
                               const group = this.stands[kind]!.addGroup(items, GRASS_BLOCKS.ring, true);
                               tile.groups.push({ kind, group });
                               this.apply(tile);

@@ -58,6 +58,7 @@ import { useLinearFog } from './linearFog';
 import { SeaView } from './seaView';
 import { TerrainView } from './terrainView';
 import type { WorldStream } from '../world/stream';
+import { grassCover } from '../world/grassBlocks';
 import { groundTintAt } from '../world/scatter';
 import { tr } from '../i18n';
 import { GrassBlocksView, worldGrass } from './grassBlocksView';
@@ -205,6 +206,7 @@ export class ArenaView {
             overworld.detail.terrain,
             (x, z) => groundTintAt(biomes, x, z),
             overworld.stream,
+            (x, z) => grassCover(biomes, x, z),
         );
         this.ground = this.terrain.root;
         const shape = atlasToShape(overworld.stream.ctx);

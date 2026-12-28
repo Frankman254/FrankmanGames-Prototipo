@@ -2043,6 +2043,9 @@ const scenarios = {
                 await sleep(150);
                 await seen(`opciones-${tab}`);
                 if (tab === 'Desarrollo') {
+                    // AJUSTES-01: la página larga enseña un bloque cada vez.
+                    await click('.opt-index .btn', 'Progresión de partidas de prueba');
+                    await sleep(100);
                     const controls = await js(
                         `['devProgressionProfile','devStatPointsPerLevel','devHealthPerLevel','devBriznasPerLevel'].every(k=>document.querySelector('[data-opt="'+k+'"]')?.offsetParent)`,
                     );
@@ -9384,7 +9387,7 @@ const scenarios = {
         );
         check(
             'JL-345: se recorren las pestañas disponibles de Opciones',
-            optionTabs.length >= 7,
+            optionTabs.length >= 6,
             JSON.stringify(optionTabs),
         );
         for (const tab of optionTabs) {

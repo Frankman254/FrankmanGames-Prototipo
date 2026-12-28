@@ -537,7 +537,26 @@ export const DEV_PROGRESSION_PROFILES = ['productivo', 'anterior-5-5-5', 'histor
 export type DevProgressionProfile = (typeof DEV_PROGRESSION_PROFILES)[number];
 
 export const MENU_STYLES = ['clasico', 'tallado', 'limpio'] as const;
-export const CRIT_SOUNDS = ['campanas', 'voz', 'marimba', 'acordeon', 'clasico'] as const;
+/** AJUSTES-01: canales de sonido que se callan con un clic sin perder su nivel. */
+export const SOUND_CHANNELS = ['volume', 'musicVolume', 'sfxVolume', 'ambienceVolume', 'uiVolume'] as const;
+export type SoundChannel = (typeof SOUND_CHANNELS)[number];
+export type SoundLevels = Pick<GameOptions, SoundChannel>;
+/** Nivel que suena de verdad en cada canal: los callados van a 0. */
+export const soundLevels = (o: Pick<GameOptions, SoundChannel> & { muted?: readonly SoundChannel[] }): SoundLevels =>
+    Object.fromEntries(SOUND_CHANNELS.map((c) => [c, o.muted?.includes(c) ? 0 : o[c]])) as SoundLevels;
+export const CRIT_SOUNDS = [
+    'campanas',
+    'voz',
+    'marimba',
+    'acordeon',
+    'cascabel',
+    'tambor',
+    'vidrio',
+    'machete',
+    'trueno',
+    'monedas',
+    'clasico',
+] as const;
 export const LOADING_STYLES = ['clasico', 'postal', 'panoramico'] as const;
 
 export interface GameOptions {
@@ -642,6 +661,8 @@ export interface GameOptions {
     critSound: (typeof CRIT_SOUNDS)[number];
     ambienceVolume: number;
     uiVolume: number;
+    /** Canales callados con su botón (guardan su nivel). */
+    muted: readonly SoundChannel[];
 }
 
 /** Lo que fija un preajuste de calidad gráfica. */
@@ -777,6 +798,7 @@ export const DEFAULT_OPTIONS: GameOptions = {
     critSound: 'campanas',
     ambienceVolume: 0.7,
     uiVolume: 0.6,
+    muted: [],
 };
 export const OPTION_LIMITS = {
     cameraSensitivity: { min: 0.2, max: 3, step: 0.1 },
@@ -886,6 +908,7 @@ export function normalizeOptions(raw: unknown): GameOptions {
         critSound: pick('critSound', CRIT_SOUNDS),
         ambienceVolume: num('ambienceVolume'),
         uiVolume: num('uiVolume'),
+        muted: SOUND_CHANNELS.filter((c) => Array.isArray(o.muted) && (o.muted as unknown[]).includes(c)),
     };
 }
 

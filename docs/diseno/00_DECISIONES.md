@@ -353,3 +353,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Marco:** «ese marco que estas poniendo no deberia estar en todo no tiene sentido tenerlo en todo, debes saber en donde si y donde no»; «debe ser mas delgado ese marco para que no tape contenido del juego».
 - **Mapa:** «iconos simples del juego para el mapa y minimapa y que no se ven pequeñitos y que podamos hacer zoom y si pasamos el mouse encima ver informaciones de los lugares e iconos» (MAPA-02, CDX-MAPA-ICONOS-01).
 - **Rendimiento:** «toca optimizar el juego ya que en windows va pesimo, va a 29 fps en villa raspadura» (WIN-02).
+
+## Decisión del creador (2026-12-28): hechizos enemigos, isla de Navidad y pueblo
+
+- **Hechizos enemigos:** «me gustan las 4 variantes, creo que las puedes usar en funcion de cada enemigo»; las que más le gustan son «la de sello y la de sale desde el» (HZ-ENE-01).
+- **Isla de Navidad:** «brutales las propuestas y tu imaginacion prefiero la A». Isla sorpresa en el mapa de Panamá con cuatro zonas (nivel 50, 100, 150 y 200), mazmorras de 10 pisos y un vecino al final que devuelve a la entrada (ISLA-NAV-01). Los nombres son provisionales.
+- **Villa Raspadura:** iglesia y castillo con «npc que den misiones», «mas muebles puertas y npcs dentro» (INTERIORES-01).
+- **Interfaz y daños:** texturas «manteniendo el color del tema», «todo activable y desactivable en desarrollo», y opciones nuevas «sin tumbar las actuales» (VENTANAS-01, AJUSTES-01, DANO-02).

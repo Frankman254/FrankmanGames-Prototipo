@@ -2878,3 +2878,44 @@ img.art-icon-spells {
 .win-fixed > .panel-head > .panel-close {
     right: calc(var(--sys-corner-w, 0px) + 4px);
 }
+
+/* AJUSTES-01: silencio por canal e índice de las páginas largas. */
+.opt-row.sound {
+    grid-template-columns: 24px minmax(0, 1fr) 190px 44px;
+}
+.opt-mute {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--br-sm);
+    background: none;
+    color: var(--gold);
+    cursor: pointer;
+}
+.opt-mute .system-icon {
+    width: 17px;
+    height: 17px;
+}
+.opt-mute:is(:hover, :focus-visible) {
+    border-color: var(--gold-dim);
+    background: rgba(var(--sheen-rgb), 0.08);
+}
+.opt-row.sound.muted > :is(span, input, output) {
+    opacity: 0.5;
+}
+.opt-row.sound.muted .opt-mute {
+    color: var(--bad);
+}
+.opt-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 8px;
+}
+.opt-pages.searching .opt-index,
+.opt-pages:not(.searching) .opt-card.folded {
+    display: none;
+}

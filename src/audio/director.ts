@@ -33,6 +33,7 @@ import { StingerPlayer, dangerCrossed } from './stingers';
 import { ContextMusicPlayer, isOpenWorldContext, musicContext, type MusicContext } from './contextMusic';
 import type { UiSoundEvent } from '../ui/menus/uiSound';
 import type { MenuScreen } from '../ui/menus';
+import { soundLevels, type SoundChannel } from '../ui/menus/saveStore';
 
 interface SessionLike {
     on(listener: (e: SessionEvent) => void): () => void;
@@ -54,6 +55,8 @@ export interface VolumeOptions {
     uiVolume: number;
     /** CRIT-SON-01: timbre del crítico propio (sufijo de `crit_ring_*`; «clasico» es `crit_ring`). */
     critSound?: string;
+    /** AJUSTES-01: canales callados con su botón. */
+    muted?: readonly SoundChannel[];
 }
 
 export interface AudioMount {
@@ -123,15 +126,11 @@ export class AudioDirector {
     } | null = null;
 
     constructor(private readonly m: AudioMount) {
-        if (m.menus) this.vol = { ...m.menus.options };
+        if (m.menus) this.vol = { ...soundLevels(m.menus.options), critSound: m.menus.options.critSound };
         m.menus?.onOptions((o) => {
             const newCrit = o.critSound !== this.vol.critSound;
             this.vol = {
-                volume: o.volume,
-                musicVolume: o.musicVolume,
-                sfxVolume: o.sfxVolume,
-                ambienceVolume: o.ambienceVolume,
-                uiVolume: o.uiVolume,
+                ...soundLevels(o),
                 critSound: o.critSound,
             };
             this.applyVolumes();

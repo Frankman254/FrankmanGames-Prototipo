@@ -9,7 +9,7 @@ import type { VegetationRing } from './detail';
 import { pathsNear } from './groundSplat';
 import { fbm } from './noise';
 import { pondReach } from './pondShape';
-import { biomeAt, isGrassBlock, type FlatProp, type VegetationDef } from './scatter';
+import { biomeAt, isGrassBlock, type BiomeDef, type FlatProp, type VegetationDef } from './scatter';
 import { smoothstep, type TerrainDef } from './terrain';
 
 /** Lado de un bloque y de un trozo de dibujo (4 × 4 bloques), en metros. */
@@ -27,6 +27,8 @@ type BlockTuft = readonly [kind: number, x: number, z: number, turn: number, sca
 interface GrassBlocksDef {
     ring: VegetationRing;
     areas: ReadonlyArray<{ id: string; x: number; y: number; radius: number; fade: number }>;
+    /** Bioma → parte del suelo que se cubre (0–1). */
+    biomas: Readonly<Record<string, number>>;
     bloques: Readonly<Record<BlockStyle, readonly BlockTuft[]>>;
 }
 
@@ -61,6 +63,13 @@ export function areaCover(x: number, z: number, def: GrassBlocksDef = GRASS_BLOC
         if (inside > 0) best = Math.max(best, a.fade > 0 ? Math.min(1, inside / a.fade) : 1);
     }
     return best;
+}
+
+/** Pasto en un punto: el de las áreas puestas a mano o el de su bioma, lo que cubra más. */
+export function grassCover(biomes: readonly BiomeDef[], x: number, z: number): number {
+    const area = areaCover(x, z);
+    if (area >= 1) return 1;
+    return Math.max(area, GRASS_BLOCKS.biomas[biomeAt(biomes, x, z)?.id ?? ''] ?? 0);
 }
 
 /** Número estable 0–1 de un punto. */
@@ -122,7 +131,16 @@ export function handBlocks(props: readonly FlatProp[]): FlatProp[] {
 }
 
 /** ¿Puede haber matas en el trozo que empieza en (x0, z0)? Barato: evita calcular mar y monte ajeno. */
-export function tileHasGrass(props: readonly FlatProp[], x0: number, z0: number): boolean {
+export function tileHasGrass(
+    props: readonly FlatProp[],
+    x0: number,
+    z0: number,
+    biomes: readonly BiomeDef[] = [],
+): boolean {
+    const half = TILE_METERS / 2;
+    for (let dz = 0; dz <= TILE_METERS; dz += half)
+        for (let dx = 0; dx <= TILE_METERS; dx += half)
+            if ((GRASS_BLOCKS.biomas[biomeAt(biomes, x0 + dx, z0 + dz)?.id ?? ''] ?? 0) > 0) return true;
     const near = (p: Vec2, r: number): boolean =>
         Math.hypot(Math.max(x0 - p.x, 0, p.x - x0 - TILE_METERS), Math.max(z0 - p.y, 0, p.y - z0 - TILE_METERS)) < r;
     return GRASS_BLOCKS.areas.some((a) => near(a, a.radius)) || handBlocks(props).some((p) => near(p, BLOCK_METERS));
@@ -158,12 +176,13 @@ export function grassTile(site: GrassSite, x0: number, z0: number): GrassTuft[] 
     for (let cz = z0 + BLOCK_METERS / 2; cz < z0 + TILE_METERS; cz += BLOCK_METERS)
         for (let cx = x0 + BLOCK_METERS / 2; cx < x0 + TILE_METERS; cx += BLOCK_METERS) {
             // El centro puede quedar fuera y el cuadro seguir tocando el área.
-            if (areaCover(cx, cz) === 0 && ![-2, 2].some((a) => [-2, 2].some((b) => areaCover(cx + a, cz + b) > 0)))
+            const cover = (x: number, z: number): number => grassCover(veg.biomes, x, z);
+            if (cover(cx, cz) === 0 && ![-2, 2].some((a) => [-2, 2].some((b) => cover(cx + a, cz + b) > 0)))
                 continue;
             const { style, turns } = blockAt(paths, veg.seed, cx, cz);
             for (const t of placeBlock(style, cx, cz, (turns * Math.PI) / 2)) {
                 const roll = hash(t.x, t.z);
-                if (roll >= areaCover(t.x, t.z)) continue;
+                if (roll >= cover(t.x, t.z)) continue;
                 // En el sendero, nada; en su orilla, pocas matas.
                 const d = pathEdgeDistance(paths, t.x, t.z);
                 if (d < 0.5 && roll > smoothstep(-0.1, 0.5, d)) continue;

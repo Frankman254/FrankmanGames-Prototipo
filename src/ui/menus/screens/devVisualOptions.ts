@@ -6,13 +6,17 @@ import {
     AIM_SKINS,
     BANNER_FRAMES,
     CRIT_MARKS,
+    CRIT_MOTIONS,
     DAMAGE_FONTS,
     DAMAGE_MOTIONS,
     DAMAGE_STYLES,
     DEV_VISUAL_DEFAULTS,
     DEV_VISUAL_LIMITS,
     TONEMAPS,
+    UI_FINISHES,
     UI_FRAMES,
+    UI_HEAD_TEXTURES,
+    UI_TEXTURES,
     devVisual,
     setDevVisual,
     type DamageFont,
@@ -31,6 +35,13 @@ const STYLE_NAMES = {
     relieve: 'Relieve',
     bloque: 'Bloque 3D',
     plano: 'Plano',
+    macizo: '3D · Macizo',
+    oro: '3D · Oro con canto de su elemento',
+    gema: '3D · Gema tallada',
+    caramelo: '3D · Caramelo brillante',
+    escalones: '3D · Mola en escalones',
+    tallado: '3D · Hundido en placa',
+    neon: '3D · Neón con estela',
 };
 const MOTION_NAMES = { salta: 'Salta a un lado', sube: 'Sube recto', quieto: 'Casi quieto' };
 const RELIEF_NAMES = {
@@ -40,6 +51,32 @@ const RELIEF_NAMES = {
     forja: 'Forja (balcón de hierro y oro)',
     nacar: 'Nácar (concha y plata)',
     nimbo: 'Nubes labradas (oro y rubí)',
+    barro: 'Barro pintado (tinaja y soles)',
+    coral: 'Arrecife (coral, concha y estrella)',
+    orquidea: 'Orquídeas (flor y bejuco)',
+    espejos: 'Diablico (espejos y plumas)',
+};
+const TEXTURE_NAMES = {
+    ninguna: 'Ninguna (color liso)',
+    lino: 'Lino tejido',
+    petate: 'Petate trenzado',
+    mola: 'Mola en laberinto',
+    caoba: 'Veta de caoba',
+    cuero: 'Cuero repujado',
+    barro: 'Barro bruñido',
+    martillo: 'Metal martillado',
+    encaje: 'Encaje de pollera',
+    marmol: 'Mármol con vetas',
+    papel: 'Papel artesanal',
+    olas: 'Olas',
+    hojas: 'Hojas de monte',
+};
+const HEAD_TEXTURE_NAMES = { ...TEXTURE_NAMES, igual: 'La misma de la ventana' };
+const FINISH_NAMES = {
+    mola: 'Mola (el de siempre)',
+    labrado: 'Labrado (bisel de metal)',
+    vidrio: 'Vidrio (brillo suave)',
+    piedra: 'Piedra tallada (hundida)',
 };
 const UI_FRAME_NAMES = {
     ...RELIEF_NAMES,
@@ -67,7 +104,20 @@ const CRIT_NAMES = {
     sello: 'Sello en rombo',
     letrero: 'Letrero «¡CRÍTICO!»',
     clasico: 'El de antes',
+    estrella: '3D · Estrella facetada',
+    rayo: '3D · Rayo',
+    garra: '3D · Tres zarpazos',
+    diablico: '3D · Máscara de diablico',
+    cartel: '3D · Cartel «¡CRÍTICO!»',
     ninguno: 'Sin aviso',
+};
+const CRIT_MOTION_NAMES = {
+    sello: 'Cae como un sello (el de siempre)',
+    moneda: 'Gira como una moneda',
+    resorte: 'Rebota como un resorte',
+    zarpazo: 'Entra de lado, de golpe',
+    latido: 'Late dos veces',
+    temblor: 'Cae y tiembla',
 };
 
 export function devVisualOptions(): HTMLElement[] {
@@ -78,7 +128,7 @@ export function devVisualOptions(): HTMLElement[] {
         if ('uiFrame' in patch || 'bannerFrame' in patch) banner.restart();
     };
     const pick = <
-        K extends 'uiFrame' | 'bannerFrame' | 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'lightMode' | 'aimSkin',
+        K extends 'uiFrame' | 'bannerFrame' | 'uiTexture' | 'uiHeadTexture' | 'uiFinish' | 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'critMotion' | 'lightMode' | 'aimSkin',
     >(
         label: string,
         key: K,
@@ -114,7 +164,7 @@ export function devVisualOptions(): HTMLElement[] {
     hero.checked = devVisual().heroLight;
     hero.addEventListener('change', () => set(devVisualOptionPatch('heroLight', hero.checked)));
     refreshers.push(() => (hero.checked = devVisual().heroLight));
-    const lightCheck = (key: 'fairyLight' | 'enemyLight' | 'critWaves'): HTMLInputElement => {
+    const lightCheck = (key: 'fairyLight' | 'enemyLight' | 'critWaves' | 'critSparks' | 'damageSway' | 'uiTextureHud'): HTMLInputElement => {
         const c = h('input', { type: 'checkbox', 'data-opt': `dev.${key}` }) as HTMLInputElement;
         c.checked = devVisual()[key];
         c.addEventListener('change', () => set(devVisualOptionPatch(key, c.checked)));
@@ -131,6 +181,7 @@ export function devVisualOptions(): HTMLElement[] {
     const pct = (v: number): string => `${Math.round(v * 100)} %`;
     const times = (v: number): string => `× ${v.toFixed(2).replace('.', ',')}`;
     const dec = (v: number): string => v.toFixed(2).replace('.', ',');
+    const deg = (v: number): string => `${Math.round(v)}°`;
     const fonts = Object.keys(DAMAGE_FONTS) as DamageFont[];
     return [
         h('h4', { text: 'Marcos de la interfaz' }),
@@ -144,6 +195,18 @@ export function devVisualOptions(): HTMLElement[] {
                 text: 'El estilo cambia a la vez ventanas, barra, minimapa, chat, misiones y tarjetas. El marco de los avisos va con él, o se elige aparte.',
             }),
         ),
+        h('h4', { text: 'Texturas y botones de las ventanas' }),
+        pick('Textura de las ventanas', 'uiTexture', UI_TEXTURES, (v) => TEXTURE_NAMES[v]),
+        pick('Textura de la cabecera', 'uiHeadTexture', UI_HEAD_TEXTURES, (v) => HEAD_TEXTURE_NAMES[v]),
+        slider('Fuerza de la textura', 'uiTextureForce', pct),
+        h(
+            'label.opt-row.check',
+            null,
+            h('span', { text: 'También en la barra, el chat y las misiones' }),
+            lightCheck('uiTextureHud'),
+        ),
+        pick('Acabado de los botones', 'uiFinish', UI_FINISHES, (v) => FINISH_NAMES[v]),
+        h('p.hint', { text: 'La textura solo aclara y oscurece: el color sigue siendo el del tema.' }),
         h('h4', { text: 'Imagen de la escena' }),
         pick('Curva de tono', 'tonemap', TONEMAPS, (v) => TONEMAP_NAMES[v]),
         slider('Exposición', 'exposure', dec),
@@ -177,11 +240,25 @@ export function devVisualOptions(): HTMLElement[] {
             slider('Duración', 'damageTime', times),
             slider('Grosor del contorno', 'damageOutline', times),
             slider('Tamaño del número crítico', 'critNumber', times),
+            h('h4', { text: 'Volumen y giro del número' }),
+            slider('Fondo de las letras', 'damageDepth', times),
+            slider('Hacia dónde cae el fondo', 'damageDepthAngle', deg),
+            slider('Inclinación', 'damageTilt', deg),
+            slider('Giro en fuga', 'damageTurn', deg),
+            slider('Letra tumbada', 'damageLean', deg),
+            h(
+                'label.opt-row.check',
+                null,
+                h('span', { text: 'Se inclina hacia el lado por el que salta' }),
+                lightCheck('damageSway'),
+            ),
             h('h4', { text: 'Aviso de crítico' }),
             pick('Diseño', 'critMark', CRIT_MARKS, (v) => CRIT_NAMES[v]),
+            pick('Entrada', 'critMotion', CRIT_MOTIONS, (v) => CRIT_MOTION_NAMES[v]),
             slider('Tamaño del aviso', 'critMarkSize', times),
             slider('Duración del aviso', 'critMarkTime', times),
             h('label.opt-row.check', null, h('span', { text: 'Ondas doradas' }), critWaves),
+            h('label.opt-row.check', null, h('span', { text: 'Chispas al caer' }), lightCheck('critSparks')),
             h('p.hint', {
                 text: 'La muestra de arriba se mueve igual que en la pelea. El aviso sale solo sobre quien golpea.',
             }),

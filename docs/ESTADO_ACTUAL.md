@@ -17,7 +17,8 @@ Manos soldadas y dedos por tipo de arma en los seis héroes, carrera y paso nuev
 
 ## Estilos de la interfaz y chat (2026-12-27)
 
-- Opciones › Desarrollo › «Marcos de la interfaz»: trece estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Huaca»), seis de ellos con marco de relieve en imagen (`assets/art/marcos/`, MARCOS-02), y doce marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo. El marco adornado va solo en ventanas, conversación, barra de hechizos y avisos grandes (MARCOS-03).
+- Opciones: Juego, Gráficos, Sonido (con silencio por canal), Controles, Interfaz y Desarrollo. En Desarrollo se eligen texturas de ventana y cabecera (`src/ui/menus/uiTexture.ts`; por defecto lino y mola), acabado de botones, y forma, giro y aviso de los números de daño (`src/render/fx/damage3d.ts`, `critArt3d.ts`).
+- Opciones › Desarrollo › «Marcos de la interfaz»: diecisiete estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Huaca»), diez de ellos con marco de relieve en imagen (`assets/art/marcos/`, MARCOS-02), y doce marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo. El marco adornado va solo en ventanas, conversación, barra de hechizos y avisos grandes (MARCOS-03).
 - Chat: pestañas por canal con Botín y Misiones, filtro de lo que sale en «Todo», líneas iguales seguidas juntas y aviso de no leídos (`src/ui/chatLog.ts`, `src/ui/menus/chat.ts`, `chatLogic.ts`, `data/ui/chat.json`).
 - Sin comprobar en Windows.
 

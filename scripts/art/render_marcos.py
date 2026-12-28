@@ -1,4 +1,5 @@
-"""Marcos con relieve de la interfaz (MARCOS-02): filigrana, huaca, caoba, forja, nácar y nubes labradas.
+"""Marcos con relieve de la interfaz (MARCOS-02, MARCOS-04): filigrana, huaca, caoba, forja, nácar, nubes
+labradas, barro pintado, arrecife, orquídeas y espejos de diablico.
 
 Por estilo salen cuatro piezas en `assets/art/marcos/`: el marco de nueve trozos para ventanas y módulos,
 el copete que va encima y las dos alas de los avisos. Uso:
@@ -466,7 +467,254 @@ def nimbo_ala(L):
     L.gema(98, 28, 2.6, 2.6, 'rubi', borde=1)
 
 
-ESTILOS = ('filigrana', 'huaca', 'caoba', 'forja', 'nacar', 'nimbo')
+# ── Barro: loza de barro rojo con engobe crema y tizne ──────────────────────
+def pintura(L, m, mat, h=0.18):
+    """Una mano de color sobre el barro: casi sin relieve ni sombra."""
+    L.pieza(m, mat, canto=h, sombra=0, filo=0.12)
+
+
+def plato(L, x, y, r, dientes=16, centro='espiral'):
+    """Plato pintado visto de frente: borde, corona de triángulos y dibujo en el centro."""
+    d = np.hypot(L.x - x, L.y - y)
+    a = np.arctan2(L.y - y, L.x - x) / (2 * np.pi)
+    q = np.clip(d / r, 0, 1)
+    L.pieza(d < r, 'terracota', h=r * 0.16 * np.where(q > 0.84, np.sqrt(np.clip(1 - ((q - 0.92) / 0.08) ** 2, 0, 1)), 0.25 + 0.5 * q**2) + golpes(L, 0.08), sombra=0.6)
+    onda = np.abs((a * dientes) % 1 - 0.5) * 2
+    pintura(L, (q < 0.80) & (q > 0.50), 'engobe')
+    pintura(L, (q < 0.78) & (q > 0.52 + 0.25 * onda), 'tizne')
+    pintura(L, np.abs(q - 0.46) < 0.022, 'tizne')
+    if centro == 'espiral':
+        pintura(L, L.trazo(grosor(espiral(x, y, r * 0.37, 2.0, 1, 0.5, 0.1), r * 0.055, r * 0.04, boton=r * 0.07)), 'engobe')
+    else:
+        pintura(L, L.poli(*[hoja(x, y, b, r * 0.38, r * 0.17) for b in np.arange(0, 360, 45)]), 'engobe')
+        pintura(L, d < r * 0.1, 'tizne')
+
+
+def barro_marco(L):
+    m, dist = riel(L, 7.2, 4.8)
+    s = a_lo_largo(L)
+    L.pieza(m, 'terracota', canto=2.2, grabado=golpes(L, 0.12))
+    pintura(L, np.abs(dist - 7.2) < 2.6, 'engobe')
+    pintura(L, (np.abs(dist - 7.2) < 2.3) & ((dist - 4.9) / 4.6 > np.abs((s % 5) / 5 - 0.5) * 2), 'tizne')
+    for x in (13, LADO - 13):
+        for y in (13, LADO - 13):
+            plato(L, x, y, 12, dientes=12)
+
+
+def barro_copete(L):
+    c = COPETE[0] / 2
+    m = L.poli(escalones(c, 51, (80, 60, 42), 6.5))
+    L.pieza(m, 'terracota', canto=2.2, grabado=golpes(L, 0.2))
+    pintura(L, (L.y > 46.2) & (L.y < 49.4) & (np.abs(L.x - c) < 77) & ((L.y - 46.2) / 3.2 > np.abs(((L.x - c) % 5) / 5 - 0.5) * 2), 'engobe')
+    pintura(L, L.trazo(*ambos([grosor(espiral(c - 49, 41.6, 3.4, 1.4, 1, 0.5, 0.1), 0.6, 0.5), grosor(espiral(c - 34, 37, 5, 1.6, 1, 0.5, 0.1), 0.75, 0.6)], c)), 'engobe')
+    plato(L, c, 28, 23, dientes=20, centro='flor')
+
+
+def barro_ala(L):
+    for r0, mat in ((8.5, 'terracota'),):
+        L.pieza(L.trazo(grosor(bezier((202, 72), (150, 104), (80, 116), (8, 100)), r0, 2)), mat, canto=5, grabado=golpes(L, 0.25))
+    pintura(L, L.trazo(grosor(bezier((202, 70), (150, 102), (80, 114), (12, 99.5)), 3.4, 0.6)), 'engobe')
+    pintura(L, L.disco(*[(x, y, 1.7 - 1.1 * i / 24) for i, (x, y) in enumerate(bezier((198, 71.5), (150, 102), (80, 114), (20, 101), n=24))]), 'tizne')
+    for x, y, r, n, q in ((28, 92, 13, 10, 'espiral'), (62, 84, 21, 14, 'flor'), (142, 64, 41, 24, 'flor'), (102, 88, 25, 16, 'espiral')):
+        plato(L, x, y, r, dientes=n, centro=q)
+
+
+# ── Arrecife: ramas de coral, estrella y caracolas sobre arena ──────────────
+def rama(x, y, ang, largo, r, niveles, abre=30, semilla=1):
+    """Rama de coral que se parte en dos; las puntas acaban en botón."""
+    rng = np.random.default_rng(semilla)
+    out = []
+
+    def crece(x, y, a, q, r, n):
+        b = a + rng.uniform(-12, 12)
+        x1, y1 = x + math.cos(math.radians(b)) * q, y + math.sin(math.radians(b)) * q
+        xm, ym = (x + x1) / 2 + rng.uniform(-1, 1) * q * 0.08, (y + y1) / 2 + rng.uniform(-1, 1) * q * 0.08
+        out.append(grosor(bezier((x, y), (xm, ym), (x1, y1), n=10), r, r * 0.74, boton=0 if n else r * 1.05))
+        if n:
+            for s in (-1, 1):
+                crece(x1, y1, a + s * rng.uniform(0.7, 1.2) * abre, q * rng.uniform(0.66, 0.84), r * 0.74, n - 1)
+
+    crece(x, y, ang, largo, r, niveles)
+    return out
+
+
+def estrella(L, x, y, r, giro=-90, mat='maiz'):
+    p = []
+    for i in range(5):
+        a = math.radians(giro + 72 * i)
+        p.append([(x, y, r * 0.34), (x + math.cos(a) * r * 0.55, y + math.sin(a) * r * 0.55, r * 0.21), (x + math.cos(a) * r * 0.92, y + math.sin(a) * r * 0.92, r * 0.09)])
+    m = L.trazo(*p)
+    puntos = L.disco(*[(x + math.cos(math.radians(giro + 72 * i)) * r * t, y + math.sin(math.radians(giro + 72 * i)) * r * t, r * 0.05) for i in range(5) for t in (0.2, 0.4, 0.58, 0.75)])
+    L.pieza(m, mat, canto=r * 0.26, suave=0.3, grabado=-surco(puntos, L, 0.2, 0.9))
+
+
+def coral_marco(L):
+    m, _ = riel(L, 7.2, 3.6)
+    L.pieza(m, 'arena', canto=2.6, grabado=cuerda(L, 7.2, 5, 1.1))
+    L.pieza(cuentas(L, 11.6, 5, 1.05), 'perla', canto=1.05, sombra=0.4, filo=0.35)
+    t = rama(9, 9, 6, 11, 2.1, 2, 24, 3) + rama(9, 9, 45, 8, 1.7, 1, 34, 5)
+    L.pieza(L.trazo(*cuatro(t + [diagonal(q) for q in t[:7]])), 'coral', canto=1.8)
+    for x in (9.5, LADO - 9.5):
+        for y in (9.5, LADO - 9.5):
+            estrella(L, x, y, 10, -90 if y < 60 else 90)
+
+
+def coral_copete(L):
+    c = COPETE[0] / 2
+    L.pieza(L.trazo(*ambos([grosor(bezier((c, 48), (c - 34, 47), (c - 58, 51), (c - 83, 47.5)), 3, 0.5)], c)), 'arena', canto=2.4)
+    t = rama(c - 14, 46, -128, 15, 2.6, 3, 24, 8) + rama(c - 34, 47, -146, 10, 2.0, 2, 26, 11)
+    L.pieza(L.trazo(*ambos(t, c)), 'coral', canto=2.2)
+    concha(L, c, 47, 40, -90, 52, 9, 'nacar', 'oro')
+    estrella(L, c, 38, 13)
+    for x, y, r in ((c - 48, 44, 2.6), (c - 62, 46, 2)):
+        for q in (x, 2 * c - x):
+            L.gema(q, y, r, r, 'perla', borde=0.8)
+
+
+def coral_ala(L):
+    L.pieza(L.trazo(grosor(bezier((202, 100), (150, 122), (80, 112), (4, 118)), 6.5, 0.6)), 'arena', canto=5, grabado=golpes(L, 0.4))
+    L.pieza(L.trazo(*rama(166, 106, -112, 30, 4.4, 4, 25, 21)), 'coral', canto=3.6, suave=0.3)
+    L.pieza(L.trazo(*rama(92, 112, -122, 22, 3.4, 3, 26, 33)), 'coral', canto=3, suave=0.3)
+    L.pieza(L.trazo(*rama(46, 113, -140, 14, 2.4, 2, 28, 5)), 'coral', canto=2.2)
+    concha(L, 128, 114, 44, -100, 50, 9, 'nacar', 'oro')
+    concha(L, 70, 116, 24, -110, 50, 7, 'nacar', 'oro')
+    estrella(L, 176, 100, 19, -70)
+    estrella(L, 98, 114, 11, -100)
+    for x, y, r in ((128, 112, 5), (70, 115, 3.2), (24, 104, 3.4), (14, 92, 2.2), (30, 86, 1.7), (112, 22, 3), (100, 32, 1.9)):
+        L.gema(x, y, r, r, 'turquesa' if r < 4 and y < 110 else 'perla', borde=1)
+
+
+# ── Orquídeas: bejuco trenzado, hojas y la flor del Espíritu Santo ──────────
+def flor(L, x, y, r, giro=-90):
+    """Orquídea blanca y redonda, con el corazón violeta y su palomita dentro."""
+    for ang, l, w in ((giro, 1, 0.78), (giro + 125, 0.95, 0.74), (giro - 125, 0.95, 0.74), (giro + 62, 0.98, 0.92), (giro - 62, 0.98, 0.92)):
+        m = L.poli(hoja(x, y, ang, r * l, r * w))
+        L.pieza(m, 'petalo', canto=r * 0.3, suave=0.35, sombra=0.45, filo=0.35)
+    d = np.hypot(L.x - x, L.y - y)
+    L.pieza(d < r * 0.40, 'violeta', h=r * 0.30 * (d / (r * 0.4)) ** 2, sombra=0.3, filo=0.25)
+    ala = [hoja(x, y + r * 0.10, a, r * 0.32, r * 0.17, k) for a, k in ((-150, 0.2), (-30, -0.2))]
+    L.pieza(L.poli(*ala) | L.disco((x, y + r * 0.02, r * 0.10)) | L.poli(hoja(x, y, 90, r * 0.30, r * 0.15)), 'petalo', canto=r * 0.08, sombra=0.4, filo=0.2)
+    L.pieza(L.disco((x, y - r * 0.05, r * 0.05)), 'maiz', canto=r * 0.05, sombra=0, filo=0.15)
+
+
+def ramo(L, hojas, mat='follaje'):
+    from scipy import ndimage as nd
+
+    for q in hojas:
+        m = L.poli(q)
+        d = nd.distance_transform_edt(m) / L.k
+        L.pieza(m, mat, canto=3.4, suave=0.35, grabado=0.16 * np.sin(d * 3.0))
+
+
+def orquidea_marco(L):
+    s = a_lo_largo(L)
+    _, dist = riel(L, 7.4, 1)
+    for f, mat in ((0, 'bejuco'), (0.5, 'follaje')):
+        L.pieza(np.abs(dist - 7.4 - 1.9 * np.sin(2 * np.pi * (s / 20 + f))) < 1.45, mat, canto=1.45)
+    # La primera vuelta vuelve a pasar por encima en la mitad de los cruces.
+    L.pieza((np.abs(dist - 7.4 - 1.9 * np.sin(2 * np.pi * s / 20)) < 1.45) & ((s % 20) < 5), 'bejuco', canto=1.45, sombra=0.3)
+    h = [hoja(13, 11, 8, 23, 8, -0.1), hoja(11, 10, -8, 18, 6, 0.1), hoja(13, 13, 40, 15, 7)]
+    ramo(L, cuatro(h + [diagonal(q) for q in h[:2]]))
+    for x in (11.5, LADO - 11.5):
+        for y in (11.5, LADO - 11.5):
+            flor(L, x, y, 11.5, -90)
+
+
+def orquidea_copete(L):
+    c = COPETE[0] / 2
+    t = [voluta(c - 6, 46, c - 38, 38, 8.5, 1.6, 1, 0.08, 1.9, 0.9, boton=1.9), voluta(c - 34, 48, c - 62, 43, 5.4, 1.5, 1, 0.08, 1.4, 0.7, boton=1.4), grosor(bezier((c - 56, 48.5), (c - 68, 51), (c - 74, 46), (c - 83, 48.5)), 1.1, 0.3)]
+    L.pieza(L.trazo(*ambos(t, c)), 'bejuco', canto=1.6)
+    h = [hoja(c - 12, 38, a, l, 11, k) for a, l, k in ((-168, 34, 0.1), (-140, 29, 0.1), (165, 30, -0.1))] + [hoja(c - 44, 46, -120, 14, 6), hoja(c - 52, 47, -150, 13, 5)]
+    ramo(L, ambos(h, c))
+    for q in (c - 28, c + 28):
+        flor(L, q, 40, 11.5)
+    flor(L, c, 29, 24)
+
+
+def orquidea_ala(L):
+    t = [
+        voluta(202, 92, 132, 82, 26, 1.8, 1, 0.1, 4.2, 1.6, 0.6, boton=3.2),
+        voluta(158, 110, 82, 96, 19, 1.7, 1, 0.12, 3.2, 1.3, boton=2.6),
+        voluta(106, 116, 40, 98, 12, 1.6, 1, 0.12, 2.4, 1.1, boton=2.1),
+        grosor(bezier((58, 112), (40, 122), (22, 106), (3, 112)), 1.7, 0.3),
+        voluta(190, 74, 168, 32, 11, 1.7, -1, 0.35, 2.2, 1.0, boton=2),
+    ]
+    L.pieza(L.trazo(*t), 'bejuco', canto=3, suave=0.3)
+    ramo(L, [hoja(150, 66, a, l, w, k) for a, l, w, k in ((205, 56, 17, -0.15), (238, 52, 17, 0.15), (268, 46, 16, 0.15), (300, 34, 13, -0.1))])
+    ramo(L, [hoja(92, 92, a, l, w, k) for a, l, w, k in ((190, 44, 13, -0.12), (222, 42, 14, 0.12), (254, 36, 13, 0.15))])
+    ramo(L, [hoja(46, 98, a, l, w, 0.1) for a, l, w in ((185, 30, 9), (220, 28, 10), (255, 22, 9))])
+    flor(L, 152, 68, 31, -100)
+    flor(L, 96, 90, 22, -80)
+    flor(L, 50, 97, 14, -95)
+    L.pieza(L.disco((22, 82, 2.6), (14, 74, 1.9), (118, 26, 2.8), (108, 34, 2)), 'violeta', canto=2.4)
+
+
+# ── Espejos: penacho de plumas, espejitos y cascabeles de diablico ──────────
+def espejito(L, x, y, r, lados=8, giro=22.5):
+    p = lambda q: [(x + q * math.cos(math.radians(giro + 360 * i / lados)), y + q * math.sin(math.radians(giro + 360 * i / lados))) for i in range(lados)]  # noqa: E731
+    L.pieza(L.poli(p(r)), 'oro', canto=r * 0.22)
+    m = L.poli(p(r * 0.76))
+    L.pieza(m, 'cristal', h=0.12 * (L.x - x) - 0.10 * (L.y - y), sombra=0, filo=0.2)
+    raya = np.abs((L.x - x) + (L.y - y) * 0.8 + r * 0.25)
+    L._sobre(np.ones(3), np.where(m, 0.75 * np.exp(-((raya / (r * 0.13)) ** 2)), 0))
+
+
+def pluma(L, x, y, ang, largo, ancho, mat, curva=0.0):
+    a = math.radians(ang)
+    u, v = (L.x - x) * math.cos(a) + (L.y - y) * math.sin(a), -(L.x - x) * math.sin(a) + (L.y - y) * math.cos(a)
+    v = v - curva * largo * np.clip(u / largo, 0, 1) ** 2
+    m = L.poli(hoja(x, y, ang, largo, ancho, curva))
+    barbas = 0.22 * np.sin((u - np.abs(v) * 1.5) * 4.2)
+    L.pieza(m, mat, canto=ancho * 0.36, suave=0.3, grabado=barbas - 0.9 * np.exp(-((v / 0.45) ** 2)))
+
+
+COLORES = ('grana', 'maiz', 'follaje', 'anil')
+
+
+def espejos_marco(L):
+    m, dist = riel(L, 7.2, 4.6)
+    s = a_lo_largo(L)
+    L.pieza(m, 'grana', canto=2)
+    for d in (3.2, 11.2):
+        n, _ = riel(L, d, 0.75)
+        L.pieza(n, 'oro', canto=0.75, sombra=0.4)
+    ds, dd = np.abs((s % 10) - 5), np.abs(dist - 7.2)
+    L.pieza(ds + dd < 3.4, 'oro', canto=0.8, sombra=0.5)
+    m = ds + dd < 2.4
+    L.pieza(m, 'cristal', h=0.10 * L.x - 0.08 * L.y, sombra=0, filo=0.15)
+    for i, (a, c) in enumerate(((4, 0), (86, 0), (18, 1), (72, 1), (32, 2), (58, 2), (45, 3))):
+        for sx in (0, 1):
+            for sy in (0, 1):
+                b = a if not sx else 180 - a
+                pluma(L, LADO - 9 if sx else 9, LADO - 9 if sy else 9, -b if sy else b, 30 - abs(a - 45) * -0.05 - (6 if c else 0), 6.4, COLORES[c])
+    for x in (9.5, LADO - 9.5):
+        for y in (9.5, LADO - 9.5):
+            espejito(L, x, y, 8)
+
+
+def espejos_copete(L):
+    c = COPETE[0] / 2
+    L.pieza(L.trazo(*ambos([grosor(bezier((c, 48), (c - 40, 46), (c - 60, 51), (c - 83, 47)), 2.8, 0.5)], c)), 'oro', canto=2)
+    for i, a in enumerate((0, 12, 24, 36, 48, 60, 72, 84)):
+        for s in ((-1, 1) if a else (1,)):
+            pluma(L, c, 46, -90 + s * a, 42 - a * 0.02, 9.5, COLORES[i % 4], 0.05 * s)
+    for x, r in ((44, 5.4), (30, 6.6), (58, 4)):
+        for s in (-1, 1):
+            espejito(L, c + s * x, 46 - r * 0.2, r)
+    espejito(L, c, 38, 14, 12, 15)
+
+
+def espejos_ala(L):
+    L.pieza(L.trazo(grosor(bezier((202, 96), (150, 118), (80, 112), (4, 120)), 5, 0.6)), 'oro', canto=4)
+    for x, y, r, w, base in ((44, 110, 36, 9, 3), (92, 106, 58, 13, 1), (154, 96, 84, 18, 0)):
+        for i, a in enumerate(np.linspace(-172, -92, 8)):
+            pluma(L, x, y, a, r * (0.86 + 0.14 * math.sin(i * 1.1 + 1)), w, COLORES[(i + base) % 4], -0.08)
+    for x, y, r in ((154, 96, 17), (92, 106, 12), (44, 110, 8), (180, 108, 9), (122, 113, 8), (68, 113, 6)):
+        espejito(L, x, y, r, 12 if r > 10 else 8, 15)
+    L.pieza(L.disco((12, 112, 3), (22, 122, 3.4), (56, 124, 3), (108, 126, 3.6), (166, 122, 4)), 'oro', canto=3.2)
+
+
+ESTILOS = ('filigrana', 'huaca', 'caoba', 'forja', 'nacar', 'nimbo', 'barro', 'coral', 'orquidea', 'espejos')
 PIEZAS = {'marco': ((LADO, LADO), 2), 'copete': (COPETE, 3), 'ala_i': (ALA, 2.5), 'ala_d': (ALA, 2.5)}
 
 

@@ -381,8 +381,8 @@ describe('audio: muestras WAV generadas por código', () => {
         return { format, channels, rate, info };
     }
 
-    it('son 31 WAV PCM a 44,1 kHz con su origen escrito dentro (el script que los sintetiza)', () => {
-        expect(wavs).toHaveLength(31);
+    it('son 37 WAV PCM a 44,1 kHz con su origen escrito dentro (el script que los sintetiza)', () => {
+        expect(wavs).toHaveLength(37);
         for (const f of wavs) {
             const w = inspect(readFileSync(`${DIR}/${f}`));
             expect(w.format, f).toBe(1);

@@ -1,14 +1,16 @@
 {
   "_estado": "PROPUESTA",
   "_nota": "PASTO-BLOQUES-01 (creador, 2026-12-26: «tampoco veo que hayas puesto esos bloques de pasto en el juego en iguanera y en villa raspadura […] si se ve mejor que el pasto suelto»). Cuadrícula de bloques de 4 × 4 m de Codex (CDX-GRAMA-01) dentro de `areas`: `densa` y `baja` alternan en manchas y `borde` da a los senderos. `bloques`: las matas de cada bloque [mata 1–6, x, z, giro, escala], copiadas del manifiesto de scripts/blender/grama_modular.py (z hacia el sendero en `borde`); cada mata se apoya en el terreno, así el bloque sigue el relieve. `ring`: metros desde el jugador; enteros hasta full, se aclaran y en off no se dibujan. `fade`: metros en que el borde del área se aclara.",
-  "ring": { "full": 14, "off": 60 },
+  "ring": { "full": 14, "off": 56 },
   "areas": [
-    { "id": "raspadura", "x": 127, "y": 131, "radius": 46, "fade": 8 },
+    { "id": "raspadura", "x": 128, "y": 128, "radius": 60, "fade": 0 },
     { "id": "iguanera", "x": 722.65, "y": 234.35, "radius": 210, "fade": 0 },
     { "id": "iguanera_muelle", "x": 610, "y": 240, "radius": 62, "fade": 0 },
     { "id": "iguanera_muelle_oeste", "x": 558, "y": 236, "radius": 42, "fade": 0 },
     { "id": "iguanera_faro", "x": 868, "y": 256, "radius": 40, "fade": 0 }
   ],
+  "_biomas": "PASTO-BLOQUES-02 (creador, 2026-12-28: «aun veo modelos de hierba suelta y toca quitarlos»): cuánto se cubren de bloques los biomas que antes llevaban hierba suelta (0–1). PROPUESTA.",
+  "biomas": {"azuero": 1, "pedasol": 1, "fonda_sabanas": 1, "punta_venada": 1, "cambutal": 1, "canajagua": 1, "chitri": 1, "cane_pese": 1, "parrita": 1, "ocua": 1, "macanas": 1, "sarigua": 0.24, "pedasol_loma": 1, "sabanas_cocuyera": 1, "sabanas_comejenal": 1, "sabanas_gallotes": 1, "sabanas": 1},
   "bloques": {
     "grama_densa": [
       [2,0.703,-1.674,3.874,1.086],[4,-1.749,0.746,1.396,1.052],[1,1.804,-0.672,4.009,1.131],[2,-0.292,-0.036,6.023,0.709],[2,-1.001,-1.543,1.533,0.944],[6,1.138,1.428,5.714,1.012],

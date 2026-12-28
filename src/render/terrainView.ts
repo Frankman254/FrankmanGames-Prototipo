@@ -54,6 +54,7 @@ export class TerrainView {
         private readonly detail: TerrainDetailDef,
         private readonly tint: GroundTint,
         stream: WorldStream,
+        private readonly grass: (x: number, z: number) => number = () => 0,
     ) {
         this.terrainDef = def;
         this.shape = atlasToShape(stream.ctx);
@@ -191,6 +192,7 @@ export class TerrainView {
                 coastDistance: this.shape.coast(x, z),
                 height,
                 seaLevel: this.shape.seaLevel,
+                grass: this.grass(x, z),
             });
             colors.set(tint, v * 4);
             colors[v * 4 + 3] = 1;
