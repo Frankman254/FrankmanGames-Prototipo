@@ -1219,6 +1219,308 @@
     "n_robado": {"name": "Regalos con otro nombre", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "En la cueva de los diablicos hay luces y regalos de media isla. El Diablo Mayor duerme encima.", "giver": "navidad_baltasar", "turnIn": "navidad_baltasar", "zone": "navidad", "minLevel": 11, "requires": ["n_luces"], "objectives": [{"type": "dungeon", "dungeon": "navidad_robado", "text": "Llega al fondo de la cueva de los regalos"}, {"type": "kill", "archetypes": ["pascua_mayor"], "count": 1, "text": "Diablo Mayor de la Pascua"}], "offerText": "Al fondo está el Mayor. Cuando zapatea, apártate; cuando brinca, no te quedes donde estabas.", "progressText": "Sigue bajando. Donde haya más regalos, ahí está él.", "readyText": "Se oyó el golpe desde aquí. ¿Fue él o fuiste tú?", "completeText": "Repartiré esto casa por casa. Pero hay algo raro: varias cajas venían cubiertas de escarcha. Habla con Estrella, al este.", "rewards": {"xp": 15000, "gold": 220, "items": [{"itemId": "greater_health_potion", "quantity": 2}]}},
     "n_frio": {"name": "Un paso cada noche", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "El hielo del este avanza sobre la plaza. Estrella necesita frenar a los que lo traen.", "giver": "navidad_estrella", "turnIn": "navidad_estrella", "zone": "navidad", "minLevel": 16, "requires": ["n_robado"], "objectives": [{"type": "kill", "archetypes": ["frio_zorro", "frio_tigrillo"], "count": 5, "text": "Fieras de escarcha"}, {"type": "kill", "archetypes": ["frio_soplon"], "count": 3, "text": "Soplones de escarcha"}], "offerText": "Cada mañana clavo una estaca donde termina el hielo. Llevo nueve. Si llega al árbol, no habrá luz que valga. Quítame de encima a los que soplan.", "progressText": "Cinco fieras y tres soplones. No dejes que te enfríen los pies.", "readyText": "Hoy la estaca está donde la dejé.", "completeText": "Primera noche en semanas que no retrocedo. Falta el que está abajo.", "rewards": {"xp": 24000, "gold": 300, "items": [{"itemId": "greater_health_potion", "quantity": 3}]}},
     "n_hielo": {"name": "El que no despierta del todo", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "Bajo el árbol hay una cueva de hielo y un guardián medio dormido que enfría toda la isla.", "giver": "navidad_estrella", "turnIn": "navidad_estrella", "zone": "navidad", "minLevel": 17, "requires": ["n_frio"], "objectives": [{"type": "dungeon", "dungeon": "navidad_hielo", "text": "Llega al fondo de la cueva de hielo"}, {"type": "kill", "archetypes": ["frio_guardian"], "count": 1, "text": "Guardián Congelado"}], "offerText": "Es lento, y eso engaña. Cuando junte aire, aléjate, que después de la ventisca no vas a poder mover las piernas.", "progressText": "Al fondo de la cueva de hielo. Ve bien de pociones.", "readyText": "El suelo ha dejado de crujir. ¿Lo lograste?", "completeText": "Entonces ya puede dormir. Toma: apareció en el hielo cuando se partió. Es de Melchora, seguro. Llévasela.", "rewards": {"xp": 34000, "gold": 420, "items": [{"itemId": "greater_health_potion", "quantity": 3}]}},
-    "n_estrella": {"name": "La estrella que faltaba", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "La estrella del árbol estaba en el hielo. Solo queda ponerla en su sitio.", "giver": "navidad_melchora", "turnIn": "navidad_melchora", "zone": "navidad", "minLevel": 17, "requires": ["n_hielo"], "objectives": [{"type": "leave", "itemId": "q_estrella_navidad", "count": 1, "x": 7110, "y": 126, "radius": 4, "text": "Deja la estrella al pie del árbol"}, {"type": "talk", "npcId": "navidad_melchora", "text": "Cuéntaselo a Melchora"}], "grants": [{"itemId": "q_estrella_navidad"}], "offerText": "¡La estrella de mi madre! La di por perdida hace años. Yo ya no alcanzo. Ponla tú, que te la has ganado.", "progressText": "Al pie del árbol. Ella sube sola, ya verás.", "readyText": "Mira cómo alumbra.", "completeText": "Cuarenta luces y una estrella. Feliz Navidad, y que el año te trate como tú nos has tratado.", "rewards": {"xp": 12000, "gold": 250, "items": [{"itemId": "greater_health_potion", "quantity": 2}]}}
+    "n_estrella": {"name": "La estrella que faltaba", "chain": "Navidad del istmo", "_estado": "PROPUESTA (Navidad, 2026-12-26): texto, cifras y recompensas provisionales.", "summary": "La estrella del árbol estaba en el hielo. Solo queda ponerla en su sitio.", "giver": "navidad_melchora", "turnIn": "navidad_melchora", "zone": "navidad", "minLevel": 17, "requires": ["n_hielo"], "objectives": [{"type": "leave", "itemId": "q_estrella_navidad", "count": 1, "x": 7110, "y": 126, "radius": 4, "text": "Deja la estrella al pie del árbol"}, {"type": "talk", "npcId": "navidad_melchora", "text": "Cuéntaselo a Melchora"}], "grants": [{"itemId": "q_estrella_navidad"}], "offerText": "¡La estrella de mi madre! La di por perdida hace años. Yo ya no alcanzo. Ponla tú, que te la has ganado.", "progressText": "Al pie del árbol. Ella sube sola, ya verás.", "readyText": "Mira cómo alumbra.", "completeText": "Cuarenta luces y una estrella. Feliz Navidad, y que el año te trate como tú nos has tratado.", "rewards": {"xp": 12000, "gold": 250, "items": [{"itemId": "greater_health_potion", "quantity": 2}]}},
+    "v_igl_vela": {
+      "name": "Una vela que nadie apaga",
+      "chain": "La puerta que no se cierra",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "Justa no sabe de quién es una de las velas de la iglesia. Pregunta a quien viene a rezar y a la sargento Odila, que apunta a los que salen del pueblo.",
+      "giver": "iglesia_sacristana",
+      "zone": "raspadura",
+      "minLevel": 1,
+      "requires": [],
+      "objectives": [
+        {
+          "type": "talk",
+          "npcId": "iglesia_vecina",
+          "text": "Pregunta a Nieves, junto a las velas"
+        },
+        {
+          "type": "talk",
+          "npcId": "guard",
+          "text": "Pregunta a la sargento Odila Brezo, en la plaza"
+        },
+        {
+          "type": "talk",
+          "npcId": "iglesia_sacristana",
+          "text": "Vuelve con Justa"
+        }
+      ],
+      "offerText": "Mira esa vela del fondo, la azul. Lleva encendida desde antes de las lluvias y nadie viene por ella. Yo la cambio cada noche con la misma llama, pero quiero saber por quién la estoy cuidando. Nieves está aquí a diario, y la sargento apunta a todo el que sale del pueblo.",
+      "progressText": "Nieves reza junto a las velas. A Odila la encuentras en la plaza, con su cuaderno.",
+      "completeText": "Así que es del muchacho que se fue a trabajar a los llanos y no avisó a nadie... La prendió él mismo, para que alguien lo esperara. Pues ya somos dos esperándolo. Gracias, de verdad.",
+      "rewards": {
+        "xp": 8,
+        "gold": 10,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "v_igl_campana": {
+      "name": "La campana de medianoche",
+      "chain": "La puerta que no se cierra",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "La campana suena de noche y no la toca nadie de la iglesia. Son los duendes, que tiran piedras desde el camino.",
+      "giver": "iglesia_cura",
+      "zone": "raspadura",
+      "minLevel": 3,
+      "requires": [],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetypes": [
+            "ranged"
+          ],
+          "count": 5,
+          "text": "Duendes tirapiedras en los llanos"
+        },
+        {
+          "type": "talk",
+          "npcId": "iglesia_cura",
+          "text": "Vuelve con Anselmo"
+        }
+      ],
+      "offerText": "Anoche tocó doce veces. Lo raro es que yo estaba durmiendo y la cuerda, amarrada. Subí a mirar: el bronce está lleno de golpecitos. Son los duendes, que juegan a la puntería desde los llanos. Un par de noches más y me rajan la campana.",
+      "progressText": "Los tirapiedras andan por los llanos, en las afueras del pueblo. Con que se lleven un susto, basta.",
+      "completeText": "Anoche dormí como un bendito. Bueno, eso se supone que soy. La campana te debe el oído y yo te debo el sueño.",
+      "rewards": {
+        "xp": 12,
+        "gold": 35,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "v_igl_llanos": {
+      "name": "Quien espera en los llanos",
+      "chain": "La puerta que no se cierra",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "El dueño de la vela trabaja en los llanos y los satos le cortaron el camino de vuelta. Despéjaselo.",
+      "giver": "iglesia_cura",
+      "turnIn": "iglesia_sacristana",
+      "zone": "raspadura",
+      "minLevel": 4,
+      "requires": [
+        "v_igl_vela",
+        "v_igl_campana"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetypes": [
+            "melee"
+          ],
+          "count": 8,
+          "text": "Satos en los caminos de los llanos"
+        },
+        {
+          "type": "talk",
+          "npcId": "iglesia_sacristana",
+          "text": "Dile a Justa que el camino está libre"
+        }
+      ],
+      "offerText": "Justa me contó lo de la vela. Mandé razón y me contestaron: el muchacho está bien, pero no puede volver. Hay satos echados en todo el camino y él no tiene con qué defenderse. ¿Se lo despejas?",
+      "progressText": "Los satos andan sueltos por los llanos, alrededor del pueblo. Cuando acabes, cuéntaselo a Justa: ella es la que ha cuidado la llama.",
+      "completeText": "Llegó esta mañana, flaco y con una vergüenza... Entró derecho a la vela azul y la apagó de un soplido. Después lloramos los tres, porque el padre también llora. Toma, esto lo juntamos entre los bancos.",
+      "rewards": {
+        "xp": 20,
+        "gold": 60,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 4
+          }
+        ]
+      }
+    },
+    "v_cas_visita": {
+      "name": "Quién es quién",
+      "chain": "Las llaves del castillo",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "Doña Remedios quiere que conozcas a la gente del castillo antes de pedirte nada.",
+      "giver": "castillo_senora",
+      "zone": "raspadura",
+      "minLevel": 1,
+      "requires": [],
+      "objectives": [
+        {
+          "type": "talk",
+          "npcId": "castillo_cocinera",
+          "text": "Preséntate a Eufemia, en la cocina"
+        },
+        {
+          "type": "talk",
+          "npcId": "castillo_capitan",
+          "text": "Preséntate al capitán Rogelio, en el cuartel"
+        },
+        {
+          "type": "talk",
+          "npcId": "castillo_archivero",
+          "text": "Preséntate a Ifigenio, en la biblioteca"
+        },
+        {
+          "type": "talk",
+          "npcId": "castillo_senora",
+          "text": "Vuelve con doña Remedios"
+        }
+      ],
+      "offerText": "Yo no encargo nada a quien no sepa los nombres de mi casa. Entra a la cocina, al cuartel y a la biblioteca, y saluda como te enseñaron. Las puertas están abiertas.",
+      "progressText": "La cocina y el cuartel quedan de un lado del salón; la biblioteca, del otro.",
+      "completeText": "¿Eufemia te dio cuchara? Entonces le caíste bien. Ahora sí eres de la casa: cuando alguno te pida un favor, es como si te lo pidiera yo.",
+      "rewards": {
+        "xp": 8,
+        "gold": 15,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "v_cas_sancocho": {
+      "name": "Sancocho para seis",
+      "chain": "Las llaves del castillo",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "Eufemia necesita pescado para la olla de la guardia.",
+      "giver": "castillo_cocinera",
+      "zone": "raspadura",
+      "minLevel": 2,
+      "requires": [
+        "v_cas_visita"
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "itemId": "fish_silver_perch",
+          "count": 3,
+          "text": "Percas plateadas para la olla"
+        }
+      ],
+      "offerText": "Tengo ñame, tengo culantro y tengo a seis guardias con hambre. Lo que no tengo es qué echarle al caldo. Tráeme tres percas, que estén brillosas, y no me vengas con botas viejas.",
+      "progressText": "Con caña y paciencia, las percas salen en el muelle de Marina, la pescadora.",
+      "completeText": "Mira qué gordas. Siéntate, que el primer plato es de quien pesca. Y si el capitán pregunta, tú no repetiste.",
+      "rewards": {
+        "xp": 12,
+        "gold": 25,
+        "items": [
+          {
+            "itemId": "resource_tonic",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "v_cas_camino": {
+      "name": "De la muralla para afuera",
+      "chain": "Las llaves del castillo",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "El capitán Rogelio quiere abrir el camino de los llanos para que vuelvan los bailes.",
+      "giver": "castillo_capitan",
+      "zone": "raspadura",
+      "minLevel": 4,
+      "requires": [
+        "v_cas_visita"
+      ],
+      "objectives": [
+        {
+          "type": "kill",
+          "archetypes": [
+            "melee"
+          ],
+          "count": 5,
+          "text": "Satos junto a los caminos"
+        },
+        {
+          "type": "kill",
+          "archetypes": [
+            "ranged"
+          ],
+          "count": 3,
+          "text": "Duendes tirapiedras"
+        },
+        {
+          "type": "talk",
+          "npcId": "castillo_capitan",
+          "text": "Vuelve con el capitán Rogelio"
+        }
+      ],
+      "offerText": "La señora no lo dice, pero quiere su baile. Y sin camino no hay invitados. Mis seis no dan para cuidar la muralla y limpiar los llanos a la vez. Encárgate tú de lo que ladra y de lo que tira piedras.",
+      "progressText": "Todo lo que buscas anda por los llanos, cerca de los caminos que salen del pueblo.",
+      "completeText": "Esta mañana entró una carreta sin escolta, la primera en meses. La señora la vio desde la ventana y no dijo nada, pero mandó a limpiar las lámparas del salón.",
+      "rewards": {
+        "xp": 16,
+        "gold": 60,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "v_cas_mapa": {
+      "name": "El mapa que no cuadra",
+      "chain": "Las llaves del castillo",
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): historia, XP y oro provisionales, pendientes del creador.",
+      "summary": "En el mapa del archivo los mojones del pueblo están movidos. Recórrelos y cuéntale a doña Remedios.",
+      "giver": "castillo_archivero",
+      "turnIn": "castillo_senora",
+      "zone": "raspadura",
+      "minLevel": 5,
+      "requires": [
+        "v_cas_camino"
+      ],
+      "objectives": [
+        {
+          "type": "route",
+          "points": [
+            {
+              "x": 127,
+              "y": 162
+            },
+            {
+              "x": 160,
+              "y": 131
+            },
+            {
+              "x": 127,
+              "y": 100
+            },
+            {
+              "x": 98,
+              "y": 131
+            }
+          ],
+          "radius": 4,
+          "text": "Recorre los mojones alrededor del pueblo"
+        },
+        {
+          "type": "talk",
+          "npcId": "castillo_senora",
+          "text": "Cuéntale a doña Remedios lo que viste"
+        }
+      ],
+      "offerText": "Tengo dos mapas del mismo pueblo y en uno Villa Raspadura es más chica. Alguien anduvo moviendo mojones, y no fueron los duendes: ellos no saben leer. Date la vuelta por los linderos y dime si están donde los dibujó mi abuelo.",
+      "progressText": "Son cuatro mojones, uno por cada lado del pueblo. Sigue la marca del mapa.",
+      "completeText": "Conque los corrieron... Unos pasos nada más, pero por los cuatro costados. Eso no lo hace un vecino peleado con otro: eso lo hace alguien que está midiendo. Guárdatelo, y ten cuidado con quien ande por ahí clavando estacas.",
+      "rewards": {
+        "xp": 20,
+        "gold": 80,
+        "items": [
+          {
+            "itemId": "minor_health_potion",
+            "quantity": 4
+          }
+        ]
+      }
+    }
   }
 }

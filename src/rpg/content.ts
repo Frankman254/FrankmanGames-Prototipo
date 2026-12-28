@@ -1500,6 +1500,16 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
         checkLeaveDungeon(crypt);
         const practice = flag(r, o, 'practice');
         const navidad = flag(r, o, 'navidad');
+        let interior: NpcDef['interior'];
+        if (o['interior'] !== undefined) {
+            const ir = r.child('interior');
+            const io = ir.obj(o['interior']);
+            interior = {
+                room: ir.str(io, 'room', ['iglesia', 'salon']),
+                x: ir.num(io, 'x', { min: 0 }),
+                y: ir.num(io, 'y', { min: 0 }),
+            };
+        }
         return {
             id,
             name: r.str(o, 'name'),
@@ -1512,6 +1522,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
             ...(crypt ? { crypt: true } : {}),
             ...(practice ? { practice: true } : {}),
             ...(navidad ? { navidad: true } : {}),
+            ...(interior ? { interior } : {}),
         };
     };
 }

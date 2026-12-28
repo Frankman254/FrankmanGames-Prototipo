@@ -41,7 +41,7 @@ export type Placement =
     | { kind: 'dungeon'; dungeon: string; floor: number; pos: Vec2 | null }
     | { kind: 'stone'; stone: string; reason: FallbackReason };
 
-export type SavedHouseRoom = 'hogar' | 'taller' | 'salon' | 'casa' | 'casaEspejo';
+export type SavedHouseRoom = 'hogar' | 'taller' | 'salon' | 'iglesia' | 'casa' | 'casaEspejo';
 
 export type SavedInterior =
     | { kind: 'house'; room: SavedHouseRoom }
@@ -54,7 +54,7 @@ export interface InteriorPlacement {
     exterior: Exclude<Placement, { kind: 'dungeon' }>;
 }
 
-const HOUSE_ROOMS = new Set<SavedHouseRoom>(['hogar', 'taller', 'salon', 'casa', 'casaEspejo']);
+const HOUSE_ROOMS = new Set<SavedHouseRoom>(['hogar', 'taller', 'salon', 'iglesia', 'casa', 'casaEspejo']);
 
 export function isSavedHouseRoom(room: unknown): room is SavedHouseRoom {
     return typeof room === 'string' && HOUSE_ROOMS.has(room as SavedHouseRoom);

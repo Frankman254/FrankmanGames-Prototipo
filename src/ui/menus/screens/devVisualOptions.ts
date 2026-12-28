@@ -12,6 +12,7 @@ import {
     DAMAGE_STYLES,
     DEV_VISUAL_DEFAULTS,
     DEV_VISUAL_LIMITS,
+    ENEMY_SPELL_LOOKS,
     TONEMAPS,
     UI_FINISHES,
     UI_FRAMES,
@@ -111,6 +112,14 @@ const CRIT_NAMES = {
     cartel: '3D · Cartel «¡CRÍTICO!»',
     ninguno: 'Sin aviso',
 };
+const ENEMY_SPELL_NAMES = {
+    criatura: 'El de cada criatura',
+    sello: 'Sello de mola',
+    emisor: 'Sale del enemigo',
+    suelo: 'Suelo vivo',
+    cielo: 'Cae del cielo',
+    actual: 'El de antes: aviso rojo',
+};
 const CRIT_MOTION_NAMES = {
     sello: 'Cae como un sello (el de siempre)',
     moneda: 'Gira como una moneda',
@@ -128,7 +137,7 @@ export function devVisualOptions(): HTMLElement[] {
         if ('uiFrame' in patch || 'bannerFrame' in patch) banner.restart();
     };
     const pick = <
-        K extends 'uiFrame' | 'bannerFrame' | 'uiTexture' | 'uiHeadTexture' | 'uiFinish' | 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'critMotion' | 'lightMode' | 'aimSkin',
+        K extends 'uiFrame' | 'bannerFrame' | 'uiTexture' | 'uiHeadTexture' | 'uiFinish' | 'tonemap' | 'damageFont' | 'damageStyle' | 'damageMotion' | 'critMark' | 'critMotion' | 'lightMode' | 'enemySpells' | 'aimSkin',
     >(
         label: string,
         key: K,
@@ -263,6 +272,11 @@ export function devVisualOptions(): HTMLElement[] {
                 text: 'La muestra de arriba se mueve igual que en la pelea. El aviso sale solo sobre quien golpea.',
             }),
         ),
+        h('h4', { text: 'Hechizos de los enemigos' }),
+        pick('Dibujo de sus hechizos', 'enemySpells', ENEMY_SPELL_LOOKS, (v) => ENEMY_SPELL_NAMES[v]),
+        h('p.hint', {
+            text: 'Cada criatura tiene su estilo. Aquí se puede ver uno solo en todas, o el aviso rojo de antes. El área y los tiempos no cambian.',
+        }),
         h('h4', { text: 'Indicador de apuntado' }),
         (() => {
             const sel = h('select', { 'data-opt': 'dev.aimSkin' });

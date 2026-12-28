@@ -28,6 +28,7 @@ import { devVisual } from '../devVisual';
 import { arcApex, arcPoint, arcSeconds, arcTangent, groundDistance } from './arcShot';
 import { getAimSkin } from './aimSkins';
 import { BurstPool, glowMaterial, retire, trail } from './particles';
+import { loadEnemyStyles } from '../../data/enemyStyles';
 import { EnemySpellFx } from './enemySpellFx';
 import { SignatureFx, type CasterPose } from './spellSignature';
 import { ProfileFxManager, StaticSpellProfileRegistry } from './spellProfile';
@@ -177,7 +178,12 @@ export class SpellFx {
             : null;
         this.enemySpells =
             this.signature && enemySignatures
-                ? new EnemySpellFx(this.signature, enemySignatures, (x, z) => this.ground.sample(x, z))
+                ? new EnemySpellFx(
+                      this.signature,
+                      enemySignatures,
+                      (x, z) => this.ground.sample(x, z),
+                      loadEnemyStyles(),
+                  )
                 : null;
         this.bursts = new BurstPool(scene, 24, 160);
         if (profiles && Object.keys(profiles).length > 0) {

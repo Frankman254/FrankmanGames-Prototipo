@@ -126,7 +126,10 @@ export function buildMapFrame(i: MapFrameInput): MapFrame {
     const lvl = w.character.level;
     const npcPos = (id: string): { x: number; y: number } | null => {
         const n = w.npcs.find((x) => x.npcId === id);
-        return n ? { x: n.pos.x, y: n.pos.y } : null;
+        if (n) return { x: n.pos.x, y: n.pos.y };
+        // INTERIORES-01: desde la calle, a quien vive dentro de un edificio se le busca en su puerta.
+        const def = i.inside ? undefined : w.content.npcs?.[id];
+        return def?.interior ? { x: def.position.x, y: def.position.y } : null;
     };
     const q = i.session.trackedQuest?.() ?? null;
     return {

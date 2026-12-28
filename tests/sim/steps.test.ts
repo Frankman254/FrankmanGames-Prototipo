@@ -37,16 +37,16 @@ describe('gradas', () => {
             },
             [],
         );
-        // Delante, a los lados y arriba: solo bloquea el trono.
+        // Delante, a los lados y arriba: solo bloquean el trono y los sillones (INTERIORES-01: sala nueva, más grande).
         const blocked = (x: number, z: number): boolean => !grid.walkableCell(Math.floor(x / 0.5), Math.floor(z / 0.5));
         for (const [x, z] of [
-            [12, 17],
-            [12, 18.6],
-            [9.8, 19.8],
-            [14.2, 19.8],
+            [22, 19],
+            [22, 20.4],
+            [19.2, 21.2],
+            [24.8, 21.2],
         ] as const)
             expect(blocked(x, z), `${x},${z}`).toBe(false);
-        expect(blocked(12, 20.5)).toBe(true);
-        expect(surfaceHeight(room.platforms!, 12, 18.6)).toBeGreaterThan(0.6);
+        expect(blocked(22, 22.4)).toBe(true);
+        expect(surfaceHeight(room.platforms!, 22, 20.4)).toBeGreaterThan(0.6);
     });
 });

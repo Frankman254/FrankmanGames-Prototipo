@@ -770,12 +770,23 @@ function switchInterior(inside: boolean, outdoor = false): void {
     shoreMark?.setVisible(!inside);
     waterView.setVisible(!inside);
     fireflyView.setVisible(!inside);
-    // En Navidad hay personajes: la isla es un mapa aparte, pero no una casa.
-    npcView.setVisible(!inside || (outdoor && (houses?.inNavidad ?? false)));
+    // La isla, los mapas propios y las casas también tienen personajes: solo se dibujan los de su mundo.
+    npcView.setVisible(!inside || (houses?.inside ?? false));
     crypt?.setEntrancesVisible(!inside);
     ground.flatHeight = inside ? 0 : null;
     view.atmosphere.setInterior(
-        inside && !outdoor ? { ...dungeonDef.light, ambient: 0.8, sun: 0.35, fogDensity: 0 } : null,
+        inside && !outdoor
+            ? {
+                  ...dungeonDef.light,
+                  // INTERIORES-01: relleno cálido; con el azul de la mazmorra los rincones salían morados.
+                  ambient: 0.9,
+                  skyColor: [0.56, 0.55, 0.56],
+                  groundColor: [0.24, 0.22, 0.22],
+                  sun: 0.38,
+                  sunColor: [0.84, 0.8, 0.74],
+                  fogDensity: 0,
+              }
+            : null,
     );
     view.rig.blockers = inside ? [] : view.vegetation.solids;
     view.rig.blockerMode = inside && !outdoor ? 'inside' : 'ray';
@@ -828,6 +839,7 @@ const houses: HouseScene | null = benchMode
           loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && p.model === 'castillo'),
           loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && isCasaCreador(p.model)),
           loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && p.model === FISHER_HOUSE),
+          loadWorldData().vegetation.props.filter((p) => p.kind === 'landmark' && p.model === 'iglesia'),
       );
 /**
  * Cajas sólidas que no salen de `buildProps` (el modo edición las rehace y se
@@ -1070,6 +1082,7 @@ function editorApply(
                             overworld.vegetation.props.filter((p) => p.kind === 'landmark' && p.model === 'castillo'),
                             overworld.vegetation.props.filter((p) => p.kind === 'landmark' && isCasaCreador(p.model)),
                             overworld.vegetation.props.filter((p) => p.kind === 'landmark' && p.model === FISHER_HOUSE),
+                            overworld.vegetation.props.filter((p) => p.kind === 'landmark' && p.model === 'iglesia'),
                         ),
                 },
                 files,

@@ -2,6 +2,19 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · HZ-ENE-01: hechizos enemigos por criatura (Claude coordinador)
+
+Los cuatro estilos que aprobó el creador, repartidos entre las 97 criaturas; sello y emisor son los más usados. Visto en Electron con ocho criaturas y con círculo, cono, línea y estrella (`work/claude-lote29/qa/shots/hz2.jpg`, `hz3.jpg`). Las misiones de la iglesia y el castillo dan muy poca XP (8–20) porque las secundarias ya rozaban el tope del 25 % hasta el nivel 10; el premio está en monedas y pociones.
+
+## 2026-12-28 · INTERIORES-01: iglesia y castillo por dentro (Claude coordinador)
+
+- **Iglesia.** Se entra por la puerta que da al camino: nave con bancos, retablo con tres santos de barro, púlpito, confesionario, vidrieras y velas de ofrenda. Dentro, el cura, la sacristana y una vecina.
+- **Castillo.** El salón crece y gana cocina, cuartel, biblioteca y sala del consejo, con sus puertas, muebles y cinco personas.
+- **Siete misiones**, en dos cadenas: «La puerta que no se cierra» y «Las llaves del castillo». Nombres, textos y recompensas son `PROPUESTA`. Desde la calle, el mapa señala la puerta del edificio donde vive cada quien.
+- **Luz de interior** más cálida en todas las casas y el banco: los rincones salían morados.
+- **Pruebas ajustadas:** la del estrado usa las medidas de la sala nueva y la de vecinos en la calle deja fuera a los que viven dentro.
+- Sin comprobar en Windows. Evidencia: `work/claude-lote29/qa/shots/int4.jpg`, `tests/world/interiores01_villa.test.ts`.
+
 ## 2026-12-28 · PASTO-BLOQUES-02, MARCOS-04, VENTANAS-01, AJUSTES-01 y DANO-02: pasto, ventanas, ajustes y daños (Claude coordinador)
 
 - **Pasto.** Villa Raspadura usa los bloques de césped de Codex en vez de las matas sueltas.

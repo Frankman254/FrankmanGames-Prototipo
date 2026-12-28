@@ -71,6 +71,12 @@ export interface GroundLook {
     keep?: boolean;
 }
 
+/** Piezas pintadas por un mismo aviso (`FxPieces.recorded`). */
+export interface PieceTicket {
+    air: { q: number; birth: number }[];
+    ground: { slot: number; end: number }[];
+}
+
 /** Medidas de una forma en el sombreador y su caja en metros locales (x hacia delante). */
 export function shapeBox(s: ShapeDef): { a: number; b: number; box: [number, number, number, number] } {
     switch (s.type) {
@@ -167,6 +173,7 @@ export class FxPieces {
     private nextGround = 0;
     private nextAir = 0;
     private airEnd = 0;
+    private record: PieceTicket | null = null;
     private dirtyFrom = -1;
     private dirtyCount = 0;
     private liveCount = 0;
@@ -276,6 +283,7 @@ export class FxPieces {
         const { a, b, box } = shapeBox(s);
         const birth = this.now + look.delay;
         this.groundEnd[slot] = birth + look.seconds;
+        this.record?.ground.push({ slot, end: birth + look.seconds });
         const cos = Math.cos(dir);
         const sin = Math.sin(dir);
         const seed = Math.random();
@@ -322,6 +330,28 @@ export class FxPieces {
         const d = this.ground.data;
         for (let v = 0; v < GROUND_VERTS; v++) d[(slot * GROUND_VERTS + v) * GROUND_STRIDE + 8] = 0.001;
         this.ground.upload(slot * GROUND_VERTS, GROUND_VERTS);
+    }
+
+    /** Guarda en una lista lo que pinte `draw`, para poder apagarlo antes de tiempo con `cut`. */
+    recorded(draw: () => void): PieceTicket {
+        const ticket: PieceTicket = { air: [], ground: [] };
+        const before = this.record;
+        this.record = ticket;
+        draw();
+        this.record = before;
+        return ticket;
+    }
+
+    /** Apaga las piezas de una lista que sigan siendo suyas (el hechizo se ha cortado). */
+    cut(ticket: PieceTicket): void {
+        for (const g of ticket.ground) this.endArea(g.slot, g.end);
+        const d = this.air.data;
+        for (const { q, birth } of ticket.air) {
+            const o = q * 4 * AIR_STRIDE;
+            if (Math.abs(d[o + 10]! - birth) > 1e-3) continue;
+            for (let i = 0; i < 4; i++) d[o + i * AIR_STRIDE + 20] = 0;
+            this.air.upload(q * 4, 4);
+        }
     }
 
     endOf(slot: number): number {
@@ -380,6 +410,7 @@ export class FxPieces {
         const q = this.nextAir;
         this.nextAir = (q + 1) % AIR_QUADS;
         this.airEnd = Math.max(this.airEnd, this.now + look.delay + look.seconds);
+        this.record?.air.push({ q, birth: this.now + look.delay });
         if (this.dirtyFrom < 0) this.dirtyFrom = q;
         this.dirtyCount = Math.min(AIR_QUADS, this.dirtyCount + 1);
         return q;

@@ -25,6 +25,7 @@ import type { AnimEvent } from '../world/anim';
 import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
 import { inDetailRange, type DetailDef } from '../world/detail';
+import { devVisual } from './devVisual';
 import { starOutline } from './starOutline';
 import { plateSize, type PlateSize } from './plateSize';
 import { VisualSlide } from './visualSlide';
@@ -88,6 +89,7 @@ export class EnemyView {
     private readonly outlineMat: StandardMaterial;
     private readonly fillMat: StandardMaterial;
     private readonly summonMat: StandardMaterial;
+    private readonly quietMat: StandardMaterial;
     private readonly barBgMat: StandardMaterial;
     private readonly barFillMat: StandardMaterial;
     private readonly healthTextMat: StandardMaterial;
@@ -109,6 +111,7 @@ export class EnemyView {
         this.proxyMat = flatMaterial(scene, 'enemyProxy', [1, 1, 1], 0);
         this.outlineMat = flatMaterial(scene, 'teleOutline', [0.95, 0.25, 0.2], 0.25);
         this.fillMat = flatMaterial(scene, 'teleFill', [1, 0.35, 0.2], 0.55);
+        this.quietMat = flatMaterial(scene, 'teleQuiet', [1, 0.2, 0.15], 0.13);
         this.summonMat = flatMaterial(scene, 'teleSummon', [0.7, 0.4, 1], 0.45);
         this.barBgMat = flatMaterial(scene, 'barBg', [0.1, 0.1, 0.1], 0.8);
         this.barFillMat = flatMaterial(scene, 'barFill', [0.9, 0.2, 0.2], 1);
@@ -513,23 +516,33 @@ export class EnemyView {
         }
         if (!t) return;
         if (!tv) {
-            tv = this.buildTelegraph(e.id, t, e.current.effect === 'summon');
+            tv = this.buildTelegraph(e.id, t, e.current.effect === 'summon', this.styled(e));
             this.telegraphs.set(e.id, tv);
         }
         const progress = Math.min(1, e.stateTime / e.current.telegraphSeconds);
         setFill(tv.fill, t.def, progress);
     }
 
-    private buildTelegraph(id: number, s: PlacedShape, summon: boolean): TelegraphVisual {
+    /** ¿Pinta ya su propio aviso (HZ-ENE-01)? Entonces la mancha roja baja y solo marca el avance. */
+    private styled(e: Enemy): boolean {
+        return (
+            devVisual().enemySpells !== 'actual' &&
+            e.current.effect !== 'trap' &&
+            !e.current.homing &&
+            e.def.spells.includes(e.current)
+        );
+    }
+
+    private buildTelegraph(id: number, s: PlacedShape, summon: boolean, styled = false): TelegraphVisual {
         const node = new TransformNode(`tele${id}`, this.scene);
         node.position.set(s.origin.x, this.groundY(s.origin.x, s.origin.y) + 0.08, s.origin.y);
         const outline = shapeMesh(this.scene, `teleOut${id}`, s.def);
         outline.parent = node;
-        outline.material = summon ? this.summonMat : this.outlineMat;
+        outline.material = styled ? this.quietMat : summon ? this.summonMat : this.outlineMat;
         const fill = shapeMesh(this.scene, `teleFill${id}`, s.def);
         fill.parent = node;
         fill.position.y += 0.01;
-        fill.material = summon ? this.summonMat : this.fillMat;
+        fill.material = styled ? this.quietMat : summon ? this.summonMat : this.fillMat;
         if (s.def.type === 'cone') node.rotation.y = -(s.dir - (s.def.angleDeg * Math.PI) / 360);
         else node.rotation.y = -s.dir;
         return { shape: s, node, fill };

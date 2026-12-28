@@ -88,7 +88,7 @@ export class SignatureFx {
     constructor(
         scene: Scene,
         private readonly signatures: Record<string, SpellSignature>,
-        private readonly height: (x: number, z: number) => number,
+        readonly height: (x: number, z: number) => number,
         private readonly posOf: (id: number, out: Vector3) => Vector3 | null,
     ) {
         this.pieces = new FxPieces(scene, height);
@@ -117,7 +117,7 @@ export class SignatureFx {
      * Pinta una pieza en (x, z). Con `shape`, `fill` reparte por el área real y cada tarjeta sale
      * cuando la alcanza el frente (`frontSeconds`).
      */
-    private piece(
+    piece(
         p: PieceDef,
         color: Rgb,
         x: number,

@@ -2023,7 +2023,409 @@
     "navidad_melchora": {"_estado": "PROPUESTA (Navidad, 2026-12-26): nombre, texto y sitio provisionales.", "navidad": true, "name": "Melchora Quirós", "title": "Cuidadora del árbol", "position": {"x": 7112, "y": 134.5}, "look": "elder", "model": "npc.anciana", "dialogue": {"entry": [{"node": "after", "conditions": [{"type": "quest", "questId": "n_estrella", "states": ["completed"]}]}, {"node": "hello"}], "nodes": {"hello": {"text": "Bienvenido a la plaza. Este árbol lo encendemos entre todos, pero este año cada noche amanece con menos luces.", "options": [{"text": "¿Quién se las lleva?", "next": "quien"}, {"text": "¿Qué hay en la isla?", "next": "isla"}]}, "quien": {"text": "Pregunta en los tres rincones. Al sur está Gaspar con su nacimiento, al oeste Baltasar cuida los faroles y al este Estrella vigila el hielo.", "options": [{"text": "Iré a verlos.", "next": null}]}, "isla": {"text": "El nacimiento es para quien empieza. A los diablicos no te acerques sin varios niveles encima, y al frío déjalo para el final.", "options": [{"text": "Gracias por el aviso.", "next": null}]}, "after": {"text": "Mírala allá arriba. Mientras esa estrella alumbre, aquí siempre hay sitio para ti.", "options": [{"text": "Hasta pronto.", "next": null}]}}}},
     "navidad_gaspar": {"_estado": "PROPUESTA (Navidad, 2026-12-26): nombre, texto y sitio provisionales.", "navidad": true, "name": "Gaspar Núñez", "title": "Pesebrista", "position": {"x": 7113.5, "y": 23.5}, "look": "elder", "model": "npc.anciano", "dialogue": {"entry": [{"node": "hello"}], "nodes": {"hello": {"text": "Yo moldeo las figuras con barro del río. De día se quedan quietas. De noche se bajan del pesebre y no conocen ni a su dueño.", "options": [{"text": "Entrar al nacimiento.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_nacimiento"}], "next": null}, {"text": "¿Por qué se despiertan?", "next": "porque"}, {"text": "Todavía no.", "next": null}]}, "porque": {"text": "Dentro hay un rey que hice demasiado grande. No cabía en el pesebre y se lo tomó a mal. Desde entonces los otros le hacen caso a él.", "options": [{"text": "Entrar al nacimiento.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_nacimiento"}], "next": null}, {"text": "Lo pensaré.", "next": null}]}}}},
     "navidad_baltasar": {"_estado": "PROPUESTA (Navidad, 2026-12-26): nombre, texto y sitio provisionales.", "navidad": true, "name": "Baltasar Ortega", "title": "Farolero", "position": {"x": 7019.5, "y": 116.5}, "look": "guard", "model": "npc.guardia_h", "dialogue": {"entry": [{"node": "hello"}], "nodes": {"hello": {"text": "Enciendo un farol y me apagan dos. Son diablicos: bailan, hacen ruido y mientras miras el baile te vacían la bolsa.", "options": [{"text": "Entrar a la cueva.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_robado"}], "next": null}, {"text": "¿Dónde esconden lo que roban?", "next": "donde"}, {"text": "Todavía no.", "next": null}]}, "donde": {"text": "Ahí mismo, detrás de mí. La cueva está llena de regalos con el nombre de otra gente. El Mayor duerme encima.", "options": [{"text": "Entrar a la cueva.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_robado"}], "next": null}, {"text": "Volveré más fuerte.", "next": null}]}}}},
-    "navidad_estrella": {"_estado": "PROPUESTA (Navidad, 2026-12-26): nombre, texto y sitio provisionales.", "navidad": true, "name": "Estrella Ríos", "title": "Vigía del hielo", "position": {"x": 7200.5, "y": 116.5}, "look": "guard", "model": "npc.guardia_m", "dialogue": {"entry": [{"node": "hello"}], "nodes": {"hello": {"text": "En el istmo no hiela, y sin embargo mira este suelo. El frío sale de ahí adentro y cada noche avanza un paso.", "options": [{"text": "Entrar a la cueva de hielo.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_hielo"}], "next": null}, {"text": "¿Qué hay adentro?", "next": "que"}, {"text": "Todavía no.", "next": null}]}, "que": {"text": "Animales que se quedaron dormidos en la nieve y despertaron siendo nieve. Y uno grande que no despierta del todo. Mejor que siga así, o que termine de una vez.", "options": [{"text": "Entrar a la cueva de hielo.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_hielo"}], "next": null}, {"text": "Volveré preparado.", "next": null}]}}}}
+    "navidad_estrella": {"_estado": "PROPUESTA (Navidad, 2026-12-26): nombre, texto y sitio provisionales.", "navidad": true, "name": "Estrella Ríos", "title": "Vigía del hielo", "position": {"x": 7200.5, "y": 116.5}, "look": "guard", "model": "npc.guardia_m", "dialogue": {"entry": [{"node": "hello"}], "nodes": {"hello": {"text": "En el istmo no hiela, y sin embargo mira este suelo. El frío sale de ahí adentro y cada noche avanza un paso.", "options": [{"text": "Entrar a la cueva de hielo.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_hielo"}], "next": null}, {"text": "¿Qué hay adentro?", "next": "que"}, {"text": "Todavía no.", "next": null}]}, "que": {"text": "Animales que se quedaron dormidos en la nieve y despertaron siendo nieve. Y uno grande que no despierta del todo. Mejor que siga así, o que termine de una vez.", "options": [{"text": "Entrar a la cueva de hielo.", "actions": [{"type": "enterDungeon", "floor": null, "dungeon": "navidad_hielo"}], "next": null}, {"text": "Volveré preparado.", "next": null}]}}}},
+    "iglesia_cura": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Anselmo Ríos",
+      "title": "Cura del pueblo",
+      "position": {
+        "x": 121.1,
+        "y": 103.5
+      },
+      "interior": {
+        "room": "iglesia",
+        "x": 9.7,
+        "y": 16.6
+      },
+      "look": "elder",
+      "model": "npc.anciano",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Pasa, pasa, que la puerta no se cierra ni cuando llueve. Aquí se viene a rezar, a llorar o a descansar del sol; yo no pregunto cuál de las tres.",
+            "options": [
+              {
+                "text": "¿Cuánto tiene esta iglesia?",
+                "next": "iglesia"
+              },
+              {
+                "text": "¿Y esos santos del retablo?",
+                "next": "santos"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "iglesia": {
+            "text": "Más que el castillo, aunque a doña Remedios no le guste oírlo. La levantaron entre todos, con cal de concha y madera de la bajura. Cada banco lo pagó una familia.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          },
+          "santos": {
+            "text": "Los hizo una alfarera de aquí, con el barro del mismo pozo. No tienen nombre en la base: ella decía que cada quien reconociera al suyo.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "iglesia_sacristana": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Justa Barría",
+      "title": "Sacristana",
+      "position": {
+        "x": 121.1,
+        "y": 103.5
+      },
+      "interior": {
+        "room": "iglesia",
+        "x": 2.75,
+        "y": 11.25
+      },
+      "look": "elder",
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "No me pises la alfombra con esas botas... bueno, písala, para eso está. Yo soy la que barre, prende y apaga.",
+            "options": [
+              {
+                "text": "¿De quién son todas esas velas?",
+                "next": "velas"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "velas": {
+            "text": "De quien tenga a alguien lejos. Una por el que se fue al monte, una por el que se embarcó. Cuando vuelve, viene y la apaga. Las que más me duelen son las que ya nadie viene a apagar.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "iglesia_vecina": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Nieves Cabrera",
+      "title": "Vecina",
+      "position": {
+        "x": 121.1,
+        "y": 103.5
+      },
+      "interior": {
+        "room": "iglesia",
+        "x": 13.6,
+        "y": 14.4
+      },
+      "look": "fisher",
+      "model": "npc.pescadora",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Shh... Estoy contando. Esta es la de mi marido, que anda por los llanos con las reses. Mientras no se consuma, él está bien.",
+            "options": [
+              {
+                "text": "¿Y si se consume?",
+                "next": "consume"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "consume": {
+            "text": "Prendo otra con la misma llama. Eso no es trampa: eso es paciencia.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "castillo_senora": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Remedios Ábrego",
+      "title": "Señora del castillo",
+      "position": {
+        "x": 114.6,
+        "y": 82
+      },
+      "interior": {
+        "room": "salon",
+        "x": 22,
+        "y": 21.1
+      },
+      "look": "elder",
+      "model": "npc.anciana",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Este salón se hizo para bailes y ahora sirve para escuchar quejas. Acércate, que desde aquí arriba no oigo bien.",
+            "options": [
+              {
+                "text": "¿Quién gobierna aquí?",
+                "next": "gobierna"
+              },
+              {
+                "text": "¿Ya no hay bailes?",
+                "next": "bailes"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "gobierna": {
+            "text": "Yo cuido las llaves. Gobernar, lo que se dice gobernar, lo hace la cocina: el día que Eufemia no sirve, este castillo se rinde solo.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          },
+          "bailes": {
+            "text": "Uno al año, cuando los caminos están tranquilos. El último fue hace cuatro. Saca tú la cuenta.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "castillo_capitan": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Rogelio Tejada",
+      "title": "Capitán de la guardia",
+      "position": {
+        "x": 114.6,
+        "y": 82
+      },
+      "interior": {
+        "room": "salon",
+        "x": 8.4,
+        "y": 18
+      },
+      "look": "guard",
+      "model": "npc.guardia_h",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Descansen... Ah, no eres de los míos. Entonces descansa tú, que ellos todavía no pueden.",
+            "options": [
+              {
+                "text": "¿Cuántos guardias hay?",
+                "next": "cuantos"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "cuantos": {
+            "text": "Tres camas, seis guardias. Mientras unos duermen, los otros caminan. La sargento Odila se queda con el pueblo y yo con lo que hay de la muralla para afuera.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "castillo_cocinera": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Eufemia Cabrera",
+      "title": "Cocinera",
+      "position": {
+        "x": 114.6,
+        "y": 82
+      },
+      "interior": {
+        "room": "salon",
+        "x": 3.9,
+        "y": 8.7
+      },
+      "look": "smith",
+      "model": "npc.herrera",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Si vienes a probar, agarra cuchara. Si vienes a mirar, estorbas menos allá en la puerta.",
+            "options": [
+              {
+                "text": "¿Qué hay en la olla?",
+                "next": "olla"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "olla": {
+            "text": "Sancocho. Ñame, mazorca, culantro y lo que haya nadado o corrido esta mañana. El secreto es no decirle a nadie el secreto.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "castillo_archivero": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Ifigenio Paz",
+      "title": "Archivero",
+      "position": {
+        "x": 114.6,
+        "y": 82
+      },
+      "interior": {
+        "room": "salon",
+        "x": 36,
+        "y": 18.9
+      },
+      "look": "apothecary",
+      "model": "npc.boticario",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Con cuidado, que ese estante se sostiene por costumbre. ¿Buscas algo, o solo huyes del calor?",
+            "options": [
+              {
+                "text": "¿Qué guardas aquí?",
+                "next": "guarda"
+              },
+              {
+                "text": "¿Y la mesa del mapa?",
+                "next": "mapa"
+              },
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          },
+          "guarda": {
+            "text": "Cuentas de cosecha, pleitos por cercas y tres libros que nadie devolvió a su dueño. La historia de un pueblo casi siempre es eso.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          },
+          "mapa": {
+            "text": "Está en la sala de al lado, en relieve. Los dos mares, la cordillera y nosotros en medio. Las banderitas las mueve el capitán; yo las devuelvo a su sitio.",
+            "options": [
+              {
+                "text": "Volver",
+                "next": "hello"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "castillo_guardia": {
+      "_estado": "PROPUESTA (INTERIORES-01, 2026-12-28): nombre, texto y sitio provisionales, pendientes del creador.",
+      "name": "Camila Rangel",
+      "title": "Guardia del portón",
+      "position": {
+        "x": 114.6,
+        "y": 82
+      },
+      "interior": {
+        "room": "salon",
+        "x": 19.6,
+        "y": 4
+      },
+      "look": "guard",
+      "model": "npc.guardia_m",
+      "dialogue": {
+        "entry": [
+          {
+            "node": "hello"
+          }
+        ],
+        "nodes": {
+          "hello": {
+            "text": "Bienvenida la gente de paz. La señora está al fondo; a la izquierda la cocina y el cuartel, a la derecha los papeles y la sala del consejo.",
+            "options": [
+              {
+                "text": "Quede con bien.",
+                "next": null
+              }
+            ]
+          }
+        }
+      }
+    }
   },
   "_pjh02": "PJ-H02 (2026-11-29): `model` elige el cuerpo nuevo (hombre o mujer) y la ropa por oficio, entradas `npc.*` de data/assets.json; también en los mercaderes con diálogo."
 }

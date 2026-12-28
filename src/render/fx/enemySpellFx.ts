@@ -4,8 +4,12 @@
 // `enemySignatures`); la forma y el tamaño son siempre los del aviso que ya decidió la simulación.
 import { Vector3 } from '@babylonjs/core';
 import type { SpellSignature } from '../../data/spellFxTypes';
+import { styleOf, type EnemyStyle, type EnemyStyleData } from '../../data/enemyStyles';
 import type { Enemy } from '../../sim/enemies';
 import type { PlacedShape } from '../../sim/shapes';
+import { devVisual } from '../devVisual';
+import { landEnemy, warnEnemy, type EnemyCast } from './enemyStyles';
+import type { PieceTicket } from './fxPieces';
 import type { SignatureFx } from './spellSignature';
 
 /** Segundos en los que un golpe al jugador cuenta como el del último hechizo soltado. */
@@ -16,7 +20,12 @@ interface Watch {
     attack: Enemy['current'];
     element: string;
     seen: number;
+    /** Estilo propio de la criatura (HZ-ENE-01), o null si se pinta como antes. */
+    own: { style: EnemyStyle; cast: EnemyCast; ticket: PieceTicket } | null;
 }
+
+/** Un llamado de refuerzos se distingue por su color, como su aviso del suelo. */
+const SUMMON: [number, number, number] = [0.7, 0.4, 1];
 
 export class EnemySpellFx {
     private readonly watch = new Map<number, Watch>();
@@ -27,6 +36,7 @@ export class EnemySpellFx {
         private readonly fx: SignatureFx,
         private readonly signatures: Record<string, SpellSignature>,
         private readonly ground: (x: number, z: number) => number,
+        private readonly styles: EnemyStyleData,
     ) {}
 
     /** Firma del hechizo que ese enemigo acaba de soltar (para pintar su golpe), o null. */
@@ -49,16 +59,52 @@ export class EnemySpellFx {
                 const element = e.current.element ?? elementOf(e);
                 const sig = this.signatures[element];
                 if (!sig) continue;
-                this.watch.set(e.id, { shape: e.telegraph, attack: e.current, element, seen: this.time });
-                this.cast({ ...sig, land: [] }, e, null);
+                if (w?.own) this.fx.pieces.cut(w.own.ticket);
+                const own = this.warn(e, e.telegraph, element, sig);
+                this.watch.set(e.id, { shape: e.telegraph, attack: e.current, element, seen: this.time, own });
+                if (!own) this.cast({ ...sig, land: [] }, e, null);
             } else if (w) {
                 this.watch.delete(e.id);
                 // Aturdido o muerto durante el aviso: el hechizo no llegó a salir.
                 if (e.state === 'attack' || e.state === 'recover') this.release(e, w);
+                else if (w.own) this.fx.pieces.cut(w.own.ticket);
             }
         }
-        for (const [id, w] of this.watch) if (this.time - w.seen > 1) this.watch.delete(id);
+        for (const [id, w] of this.watch)
+            if (this.time - w.seen > (w.own ? 0.1 : 1)) {
+                // Desapareció a mitad del aviso (murió y se retiró, o cambió la zona).
+                if (w.own) this.fx.pieces.cut(w.own.ticket);
+                this.watch.delete(id);
+            }
         for (const [id, r] of this.released) if (this.time - r.t > HIT_WINDOW) this.released.delete(id);
+    }
+
+    /** Aviso con el estilo de la criatura. Las trampas siguen como antes: no se delatan. */
+    private warn(e: Enemy, t: PlacedShape, element: string, sig: SpellSignature): Watch['own'] {
+        const chosen = devVisual().enemySpells;
+        const kit = this.styles.kits[element];
+        if (chosen === 'actual' || e.current.effect === 'trap' || !kit) return null;
+        const summon = e.current.effect === 'summon';
+        const style = summon
+            ? 'sello'
+            : chosen === 'criatura'
+              ? styleOf(this.styles, e.def.id, e.def.spells.indexOf(e.current))
+              : chosen;
+        const cast: EnemyCast = {
+            shape: t.def,
+            x: t.origin.x,
+            z: t.origin.y,
+            dir: t.dir,
+            ex: e.pos.x,
+            ez: e.pos.y,
+            lift: 1 + e.def.radius * 1.6,
+            color: summon ? SUMMON : sig.color,
+            ground: sig.area?.pattern ?? 'light',
+            kit,
+            seconds: e.current.telegraphSeconds,
+            homing: !!e.current.homing,
+        };
+        return { style, cast, ticket: this.fx.pieces.recorded(() => warnEnemy(this.fx, style, cast)) };
     }
 
     private release(e: Enemy, w: Watch): void {
@@ -68,7 +114,8 @@ export class EnemySpellFx {
         this.released.set(e.id, { sig: base, key: `enemy:${e.id}`, t: this.time });
         // El teledirigido ya lleva su proyectil; el suelo no recibe el golpe.
         if (w.attack.homing) return;
-        this.cast({ ...base, cast: [] }, e, w);
+        if (w.own) landEnemy(this.fx, w.own.style, w.own.cast);
+        else this.cast({ ...base, cast: [] }, e, w);
         const push = w.attack.push ?? 0;
         const extra = push === 0 ? null : this.signatures[push > 0 ? 'push' : 'pull'];
         if (extra) this.cast({ ...extra, cast: [] }, e, w);

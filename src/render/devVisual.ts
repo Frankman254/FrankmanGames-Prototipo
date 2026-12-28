@@ -3,6 +3,7 @@
 // en localStorage aparte de las opciones y avisan a quien escuche al cambiar.
 // Las cifras por defecto son PROPUESTA de arte; se afinan jugando.
 
+import { ENEMY_STYLES } from '../data/enemyStyles';
 import { AIM_SKIN_DEFAULT, AIM_SKINS, type AimSkinId } from './fx/aimSkins';
 export { AIM_SKINS, type AimSkinId } from './fx/aimSkins';
 import { LIGHT_MODES, type LightMode } from './lightModes';
@@ -73,6 +74,9 @@ export const CRIT_MARKS = [
 export type CritMarkStyle = (typeof CRIT_MARKS)[number];
 
 /** Cómo entra el aviso de crítico (`critPose` en `fx/critArt.ts`); «sello» es el de siempre. */
+/** HZ-ENE-01: quién decide el dibujo de los hechizos enemigos; `actual` es el de antes. */
+export const ENEMY_SPELL_LOOKS = ['criatura', ...ENEMY_STYLES, 'actual'] as const;
+export type EnemySpellLook = (typeof ENEMY_SPELL_LOOKS)[number];
 export const CRIT_MOTIONS = ['sello', 'moneda', 'resorte', 'zarpazo', 'latido', 'temblor'] as const;
 export type CritMotion = (typeof CRIT_MOTIONS)[number];
 
@@ -212,6 +216,8 @@ export interface DevVisual {
     fairyLight: boolean;
     /** HADA-01: luz sobre los enemigos más cercanos (prueba de iluminación). */
     enemyLight: boolean;
+    /** Dibujo de los hechizos enemigos: el de cada criatura, un estilo para todas o el de antes. */
+    enemySpells: EnemySpellLook;
     /** Skin del indicador de apuntado (OMP-POL-12): marcador, trayectoria y aro de aterrizaje. */
     aimSkin: AimSkinId;
 }
@@ -253,6 +259,7 @@ export const DEV_VISUAL_DEFAULTS: DevVisual = {
     heroLight: true,
     fairyLight: true,
     enemyLight: false,
+    enemySpells: 'criatura',
     aimSkin: AIM_SKIN_DEFAULT,
 };
 
@@ -338,6 +345,7 @@ export function normalizeDevVisual(raw: unknown): DevVisual {
         heroLight: typeof o.heroLight === 'boolean' ? o.heroLight : d.heroLight,
         fairyLight: typeof o.fairyLight === 'boolean' ? o.fairyLight : d.fairyLight,
         enemyLight: typeof o.enemyLight === 'boolean' ? o.enemyLight : d.enemyLight,
+        enemySpells: pick('enemySpells', ENEMY_SPELL_LOOKS, d.enemySpells),
         aimSkin: pick('aimSkin', AIM_SKINS.map((s) => s.id) as AimSkinId[], d.aimSkin),
     };
 }

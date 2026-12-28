@@ -46,6 +46,8 @@ const GROUP_COVERED = new Set([
   'duende_tirapiedras_reb17.glb', 'duende_escondedor.glb', 'duende_ladron.glb',
   // validar_comejenes.py -- practica y validar_templo_practica.py (SACO-01)
   'saco_practica.glb', 'templo_practica_interior.glb',
+  // validar_interiores_villa.py (INTERIORES-01)
+  'iglesia_interior.glb', 'castillo_interior.glb',
   // validar_flora_rebanada.py (REB-20; valida también la piedra)
   'piedra_rebanada.glb',
   // validar_brujas_sirena.py

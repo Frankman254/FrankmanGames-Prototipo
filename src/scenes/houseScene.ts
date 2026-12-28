@@ -35,6 +35,7 @@ import {
     navidadPiedra,
     navidadSolids,
 } from '../world/navidad';
+import { CASTILLO, IGLESIA } from '../world/interioresVilla';
 import { surfaceHeight, type Platform } from '../world/steps';
 import type { SwitchableHeightField } from '../world/switchableGround';
 import type { BankHost } from './bankScene';
@@ -90,6 +91,11 @@ export function castleGate(p: HouseProp): HouseDoor {
     return { ...base, door: { x: p.x - Math.sin(a) * CASTLE_GATE_REACH, y: p.y - Math.cos(a) * CASTLE_GATE_REACH } };
 }
 
+/** La iglesia se modeló con la fachada en +Z, al revés que las casas. */
+export function churchDoor(p: HouseProp): HouseDoor {
+    return houseDoor({ ...p, rotDeg: p.rotDeg + 180 });
+}
+
 /** Metros hasta los que un clic alcanza la boca de una mazmorra de la isla. */
 const MOUTH_CLICK = 30;
 const REACH = 1.6;
@@ -98,6 +104,7 @@ type RoomId =
     | 'hogar'
     | 'taller'
     | 'salon'
+    | 'iglesia'
     | 'casa'
     | 'casaEspejo'
     | 'barriada'
@@ -195,15 +202,22 @@ export const ROOMS: Record<RoomId, Room> = {
     },
     salon: {
         name: 'Gran salón del castillo',
-        width: 24,
-        depth: 22,
-        zoom: 18,
-        solids: [
-            ...[6, 18].flatMap((x) => [6, 11, 16].map((z) => ({ x, z, w: 1.4, d: 1.4 }))),
-            // Solo el trono bloquea: al estrado se sube por sus gradas.
-            { x: 12, z: 20.5, w: 1.5, d: 1 },
-        ],
-        platforms: [{ x: 12, z: 19.85, w: 6, d: 3.7, height: 0.72, run: 1.5, steps: 3 }],
+        width: CASTILLO.ancho,
+        depth: CASTILLO.fondo,
+        zoom: 16,
+        // INTERIORES-01: el salón con su cocina, su cuartel, su biblioteca y la sala del consejo.
+        model: 'castillo_interior',
+        solids: CASTILLO.solids,
+        platforms: CASTILLO.platforms,
+    },
+    iglesia: {
+        name: 'Iglesia de Villa Raspadura',
+        width: IGLESIA.ancho,
+        depth: IGLESIA.fondo,
+        zoom: 13,
+        model: 'iglesia_interior',
+        solids: IGLESIA.solids,
+        platforms: IGLESIA.platforms,
     },
     casa: casaRoom(false),
     casaEspejo: casaRoom(true),
@@ -276,7 +290,16 @@ type Target =
     | { action: 'station'; pos: Vec2; profession: string };
 
 /** Color (y textura de assets/textures/) de cada material de los interiores. */
-const MATERIALS: Record<string, { rgb: [number, number, number]; texture?: string; crisp?: boolean }> = {
+const MATERIALS: Record<
+    string,
+    {
+        rgb: [number, number, number];
+        texture?: string;
+        crisp?: boolean;
+        /** Luz propia: brasas y vidrieras. */
+        glow?: [number, number, number];
+    }
+> = {
     boards: { rgb: [0.52, 0.36, 0.22], texture: 'tablas' },
     plaster: { rgb: [0.82, 0.75, 0.63], texture: 'yeso' },
     wood: { rgb: [0.42, 0.26, 0.14], texture: 'madera' },
@@ -294,6 +317,27 @@ const MATERIALS: Record<string, { rgb: [number, number, number]; texture?: strin
     carpet: { rgb: [1, 1, 1], texture: 'patron_rombos_dorado', crisp: true },
     hallBand: { rgb: [1, 1, 1], texture: 'patron_anidados_dorado', crisp: true },
     hallBanner: { rgb: [1, 1, 1], texture: 'patron_estrella_dorado', crisp: true },
+    // INTERIORES-01: iglesia y castillo.
+    lime: { rgb: [0.93, 0.89, 0.8], texture: 'yeso' },
+    tile: { rgb: [0.72, 0.5, 0.38], texture: 'baldosa' },
+    trim: { rgb: [0.74, 0.7, 0.62], texture: 'muro' },
+    darkwood: { rgb: [0.27, 0.16, 0.09], texture: 'madera' },
+    leaf: { rgb: [0.24, 0.42, 0.17] },
+    flowerRed: { rgb: [0.78, 0.17, 0.2] },
+    flowerYellow: { rgb: [0.93, 0.69, 0.17] },
+    wine: { rgb: [0.44, 0.09, 0.14] },
+    niche: { rgb: [0.12, 0.24, 0.33] },
+    glassGreenCloth: { rgb: [0.17, 0.36, 0.27] },
+    water: { rgb: [0.2, 0.45, 0.55] },
+    steel: { rgb: [0.62, 0.65, 0.68] },
+    leather: { rgb: [0.42, 0.24, 0.13] },
+    burlap: { rgb: [0.66, 0.53, 0.34] },
+    rope: { rgb: [0.62, 0.49, 0.3] },
+    ember: { rgb: [0.9, 0.35, 0.1], glow: [0.95, 0.32, 0.06] },
+    glassRed: { rgb: [0.75, 0.13, 0.14], glow: [0.55, 0.07, 0.08] },
+    glassAmber: { rgb: [0.95, 0.65, 0.2], glow: [0.75, 0.45, 0.1] },
+    glassBlue: { rgb: [0.15, 0.36, 0.72], glow: [0.08, 0.24, 0.55] },
+    glassGreen: { rgb: [0.16, 0.55, 0.3], glow: [0.07, 0.38, 0.18] },
 };
 
 /** Piezas de `interiores.glb` de cada sala, con su material. */
@@ -323,16 +367,8 @@ const ROOM_PIECES: Record<RoomId, ReadonlyArray<readonly [string, string]>> = {
         ['taller_fragua', 'stone'],
         ['taller_brasas', 'lamp'],
     ],
-    salon: [
-        ['salon_suelo', 'flagstone'],
-        ['salon_paredes', 'stone'],
-        ['salon_piedra', 'stone'],
-        ['salon_alfombra', 'carpet'],
-        ['salon_cenefa', 'hallBand'],
-        ['salon_estandartes', 'hallBanner'],
-        ['salon_dorado', 'gilt'],
-        ['salon_brasas', 'lamp'],
-    ],
+    salon: [],
+    iglesia: [],
     casa: [],
     casaEspejo: [],
     barriada: [],
@@ -369,6 +405,7 @@ export class HouseScene {
         castles: readonly HouseProp[] = [],
         creatorHouses: readonly CreatorHouseProp[] = [],
         fisherHouses: readonly HouseProp[] = [],
+        churches: readonly HouseProp[] = [],
     ) {
         const scene = host.view.scene;
         this.exterior = new TransformNode('house-exterior', scene);
@@ -380,7 +417,7 @@ export class HouseScene {
             m.parent = this.exterior;
             m.material = wood;
             // En las casas se ve la puerta del modelo, con su contorno; aquí solo se recibe el clic.
-            if (name === 'house-door' || name === 'creator-house-door' || name === 'fisher-house-door')
+            if (['house-door', 'creator-house-door', 'fisher-house-door', 'church-door'].includes(name))
                 m.visibility = 0;
             else goldOutline(m);
             this.targets.set(m, { action: 'enter', pos: d.outside, door: d, room });
@@ -391,6 +428,7 @@ export class HouseScene {
         for (const p of creatorHouses) this.creatorDoor(door, p);
         // CDX-PN1-03: la puerta del taller de pescadores tiene el paso de 1,35 m del modelo.
         for (const p of fisherHouses) door('fisher-house-door', houseDoor(p), 1.35, 2.2, 'pescadores');
+        for (const p of churches) door('church-door', churchDoor(p), 2.4, 3, 'iglesia');
         for (const id of Object.keys(ROOMS) as RoomId[]) this.buildRoom(id);
         this.door = door;
     }
@@ -418,6 +456,7 @@ export class HouseScene {
         castles: readonly HouseProp[],
         creatorHouses: readonly CreatorHouseProp[] = [],
         fisherHouses: readonly HouseProp[] = [],
+        churches: readonly HouseProp[] = [],
     ): void {
         if (!this.door) return;
         for (const mesh of [...this.targets.keys()]) {
@@ -428,6 +467,7 @@ export class HouseScene {
         for (const p of castles) this.door!('castle-gate', castleGate(p), 4.4, 4.6, 'salon');
         for (const p of creatorHouses) this.creatorDoor(this.door, p);
         for (const p of fisherHouses) this.door!('fisher-house-door', houseDoor(p), 1.35, 2.2, 'pescadores');
+        for (const p of churches) this.door!('church-door', churchDoor(p), 2.4, 3, 'iglesia');
     }
 
     get inside(): boolean {
@@ -570,6 +610,9 @@ export class HouseScene {
         this.rooms.get(id)!.setEnabled(true);
         this.host.switchInside(true, room.outdoor);
         this.setRelief(room.platforms);
+        // INTERIORES-01: los vecinos que viven en esta sala.
+        for (const n of Object.values(w.content.npcs))
+            if (n.interior?.room === id) w.placeInteriorNpc(n.id, n.merchantId, n.interior);
         this.host.install(w);
         this.host.view.rig.jumpTo(room.zoom);
         return true;
@@ -865,6 +908,16 @@ export class HouseScene {
                     doNotInstantiate: true,
                 });
                 for (const node of entries.rootNodes) node.parent = turn;
+                // INTERIORES-01: las piezas llamadas `<qué>@<material>` toman aquí su material; cada
+                // sala lleva copia propia, porque el recorte de muros se engancha al material.
+                const own = new Map<string, StandardMaterial>();
+                for (const node of entries.rootNodes)
+                    for (const m of node.getChildMeshes(false)) {
+                        const name = /@([A-Za-z]+)/.exec(m.name)?.[1];
+                        if (!name || !MATERIALS[name]) continue;
+                        if (!own.has(name)) own.set(name, this.material(name).clone(`${root.name}-${name}`));
+                        m.material = own.get(name)!;
+                    }
                 const mats = new Set<NonNullable<Mesh['material']>>();
                 for (const node of entries.rootNodes)
                     for (const m of node.getChildMeshes(false)) {
@@ -902,6 +955,7 @@ export class HouseScene {
             m = solidMaterial(this.host.view.scene, `house-${name}`, def.rgb);
             if (def.texture) m.diffuseTexture = staticTexture(this.host.view.scene, def.texture, def.crisp);
             if (name === 'lamp') m.emissiveColor.set(1, 0.72, 0.35);
+            if (def.glow) m.emissiveColor.set(...def.glow);
             this.materials.set(name, m);
         }
         return m;

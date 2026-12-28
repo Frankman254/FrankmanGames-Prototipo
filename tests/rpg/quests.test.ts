@@ -79,7 +79,10 @@ describe('misiones: datos', () => {
         // SACO-01: los `practice` viven dentro del templo de práctica; los `navidad`, en su isla aparte.
         const fuera = (id: string): boolean =>
             id.endsWith('_igu') || id.endsWith('_ped') || id.endsWith('_sab') || id === 'crypt_warden' || id === 'cueva_warden'; // PN1-26c (2026-12-20): guardián en la boca de la Cueva.
-        for (const n of Object.values(content().npcs).filter((x) => !fuera(x.id) && !x.crypt && !x.practice && !x.navidad)) {
+        // INTERIORES-01: los `interior` viven dentro de la iglesia o del castillo; `position` es su puerta.
+        for (const n of Object.values(content().npcs).filter(
+            (x) => !fuera(x.id) && !x.crypt && !x.practice && !x.navidad && !x.interior,
+        )) {
             expect(Math.hypot(n.position.x - 128, n.position.y - 128), n.id).toBeLessThan(25);
         }
     });
