@@ -23,6 +23,7 @@ import type { AnimState } from '../../world/rigs';
 import type { AssetCache } from '../assetCache';
 import type { CharacterModel, PlayOptions } from './characterModel';
 import ajusteEquipo from '../../../data/art/ajusteEquipo.json';
+import posesManos from '../../../data/art/poses_manos.json';
 import {
     attachFitted,
     attachHeld,
@@ -40,14 +41,17 @@ import { SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinne
 import { cordClipFor } from './setCordsMath';
 import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
-import { handGrips } from './gripPose';
-import { HandGrip } from './handGrip';
+import { freeProfile, handGrips, handProfiles } from './gripPose';
+import { HandGrip, type BakedHands } from './handGrip';
 import { RestGestures } from './restGestures';
 import { dropsHair, hoodHairDrops } from './headHair';
 import { SecondaryPhysics, DEFAULT_CHAIN_CONFIG, type Vec3 } from './secondaryPhysics';
 
 /** Tabla de ajuste de las piezas a medida (EQ-10), por GLB (nombre sin `.glb`) y hueso. */
 const FIT = ajusteEquipo as unknown as Readonly<Record<string, Readonly<Record<string, BoneFit>>>>;
+
+/** Dedos medidos de cada héroe (CDX-MANOS-01), por GLB (nombre sin `.glb`). */
+const HANDS = posesManos.heroes as unknown as Readonly<Record<string, BakedHands>>;
 
 type GltfEntry = Extract<AssetEntry, { kind: 'gltf' }>;
 type Palette = GltfEntry['palettes'][string];
@@ -242,9 +246,10 @@ export class GltfCharacter implements CharacterModel {
                 // PERS-PUL-01: los dedos se cierran según el arma; los ejes se miden en reposo.
                 if (look && isVroidHero(entry.file)) {
                     if (name !== 'player') for (const skeleton of inst.skeletons) skeleton.returnToRest();
-                    const grip = new HandGrip(this.joints);
+                    const heroKey = entry.file.replace(/^.*\//, '').replace(/\.glb$/, '');
+                    const grip = new HandGrip(this.joints, HANDS[heroKey] ?? null);
                     if (grip.ok) {
-                        grip.set(handGrips(look.weapon, look.offhand));
+                        grip.set(handGrips(look.weapon, look.offhand), handProfiles(look.weapon, look.offhand));
                         this.handGrip = grip;
                         if (!this.poseObserver)
                             this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() =>
@@ -306,10 +311,14 @@ export class GltfCharacter implements CharacterModel {
         const skinnedDrop = new Set<string>();
         if (root) {
             for (const setId of SKINNED_SETS) {
-                const wanted = new Set(items.filter((i) => i.startsWith(`${setId}_`)));
+                // Lo de la izquierda también puede ser del conjunto (dos bastones, CDX-PJ-05).
+                const wanted = new Set([...items, look.offhandItem ?? ''].filter((i) => i.startsWith(`${setId}_`)));
                 const url = wanted.size > 0 ? skinnedSetUrl(setId, heroKey) : undefined;
                 if (!url) continue;
-                const set = await SkinnedSet.mount(scene, url, name, wanted, this.inner, this.joints, root);
+                const set = await SkinnedSet.mount(scene, url, name, wanted, this.inner, this.joints, root, {
+                    R: look.weaponItem ?? null,
+                    L: look.offhandItem ?? null,
+                });
                 if (this.disposed) {
                     set?.dispose();
                     return;
@@ -378,7 +387,7 @@ export class GltfCharacter implements CharacterModel {
             const hold = this.handGrip?.holdMatrix(side, kind) ?? undefined;
             const gripped = this.handGrip?.holdMatrix(side, kind, true) ?? undefined;
             const own =
-                item && fitted.has(item)
+                item && (slot === 'offhand' ? this.skinnedSets.some((s) => s.leftItem === item) : fitted.has(item))
                     ? true
                     : item && hand
                       ? await attachHeld(scene, item, hand, name, hold, gripped)
@@ -451,6 +460,11 @@ export class GltfCharacter implements CharacterModel {
             out.push({ slot, item, joint, local });
         }
         return out;
+    }
+
+    /** Velocidad natural del clip de caminar: la medida o, sin ella, la de correr por las duraciones. */
+    get walkSpeed(): number {
+        return this.entry.walkSpeed ?? this.entry.runSpeed * (this.clipSeconds('run') / this.clipSeconds('walk'));
     }
 
     get state(): AnimState | null {
@@ -672,10 +686,7 @@ export class GltfCharacter implements CharacterModel {
             // mismo paso más lento, así que su velocidad natural es la proporción de
             // duraciones (medido en los GLB: 0,667 s correr / 1,067 s caminar). Sin
             // clip propio (c.key==='run') sigue valiendo la regla antigua.
-            const natural =
-                c.key === 'walk' && this.groups.has('walk')
-                    ? this.entry.runSpeed * (this.clipSeconds('run') / this.clipSeconds('walk'))
-                    : this.entry.runSpeed;
+            const natural = c.key === 'walk' && this.groups.has('walk') ? this.walkSpeed : this.entry.runSpeed;
             c.group.speedRatio = Math.min(this.entry.maxAnimRate, Math.max(0.3, moveSpeed / natural));
         }
         const curW = this.fadePrevious(dt, 1);
@@ -832,6 +843,7 @@ export class GltfCharacter implements CharacterModel {
     private applyPoseAndSecondary(): void {
         if (this.pose) this.riderPose?.apply(this.poseMount, this.cur?.state === 'idle' && !this.gesture);
         this.rest?.apply();
+        this.handGrip?.setFree(this.gesture || this.pose ? null : freeProfile(this.cur?.state ?? null));
         this.handGrip?.apply();
         // Cintas y falda del ajuar con piel, al compás del clip que suena.
         if (this.skinnedSets.length > 0) {

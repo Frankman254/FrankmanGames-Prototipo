@@ -191,3 +191,36 @@ export function handGrips(weapon: string, offhand: string): { R: GripPose | null
     if (weapon === 'bow') return { R: BOW_DRAW_POSE, L: w };
     return { R: w, L: o };
 }
+
+/** CDX-MANOS-01: posturas de dedos que trae medida cada héroe en `data/art/poses_manos.json`. */
+export type HandProfile =
+    'libre' | 'accion' | 'empunadura' | 'ligera' | 'pinza' | 'abierta' | 'cuerda' | 'gatillo' | 'asa';
+
+export const PROFILES: Readonly<Record<string, HandProfile>> = {
+    sword: 'empunadura',
+    axe: 'empunadura',
+    mace: 'empunadura',
+    dagger: 'pinza',
+    wand: 'pinza',
+    greatsword: 'ligera',
+    hammer: 'ligera',
+    spear: 'ligera',
+    staff: 'ligera',
+    bow: 'ligera',
+    orb: 'abierta',
+    crossbow: 'gatillo',
+    shield: 'asa',
+    buckler: 'asa',
+};
+
+/** Postura medida de cada mano; `null` = mano libre. Mismo reparto que `handGrips`. */
+export function handProfiles(weapon: string, offhand: string): { R: HandProfile | null; L: HandProfile | null } {
+    if (weapon === 'bow') return { R: 'cuerda', L: PROFILES.bow! };
+    return { R: PROFILES[weapon] ?? null, L: PROFILES[offhand] ?? null };
+}
+
+/** Postura de la mano libre según el movimiento; `null` la deja como la anima el clip. */
+export function freeProfile(state: string | null): 'libre' | 'accion' | null {
+    if (state === 'idle' || state === 'walk' || state === 'run') return 'libre';
+    return state === 'cast' ? 'accion' : null;
+}

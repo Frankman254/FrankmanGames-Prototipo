@@ -381,7 +381,7 @@ export class CharacterPreview {
     private stride(m: CharacterModel): number {
         const run = m.runSpeed ?? 0;
         if (m.state === 'run') return run;
-        if (m.state === 'walk') return run * (m.clipSeconds('run') / m.clipSeconds('walk'));
+        if (m.state === 'walk') return m.walkSpeed ?? run * (m.clipSeconds('run') / m.clipSeconds('walk'));
         return 0;
     }
 

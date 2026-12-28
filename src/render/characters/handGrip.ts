@@ -6,10 +6,15 @@
 // cierre), porque los clips del cuerpo los mueven a su aire; la muñeca se suma a lo que anima el
 // clip, que sí la mueve en cada fotograma.
 import { Matrix, Quaternion, TransformNode, Vector3, type Node } from '@babylonjs/core';
-import { FINGERS, GRIP_POSES, type Finger, type GripPose } from './gripPose';
+import { FINGERS, GRIP_POSES, type Finger, type GripPose, type HandProfile } from './gripPose';
 import { holdBasis, holdModeOf, holdTiltOf, palmToward, type V3 } from './holdPlacement';
 
 const DEG = Math.PI / 180;
+
+/** Dedos medidos por héroe (CDX-MANOS-01): mano → postura → hueso → giro local [x, y, z, w]. */
+export type BakedHands = Readonly<
+    Record<'L' | 'R', Readonly<Partial<Record<HandProfile, Readonly<Record<string, readonly number[]>>>>>>
+>;
 
 interface Phalanx {
     node: TransformNode;
@@ -68,9 +73,15 @@ function localAxes(wrist: TransformNode, along: Vector3, palm: Vector3, thumb: V
 export class HandGrip {
     private readonly hands = new Map<'L' | 'R', Hand>();
     private poses: { R: GripPose | null; L: GripPose | null } = { R: null, L: null };
+    private profiles: { R: HandProfile | null; L: HandProfile | null } = { R: null, L: null };
+    /** Postura de las manos que no llevan nada (la pone quien sabe qué clip suena). */
+    private free: HandProfile | null = null;
 
     /** Se construye con el esqueleto en reposo (recién instanciado, antes del primer clip). */
-    constructor(joints: ReadonlyMap<string, Node>) {
+    constructor(
+        joints: ReadonlyMap<string, Node>,
+        private readonly baked: BakedHands | null = null,
+    ) {
         for (const side of ['L', 'R'] as const) {
             const hand = this.buildHand(joints, side);
             if (hand) this.hands.set(side, hand);
@@ -167,8 +178,28 @@ export class HandGrip {
     }
 
     /** Postura de cada mano; `null` devuelve esa mano a lo que anima el clip. */
-    set(poses: { R: GripPose | null; L: GripPose | null }): void {
+    set(
+        poses: { R: GripPose | null; L: GripPose | null },
+        profiles: { R: HandProfile | null; L: HandProfile | null } = { R: null, L: null },
+    ): void {
         this.poses = poses;
+        this.profiles = profiles;
+    }
+
+    setFree(profile: HandProfile | null): void {
+        this.free = profile;
+    }
+
+    /** Dedos medidos del héroe para esa postura; `false` si no los trae. */
+    private applyBaked(side: 'L' | 'R', hand: Hand, profile: HandProfile | null): boolean {
+        const table = profile ? this.baked?.[side]?.[profile] : undefined;
+        if (!table) return false;
+        for (const [f, chain] of hand.fingers)
+            chain.forEach((ph, i) => {
+                const q = table[`${f}_0${i + 1}${side}`];
+                if (q) ph.node.rotationQuaternion!.copyFromFloats(q[0]!, q[1]!, q[2]!, q[3]!);
+            });
+        return true;
     }
 
     /** Cada fotograma, tras las animaciones. */
@@ -176,12 +207,14 @@ export class HandGrip {
         for (const [side, hand] of this.hands) {
             const pose = this.poses[side];
             if (!pose) {
-                if (hand.active) this.release(hand);
+                if (this.applyBaked(side, hand, this.free)) hand.active = true;
+                else if (hand.active) this.release(hand);
                 continue;
             }
             hand.active = true;
+            const measured = this.applyBaked(side, hand, this.profiles[side]);
             for (const f of FINGERS) {
-                const chain = hand.fingers.get(f) ?? [];
+                const chain = measured ? [] : (hand.fingers.get(f) ?? []);
                 chain.forEach((ph, i) => {
                     const q = ph.node.rotationQuaternion!;
                     Quaternion.RotationAxisToRef(ph.curlAxis, (pose.curl[f][i] ?? 0) * DEG, tmpQ);

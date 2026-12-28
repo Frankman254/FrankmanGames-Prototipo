@@ -6,6 +6,10 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Modelos de Codex integrados (2026-12-28)
+
+Manos soldadas y dedos por tipo de arma en los seis héroes, carrera y paso nuevos, 66 armas con agarre común, Diablica Espeja con uno o dos bastones y once enemigos remodelados. Visto en Electron con el Cazador; falta la revisión del creador y Windows.
+
 ## Mapa y rendimiento en los pueblos (2026-12-28)
 
 - Pasar el ratón por un icono, un enemigo, un vecino o una zona del mapa o del minimapa enseña una ficha (`src/ui/map/mapThings.ts`, `mapCard.ts`). Hay zoom con rueda y botones en todos los mapas; la Barriada y Navidad se ven con el suyo.

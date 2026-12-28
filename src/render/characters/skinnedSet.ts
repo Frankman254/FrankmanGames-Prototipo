@@ -51,6 +51,11 @@ export function pieceItemId(nodeName: string): string | null {
     return n.slice(4).replace(/__.*$/, '').replace(/_primitive\d+$/, '').replace(/\.\d+$/, '');
 }
 
+/** Copia de la pieza hecha para la mano izquierda (dos bastones iguales, CDX-PJ-05). */
+export function isLeftPiece(nodeName: string): boolean {
+    return /__izq(_primitive\d+)?(\.\d+)?$/.test(nodeName);
+}
+
 /** Ropa del héroe que tapa cada hueco del ajuar con piel. */
 export const SKINNED_DROPS: Readonly<Record<string, readonly string[]>> = {
     chest: ['Ropa'],
@@ -84,6 +89,8 @@ export class SkinnedSet {
     private readonly panelBasis = new Map<string, Matrix>();
     private hipsRest: Matrix | null = null;
     private hipsRestHead = 0;
+    /** Objeto que este ajuar pinta en la mano izquierda. */
+    leftItem: string | null = null;
     private levels: CordLevels = cordLevels(null);
 
     private constructor(
@@ -106,6 +113,7 @@ export class SkinnedSet {
         parent: TransformNode,
         heroJoints: ReadonlyMap<string, Node>,
         gltfRoot: TransformNode,
+        held: { R: string | null; L: string | null } = { R: null, L: null },
     ): Promise<SkinnedSet | null> {
         // La cadera en reposo se mide antes de esperar al archivo: luego la animación ya la movió.
         const hips = heroJoints.get('hips') as TransformNode | undefined;
@@ -118,11 +126,16 @@ export class SkinnedSet {
         for (const g of inst.animationGroups) g.dispose();
         const meshes: AbstractMesh[] = [];
         const items = new Set<string>();
+        let leftItem: string | null = null;
         for (const r of inst.rootNodes) {
             r.parent = parent;
             for (const m of r.getChildMeshes(false)) {
                 const id = pieceItemId(m.name);
-                if (id && wanted.has(id)) {
+                // Lo de mano va en la que lo lleva: la copia `__izq` solo si está en la izquierda.
+                const left = isLeftPiece(m.name);
+                const inHand = left || /_staff$/.test(id ?? '') ? id === (left ? held.L : held.R) : true;
+                if (id && wanted.has(id) && inHand) {
+                    if (left) leftItem = id;
                     meshes.push(m);
                     items.add(id);
                     m.isPickable = false;
@@ -142,6 +155,7 @@ export class SkinnedSet {
                 if (hero instanceof TransformNode) bone.linkTransformNode(hero);
             }
         const set = new SkinnedSet(inst, meshes, items, heroJoints, gltfRoot);
+        set.leftItem = leftItem;
         set.measureRest(hipsRest);
         return set;
     }

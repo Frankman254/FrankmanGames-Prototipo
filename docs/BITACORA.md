@@ -10,6 +10,15 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Pendiente: ajustar cuatro (Choque en la plaza, Ancón, Raíces de la cripta y Donde no llega la luz, rápidas). Las nueve que el creador quiere cambiar siguen como estaban.
 - Sin comprobar en Windows. Evidencia: `work/claude-aud-estudio/musica_antes_y_despues.html`, `work/claude-aud-integrar/`.
 
+## 2026-12-28 · CDX-INTEGRA-01: manos, carrera, armas, Diablica y once enemigos de Codex (Claude coordinador)
+
+- **Manos.** Muñeca y palma soldadas en los seis héroes; dedos medidos para cada tipo de arma, relajados al andar sin arma y con postura propia al lanzar. Viven en `data/art/poses_manos.json`.
+- **Correr y andar.** Animaciones nuevas y ritmo ajustado: en Electron el pie apoyado se desplaza a 0,47 m/s corriendo a 6, y a 0,09 m/s andando a 0,92.
+- **Armas y Diablica Espeja.** 66 armas con el mismo punto de agarre, blusa y banda nuevas, y dos bastones a la vez (antes, una sola pieza para las dos manos).
+- **Enemigos.** Cuatro comejenes, tres duendes, tres ranas y el sapo. Solo una rana tiene enemigo hoy (Sapito de cuerda); las otras tres piezas esperan uno.
+- **Prueba corregida, `jl259_glbValidator`.** El contador de triángulos se saltaba las piezas guardadas en la posición 0 y por eso el Comejenal Mayor viejo (16.624) pasaba. Arreglado el contador, se añaden dos familias con tope propio, `jefes` (15.000) y `aspectos` (30.000), para tres modelos que ya estaban en el juego. El Comejenal Mayor nuevo tiene menos triángulos que el viejo.
+- Pruebas nuevas: `cdxManos01_perfiles`. Sin comprobar en Windows; en Electron solo se ha visto con el Cazador. Evidencia: `work/claude-lote29/qa/shots/` (`cx`, `cz`, `mu`, `en`, `ed`, `co`).
+
 ## 2026-12-28 · WIN-02, MAPA-02 y MARCOS-03: pueblos más ligeros, mapa con información y marco solo donde toca (Claude coordinador)
 
 - **Rendimiento.** Villa Raspadura, mismo encuadre, 1920 × 1080, en el Mac y en desarrollo: de 31–35 a 49–50 fps; CPU por cuadro de 28–30 a 19,5 ms; piezas dibujadas de 1.621 a 788. El gasto no era el mundo abierto en sí, sino las plantas y el pasto de alrededor repartidos en demasiadas piezas. También se ahorra en vecinos y peces lejanos y en el repaso de la barra de hechizos. **Sin medir en Windows.**
@@ -1421,3 +1430,39 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 
 - Carrera a 1,4 ciclos/s, 4,40 m por ciclo y avance natural propuesto de 6,16 m/s. Se midió 0,34 mm de deslizamiento máximo en apoyo plano en una reproducción del GLB a 600 muestras por ciclo. Los cuerpos activos traían un clip de 0,967 s. Entrega para los seis héroes en `work/codex-cdxpj06/`, con editables Blender y el antes y después en Electron.
 - El injerto conserva las mallas y los otros 17 clips y ya se probó sobre la Vanguardia con las manos reparadas. Pendiente de Claude mantener la cadencia de caminata y revisar capas equipadas y transiciones a cámara de juego. Autoría FrankmanGames y Codex, animación propia del proyecto.
+
+## 2026-12-28 · CDX-PJ-07 (Codex)
+
+- Siete clips revisados en seis héroes, con duraciones y marcas intactas. Marcha con zancada de 1,257 m a 0,92 m/s de referencia. `work/codex-cdxpj07/` contiene los editables, el vídeo, las comparativas y el injerto probado conservando la carrera de CDX-PJ-06. Animación original de FrankmanGames y Codex. Pendiente revisar el equipo durante la integración.
+
+## 2026-12-28 · CDX-PJ-08 (Codex)
+
+- Blusa ajustada en seis héroes, lino mate, pliegues, cordón y espejos en volumen. Banda elevada 9–14 mm en la frente. Se reutiliza el atlas y se conserva el número de primitivas. Entrega y 36 comparativas en `work/codex-cdxpj08/`. FrankmanGames y Codex, arte propio sobre el ajuar registrado.
+
+## 2026-12-28 · CDX-ARMA-01 (Codex)
+
+- Se comprueba el catálogo de 66 armas de una mano. El ajuste incluye diez orbes, lanza y el bastón de respaldo. En `work/codex-cdxarma01/` están el GLB, el editable, el índice por agarre y 222 comparativas en ambas manos. Modelado propio de FrankmanGames y Codex.
+
+## 2026-12-28 · CDX-ENE-01, Comején Raso (Codex)
+
+- Primer enemigo entregado en `work/codex-cdxene01/raso/`. Anatomía de termita estilizada con placas individuales, paleta por vértice y 6.144 triángulos. 22 huesos y datos de cinco acciones idénticos. 18 comparativas en Electron, incluida la escala junto al caballo. Autoría FrankmanGames y Codex, arte propio.
+
+## 2026-12-28 · CDX-ENE-01, Comején Soldado (Codex)
+
+- Segunda entrega en `work/codex-cdxene01/soldado/`. Coraza de óxido, dos quillas, mandíbulas de hoz con dientes y articulaciones de quitina. 6.600 triángulos y GLB de 333.408 bytes. Se conservan los 22 huesos, cinco clips y su ataque. Validado en 18 comparativas de Electron. FrankmanGames y Codex, arte propio.
+
+## 2026-12-28 · CDX-ENE-01, Nido Andante (Codex)
+
+- Tercera entrega en `work/codex-cdxene01/nido/`. Barro en estratos, galerías hundidas y cuatro crías integradas en el caparazón. 7.648 triángulos, 325.816 bytes, 14 huesos y cinco clips conservados. Dieciocho comparativas en Electron. FrankmanGames y Codex, arte propio.
+
+## 2026-12-28 · CDX-ENE-01, Comejenal Mayor (Codex)
+
+- Cuarta entrega en `work/codex-cdxene01/mayor/`. Torre de barro estratificado, tres gargantas ámbar hundidas, mandíbulas articuladas y contrafuertes. 12.236 triángulos y 486.768 bytes. 12 huesos y cinco clips conservados, con comparativas en Electron. FrankmanGames y Codex, arte propio.
+
+## 2026-12-28 · CDX-ENE-01, duendes (Codex)
+
+- Tres duendes pulidos en `work/codex-cdxene01/duendes/`. Paja trenzada, rostro expresivo, pies invertidos y piezas por oficio. 8.182–8.328 triángulos, 6–7 primitivas, GLB de 351–356 kB, sin texturas nuevas. 16 huesos, cinco clips originales y 54 comparativas de Electron. FrankmanGames y Codex, arte propio.
+
+## 2026-12-28 · CDX-ENE-01, anfibios (Codex)
+
+- Cuatro modelos remodelados en `work/codex-cdxene01/anfibios/`. Venenosa verdinegra, Ojirroja delgada, Sapo del Cañaveral ancho y Rana Dorada con su diadema. Se conserva el esqueleto de 16 huesos, cinco clips y ataque. 4.280–4.950 triángulos y siete primitivas, color por vértice y comparativas en Electron. FrankmanGames y Codex, diseños propios.

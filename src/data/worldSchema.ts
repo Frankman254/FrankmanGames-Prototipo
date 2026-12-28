@@ -396,6 +396,9 @@ export type AssetEntry =
       /** Giro para que el modelo mire hacia +X (la convención del juego). */
       yawDeg: number;
       runSpeed: number;
+      /** Velocidad natural del clip de caminar, si está medida (sin ella, la de correr por la proporción
+       *  de duraciones). */
+      walkSpeed?: number;
       /** Tope de la velocidad de reproducción de caminar y correr (sin él, el clip se acelera hasta
        *  igualar el paso del juego, aunque se vea frenético). */
       maxAnimRate: number;
@@ -559,6 +562,7 @@ export function parseAssets(raw: unknown): AssetManifest {
         scale,
         yawDeg: c.num(e, 'yawDeg', { min: -360, max: 360, def: 0 }),
         runSpeed: c.num(e, 'runSpeed', { min: 0.1, max: 50 }),
+        ...(e['walkSpeed'] === undefined ? {} : { walkSpeed: c.num(e, 'walkSpeed', { min: 0.1, max: 50 }) }),
         maxAnimRate: c.num(e, 'maxAnimRate', { min: 0.3, max: 50, def: 50 }),
         clips,
         events: e['events'] === undefined ? {} : readEvents(c.child('events'), e['events']),

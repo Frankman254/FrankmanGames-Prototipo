@@ -114,7 +114,7 @@ function parseGlb(buffer: Buffer): GlbInfo {
   for (const mesh of meshes) {
     for (const prim of (mesh.primitives as any[]) || []) {
       const attrs = prim.attributes as Record<string, number> | undefined;
-      if (!attrs?.POSITION) continue;
+      if (attrs?.POSITION === undefined) continue;
 
       const posAcc = accessors[attrs.POSITION];
       const count = posAcc?.count ?? 0;
@@ -207,6 +207,10 @@ function parseGlb(buffer: Buffer): GlbInfo {
 function classifyFamily(name: string): string {
   const base = name.replace('.glb', '').toLowerCase();
 
+  // Aspectos de mascotas y monturas con texturas propias; van antes que su especie
+  if (/_skins$/.test(base)) return 'aspectos';
+  // Jefes: sale uno por sala
+  if (/^comejenal_mayor$/.test(base)) return 'jefes';
   // Héroes (incluyendo variantes anime, espejo)
   if (/^(cazador|centinela|oraculo|diablica)/.test(base)) return 'heroes';
   // Monturas
@@ -258,6 +262,11 @@ const LIMITS: Record<string, { triangles: number; bbox: number }> = {
   npc: { triangles: 10_000, bbox: 5 },
   personaje: { triangles: 30_000, bbox: 5 },
   objetos_especiales: { triangles: 80_000, bbox: 10 },
+  // 2026-12-28: el contador se saltaba las piezas cuya POSITION era el accesor 0. Al contarlas aparecen estos
+  // modelos, que ya estaban en el juego: buho_skins 25.970, tortuga_skins 25.987 y el jefe comejenal_mayor,
+  // que CDX-ENE-01 baja de 16.624 a 12.236.
+  aspectos: { triangles: 30_000, bbox: 10 },
+  jefes: { triangles: 15_000, bbox: 10 },
   otro: { triangles: 10_000, bbox: 10 },
 };
 

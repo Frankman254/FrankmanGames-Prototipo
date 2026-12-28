@@ -32,6 +32,8 @@ export interface CharacterModel {
     hasClip?(state: AnimState): boolean;
     /** Velocidad natural (m/s) del clip de correr: la marcha la usa de banda. */
     readonly runSpeed?: number;
+    /** Velocidad natural (m/s) del clip de caminar, si se conoce. */
+    readonly walkSpeed?: number;
     /** Instante del primer evento `hit`/`cast` del clip, normalizado (para sincronizar avisos). */
     impactTime(state: AnimState): number;
     /** Duración en segundos de un clip a velocidad 1. */
