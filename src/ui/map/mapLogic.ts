@@ -227,7 +227,7 @@ export function minimapPixelsPerMeter(d: Pick<MinimapDef, 'size' | 'radius'>, zo
 }
 
 /** Los interiores con rejilla se ven más cerca que el exterior: son salas, no comarcas. */
-export const INTERIOR_MINIMAP_SCALE = 3;
+export const INTERIOR_MINIMAP_SCALE = 5;
 
 /** Lo que hace falta para saber qué punto del mundo hay bajo un píxel del minimapa. */
 export interface MinimapView {

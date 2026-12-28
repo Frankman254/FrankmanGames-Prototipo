@@ -4,7 +4,7 @@
 // `main.ts` la alimenta cada fotograma con datos ya resueltos.
 import type { UiContext } from './context';
 import { h } from './dom';
-import { language, tr, trf } from '../../i18n';
+import { language, levelBand, tr, trf } from '../../i18n';
 import { ProgressBar } from './progressBar';
 
 export interface WorldInfoView {
@@ -139,7 +139,7 @@ export class WorldInfo {
         const bandLabel = v.band ?? '';
         const bandRange = /^niv\. (\d+)–(\d+)$/.exec(bandLabel);
         const band = bandRange
-            ? trf('niv. {min}–{max}', { min: bandRange[1]!, max: bandRange[2]! })
+            ? levelBand(+bandRange[1]!, +bandRange[2]!)
             : tr(bandLabel);
         this.zoneEl.textContent = v.zone
             ? tr(v.zone) + (v.band ? trf(' · {band}', { band }) : '')
@@ -194,7 +194,7 @@ export class CombatBar {
                     h(
                         'div.cb-sub',
                         null,
-                        h('span.cb-level', { text: trf('niv. {min}–{max}', { min: g.level, max: g.level }) }),
+                        h('span.cb-level', { text: levelBand(g.level, g.level) }),
                         g.casting ? h('span.cb-cast', { text: g.casting }) : null,
                     ),
                     h('div.cb-hp', null, h('div.fill', { style: `width:${pct}%` })),

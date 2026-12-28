@@ -26,6 +26,8 @@ describe('assets/models', () => {
         // Piezas fijas y catálogos estáticos para instanciar desde datos.
         const FIXED = [
             'mazmorra.glb',
+            // ISLA-NAV-01: piezas grandes de la isla de Navidad.
+            'isla_navidad.glb',
             // INTERIORES-01: salas de la iglesia y del castillo.
             'iglesia_interior.glb',
             'castillo_interior.glb',

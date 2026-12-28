@@ -88,6 +88,8 @@ describe('zonas: datos', () => {
             if ('interior' in n && n.interior) continue;
             // Navidad (creador, 2026-12-26): su isla está fuera del mapa de zonas.
             if ('navidad' in n && n.navidad) continue;
+            // ISLA-NAV-01: el vecino que saca de la mazmorra vive en su último piso.
+            if ('salida' in n && n.salida) continue;
             expect(map.zoneAt(n.position)?.safe, n.id).toBe(true);
         }
         const first = map.zoneAt(terrainJson.playerStart)!;

@@ -26,18 +26,21 @@ import {
     navidadBocas,
     navidadBounds,
     navidadCerca,
+    navidadCosta,
     navidadGuirnaldas,
     navidadGuirnaldasPaseo,
     navidadLosas,
     navidadLuces,
     navidadMatas,
+    navidadOrilla,
+    navidadPalmas,
     navidadPiedra,
-    navidadPisado,
     navidadRincon,
     navidadPiezas,
 } from '../world/navidad';
 import { buildCryptEntrance } from './dungeonView';
 import { goldOutline } from './interactOutline';
+import { SUELO_FUERA, granoNieve, pintaSuelo } from './navidadSuelo';
 import { modelFile } from './modelFiles';
 import { OcclusionPlugin } from './occlusion';
 import { staticMesh } from './staticModels';
@@ -62,16 +65,18 @@ interface Brillo {
     parpadea: boolean;
 }
 
-/** Colores del suelo (RGB 0–1). La nieve es crema: de noche la luz ya es azul. */
-const NIEVE: Rgb = [0.93, 0.92, 0.89];
+/** Colores del suelo (RGB 0–1). */
+const NIEVE: Rgb = [0.9, 0.93, 0.97];
 const NIEVE_SOMBRA: Rgb = [0.79, 0.83, 0.89];
-const TIERRA: Rgb = [0.6, 0.5, 0.41];
+const TIERRA: Rgb = [0.57, 0.51, 0.45];
 const LOSA: Rgb[] = [
     [0.43, 0.4, 0.37],
     [0.62, 0.61, 0.6],
 ];
-/** Pino de pocas caras para las lomas de fuera. */
-const PINO_LEJOS = 'pino_nevado_lejos';
+const ARENA: Rgb = [0.83, 0.75, 0.6];
+const ARENA_MOJADA: Rgb = [0.55, 0.5, 0.42];
+/** Lado de las baldosas en que se parten el suelo y los repartos grandes: lo que no se ve no se dibuja. */
+const BALDOSA = 110;
 type Rgb = [number, number, number];
 const mezcla = (a: Rgb, b: Rgb, t: number): Rgb => [
     a[0] + (b[0] - a[0]) * t,
@@ -96,6 +101,21 @@ function sueloPisado(x: number, y: number): Rgb {
             ? mezcla(r.rincon.suelo, TAPETE[Math.floor(r.dist / 3) % TAPETE.length]!, 0.7)
             : r.rincon.suelo;
     return mezcla(TIERRA, propio, r.peso);
+}
+
+/** Color de la nieve o de la arena en un punto, sin los caminos. */
+function colorNieve(x: number, y: number): Rgb {
+    const dx = x - NAVIDAD.origen.x;
+    const dy = y - NAVIDAD.origen.y;
+    const onda = 0.5 + 0.25 * Math.sin(dx * 0.31 + Math.sin(dy * 0.17) * 2) + 0.25 * Math.sin(dy * 0.37 + dx * 0.09);
+    let nieve = mezcla(NIEVE, NIEVE_SOMBRA, onda * 0.55);
+    const r = navidadRincon(x, y);
+    if (r?.rincon.tinte) nieve = mezcla(nieve, r.rincon.tinte, r.peso * (0.55 + 0.45 * onda));
+    const d = navidadCosta(x, y);
+    const playa = NAVIDAD.costa.playa;
+    // La nieve se deshace antes de llegar al agua, con el borde ondulado.
+    const arena = Math.min(1, Math.max(0, (d + playa * (0.6 + 0.5 * onda)) / 2.5));
+    return mezcla(nieve, mezcla(ARENA, ARENA_MOJADA, Math.min(1, Math.max(0, (d + 1.6) / 2))), arena);
 }
 
 /** Bombillos de las guirnaldas: ámbar, rojo, verde y azul. */
@@ -125,6 +145,8 @@ export class NavidadView {
     /** Farolitos de papel: la atmósfera enciende los más cercanos de noche. */
     readonly lamps: LampPost[] = navidadLuces();
     private charcos: StandardMaterial | null = null;
+    private agua: StandardMaterial | null = null;
+    private espuma: StandardMaterial | null = null;
     /** Materiales claros del suelo y su color de día. */
     private readonly claros: Array<{ mat: StandardMaterial; dia: Color3 }> = [];
     private readonly brillos: Brillo[] = [];
@@ -137,6 +159,7 @@ export class NavidadView {
     ) {
         this.root = new TransformNode('navidad', scene);
         this.suelo();
+        this.mar();
         this.losas();
         this.monticulos();
         this.bombillos();
@@ -179,6 +202,7 @@ export class NavidadView {
                 { sample: () => 0 },
                 `navidadBoca:${b.dungeon}`,
                 [0.86, 0.9, 0.96],
+                true,
             );
             root.parent = this.root;
             for (const m of root.getChildMeshes()) goldOutline(m);
@@ -201,6 +225,8 @@ export class NavidadView {
             b.base.scaleToRef(k, b.mat.emissiveColor);
         }
         if (this.charcos) this.charcos.alpha = 0.3 * lampsOn;
+        if (this.agua) this.agua.diffuseColor.set(0.16 - 0.08 * lampsOn, 0.42 - 0.2 * lampsOn, 0.52 - 0.2 * lampsOn);
+        if (this.espuma) this.espuma.alpha = (0.42 + 0.22 * Math.sin(this.time * 0.9)) * (1 - 0.5 * lampsOn);
         // De noche varias farolas se suman sobre la nieve y la queman: el suelo se oscurece con ellas.
         for (const c of this.claros) {
             c.dia.scaleToRef(1 - 0.5 * lampsOn, c.mat.diffuseColor);
@@ -209,56 +235,105 @@ export class NavidadView {
         }
     }
 
-    /** Terreno de una malla: plano donde se camina, lomas por fuera, con la tierra y la nieve en los vértices. */
+    /** Terreno por baldosas: llano hasta la orilla y fondo del mar, con tierra, nieve y arena en los vértices. */
     private suelo(): void {
-        const b = navidadBounds();
-        // 1 m dentro del mapa (el borde del camino se ve de cerca) y 5 m en las lomas.
+        const o = NAVIDAD.origen;
+        // El dibujo del suelo va en una sola imagen (navidadSuelo.ts): la malla solo da la forma de la orilla.
         const eje = (n: number): number[] => {
             const out: number[] = [];
-            for (let v = -90; v < 0; v += 5) out.push(v);
-            for (let v = 0; v <= n; v++) out.push(v);
-            for (let v = n + 5; v <= n + 90; v += 5) out.push(v);
+            for (let v = -SUELO_FUERA; v < 0; v += 6) out.push(v);
+            for (let v = 0; v <= n; v += 2) out.push(v);
+            for (let v = n + 6; v <= n + SUELO_FUERA; v += 6) out.push(v);
             return out;
         };
-        const xs = eje(b.x1 - b.x0);
-        const ys = eje(b.y1 - b.y0);
-        const pos: number[] = [];
-        const col: number[] = [];
-        const idx: number[] = [];
-        ys.forEach((dy, j) =>
-            xs.forEach((dx, i) => {
-                const x = b.x0 + dx;
-                const y = b.y0 + dy;
-                pos.push(x, navidadAltura(x, y) - 0.01, y);
-                const onda =
-                    0.5 + 0.25 * Math.sin(dx * 0.31 + Math.sin(dy * 0.17) * 2) + 0.25 * Math.sin(dy * 0.37 + dx * 0.09);
-                const c = mezcla(mezcla(NIEVE, NIEVE_SOMBRA, onda * 0.55), sueloPisado(x, y), navidadPisado(x, y));
-                col.push(...c, 1);
-                if (i === 0 || j === 0) return;
-                const k = j * xs.length + i;
-                const w = xs.length;
-                idx.push(k - w - 1, k, k - w, k - w - 1, k - 1, k);
-            }),
+        const xs = eje(NAVIDAD.ancho);
+        const ys = eje(NAVIDAD.fondo);
+        const mat = this.claro('navidad-suelo', [1, 1, 1]);
+        mat.diffuseTexture = pintaSuelo(this.scene, colorNieve, sueloPisado);
+        mat.detailMap.texture = granoNieve(this.scene);
+        mat.detailMap.isEnabled = true;
+        mat.detailMap.diffuseBlendLevel = 0.35;
+        const cortes = (e: number[]): number[] => {
+            const out = [0];
+            for (let i = 1; i < e.length; i++) if (e[i]! - e[out[out.length - 1]!]! >= BALDOSA) out.push(i);
+            if (out[out.length - 1] !== e.length - 1) out.push(e.length - 1);
+            return out;
+        };
+        const cx = cortes(xs);
+        const cy = cortes(ys);
+        for (let cj = 1; cj < cy.length; cj++)
+            for (let ci = 1; ci < cx.length; ci++) {
+                const fx = xs.slice(cx[ci - 1], cx[ci]! + 1);
+                const fy = ys.slice(cy[cj - 1], cy[cj]! + 1);
+                const pos: number[] = [];
+                const uv: number[] = [];
+                const nor: number[] = [];
+                const idx: number[] = [];
+                fy.forEach((dy, j) =>
+                    fx.forEach((dx, i) => {
+                        const x = o.x + dx;
+                        const y = o.y + dy;
+                        const h = navidadAltura(x, y);
+                        pos.push(x, h - 0.01, y);
+                        const n = new Vector3(h - navidadAltura(x + 1, y), 1, h - navidadAltura(x, y + 1)).normalize();
+                        nor.push(n.x, n.y, n.z);
+                        uv.push(
+                            (dx + SUELO_FUERA) / (NAVIDAD.ancho + 2 * SUELO_FUERA),
+                            (dy + SUELO_FUERA) / (NAVIDAD.fondo + 2 * SUELO_FUERA),
+                        );
+                        if (i === 0 || j === 0) return;
+                        const w = fx.length;
+                        const k = j * w + i;
+                        idx.push(k - w - 1, k, k - w, k - w - 1, k - 1, k);
+                    }),
+                );
+                // Babylon (mano izquierda): el suelo mira hacia arriba con este sentido.
+                for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2]!, idx[i + 1]!];
+                const v = new VertexData();
+                v.positions = pos;
+                v.indices = idx;
+                v.normals = nor;
+                v.uvs = uv;
+                const ground = new Mesh(`navidad:suelo-${ci}-${cj}`, this.scene);
+                v.applyToMesh(ground);
+                ground.material = mat;
+                ground.isPickable = true;
+                ground.receiveShadows = true;
+                ground.parent = this.root;
+                ground.freezeWorldMatrix();
+            }
+    }
+
+    /** El mar alrededor de la isla y la espuma que va y viene en la orilla. */
+    private mar(): void {
+        const b = navidadBounds();
+        const m = MeshBuilder.CreateGround('navidad:mar', { width: 1500, height: 1400 }, this.scene);
+        m.position.set((b.x0 + b.x1) / 2, -0.3, (b.y0 + b.y1) / 2);
+        const mat = this.mate('navidad-mar', [0.16, 0.42, 0.52]);
+        mat.specularColor = new Color3(0.25, 0.27, 0.3);
+        mat.alpha = 0.86;
+        this.agua = mat;
+        m.material = mat;
+        m.isPickable = false;
+        m.parent = this.root;
+        m.freezeWorldMatrix();
+        const cinta = (de: number, a: number): Vector3[][] =>
+            [de, a].map((d) => {
+                const l = navidadOrilla(NAVIDAD, d).map((p) => new Vector3(p.x, -0.27, p.y));
+                return [...l, l[0]!.clone()];
+            });
+        const espuma = MeshBuilder.CreateRibbon(
+            'navidad:espuma',
+            { pathArray: cinta(1.5, 3.1), sideOrientation: Mesh.DOUBLESIDE },
+            this.scene,
         );
-        const normals: number[] = [];
-        VertexData.ComputeNormals(pos, idx, normals);
-        // El sentido de los triángulos se fija por la normal: el suelo siempre mira hacia arriba.
-        if (normals[1]! < 0) {
-            for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2]!, idx[i + 1]!];
-            VertexData.ComputeNormals(pos, idx, normals);
-        }
-        const v = new VertexData();
-        v.positions = pos;
-        v.indices = idx;
-        v.normals = normals;
-        v.colors = col;
-        const ground = new Mesh('navidad:suelo', this.scene);
-        v.applyToMesh(ground);
-        ground.material = this.claro('navidad-suelo', [1, 1, 1]);
-        ground.isPickable = true;
-        ground.receiveShadows = true;
-        ground.parent = this.root;
-        ground.freezeWorldMatrix();
+        const blanco = this.mate('navidad-espuma', [0.95, 0.98, 1]);
+        blanco.alpha = 0.5;
+        this.espuma = blanco;
+        espuma.material = blanco;
+        espuma.isPickable = false;
+        espuma.parent = this.root;
+        espuma.freezeWorldMatrix();
     }
 
     private mate(name: string, c: Rgb): StandardMaterial {
@@ -328,7 +403,7 @@ export class NavidadView {
             [n[i], n[i + 1], n[i + 2]] = [v.x, v.y, v.z];
         }
         m.setVerticesData(VertexBuffer.NormalKind, n);
-        m.material = this.claro('navidad-monticulo', NIEVE);
+        m.material = this.claro('navidad-monticulo', [0.84, 0.92, 1]);
         const sitios: Sitio[] = navidadMatas()
             .filter((t) => t.tipo === 'monticulo')
             .map((t) => ({ x: t.x, y: t.y, yawDeg: t.rotDeg, escala: t.escala }));
@@ -442,18 +517,10 @@ export class NavidadView {
                 yawDeg: (Math.atan2(g.hasta.y - g.desde.y, -(g.hasta.x - g.desde.x)) * 180) / Math.PI,
                 largo: guirnaldaEscala(g),
             });
-        // CDX-NAV-02: el pino detallado, también en la primera fila de fuera, que se ve pegada a la cerca.
-        const b = navidadBounds();
-        for (const a of navidadArboles()) {
-            const cerca = a.x > b.x0 - 5 && a.x < b.x1 + 5 && a.y > b.y0 - 5 && a.y < b.y1 + 5;
-            pon('navidad', cerca ? 'pino_nevado' : PINO_LEJOS, {
-                x: a.x,
-                y: a.y,
-                yawDeg: a.rotDeg,
-                escala: a.escala,
-                alto: a.alto,
-            });
-        }
+        for (const a of navidadArboles())
+            pon('navidad', 'pino_nevado', { x: a.x, y: a.y, yawDeg: a.rotDeg, escala: a.escala, alto: a.alto });
+        for (const a of navidadPalmas())
+            pon('isla_navidad', 'isla_palma', { x: a.x, y: a.y, yawDeg: a.rotDeg, escala: a.escala });
         const o = NAVIDAD.origen;
         for (const d of NAVIDAD.decorado)
             pon(d.glb, d.modelo, {
@@ -506,8 +573,8 @@ export class NavidadView {
                 sobran.push(...meshes);
                 continue;
             }
-            // Las matas no dan sombra (son cientos y muy bajas) y los pinos de las lomas tampoco.
-            for (const m of meshes) this.instance(m, list, glb !== 'flora_rebanada' && nodo !== PINO_LEJOS);
+            // Las matas no dan sombra: son cientos y muy bajas.
+            for (const m of meshes) this.instance(m, list, glb !== 'flora_rebanada');
             for (const m of meshes) {
                 const mat = m.material;
                 if (!mat || vistos.has(mat) || !('emissiveColor' in mat)) continue;
@@ -558,6 +625,32 @@ export class NavidadView {
     /** Una instancia fina de la malla (ya en coordenadas de la pieza) por sitio. */
     private reparte(m: Mesh, list: readonly Sitio[], sombra: boolean): void {
         if (list.length === 0) return m.dispose(false, false);
+        // Los repartos grandes se parten en baldosas: fuera de cámara no se dibujan.
+        if (list.length > 60) {
+            const porBaldosa = new Map<string, Sitio[]>();
+            for (const s of list) {
+                const k = `${Math.floor(s.x / BALDOSA)},${Math.floor(s.y / BALDOSA)}`;
+                const l = porBaldosa.get(k);
+                if (l) l.push(s);
+                else porBaldosa.set(k, [s]);
+            }
+            if (porBaldosa.size > 1) {
+                const grupos = [...porBaldosa.values()];
+                const copias = grupos.map((_, i) => {
+                    if (i === 0) return m;
+                    // Geometría propia: los sitios de cada reparto viven en ella y se pisarían.
+                    const c = m.clone(`${m.name}#${i}`, null);
+                    c.makeGeometryUnique();
+                    return c;
+                });
+                grupos.forEach((g, i) => this.unaBaldosa(copias[i]!, g, sombra));
+                return;
+            }
+        }
+        this.unaBaldosa(m, list, sombra);
+    }
+
+    private unaBaldosa(m: Mesh, list: readonly Sitio[], sombra: boolean): void {
         const mats = new Float32Array(list.length * 16);
         const m4 = new Matrix();
         const q = new Quaternion();

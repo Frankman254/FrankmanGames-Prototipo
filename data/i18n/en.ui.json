@@ -268,6 +268,7 @@
  "{xp} / {xpToNext} XP para el nivel {next}": "{xp} / {xpToNext} XP to level {next}",
  "Puntos por repartir: {pts}": "Points to spend: {pts}",
  "niv. {min}–{max}": "lv. {min}–{max}",
+ "niv. {level}": "lv. {level}",
  "+{pts} puntos · +{hp} vida · +{briznas} Briznas ({key})": "+{pts} points · +{hp} health · +{briznas} Sparks ({key})",
  "Nivel {level}": "Level {level}",
  "Rango {rank} · nivel {level}": "Rank {rank} · level {level}",

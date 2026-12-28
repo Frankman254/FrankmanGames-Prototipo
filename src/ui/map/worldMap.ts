@@ -3,6 +3,7 @@
 // pone una bandera propia (se nombra y se borra en el lateral); clic derecho
 // sobre una bandera la quita. Capas que se encienden y apagan, y coordenadas
 // bajo el cursor.
+import { NAVIDAD } from '../../world/navidad';
 import { tr } from '../../i18n';
 import type { UiContext } from '../menus/context';
 import { button, clear, h, toggleChoice } from '../menus/dom';
@@ -630,6 +631,7 @@ export class WorldMap extends Panel {
                     discovered: st.regions,
                     hover: this.hoverRegion,
                     player: f && !f.inside ? f.player : null,
+                    enIsla: f?.inside === NAVIDAD.nombre,
                     yaw: f ? playerArrowAngle(f, 0) : 0,
                     sea: C.water,
                     playerColor: C.player,
@@ -639,7 +641,7 @@ export class WorldMap extends Panel {
                 ch,
             );
             this.exploredEl.textContent = tr(
-                `Regiones: ${st.regions.size} / ${w.atlas.regions.filter((r) => r.kind !== 'pais').length}`,
+                `Regiones: ${w.atlas.regions.filter((r) => st.regions.has(r.id)).length} / ${w.atlas.regions.filter((r) => r.kind !== 'pais').length}`,
             );
             const r = this.hoverRegion;
             this.card.refresh([], { player: { x: 0, y: 0 } }, () => {

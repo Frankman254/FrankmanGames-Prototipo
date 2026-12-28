@@ -6,6 +6,7 @@ import {
     NAVIDAD,
     guirnaldaEscala,
     navidadAltura,
+    navidadCosta,
     navidadArboles,
     navidadBombillos,
     navidadBounds,
@@ -83,16 +84,22 @@ describe('NAV-PUL-01 mapa de Navidad', () => {
         }
     });
 
-    it('se camina en llano y las lomas de fuera tapan el corte', () => {
+    // ISLA-NAV-01 (creador, 2026-12-28): ahora es una isla; en vez de lomas, la cierra el mar.
+    it('se camina en llano y el mar cierra la isla', () => {
         const b = navidadBounds();
         for (let x = b.x0; x <= b.x1; x += 10)
-            for (let y = b.y0; y <= b.y1; y += 10) expect(navidadAltura(x, y)).toBe(0);
-        expect(navidadAltura(b.x0 - 50, b.y0 + 50)).toBeGreaterThan(5);
+            for (let y = b.y0; y <= b.y1; y += 10)
+                if (navidadCosta(x, y) <= 0) expect(navidadAltura(x, y)).toBe(0);
+                else if (navidadCosta(x, y) > 3 && x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1)
+                    expect(
+                        navidadSolids().some((s) => Math.abs(x - s.x) <= s.w / 2 && Math.abs(y - s.y) <= s.d / 2),
+                    ).toBe(true);
+        expect(navidadAltura(b.x0 - 5, b.y0 + 50)).toBeLessThan(-1);
     });
 
     it('el centro de la plaza es tierra pisada y el campo es nieve', () => {
         expect(navidadPisado(o.x + NAVIDAD.plaza.x, o.y + NAVIDAD.plaza.y + 10)).toBeGreaterThan(0.7);
-        expect(navidadPisado(o.x + 40, o.y + 40)).toBe(0);
+        expect(navidadPisado(o.x + 180, o.y + 240)).toBe(0);
     });
 
     it('bosque, matas y losas salen siempre iguales, y las matas no crecen en el camino', () => {

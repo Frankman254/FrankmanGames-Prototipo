@@ -3,137 +3,64 @@
     "_nota": "Criaturas del mapa de Navidad: metros desde la esquina de la isla (como data/navidad.json). `vuelve`: segundos hasta que reaparecen.",
     "vuelve": 60,
     "criaturas": [
-        {
-            "tipo": "juguete_ovejita",
-            "x": 97.3,
-            "y": 45.3,
-            "nivel": 5
-        },
-        {
-            "tipo": "juguete_ovejita",
-            "x": 101,
-            "y": 49,
-            "nivel": 5
-        },
-        {
-            "tipo": "juguete_sapito",
-            "x": 122,
-            "y": 47,
-            "nivel": 5
-        },
-        {
-            "tipo": "juguete_sapito",
-            "x": 118.8,
-            "y": 50.5,
-            "nivel": 5
-        },
-        {
-            "tipo": "juguete_soldadito",
-            "x": 97,
-            "y": 36,
-            "nivel": 6
-        },
-        {
-            "tipo": "juguete_soldadito",
-            "x": 125.5,
-            "y": 36,
-            "nivel": 6
-        },
-        {
-            "tipo": "juguete_ovejita",
-            "x": 120.5,
-            "y": 39.2,
-            "nivel": 6
-        },
-        {
-            "tipo": "juguete_sapito",
-            "x": 110,
-            "y": 49,
-            "nivel": 5
-        },
-        {
-            "tipo": "pascua_ratero",
-            "x": 48.2,
-            "y": 101.5,
-            "nivel": 10
-        },
-        {
-            "tipo": "pascua_ratero",
-            "x": 51,
-            "y": 104,
-            "nivel": 10
-        },
-        {
-            "tipo": "pascua_ratero",
-            "x": 48,
-            "y": 125,
-            "nivel": 11
-        },
-        {
-            "tipo": "pascua_tamborero",
-            "x": 45.5,
-            "y": 127.2,
-            "nivel": 11
-        },
-        {
-            "tipo": "pascua_vejiga",
-            "x": 37,
-            "y": 100,
-            "nivel": 12
-        },
-        {
-            "tipo": "pascua_vejiga",
-            "x": 35,
-            "y": 126,
-            "nivel": 12
-        },
-        {
-            "tipo": "pascua_tamborero",
-            "x": 46,
-            "y": 110,
-            "nivel": 12
-        },
-        {
-            "tipo": "frio_zorro",
-            "x": 172,
-            "y": 101,
-            "nivel": 16
-        },
-        {
-            "tipo": "frio_zorro",
-            "x": 169,
-            "y": 104,
-            "nivel": 16
-        },
-        {
-            "tipo": "frio_zorro",
-            "x": 172.5,
-            "y": 125,
-            "nivel": 17
-        },
-        {
-            "tipo": "frio_tigrillo",
-            "x": 175.5,
-            "y": 127,
-            "nivel": 17
-        },
-        {
-            "tipo": "frio_tigrillo",
-            "x": 183,
-            "y": 100,
-            "nivel": 18
-        },
-        {
-            "tipo": "frio_soplon",
-            "x": 185,
-            "y": 126,
-            "nivel": 18
-        },
-        {
-            "tipo": "frio_soplon",
-            "x": 174,
-            "y": 110,
-            "nivel": 17
-        }
+        {"tipo": "juguete_ovejita", "x": 237.3, "y": 245.3, "nivel": 5},
+        {"tipo": "juguete_ovejita", "x": 241, "y": 249, "nivel": 5},
+        {"tipo": "juguete_sapito", "x": 262, "y": 247, "nivel": 5},
+        {"tipo": "juguete_sapito", "x": 258.8, "y": 250.5, "nivel": 5},
+        {"tipo": "juguete_soldadito", "x": 237, "y": 236, "nivel": 6},
+        {"tipo": "juguete_soldadito", "x": 265.5, "y": 236, "nivel": 6},
+        {"tipo": "juguete_ovejita", "x": 260.5, "y": 239.2, "nivel": 6},
+        {"tipo": "juguete_sapito", "x": 250, "y": 249, "nivel": 5},
+        {"tipo": "pascua_ratero", "x": 188.2, "y": 301.5, "nivel": 10},
+        {"tipo": "pascua_ratero", "x": 191, "y": 304, "nivel": 10},
+        {"tipo": "pascua_ratero", "x": 188, "y": 325, "nivel": 11},
+        {"tipo": "pascua_tamborero", "x": 185.5, "y": 327.2, "nivel": 11},
+        {"tipo": "pascua_vejiga", "x": 177, "y": 300, "nivel": 12},
+        {"tipo": "pascua_vejiga", "x": 175, "y": 326, "nivel": 12},
+        {"tipo": "pascua_tamborero", "x": 186, "y": 310, "nivel": 12},
+        {"tipo": "frio_zorro", "x": 312, "y": 301, "nivel": 16},
+        {"tipo": "frio_zorro", "x": 309, "y": 304, "nivel": 16},
+        {"tipo": "frio_zorro", "x": 312.5, "y": 325, "nivel": 17},
+        {"tipo": "frio_tigrillo", "x": 315.5, "y": 327, "nivel": 17},
+        {"tipo": "frio_tigrillo", "x": 323, "y": 300, "nivel": 18},
+        {"tipo": "frio_soplon", "x": 325, "y": 326, "nivel": 18},
+        {"tipo": "frio_soplon", "x": 314, "y": 310, "nivel": 17},
+        {"tipo": "nav_duende_monte", "x": 100, "y": 250, "nivel": 45},
+        {"tipo": "nav_duende_monte", "x": 96, "y": 240, "nivel": 45},
+        {"tipo": "nav_duende_monte", "x": 66, "y": 236, "nivel": 45},
+        {"tipo": "nav_duende_honda", "x": 84, "y": 234, "nivel": 46},
+        {"tipo": "nav_duende_honda", "x": 116, "y": 258, "nivel": 46},
+        {"tipo": "nav_duende_honda", "x": 72, "y": 295, "nivel": 46},
+        {"tipo": "nav_duende_saco", "x": 60, "y": 228, "nivel": 47},
+        {"tipo": "nav_duende_saco", "x": 92, "y": 280, "nivel": 47},
+        {"tipo": "nav_duende_saco", "x": 114, "y": 282, "nivel": 47},
+        {"tipo": "nav_regalito", "x": 188, "y": 104, "nivel": 94},
+        {"tipo": "nav_regalito", "x": 164, "y": 96, "nivel": 94},
+        {"tipo": "nav_regalito", "x": 172, "y": 60, "nivel": 94},
+        {"tipo": "nav_cubo", "x": 200, "y": 94, "nivel": 95},
+        {"tipo": "nav_cubo", "x": 158, "y": 62, "nivel": 95},
+        {"tipo": "nav_cubo", "x": 180, "y": 132, "nivel": 95},
+        {"tipo": "nav_arbolito", "x": 208, "y": 108, "nivel": 96},
+        {"tipo": "nav_arbolito", "x": 186, "y": 76, "nivel": 96},
+        {"tipo": "nav_arbolito", "x": 146, "y": 122, "nivel": 96},
+        {"tipo": "nav_bola", "x": 204, "y": 122, "nivel": 94},
+        {"tipo": "nav_bola", "x": 192, "y": 70, "nivel": 94},
+        {"tipo": "nav_espejita", "x": 326, "y": 78, "nivel": 145},
+        {"tipo": "nav_espejita", "x": 310, "y": 98, "nivel": 145},
+        {"tipo": "nav_espejito", "x": 302, "y": 86, "nivel": 145},
+        {"tipo": "nav_espejito", "x": 340, "y": 92, "nivel": 145},
+        {"tipo": "nav_espejito", "x": 326, "y": 60, "nivel": 145},
+        {"tipo": "nav_vela", "x": 312, "y": 68, "nivel": 146},
+        {"tipo": "nav_vela", "x": 352, "y": 62, "nivel": 146},
+        {"tipo": "nav_vela", "x": 344, "y": 122, "nivel": 146},
+        {"tipo": "nav_tamborero", "x": 420, "y": 224, "nivel": 195},
+        {"tipo": "nav_tamborero", "x": 444, "y": 226, "nivel": 195},
+        {"tipo": "nav_tamborero", "x": 396, "y": 246, "nivel": 195},
+        {"tipo": "nav_acordeonero", "x": 426, "y": 282, "nivel": 195},
+        {"tipo": "nav_acordeonero", "x": 398, "y": 284, "nivel": 195},
+        {"tipo": "nav_acordeonero", "x": 410, "y": 220, "nivel": 195},
+        {"tipo": "nav_montuno", "x": 436, "y": 226, "nivel": 196},
+        {"tipo": "nav_montuno", "x": 448, "y": 270, "nivel": 196},
+        {"tipo": "nav_montuno", "x": 392, "y": 254, "nivel": 196}
     ]
 }

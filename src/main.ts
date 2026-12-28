@@ -2066,7 +2066,12 @@ menus?.onSession((s) => {
         if (e.type === 'leaveDungeon' && crypt?.inside) {
             if (crypt.fighting)
                 world.character.emit({ type: 'message', text: tr('No te puedo sacar mientras peleas.') });
-            else recallToStone(stones.get(stones.def.home) ?? stones.respawn);
+            else if (crypt.def.exitNpc) {
+                // ISLA-NAV-01: quien espera junto al jefe saca a la boca de su mazmorra.
+                const dungeon = crypt;
+                world.setDialogue(null);
+                dungeon.veil('Volviendo a', null, () => dungeon.leave());
+            } else recallToStone(stones.get(stones.def.home) ?? stones.respawn);
         }
         if (e.type === 'boardBoat' && !boatRide) {
             const b = boats.find((x) => x.id === boatState.dock);
@@ -2815,7 +2820,7 @@ function mapFrame(s: GameSession): MapFrame {
               })),
           ]
         : null;
-    const inside = bank?.place?.name ?? houses?.place?.name ?? crypt?.place?.name ?? null;
+    const inside = bank?.place?.name ?? houses?.mapName ?? crypt?.place?.name ?? null;
     return buildMapFrame({
         world,
         session: s,

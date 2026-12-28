@@ -38,7 +38,7 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
                 }));
         });
 
-        expect(enemyIds).toHaveLength(97); // PN1-14: + sato_grande; SACO-01: + saco_practica; Navidad: + 12
+        expect(enemyIds).toHaveLength(114); // PN1-14: + sato_grande; SACO-01: + saco_practica; Navidad: + 12; ISLA-NAV-01: + 17
         expect(distanceIds.sort()).toEqual([
             'ancon_pavo',
             'baru_lookout',
@@ -54,6 +54,11 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
             'frio_soplon',
             'goblin_veteran',
             'juguete_soldadito',
+            'nav_acordeonero',
+            'nav_cubo',
+            'nav_duende_honda',
+            'nav_espejito',
+            'nav_vela',
             'pascua_tamborero',
             'perlas_fisher',
             'ranged',
@@ -80,6 +85,11 @@ describe('JL-411: hechizos de menor alcance que el ataque básico en arquetipos 
             { enemyId: 'juguete_soldadito', spellName: 'Corcho de escopeta', spellRange: 9, basicRange: 11 },
             { enemyId: 'pascua_tamborero', spellName: 'Redoble', spellRange: 9, basicRange: 11 },
             { enemyId: 'frio_soplon', spellName: 'Bocanada helada', spellRange: 6, basicRange: 11 },
+            // ISLA-NAV-01 (2026-12-28): el golpe de cerca de los tiradores de la isla.
+            { enemyId: 'nav_cubo', spellName: 'Resbalón', spellRange: 7, basicRange: 11 },
+            { enemyId: 'nav_espejito', spellName: 'Destello que ciega', spellRange: 4, basicRange: 11 },
+            { enemyId: 'nav_vela', spellName: 'Corona de llamas', spellRange: 3, basicRange: 11 },
+            { enemyId: 'nav_acordeonero', spellName: 'Fuelle abierto', spellRange: 4.5, basicRange: 11 },
             { enemyId: 'duende_tirapiedras', spellName: 'Pedrada pesada', spellRange: 9, basicRange: 11 },
         ]);
     });

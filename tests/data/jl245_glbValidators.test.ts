@@ -17,6 +17,10 @@ const blenderDir = join(projectRoot, 'scripts', 'blender');
 
 // GLB cubiertos por validadores de grupo (no detectables por nombre de archivo)
 const GROUP_COVERED = new Set([
+  // validar_isla_navidad.py (ISLA-NAV-01)
+  'isla_navidad.glb',
+  // validar_navidad_familias.py (ISLA-NAV-01)
+  'duende_nav_honda.glb', 'duende_nav_monte.glb', 'duende_nav_saco.glb', 'don_cascabelon.glb', 'regalito.glb', 'arbolito.glb', 'cubo_raspao.glb', 'bola_nieve.glb', 'pino_prendido.glb', 'espejito_escarcha.glb', 'vela_nochebuena.glb', 'muneco_montuno.glb', 'parrandero_tambor.glb', 'parrandero_acordeon.glb', 'papa_nico.glb', 'espejita_helada.glb', 'espeja_nochebuena.glb',
   // validar_mazmorras_tema.py (CDX-MAZ-01…10)
   'mazmorra_losa.glb', 'mazmorra_osario.glb', 'mazmorra_casona.glb', 'mazmorra_bodega.glb', 'mazmorra_bosque.glb', 'mazmorra_mina.glb', 'mazmorra_tunel.glb', 'mazmorra_pantano.glb', 'mazmorra_huaca.glb', 'mazmorra_lava.glb',
   // validar_hada_skins.py (CDX-HADA-02)

@@ -1,6 +1,6 @@
 // Hoja de personaje (UI-FICHA-01): quién soy y cómo de fuerte soy, repartir puntos viendo qué
 // gano, y de dónde sale cada cifra. Las cuentas están en `characterLogic.ts`.
-import { language, tr, trf } from '../../i18n';
+import { grouped, tr, trf } from '../../i18n';
 import {
     ELEMENTS,
     PRIMARY_STATS,
@@ -98,8 +98,6 @@ const GROUPS: { id: string; title: string; stats: StatId[] }[] = [
 ];
 
 const AMOUNTS = [10, 100, 200, 300];
-
-const grouped = (n: number): string => Math.round(n).toLocaleString(language() === 'en' ? 'en-US' : 'es-ES');
 
 const range = ([min, max]: readonly [number, number]): string =>
     Math.round(min) === Math.round(max) ? `${Math.round(min)}` : `${Math.round(min)}–${Math.round(max)}`;

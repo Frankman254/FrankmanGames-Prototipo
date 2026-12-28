@@ -1011,7 +1011,7 @@ function parseEnemyInfo(id: string, o: Obj, r: Reader): EnemyInfoWithTargeting {
     return {
         id,
         name: r.str(o, 'name'),
-        level: r.num(o, 'level', { int: true, min: 1, max: 100 }),
+        level: r.num(o, 'level', { int: true, min: 1, max: 200 }),
         xp: r.num(o, 'xp', { min: 0 }),
         lootTable: lt,
         element: o['element'] === undefined ? 'earth' : element(r, o),
@@ -1474,7 +1474,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
                                 .child(`nodes.${nodeId}`)
                                 .child(`options[${optionIndex}]`)
                                 .child(`actions[${actionIndex}]`)
-                                .fail('type', 'leaveDungeon sólo se permite en PNJ con crypt: true');
+                                .fail('type', 'leaveDungeon sólo se permite en PNJ con crypt: true o salida: true');
                     }),
                 );
         };
@@ -1497,7 +1497,8 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
         }
         const model = o['model'] === undefined ? undefined : r.str(o, 'model');
         const crypt = flag(r, o, 'crypt');
-        checkLeaveDungeon(crypt);
+        const salida = flag(r, o, 'salida');
+        checkLeaveDungeon(crypt || salida);
         const practice = flag(r, o, 'practice');
         const navidad = flag(r, o, 'navidad');
         let interior: NpcDef['interior'];
@@ -1522,6 +1523,7 @@ function parseNpc(merchants: Record<string, MerchantDef>) {
             ...(crypt ? { crypt: true } : {}),
             ...(practice ? { practice: true } : {}),
             ...(navidad ? { navidad: true } : {}),
+            ...(salida ? { salida: true } : {}),
             ...(interior ? { interior } : {}),
         };
     };

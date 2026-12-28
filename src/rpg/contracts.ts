@@ -1405,6 +1405,8 @@ export interface NpcDef {
     practice?: boolean;
     /** Vive en el mapa de Navidad: solo se le ve allí. */
     navidad?: boolean;
+    /** ISLA-NAV-01: espera en el último piso de una mazmorra (`exitNpc`) y saca a su boca. */
+    salida?: boolean;
     /** INTERIORES-01: vive dentro de un edificio, en `x, y` de su sala; `position` es entonces la puerta, por fuera. */
     interior?: { room: string; x: number; y: number };
 }

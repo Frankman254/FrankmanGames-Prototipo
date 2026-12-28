@@ -180,3 +180,13 @@ export function trf(template: string, vars: Readonly<Record<string, string | num
 export function hasTranslation(language: Language, text: string): boolean {
     return language === 'es' || TABLES[language][text] !== undefined;
 }
+
+/** Número con separador de miles según el idioma: 1.400.000 o 1,400,000. */
+export function grouped(n: number): string {
+    return Math.round(n).toLocaleString(current === 'en' ? 'en-US' : 'es-ES');
+}
+
+/** «niv. 5–12», o «niv. 50» cuando es un solo nivel. */
+export function levelBand(min: number, max: number): string {
+    return min === max ? trf('niv. {level}', { level: min }) : trf('niv. {min}–{max}', { min, max });
+}

@@ -1,1053 +1,260 @@
 {
     "_estado": "PROPUESTA",
     "_nota": "NAV-01 (creador, 2026-11-27: «me gustaria armar un mapa estilo navidad […]»; «el mapa de navidad recuerda ponerle una piedra de teletransporte»). Mapa aparte, como la barriada (docs/COMO_CREAR.md §3.2): se llega eligiendo la Navidad en la lista de la Piedra Pintada de Villa Raspadura y se vuelve o se viaja con la Piedra Pintada propia del mapa. Metros de la zona (se suma `origen`); rotDeg 0 = fachada a −y. Nombre, nieve y apertura (todo el año o solo en diciembre) los decide el creador: de momento nieve ligera, abierto siempre. Modelos en assets/models/navidad.glb (NAV-02). NAV-VIDA-01 (creador, 2026-12-26: «esa zona hay que darle mas cariño con sus misiones propias, npcs y su propia familia de bichos y mazmorra»; «las 3 opciones que me estan dando me agradan»): el mapa crece y `rincones` añade un claro por familia, con el color de su suelo, sus faroles y la boca de su mazmorra. Quién vive en cada rincón está en data/navidad_vida.json; las mazmorras, en data/dungeons/navidad_*/.",
-    "nombre": "Plaza de la Navidad (provisional)",
-    "origen": {
-        "x": 7000,
-        "y": 0
-    },
-    "ancho": 220,
-    "fondo": 170,
-    "nieve": {
-        "activa": true,
-        "densidad": 0.35
-    },
-    "plaza": {
-        "x": 110,
-        "y": 120,
-        "radio": 18
-    },
-    "arbol": {
-        "x": 110,
-        "y": 120,
-        "modelo": "arbol_navidad"
-    },
+    "nombre": "Isla de la Navidad (provisional)",
+    "origen": {"x": 6860, "y": -200},
+    "ancho": 500,
+    "fondo": 400,
+    "nieve": {"activa": true, "densidad": 0.35},
+    "plaza": {"x": 250, "y": 320, "radio": 18},
+    "arbol": {"x": 250, "y": 320, "modelo": "arbol_navidad"},
     "regalos": [
-        {
-            "x": 106.0,
-            "y": 123.4,
-            "modelo": "regalo_c",
-            "rotDeg": 25
-        },
-        {
-            "x": 106.9,
-            "y": 124.1,
-            "modelo": "regalo_a",
-            "rotDeg": 60
-        },
-        {
-            "x": 113.6,
-            "y": 123.8,
-            "modelo": "regalo_b",
-            "rotDeg": -15
-        },
-        {
-            "x": 114.4,
-            "y": 122.9,
-            "modelo": "regalo_c",
-            "rotDeg": 75
-        },
-        {
-            "x": 106.2,
-            "y": 116.6,
-            "modelo": "regalo_b",
-            "rotDeg": 35
-        },
-        {
-            "x": 113.7,
-            "y": 116.4,
-            "modelo": "regalo_a",
-            "rotDeg": 10
-        },
-        {
-            "x": 112.6,
-            "y": 121.2,
-            "modelo": "regalo_a",
-            "rotDeg": 15
-        },
-        {
-            "x": 107.6,
-            "y": 121.6,
-            "modelo": "regalo_b",
-            "rotDeg": -20
-        },
-        {
-            "x": 110.8,
-            "y": 117.3,
-            "modelo": "regalo_c",
-            "rotDeg": 40
-        },
-        {
-            "x": 108.4,
-            "y": 117.8,
-            "modelo": "regalo_a",
-            "rotDeg": -55
-        },
-        {
-            "x": 112.2,
-            "y": 118.6,
-            "modelo": "regalo_b",
-            "rotDeg": 70
-        }
+        {"x": 246.0, "y": 323.4, "modelo": "regalo_c", "rotDeg": 25},
+        {"x": 246.9, "y": 324.1, "modelo": "regalo_a", "rotDeg": 60},
+        {"x": 253.6, "y": 323.8, "modelo": "regalo_b", "rotDeg": -15},
+        {"x": 254.4, "y": 322.9, "modelo": "regalo_c", "rotDeg": 75},
+        {"x": 246.2, "y": 316.6, "modelo": "regalo_b", "rotDeg": 35},
+        {"x": 253.7, "y": 316.4, "modelo": "regalo_a", "rotDeg": 10},
+        {"x": 252.6, "y": 321.2, "modelo": "regalo_a", "rotDeg": 15},
+        {"x": 247.6, "y": 321.6, "modelo": "regalo_b", "rotDeg": -20},
+        {"x": 250.8, "y": 317.3, "modelo": "regalo_c", "rotDeg": 40},
+        {"x": 248.4, "y": 317.8, "modelo": "regalo_a", "rotDeg": -55},
+        {"x": 252.2, "y": 318.6, "modelo": "regalo_b", "rotDeg": 70}
     ],
-    "nacimiento": {
-        "x": 110,
-        "y": 92,
-        "rotDeg": 180,
-        "modelo": "nacimiento"
-    },
-    "paseo": {
-        "x": 110,
-        "y0": 138,
-        "y1": 162,
-        "ancho": 5
-    },
-    "piedra": {
-        "x": 110,
-        "y": 160
-    },
-    "inicio": {
-        "x": 110,
-        "y": 156
-    },
+    "nacimiento": {"x": 250, "y": 292, "rotDeg": 180, "modelo": "nacimiento"},
+    "paseo": {"x": 250, "y0": 338, "y1": 362, "ancho": 5},
+    "piedra": {"x": 250, "y": 360},
+    "inicio": {"x": 250, "y": 356},
     "casitas": [
-        {
-            "id": "casita_1",
-            "modelo": "casita_nevada_a",
-            "x": 118.2,
-            "y": 97.4,
-            "rotDeg": 200
-        },
-        {
-            "id": "casita_2",
-            "modelo": "casita_nevada_b",
-            "x": 129.7,
-            "y": 106.2,
-            "rotDeg": 235
-        },
-        {
-            "id": "casita_3",
-            "modelo": "casita_nevada_c",
-            "x": 129.7,
-            "y": 133.8,
-            "rotDeg": 305
-        },
-        {
-            "id": "casita_4",
-            "modelo": "casita_nevada_a",
-            "x": 118.2,
-            "y": 142.6,
-            "rotDeg": 340
-        },
-        {
-            "id": "casita_5",
-            "modelo": "casita_nevada_b",
-            "x": 101.8,
-            "y": 142.6,
-            "rotDeg": 20
-        },
-        {
-            "id": "casita_6",
-            "modelo": "casita_nevada_c",
-            "x": 90.3,
-            "y": 133.8,
-            "rotDeg": 55
-        },
-        {
-            "id": "casita_7",
-            "modelo": "casita_nevada_a",
-            "x": 90.3,
-            "y": 106.2,
-            "rotDeg": 125
-        },
-        {
-            "id": "casita_8",
-            "modelo": "casita_nevada_b",
-            "x": 101.8,
-            "y": 97.4,
-            "rotDeg": 160
-        }
+        {"id": "casita_1", "modelo": "casita_nevada_a", "x": 258.2, "y": 297.4, "rotDeg": 200},
+        {"id": "casita_2", "modelo": "casita_nevada_b", "x": 269.7, "y": 306.2, "rotDeg": 235},
+        {"id": "casita_3", "modelo": "casita_nevada_c", "x": 269.7, "y": 333.8, "rotDeg": 305},
+        {"id": "casita_4", "modelo": "casita_nevada_a", "x": 258.2, "y": 342.6, "rotDeg": 340},
+        {"id": "casita_5", "modelo": "casita_nevada_b", "x": 241.8, "y": 342.6, "rotDeg": 20},
+        {"id": "casita_6", "modelo": "casita_nevada_c", "x": 230.3, "y": 333.8, "rotDeg": 55},
+        {"id": "casita_7", "modelo": "casita_nevada_a", "x": 230.3, "y": 306.2, "rotDeg": 125},
+        {"id": "casita_8", "modelo": "casita_nevada_b", "x": 241.8, "y": 297.4, "rotDeg": 160}
     ],
     "faroles": [
-        {
-            "x": 113.9,
-            "y": 105.5
-        },
-        {
-            "x": 120.6,
-            "y": 109.4
-        },
-        {
-            "x": 124.5,
-            "y": 116.1
-        },
-        {
-            "x": 124.5,
-            "y": 123.9
-        },
-        {
-            "x": 120.6,
-            "y": 130.6
-        },
-        {
-            "x": 113.9,
-            "y": 134.5
-        },
-        {
-            "x": 106.1,
-            "y": 134.5
-        },
-        {
-            "x": 99.4,
-            "y": 130.6
-        },
-        {
-            "x": 95.5,
-            "y": 123.9
-        },
-        {
-            "x": 95.5,
-            "y": 116.1
-        },
-        {
-            "x": 99.4,
-            "y": 109.4
-        },
-        {
-            "x": 106.1,
-            "y": 105.5
-        },
-        {
-            "x": 106.5,
-            "y": 140
-        },
-        {
-            "x": 113.5,
-            "y": 140
-        },
-        {
-            "x": 106.5,
-            "y": 146
-        },
-        {
-            "x": 113.5,
-            "y": 146
-        },
-        {
-            "x": 106.5,
-            "y": 152
-        },
-        {
-            "x": 113.5,
-            "y": 152
-        },
-        {
-            "x": 107.2,
-            "y": 100.4
-        },
-        {
-            "x": 112.8,
-            "y": 100.4
-        }
+        {"x": 253.9, "y": 305.5},
+        {"x": 260.6, "y": 309.4},
+        {"x": 264.5, "y": 316.1},
+        {"x": 264.5, "y": 323.9},
+        {"x": 260.6, "y": 330.6},
+        {"x": 253.9, "y": 334.5},
+        {"x": 246.1, "y": 334.5},
+        {"x": 239.4, "y": 330.6},
+        {"x": 235.5, "y": 323.9},
+        {"x": 235.5, "y": 316.1},
+        {"x": 239.4, "y": 309.4},
+        {"x": 246.1, "y": 305.5},
+        {"x": 246.5, "y": 340},
+        {"x": 253.5, "y": 340},
+        {"x": 246.5, "y": 346},
+        {"x": 253.5, "y": 346},
+        {"x": 246.5, "y": 352},
+        {"x": 253.5, "y": 352},
+        {"x": 247.2, "y": 300.4},
+        {"x": 252.8, "y": 300.4}
     ],
     "guirnaldas": "entre faroles vecinos del anillo de la plaza",
     "munecos": [
-        {
-            "x": 123.5,
-            "y": 150.2,
-            "rotDeg": 330,
-            "modelo": "muneco_nieve"
-        },
-        {
-            "x": 96.5,
-            "y": 150.2,
-            "rotDeg": 30,
-            "modelo": "muneco_nieve"
-        },
-        {
-            "x": 136,
-            "y": 120,
-            "rotDeg": 270,
-            "modelo": "muneco_nieve"
-        },
-        {
-            "x": 84,
-            "y": 120,
-            "rotDeg": 90,
-            "modelo": "muneco_nieve"
-        }
+        {"x": 263.5, "y": 350.2, "rotDeg": 330, "modelo": "muneco_nieve"},
+        {"x": 236.5, "y": 350.2, "rotDeg": 30, "modelo": "muneco_nieve"},
+        {"x": 276, "y": 320, "rotDeg": 270, "modelo": "muneco_nieve"},
+        {"x": 224, "y": 320, "rotDeg": 90, "modelo": "muneco_nieve"}
     ],
     "senderos": [
-        {
-            "de": [
-                110,
-                104
-            ],
-            "a": [
-                110,
-                96
-            ],
-            "ancho": 5
-        },
-        {
-            "de": [
-                94,
-                120
-            ],
-            "a": [
-                85.5,
-                120
-            ],
-            "ancho": 2.4
-        },
-        {
-            "de": [
-                126,
-                120
-            ],
-            "a": [
-                134.5,
-                120
-            ],
-            "ancho": 2.4
-        },
-        {
-            "de": [
-                107,
-                152
-            ],
-            "a": [
-                94,
-                153
-            ],
-            "ancho": 2.6
-        },
-        {
-            "de": [
-                113,
-                152
-            ],
-            "a": [
-                126,
-                153
-            ],
-            "ancho": 2.6
-        },
-        {
-            "de": [
-                99,
-                106
-            ],
-            "a": [
-                92,
-                96
-            ],
-            "ancho": 2.8
-        },
-        {
-            "de": [
-                92,
-                96
-            ],
-            "a": [
-                97,
-                80
-            ],
-            "ancho": 2.8
-        },
-        {
-            "de": [
-                97,
-                80
-            ],
-            "a": [
-                109,
-                62
-            ],
-            "ancho": 3.2
-        },
-        {
-            "de": [
-                121,
-                106
-            ],
-            "a": [
-                128,
-                96
-            ],
-            "ancho": 2.8
-        },
-        {
-            "de": [
-                128,
-                96
-            ],
-            "a": [
-                123,
-                80
-            ],
-            "ancho": 2.8
-        },
-        {
-            "de": [
-                123,
-                80
-            ],
-            "a": [
-                111,
-                62
-            ],
-            "ancho": 3.2
-        },
-        {
-            "de": [
-                110,
-                62
-            ],
-            "a": [
-                110,
-                24
-            ],
-            "ancho": 4
-        },
-        {
-            "de": [
-                85.5,
-                120
-            ],
-            "a": [
-                80,
-                113
-            ],
-            "ancho": 2.6
-        },
-        {
-            "de": [
-                80,
-                113
-            ],
-            "a": [
-                60,
-                113
-            ],
-            "ancho": 3
-        },
-        {
-            "de": [
-                60,
-                113
-            ],
-            "a": [
-                20,
-                113
-            ],
-            "ancho": 4
-        },
-        {
-            "de": [
-                134.5,
-                120
-            ],
-            "a": [
-                140,
-                113
-            ],
-            "ancho": 2.6
-        },
-        {
-            "de": [
-                140,
-                113
-            ],
-            "a": [
-                160,
-                113
-            ],
-            "ancho": 3
-        },
-        {
-            "de": [
-                160,
-                113
-            ],
-            "a": [
-                200,
-                113
-            ],
-            "ancho": 4
-        }
+        {"de": [250, 304], "a": [250, 296], "ancho": 5},
+        {"de": [234, 320], "a": [225.5, 320], "ancho": 2.4},
+        {"de": [266, 320], "a": [274.5, 320], "ancho": 2.4},
+        {"de": [247, 352], "a": [234, 353], "ancho": 2.6},
+        {"de": [253, 352], "a": [266, 353], "ancho": 2.6},
+        {"de": [239, 306], "a": [232, 296], "ancho": 2.8},
+        {"de": [232, 296], "a": [237, 280], "ancho": 2.8},
+        {"de": [237, 280], "a": [249, 262], "ancho": 3.2},
+        {"de": [261, 306], "a": [268, 296], "ancho": 2.8},
+        {"de": [268, 296], "a": [263, 280], "ancho": 2.8},
+        {"de": [263, 280], "a": [251, 262], "ancho": 3.2},
+        {"de": [250, 262], "a": [250, 224], "ancho": 4},
+        {"de": [225.5, 320], "a": [220, 313], "ancho": 2.6},
+        {"de": [220, 313], "a": [200, 313], "ancho": 3},
+        {"de": [200, 313], "a": [160, 313], "ancho": 4},
+        {"de": [274.5, 320], "a": [280, 313], "ancho": 2.6},
+        {"de": [280, 313], "a": [300, 313], "ancho": 3},
+        {"de": [300, 313], "a": [340, 313], "ancho": 4},
+        {"de": [172, 298], "a": [150, 284], "ancho": 4.2},
+        {"de": [150, 284], "a": [118, 272], "ancho": 4.2},
+        {"de": [118, 272], "a": [58, 261], "ancho": 4.2},
+        {"de": [53, 260], "a": [62, 260], "ancho": 12},
+        {"de": [234, 232], "a": [218, 206], "ancho": 4.2},
+        {"de": [218, 206], "a": [205, 180], "ancho": 4.2},
+        {"de": [205, 180], "a": [178, 140], "ancho": 4.2},
+        {"de": [178, 140], "a": [172, 108], "ancho": 4.2},
+        {"de": [172, 108], "a": [152, 94], "ancho": 4.2},
+        {"de": [147, 92], "a": [156, 92], "ancho": 12},
+        {"de": [266, 232], "a": [282, 206], "ancho": 4.2},
+        {"de": [282, 206], "a": [300, 170], "ancho": 4.2},
+        {"de": [300, 170], "a": [322, 132], "ancho": 4.2},
+        {"de": [322, 132], "a": [329, 104], "ancho": 4.2},
+        {"de": [329, 104], "a": [350, 90], "ancho": 4.2},
+        {"de": [346, 88], "a": [355, 88], "ancho": 12},
+        {"de": [328, 298], "a": [350, 284], "ancho": 4.2},
+        {"de": [350, 284], "a": [382, 272], "ancho": 4.2},
+        {"de": [382, 272], "a": [398, 262], "ancho": 4.2},
+        {"de": [398, 262], "a": [449, 251], "ancho": 4.2},
+        {"de": [445, 250], "a": [455, 250], "ancho": 12},
+        {"de": [84, 262], "a": [92, 226], "ancho": 3},
+        {"de": [92, 226], "a": [112, 176], "ancho": 3},
+        {"de": [112, 176], "a": [140, 138], "ancho": 3},
+        {"de": [140, 138], "a": [170, 112], "ancho": 3},
+        {"de": [172, 104], "a": [210, 92], "ancho": 3},
+        {"de": [210, 92], "a": [270, 100], "ancho": 3},
+        {"de": [270, 100], "a": [326, 96], "ancho": 3},
+        {"de": [331, 104], "a": [372, 130], "ancho": 3},
+        {"de": [372, 130], "a": [404, 176], "ancho": 3},
+        {"de": [404, 176], "a": [420, 215], "ancho": 3},
+        {"de": [420, 215], "a": [424, 252], "ancho": 3},
+        {"de": [258, 352], "a": [264, 370], "ancho": 3},
+        {"de": [264, 370], "a": [264, 380], "ancho": 3}
     ],
-    "cerca": {
-        "margen": 4
-    },
-    "bosque": {
-        "semilla": 24,
-        "paso": 5.4,
-        "fuera": 16,
-        "claro": 35,
-        "densidad": 0.46,
-        "_nota": "Pinos nevados: cinturón cerrado por fuera de la cerca y manchas sueltas entre la cerca y las casitas."
-    },
-    "matas": {
-        "paso": 2.6,
-        "densidad": 0.4
-    },
+    "cerca": {"margen": 4},
+    "bosque": {"semilla": 24, "paso": 5.4, "fuera": 16, "claro": 35, "densidad": 0.46, "_nota": "Pinos nevados: cinturón cerrado por fuera de la cerca y manchas sueltas entre la cerca y las casitas."},
+    "matas": {"paso": 2.6, "densidad": 0.4},
     "fogatas": [
-        {
-            "x": 92,
-            "y": 153.5
-        },
-        {
-            "x": 128,
-            "y": 153.5
-        },
-        {
-            "x": 38,
-            "y": 122
-        }
+        {"x": 232, "y": 353.5},
+        {"x": 268, "y": 353.5},
+        {"x": 178, "y": 322},
+        {"x": 86, "y": 275},
+        {"x": 160, "y": 84},
+        {"x": 424, "y": 238}
     ],
     "decorado": [
-        {
-            "glb": "escenografia_regional",
-            "modelo": "escena_puesto_mercado",
-            "x": 101.6,
-            "y": 157.2,
-            "rotDeg": 90,
-            "huella": [
-                3,
-                1.9
-            ]
-        },
-        {
-            "glb": "escenografia_regional",
-            "modelo": "escena_puesto_mercado",
-            "x": 118.4,
-            "y": 157.2,
-            "rotDeg": 270,
-            "huella": [
-                3,
-                1.9
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tronco_recto",
-            "x": 92,
-            "y": 156.1,
-            "rotDeg": 0,
-            "huella": [
-                1.9,
-                0.6
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tronco_recto",
-            "x": 89.4,
-            "y": 153.5,
-            "rotDeg": 90,
-            "huella": [
-                1.9,
-                0.6
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tronco_curvo",
-            "x": 92,
-            "y": 150.9,
-            "rotDeg": 180,
-            "huella": [
-                2,
-                0.6
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tronco_recto",
-            "x": 128,
-            "y": 156.1,
-            "rotDeg": 0,
-            "huella": [
-                1.9,
-                0.6
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tronco_recto",
-            "x": 130.6,
-            "y": 153.5,
-            "rotDeg": 90,
-            "huella": [
-                1.9,
-                0.6
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tronco_curvo",
-            "x": 128,
-            "y": 150.9,
-            "rotDeg": 180,
-            "huella": [
-                2,
-                0.6
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_mesa_larga",
-            "x": 96.4,
-            "y": 158.6,
-            "rotDeg": 0,
-            "huella": [
-                2.4,
-                1.1
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_tinaja_redonda",
-            "x": 98.6,
-            "y": 159.4,
-            "rotDeg": 0,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_barril",
-            "x": 121.6,
-            "y": 158.8,
-            "rotDeg": 0,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_cajon",
-            "x": 122.8,
-            "y": 158.6,
-            "rotDeg": 20,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "caminos_rurales",
-            "modelo": "camino_pila_madera",
-            "x": 121.0,
-            "y": 146.1,
-            "rotDeg": 160,
-            "huella": [
-                1.1,
-                0.8
-            ],
-            "escala": 1.4
-        },
-        {
-            "glb": "caminos_rurales",
-            "modelo": "camino_pila_madera",
-            "x": 99.0,
-            "y": 146.1,
-            "rotDeg": 200,
-            "huella": [
-                1.1,
-                0.8
-            ],
-            "escala": 1.4
-        },
-        {
-            "glb": "caminos_rurales",
-            "modelo": "camino_carretilla",
-            "x": 104.4,
-            "y": 147.4,
-            "rotDeg": 60,
-            "huella": [
-                1,
-                0.8
-            ],
-            "escala": 1.3
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_tinaja_alta",
-            "x": 115.9,
-            "y": 147.1,
-            "rotDeg": 0,
-            "huella": [
-                0.8,
-                0.8
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tocon_raices",
-            "x": 138.8,
-            "y": 116.8,
-            "rotDeg": 0,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "tocon_raices",
-            "x": 81.4,
-            "y": 123.4,
-            "rotDeg": 90,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_a",
-            "x": 99,
-            "y": 33,
-            "rotDeg": 20,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 3.2
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_b",
-            "x": 122,
-            "y": 36,
-            "rotDeg": -25,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 3.6
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_c",
-            "x": 98,
-            "y": 48,
-            "rotDeg": 50,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 2.6
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_a",
-            "x": 121,
-            "y": 52,
-            "rotDeg": -10,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 2.4
-        },
-        {
-            "glb": "escenografia_regional",
-            "modelo": "escena_estandarte_plaza",
-            "x": 103,
-            "y": 25,
-            "rotDeg": 0,
-            "huella": [
-                0.8,
-                0.8
-            ]
-        },
-        {
-            "glb": "escenografia_regional",
-            "modelo": "escena_estandarte_plaza",
-            "x": 117,
-            "y": 25,
-            "rotDeg": 0,
-            "huella": [
-                0.8,
-                0.8
-            ]
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_b",
-            "x": 28,
-            "y": 102,
-            "rotDeg": 15,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 1.8
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_c",
-            "x": 30.4,
-            "y": 101,
-            "rotDeg": 60,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 1.4
-        },
-        {
-            "glb": "navidad",
-            "modelo": "regalo_a",
-            "x": 29.4,
-            "y": 103.6,
-            "rotDeg": -30,
-            "huella": [
-                0.9,
-                0.9
-            ],
-            "escala": 1.5
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_carreta",
-            "x": 50,
-            "y": 99,
-            "rotDeg": 35,
-            "huella": [
-                2.6,
-                1.8
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_barril",
-            "x": 26,
-            "y": 125,
-            "rotDeg": 0,
-            "huella": [
-                0.9,
-                0.9
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_cajon",
-            "x": 27.6,
-            "y": 125.6,
-            "rotDeg": 20,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "utileria",
-            "modelo": "prop_cajon",
-            "x": 52,
-            "y": 127,
-            "rotDeg": -15,
-            "huella": [
-                1,
-                1
-            ]
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "roca_puntiaguda_grande",
-            "x": 190,
-            "y": 99,
-            "rotDeg": 30,
-            "huella": [
-                2.4,
-                2.4
-            ],
-            "escala": 1.3
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "roca_puntiaguda_mediana",
-            "x": 170,
-            "y": 127,
-            "rotDeg": 80,
-            "huella": [
-                1.8,
-                1.8
-            ],
-            "escala": 1.3
-        },
-        {
-            "glb": "naturaleza_suelo",
-            "modelo": "roca_puntiaguda_grande",
-            "x": 192,
-            "y": 128,
-            "rotDeg": 140,
-            "huella": [
-                2.4,
-                2.4
-            ],
-            "escala": 1.1
-        }
+        {"glb": "escenografia_regional", "modelo": "escena_puesto_mercado", "x": 241.6, "y": 357.2, "rotDeg": 90, "huella": [3, 1.9]},
+        {"glb": "escenografia_regional", "modelo": "escena_puesto_mercado", "x": 258.4, "y": 357.2, "rotDeg": 270, "huella": [3, 1.9]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 232, "y": 356.1, "rotDeg": 0, "huella": [1.9, 0.6]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 229.4, "y": 353.5, "rotDeg": 90, "huella": [1.9, 0.6]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_curvo", "x": 232, "y": 350.9, "rotDeg": 180, "huella": [2, 0.6]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 268, "y": 356.1, "rotDeg": 0, "huella": [1.9, 0.6]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 270.6, "y": 353.5, "rotDeg": 90, "huella": [1.9, 0.6]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_curvo", "x": 268, "y": 350.9, "rotDeg": 180, "huella": [2, 0.6]},
+        {"glb": "utileria", "modelo": "prop_mesa_larga", "x": 236.4, "y": 358.6, "rotDeg": 0, "huella": [2.4, 1.1]},
+        {"glb": "utileria", "modelo": "prop_tinaja_redonda", "x": 238.6, "y": 359.4, "rotDeg": 0, "huella": [1, 1]},
+        {"glb": "utileria", "modelo": "prop_barril", "x": 261.6, "y": 358.8, "rotDeg": 0, "huella": [1, 1]},
+        {"glb": "utileria", "modelo": "prop_cajon", "x": 262.8, "y": 358.6, "rotDeg": 20, "huella": [1, 1]},
+        {"glb": "caminos_rurales", "modelo": "camino_pila_madera", "x": 261.0, "y": 346.1, "rotDeg": 160, "huella": [1.1, 0.8], "escala": 1.4},
+        {"glb": "caminos_rurales", "modelo": "camino_pila_madera", "x": 239.0, "y": 346.1, "rotDeg": 200, "huella": [1.1, 0.8], "escala": 1.4},
+        {"glb": "caminos_rurales", "modelo": "camino_carretilla", "x": 244.4, "y": 347.4, "rotDeg": 60, "huella": [1, 0.8], "escala": 1.3},
+        {"glb": "utileria", "modelo": "prop_tinaja_alta", "x": 255.9, "y": 347.1, "rotDeg": 0, "huella": [0.8, 0.8]},
+        {"glb": "naturaleza_suelo", "modelo": "tocon_raices", "x": 278.8, "y": 316.8, "rotDeg": 0, "huella": [1, 1]},
+        {"glb": "naturaleza_suelo", "modelo": "tocon_raices", "x": 221.4, "y": 323.4, "rotDeg": 90, "huella": [1, 1]},
+        {"glb": "navidad", "modelo": "regalo_a", "x": 239, "y": 233, "rotDeg": 20, "huella": [0.9, 0.9], "escala": 3.2},
+        {"glb": "navidad", "modelo": "regalo_b", "x": 262, "y": 236, "rotDeg": -25, "huella": [0.9, 0.9], "escala": 3.6},
+        {"glb": "navidad", "modelo": "regalo_c", "x": 238, "y": 248, "rotDeg": 50, "huella": [0.9, 0.9], "escala": 2.6},
+        {"glb": "navidad", "modelo": "regalo_a", "x": 261, "y": 252, "rotDeg": -10, "huella": [0.9, 0.9], "escala": 2.4},
+        {"glb": "escenografia_regional", "modelo": "escena_estandarte_plaza", "x": 243, "y": 225, "rotDeg": 0, "huella": [0.8, 0.8]},
+        {"glb": "escenografia_regional", "modelo": "escena_estandarte_plaza", "x": 257, "y": 225, "rotDeg": 0, "huella": [0.8, 0.8]},
+        {"glb": "navidad", "modelo": "regalo_b", "x": 168, "y": 302, "rotDeg": 15, "huella": [0.9, 0.9], "escala": 1.8},
+        {"glb": "navidad", "modelo": "regalo_c", "x": 170.4, "y": 301, "rotDeg": 60, "huella": [0.9, 0.9], "escala": 1.4},
+        {"glb": "navidad", "modelo": "regalo_a", "x": 169.4, "y": 303.6, "rotDeg": -30, "huella": [0.9, 0.9], "escala": 1.5},
+        {"glb": "utileria", "modelo": "prop_carreta", "x": 190, "y": 299, "rotDeg": 35, "huella": [2.6, 1.8]},
+        {"glb": "utileria", "modelo": "prop_barril", "x": 166, "y": 325, "rotDeg": 0, "huella": [0.9, 0.9]},
+        {"glb": "utileria", "modelo": "prop_cajon", "x": 167.6, "y": 325.6, "rotDeg": 20, "huella": [1, 1]},
+        {"glb": "utileria", "modelo": "prop_cajon", "x": 192, "y": 327, "rotDeg": -15, "huella": [1, 1]},
+        {"glb": "naturaleza_suelo", "modelo": "roca_puntiaguda_grande", "x": 330, "y": 299, "rotDeg": 30, "huella": [2.4, 2.4], "escala": 1.3},
+        {"glb": "naturaleza_suelo", "modelo": "roca_puntiaguda_mediana", "x": 310, "y": 327, "rotDeg": 80, "huella": [1.8, 1.8], "escala": 1.3},
+        {"glb": "naturaleza_suelo", "modelo": "roca_puntiaguda_grande", "x": 332, "y": 328, "rotDeg": 140, "huella": [2.4, 2.4], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_taller", "x": 62, "y": 281, "rotDeg": 0, "huella": [5.4, 4.8]},
+        {"glb": "isla_navidad", "modelo": "isla_taller", "x": 80, "y": 289, "rotDeg": 0, "huella": [5.4, 4.8]},
+        {"glb": "isla_navidad", "modelo": "isla_taller", "x": 103, "y": 287, "rotDeg": 0, "huella": [5.4, 4.8], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_taller", "x": 48, "y": 240, "rotDeg": 20, "huella": [4.6, 4], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_tren", "x": 78, "y": 246, "rotDeg": 0, "huella": [5.4, 1.5], "escala": 1.15},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 92, "y": 250, "rotDeg": 0, "huella": [2.8, 2.6]},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 57, "y": 247, "rotDeg": 40, "huella": [2.6, 2.6], "escala": 0.85},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 110, "y": 254, "rotDeg": 90, "huella": [2.8, 2.6], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 70, "y": 274, "rotDeg": 0, "huella": [2.6, 2.6], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 120, "y": 277, "rotDeg": 0, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 121, "y": 267, "rotDeg": 180, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 100, "y": 269.5, "rotDeg": 0, "huella": [0.7, 0.7], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 100, "y": 259, "rotDeg": 180, "huella": [0.7, 0.7], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 63, "y": 268, "rotDeg": 0, "huella": [0.7, 0.7], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 63, "y": 252, "rotDeg": 180, "huella": [0.7, 0.7], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 210, "y": 196, "rotDeg": 0, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 215, "y": 190, "rotDeg": 180, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 292, "y": 196, "rotDeg": 180, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 287, "y": 192, "rotDeg": 0, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 374, "y": 280, "rotDeg": 0, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 371, "y": 270, "rotDeg": 180, "huella": [0.7, 0.7]},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 412, "y": 262.5, "rotDeg": 0, "huella": [0.7, 0.7], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_baston", "x": 410, "y": 253, "rotDeg": 180, "huella": [0.7, 0.7], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_gran_pino", "x": 186, "y": 90, "rotDeg": 0, "huella": [3.2, 3.2], "escala": 1.15},
+        {"glb": "isla_navidad", "modelo": "isla_bola", "x": 158, "y": 118, "rotDeg": 0, "huella": [2.9, 2.9]},
+        {"glb": "isla_navidad", "modelo": "isla_bola", "x": 193, "y": 112, "rotDeg": 70, "huella": [2.9, 2.9], "escala": 1.2},
+        {"glb": "isla_navidad", "modelo": "isla_bola", "x": 150, "y": 72, "rotDeg": 200, "huella": [2.9, 2.9], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_bola", "x": 178, "y": 68, "rotDeg": 120, "huella": [2.9, 2.9], "escala": 1.3},
+        {"glb": "isla_navidad", "modelo": "isla_bola", "x": 204, "y": 82, "rotDeg": 300, "huella": [2.9, 2.9], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_bola", "x": 196, "y": 152, "rotDeg": 30, "huella": [2.9, 2.9], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_estrella", "x": 163, "y": 70, "rotDeg": 0, "huella": [0.8, 0.8], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_estrella", "x": 200, "y": 102, "rotDeg": 20, "huella": [0.8, 0.8]},
+        {"glb": "isla_navidad", "modelo": "isla_estrella", "x": 152, "y": 110, "rotDeg": 340, "huella": [0.8, 0.8], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 168, "y": 78, "rotDeg": 0, "huella": [2.6, 2.6], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 188, "y": 124, "rotDeg": 30, "huella": [2.6, 2.6], "escala": 0.7},
+        {"glb": "isla_navidad", "modelo": "isla_arco_hielo", "x": 319.5, "y": 140, "rotDeg": 0, "huella": [0, 0], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 314, "y": 104, "rotDeg": 0, "huella": [2.4, 0.9], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 338, "y": 116, "rotDeg": 0, "huella": [2.4, 0.9], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 346, "y": 108, "rotDeg": 0, "huella": [2.4, 0.9]},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 310, "y": 88, "rotDeg": 0, "huella": [2.4, 0.9]},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 318, "y": 74, "rotDeg": 0, "huella": [2.4, 0.9], "escala": 1.15},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 332, "y": 70, "rotDeg": 0, "huella": [2.4, 0.9], "escala": 1.25},
+        {"glb": "isla_navidad", "modelo": "isla_espejo", "x": 346, "y": 74, "rotDeg": 0, "huella": [2.4, 0.9], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_candelabro", "x": 322, "y": 86, "rotDeg": 0, "huella": [1.2, 1.2], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_candelabro", "x": 334, "y": 82, "rotDeg": 0, "huella": [1.2, 1.2], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_candelabro", "x": 340, "y": 66, "rotDeg": 0, "huella": [1.2, 1.2]},
+        {"glb": "isla_navidad", "modelo": "isla_candelabro", "x": 324, "y": 66, "rotDeg": 0, "huella": [1.2, 1.2]},
+        {"glb": "isla_navidad", "modelo": "isla_candelabro", "x": 320, "y": 118, "rotDeg": 0, "huella": [1.2, 1.2], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_candelabro", "x": 346, "y": 98, "rotDeg": 0, "huella": [1.2, 1.2], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 300, "y": 96, "rotDeg": 0, "huella": [1.8, 1.8], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 304, "y": 76, "rotDeg": 70, "huella": [1.8, 1.8], "escala": 1.05},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 318, "y": 60, "rotDeg": 140, "huella": [1.8, 1.8], "escala": 1.3},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 340, "y": 56, "rotDeg": 210, "huella": [1.8, 1.8], "escala": 1.55},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 358, "y": 68, "rotDeg": 280, "huella": [1.8, 1.8], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 366, "y": 104, "rotDeg": 350, "huella": [1.8, 1.8], "escala": 1.05},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 352, "y": 116, "rotDeg": 420, "huella": [1.8, 1.8], "escala": 1.3},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 306, "y": 112, "rotDeg": 490, "huella": [1.8, 1.8], "escala": 1.55},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 376, "y": 90, "rotDeg": 560, "huella": [1.8, 1.8], "escala": 0.8},
+        {"glb": "isla_navidad", "modelo": "isla_cristales", "x": 290, "y": 86, "rotDeg": 630, "huella": [1.8, 1.8], "escala": 1.05},
+        {"glb": "isla_navidad", "modelo": "isla_chiva", "x": 434, "y": 270, "rotDeg": 0, "huella": [6.6, 2.3], "escala": 1.15},
+        {"glb": "isla_navidad", "modelo": "isla_tarima", "x": 412, "y": 275, "rotDeg": 0, "huella": [6, 3.4], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 444, "y": 263, "rotDeg": 0, "huella": [2.6, 2.6], "escala": 0.9},
+        {"glb": "isla_navidad", "modelo": "isla_regalos", "x": 424, "y": 266, "rotDeg": 60, "huella": [2.4, 2.4], "escala": 0.7},
+        {"glb": "isla_navidad", "modelo": "isla_estrella", "x": 446, "y": 276, "rotDeg": 0, "huella": [0.8, 0.8], "escala": 1.2},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 464, "y": 268, "rotDeg": 0, "huella": [3.6, 3.2], "escala": 1.4},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 456, "y": 282, "rotDeg": 90, "huella": [3.6, 3.2], "escala": 1.2},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 440, "y": 287, "rotDeg": 180, "huella": [3.6, 3.2], "escala": 1.1},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 466, "y": 232, "rotDeg": 90, "huella": [3.6, 3.2], "escala": 1.4},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 452, "y": 222, "rotDeg": 0, "huella": [3.6, 3.2], "escala": 1.3},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 436, "y": 214, "rotDeg": 200, "huella": [3.6, 3.2]},
+        {"glb": "isla_navidad", "modelo": "isla_pena", "x": 405, "y": 232, "rotDeg": 0, "huella": [3.6, 3.2], "escala": 0.8},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 418, "y": 234, "rotDeg": 90, "huella": [1.9, 0.6]},
+        {"glb": "naturaleza_suelo", "modelo": "tronco_recto", "x": 430, "y": 238, "rotDeg": 90, "huella": [1.9, 0.6]},
+        {"glb": "escenografia_regional", "modelo": "escena_puesto_mercado", "x": 440, "y": 234, "rotDeg": 0, "huella": [3, 1.9]},
+        {"glb": "escenografia_regional", "modelo": "escena_puesto_mercado", "x": 446, "y": 239, "rotDeg": 0, "huella": [3, 1.9]}
     ],
     "bancas": [
-        {
-            "x": 118.7,
-            "y": 115.0,
-            "rotDeg": 60,
-            "modelo": "banca_nevada"
-        },
-        {
-            "x": 118.7,
-            "y": 125.0,
-            "rotDeg": 120,
-            "modelo": "banca_nevada"
-        },
-        {
-            "x": 101.3,
-            "y": 125.0,
-            "rotDeg": 240,
-            "modelo": "banca_nevada"
-        },
-        {
-            "x": 101.3,
-            "y": 115.0,
-            "rotDeg": 300,
-            "modelo": "banca_nevada"
-        }
+        {"x": 258.7, "y": 315.0, "rotDeg": 60, "modelo": "banca_nevada"},
+        {"x": 258.7, "y": 325.0, "rotDeg": 120, "modelo": "banca_nevada"},
+        {"x": 241.3, "y": 325.0, "rotDeg": 240, "modelo": "banca_nevada"},
+        {"x": 241.3, "y": 315.0, "rotDeg": 300, "modelo": "banca_nevada"}
     ],
     "rincones": [
-        {
-            "id": "juguetes",
-            "nombre": "Rincón del nacimiento",
-            "x": 110,
-            "y": 40,
-            "radio": 19,
-            "suelo": [0.62, 0.48, 0.41],
-            "alfombra": true,
-            "faroles": [
-                {
-                    "x": 97,
-                    "y": 66
-                },
-                {
-                    "x": 123,
-                    "y": 66
-                },
-                {
-                    "x": 94,
-                    "y": 50
-                },
-                {
-                    "x": 126,
-                    "y": 50
-                },
-                {
-                    "x": 100,
-                    "y": 27
-                },
-                {
-                    "x": 120,
-                    "y": 27
-                }
-            ],
-            "boca": {
-                "dungeon": "navidad_nacimiento",
-                "x": 110,
-                "y": 20,
-                "facingDeg": 90
-            }
-        },
-        {
-            "id": "diablicos",
-            "nombre": "Rincón de los diablicos",
-            "x": 38,
-            "y": 113,
-            "radio": 19,
-            "suelo": [0.46, 0.33, 0.29],
-            "alfombra": false,
-            "faroles": [
-                {
-                    "x": 68,
-                    "y": 109
-                },
-                {
-                    "x": 68,
-                    "y": 117
-                },
-                {
-                    "x": 46,
-                    "y": 100
-                },
-                {
-                    "x": 46,
-                    "y": 126
-                },
-                {
-                    "x": 24,
-                    "y": 105
-                },
-                {
-                    "x": 24,
-                    "y": 121
-                }
-            ],
-            "boca": {
-                "dungeon": "navidad_robado",
-                "x": 16,
-                "y": 113,
-                "facingDeg": 0
-            }
-        },
-        {
-            "id": "frio",
-            "nombre": "Rincón del frío",
-            "x": 182,
-            "y": 113,
-            "radio": 19,
-            "suelo": [
-                0.62,
-                0.76,
-                0.86
-            ],
-            "alfombra": false,
-            "faroles": [
-                {
-                    "x": 152,
-                    "y": 109
-                },
-                {
-                    "x": 152,
-                    "y": 117
-                },
-                {
-                    "x": 174,
-                    "y": 100
-                },
-                {
-                    "x": 174,
-                    "y": 126
-                },
-                {
-                    "x": 196,
-                    "y": 105
-                },
-                {
-                    "x": 196,
-                    "y": 121
-                }
-            ],
-            "boca": {
-                "dungeon": "navidad_hielo",
-                "x": 204,
-                "y": 113,
-                "facingDeg": 180
-            }
-        }
-    ]
+        {"id": "juguetes", "nombre": "Rincón del nacimiento", "x": 250, "y": 240, "radio": 19, "suelo": [0.62, 0.48, 0.41], "alfombra": true, "faroles": [{"x": 237, "y": 266}, {"x": 263, "y": 266}, {"x": 234, "y": 250}, {"x": 266, "y": 250}, {"x": 240, "y": 227}, {"x": 260, "y": 227}], "boca": {"dungeon": "navidad_nacimiento", "x": 250, "y": 220, "facingDeg": 90}},
+        {"id": "diablicos", "nombre": "Rincón de los diablicos", "x": 178, "y": 313, "radio": 19, "suelo": [0.46, 0.33, 0.29], "alfombra": false, "faroles": [{"x": 208, "y": 309}, {"x": 208, "y": 317}, {"x": 186, "y": 300}, {"x": 186, "y": 326}, {"x": 164, "y": 305}, {"x": 164, "y": 321}], "boca": {"dungeon": "navidad_robado", "x": 156, "y": 313, "facingDeg": 0}},
+        {"id": "frio", "nombre": "Rincón del frío", "x": 322, "y": 313, "radio": 19, "suelo": [0.62, 0.76, 0.86], "alfombra": false, "faroles": [{"x": 292, "y": 309}, {"x": 292, "y": 317}, {"x": 314, "y": 300}, {"x": 314, "y": 326}, {"x": 336, "y": 305}, {"x": 336, "y": 321}], "boca": {"dungeon": "navidad_hielo", "x": 344, "y": 313, "facingDeg": 180}},
+        {"id": "duendes", "nombre": "Pueblo de los duendes", "x": 75, "y": 260, "radio": 42, "campo": true, "suelo": [0.63, 0.58, 0.53], "tinte": [0.95, 0.91, 0.86], "alfombra": false, "faroles": [{"x": 112, "y": 276}, {"x": 110, "y": 266}, {"x": 92, "y": 271}, {"x": 90, "y": 261}, {"x": 72, "y": 267}, {"x": 70, "y": 257}, {"x": 54, "y": 268}, {"x": 54, "y": 252}], "boca": {"dungeon": "isla_duendes", "x": 45, "y": 260, "facingDeg": 0}},
+        {"id": "adornos", "nombre": "Bosque de los adornos", "x": 170, "y": 100, "radio": 42, "campo": true, "suelo": [0.62, 0.6, 0.5], "tinte": [0.86, 0.94, 0.9], "alfombra": false, "faroles": [{"x": 184, "y": 142}, {"x": 173, "y": 143}, {"x": 176, "y": 122}, {"x": 170, "y": 122}, {"x": 180, "y": 106}, {"x": 160, "y": 104}, {"x": 148, "y": 100.5}, {"x": 148, "y": 83.5}], "boca": {"dungeon": "isla_adornos", "x": 139, "y": 92, "facingDeg": 0}},
+        {"id": "espejos", "nombre": "Salón de los espejos helados", "x": 330, "y": 90, "radio": 42, "campo": true, "suelo": [0.68, 0.76, 0.86], "tinte": [0.8, 0.88, 0.99], "alfombra": false, "faroles": [{"x": 316, "y": 138}, {"x": 328, "y": 134}, {"x": 322, "y": 112}, {"x": 334, "y": 110}, {"x": 340, "y": 101}, {"x": 338, "y": 88}, {"x": 354, "y": 96.5}, {"x": 354, "y": 79.5}], "boca": {"dungeon": "isla_espejos", "x": 363, "y": 88, "facingDeg": 180}},
+        {"id": "cumbre", "nombre": "Cumbre de la parranda", "x": 430, "y": 250, "radio": 42, "campo": true, "suelo": [0.62, 0.57, 0.55], "tinte": [0.96, 0.9, 0.93], "alfombra": false, "faroles": [{"x": 384, "y": 277}, {"x": 382, "y": 266}, {"x": 402, "y": 267}, {"x": 402, "y": 256}, {"x": 420, "y": 261}, {"x": 434, "y": 248}, {"x": 454, "y": 258.5}, {"x": 454, "y": 241.5}], "boca": {"dungeon": "isla_cumbre", "x": 463, "y": 250, "facingDeg": 180}}
+    ],
+    "pueblo": {"x": 140, "y": 200, "ancho": 220, "fondo": 170},
+    "costa": {"margen": 15, "esquina": 120, "onda": 14, "playa": 10}
 }

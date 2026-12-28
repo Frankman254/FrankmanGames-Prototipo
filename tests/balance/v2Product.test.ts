@@ -115,9 +115,14 @@ describe('balance productivo v2', () => {
         expect(lateSheets.length).toBeGreaterThanOrEqual(45);
         expect(data.zones.scaling.maxHealth.compound).toBe(0);
         expect(data.zones.scaling.damage.compound).toBe(0);
-        expect(
-            Math.max(...lateSheets.map((enemy) => data.enemies.archetypes[enemy.id]!.maxHealth)),
-        ).toBeLessThanOrEqual(5_600);
+        // ISLA-NAV-01 (creador, 2026-12-28): la isla de Navidad pide jefes hasta nivel 200. El tope absoluto
+        // sigue para el resto; a todos se les exige además la misma vida por nivel, que es la curva lineal.
+        const health = (id: string): number => data.enemies.archetypes[id]!.maxHealth;
+        const island = new Set(['gran_pino_prendido', 'espeja_nochebuena', 'nav_espejita', 'nav_montuno', 'papa_nico']);
+        const others = lateSheets.filter((enemy) => !island.has(enemy.id));
+        expect(others.length).toBeGreaterThanOrEqual(45);
+        expect(Math.max(...others.map((enemy) => health(enemy.id)))).toBeLessThanOrEqual(5_600);
+        for (const enemy of lateSheets) expect(health(enemy.id) / enemy.level, enemy.id).toBeLessThanOrEqual(75);
         for (const enemy of lateSheets) {
             expect(enemy.stats.power ?? 0, `${enemy.id}: potencia`).toBeLessThanOrEqual(35);
             expect(enemy.stats.critChance ?? 0, `${enemy.id}: crítico`).toBeLessThanOrEqual(0.15);

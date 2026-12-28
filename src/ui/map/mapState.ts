@@ -1,3 +1,4 @@
+import { ISLA_SORPRESA, NAVIDAD } from '../../world/navidad';
 import type { MapBackdrop, MapVectors } from './mapImage';
 // Lo que comparten el minimapa y el mapa grande: el mundo (estático, una vez),
 // el último fotograma que manda `main.ts`, y lo de cada personaje (niebla y
@@ -126,7 +127,7 @@ const FLAGS_PREFIX = 'frankmangames.mapFlags.';
 const REGIONS_PREFIX = 'frankmangames.mapRegions.';
 const INSIDE_PREFIX = 'frankmangames.mapInside.';
 /** Metros que se descubren alrededor del jugador dentro (menos que fuera: las salas son pequeñas). */
-export const INSIDE_REVEAL_RADIUS = 6;
+export const INSIDE_REVEAL_RADIUS = 9;
 /** Segundos entre comprobaciones de la región bajo el jugador. */
 const REGION_CHECK = 1;
 
@@ -218,10 +219,17 @@ export class MapState {
 
     private discoverRegion(f: MapFrame): void {
         const atlas = this.world?.atlas;
-        if (!atlas || !this.character || f.inside) return;
+        if (!atlas || !this.character) return;
+        // ISLA-NAV-01: la isla sorpresa no es una región del atlas; se recuerda igual al pisarla.
+        if (f.inside === NAVIDAD.nombre) return this.addRegion(ISLA_SORPRESA.id);
+        if (f.inside) return;
         const r = regionAt(atlas, f.player.x, f.player.y);
-        if (!r || r.kind === 'pais' || this.regions.has(r.id)) return;
-        this.regions.add(r.id);
+        if (r && r.kind !== 'pais') this.addRegion(r.id);
+    }
+
+    private addRegion(id: string): void {
+        if (this.regions.has(id)) return;
+        this.regions.add(id);
         this.write(REGIONS_PREFIX, [...this.regions]);
         this.version++;
     }

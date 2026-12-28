@@ -2,6 +2,7 @@
 // Las regiones que el personaje ya pisó se ven en color y con nombre; el resto queda en sombra.
 import { tr } from '../../i18n';
 import { atlasExtent, project, regionAt, type AtlasDef, type AtlasRegion } from '../../world/atlas';
+import { ISLA_SORPRESA, NAVIDAD_TITULO, navidadBounds, navidadOrilla } from '../../world/navidad';
 import { drawLabel, drawMarker } from './mapDraw';
 import type { Vec } from './mapLogic';
 
@@ -101,6 +102,8 @@ export interface PanamaDraw {
     discovered: ReadonlySet<string>;
     hover: AtlasRegion | null;
     player: Vec | null;
+    /** El jugador está en la isla sorpresa. */
+    enIsla?: boolean;
     yaw: number;
     sea: string;
     playerColor: string;
@@ -144,6 +147,24 @@ const rgb = (ctx: CanvasRenderingContext2D, color: string): [number, number, num
     const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
     return m ? [parseInt(m[1]!, 16), parseInt(m[2]!, 16), parseInt(m[3]!, 16)] : [40, 80, 120];
 };
+
+/** ISLA-NAV-01: la isla sorpresa, nevada y con orilla de arena; más grande que a escala para que se vea. */
+function drawIsla(ctx: CanvasRenderingContext2D, a: AtlasDef, f: AtlasFit, k: number): void {
+    const c = project(a, ISLA_SORPRESA.lon, ISLA_SORPRESA.lat);
+    const p = worldToAtlasView(f, c.x, c.z);
+    const b = navidadBounds();
+    const s = (34 * Math.sqrt(k)) / (b.x1 - b.x0);
+    ctx.beginPath();
+    for (const q of navidadOrilla())
+        ctx.lineTo(p.x + (q.x - (b.x0 + b.x1) / 2) * s, p.y - (q.y - (b.y0 + b.y1) / 2) * s);
+    ctx.closePath();
+    ctx.fillStyle = '#eef4f8';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#d8c79c';
+    ctx.stroke();
+    drawLabel(ctx, tr(NAVIDAD_TITULO), p.x, p.y - 20 * Math.sqrt(k), 12, '#f0cf8a');
+}
 
 export function drawPanama(ctx: CanvasRenderingContext2D, d: PanamaDraw, w: number, h: number): void {
     const a = d.atlas;
@@ -202,6 +223,12 @@ export function drawPanama(ctx: CanvasRenderingContext2D, d: PanamaDraw, w: numb
         const c = regionCenter(a, r);
         const p = worldToAtlasView(f, c.x, c.z);
         drawLabel(ctx, (r.name ?? r.official).replace(/^(Provincia de |Comarca )/, ''), p.x, p.y, 12, '#f0cf8a');
+    }
+    if (d.discovered.has(ISLA_SORPRESA.id)) drawIsla(ctx, a, f, z.k);
+    if (d.enIsla) {
+        const c = project(a, ISLA_SORPRESA.lon, ISLA_SORPRESA.lat);
+        const p = worldToAtlasView(f, c.x, c.z);
+        drawMarker(ctx, 'player', p.x, p.y, 10, d.playerColor, d.yaw);
     }
     if (d.player) {
         const p = worldToAtlasView(f, d.player.x, d.player.y);

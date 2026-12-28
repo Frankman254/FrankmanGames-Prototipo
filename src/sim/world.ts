@@ -887,7 +887,7 @@ export class World implements SessionWorld {
         for (const m of Object.values(this.content.merchants))
             if (!m.devOnly && !m.crypt) place(m.id, m.id, m.position);
         for (const n of Object.values(this.content.npcs))
-            if (n.merchantId === null && !n.crypt && !n.practice && !n.navidad && !n.interior) place(n.id, null, this.npcAt.get(n.id) ?? n.position);
+            if (n.merchantId === null && !n.crypt && !n.practice && !n.navidad && !n.salida && !n.interior) place(n.id, null, this.npcAt.get(n.id) ?? n.position);
     }
 
     /**

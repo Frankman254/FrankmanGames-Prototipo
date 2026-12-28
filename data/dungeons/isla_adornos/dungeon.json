@@ -1,0 +1,733 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "ISLA-NAV-01 (creador, 2026-12-28: «cada zona con sus propias mazmorras de 10 pisos y al final el boss»). Los túneles de raíces del pino más grande de la isla, llenos de adornos vivos. La boca está en la isla (`mapa`), junto a isla_guia_adornos; en el último piso, al lado del jefe, `exitNpc` saca a la entrada. Nombres y cifras PROPUESTA.",
+  "id": "isla_adornos",
+  "maps": "isla_adornos",
+  "entranceNpc": "isla_guia_adornos",
+  "staff": false,
+  "name": "La raíz del Gran Pino",
+  "key": null,
+  "seed": 5002,
+  "tileSize": 1.5,
+  "wallHeight": 2.8,
+  "corridorWidth": 3,
+  "decor": {
+    "per100Cells": 2,
+    "pieces": [],
+    "byTheme": {
+      "raices": [
+        {
+          "piece": "dz_bosque_prop_tocon",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.05,
+            1.07
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_hongos",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            0.73,
+            0.6
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_tronco",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.37,
+            0.61
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_nido",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.99,
+            0.89
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_farol",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.68,
+            0.33
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_losa",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.09,
+            0.67
+          ]
+        }
+      ],
+      "nevado": [
+        {
+          "piece": "dz_bosque_prop_tocon",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.05,
+            1.07
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_hongos",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            0.73,
+            0.6
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_tronco",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.37,
+            0.61
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_nido",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.99,
+            0.89
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_farol",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.68,
+            0.33
+          ]
+        },
+        {
+          "piece": "dz_bosque_prop_losa",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.09,
+            0.67
+          ]
+        }
+      ]
+    }
+  },
+  "entrance": {
+    "x": 6999,
+    "y": -108,
+    "facingDeg": 0,
+    "reach": 2.4
+  },
+  "interactReach": 2.2,
+  "floorRespawnSeconds": 900,
+  "camera": {
+    "distance": 13,
+    "maxDistance": 20
+  },
+  "light": {
+    "ambient": 0.72,
+    "skyColor": [
+      0.56,
+      0.74,
+      0.62
+    ],
+    "groundColor": [
+      0.12,
+      0.18,
+      0.12
+    ],
+    "sun": 0.12,
+    "sunColor": [
+      0.9,
+      1,
+      0.8
+    ],
+    "fogDensity": 0.012,
+    "fogColor": [
+      0.02,
+      0.05,
+      0.035
+    ],
+    "torch": {
+      "color": [
+        1,
+        0.86,
+        0.5
+      ],
+      "intensity": 2.1,
+      "range": 19,
+      "flicker": 0.12
+    },
+    "playerLight": {
+      "color": [
+        1.0,
+        0.88,
+        0.72
+      ],
+      "intensity": 2.8,
+      "range": 16
+    },
+    "torchEvery": 4
+  },
+  "chest": {
+    "goldPerFloor": 0.5,
+    "extraRollsPerFloor": 1
+  },
+  "breakable": {
+    "_nota": "Jarras y barriles de los pisos profundos (PROPUESTA): goldChance de soltar goldScale de las monedas de un cofre del mismo piso, `rolls` tiradas de objetos de la tabla del cofre (sin las tiradas extra por piso) y monsterChance de que salga un bicho del piso.",
+    "goldChance": 0.6,
+    "goldScale": 0.2,
+    "rolls": 1,
+    "monsterChance": 0.1
+  },
+  "themes": {
+    "raices": {
+      "_rol": "La raíz del Gran Pino (PROPUESTA).",
+      "floor": [
+        0.3,
+        0.38,
+        0.27
+      ],
+      "floorVariation": 0.14,
+      "wall": [
+        0.24,
+        0.36,
+        0.24
+      ],
+      "wallTop": [
+        0.1,
+        0.16,
+        0.1
+      ],
+      "torchColor": [
+        1,
+        0.86,
+        0.5
+      ],
+      "fogColor": [
+        0.02,
+        0.05,
+        0.03
+      ],
+      "kit": "mazmorra_bosque"
+    },
+    "nevado": {
+      "_rol": "La raíz del Gran Pino (PROPUESTA).",
+      "floor": [
+        0.62,
+        0.7,
+        0.76
+      ],
+      "floorVariation": 0.1,
+      "wall": [
+        0.34,
+        0.46,
+        0.4
+      ],
+      "wallTop": [
+        0.5,
+        0.6,
+        0.66
+      ],
+      "torchColor": [
+        0.8,
+        0.95,
+        1
+      ],
+      "fogColor": [
+        0.04,
+        0.07,
+        0.08
+      ],
+      "kit": "mazmorra_bosque"
+    }
+  },
+  "floors": [
+    {
+      "theme": "raices",
+      "cols": 40,
+      "rows": 40,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 91,
+      "levelMax": 91,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "nevado",
+      "cols": 42,
+      "rows": 42,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 91,
+      "levelMax": 92,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "raices",
+      "cols": 44,
+      "rows": 44,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 92,
+      "levelMax": 93,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "nevado",
+      "cols": 46,
+      "rows": 46,
+      "rooms": {
+        "min": 5,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 93,
+      "levelMax": 94,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "raices",
+      "cols": 48,
+      "rows": 48,
+      "rooms": {
+        "min": 6,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 94,
+      "levelMax": 95,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "nevado",
+      "cols": 50,
+      "rows": 50,
+      "rooms": {
+        "min": 6,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 95,
+      "levelMax": 96,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "raices",
+      "cols": 52,
+      "rows": 52,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 96,
+      "levelMax": 97,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "nevado",
+      "cols": 54,
+      "rows": 54,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 97,
+      "levelMax": 98,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "raices",
+      "cols": 54,
+      "rows": 54,
+      "rooms": {
+        "min": 7,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 98,
+      "levelMax": 99,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_adornos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "nevado",
+      "cols": 54,
+      "rows": 54,
+      "rooms": {
+        "min": 7,
+        "max": 9
+      },
+      "roomSize": {
+        "min": 8,
+        "max": 13
+      },
+      "extraLinks": 1,
+      "levelMin": 99,
+      "levelMax": 100,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_regalito",
+          "weight": 3
+        },
+        {
+          "archetype": "nav_cubo",
+          "weight": 2
+        },
+        {
+          "archetype": "nav_arbolito",
+          "weight": 1.4
+        },
+        {
+          "archetype": "nav_bola",
+          "weight": 2
+        }
+      ],
+      "chests": 3,
+      "chestTable": "navidad_adornos_jefe",
+      "guardian": {
+        "archetype": "gran_pino_prendido",
+        "level": 100
+      },
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    }
+  ],
+  "mapa": "navidad",
+  "exitNpc": "isla_salida_adornos",
+  "themeCycle": [
+    "raices",
+    "nevado"
+  ]
+}

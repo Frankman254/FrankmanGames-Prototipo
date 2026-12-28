@@ -39,9 +39,9 @@ describe('PN1-26 · enterDungeon con id de mazmorra', () => {
         const enters = acts.filter((a) => a.type === 'enterDungeon');
         expect(enters.length).toBeGreaterThan(0);
         // PN1-26c (2026-12-20): el guardián de la Cueva de los Cocuyos entra con su id; las de la Cripta, sin él.
-        // Las tres de Navidad (2026-12-26), también con el suyo.
+        // Las tres de Navidad (2026-12-26), también con el suyo; las cuatro de la isla (ISLA-NAV-01), igual.
         const conId = new Set(enters.flatMap((x) => ('dungeon' in x ? [x.dungeon] : [])));
-        expect([...conId].sort()).toEqual(['cueva_cocuyos', 'navidad_hielo', 'navidad_nacimiento', 'navidad_robado']);
+        expect([...conId].sort()).toEqual(['cueva_cocuyos', 'isla_adornos', 'isla_cumbre', 'isla_duendes', 'isla_espejos', 'navidad_hielo', 'navidad_nacimiento', 'navidad_robado']);
         const sinId = enters.filter((a) => !('dungeon' in a));
         expect(sinId.length).toBeGreaterThan(0);
         const ev = enterVia(rpg, 1);

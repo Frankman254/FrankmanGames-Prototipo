@@ -13,6 +13,8 @@ const tables = (raw.loot as { tables: Record<string, LootTableSource> }).tables;
 
 const TONIC_EXCEPTIONS = 60;
 const NAVIDAD_EXCEPTIONS = 78;
+// De nivel 145 a 200 aún no hay piezas propias: sueltan las más altas que existen.
+const ISLA_EXCEPTIONS = 934;
 
 describe('JL-409: nivel de los objetos de botín', () => {
     it('mantiene identificadas todas las excepciones al margen de ±5', () => {
@@ -23,6 +25,9 @@ describe('JL-409: nivel de los objetos de botín', () => {
         // para que la huella siga comprobando los enemigos de antes.
         const navidad: string[] = [];
         const isNavidad = (id: string) => /^(juguete|pascua|frio)_/.test(id);
+        // ISLA-NAV-01 (2026-12-28): las cuatro familias de la isla tienen tablas nuevas; también aparte.
+        const isla: string[] = [];
+        const isIsla = (id: string) => /^(nav_|don_cascabelon$|gran_pino_prendido$|espeja_nochebuena$|papa_nico$)/.test(id);
         for (const [enemyId, enemy] of Object.entries(enemies)) {
             if (!enemy.lootTable) continue;
 
@@ -41,7 +46,7 @@ describe('JL-409: nivel de los objetos de botín', () => {
 
                 const delta = item.level - enemy.level;
                 if (Math.abs(delta) > 5)
-                    (isNavidad(enemyId) ? navidad : exceptions).push([enemyId, enemy.level, enemy.lootTable, entry.itemId, item.level, delta].join('|'));
+                    (isIsla(enemyId) ? isla : isNavidad(enemyId) ? navidad : exceptions).push([enemyId, enemy.level, enemy.lootTable, entry.itemId, item.level, delta].join('|'));
             }
         }
 
@@ -63,6 +68,7 @@ describe('JL-409: nivel de los objetos de botín', () => {
         expect(Object.keys(enemies), 'no se encontraron enemigos RPG').not.toHaveLength(0);
         expect(missing).toEqual([]);
         expect(navidad).toHaveLength(NAVIDAD_EXCEPTIONS);
+        expect(isla).toHaveLength(ISLA_EXCEPTIONS);
         expect(tonic).toHaveLength(TONIC_EXCEPTIONS);
         expect(sortedExceptions).toHaveLength(463);
         expect(fingerprint).toBe('5a4d482ee8fb68e0abb250d6a3cddb995e8f0a9988f8df0498cd444b093c9cae');

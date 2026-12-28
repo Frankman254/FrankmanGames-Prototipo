@@ -2,6 +2,10 @@
 // los datos; aquí sólo se valida y se tipa.
 import dungeonJson from '../../data/dungeon.json';
 import cuevaCocuyosJson from '../../data/dungeons/cueva_cocuyos/dungeon.json';
+import islaAdornosJson from '../../data/dungeons/isla_adornos/dungeon.json';
+import islaCumbreJson from '../../data/dungeons/isla_cumbre/dungeon.json';
+import islaDuendesJson from '../../data/dungeons/isla_duendes/dungeon.json';
+import islaEspejosJson from '../../data/dungeons/isla_espejos/dungeon.json';
 import navidadHieloJson from '../../data/dungeons/navidad_hielo/dungeon.json';
 import navidadNacimientoJson from '../../data/dungeons/navidad_nacimiento/dungeon.json';
 import navidadRobadoJson from '../../data/dungeons/navidad_robado/dungeon.json';
@@ -135,6 +139,8 @@ export interface DungeonDef {
   maps: string;
   /** PNJ que abre la boca (se le habla al pulsarla); null = la boca se cruza sin hablar con nadie. */
   entranceNpc: string | null;
+  /** ISLA-NAV-01: vecino que espera en el último piso, junto al jefe, y saca a la boca al hablarle (`salida` en npcs.json); null = nadie. */
+  exitNpc: string | null;
   /** CLA-CRIPTA2: ¿se ponen en cada piso el mercader y el guía de la Cripta? */
   staff: boolean;
   name: string;
@@ -337,7 +343,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     const cols = c.num(f, 'cols', { int: true, min: 16, max: 128 });
     const rows = c.num(f, 'rows', { int: true, min: 16, max: 128 });
     const roomSize = range(c, f, 'roomSize', corridorWidth + 2, 20);
-    const levelMin = c.num(f, 'levelMin', { int: true, min: 1, max: 100 });
+    const levelMin = c.num(f, 'levelMin', { int: true, min: 1, max: 200 });
     const spawns = c.arr(f, 'spawns').map((sv, k) => {
       const sc = c.child(`spawns[${k}]`);
       const s = sc.obj(sv);
@@ -348,7 +354,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     if (f['guardian'] !== null && f['guardian'] !== undefined) {
       const gc = c.child('guardian');
       const g = gc.obj(f['guardian']);
-      guardian = { archetype: gc.str(g, 'archetype', archetypes), level: gc.num(g, 'level', { int: true, min: 1, max: 100 }) };
+      guardian = { archetype: gc.str(g, 'archetype', archetypes), level: gc.num(g, 'level', { int: true, min: 1, max: 200 }) };
     }
     return {
       theme,
@@ -358,7 +364,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
       roomSize,
       extraLinks: c.num(f, 'extraLinks', { int: true, min: 0, max: 10 }),
       levelMin,
-      levelMax: c.num(f, 'levelMax', { int: true, min: levelMin, max: 100 }),
+      levelMax: c.num(f, 'levelMax', { int: true, min: levelMin, max: 200 }),
       enemiesPerRoom: range(c, f, 'enemiesPerRoom', 0, 12),
       spawns,
       chests: c.num(f, 'chests', { int: true, min: 0, max: 10 }),
@@ -393,6 +399,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     maps: o['maps'] === undefined ? (crypt ? 'cripta-tulivieja' : id) : r.str(o, 'maps'),
     mapa: o['mapa'] === undefined || o['mapa'] === null ? null : r.str(o, 'mapa'),
     entranceNpc: o['entranceNpc'] === undefined ? (crypt ? 'crypt_warden' : null) : o['entranceNpc'] === null ? null : r.str(o, 'entranceNpc'),
+    exitNpc: o['exitNpc'] === undefined || o['exitNpc'] === null ? null : r.str(o, 'exitNpc'),
     staff: o['staff'] === undefined ? crypt : typeof o['staff'] === 'boolean' ? o['staff'] : r.fail('staff', 'se esperaba true o false'),
     name: r.str(o, 'name'),
     key,
@@ -434,7 +441,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
 export const CRYPT_DUNGEON_ID = 'crypt';
 
 /** PN1-26: el resto de mazmorras (la Cripta vive en `data/dungeon.json`). */
-const OTHER_DUNGEONS: readonly unknown[] = [cuevaCocuyosJson, navidadNacimientoJson, navidadRobadoJson, navidadHieloJson];
+const OTHER_DUNGEONS: readonly unknown[] = [cuevaCocuyosJson, navidadNacimientoJson, navidadRobadoJson, navidadHieloJson, islaDuendesJson, islaAdornosJson, islaEspejosJson, islaCumbreJson];
 
 /** PN1-26: bocas en el mundo abierto de las demás mazmorras (sin validar el resto), para el asiento de su plataforma. */
 export function otherDungeonEntrances(): { id: string; x: number; y: number }[] {

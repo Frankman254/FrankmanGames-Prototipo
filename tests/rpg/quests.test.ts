@@ -76,12 +76,13 @@ describe('misiones: datos', () => {
         // Creador (2026-11-25): «berto debe estar en la propia puerta de la mazmorra» y «dentro de
         // la mazmorra deberia haber un Npc…» (CLA-CRIPTA2: los `crypt` viven en los pisos).
         // REB-04: los de Pedasol (_ped) y las Sabanas (_sab) viven en sus zonas.
-        // SACO-01: los `practice` viven dentro del templo de práctica; los `navidad`, en su isla aparte.
+        // SACO-01: los `practice` viven dentro del templo de práctica; los `navidad`, en su isla aparte;
+        // los `salida` (ISLA-NAV-01), en el último piso de su mazmorra.
         const fuera = (id: string): boolean =>
             id.endsWith('_igu') || id.endsWith('_ped') || id.endsWith('_sab') || id === 'crypt_warden' || id === 'cueva_warden'; // PN1-26c (2026-12-20): guardián en la boca de la Cueva.
         // INTERIORES-01: los `interior` viven dentro de la iglesia o del castillo; `position` es su puerta.
         for (const n of Object.values(content().npcs).filter(
-            (x) => !fuera(x.id) && !x.crypt && !x.practice && !x.navidad && !x.interior,
+            (x) => !fuera(x.id) && !x.crypt && !x.practice && !x.navidad && !x.salida && !x.interior,
         )) {
             expect(Math.hypot(n.position.x - 128, n.position.y - 128), n.id).toBeLessThan(25);
         }

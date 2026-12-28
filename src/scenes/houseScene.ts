@@ -32,6 +32,7 @@ import {
     navidadCriaturas,
     navidadInicio,
     navidadNiveles,
+    navidadSitio,
     navidadPiedra,
     navidadSolids,
 } from '../world/navidad';
@@ -394,6 +395,8 @@ export class HouseScene {
     /** ED-MAPAS: el mapa propio en el que está el jugador. */
     private propio: { def: OwnMapDef; view: OwnMapView } | null = null;
     private residents: Residents | null = null;
+    /** Zona grande de la isla en la que está el jugador (null: el pueblo). */
+    private zonaIsla: string | null = null;
     /** Boca de una mazmorra del mapa de Navidad → el personaje que la guarda. */
     private readonly mouths = new Map<TransformNode, string>();
     /** Mapa de Navidad en espera mientras se está en una de sus mazmorras. */
@@ -494,8 +497,18 @@ export class HouseScene {
         return this.room;
     }
 
+    /** Nombre del mapa en el que se está; el de la zona va en `place`. */
+    get mapName(): string | null {
+        return this.room && ROOMS[this.room].name;
+    }
+
     get place(): { name: string; levelMin: number; levelMax: number } | null {
-        if (this.inNavidad) return { name: ROOMS[this.room!].name, ...navidadNiveles() };
+        if (this.inNavidad) {
+            const at = this.host.world().player.pos;
+            const zona = navidadSitio(at.x, at.y);
+            if (!zona) return { name: ROOMS.navidad.name, ...navidadNiveles() };
+            return { name: zona.nombre, levelMin: zona.levelMin, levelMax: zona.levelMax };
+        }
         return this.room ? { name: ROOMS[this.room].name, levelMin: 1, levelMax: 1 } : null;
     }
 
@@ -554,6 +567,7 @@ export class HouseScene {
         const player = this.host.world().player.pos;
         this.ownMap?.view.update(1 / 60, atmosphere.state.lampsOn, player.x, player.y);
         if (this.room) this.residents?.update(1 / 60);
+        if (this.inNavidad) this.zonaNavidad();
         const target = this.pending;
         if (!target) return;
         const w = this.host.world();
@@ -637,13 +651,18 @@ export class HouseScene {
 
     /** El mismo aviso que las zonas de fuera, también al volver de una de sus mazmorras. */
     private announceNavidad(w: World): void {
-        w.character.emit({
-            type: 'zoneEnter',
-            zoneId: 'navidad',
-            name: ROOMS.navidad.name.replace(' (provisional)', ''),
-            ...navidadNiveles(),
-            safe: false,
-        });
+        const zona = navidadSitio(w.player.pos.x, w.player.pos.y);
+        this.zonaIsla = zona?.id ?? null;
+        const { levelMin, levelMax } = zona ?? navidadNiveles();
+        const name = zona?.nombre ?? ROOMS.navidad.name.replace(' (provisional)', '');
+        w.character.emit({ type: 'zoneEnter', zoneId: 'navidad', name, levelMin, levelMax, safe: false });
+    }
+
+    /** Al pisar una de las cuatro zonas grandes, su nombre y sus niveles, como en las zonas de fuera. */
+    private zonaNavidad(): void {
+        const w = this.host.world();
+        const zona = navidadSitio(w.player.pos.x, w.player.pos.y)?.id ?? null;
+        if (zona !== this.zonaIsla) this.announceNavidad(w);
     }
 
     /** Se entra en una mazmorra de Navidad: la isla queda en espera, tal como está. */

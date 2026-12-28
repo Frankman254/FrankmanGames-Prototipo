@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · ISLA-NAV-01: isla de Navidad con cuatro zonas (Claude coordinador)
+
+- **Isla.** Pasa a 500 × 400 m. El pueblo de antes sigue igual y a su alrededor hay cuatro zonas: Pueblo de los duendes (50), Bosque de los adornos (100), Salón de los espejos helados (150) y Cumbre de la parranda (200). El suelo va pintado en una sola imagen, con caminos de borde roto.
+- **Mazmorras.** Cuatro de 10 pisos, con familia propia y jefe al fondo. En el último piso un vecino ofrece volver a la entrada (la idea es del creador; textos propios).
+- **Criaturas.** Diecisiete modelos hechos con `scripts/blender/navidad_familias.py`. Los niveles de enemigo llegan ahora hasta 200.
+- **Mapa.** La isla no aparece en el mapa de Panamá hasta pisarla.
+- **De paso.** El minimapa de interiores se ve más cerca y descubre 9 m; el vacío tras los muros ya no se enciende con las antorchas; «niv. 50» en vez de «niv. 50–50»; miles separados en las recompensas.
+- **Pruebas ajustadas por la isla nueva:** recuentos de criaturas y piezas, y la lista de tiradores con golpe de cerca. En `jl409` quedan como excepción los niveles 145–200, porque no existe equipo de ese nivel. En `v2Product` el tope de 5.600 de vida sigue para todos salvo cinco criaturas de la isla, y ahora además se mide la vida por nivel en todas.
+- **Visto en Electron:** las cuatro zonas, piso 1 y piso 10 de las cuatro mazmorras, entrar hablando con un guía, aceptar su misión y salir con el vecino del taller. Sin comprobar: vencer a un jefe peleando, completar una misión entera y Windows. Evidencia: `work/claude-lote29/qa/shots/` (`maz2.jpg`, `sal4.jpg`, `gui.jpg`, `bic.jpg`).
+
 ## 2026-12-28 · HZ-ENE-01: hechizos enemigos por criatura (Claude coordinador)
 
 Los cuatro estilos que aprobó el creador, repartidos entre las 97 criaturas; sello y emisor son los más usados. Visto en Electron con ocho criaturas y con círculo, cono, línea y estrella (`work/claude-lote29/qa/shots/hz2.jpg`, `hz3.jpg`). Las misiones de la iglesia y el castillo dan muy poca XP (8–20) porque las secundarias ya rozaban el tope del 25 % hasta el nivel 10; el premio está en monedas y pociones.
@@ -1488,3 +1498,32 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 ## 2026-12-28 · CDX-ENE-01, anfibios (Codex)
 
 - Cuatro modelos remodelados en `work/codex-cdxene01/anfibios/`. Venenosa verdinegra, Ojirroja delgada, Sapo del Cañaveral ancho y Rana Dorada con su diadema. Se conserva el esqueleto de 16 huesos, cinco clips y ataque. 4.280–4.950 triángulos y siete primitivas, color por vértice y comparativas en Electron. FrankmanGames y Codex, diseños propios.
+
+
+## 2026-12-28 · CDX-ENE-01, fauna de la rebanada (Codex)
+
+- Pecarí con collar claro, jabalí de colmillos curvos, caimán con escudos dorsales y garza con cuello en S y plumas modeladas. Cuatro GLB de 207–242 kB (25–40 % más que los originales de baja geometría), sin texturas añadidas. 4.050–4.800 triángulos, 5–6 primitivas y cinco clips originales preservados por especie. Quince modelos completados en Blender. `work/codex-cdxene01/fauna/validacion.log` y 72 capturas del visor de Electron. FrankmanGames y Codex, arte propio.
+
+
+## 2026-12-28 · CDX-PNJ-01, lámina de Villa Raspadura (Codex)
+
+- Ocho diseños anime con uniforme y accesorio según su oficio: herrera, sargento, boticario, pescadora, anciano, Diablica, aprendiz y portero. Se usaron nombres y roles existentes. `work/codex-cdxpnj01/lamina.png`. Pendiente de revisión visual del creador antes de modelar.
+
+
+## 2026-12-28 · CDX-ANIM-OFI-01 (Codex)
+
+- Minar, Talar, Recolectar, Pescar_Espera y Pescar_Tirar para los seis héroes. Impactos a 0,658 y 0,864 s. Mango calibrado para la mano derecha, apoyo de la otra mano y herramientas de 434–572 triángulos. Conservados los 68 huesos, mallas y 18 clips anteriores. Seis hojas y 180 capturas en `work/codex-anim-ofi01/`.
+
+## 2026-12-28 · CDX-MAPA-ICONOS-01 (Codex)
+
+- 24 pictogramas vectoriales originales exportados a PNG 128 × 128. Dos ciclos de corrección, 1,9–4,4 kB por icono y pruebas en gris y cuatro fondos. Se separaron banco, cofre y mercader por silueta. Evidencia y regeneración en `work/codex-mapa-iconos/`.
+
+
+## 2026-12-28 · CDX-NAV-03, láminas (Codex)
+
+- Tres láminas anime con catorce criaturas y tres entradas de mazmorra, una por familia. Se verificaron los clips declarados y se inventariaron las jerarquías de las doce criaturas existentes. Trompo y venado requieren sus propios esqueletos. `work/codex-cdxnav03/`. El modelado espera el visto bueno visual.
+
+
+## 2026-12-28 · CDX-NAV-03, portales (Codex)
+
+- Entradas del Nacimiento, los Diablicos y los Espíritus del frío modeladas y exportadas. 6.380, 4.076 y 1.740 triángulos, cinco primitivas por puerta y ningún mapa de textura. Cada vano central pasó 231 rayos de comprobación a la altura de un personaje. Doce vistas de Electron y medidas en `work/codex-cdxnav03/`. Falta comprobar el tránsito en el juego al integrarlas.

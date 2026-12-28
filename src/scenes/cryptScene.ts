@@ -3,6 +3,7 @@
 // personaje (inventario, nivel, vida y recurso) y se cambia lo que se dibuja:
 // el terreno, la vegetación, el agua y los PNJ se ocultan; el piso se genera
 // por semilla y el suelo pasa a ser un plano. `main.ts` sólo instala el mundo.
+import { levelBand } from '../i18n';
 import type { TransformNode } from '@babylonjs/core';
 import { goldOutline } from '../render/interactOutline';
 import type { GameData } from '../data';
@@ -643,6 +644,18 @@ export class CryptScene {
      */
     private placeStaff(w: World, floor: DungeonFloor): void {
         this.staff = [];
+        // ISLA-NAV-01: al fondo del último piso, junto al jefe, espera quien saca a la boca.
+        const exit = this.def.exitNpc;
+        if (exit && !floor.downStairs) {
+            const boss = floor.spawns.find((s) => s.guardian)?.pos ?? floor.arrivalFromAbove;
+            const [spot] = cryptStaffSpots(
+                boss,
+                1,
+                (p) => w.grid.walkable(p),
+                floor.chests.map((chest) => chest.pos),
+            );
+            if (spot && w.placeInteriorNpc(exit, null, spot)) this.staff.push(exit);
+        }
         if (!this.def.staff) return;
         const c = w.content;
         const who: { id: string; merchantId: string | null }[] = [
@@ -662,7 +675,6 @@ export class CryptScene {
             ...floor.doors.map((door) => ({ x: door.x, y: door.y })),
         ];
         const spots = cryptStaffSpots(floor.arrivalFromAbove, who.length, (p) => w.grid.walkable(p), reserved);
-        this.staff = [];
         who.forEach((n, i) => {
             const spot = spots[i];
             if (spot && w.placeInteriorNpc(n.id, n.merchantId, spot)) this.staff.push(n.id);
@@ -692,7 +704,7 @@ export class CryptScene {
                 : {
                       kicker,
                       title: floorTitle(def, index),
-                      sub: f ? `Nivel ${f.levelMin}–${f.levelMax}` : undefined,
+                      sub: f ? levelBand(f.levelMin, f.levelMax) : undefined,
                       zone: inner,
                   };
         this.host.loading(text, work);

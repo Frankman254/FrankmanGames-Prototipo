@@ -1325,7 +1325,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
             list.push({
                 archetype: s.archetype,
                 pos: inside(rm),
-                level: Math.min(100, fd.levelMax + 1 + s.levelBonus),
+                level: Math.min(Math.max(100, fd.levelMax), fd.levelMax + 1 + s.levelBonus),
                 guardian: false,
             });
         }

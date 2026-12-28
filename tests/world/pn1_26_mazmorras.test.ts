@@ -46,6 +46,10 @@ describe('PN1-26 · registro de mazmorras', () => {
             'navidad_nacimiento',
             'navidad_robado',
             'navidad_hielo',
+            'isla_duendes',
+            'isla_adornos',
+            'isla_espejos',
+            'isla_cumbre',
         ]);
         expect(crypt.maps).toBe('cripta-tulivieja');
         expect(crypt.entranceNpc).toBe('crypt_warden');

@@ -1,0 +1,715 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "ISLA-NAV-01 (creador, 2026-12-28: «cada zona con sus propias mazmorras de 10 pisos y al final el boss»). Una casona de baile con los espejos cubiertos de escarcha. La boca está en la isla (`mapa`), junto a isla_guia_espejos; en el último piso, al lado del jefe, `exitNpc` saca a la entrada. Nombres y cifras PROPUESTA.",
+  "id": "isla_espejos",
+  "maps": "isla_espejos",
+  "entranceNpc": "isla_guia_espejos",
+  "staff": false,
+  "name": "El salón de los espejos helados",
+  "key": null,
+  "seed": 5003,
+  "tileSize": 1.5,
+  "wallHeight": 2.8,
+  "corridorWidth": 3,
+  "decor": {
+    "per100Cells": 2,
+    "pieces": [],
+    "byTheme": {
+      "salon": [
+        {
+          "piece": "dz_casona_prop_candelabro",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.5,
+            0.56
+          ]
+        },
+        {
+          "piece": "dz_casona_prop_aparador",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.39,
+            0.75
+          ]
+        },
+        {
+          "piece": "dz_casona_prop_baul",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.94,
+            0.7
+          ]
+        },
+        {
+          "piece": "dz_casona_prop_silla",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.65,
+            1.1
+          ]
+        },
+        {
+          "piece": "dz_casona_prop_espejo",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            1.04,
+            0.42
+          ]
+        },
+        {
+          "piece": "dz_casona_prop_maleta",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            0.62,
+            0.36
+          ]
+        },
+        {
+          "piece": "d_telarana",
+          "weight": 1.5,
+          "solid": false,
+          "corner": true,
+          "footprint": [
+            1.06,
+            0.59
+          ],
+          "lift": 2.1
+        }
+      ],
+      "escarcha": [
+        {
+          "piece": "dz_losa_prop_lapida",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.83,
+            0.67
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_columna",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.71,
+            0.69
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_brasero",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.92,
+            0.91
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_cascotes",
+          "weight": 1.5,
+          "solid": false,
+          "footprint": [
+            1.13,
+            0.93
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_urna",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.56,
+            0.56
+          ]
+        },
+        {
+          "piece": "dz_losa_prop_osario",
+          "weight": 2,
+          "solid": true,
+          "footprint": [
+            0.94,
+            0.62
+          ]
+        },
+        {
+          "piece": "d_telarana",
+          "weight": 1.5,
+          "solid": false,
+          "corner": true,
+          "footprint": [
+            1.06,
+            0.59
+          ],
+          "lift": 2.1
+        }
+      ]
+    }
+  },
+  "entrance": {
+    "x": 7223,
+    "y": -112,
+    "facingDeg": 180,
+    "reach": 2.4
+  },
+  "interactReach": 2.2,
+  "floorRespawnSeconds": 900,
+  "camera": {
+    "distance": 13,
+    "maxDistance": 20
+  },
+  "light": {
+    "ambient": 0.7,
+    "skyColor": [
+      0.6,
+      0.66,
+      0.9
+    ],
+    "groundColor": [
+      0.16,
+      0.14,
+      0.26
+    ],
+    "sun": 0.12,
+    "sunColor": [
+      0.86,
+      0.88,
+      1
+    ],
+    "fogDensity": 0.012,
+    "fogColor": [
+      0.04,
+      0.035,
+      0.08
+    ],
+    "torch": {
+      "color": [
+        0.86,
+        0.82,
+        1
+      ],
+      "intensity": 2.2,
+      "range": 19,
+      "flicker": 0.08
+    },
+    "playerLight": {
+      "color": [
+        1.0,
+        0.88,
+        0.72
+      ],
+      "intensity": 2.8,
+      "range": 16
+    },
+    "torchEvery": 4
+  },
+  "chest": {
+    "goldPerFloor": 0.5,
+    "extraRollsPerFloor": 1
+  },
+  "breakable": {
+    "_nota": "Jarras y barriles de los pisos profundos (PROPUESTA): goldChance de soltar goldScale de las monedas de un cofre del mismo piso, `rolls` tiradas de objetos de la tabla del cofre (sin las tiradas extra por piso) y monsterChance de que salga un bicho del piso.",
+    "goldChance": 0.6,
+    "goldScale": 0.2,
+    "rolls": 1,
+    "monsterChance": 0.1
+  },
+  "themes": {
+    "salon": {
+      "_rol": "El salón de los espejos helados (PROPUESTA).",
+      "floor": [
+        0.5,
+        0.56,
+        0.72
+      ],
+      "floorVariation": 0.07,
+      "wall": [
+        0.46,
+        0.44,
+        0.66
+      ],
+      "wallTop": [
+        0.2,
+        0.18,
+        0.32
+      ],
+      "torchColor": [
+        0.9,
+        0.86,
+        1
+      ],
+      "fogColor": [
+        0.05,
+        0.04,
+        0.09
+      ],
+      "kit": "mazmorra_casona"
+    },
+    "escarcha": {
+      "_rol": "El salón de los espejos helados (PROPUESTA).",
+      "floor": [
+        0.6,
+        0.72,
+        0.84
+      ],
+      "floorVariation": 0.07,
+      "wall": [
+        0.5,
+        0.62,
+        0.8
+      ],
+      "wallTop": [
+        0.24,
+        0.32,
+        0.46
+      ],
+      "torchColor": [
+        0.75,
+        0.88,
+        1
+      ],
+      "fogColor": [
+        0.04,
+        0.06,
+        0.1
+      ],
+      "kit": "mazmorra_losa"
+    }
+  },
+  "floors": [
+    {
+      "theme": "salon",
+      "cols": 40,
+      "rows": 40,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 141,
+      "levelMax": 141,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "escarcha",
+      "cols": 42,
+      "rows": 42,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 141,
+      "levelMax": 142,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "salon",
+      "cols": 44,
+      "rows": 44,
+      "rooms": {
+        "min": 5,
+        "max": 6
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 142,
+      "levelMax": 143,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "escarcha",
+      "cols": 46,
+      "rows": 46,
+      "rooms": {
+        "min": 5,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 143,
+      "levelMax": 144,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "salon",
+      "cols": 48,
+      "rows": 48,
+      "rooms": {
+        "min": 6,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 144,
+      "levelMax": 145,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 3
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "escarcha",
+      "cols": 50,
+      "rows": 50,
+      "rooms": {
+        "min": 6,
+        "max": 7
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 145,
+      "levelMax": 146,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "salon",
+      "cols": 52,
+      "rows": 52,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 146,
+      "levelMax": 147,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "escarcha",
+      "cols": 54,
+      "rows": 54,
+      "rooms": {
+        "min": 6,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 147,
+      "levelMax": 148,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "salon",
+      "cols": 54,
+      "rows": 54,
+      "rooms": {
+        "min": 7,
+        "max": 8
+      },
+      "roomSize": {
+        "min": 6,
+        "max": 10
+      },
+      "extraLinks": 1,
+      "levelMin": 148,
+      "levelMax": 149,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 2,
+      "chestTable": "navidad_espejos",
+      "guardian": null,
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    },
+    {
+      "theme": "escarcha",
+      "cols": 54,
+      "rows": 54,
+      "rooms": {
+        "min": 7,
+        "max": 9
+      },
+      "roomSize": {
+        "min": 8,
+        "max": 13
+      },
+      "extraLinks": 1,
+      "levelMin": 149,
+      "levelMax": 150,
+      "enemiesPerRoom": {
+        "min": 2,
+        "max": 4
+      },
+      "spawns": [
+        {
+          "archetype": "nav_espejita",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_espejito",
+          "weight": 2.4
+        },
+        {
+          "archetype": "nav_vela",
+          "weight": 2
+        }
+      ],
+      "chests": 3,
+      "chestTable": "navidad_espejos_jefe",
+      "guardian": {
+        "archetype": "espeja_nochebuena",
+        "level": 150
+      },
+      "pools": 0,
+      "breakablesPerRoom": {
+        "min": 0,
+        "max": 2
+      }
+    }
+  ],
+  "mapa": "navidad",
+  "exitNpc": "isla_salida_espejos",
+  "themeCycle": [
+    "salon",
+    "escarcha"
+  ]
+}

@@ -58,7 +58,7 @@ import { JournalPanel } from './journal';
 import { CompendiumPanel } from './compendium';
 import { ProfessionsPanel, type ProfessionsPanelData } from './professions';
 import { ChatBox } from './chat';
-import { setLanguage, tr, trf } from '../../i18n';
+import { levelBand, setLanguage, tr, trf } from '../../i18n';
 import chatJson from '../../../data/ui/chat.json';
 import { sessionChatLines } from '../sessionChat';
 import { parseChatDef } from '../chatLog';
@@ -1131,7 +1131,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 showBanner(
                     placeKind(e),
                     e.name,
-                    e.safe ? 'zona segura' : trf('niv. {min}–{max}', { min: e.levelMin, max: e.levelMax }),
+                    e.safe ? 'zona segura' : levelBand(e.levelMin, e.levelMax),
                     BANNER_PRIORITY.zoneEnter,
                     e.zoneId,
                 );

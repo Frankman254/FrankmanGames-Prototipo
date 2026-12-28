@@ -43,12 +43,12 @@ describe('contenido RPG', () => {
             if (id !== 'saco_practica') expect(e.lootTable, id).not.toBeNull();
     });
 
-    it('mantiene las 86 fichas actuales cuando no tienen familia', () => {
+    it('mantiene las 103 fichas actuales cuando no tienen familia', () => {
         const enemies = content().enemies;
         const existing = Object.fromEntries(Object.entries(enemies).filter(([id]) => !newArchetypes.includes(id)));
 
-        // PN1-14 añade sato_grande; SACO-01, saco_practica; Navidad, 12.
-        expect(Object.keys(existing)).toHaveLength(86);
+        // PN1-14 añade sato_grande; SACO-01, saco_practica; Navidad, 12; ISLA-NAV-01, 17.
+        expect(Object.keys(existing)).toHaveLength(103);
         expect(Object.values(existing).every((enemy) => Reflect.get(enemy, 'family') === undefined)).toBe(true);
     });
 

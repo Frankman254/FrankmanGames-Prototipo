@@ -504,7 +504,10 @@ export class DungeonFloorView {
         }
         // Junta oscura bajo las baldosas.
         // Con escalera alta de bajada, la junta rodea su hueco en cuatro franjas.
-        const underMat = mat(scene, 'dUnderMat', [th.floor[0] * 0.35, th.floor[1] * 0.35, th.floor[2] * 0.35]);
+        // Casi gris y muy oscura: también es el vacío tras los muros, y con color las antorchas la encienden.
+        const hueco = (th.floor[0] + th.floor[1] + th.floor[2]) / 3;
+        const under = th.floor.map((v) => (hueco * 0.75 + v * 0.25) * 0.1) as [number, number, number];
+        const underMat = mat(scene, 'dUnderMat', under);
         const pitCells = floor.downStairs?.tall?.cells ?? [];
         const hole = pitCells.length
             ? {
@@ -524,7 +527,7 @@ export class DungeonFloorView {
             : [{ x0: 0, x1: floor.width, z0: 0, z1: floor.depth }];
         for (const [i, r] of strips.entries()) {
             if (r.x1 - r.x0 <= 0 || r.z1 - r.z0 <= 0) continue;
-            const under = own(
+            const base = own(
                 MeshBuilder.CreateGround(
                     i ? `dUnder${i}` : 'dUnder',
                     { width: r.x1 - r.x0, height: r.z1 - r.z0 },
@@ -532,9 +535,9 @@ export class DungeonFloorView {
                 ),
             );
             // Las juntas de los kits son de verdad (11 cm): el fondo va por debajo.
-            under.position.set((r.x0 + r.x1) / 2, kit ? -0.12 : -0.02, (r.z0 + r.z1) / 2);
-            under.material = underMat;
-            under.isPickable = false;
+            base.position.set((r.x0 + r.x1) / 2, kit ? -0.12 : -0.02, (r.z0 + r.z1) / 2);
+            base.material = underMat;
+            base.isPickable = false;
         }
 
         // Muros (CDX-MAZ-00b): sólo la cara de roca que linda con una celda transitable,
@@ -1143,6 +1146,7 @@ export function buildCryptEntrance(
     name = 'cryptEntrance',
     /** Color del montículo: nieve, tierra… (por defecto, el verde de la Cripta). */
     mound: [number, number, number] = [0.3, 0.33, 0.24],
+    snow = false,
 ): TransformNode {
     const e = def.entrance;
     const root = new TransformNode(name, scene);
@@ -1155,10 +1159,17 @@ export function buildCryptEntrance(
         p.parent = root;
         return p;
     };
+    const monticulo = piece('d_entrada_monticulo', mat(scene, 'cryptMoundMat', mound));
+    if (snow) {
+        // La nieve es redonda: se sueldan los vértices para que no se le vean las caras.
+        monticulo.makeGeometryUnique();
+        monticulo.forceSharedVertices();
+        monticulo.createNormals(true);
+    }
     const parts = [
         piece('d_entrada', textured(mat(scene, 'cryptStone', [0.46, 0.45, 0.48], true), staticTexture(scene, 'muro'))),
         piece('d_entrada_boca', glow(scene, 'cryptDark', [0.01, 0.01, 0.015])),
-        piece('d_entrada_monticulo', mat(scene, 'cryptMoundMat', mound)),
+        monticulo,
         piece('d_entrada_runa', glow(scene, 'cryptRune', [0.35, 0.6, 1.0])),
     ];
     tagPickable(parts, { kind: 'entrance' });

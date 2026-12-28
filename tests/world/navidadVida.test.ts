@@ -6,7 +6,14 @@ import { Character } from '../../src/rpg/character';
 import { GameSession } from '../../src/rpg/session';
 import { Rng } from '../../src/core/rng';
 import { generateFloor } from '../../src/world/dungeon';
-import { NAVIDAD, navidadBocas, navidadCriaturas, navidadSolids } from '../../src/world/navidad';
+import {
+    NAVIDAD,
+    navidadBocas,
+    navidadCriaturas,
+    navidadInicio,
+    navidadSitio,
+    navidadSolids,
+} from '../../src/world/navidad';
 
 const data = loadGameData();
 const dungeons = loadDungeons(data);
@@ -64,7 +71,7 @@ describe('Navidad · la cadena de misiones se puede terminar', () => {
         const s = new GameSession(rpg, h, rng);
         const log = s.questLog;
         while (h.level < 20) h.gainXp(h.xpToNext - h.xp);
-        const chain = Object.values(rpg.quests).filter((q) => q.zone === 'navidad');
+        const chain = Object.values(rpg.quests).filter((q) => q.chain === 'Navidad del istmo');
         expect(chain).toHaveLength(8);
         for (const [i, q] of chain.entries()) {
             // Cada una pide la anterior, y quien la da y la recibe vive en la isla.
@@ -85,6 +92,81 @@ describe('Navidad · la cadena de misiones se puede terminar', () => {
                 } else throw new Error(`${q.id}: objetivo ${o.type} sin probar`);
             }
             expect(log.turnIn(q.id, q.turnIn).ok, q.id).toBe(true);
+        }
+    });
+});
+
+describe('ISLA-NAV-01 · las cuatro zonas grandes', () => {
+    const zonas = NAVIDAD.rincones.filter((r) => r.campo);
+    const o = NAVIDAD.origen;
+
+    it('cada zona llega como mucho a su tope: 50, 100, 150 y 200', () => {
+        const topes = zonas.map((z) => navidadSitio(o.x + z.x, o.y + z.y)!.levelMax);
+        topes.forEach((t, i) => expect(t, zonas[i]!.id).toBeLessThanOrEqual([50, 100, 150, 200][i]!));
+        zonas.forEach((z, i) => {
+            const d = dungeons[z.boca.dungeon]!;
+            expect(d.floors).toHaveLength(10);
+            expect(data.enemies.archetypes[d.floors[9]!.guardian!.archetype]).toBeDefined();
+            expect(rpg.enemies[d.floors[9]!.guardian!.archetype]!.level).toBe([50, 100, 150, 200][i]);
+        });
+    });
+
+    it('en el piso 10 hay un vecino que saca a la entrada, y no aparece en la isla', () => {
+        for (const z of zonas) {
+            const npc = rpg.npcs[dungeons[z.boca.dungeon]!.exitNpc!]!;
+            expect(npc.salida && !npc.navidad, z.id).toBe(true);
+            const acts = Object.values(npc.dialogue.nodes).flatMap((n) => n.options.flatMap((x) => x.actions ?? []));
+            expect(acts.map((a) => a.type)).toEqual(['leaveDungeon']);
+        }
+    });
+
+    it('desde la llegada se camina hasta cada boca y cada criatura', () => {
+        const paso = 1;
+        const cerrado = new Set<string>();
+        const R = 0.45;
+        for (const s of navidadSolids())
+            for (let x = Math.ceil(s.x - s.w / 2 - R); x <= s.x + s.w / 2 + R; x += paso)
+                for (let y = Math.ceil(s.y - s.d / 2 - R); y <= s.y + s.d / 2 + R; y += paso) cerrado.add(`${x},${y}`);
+        const ini = navidadInicio();
+        const cola: [number, number][] = [[Math.round(ini.x), Math.round(ini.y)]];
+        const visto = new Set([cola[0]!.join()]);
+        for (let i = 0; i < cola.length; i++) {
+            const [x, y] = cola[i]!;
+            for (const [a, b] of [
+                [1, 0],
+                [-1, 0],
+                [0, 1],
+                [0, -1],
+            ] as const) {
+                const k = `${x + a},${y + b}`;
+                if (visto.has(k) || cerrado.has(k)) continue;
+                expect(visto.size, 'se sale de la isla').toBeLessThan(200000);
+                visto.add(k);
+                cola.push([x + a, y + b]);
+            }
+        }
+        const llega = (x: number, y: number, m: number): boolean => {
+            for (let a = -m; a <= m; a++)
+                for (let b = -m; b <= m; b++) if (visto.has(`${Math.round(x) + a},${Math.round(y) + b}`)) return true;
+            return false;
+        };
+        for (const b of navidadBocas()) expect(llega(b.x, b.y, 3), b.dungeon).toBe(true);
+        for (const c of navidadCriaturas())
+            expect(llega(c.at.x, c.at.y, 1), `${c.archetype} ${c.at.x},${c.at.y}`).toBe(true);
+    });
+
+    it('las misiones de cada zona piden terminar su mazmorra y matar a su jefe', () => {
+        const isla = Object.values(rpg.quests).filter((q) => q.chain === 'La isla sorpresa');
+        expect(isla).toHaveLength(8);
+        for (const z of zonas) {
+            const q = isla.find((x) => x.objectives.some((k) => k.type === 'dungeon' && k.dungeon === z.boca.dungeon))!;
+            const jefe = dungeons[z.boca.dungeon]!.floors[9]!.guardian!.archetype;
+            expect(
+                q.objectives.some((k) => k.type === 'kill' && k.archetypes.includes(jefe)),
+                z.id,
+            ).toBe(true);
+            expect(q.giver).toBe(dungeons[z.boca.dungeon]!.entranceNpc);
+            expect(q.requires).toHaveLength(1);
         }
     });
 });

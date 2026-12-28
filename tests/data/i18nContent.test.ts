@@ -9,6 +9,7 @@ import enContent from '../../data/i18n/en.content.json';
 import enUi from '../../data/i18n/en.ui.json';
 import { hasTranslation, setLanguage, tr } from '../../src/i18n';
 import { collectDataTexts } from '../../src/i18nTexts';
+import { NAVIDAD, NAVIDAD_TITULO } from '../../src/world/navidad';
 
 const FILES = [
     ...readdirSync('data/rpg')
@@ -24,6 +25,11 @@ const FILES = [
     'data/dungeons/navidad_nacimiento/dungeon.json',
     'data/dungeons/navidad_robado/dungeon.json',
     'data/dungeons/navidad_hielo/dungeon.json',
+    'data/dungeons/isla_duendes/dungeon.json',
+    'data/dungeons/isla_adornos/dungeon.json',
+    'data/dungeons/isla_espejos/dungeon.json',
+    'data/dungeons/isla_cumbre/dungeon.json',
+    'data/navidad.json',
     'data/appearance.json',
     'data/death.json',
     'data/enemies.json',
@@ -34,6 +40,10 @@ const FILES = [
 const texts = collectDataTexts(
     Object.fromEntries(FILES.map((f) => [f, JSON.parse(readFileSync(f, 'utf8')) as unknown])),
 );
+
+// ISLA-NAV-01: las zonas de la isla salen en el rótulo de entrada y en la barra de arriba.
+for (const z of NAVIDAD.rincones.filter((r) => r.campo)) texts.set(z.nombre, 'data/navidad.json');
+texts.set(NAVIDAD_TITULO, 'data/navidad.json');
 
 const classes = JSON.parse(readFileSync('data/rpg/classes.json', 'utf8')) as {
     classes: Record<string, { role: string; affinity: string[] }>;

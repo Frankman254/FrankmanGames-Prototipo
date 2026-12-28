@@ -210,7 +210,7 @@ function classifyFamily(name: string): string {
   // Aspectos de mascotas y monturas con texturas propias; van antes que su especie
   if (/_skins$/.test(base)) return 'aspectos';
   // Jefes: sale uno por sala
-  if (/^comejenal_mayor$/.test(base)) return 'jefes';
+  if (/^(comejenal_mayor|don_cascabelon|pino_prendido|espeja_nochebuena|papa_nico)$/.test(base)) return 'jefes';
   // Héroes (incluyendo variantes anime, espejo)
   if (/^(cazador|centinela|oraculo|diablica)/.test(base)) return 'heroes';
   // Monturas
@@ -226,7 +226,7 @@ function classifyFamily(name: string): string {
   // Catálogo de armas y equipo: 424 piezas, de las que se dibujan solo las puestas
   if (/^equipo/.test(base)) return 'equipo';
   // Catálogos / kits modulares
-  if (/^(objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada|estanque|navidad|grama_)/.test(base) ||
+  if (/^(objetos|utileria|vegetacion|naturaleza|costa|caminos|escenografia|simbolos|interiores|detalle_suelo|flora_rebanada|flora_laminas|piedra_rebanada|estanque|navidad|isla_navidad|grama_)/.test(base) ||
       /^(corotu|guayacan|arboles_bosque|arboles_costa)$/.test(base)) return 'catalogos';
   // Mazmorra
   if (/^mazmorra/.test(base)) return 'mazmorra';
