@@ -5,7 +5,7 @@
     "iguanera_head": {
       "weight": 1,
       "name": "Sombrero de Iguanera",
-      "description": "Pieza de prueba visual del conjunto Iguanera.",
+      "description": "Hecho en la isla, con lo que dejó la marea.",
       "icon": "🧢",
       "kind": "hat",
       "category": "armor",
@@ -22,7 +22,7 @@
     "iguanera_back": {
       "weight": 1,
       "name": "Capa de Iguanera",
-      "description": "Pieza de prueba visual del conjunto Iguanera.",
+      "description": "Hecho en la isla, con lo que dejó la marea.",
       "icon": "🧥",
       "kind": "cape",
       "category": "armor",
@@ -39,7 +39,7 @@
     "iguanera_amulet": {
       "weight": 1,
       "name": "Amuleto de Iguanera",
-      "description": "Pieza de prueba visual del conjunto Iguanera.",
+      "description": "Hecho en la isla, con lo que dejó la marea.",
       "icon": "📿",
       "kind": "amulet",
       "category": "jewel",
@@ -56,7 +56,7 @@
     "iguanera_waist": {
       "weight": 1,
       "name": "Cinturón de Iguanera",
-      "description": "Pieza de prueba visual del conjunto Iguanera.",
+      "description": "Hecho en la isla, con lo que dejó la marea.",
       "icon": "🔸",
       "kind": "belt",
       "category": "armor",
@@ -73,7 +73,7 @@
     "iguanera_feet": {
       "weight": 1,
       "name": "Botas de Iguanera",
-      "description": "Pieza de prueba visual del conjunto Iguanera.",
+      "description": "Hecho en la isla, con lo que dejó la marea.",
       "icon": "🥾",
       "kind": "boots",
       "category": "armor",
@@ -90,7 +90,7 @@
     "iguanera_ring": {
       "weight": 1,
       "name": "Anillo de Iguanera",
-      "description": "Pieza de prueba visual del conjunto Iguanera.",
+      "description": "Hecho en la isla, con lo que dejó la marea.",
       "icon": "💍",
       "kind": "ring",
       "category": "jewel",
@@ -7843,7 +7843,7 @@
     },
     "bocas_gale_gauntlets": {
       "weight": 2,
-      "name": "Guantes de Bocas del Vendaval",
+      "name": "Guanteletes de Bocas del Vendaval",
       "description": "Pieza de Bocas del Vendaval, tejida entre la tormenta y la marea.",
       "icon": "gloves",
       "kind": "gloves",
@@ -8113,7 +8113,7 @@
     },
     "istmo_tideplate_boots": {
       "weight": 3,
-      "name": "Botas de Mareas Altas",
+      "name": "Botas blindadas de Mareas Altas",
       "description": "Pieza de Mareas Altas, tejida entre la tormenta y la marea.",
       "icon": "boots",
       "kind": "boots",
@@ -28228,7 +28228,7 @@
     "bi_diablico_sucio_head": {
       "weight": 4,
       "name": "Sombrero del Diablico Sucio",
-      "description": "Pieza bielemental de tradición fantástica propia de los diablicos del juego: caudal, voluntad, recurso y concentración.",
+      "description": "Rayas de carbón y achiote que ni el aguacero ha podido borrar.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -28282,7 +28282,7 @@
     "bi_diablico_sucio_chest": {
       "weight": 8,
       "name": "Casaca del Diablico Sucio",
-      "description": "Pieza bielemental de tradición fantástica propia de los diablicos del juego: caudal, voluntad, recurso y concentración.",
+      "description": "Rayas de carbón y achiote que ni el aguacero ha podido borrar.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -28336,7 +28336,7 @@
     "bi_diablico_sucio_hands": {
       "weight": 3,
       "name": "Guantes del Diablico Sucio",
-      "description": "Pieza bielemental de tradición fantástica propia de los diablicos del juego: caudal, voluntad, recurso y concentración.",
+      "description": "Rayas de carbón y achiote que ni el aguacero ha podido borrar.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -28390,7 +28390,7 @@
     "bi_diablico_sucio_feet": {
       "weight": 5,
       "name": "Botas del Diablico Sucio",
-      "description": "Pieza bielemental de tradición fantástica propia de los diablicos del juego: caudal, voluntad, recurso y concentración.",
+      "description": "Rayas de carbón y achiote que ni el aguacero ha podido borrar.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -28444,7 +28444,7 @@
     "bi_diablico_sucio_back": {
       "weight": 5,
       "name": "Mochila del Diablico Sucio",
-      "description": "Pieza bielemental de tradición fantástica propia de los diablicos del juego: caudal, voluntad, recurso y concentración.",
+      "description": "Rayas de carbón y achiote que ni el aguacero ha podido borrar.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -28498,7 +28498,7 @@
     "bi_diablico_espejo_head": {
       "weight": 4,
       "name": "Sombrero del Diablico Espejo",
-      "description": "Pieza bielemental de línea de la máscara y el disfraz: fuerza, intelecto, placaje y ruptura ofensiva.",
+      "description": "Lleva cien espejitos cosidos. En ninguno sale la misma cara.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -28552,7 +28552,7 @@
     "bi_diablico_espejo_chest": {
       "weight": 8,
       "name": "Casaca del Diablico Espejo",
-      "description": "Pieza bielemental de línea de la máscara y el disfraz: fuerza, intelecto, placaje y ruptura ofensiva.",
+      "description": "Lleva cien espejitos cosidos. En ninguno sale la misma cara.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -28606,7 +28606,7 @@
     "bi_diablico_espejo_hands": {
       "weight": 3,
       "name": "Guantes del Diablico Espejo",
-      "description": "Pieza bielemental de línea de la máscara y el disfraz: fuerza, intelecto, placaje y ruptura ofensiva.",
+      "description": "Lleva cien espejitos cosidos. En ninguno sale la misma cara.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -28660,7 +28660,7 @@
     "bi_diablico_espejo_feet": {
       "weight": 5,
       "name": "Botas del Diablico Espejo",
-      "description": "Pieza bielemental de línea de la máscara y el disfraz: fuerza, intelecto, placaje y ruptura ofensiva.",
+      "description": "Lleva cien espejitos cosidos. En ninguno sale la misma cara.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -28714,7 +28714,7 @@
     "bi_diablico_espejo_back": {
       "weight": 5,
       "name": "Mochila del Diablico Espejo",
-      "description": "Pieza bielemental de línea de la máscara y el disfraz: fuerza, intelecto, placaje y ruptura ofensiva.",
+      "description": "Lleva cien espejitos cosidos. En ninguno sale la misma cara.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -28768,7 +28768,7 @@
     "bi_mangle_rojo_head": {
       "weight": 4,
       "name": "Sombrero del Mangle Rojo",
-      "description": "Pieza bielemental de darién; raíces, lodo y mareas: fuerza, caudal, resistencia y hallazgo.",
+      "description": "Teñido con corteza de mangle. Por más que se seque, sigue oliendo a lodo.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -28822,7 +28822,7 @@
     "bi_mangle_rojo_chest": {
       "weight": 8,
       "name": "Casaca del Mangle Rojo",
-      "description": "Pieza bielemental de darién; raíces, lodo y mareas: fuerza, caudal, resistencia y hallazgo.",
+      "description": "Teñido con corteza de mangle. Por más que se seque, sigue oliendo a lodo.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -28876,7 +28876,7 @@
     "bi_mangle_rojo_hands": {
       "weight": 3,
       "name": "Guantes del Mangle Rojo",
-      "description": "Pieza bielemental de darién; raíces, lodo y mareas: fuerza, caudal, resistencia y hallazgo.",
+      "description": "Teñido con corteza de mangle. Por más que se seque, sigue oliendo a lodo.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -28930,7 +28930,7 @@
     "bi_mangle_rojo_feet": {
       "weight": 5,
       "name": "Botas del Mangle Rojo",
-      "description": "Pieza bielemental de darién; raíces, lodo y mareas: fuerza, caudal, resistencia y hallazgo.",
+      "description": "Teñido con corteza de mangle. Por más que se seque, sigue oliendo a lodo.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -28984,7 +28984,7 @@
     "bi_mangle_rojo_back": {
       "weight": 5,
       "name": "Mochila del Mangle Rojo",
-      "description": "Pieza bielemental de darién; raíces, lodo y mareas: fuerza, caudal, resistencia y hallazgo.",
+      "description": "Teñido con corteza de mangle. Por más que se seque, sigue oliendo a lodo.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -29038,7 +29038,7 @@
     "bi_bocas_head": {
       "weight": 4,
       "name": "Sombrero de Bocas del Vendaval",
-      "description": "Pieza bielemental de bocas; tormenta costera: recurso, daño dual y crítico moderado.",
+      "description": "Cosido para la gente que sale a la mar cuando los demás amarran.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -29092,7 +29092,7 @@
     "bi_bocas_chest": {
       "weight": 8,
       "name": "Casaca de Bocas del Vendaval",
-      "description": "Pieza bielemental de bocas; tormenta costera: recurso, daño dual y crítico moderado.",
+      "description": "Cosido para la gente que sale a la mar cuando los demás amarran.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -29146,7 +29146,7 @@
     "bi_bocas_hands": {
       "weight": 3,
       "name": "Guantes de Bocas del Vendaval",
-      "description": "Pieza bielemental de bocas; tormenta costera: recurso, daño dual y crítico moderado.",
+      "description": "Cosido para la gente que sale a la mar cuando los demás amarran.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -29200,7 +29200,7 @@
     "bi_bocas_feet": {
       "weight": 5,
       "name": "Botas de Bocas del Vendaval",
-      "description": "Pieza bielemental de bocas; tormenta costera: recurso, daño dual y crítico moderado.",
+      "description": "Cosido para la gente que sale a la mar cuando los demás amarran.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -29254,7 +29254,7 @@
     "bi_bocas_back": {
       "weight": 5,
       "name": "Mochila de Bocas del Vendaval",
-      "description": "Pieza bielemental de bocas; tormenta costera: recurso, daño dual y crítico moderado.",
+      "description": "Cosido para la gente que sale a la mar cuando los demás amarran.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -29308,7 +29308,7 @@
     "bi_nube_baru_head": {
       "weight": 4,
       "name": "Sombrero de la Nube del Barú",
-      "description": "Pieza bielemental de chiriquí; altura y sereno: agilidad, calma, huida y templanza.",
+      "description": "Lana de altura. De mañana amanece con escarcha, aunque la guardes junto al fogón.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -29362,7 +29362,7 @@
     "bi_nube_baru_chest": {
       "weight": 8,
       "name": "Casaca de la Nube del Barú",
-      "description": "Pieza bielemental de chiriquí; altura y sereno: agilidad, calma, huida y templanza.",
+      "description": "Lana de altura. De mañana amanece con escarcha, aunque la guardes junto al fogón.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -29416,7 +29416,7 @@
     "bi_nube_baru_hands": {
       "weight": 3,
       "name": "Guantes de la Nube del Barú",
-      "description": "Pieza bielemental de chiriquí; altura y sereno: agilidad, calma, huida y templanza.",
+      "description": "Lana de altura. De mañana amanece con escarcha, aunque la guardes junto al fogón.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -29470,7 +29470,7 @@
     "bi_nube_baru_feet": {
       "weight": 5,
       "name": "Botas de la Nube del Barú",
-      "description": "Pieza bielemental de chiriquí; altura y sereno: agilidad, calma, huida y templanza.",
+      "description": "Lana de altura. De mañana amanece con escarcha, aunque la guardes junto al fogón.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -29524,7 +29524,7 @@
     "bi_nube_baru_back": {
       "weight": 5,
       "name": "Mochila de la Nube del Barú",
-      "description": "Pieza bielemental de chiriquí; altura y sereno: agilidad, calma, huida y templanza.",
+      "description": "Lana de altura. De mañana amanece con escarcha, aunque la guardes junto al fogón.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -29578,7 +29578,7 @@
     "bi_tulivieja_head": {
       "weight": 4,
       "name": "Sombrero de la Tulivieja",
-      "description": "Pieza bielemental de cripta y relato propio del juego: calma, voluntad y control.",
+      "description": "Huele a río de noche. Quien lo lleva oye llorar a lo lejos y aprende a no voltear.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -29632,7 +29632,7 @@
     "bi_tulivieja_chest": {
       "weight": 8,
       "name": "Casaca de la Tulivieja",
-      "description": "Pieza bielemental de cripta y relato propio del juego: calma, voluntad y control.",
+      "description": "Huele a río de noche. Quien lo lleva oye llorar a lo lejos y aprende a no voltear.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -29686,7 +29686,7 @@
     "bi_tulivieja_hands": {
       "weight": 3,
       "name": "Guantes de la Tulivieja",
-      "description": "Pieza bielemental de cripta y relato propio del juego: calma, voluntad y control.",
+      "description": "Huele a río de noche. Quien lo lleva oye llorar a lo lejos y aprende a no voltear.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -29740,7 +29740,7 @@
     "bi_tulivieja_feet": {
       "weight": 5,
       "name": "Botas de la Tulivieja",
-      "description": "Pieza bielemental de cripta y relato propio del juego: calma, voluntad y control.",
+      "description": "Huele a río de noche. Quien lo lleva oye llorar a lo lejos y aprende a no voltear.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -29794,7 +29794,7 @@
     "bi_tulivieja_back": {
       "weight": 5,
       "name": "Mochila de la Tulivieja",
-      "description": "Pieza bielemental de cripta y relato propio del juego: calma, voluntad y control.",
+      "description": "Huele a río de noche. Quien lo lleva oye llorar a lo lejos y aprende a no voltear.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -29848,7 +29848,7 @@
     "bi_mareas_altas_head": {
       "weight": 4,
       "name": "Sombrero de Mareas Altas",
-      "description": "Pieza bielemental de istmo y dos costas: caudal, fuerza y aguante.",
+      "description": "La sal le dejó dos marcas: una de cada mar.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -29902,7 +29902,7 @@
     "bi_mareas_altas_chest": {
       "weight": 8,
       "name": "Casaca de Mareas Altas",
-      "description": "Pieza bielemental de istmo y dos costas: caudal, fuerza y aguante.",
+      "description": "La sal le dejó dos marcas: una de cada mar.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -29956,7 +29956,7 @@
     "bi_mareas_altas_hands": {
       "weight": 3,
       "name": "Guantes de Mareas Altas",
-      "description": "Pieza bielemental de istmo y dos costas: caudal, fuerza y aguante.",
+      "description": "La sal le dejó dos marcas: una de cada mar.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -30010,7 +30010,7 @@
     "bi_mareas_altas_feet": {
       "weight": 5,
       "name": "Botas de Mareas Altas",
-      "description": "Pieza bielemental de istmo y dos costas: caudal, fuerza y aguante.",
+      "description": "La sal le dejó dos marcas: una de cada mar.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -30064,7 +30064,7 @@
     "bi_mareas_altas_back": {
       "weight": 5,
       "name": "Mochila de Mareas Altas",
-      "description": "Pieza bielemental de istmo y dos costas: caudal, fuerza y aguante.",
+      "description": "La sal le dejó dos marcas: una de cada mar.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -30118,7 +30118,7 @@
     "bi_campanas_portobelo_head": {
       "weight": 4,
       "name": "Sombrero de las Campanas de Portobelo",
-      "description": "Pieza bielemental de colona; metal, sal y fortaleza: intelecto, voluntad y apoyo de grupo.",
+      "description": "Remaches fundidos con bronce de campana. Si te pegan, repica.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -30172,7 +30172,7 @@
     "bi_campanas_portobelo_chest": {
       "weight": 8,
       "name": "Casaca de las Campanas de Portobelo",
-      "description": "Pieza bielemental de colona; metal, sal y fortaleza: intelecto, voluntad y apoyo de grupo.",
+      "description": "Remaches fundidos con bronce de campana. Si te pegan, repica.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -30232,7 +30232,7 @@
     "bi_campanas_portobelo_hands": {
       "weight": 3,
       "name": "Guantes de las Campanas de Portobelo",
-      "description": "Pieza bielemental de colona; metal, sal y fortaleza: intelecto, voluntad y apoyo de grupo.",
+      "description": "Remaches fundidos con bronce de campana. Si te pegan, repica.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -30286,7 +30286,7 @@
     "bi_campanas_portobelo_feet": {
       "weight": 5,
       "name": "Botas de las Campanas de Portobelo",
-      "description": "Pieza bielemental de colona; metal, sal y fortaleza: intelecto, voluntad y apoyo de grupo.",
+      "description": "Remaches fundidos con bronce de campana. Si te pegan, repica.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -30340,7 +30340,7 @@
     "bi_campanas_portobelo_back": {
       "weight": 5,
       "name": "Mochila de las Campanas de Portobelo",
-      "description": "Pieza bielemental de colona; metal, sal y fortaleza: intelecto, voluntad y apoyo de grupo.",
+      "description": "Remaches fundidos con bronce de campana. Si te pegan, repica.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -30394,7 +30394,7 @@
     "bi_camino_cruces_head": {
       "weight": 4,
       "name": "Sombrero del Camino de Cruces",
-      "description": "Pieza bielemental de tránsito histórico reinterpretado en el mundo propio: fuerza, agilidad, carga y movilidad.",
+      "description": "Tiene más leguas que dueños, y ha tenido muchos dueños.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -30454,7 +30454,7 @@
     "bi_camino_cruces_chest": {
       "weight": 8,
       "name": "Casaca del Camino de Cruces",
-      "description": "Pieza bielemental de tránsito histórico reinterpretado en el mundo propio: fuerza, agilidad, carga y movilidad.",
+      "description": "Tiene más leguas que dueños, y ha tenido muchos dueños.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -30514,7 +30514,7 @@
     "bi_camino_cruces_hands": {
       "weight": 3,
       "name": "Guantes del Camino de Cruces",
-      "description": "Pieza bielemental de tránsito histórico reinterpretado en el mundo propio: fuerza, agilidad, carga y movilidad.",
+      "description": "Tiene más leguas que dueños, y ha tenido muchos dueños.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -30574,7 +30574,7 @@
     "bi_camino_cruces_feet": {
       "weight": 5,
       "name": "Botas del Camino de Cruces",
-      "description": "Pieza bielemental de tránsito histórico reinterpretado en el mundo propio: fuerza, agilidad, carga y movilidad.",
+      "description": "Tiene más leguas que dueños, y ha tenido muchos dueños.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -30634,7 +30634,7 @@
     "bi_camino_cruces_back": {
       "weight": 5,
       "name": "Mochila del Camino de Cruces",
-      "description": "Pieza bielemental de tránsito histórico reinterpretado en el mundo propio: fuerza, agilidad, carga y movilidad.",
+      "description": "Tiene más leguas que dueños, y ha tenido muchos dueños.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -30694,7 +30694,7 @@
     "bi_perla_coiba_head": {
       "weight": 4,
       "name": "Sombrero de la Perla de Coiba",
-      "description": "Pieza bielemental de veraguas insular: caudal, agilidad, hallazgo y huida.",
+      "description": "El botón es una perla torcida. Los buzos dicen que esas traen mejor suerte.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -30754,7 +30754,7 @@
     "bi_perla_coiba_chest": {
       "weight": 8,
       "name": "Casaca de la Perla de Coiba",
-      "description": "Pieza bielemental de veraguas insular: caudal, agilidad, hallazgo y huida.",
+      "description": "El botón es una perla torcida. Los buzos dicen que esas traen mejor suerte.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -30814,7 +30814,7 @@
     "bi_perla_coiba_hands": {
       "weight": 3,
       "name": "Guantes de la Perla de Coiba",
-      "description": "Pieza bielemental de veraguas insular: caudal, agilidad, hallazgo y huida.",
+      "description": "El botón es una perla torcida. Los buzos dicen que esas traen mejor suerte.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -30874,7 +30874,7 @@
     "bi_perla_coiba_feet": {
       "weight": 5,
       "name": "Botas de la Perla de Coiba",
-      "description": "Pieza bielemental de veraguas insular: caudal, agilidad, hallazgo y huida.",
+      "description": "El botón es una perla torcida. Los buzos dicen que esas traen mejor suerte.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -30934,7 +30934,7 @@
     "bi_perla_coiba_back": {
       "weight": 5,
       "name": "Mochila de la Perla de Coiba",
-      "description": "Pieza bielemental de veraguas insular: caudal, agilidad, hallazgo y huida.",
+      "description": "El botón es una perla torcida. Los buzos dicen que esas traen mejor suerte.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -30994,7 +30994,7 @@
     "tri_tres_corrientes_head": {
       "weight": 4,
       "name": "Sombrero de las Tres Corrientes",
-      "description": "Pieza trielemental de encuentro de montaña, río y tormenta: flexibilidad de control y recurso; menor pico elemental.",
+      "description": "Donde se juntan la montaña, el río y la tormenta, alguien se sentó a tejer.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -31060,7 +31060,7 @@
     "tri_tres_corrientes_chest": {
       "weight": 8,
       "name": "Casaca de las Tres Corrientes",
-      "description": "Pieza trielemental de encuentro de montaña, río y tormenta: flexibilidad de control y recurso; menor pico elemental.",
+      "description": "Donde se juntan la montaña, el río y la tormenta, alguien se sentó a tejer.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -31126,7 +31126,7 @@
     "tri_tres_corrientes_hands": {
       "weight": 3,
       "name": "Guantes de las Tres Corrientes",
-      "description": "Pieza trielemental de encuentro de montaña, río y tormenta: flexibilidad de control y recurso; menor pico elemental.",
+      "description": "Donde se juntan la montaña, el río y la tormenta, alguien se sentó a tejer.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -31192,7 +31192,7 @@
     "tri_tres_corrientes_feet": {
       "weight": 5,
       "name": "Botas de las Tres Corrientes",
-      "description": "Pieza trielemental de encuentro de montaña, río y tormenta: flexibilidad de control y recurso; menor pico elemental.",
+      "description": "Donde se juntan la montaña, el río y la tormenta, alguien se sentó a tejer.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -31258,7 +31258,7 @@
     "tri_tres_corrientes_back": {
       "weight": 5,
       "name": "Mochila de las Tres Corrientes",
-      "description": "Pieza trielemental de encuentro de montaña, río y tormenta: flexibilidad de control y recurso; menor pico elemental.",
+      "description": "Donde se juntan la montaña, el río y la tormenta, alguien se sentó a tejer.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -31324,7 +31324,7 @@
     "tri_tambor_azuero_head": {
       "weight": 4,
       "name": "Sombrero del Tambor de Azuero",
-      "description": "Pieza trielemental de azuero; cuero, madera y resonancia: combate cercano móvil; daño repartido.",
+      "description": "Cuero de tambor viejo. Al caminar todavía marca el paso.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -31390,7 +31390,7 @@
     "tri_tambor_azuero_chest": {
       "weight": 8,
       "name": "Casaca del Tambor de Azuero",
-      "description": "Pieza trielemental de azuero; cuero, madera y resonancia: combate cercano móvil; daño repartido.",
+      "description": "Cuero de tambor viejo. Al caminar todavía marca el paso.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -31456,7 +31456,7 @@
     "tri_tambor_azuero_hands": {
       "weight": 3,
       "name": "Guantes del Tambor de Azuero",
-      "description": "Pieza trielemental de azuero; cuero, madera y resonancia: combate cercano móvil; daño repartido.",
+      "description": "Cuero de tambor viejo. Al caminar todavía marca el paso.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -31522,7 +31522,7 @@
     "tri_tambor_azuero_feet": {
       "weight": 5,
       "name": "Botas del Tambor de Azuero",
-      "description": "Pieza trielemental de azuero; cuero, madera y resonancia: combate cercano móvil; daño repartido.",
+      "description": "Cuero de tambor viejo. Al caminar todavía marca el paso.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -31588,7 +31588,7 @@
     "tri_tambor_azuero_back": {
       "weight": 5,
       "name": "Mochila del Tambor de Azuero",
-      "description": "Pieza trielemental de azuero; cuero, madera y resonancia: combate cercano móvil; daño repartido.",
+      "description": "Cuero de tambor viejo. Al caminar todavía marca el paso.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -31654,7 +31654,7 @@
     "tri_dos_mares_head": {
       "weight": 4,
       "name": "Sombrero de los Dos Mares",
-      "description": "Pieza trielemental de canal y costas del mundo del juego: aguante, hallazgo y concentración.",
+      "description": "Un forro mira al norte y el otro al sur. Nunca se han puesto de acuerdo.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -31720,7 +31720,7 @@
     "tri_dos_mares_chest": {
       "weight": 8,
       "name": "Casaca de los Dos Mares",
-      "description": "Pieza trielemental de canal y costas del mundo del juego: aguante, hallazgo y concentración.",
+      "description": "Un forro mira al norte y el otro al sur. Nunca se han puesto de acuerdo.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -31786,7 +31786,7 @@
     "tri_dos_mares_hands": {
       "weight": 3,
       "name": "Guantes de los Dos Mares",
-      "description": "Pieza trielemental de canal y costas del mundo del juego: aguante, hallazgo y concentración.",
+      "description": "Un forro mira al norte y el otro al sur. Nunca se han puesto de acuerdo.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -31852,7 +31852,7 @@
     "tri_dos_mares_feet": {
       "weight": 5,
       "name": "Botas de los Dos Mares",
-      "description": "Pieza trielemental de canal y costas del mundo del juego: aguante, hallazgo y concentración.",
+      "description": "Un forro mira al norte y el otro al sur. Nunca se han puesto de acuerdo.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -31918,7 +31918,7 @@
     "tri_dos_mares_back": {
       "weight": 5,
       "name": "Mochila de los Dos Mares",
-      "description": "Pieza trielemental de canal y costas del mundo del juego: aguante, hallazgo y concentración.",
+      "description": "Un forro mira al norte y el otro al sur. Nunca se han puesto de acuerdo.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -31984,7 +31984,7 @@
     "tri_compas_tierra_fuego_agua_head": {
       "weight": 4,
       "name": "Sombrero del Compás del Istmo (Tierra-Fuego-Agua)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, intelecto y caudal.",
+      "description": "Barro, brasa y corriente. Las tres agujas del compás apuntan a quien lo lleva.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -32050,7 +32050,7 @@
     "tri_compas_tierra_fuego_agua_chest": {
       "weight": 8,
       "name": "Casaca del Compás del Istmo (Tierra-Fuego-Agua)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, intelecto y caudal.",
+      "description": "Barro, brasa y corriente. Las tres agujas del compás apuntan a quien lo lleva.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -32116,7 +32116,7 @@
     "tri_compas_tierra_fuego_agua_hands": {
       "weight": 3,
       "name": "Guantes del Compás del Istmo (Tierra-Fuego-Agua)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, intelecto y caudal.",
+      "description": "Barro, brasa y corriente. Las tres agujas del compás apuntan a quien lo lleva.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -32182,7 +32182,7 @@
     "tri_compas_tierra_fuego_agua_feet": {
       "weight": 5,
       "name": "Botas del Compás del Istmo (Tierra-Fuego-Agua)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, intelecto y caudal.",
+      "description": "Barro, brasa y corriente. Las tres agujas del compás apuntan a quien lo lleva.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -32248,7 +32248,7 @@
     "tri_compas_tierra_fuego_agua_back": {
       "weight": 5,
       "name": "Mochila del Compás del Istmo (Tierra-Fuego-Agua)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, intelecto y caudal.",
+      "description": "Barro, brasa y corriente. Las tres agujas del compás apuntan a quien lo lleva.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -32314,7 +32314,7 @@
     "tri_compas_aire_hielo_rayo_head": {
       "weight": 4,
       "name": "Sombrero del Compás del Istmo (Aire-Hielo-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; agilidad, calma y voluntad.",
+      "description": "Brisa, sereno y relámpago. Pesa menos cada vez que truena.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -32380,7 +32380,7 @@
     "tri_compas_aire_hielo_rayo_chest": {
       "weight": 8,
       "name": "Casaca del Compás del Istmo (Aire-Hielo-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; agilidad, calma y voluntad.",
+      "description": "Brisa, sereno y relámpago. Pesa menos cada vez que truena.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -32446,7 +32446,7 @@
     "tri_compas_aire_hielo_rayo_hands": {
       "weight": 3,
       "name": "Guantes del Compás del Istmo (Aire-Hielo-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; agilidad, calma y voluntad.",
+      "description": "Brisa, sereno y relámpago. Pesa menos cada vez que truena.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -32512,7 +32512,7 @@
     "tri_compas_aire_hielo_rayo_feet": {
       "weight": 5,
       "name": "Botas del Compás del Istmo (Aire-Hielo-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; agilidad, calma y voluntad.",
+      "description": "Brisa, sereno y relámpago. Pesa menos cada vez que truena.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -32578,7 +32578,7 @@
     "tri_compas_aire_hielo_rayo_back": {
       "weight": 5,
       "name": "Mochila del Compás del Istmo (Aire-Hielo-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; agilidad, calma y voluntad.",
+      "description": "Brisa, sereno y relámpago. Pesa menos cada vez que truena.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",
@@ -32644,7 +32644,7 @@
     "tri_compas_tierra_aire_rayo_head": {
       "weight": 4,
       "name": "Sombrero del Compás del Istmo (Tierra-Aire-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, agilidad y voluntad.",
+      "description": "Loma, viento y chispa. El último compás que se hizo en el istmo, y el que no se pierde.",
       "icon": "head",
       "kind": "hat",
       "category": "armor",
@@ -32710,7 +32710,7 @@
     "tri_compas_tierra_aire_rayo_chest": {
       "weight": 8,
       "name": "Casaca del Compás del Istmo (Tierra-Aire-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, agilidad y voluntad.",
+      "description": "Loma, viento y chispa. El último compás que se hizo en el istmo, y el que no se pierde.",
       "icon": "chest",
       "kind": "armor",
       "category": "armor",
@@ -32776,7 +32776,7 @@
     "tri_compas_tierra_aire_rayo_hands": {
       "weight": 3,
       "name": "Guantes del Compás del Istmo (Tierra-Aire-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, agilidad y voluntad.",
+      "description": "Loma, viento y chispa. El último compás que se hizo en el istmo, y el que no se pierde.",
       "icon": "hands",
       "kind": "gloves",
       "category": "armor",
@@ -32842,7 +32842,7 @@
     "tri_compas_tierra_aire_rayo_feet": {
       "weight": 5,
       "name": "Botas del Compás del Istmo (Tierra-Aire-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, agilidad y voluntad.",
+      "description": "Loma, viento y chispa. El último compás que se hizo en el istmo, y el que no se pierde.",
       "icon": "feet",
       "kind": "boots",
       "category": "armor",
@@ -32908,7 +32908,7 @@
     "tri_compas_tierra_aire_rayo_back": {
       "weight": 5,
       "name": "Mochila del Compás del Istmo (Tierra-Aire-Rayo)",
-      "description": "Pieza trielemental de cierre de la progresión 1-200: amplitud final; fuerza, agilidad y voluntad.",
+      "description": "Loma, viento y chispa. El último compás que se hizo en el istmo, y el que no se pierde.",
       "icon": "back",
       "kind": "cape",
       "category": "armor",

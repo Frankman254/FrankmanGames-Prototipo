@@ -410,7 +410,7 @@ Si un elemento distinto golpea a un objetivo marcado, salta la reacción y las d
 | Fuego + tierra | Lava | Zona ardiente de 3 m durante 4 s |
 | Fuego + aire | Incendio | La Quemadura pasa a los enemigos en 4 m |
 | Escarcha + rayo | Quiebre | −15 % de resistencias durante 5 s |
-| Escarcha + tierra | Helada dura | Placado (−30 % de movimiento) durante 5 s |
+| Escarcha + tierra | Helada dura | −30 % de movimiento durante 5 s |
 | Escarcha + aire | Ventisca | Zona de 4 m que deja Escarchado |
 | Rayo + tierra | Toma de tierra | Aturdido 1 s |
 | Rayo + aire | Tormenta | El rayo salta a 3 enemigos cercanos |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HudProfileBook, autoUiScale, normalizeProfiles, uiViewportBounds } from '../../src/ui/map/hudProfiles';
-import { FlagBook, FogOfWar, loadFog, minimapToWorld, projectToMinimap, saveFog } from '../../src/ui/map/mapLogic';
+import { FlagBook, FogOfWar, fogAlpha, loadFog, minimapToWorld, projectToMinimap, saveFog } from '../../src/ui/map/mapLogic';
 
 class Store {
     private data = new Map<string, string>();
@@ -93,5 +93,17 @@ describe('mapa y HUD', () => {
         expect(tiny).toEqual({ width: 108, height: 78 });
         expect(tiny.width * 2).toBeLessThanOrEqual(240);
         expect(tiny.height * 2).toBeLessThanOrEqual(180);
+    });
+
+    it('MAPA-NIEBLA-01: lo no explorado es un velo que deja ver y se apaga en el borde, no un cuadrado negro', () => {
+        const fog = new FogOfWar(128, 128, 4);
+        fog.reveal(64, 64, 10);
+        expect(fogAlpha(fog, 16, 16)).toBe(0);
+        expect(fogAlpha(fog, 10, 10)).toBeGreaterThan(60);
+        for (let i = 0; i < fog.cols; i++) {
+            expect(fogAlpha(fog, i, 0)).toBe(0);
+            expect(fogAlpha(fog, fog.cols - 1, i)).toBe(0);
+            for (let r = 0; r < fog.rows; r++) expect(fogAlpha(fog, i, r)).toBeLessThan(170);
+        }
     });
 });

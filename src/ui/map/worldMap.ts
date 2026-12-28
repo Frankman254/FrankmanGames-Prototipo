@@ -18,6 +18,7 @@ import {
     drawMarker,
     drawQuestArea,
     drawQuestMark,
+    BASE_FEATHER_METERS,
     imageCanvas,
     labelsFullyInsideViewport,
     layoutLabels,
@@ -584,7 +585,7 @@ export class WorldMap extends Panel {
         const st = this.state;
         const C = st.def.colors;
         const ppm = st.def.pixelsPerMeter;
-        this.base ??= imageCanvas(w.image());
+        this.base ??= imageCanvas(w.image(), w.backdrop ? BASE_FEATHER_METERS * ppm : 0);
         ctx.save();
         ctx.translate(cw / 2 - v.cx * v.zoom, ch / 2 - (w.depth - v.cy) * v.zoom);
         ctx.scale(v.zoom / ppm, v.zoom / ppm);
@@ -843,13 +844,15 @@ export class WorldMap extends Panel {
         // Etiquetas: con un montón abierto, las suyas mandan y las de sus iconos en reposo se callan.
         const shownLabels = open.length ? labels.filter((lb) => !open.some((ic) => Math.hypot(lb.x - ic.x, lb.y - ic.y) < 24)) : labels;
 
+        // Los iconos debajo de los nombres: un vecino no tapa el nombre de la cripta (MAPA-NIEBLA-01).
+        for (const ic of icons) if (!openIds.has(ic.id)) ic.paint(ic.x, ic.y);
+
         // Evitar solapamientos y dibujar todas las etiquetas.
         // UI-PUL-04: en orden de prioridad y sin pisarse; la que no cabe no se dibuja.
         for (const lb of labelsFullyInsideViewport(layoutLabels(labelsFullyInsideViewport(shownLabels, cw, ch)), cw, ch)) {
             drawLabel(ctx, lb.text, lb.x, lb.y, lb.px, lb.color, lb.align);
         }
 
-        for (const ic of icons) if (!openIds.has(ic.id)) ic.paint(ic.x, ic.y);
         if (open.length) {
             // Hilo fino desde el sitio real hasta el icono abierto, y su nombre al lado.
             ctx.save();

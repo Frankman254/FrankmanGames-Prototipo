@@ -1,18 +1,41 @@
 // Dibujo común del minimapa y del mapa grande sobre <canvas>: imagen base,
 // capa de niebla y los iconos de cada marcador (formas propias, sin texturas).
-import type { FogOfWar } from './mapLogic';
+import { fogAlpha, type FogOfWar } from './mapLogic';
 import { artIconUrl } from '../menus/artIcons';
 import type { MapBackdrop, MapImage, MapRing, MapVectors } from './mapImage';
 import type { NpcMarkerState } from '../../rpg/contracts';
 import { drawQuestMarker } from '../../render/questMarkerArt';
 
-export function imageCanvas(img: MapImage): HTMLCanvasElement {
+/** Ancho en metros con que el terreno dibujado del pueblo se funde con el resto del mapa. */
+export const BASE_FEATHER_METERS = 26;
+
+/** Con `feather` (píxeles) los bordes se funden con el relieve de fondo en vez de cortar en seco. */
+export function imageCanvas(img: MapImage, feather = 0): HTMLCanvasElement {
     const c = document.createElement('canvas');
     c.width = img.width;
     c.height = img.height;
     // Copia para garantizar un ArrayBuffer normal (TS también contempla
     // SharedArrayBuffer en el tipo de la entrada).
-    c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+    const ctx = c.getContext('2d')!;
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+    if (feather > 0) {
+        ctx.globalCompositeOperation = 'destination-out';
+        const { width: w, height: h } = img;
+        const sides: [number, number, number, number][] = [
+            [0, 0, feather, 0],
+            [w, 0, w - feather, 0],
+            [0, 0, 0, feather],
+            [0, h, 0, h - feather],
+        ];
+        for (const [x0, y0, x1, y1] of sides) {
+            const g = ctx.createLinearGradient(x0, y0, x1, y1);
+            g.addColorStop(0, 'rgba(0,0,0,1)');
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+    }
     return c;
 }
 
@@ -193,7 +216,7 @@ export class FogLayer {
                 img.data[o] = (n >> 16) & 255;
                 img.data[o + 1] = (n >> 8) & 255;
                 img.data[o + 2] = n & 255;
-                img.data[o + 3] = fog.isCellRevealed(col, r) ? 0 : 245;
+                img.data[o + 3] = fogAlpha(fog, col, r);
             }
         }
         ctx.putImageData(img, 0, 0);

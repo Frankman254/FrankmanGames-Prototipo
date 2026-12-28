@@ -12,6 +12,7 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 - Un objetivo «talk» puede llevar `reply`: lo que contesta ese vecino mientras dura la misión.
 - Los carteles de nombre se apartan entre sí (`src/render/labelStack.ts`) y la ropa de cada vecino sale de `npcOutfit` (`src/render/npcVisualLogic.ts`).
 - El mapa, el minimapa y los pisos de mazmorra usan los 24 iconos de Codex; el jefe tiene el suyo.
+- Lo no explorado de Villa Raspadura es un velo suave en el mapa y el minimapa, no un cuadrado negro (MAPA-NIEBLA-01).
 
 ## Modelos de Codex integrados (2026-12-28)
 

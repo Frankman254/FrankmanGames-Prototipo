@@ -446,6 +446,20 @@ export class FogOfWar {
     }
 }
 
+/** MAPA-NIEBLA-01: opacidad del velo de lo no explorado, y casillas en que se apaga junto al borde. */
+const FOG_VEIL = 125;
+const FOG_FADE_CELLS = 8;
+
+/**
+ * Opacidad (0–255) del velo en una casilla. Lo de fuera del terreno del pueblo se ve sin niebla,
+ * así que el velo deja ver el relieve y se apaga hacia el borde: si no, se dibuja como un cuadrado negro.
+ */
+export function fogAlpha(fog: FogOfWar, col: number, row: number): number {
+    if (fog.isCellRevealed(col, row)) return 0;
+    const edge = Math.min(col, row, fog.cols - 1 - col, fog.rows - 1 - row);
+    return Math.round(FOG_VEIL * Math.min(1, edge / FOG_FADE_CELLS));
+}
+
 /** Formato guardado de la niebla (con el tamaño de casilla, por si cambian los datos). */
 export interface FogSave {
     cell: number;

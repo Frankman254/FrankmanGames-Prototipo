@@ -4,6 +4,7 @@
 // El pico de daño de cada elemento es menor que el mono-set de la misma franja.
 // El generador es determinista e idempotente.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { SET_FLAVOR } from './setFlavor.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const file = (name) => new URL(name, ROOT);
@@ -170,14 +171,14 @@ for (const merchant of Object.values(merchantsDoc.merchants)) {
 // Ningún set bielemental recibe experienceGain.
 
 for (const setDef of BI_ELEMENTAL_SETS) {
-    const { id, levelMin, levelMax, elements, region, function: func, name } = setDef;
+    const { id, levelMin, levelMax, elements, function: func, name } = setDef;
     const level = Math.round((levelMin + levelMax) / 2);
     const [elem1, elem2] = elements;
     const identity1 = ELEMENTS[elem1];
     const identity2 = ELEMENTS[elem2];
 
     const setName = name.es;
-    const desc = `Pieza bielemental de ${region.toLowerCase()}: ${func.toLowerCase()}.`;
+    const [desc, enDesc] = SET_FLAVOR[id];
 
     // Bonos de set: 2 piezas dan primaria combinada, 5 piezas dan daño dual + utilidad.
     setsDoc.sets[id] = {
@@ -202,7 +203,7 @@ for (const setDef of BI_ELEMENTAL_SETS) {
         ],
     };
     translate(setName, name.en);
-    translate(desc, `A bi-elemental piece from ${region.toLowerCase()}: ${func.toLowerCase()}.`);
+    translate(desc, enDesc);
 
     for (const piece of BI_PIECES) {
         const pid = `${id}_${piece.suffix}`;

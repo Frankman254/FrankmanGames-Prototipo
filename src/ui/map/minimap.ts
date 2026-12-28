@@ -16,6 +16,7 @@ import {
     drawLabel,
     drawMarker,
     drawQuestMark,
+    BASE_FEATHER_METERS,
     imageCanvas,
     drawQuestArea,
     drawRoute,
@@ -605,7 +606,7 @@ export class Minimap {
         const ppm = def.pixelsPerMeter;
         // Píxeles del lienzo por metro del mundo: no cambian con el tamaño del minimapa.
         const k = minimapPixelsPerMeter(def.minimap, this.prefs.zoom, uiScale * dpr);
-        this.base ??= imageCanvas(w.image());
+        this.base ??= imageCanvas(w.image(), w.backdrop ? BASE_FEATHER_METERS * ppm : 0);
         ctx.save();
         ctx.translate(px / 2, py / 2);
         ctx.rotate(-yaw);

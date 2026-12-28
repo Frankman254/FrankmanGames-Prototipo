@@ -117,7 +117,7 @@
       "effect": "status",
       "statusId": "reaction_hardFrost",
       "duration": 5,
-      "description": "Placado (−30 % de movimiento) durante 5 s."
+      "description": "−30 % de movimiento durante 5 s."
     },
     {
       "id": "blizzard",
@@ -137,7 +137,7 @@
       "pair": ["lightning", "earth"],
       "effect": "stun",
       "duration": 1,
-      "description": "Atonido 1 s."
+      "description": "Aturdido 1 s."
     },
     {
       "id": "storm",

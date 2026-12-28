@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-02: mapa sin cuadrado negro y textos de objetos (Claude coordinador)
+
+Segunda pasada del mismo encargo.
+
+- **Mapa y minimapa (MAPA-NIEBLA-01).** Lo no explorado de Villa Raspadura salía como un cuadrado negro, mientras el resto del mundo se veía claro. Ahora es un velo que deja ver caminos y relieve y se apaga en los bordes (`fogAlpha`), y el terreno del pueblo se funde con el de alrededor. En el mapa grande los nombres van por encima de los iconos.
+- **Objetos.** 86 piezas mostraban al jugador notas de diseño («Pieza trielemental de cierre de la progresión 1-200»), y en inglés salían medio en español. Tienen texto propio, provisional, en `scripts/balance/setFlavor.mjs`; los generadores lo usan. Las cifras no cambian. Dos piezas que se llamaban igual que otras son ahora «Guanteletes de Bocas del Vendaval» y «Botas blindadas de Mareas Altas».
+- **Reacciones.** «Atonido» pasa a «Aturdido», y Helada dura ya no dice «Placado», que es otro estado.
+- Pruebas nuevas: `revision01_textosObjetos` y un caso en `mapLogic`. Evidencia: `work/claude-lote29/qa/shots/mapaz.jpg` (antes: `mapa-1.jpg`). Los textos de objetos solo tienen prueba automática. Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-01: hechizos, interfaz y misiones (Claude coordinador)
 
 Encargo del creador: «revisa como vamos detecta bugs en incongruencias en hechizos interfaz y misiones».
