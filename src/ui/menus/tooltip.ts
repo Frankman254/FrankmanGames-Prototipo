@@ -91,6 +91,28 @@ export class Tooltip {
         this.watch();
     }
 
+    /** Tarjeta de algo dibujado en un lienzo (los mapas): lo que hay bajo el ratón no es un elemento. */
+    showFor(owner: HTMLElement, lines: TipLine[], x: number, y: number): void {
+        if (this.suppressed) return;
+        this.cancel();
+        this.owner = owner;
+        this.provider = null;
+        this.last = { x, y };
+        this.show(lines, x, y);
+    }
+
+    /** Quita la tarjeta si es la de ese lienzo (no la de otro elemento). */
+    hideFor(owner: HTMLElement): void {
+        if (this.owner === owner) this.hide();
+    }
+
+    /** Mueve la tarjeta ya puesta de ese lienzo, sin rehacerla. */
+    moveFor(owner: HTMLElement, x: number, y: number): void {
+        if (this.owner !== owner || this.el.hidden) return;
+        this.last = { x, y };
+        this.place(x, y);
+    }
+
     /**
      * Si la pantalla se cierra con el ratón encima, el elemento desaparece sin avisar y su tarjeta se
      * quedaba flotando sobre la siguiente (creador, 2026-12-24). Se vigila sólo mientras se ve.

@@ -1,6 +1,6 @@
 /* MARCOS-01 (creador, 2026-12-27): «hay que darle congruencia a toda la interfaz del juego». Un
    estilo (`data-decor`, en Opciones › Desarrollo) decide a la vez el canto, el adorno de arriba y la
-   cabecera de ventanas, módulos del HUD, minimapa, chat, tarjetas y pantalla de carga. Cada estilo
+   cabecera de las ventanas, y el canto de lo demás (el reparto, en MARCOS-03). Cada estilo
    solo define estas variables; el reparto está una vez, más abajo. El fondo lo sigue poniendo el
    tema (`--band`).
 
@@ -78,7 +78,13 @@
 
 /* ─── Reparto ────────────────────────────────────────────────────────────── */
 
-/* El mismo canto en todo lo que tiene marco. */
+/* MARCOS-03 (creador, 2026-12-28): «ese marco no debería estar en todo». El adorno dice «esto es
+   importante», así que solo lo llevan cuatro sitios: las ventanas, la conversación, la barra de
+   hechizos y los avisos grandes (`rotulos.css`). Lo que está siempre a la vista o sale y se va
+   (minimapa, chat, misiones, tarjetas del ratón, pistas, paneles sueltos) lleva un canto fino del
+   color del estilo, y nada más. */
+
+/* Canto fino, en todo. */
 :root[data-decor][data-decor]
     :is(
         .panel,
@@ -100,18 +106,13 @@
     border-color: var(--marco-canto);
 }
 
-/* Y el mismo adorno arriba en los módulos y tarjetas (las ventanas lo llevan en la cabecera). */
-:root[data-decor]
-    :is(
-        .hud-actionbar:not(.split),
-        .minimap,
-        .chat,
-        .tooltip,
-        .dialogue,
-        .aim-card,
-        .quest-tracker,
-        .combat-bar
-    )::before {
+/* Lo discreto no lleva cenefa arriba. */
+:root[data-decor] :is(.minimap, .chat, .tooltip, .aim-card, .quest-tracker, .combat-bar)::before {
+    display: none;
+}
+
+/* El adorno de arriba, en la barra y la conversación (las ventanas lo llevan en la cabecera). */
+:root[data-decor] :is(.hud-actionbar:not(.split), .dialogue)::before {
     content: '';
     position: absolute;
     z-index: 1;
@@ -127,44 +128,24 @@
     -webkit-mask: none;
     mask: none;
 }
-:root[data-decor='pollera']
-    :is(
-        .hud-actionbar:not(.split),
-        .minimap,
-        .chat,
-        .tooltip,
-        .dialogue,
-        .aim-card,
-        .quest-tracker,
-        .combat-bar
-    )::before {
+:root[data-decor='pollera'] :is(.hud-actionbar:not(.split), .dialogue)::before {
     height: 6px;
     background: var(--marco-hilo);
 }
-:root[data-decor='mola']
-    :is(
-        .hud-actionbar:not(.split),
-        .minimap,
-        .chat,
-        .tooltip,
-        .dialogue,
-        .aim-card,
-        .quest-tracker,
-        .combat-bar
-    )::before {
+:root[data-decor='mola'] :is(.hud-actionbar:not(.split), .dialogue)::before {
     height: 5px;
     background: var(--chaquira-colors);
     -webkit-mask: var(--geo-chaquira) left top / 10px 5px repeat-x;
     mask: var(--geo-chaquira) left top / 10px 5px repeat-x;
     scale: 1 -1;
 }
-:root[data-decor] :is(.hud-actionbar:not(.split), .minimap, .chat) {
+:root[data-decor] .hud-actionbar:not(.split) {
     padding-top: 13px;
 }
-:root[data-decor] :is(.tooltip, .quest-tracker) {
-    padding-top: 15px;
+:root[data-decor] :is(.minimap, .chat) {
+    padding-top: 5px;
 }
-:root:is([data-decor='sobria'], [data-decor='lisa']) :is(.hud-actionbar:not(.split), .minimap, .chat) {
+:root:is([data-decor='sobria'], [data-decor='lisa']) .hud-actionbar:not(.split) {
     padding-top: 5px;
 }
 
@@ -304,50 +285,16 @@
     --copete-y: 30;
 }
 
-/* El marco va por encima del borde de la caja y sobresale un poco: no cambia el tamaño de nada. En las
-   ventanas y el chat se pinta en una capa propia, para que la cabecera no lo tape. */
-html.relieve[data-decor][data-decor]
-    :is(
-        .hud-actionbar:not(.split),
-        .hud-section,
-        .hud-pet,
-        .minimap,
-        .world-info:not(.danger),
-        .quest-tracker:not(.ready),
-        .combat-bar,
-        .emote-window,
-        .tooltip,
-        .dialogue,
-        .aim-card,
-        .equip-hint-card
-    ) {
-    --talla: 34px;
+/* MARCOS-03 (creador, 2026-12-28): «más delgado, para que no tape contenido». El marco es la imagen de
+   borde de la propia caja: crece hacia fuera, queda detrás del contenido y no cambia el tamaño de nada. En
+   una capa aparte lo recortaban las ventanas que se estiran, y les salían barras de desplazamiento. */
+html.relieve[data-decor][data-decor] :is(.panel, .dialogue, .hud-actionbar:not(.split)) {
+    --talla: 24px;
     border-radius: 3px;
-    border-image: var(--pieza) 80 / var(--talla) / calc(var(--talla) * 0.2) round;
+    border-image: var(--pieza) 80 / var(--talla) / calc(var(--talla) * 0.55) round;
 }
-html.relieve[data-decor] :is(.panel, .chat) {
-    --talla: 41px;
-    border-radius: 3px;
-    overflow: visible;
-}
-html.relieve[data-decor] .chat {
-    --talla: 34px;
-    padding: 8px;
-}
-html.relieve[data-decor] :is(.panel, .chat)::after {
-    content: '';
-    position: absolute;
-    z-index: 5;
-    inset: calc(var(--talla) * -0.26 - 1px);
-    border: 0 solid transparent;
-    border-image: var(--pieza) 80 / var(--talla) round;
-    pointer-events: none;
-}
-html.relieve[data-decor] :is(.hud-section, .hud-pet, .tooltip, .equip-hint-card) {
-    --talla: 25px;
-}
-html.relieve[data-decor] .dialogue {
-    --talla: 46px;
+html.relieve[data-decor][data-decor] .hud-actionbar:not(.split) {
+    --talla: 20px;
 }
 html.relieve[data-decor] .panel-head {
     border-radius: 0;
@@ -382,26 +329,16 @@ html.relieve[data-decor] .modal.panel::before {
     pointer-events: none;
 }
 html.relieve[data-decor] .hud-actionbar:not(.split) {
-    --copete-w: 112px;
+    --copete-w: 84px;
 }
 html.relieve[data-decor] .modal.panel {
-    --copete-w: 170px;
+    --copete-w: 124px;
 }
-html.relieve[data-decor] :is(.minimap, .chat, .tooltip, .dialogue, .aim-card, .quest-tracker, .combat-bar)::before {
+html.relieve[data-decor] .dialogue::before {
     display: none;
 }
-html.relieve[data-decor] :is(.hud-actionbar:not(.split), .minimap) {
+html.relieve[data-decor] .hud-actionbar:not(.split) {
     padding-top: 7px;
-}
-/* Que las esquinas no tapen ni la ✕ ni las coordenadas. */
-html.relieve[data-decor] .panel-close {
-    margin-right: 16px;
-}
-html.relieve[data-decor] .panel > .panel-body {
-    margin-bottom: 7px;
-}
-html.relieve[data-decor] .mm-head {
-    padding-inline: 11px 9px;
 }
 html.relieve[data-decor] :is(.title-rule, .carga-cenefa::after) {
     height: 56px;

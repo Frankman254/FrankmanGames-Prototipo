@@ -346,3 +346,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Interfaz:** «hay que darle congruencia a toda la interfaz del juego»; las franjas y los marcos tienen varios diseños «activables desde las herramientas de desarrollo», uno animado con «espirales como de nubes que aparecen y desaparecen». El estilo por defecto sigue pendiente de elegir (MARCOS-01).
 - **Más diseños:** «haz mas diseños que se vean de mejor calidad mi rey, dejando los actuales» (MARCOS-02).
 - **Chat:** «filtrar los canales de forma mas facil y evitar duplicaciones e incogruencias en el chat» (CHAT-02).
+
+## Decisión del creador (2026-12-28): marco, mapa y rendimiento
+
+- **Estilo por defecto:** «dejale el que quieras por defecto». El coordinador deja «Huaca» (MARCOS-03).
+- **Marco:** «ese marco que estas poniendo no deberia estar en todo no tiene sentido tenerlo en todo, debes saber en donde si y donde no»; «debe ser mas delgado ese marco para que no tape contenido del juego».
+- **Mapa:** «iconos simples del juego para el mapa y minimapa y que no se ven pequeñitos y que podamos hacer zoom y si pasamos el mouse encima ver informaciones de los lugares e iconos» (MAPA-02, CDX-MAPA-ICONOS-01).
+- **Rendimiento:** «toca optimizar el juego ya que en windows va pesimo, va a 29 fps en villa raspadura» (WIN-02).

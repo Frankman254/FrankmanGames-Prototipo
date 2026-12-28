@@ -1,16 +1,15 @@
 // Vegetación con las piezas de Blender (scripts/blender/vegetacion.py). Cada tipo se dibuja
-// con thin instances repartidas en trozos de `chunkMeters`. Según la distancia al jugador
-// un trozo se dibuja entero, aclarado o nada (data/detail.json). El viento las mueve en el
+// con thin instances repartidas en trozos de medio `chunkMeters`. Según la distancia al jugador
+// un trozo se dibuja entero, aclarado o nada (data/detail.json); los que se ven se juntan en una
+// sola malla por especie, porte y pieza (`plantStand.ts`). El viento las mueve en el
 // shader (WindPlugin).
 import {
     Color3,
-    Matrix,
-    Mesh,
-    Quaternion,
     StandardMaterial,
-    Vector3,
     type AbstractMesh,
+    type Mesh,
     type Scene,
+    type ShadowGenerator,
 } from '@babylonjs/core';
 import type { Vec2 } from '../core/vec2';
 import { ringFraction, type DetailDef, type VegetationRing } from '../world/detail';
@@ -21,7 +20,7 @@ import { atlasToShape } from '../world/pageContext';
 import { terrainHeight } from '../world/terrain';
 import { OcclusionPlugin } from './occlusion';
 import { GRASS_CLUMPS, mergeTufts } from './grassTufts';
-import { shareStaticGeometry } from './sharedGeometry';
+import { PlantStand, SHADOW_REACH, spread, type PlantGroup } from './plantStand';
 import { hasStaticPiece, registerStaticPiece, staticGeometry, staticMesh, staticTexture } from './staticModels';
 import { repeatTexture } from './repeatMaterials';
 import { barkDiffuse, BARK_FOR_KIND } from './repeatTextures';
@@ -229,57 +228,6 @@ function unpack(data: Float32Array): ScatterInstance[] {
     return out;
 }
 
-function filterInPlace<T>(list: T[], keep: (item: T) => boolean): void {
-    let n = 0;
-    for (const item of list) if (keep(item)) list[n++] = item;
-    list.length = n;
-}
-
-/**
- * Una copia de `base` con las instancias de un trozo. Cada una necesita su propia Geometry
- * (dos mallas con la misma se pisan las matrices), pero PERF-01: los vértices e índices se
- * comparten con `base`; antes se copiaban y en el pueblo sumaban ~450 MB.
- */
-function instanceChunk(base: Mesh, group: readonly ScatterInstance[]): Mesh {
-    const m = new Matrix();
-    const q = new Quaternion();
-    const s = new Vector3();
-    const t = new Vector3();
-    // Orden mezclado (fijo por posición): las primeras N instancias de un trozo
-    // quedan repartidas por todo él, así bajar la densidad no deja franjas.
-    const list = [...group].sort((a, b) => spread(a) - spread(b));
-    const first = list[0]!;
-    const mesh = base.clone(`${base.name}#${Math.floor(first.x)}_${Math.floor(first.z)}`, null, true, false);
-    if (!shareStaticGeometry(base, mesh)) mesh.makeGeometryUnique();
-    mesh.setEnabled(true);
-    const mats = new Float32Array(list.length * 16);
-    const cols = new Float32Array(list.length * 4);
-    list.forEach((it, i) => {
-        Quaternion.RotationYawPitchRollToRef(it.rotY, 0, 0, q);
-        s.setAll(it.scale);
-        t.set(it.x, it.y, it.z);
-        Matrix.ComposeToRef(s, q, t, m);
-        m.copyToArray(mats, i * 16);
-        const tone = it.tone ?? WHITE;
-        cols[i * 4] = it.tint * tone[0];
-        cols[i * 4 + 1] = it.tint * tone[1];
-        cols[i * 4 + 2] = it.tint * tone[2] * 0.96;
-        cols[i * 4 + 3] = 1;
-    });
-    mesh.thinInstanceSetBuffer('matrix', mats, 16, true);
-    mesh.thinInstanceSetBuffer('color', cols, 4, true);
-    mesh.thinInstanceRefreshBoundingInfo(false);
-    mesh.isPickable = false;
-    mesh.freezeWorldMatrix();
-    return mesh;
-}
-
-/** Clave pseudoaleatoria y estable de una instancia (para mezclar el orden). */
-function spread(it: ScatterInstance): number {
-    const h = Math.sin(it.x * 12.9898 + it.z * 78.233) * 43758.5453;
-    return h - Math.floor(h);
-}
-
 /** Reparte la hierba entre macollas. Otra mezcla que `spread`: la suya ordena el aclarado por distancia. */
 function clumpSample(it: ScatterInstance): number {
     const h = Math.sin(it.x * 39.3468 + it.z * 11.135) * 24634.6345;
@@ -326,28 +274,13 @@ function buildProps(
     return { meshes, lamps, lanternMaterial, solids };
 }
 
-interface Chunk {
-    mesh: Mesh;
-    total: number;
-    ring: VegetationRing;
-    decorative: boolean;
-    castShadow: boolean;
-    x0: number;
-    z0: number;
-    x1: number;
-    z1: number;
-    shown: number;
-    /** PERF-01: un trozo apagado sale de `scene.meshes` (Babylon lo recorría cada fotograma). */
-    inScene: boolean;
-}
-
-const WHITE = [1, 1, 1] as const;
 /** Milisegundos por fotograma para crear las mallas de páginas nuevas. */
 const BUILD_BUDGET_MS = 2;
 
 export interface ShadowHost {
     addCasters(meshes: readonly AbstractMesh[]): void;
     removeCasters(meshes: readonly AbstractMesh[]): void;
+    readonly shadows: ShadowGenerator;
 }
 
 export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef): VegetationView {
@@ -356,7 +289,6 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
     WindPlugin.strength = veg.wind.strength;
 
     const casters: AbstractMesh[] = [];
-    const chunksOut: Chunk[] = [];
     const meshes: AbstractMesh[] = [];
     let meshCount = 0;
     let instanceCount = 0;
@@ -365,15 +297,29 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
     for (const [id, kind] of Object.entries(veg.kinds)) {
         shapes.set(id, buildShapes(scene, id, kind));
     }
-    /** Mallas de cada página, para soltarlas al alejarse. */
-    const pageChunks = new Map<string, Chunk[]>();
-    /** Trabajo pendiente: crear mallas se reparte entre fotogramas. */
+    /** Una por especie y porte; se crea con la primera planta que llega. */
+    const stands = new Map<ShapeParts, PlantStand>();
+    const standOf = (variant: ShapeParts): PlantStand => {
+        const known = stands.get(variant);
+        if (known) return known;
+        const stand = new PlantStand(variant.parts);
+        stands.set(variant, stand);
+        meshCount += stand.parts.length;
+        const cast = stand.parts.filter((p) => p.castShadow).map((p) => p.mesh);
+        meshes.push(...stand.parts.map((p) => p.mesh));
+        casters.push(...cast);
+        shadows?.addCasters(cast);
+        return stand;
+    };
+    /** Trozos de cada página, para soltarlos al alejarse. */
+    const pageGroups = new Map<string, PlantGroup[]>();
+    /** Trabajo pendiente: colocar las plantas se reparte entre fotogramas. */
     const queue: Array<() => void> = [];
 
     const addPage = (page: PageData): void => {
         const key = pageKey(page.px, page.pz);
-        const own: Chunk[] = [];
-        pageChunks.set(key, own);
+        const own: PlantGroup[] = [];
+        pageGroups.set(key, own);
         for (const [id, data] of Object.entries(page.kinds)) {
             const kind = veg.kinds[id]!;
             const ring = detail.vegetation[kind.shape]!;
@@ -386,61 +332,28 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
                     const pick = kind.shape === 'grass' ? Math.floor(clumpSample(item) * variants.length) : treeSizeIndex(item);
                     bySize[pick]!.push(item);
                 }
-            // CDX-GRAMA-01: el pasto va en trozos de la mitad: así se dibuja mucho menos fuera de cámara o lejos.
-            for (const [index, variant] of variants.entries()) {
-                const groups = groupByChunk(
-                    bySize[index]!,
-                    kind.shape === 'grass' ? veg.chunkMeters / 2 : veg.chunkMeters,
-                );
-                for (const { mesh, castShadow } of variant.parts)
-                    for (const group of groups) {
-                        queue.push(() => {
-                            // La página pudo soltarse antes de que le tocara.
-                            if (pageChunks.get(key) !== own) return;
-                            const c = instanceChunk(mesh, group);
-                            const b = c.getBoundingInfo().boundingBox;
-                            const chunk: Chunk = {
-                                mesh: c,
-                                total: group.length,
-                                ring,
-                                decorative,
-                                castShadow,
-                                x0: b.minimumWorld.x,
-                                z0: b.minimumWorld.z,
-                                x1: b.maximumWorld.x,
-                                z1: b.maximumWorld.z,
-                                shown: -1,
-                                inScene: true,
-                            };
-                            own.push(chunk);
-                            chunksOut.push(chunk);
-                            meshes.push(c);
-                            meshCount++;
-                            if (castShadow) {
-                                casters.push(c);
-                                shadows?.addCasters([c]);
-                            }
-                            applyChunk(chunk);
-                        });
-                    }
-            }
+            for (const [index, variant] of variants.entries())
+                for (const group of groupByChunk(bySize[index]!, veg.chunkMeters / 2))
+                    queue.push(() => {
+                        // La página pudo soltarse antes de que le tocara.
+                        if (pageGroups.get(key) !== own) return;
+                        const stand = standOf(variant);
+                        const placed = stand.addGroup(group, ring, decorative);
+                        own.push(placed);
+                        applyGroup(stand, placed);
+                    });
         }
     };
 
     const removePage = (page: PageData): void => {
         const key = pageKey(page.px, page.pz);
-        const own = pageChunks.get(key);
+        const own = pageGroups.get(key);
         if (!own) return;
-        pageChunks.delete(key);
+        pageGroups.delete(key);
         for (const data of Object.values(page.kinds)) instanceCount -= data.length / INSTANCE_STRIDE;
         if (own.length === 0) return;
-        const gone = new Set<AbstractMesh>(own.map((c) => c.mesh));
-        if (shadows) shadows.removeCasters(own.filter((c) => c.castShadow).map((c) => c.mesh));
-        filterInPlace(casters, (m) => !gone.has(m));
-        filterInPlace(meshes, (m) => !gone.has(m));
-        filterInPlace(chunksOut, (c) => !gone.has(c.mesh));
-        meshCount -= own.length;
-        for (const c of own) c.mesh.dispose(false, false);
+        const gone = new Set(own);
+        for (const stand of stands.values()) stand.removeGroups(gone);
     };
 
     // Con el terreno calculado: los props lejanos se miden antes de que llegue su página.
@@ -462,30 +375,26 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
     let recheck = 0;
     const propMeshes = props.meshes;
 
-    function applyChunk(c: Chunk): void {
-        const d = Math.hypot(Math.max(c.x0 - px, 0, px - c.x1), Math.max(c.z0 - pz, 0, pz - c.z1));
-        const f = ringFraction(c.ring, d, rangeScale) * (c.decorative ? density : 1);
-        const state = vegetationChunkState(c.total, f, outdoorVisible);
-        if (state.count === c.shown && c.mesh.isEnabled(false) === state.enabled) return;
-        c.shown = state.count;
-        // Nunca 0: Babylon deja puesto INSTANCESCOLOR aunque ya no haya instancias y, con el
-        // color de vértice de la flora, el sombreador sin INSTANCES no compila. Un trozo vacío
-        // se esconde con setEnabled.
-        c.mesh.thinInstanceCount = Math.max(1, state.count);
-        c.mesh.setEnabled(state.enabled);
-        // Babylon pregunta `isReady()` a cada malla de la escena en cada fotograma, apagada o no:
-        // con ~2400 trozos lejanos apagados era la mayor parte de `_evaluateActiveMeshes`.
-        if (state.enabled !== c.inScene) {
-            c.inScene = state.enabled;
-            if (state.enabled) scene.addMesh(c.mesh);
-            else scene.removeMesh(c.mesh);
-        }
+    /** Cuántas plantas del trozo se dibujan por distancia y densidad. */
+    function applyGroup(stand: PlantStand, g: PlantGroup): void {
+        const dx = Math.max(g.x0 - px, 0, px - g.x1);
+        const dz = Math.max(g.z0 - pz, 0, pz - g.z1);
+        const distance = Math.hypot(dx, dz);
+        const f = ringFraction(g.ring, distance, rangeScale) * (g.decorative ? density : 1);
+        const state = vegetationChunkState(g.total, f, outdoorVisible);
+        const count = state.enabled ? state.count : 0;
+        const near = count > 0 && dx < SHADOW_REACH && dz < SHADOW_REACH;
+        stand.setCount(g, count, distance, near);
     }
 
     const applyVisibility = (): void => {
-        for (const c of chunksOut) applyChunk(c);
+        for (const stand of stands.values()) for (const g of stand.groups) applyGroup(stand, g);
         for (const mesh of propMeshes) mesh.setEnabled(outdoorVisible);
     };
+    // Con la cámara de este fotograma ya puesta y antes de que el motor elija qué dibuja.
+    scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
+        for (const stand of stands.values()) stand.refresh(scene.frustumPlanes);
+    });
 
     ow.stream.listen({ name: 'vegetación', ready: addPage, released: removePage });
     // Lo que ya estaba cargado se dibuja de golpe: aún no hay partida en marcha.
@@ -521,12 +430,20 @@ export function buildVegetation(scene: Scene, ow: Overworld, detail: DetailDef):
         },
         bindShadows(host: ShadowHost): void {
             shadows = host;
+            const map = host.shadows.getShadowMap()!;
+            const limit = (on: boolean) => (): void => {
+                for (const stand of stands.values()) stand.limitToShadows(on);
+            };
+            map.onBeforeRenderObservable.add(limit(true));
+            map.onAfterRenderObservable.add(limit(false));
         },
         get pendingBuilds(): number {
             return queue.length;
         },
         get drawnInstances(): number {
-            return chunksOut.reduce((sum, c) => sum + (c.mesh.isEnabled(false) ? c.mesh.thinInstanceCount : 0), 0);
+            let sum = 0;
+            for (const stand of stands.values()) sum += stand.drawn * stand.parts.length;
+            return sum;
         },
         setVisible(visible: boolean): void {
             outdoorVisible = visible;

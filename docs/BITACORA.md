@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · WIN-02, MAPA-02 y MARCOS-03: pueblos más ligeros, mapa con información y marco solo donde toca (Claude coordinador)
+
+- **Rendimiento.** Villa Raspadura, mismo encuadre, 1920 × 1080, en el Mac y en desarrollo: de 31–35 a 49–50 fps; CPU por cuadro de 28–30 a 19,5 ms; piezas dibujadas de 1.621 a 788. El gasto no era el mundo abierto en sí, sino las plantas y el pasto de alrededor repartidos en demasiadas piezas. También se ahorra en vecinos y peces lejanos y en el repaso de la barra de hechizos. **Sin medir en Windows.**
+- **Mapa y minimapa.** Iconos más grandes con base oscura; zoom más amplio con botones en los dos, también en el mapa de Panamá, la Barriada, Navidad y los pisos de mazmorra. Al pasar el ratón sale una ficha: qué es, oficio o misión, distancia y rumbo. Los iconos simples están encargados a Codex (CDX-MAPA-ICONOS-01).
+- **Marcos.** «Huaca» por defecto; quien ya eligió estilo lo conserva. El adorno queda en ventanas, conversación, barra de hechizos y avisos grandes, más fino y por fuera del contenido; minimapa, chat, misiones, fichas y pistas llevan un canto liso.
+- **Arreglado:** el botón de la barra de objetos desaparecía al esconderla; la pista «Equípate» tapaba esa barra y el mapa grande; las ventanas que se estiran recortaban el marco y sacaban barras de desplazamiento falsas; entrar en la Barriada fallaba porque pedía un cocotero que ya no existe suelto.
+- Evidencia: `work/claude-lote29/qa/shots/` (`h5`…`h8`, `map_*`).
+
 ## 2026-12-27 · MARCOS-02: seis estilos con relieve (Claude coordinador)
 
 - **Seis estilos nuevos** que enmarcan por los cuatro lados ventanas, barra, minimapa, chat, tarjetas y avisos: filigrana, huaca, caoba, forja, nácar y nubes labradas. Se suman a los siete estilos y seis marcos que había; ninguno se quita y el valor por defecto sigue siendo «Nubes».

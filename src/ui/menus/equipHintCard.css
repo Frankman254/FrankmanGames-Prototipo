@@ -2,7 +2,7 @@
 .equip-hint-card {
     position: absolute;
     left: 50%;
-    bottom: calc(175px * var(--ui-scale, 1));
+    bottom: calc(var(--barra-alto, 175px) + 26px);
     transform: translateX(-50%);
     z-index: 30;
     display: flex;

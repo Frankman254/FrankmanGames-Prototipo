@@ -56,6 +56,8 @@ export function waterPointAlongRay(
 
 /** CDX-PN1-02: metros del jugador a un banco a los que sus peces llevan modelo. */
 const FISH_MODEL_RANGE = 45;
+/** Más allá, el banco de peces no se dibuja ni se mueve (m). */
+const SHOAL_RANGE = 90;
 /** Hondura del lomo de los peces modelados bajo la lámina de agua (m). */
 const FISH_DEPTH = 0.12;
 
@@ -239,6 +241,9 @@ export class WaterView {
             const y = pond ? pondWaterLevel(this.terrain, pond) : this.ground.sample(s.x, s.y);
             m.node.position.set(s.x, y + 0.03, s.y);
             m.node.setEnabled(this.visible);
+            // WIN-02: a esa distancia no se distingue (ni se dibuja: ver `buildShoal`); eran 60 piezas
+            // moviéndose por toda la isla.
+            if (Math.hypot(s.x - this.hand.x, s.y - this.hand.z) > SHOAL_RANGE) continue;
             const t = this.time + s.id * 1.3;
             m.ring.scaling.setAll(1 + Math.sin(t * 1.7) * 0.03);
             const k = (t * 0.45) % 1;
@@ -327,6 +332,7 @@ export class WaterView {
             m.parent = node;
             m.isPickable = false;
         }
+        for (const m of [ring, ripple, ...fish]) m.addLODLevel(SHOAL_RANGE, null);
         return { node, ring, ripple, fish };
     }
 

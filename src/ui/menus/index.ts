@@ -936,6 +936,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const bar = combatBar;
         bar.ctxRestore = () => hudLayout.refresh('combat-bar');
         minimap = new Minimap(mapState, storage, () => togglePanel('map', true), keys.label('map'));
+        minimap.tip = tooltip;
         minimap.onWalk = (button, at) => minimapWalk?.(button, at);
         worldMap = new WorldMap(ctx, mapState, storage, () => togglePanel('map', false));
         dungeonMap = new DungeonFloorMap(ctx, mapState, storage, () => dungeonMap?.close());
@@ -1800,15 +1801,16 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     (inventory?.isOpen ?? false) || (tradeInventory?.isOpen ?? false),
                 );
             }
+            const mapOpen = (): boolean => (worldMap?.isOpen ?? false) || (dungeonMap?.isOpen ?? false);
             // RUMBO-01: naufragio al empezar y marca de la orilla.
             storyScene?.update();
             if (equipHintCard && inventory) {
                 // EQUIPO-AVISO: tarjeta y pieza que brilla en la mochila.
                 equipHintCard.update(inventory.isOpen);
-                // Con un diálogo o una escena abiertos, la tarjeta se aparta: no los tapa.
+                // Con un diálogo, una escena o el mapa grande abiertos, la tarjeta se aparta: no los tapa.
                 equipHintCard.el.classList.toggle(
                     'behind',
-                    (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false),
+                    mapOpen() || (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false),
                 );
                 const uid = equipHintCard.uid;
                 for (const el of inventory.el.querySelectorAll<HTMLElement>('.equip-hint-target'))
@@ -1821,7 +1823,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 spellHintCard.update();
                 spellHintCard.el.classList.toggle(
                     'behind',
-                    (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false) || (inventory?.isOpen ?? false),
+                    mapOpen() ||
+                        (dialogue !== null && !dialogue.el.hidden) ||
+                        (storyScene?.isOpen ?? false) ||
+                        (inventory?.isOpen ?? false),
                 );
             }
             for (const p of panels()) p.flush();

@@ -4,8 +4,8 @@
   "pixelsPerMeter": 2,
   "fogCellMeters": 4,
   "revealRadius": 26,
-  "minimap": { "size": 220, "minSize": 140, "maxSize": 420, "radius": 48, "zoomMin": 0.5, "zoomMax": 2.5 },
-  "bigMap": { "zoom": 3, "zoomMin": 1.2, "zoomMax": 12 },
+  "minimap": { "size": 220, "minSize": 140, "maxSize": 420, "radius": 48, "zoomMin": 0.25, "zoomMax": 6 },
+  "bigMap": { "zoom": 3, "zoomMin": 0.4, "zoomMax": 30 },
   "maxFlags": 40,
   "colors": {
     "water": "#3b6f9e",

@@ -1,6 +1,6 @@
 # Acciones del creador
 
-Actualizado: 2026-12-27. Las preguntas 1–40 ya están respondidas:
+Actualizado: 2026-12-28. Las preguntas 1–40 ya están respondidas:
 - las preguntas, en [historico/ACCIONES_CREADOR_HASTA_2026-12-20](historico/ACCIONES_CREADOR_HASTA_2026-12-20.md);
 - tu respuesta íntegra, en [historico/RESPUESTA_CREADOR_2026-12-20](historico/RESPUESTA_CREADOR_2026-12-20.md);
 - lo que decide, en [diseno/00_DECISIONES](diseno/00_DECISIONES.md#actualización-del-creador-2026-12-20-rumbo-de-la-rebanada-1-10);
@@ -55,7 +55,7 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Decisión nueva:** Surco anegado (Vanguardia, nivel 90) dice «zona en línea», pero actúa en un círculo de 1 m. El efecto visual enseña el círculo, que es lo que hace | HZ-PUL-FX | Si de verdad debe ser una línea de 6×2 m, o se corrige el texto |
 | **Ya en el juego, provisional:** Flecha de caza tiene 6 s de enfriamiento, y su Carga dura 30 s, como la de Tajo sísmico. A nivel 1 la pelea contra un monstruo pasa de 3,1 a 5,6 s; se siguen ganando todas | HZ-FLECHA-CD | Si 6 s te sirven. Chispa, de la Tejedora, está igual que estaba la flecha: sin enfriamiento. ¿También se le pone? |
 | **Ya en el juego, provisional:** ningún efecto se acaba antes de poder aprovecharlo. Carga de 30 s, carga estática de 14 s, cinco potenciadores a un tercio del tiempo y Flecha de relámpago con 11 s de enfriamiento en vez de 10. Detalle en `docs/diseno/08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md` | HZ-EFECTOS-01 | Si las cifras te sirven. Se dejaron igual los que frenan al enemigo (Cansancio), para que no quede frenado siempre |
-| **Ya en el juego, provisional:** trece estilos para toda la interfaz y doce marcos de aviso (seis de cada, nuevos y con relieve), en Opciones › Desarrollo, y barra de vida para todos los jefes | ROTULOS-01, MARCOS-01, MARCOS-02 | Qué estilo y qué marco se quedan por defecto (ahora «Nubes») y cuáles se quitan |
+| **Ya en el juego, provisional:** trece estilos para toda la interfaz y doce marcos de aviso (seis de cada, nuevos y con relieve), en Opciones › Desarrollo, y barra de vida para todos los jefes | ROTULOS-01, MARCOS-01, MARCOS-02, MARCOS-03 | Si te gusta «Huaca» por defecto y dónde quedó el marco adornado (ventanas, conversación, barra de hechizos y avisos grandes), y qué estilos se quitan |
 | **Ya en el juego, provisional:** lo que pediste el 2026-12-24 de vitalidad, potencia, puntería y fichas. Son tuyas las cifras de Ojo de halcón. Son propuestas mías: 5 de vida por nivel (para que nadie pierda vida al quitar el multiplicador de Vitalidad), coste +2 % por nivel, Ojo de halcón con 6 s de duración y 16 de enfriamiento, y cinco enfriamientos del Cazador más largos. Capturas en `work/claude-lote24/qa/shots/bloque1/` | HZ-POTENCIA | Si las cifras propuestas te sirven al jugar |
 | **Ya en el juego, provisional:** distancias de empujar y atraer, habilidades de los monstruos, Lluvia de flechas con 16 s de enfriamiento y Baldazo de guarapo con 5,5 s, y la campanada del crítico, que aquí no se puede escuchar | HZ-CONTROL, CRIT-TEXTO | Si las distancias se sienten bien y si la campanada te gusta |
 | **Ya en el juego, provisional:** Pócima del bautizo (150), Pócima de tintes (150) y Pócima de otra piel (300), en la botica | POCIMAS-ASPECTO | Nombres, precios y dónde se consiguen |
@@ -73,7 +73,7 @@ Solo lo que toca la rebanada del 1 al 10. Nada de esto frena el trabajo. Si algo
 
 - **Clic en el minimapa (MAPA-RUTA-01)**: haz clic en el minimapa para caminar hasta allí. La línea blanca de la ruta sale solo en el minimapa; en el mundo queda la marca del destino.
 - **La Cocuyera**: la cadena entera, de Chelo en la Fonda hasta el frasco del hada. Cuando estén PN1-26b y PN1-26c, también la llave, el guardián de la entrada y la salida.
-- **Rendimiento (WIN-01, PERF-01)**: en Windows, con `npm start` y en pantalla completa, por el pueblo y el campo. Anota dónde da tirones y cuánta memoria usa.
+- **Rendimiento (WIN-02)**: lo primero, Villa Raspadura, que iba a 29 fps. En Windows, con `npm start` y en pantalla completa, por el pueblo y el campo. Anota dónde da tirones y cuánta memoria usa.
 - **Hechizos libres (GCD-01)**: un ataque y enseguida una defensa o un movimiento; salen los dos.
 - **Barra de hechizos (HUD-ROJO-02/03, CLA-BAR1)**: ya no se pone roja al apuntar lejos.
 - **Creador de personaje (CLA-CR1)**: altura y complexión.

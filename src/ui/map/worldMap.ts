@@ -34,9 +34,23 @@ import {
     type MapView,
     type Vec,
 } from './mapLogic';
-import type { MapState } from './mapState';
-import { drawPanama, fitAtlas, regionAtView, regionInfo } from './panamaMap';
-import { drawBarriadaWorldMap, barriadaWorldBounds } from './barriadaMap';
+import type { MapState, MapWorld, MapZone } from './mapState';
+import {
+    NO_ZOOM,
+    clampAtlasZoom,
+    drawPanama,
+    fitAtlas,
+    regionAtView,
+    regionInfo,
+    zoomAtlas,
+    zoomedFit,
+    type AtlasZoom,
+} from './panamaMap';
+import { apartMap, inApart, type ApartMap } from './apartMaps';
+import { MapCard } from './mapCard';
+import type { MapThing } from './mapThings';
+import type { TipLine } from '../menus/format';
+import { zoomButtons } from './zoomButtons';
 import type { AtlasRegion } from '../../world/atlas';
 import { drawFrame, drawScaleBar, drawVignette, type MinimapDecorColors } from './minimapDecor';
 import { reliefTile, type ReliefTile } from './minimapRelief';
@@ -46,13 +60,17 @@ import { zoneShapeAt, type ZoneShape } from './zoneShapes';
 /** PN1-16: un icono del mapa grande, en píxeles del lienzo, con lo que hace falta para pintarlo. */
 interface MapIcon extends SpreadPoint {
     paint: (x: number, y: number) => void;
+    /** MAPA-02: lo que cuenta su tarjeta. */
+    thing: MapThing;
     /** Nombre que se enseña cuando el montón se abre. */
     name?: string;
     nameColor?: string;
 }
 
-/** PN1-16: iconos del mapa grande, más grandes que antes (6 px). */
-export const WORLD_MAP_ICON = 12;
+/** PN1-16 y MAPA-02: iconos del mapa grande (6 px, luego 12; el creador los sigue viendo pequeños). */
+export const WORLD_MAP_ICON = 15;
+/** MAPA-02: tras este rato con el ratón quieto en el terreno sale la tarjeta de la zona. */
+const ZONE_CARD_MS = 350;
 /** PN1-16: celdas por lado del recorte de relieve del mapa grande. */
 const RELIEF_SIDE = 220;
 
@@ -101,6 +119,8 @@ export class WorldMap extends Panel {
     /** Mapa de la zona o Panamá entera. */
     private panama = false;
     private hoverRegion: AtlasRegion | null = null;
+    private atlasZoom: AtlasZoom = NO_ZOOM;
+    private readonly card: MapCard;
     private readonly regionEl: HTMLElement;
     private readonly localBox: HTMLElement;
     private readonly localTab: HTMLButtonElement;
@@ -175,8 +195,34 @@ export class WorldMap extends Panel {
             this.regionEl,
             this.localBox,
         );
-        this.body.appendChild(h('div.wm-wrap', null, h('div.wm-view', null, this.canvas), this.side));
+        this.body.appendChild(h('div.wm-wrap', null, h('div.wm-view', null, this.canvas, zoomButtons((k) => this.zoomBy(k), () => this.recenter())), this.side));
         this.bindCanvas();
+        this.card = new MapCard(
+            this.canvas,
+            () => ctx.tooltip,
+            () => (this.timer = 0),
+        );
+    }
+
+    /** Mapa propio del sitio donde se está (barriada, isla de Navidad), si lo tiene. */
+    private apart(): ApartMap | null {
+        return apartMap(this.state.frame?.inside);
+    }
+
+    /** Acerca o aleja con los botones (desde el centro) o la rueda (desde el ratón). */
+    private zoomBy(factor: number, at?: Vec): void {
+        const { w, h: hh } = this.size();
+        const p = at ?? { x: w / 2, y: hh / 2 };
+        const b = this.state.def.bigMap;
+        if (this.panama) this.atlasZoom = zoomAtlas(this.atlasZoom, p, factor, w, hh);
+        else if (this.view) this.view = zoomAt(this.view, p, factor, w, hh, b.zoomMin, b.zoomMax);
+        this.timer = 0;
+    }
+
+    private recenter(): void {
+        if (this.panama) this.atlasZoom = NO_ZOOM;
+        else this.center();
+        this.timer = 0;
     }
 
     private setPanama(on: boolean): void {
@@ -230,15 +276,12 @@ export class WorldMap extends Panel {
         const w = this.state.world;
         const f = this.state.frame;
         if (!w) return;
-        // JL-218: en la barriada, centramos en el centro de la zona.
         const p = f?.player;
-        const bounds = f?.inside === 'Praderas del Norte' ? barriadaWorldBounds() : undefined;
         this.view = frameMapView(
             w.width,
             w.depth,
             p ? { x: p.x, y: p.y } : null,
             this.view?.zoom ?? this.state.def.bigMap.zoom,
-            bounds,
         );
         this.timer = 0;
     }
@@ -263,11 +306,7 @@ export class WorldMap extends Panel {
             'wheel',
             (e) => {
                 e.preventDefault();
-                if (!this.view || this.panama) return;
-                const { w, h: hh } = this.size();
-                const b = this.state.def.bigMap;
-                this.view = zoomAt(this.view, this.local(e), e.deltaY < 0 ? 1.3 : 1 / 1.3, w, hh, b.zoomMin, b.zoomMax);
-                this.timer = 0;
+                this.zoomBy(e.deltaY < 0 ? 1.3 : 1 / 1.3, this.local(e));
             },
             { passive: false },
         );
@@ -276,7 +315,7 @@ export class WorldMap extends Panel {
             const { w, h: hh } = this.size();
             const atlas = this.state.world?.atlas;
             if (this.panama && atlas) {
-                this.hoverRegion = regionAtView(atlas, fitAtlas(atlas, w, hh), this.local(e));
+                this.hoverRegion = regionAtView(atlas, zoomedFit(fitAtlas(atlas, w, hh), this.atlasZoom), this.local(e));
                 this.regionEl.textContent = regionInfo(
                     this.hoverRegion,
                     !!this.hoverRegion && this.state.regions.has(this.hoverRegion.id),
@@ -303,7 +342,7 @@ export class WorldMap extends Panel {
             if (f) this.removeFlag(f);
         });
         c.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 || !this.view || this.panama) return;
+            if (e.button !== 0 || !this.view) return;
             e.preventDefault();
             c.setPointerCapture(e.pointerId);
             const start = this.local(e);
@@ -314,8 +353,12 @@ export class WorldMap extends Panel {
                 if (!moved && Math.hypot(p.x - start.x, p.y - start.y) < 4) return;
                 moved = true;
                 const v = this.view!;
-                // JL-218: en la barriada, el pan es libre (sin clamping al mundo).
-                if (this.state.frame?.inside === 'Praderas del Norte') {
+                if (this.panama) {
+                    const z = this.atlasZoom;
+                    const { w, h: hh } = this.size();
+                    this.atlasZoom = clampAtlasZoom({ k: z.k, x: z.x + p.x - last.x, y: z.y + p.y - last.y }, w, hh);
+                } else if (this.apart()) {
+                    // JL-218: en un mapa aparte, el arrastre es libre (sin límite del mundo).
                     this.view = { ...v, cx: v.cx - (p.x - last.x) / v.zoom, cy: v.cy + (p.y - last.y) / v.zoom };
                 } else {
                     const w = this.state.world!;
@@ -331,7 +374,7 @@ export class WorldMap extends Panel {
                 c.removeEventListener('pointermove', move);
                 c.removeEventListener('pointerup', up);
                 c.removeEventListener('pointercancel', up);
-                if (!moved && ev.type === 'pointerup') this.clickAt(start);
+                if (!moved && !this.panama && ev.type === 'pointerup') this.clickAt(start);
             };
             c.addEventListener('pointermove', move);
             c.addEventListener('pointerup', up);
@@ -350,7 +393,8 @@ export class WorldMap extends Panel {
     private clickAt(p: Vec): void {
         const flags = this.state.flags;
         const world = this.state.world;
-        if (!flags || !world || !this.view) return;
+        // Las banderas son del mundo: en un mapa aparte no se ponen.
+        if (!flags || !world || !this.view || this.apart()) return;
         const hit = this.flagAt(p);
         if (hit) {
             this.selected = hit;
@@ -378,11 +422,50 @@ export class WorldMap extends Panel {
         }
     }
 
+    /** Zona dibujada en ese punto del mundo. */
+    private zoneAt(p: Vec): MapZone | null {
+        const w = this.state.world;
+        if (!w) return null;
+        const shapes = w.zoneShapes?.();
+        if (shapes) {
+            const drawn = zoneShapeAt(shapes, p.x, p.y);
+            return w.zones.find((z) => z.id === drawn?.id) ?? null;
+        }
+        const inArea = (a: MapZone['areas'][number]): boolean =>
+            a.type === 'circle'
+                ? (p.x - a.x) ** 2 + (p.y - a.y) ** 2 <= a.radius ** 2
+                : p.x >= a.x0 && p.x <= a.x1 && p.y >= a.y0 && p.y <= a.y1;
+        return w.zones.find((z) => z.areas.some(inArea)) ?? null;
+    }
+
+    /** MAPA-02: tarjeta del terreno sin iconos: la zona, su franja y las coordenadas. */
+    private groundCard(): TipLine[] | null {
+        const w = this.state.world;
+        const p = this.hover;
+        if (!w || !p || this.apart() || this.card.stillFor < ZONE_CARD_MS) return null;
+        if (p.x < 0 || p.y < 0 || p.x > w.width || p.y > w.depth) return null;
+        const at = `[${w.coords(p.x, p.y).join(', ')}]`;
+        if (this.state.fog && !this.state.fog.isRevealed(p.x, p.y))
+            return [
+                { kind: 'title', text: tr('Sin explorar'), rarity: 'common' },
+                { kind: 'sub', text: at },
+            ];
+        const z = this.zoneAt(p);
+        if (!z) return null;
+        return [
+            { kind: 'title', text: tr(z.name), rarity: 'common' },
+            { kind: 'sub', text: tr(z.band) },
+            ...(z.safe ? [{ kind: 'text' as const, text: tr('Zona segura: aquí no atacan los monstruos.') }] : []),
+            { kind: 'sub', text: at },
+        ];
+    }
+
     private updateCursor(): void {
         const w = this.state.world;
         if (
             !w ||
             !this.hover ||
+            this.apart() ||
             this.hover.x < 0 ||
             this.hover.y < 0 ||
             this.hover.x > w.width ||
@@ -393,22 +476,7 @@ export class WorldMap extends Panel {
         }
         const [x, y] = w.coords(this.hover.x, this.hover.y);
         const known = !this.state.fog || this.state.fog.isRevealed(this.hover.x, this.hover.y);
-        const shapes = w.zoneShapes?.();
-        const drawn = shapes ? zoneShapeAt(shapes, this.hover.x, this.hover.y) : null;
-        const zone = !known
-            ? undefined
-            : shapes
-              ? w.zones.find((z) => z.id === drawn?.id)
-              : w.zones.find((z) =>
-                  z.areas.some((a) =>
-                      a.type === 'circle'
-                          ? (this.hover!.x - a.x) ** 2 + (this.hover!.y - a.y) ** 2 <= a.radius ** 2
-                          : this.hover!.x >= a.x0 &&
-                            this.hover!.x <= a.x1 &&
-                            this.hover!.y >= a.y0 &&
-                            this.hover!.y <= a.y1,
-                  ),
-              );
+        const zone = known ? this.zoneAt(this.hover) : null;
         this.cursorEl.textContent = `[${x}, ${y}]${zone ? ` · ${zone.name}` : known ? '' : tr(' · sin explorar')}`;
     }
 
@@ -509,61 +577,10 @@ export class WorldMap extends Panel {
         ctx.drawImage(this.relief!.canvas, t.x0 * ppm, (w.depth - t.z0 - side) * ppm, side * ppm, side * ppm);
     }
 
-    private draw(dt = 1 / 20): void {
+    /** Suelo, costa, relieve, edificios y niebla del mundo exterior. */
+    private drawGround(ctx: CanvasRenderingContext2D, w: MapWorld, v: MapView, cw: number, ch: number): void {
         const st = this.state;
-        const w = st.world;
-        const f = st.frame;
-        if (!w) return;
-        this.view ??= { cx: w.width / 2, cy: w.depth / 2, zoom: st.def.bigMap.zoom };
-        if (!w.backdrop) this.view = clampView(this.view, w.width, w.depth);
-        const v = this.view;
-        const { w: cw, h: ch, dpr } = this.size();
-        if (cw <= 0 || ch <= 0) return;
-        const pw = Math.round(cw * dpr);
-        const ph = Math.round(ch * dpr);
-        if (this.canvas.width !== pw || this.canvas.height !== ph) {
-            this.canvas.width = pw;
-            this.canvas.height = ph;
-        }
-        const ctx = this.canvas.getContext('2d')!;
         const C = st.def.colors;
-
-        // JL-218: si estamos en la barriada, dibujamos su mapa en lugar del mundo.
-        if (f && f.inside === 'Praderas del Norte' && !this.panama) {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            // Centramos la vista en el jugador si es la primera vez, o mantenemos el pan.
-            const barView = this.view;
-            const ppm = st.def.bigMap.zoom * st.def.pixelsPerMeter;
-            drawBarriadaWorldMap(ctx, ppm, f.player, barView.cx, barView.cy, cw, ch);
-            this.exploredEl.textContent = 'Praderas del Norte';
-            return;
-        }
-
-        if (this.panama && w.atlas) {
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawPanama(
-                ctx,
-                {
-                    atlas: w.atlas,
-                    discovered: st.regions,
-                    hover: this.hoverRegion,
-                    player: f && !f.inside ? f.player : null,
-                    yaw: f ? playerArrowAngle(f, 0) : 0,
-                    sea: C.water,
-                    playerColor: C.player,
-                },
-                cw,
-                ch,
-            );
-            this.exploredEl.textContent = tr(
-                `Regiones: ${st.regions.size} / ${w.atlas.regions.filter((r) => r.kind !== 'pais').length}`,
-            );
-            return;
-        }
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.fillStyle = C.fog;
-        ctx.fillRect(0, 0, pw, ph);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const ppm = st.def.pixelsPerMeter;
         this.base ??= imageCanvas(w.image());
         ctx.save();
@@ -583,9 +600,72 @@ export class WorldMap extends Panel {
         }
         ctx.restore();
         this.exploredEl.textContent = st.fog ? tr(`Explorado: ${Math.round(st.fog.explored * 100)} %`) : '';
+    }
+
+    private draw(dt = 1 / 20): void {
+        const st = this.state;
+        const w = st.world;
+        const f = st.frame;
+        if (!w) return;
+        this.view ??= { cx: w.width / 2, cy: w.depth / 2, zoom: st.def.bigMap.zoom };
+        if (!w.backdrop && !this.apart()) this.view = clampView(this.view, w.width, w.depth);
+        const v = this.view;
+        const { w: cw, h: ch, dpr } = this.size();
+        if (cw <= 0 || ch <= 0) return;
+        const pw = Math.round(cw * dpr);
+        const ph = Math.round(ch * dpr);
+        if (this.canvas.width !== pw || this.canvas.height !== ph) {
+            this.canvas.width = pw;
+            this.canvas.height = ph;
+        }
+        const ctx = this.canvas.getContext('2d')!;
+        const C = st.def.colors;
+
+        if (this.panama && w.atlas) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawPanama(
+                ctx,
+                {
+                    atlas: w.atlas,
+                    discovered: st.regions,
+                    hover: this.hoverRegion,
+                    player: f && !f.inside ? f.player : null,
+                    yaw: f ? playerArrowAngle(f, 0) : 0,
+                    sea: C.water,
+                    playerColor: C.player,
+                    zoom: this.atlasZoom,
+                },
+                cw,
+                ch,
+            );
+            this.exploredEl.textContent = tr(
+                `Regiones: ${st.regions.size} / ${w.atlas.regions.filter((r) => r.kind !== 'pais').length}`,
+            );
+            const r = this.hoverRegion;
+            this.card.refresh([], { player: { x: 0, y: 0 } }, () => {
+                if (!r) return null;
+                const [name, ...rest] = regionInfo(r, st.regions.has(r.id)).split('\n');
+                return [
+                    { kind: 'title', text: name ?? '', rarity: 'common' },
+                    ...rest.map((text) => ({ kind: 'sub' as const, text })),
+                ];
+            });
+            return;
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = C.fog;
+        ctx.fillRect(0, 0, pw, ph);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const apart = this.apart();
+        if (apart) {
+            // JL-218 y NAV-VIDA-01: un mapa aparte lleva su propio dibujo, con el mismo zoom y arrastre.
+            apart.draw(ctx, cw, ch, { x: v.cx, y: v.cy }, v.zoom, 0);
+            this.exploredEl.textContent = tr(f?.inside ?? '');
+        } else this.drawGround(ctx, w, v, cw, ch);
 
         const P = (p: Vec): Vec => worldToView(v, p, cw, ch);
-        const seen = (p: Vec): boolean => !st.fog || st.fog.sees(p.x, p.y);
+        const seen = (p: Vec): boolean => !!apart || !st.fog || st.fog.sees(p.x, p.y);
+        const here = (p: Vec): boolean => (apart ? inApart(apart, p) : !f?.inside);
         const s = WORLD_MAP_ICON;
         const icons: MapIcon[] = [];
 
@@ -615,7 +695,7 @@ export class WorldMap extends Panel {
 
         // Zonas: contorno y nombre con su franja (se ven aunque no estén exploradas: es geografía conocida).
         // PN1-16: el contorno sigue la costa y el relieve (`zoneShapes`), no círculos.
-        if (this.layers.zones) {
+        if (this.layers.zones && !apart) {
             const shapes = w.zoneShapes?.();
             for (const z of w.zones) {
                 const shape = shapes?.shapes.find((q) => q.id === z.id);
@@ -667,9 +747,10 @@ export class WorldMap extends Panel {
                 addLabel(tr(z.band), c.x, c.y + 9, 12, z.safe ? '#8fd47e' : '#ecdfc3');
             }
         }
-        if (f && !f.inside) {
+        if (f && (!f.inside || apart)) {
             if (this.layers.stones) {
-                for (const z of f.stones) {
+                const stones = apart ? [{ ...apart.stone(), id: 'aparte', name: '', known: true }] : f.stones;
+                for (const z of stones) {
                     if (!z.known && !seen(z)) continue;
                     const q = P(z);
                     icons.push({
@@ -678,12 +759,13 @@ export class WorldMap extends Panel {
                         paint: (x, y) => drawMarker(ctx, 'stone', x, y, s, z.known ? C.stone : C.stoneUnknown),
                         name: z.name,
                         nameColor: '#d8c8ff',
+                        thing: { ...z, kind: 'stone' },
                     });
-                    if (v.zoom >= 2.5) addLabel(z.name, q.x, q.y + s + 9, 12, '#d8c8ff');
+                    if (v.zoom >= 2.5 && z.name) addLabel(z.name, q.x, q.y + s + 9, 12, '#d8c8ff');
                 }
             }
             for (const n of f.npcs) {
-                if (!seen(n)) continue;
+                if (!seen(n) || !here(n)) continue;
                 if (n.merchant ? !this.layers.merchants : !this.layers.npcs) continue;
                 const q = P(n);
                 const mark = this.layers.quests ? n.marker : null;
@@ -697,10 +779,11 @@ export class WorldMap extends Panel {
                     },
                     name: n.name,
                     nameColor: '#ecdfc3',
+                    thing: { ...n, kind: n.merchant ? 'merchant' : 'npc' },
                 });
                 if (v.zoom >= 4) addLabel(n.name, q.x, q.y + s + 7, 12, '#ecdfc3');
             }
-            if (this.layers.quests && f.quest) {
+            if (this.layers.quests && f.quest && here(f.quest)) {
                 const q = P(f.quest);
                 if (f.quest.radius) drawQuestArea(ctx, q.x, q.y, f.quest.radius * v.zoom, C.quest);
                 icons.push({
@@ -709,26 +792,28 @@ export class WorldMap extends Panel {
                     paint: (x, y) => drawMarker(ctx, 'quest', x, y, s * 1.2, C.quest),
                     name: f.quest.label,
                     nameColor: C.quest,
+                    thing: { x: f.quest.x, y: f.quest.y, kind: 'quest', name: f.quest.label },
                 });
                 addLabel(f.quest.label, q.x, q.y - s - 11, 12, C.quest);
             }
             // F09: edificios y puntos de interés del mundo.
             if (this.layers.landmarks) {
                 for (const lm of f.landmarks) {
-                    if (!(lm.known || seen(lm))) continue;
+                    if (!here(lm) || !(lm.known || seen(lm))) continue;
                     const q = P(lm);
                     icons.push({
                         id: `lm:${lm.kind}:${Math.round(lm.x)}:${Math.round(lm.y)}`,
                         ...q,
                         paint: (x, y) =>
                             drawMarker(ctx, lm.kind as import('./mapDraw').MarkerKind, x, y, s * 1.1, C.stone),
-                        ...(lm.name ? { name: lm.name, nameColor: '#d8c8ff' } : {}),
+                        thing: lm,
+                        ...(lm.name ? { name: tr(lm.name), nameColor: '#d8c8ff' } : {}),
                     });
-                    if (v.zoom >= 3 && lm.name) addLabel(lm.name, q.x, q.y + s + 9, 12, '#d8c8ff');
+                    if (v.zoom >= 3 && lm.name) addLabel(tr(lm.name), q.x, q.y + s + 9, 12, '#d8c8ff');
                 }
             }
         }
-        if (this.layers.flags) {
+        if (this.layers.flags && !apart) {
             for (const fl of st.flags?.list ?? []) {
                 const q = P(fl);
                 icons.push({
@@ -737,6 +822,7 @@ export class WorldMap extends Panel {
                     paint: (x, y) => drawMarker(ctx, 'flag', x, y, s * (fl.id === this.selected ? 1.3 : 1), C.flag),
                     name: fl.name,
                     nameColor: '#ffd2cc',
+                    thing: { x: fl.x, y: fl.y, kind: 'flag', name: fl.name },
                 });
                 addLabel(fl.name, q.x + 10, q.y - 12, 12, '#ffd2cc', 'left');
             }
@@ -785,10 +871,26 @@ export class WorldMap extends Panel {
             }
         }
 
-        if (f && !f.inside) {
+        if (f && (!f.inside || apart)) {
             const q = P(f.player);
-            drawMarker(ctx, 'player', q.x, q.y, s * 1.3, C.player, playerArrowAngle(f, 0));
+            drawMarker(ctx, 'player', q.x, q.y, s * 1.2, C.player, playerArrowAngle(f, 0));
         }
+
+        // MAPA-02: la tarjeta de lo que hay bajo el ratón, donde el icono se ve (también abierto en corro).
+        const spots = icons.map((ic) => {
+            const o = this.offsets.get(ic.id) ?? { x: 0, y: 0 };
+            return { x: ic.x + o.x, y: ic.y + o.y, r: s * 1.5, thing: ic.thing };
+        });
+        this.card.refresh(
+            spots,
+            (x, y) => ({
+                player: f?.player ?? { x, y },
+                coords: apart ? undefined : w.coords,
+                zone: apart ? null : this.zoneAt({ x, y }),
+            }),
+            // Con un corro abierto, el ratón está escogiendo un icono: el terreno se calla.
+            () => (open.length ? null : this.groundCard()),
+        );
 
         // PN1-16: viñeta, escala y marco del tema, como el minimapa (en píxeles del lienzo).
         ctx.setTransform(1, 0, 0, 1, 0, 0);

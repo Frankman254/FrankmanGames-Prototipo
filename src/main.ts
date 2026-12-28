@@ -23,7 +23,7 @@ import { housePlacement, landmarkPiece, LandmarkView, naturePlacement } from './
 import { StoneView } from './render/stoneView';
 import { WeatherView } from './render/weatherView';
 import { isGrassBlock } from './world/scatter';
-import { NAVIDAD, NAVIDAD_STONE } from './world/navidad';
+import { NAVIDAD, NAVIDAD_STONE, navidadBocas } from './world/navidad';
 import { ownMapIdOfStone } from './world/ownMap';
 import { ownMap, ownMapDestinations } from './world/ownMaps';
 import { WEATHER_KINDS } from './data/zonesSchema';
@@ -75,7 +75,8 @@ import { CombatLog } from './ui/combatLog';
 import { Input, MoveClickHold } from './ui/input';
 import { mountMenus, type Action, type MapFrame } from './ui/menus';
 import { buildMapFrame, buildMapWorld } from './ui/map/mapFeed';
-import { dungeonLandmarks } from './ui/map/mapFeedLogic';
+import type { MapLandmark } from './ui/map/mapState';
+import { dungeonFacts, dungeonLandmarks } from './ui/map/mapFeedLogic';
 import { minimapWalkTarget } from './ui/map/mapLogic';
 import { DEFAULT_OPTIONS, loadOptions } from './ui/menus/saveStore';
 import { mountAudio } from './audio/director';
@@ -351,6 +352,7 @@ const BARRIADA_STONE = 'praderas_norte';
 // `let`: el modo edición aplica `stones.json` en caliente (2026-11-11).
 let stonesDef = parseStones(stonesJson);
 /** Lancha a la que se va andando; al llegar al muelle, cruza. */
+let stackTurn = 0;
 let boatTarget: BoatDef | null = null;
 /** PN1-06: el viaje en curso (el jugador no se mueve hasta llegar). */
 let boatRide: BoatRide | null = null;
@@ -2537,7 +2539,8 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
             tr('Forma espectral · Busca ') +
             (nearestAltar()?.name ?? 'un Alzador') +
             '. No puedes combatir, hablar ni usar casi nada.';
-    layoutTopStack();
+    // Mide la página: una de cada tres basta y no se nota.
+    if (++stackTurn % 3 === 0) layoutTopStack();
     lootView.sync(world, alpha, frameSeconds);
     gridView.sync(world.grid, world.player.pos.x, world.player.pos.y);
     syncWeather();
@@ -2750,6 +2753,26 @@ const LANDMARK_MODEL_TO_KIND: Record<string, string> = {
     [FISHER_HOUSE]: 'fishery',
 };
 
+/** Nombre de cada edificio en su tarjeta del mapa (los modelos no son nombres). */
+const LANDMARK_NAMES: Record<string, string> = {
+    castillo: 'Castillo',
+    iglesia: 'Iglesia',
+    banco: 'Banco',
+    taller: 'Taller',
+    muelle: 'Muelle',
+    lancha: 'Lancha',
+    [FISHER_HOUSE]: 'Taller de pescadores',
+};
+
+/** MAPA-02: niveles, pisos y llave de cada mazmorra, para la tarjeta de su boca. */
+const withDungeonFacts = (l: MapLandmark): MapLandmark => {
+    const d =
+        l.kind === 'dungeon'
+            ? Object.values(dungeons).find((q) => q.entrance.x === l.x && q.entrance.y === l.y)
+            : undefined;
+    return d ? { ...l, ...dungeonFacts(d) } : l;
+};
+
 /** Minimapa y mapa grande: jugador, cámara, marcadores, piedras de viaje y objetivo de la misión. */
 function mapFrame(s: GameSession): MapFrame {
     // F09: landmarks del mundo (castillo, iglesia, etc.) como marcadores del mapa.
@@ -2758,7 +2781,7 @@ function mapFrame(s: GameSession): MapFrame {
         .map((p) => {
             const kind = LANDMARK_MODEL_TO_KIND[p.model!];
             return kind
-                ? { x: p.x, y: p.y, kind, name: p.model === FISHER_HOUSE ? 'Taller de pescadores' : p.model }
+                ? { x: p.x, y: p.y, kind, name: LANDMARK_NAMES[p.model!] ?? 'Casa' }
                 : null;
         })
         .filter((l): l is NonNullable<typeof l> => l !== null);
@@ -2779,18 +2802,29 @@ function mapFrame(s: GameSession): MapFrame {
               })),
           ]
         : null;
+    const inside = bank?.place?.name ?? houses?.place?.name ?? crypt?.place?.name ?? null;
     return buildMapFrame({
         world,
         session: s,
         cameraYawDeg: view.rig.viewYawDeg,
         cameraMode,
-        inside: bank?.place?.name ?? houses?.place?.name ?? crypt?.place?.name ?? null,
+        inside,
         zones: data.zones,
         waters: overworld.def.ponds,
         names: { ...data.rpg.merchants, ...data.rpg.npcs },
         stones: stonesDef.stones.map((z) => ({ id: z.id, name: z.name, ...stoneAt(z), known: stones.knows(z.id) })),
         // MAPA-MAZ-01: la boca de cada mazmorra, del registro.
-        landmarks: [...landmarks, ...dungeonLandmarks(dungeons)],
+        landmarks: (inside === NAVIDAD.nombre
+            ? navidadBocas().map((b) => ({
+                  kind: 'dungeon',
+                  x: b.x,
+                  y: b.y,
+                  name: dungeons[b.dungeon]?.name ?? 'Mazmorra',
+                  known: true,
+                  ...(dungeons[b.dungeon] ? dungeonFacts(dungeons[b.dungeon]!) : {}),
+              }))
+            : [...landmarks, ...dungeonLandmarks(dungeons)]
+        ).map(withDungeonFacts),
         dungeonFloor: crypt?.floor ?? null,
         dungeonFeatures,
         showRoute: lastOptions?.showPath ?? true,

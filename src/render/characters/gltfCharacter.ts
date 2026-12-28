@@ -884,7 +884,7 @@ export class GltfCharacter implements CharacterModel {
 
     /** Aplica las posiciones calculadas por las físicas secundarias a los huesos. */
     private applySecondaryPhysics(): void {
-        if (!this.secondaryPhys || this.secondaryBones.length === 0) return;
+        if (this.paused || !this.secondaryPhys || this.secondaryBones.length === 0) return;
         const positions = this.secondaryPhys.update(0, this.inertiaVec);
         const rootInv =
             this.gltfRoot instanceof TransformNode ? this.gltfRoot.computeWorldMatrix(true).clone().invert() : null;

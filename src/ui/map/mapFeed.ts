@@ -93,7 +93,7 @@ export interface MapFrameInput {
     zones: ZonesDef;
     waters: readonly { x: number; y: number }[];
     /** Nombres de PNJ y mercaderes. */
-    names: Readonly<Record<string, { name: string } | undefined>>;
+    names: Readonly<Record<string, { name: string; title?: string } | undefined>>;
     stones: readonly MapStone[];
     /** Puntos de interés del mundo (castillo, banco, taller, etc.). */
     landmarks: readonly MapLandmark[];
@@ -144,10 +144,11 @@ export function buildMapFrame(i: MapFrameInput): MapFrame {
         // DUN-06: piso y puntos de interés de la mazmorra.
         dungeonFloor: i.dungeonFloor ?? null,
         dungeonFeatures: i.dungeonFeatures ?? null,
-        enemies: mapEnemyMarkers(w.enemies.list, lvl, i.zones.levelColors),
+        enemies: mapEnemyMarkers(w.enemies.list, lvl, i.zones.levelColors, w.content.enemies),
         npcs: w.npcs.map((n) => ({
             id: n.npcId,
             name: i.names[n.npcId]?.name ?? n.npcId,
+            title: i.names[n.npcId]?.title ?? '',
             merchant: n.merchantId !== null,
             x: n.pos.x,
             y: n.pos.y,

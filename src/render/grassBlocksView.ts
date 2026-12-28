@@ -1,21 +1,21 @@
 // PASTO-BLOQUES-01: dibuja los bloques de pasto (src/world/grassBlocks.ts) alrededor del jugador.
 // Trozos de 16 m que se hacen al acercarse y se sueltan al alejarse: con más de diez matas por
-// metro cuadrado no se pueden guardar para toda la isla. Un trozo son hasta seis mallas (una por
-// mata) de thin instances con la geometría compartida.
-import { Matrix, Quaternion, Vector3, type AbstractMesh, type Mesh, type Scene } from '@babylonjs/core';
+// metro cuadrado no se pueden guardar para toda la isla. Los trozos a la vista se juntan en
+// seis mallas (una por mata) de thin instances: `plantStand.ts` (WIN-02).
+import { type Mesh, type Observer, type Scene } from '@babylonjs/core';
 import { ringFraction } from '../world/detail';
 import { GRASS_BLOCKS, grassTile, TILE_METERS, tileHasGrass, TUFT_KINDS, type GrassTuft } from '../world/grassBlocks';
 import type { Overworld } from '../world/overworld';
 import { atlasToShape } from '../world/pageContext';
 import { pageKey } from '../world/pages';
-import { shareStaticGeometry } from './sharedGeometry';
+import { PlantStand, type PlantGroup } from './plantStand';
 import { staticMesh } from './staticModels';
 import { grassMaterial, vegetationChunkState } from './vegetationView';
 
 interface Tile {
     x0: number;
     z0: number;
-    meshes: Array<{ mesh: Mesh; total: number; shown: number; inScene: boolean }>;
+    groups: Array<{ kind: number; group: PlantGroup }>;
 }
 
 /** De dónde salen las matas: el mundo abierto o un mapa propio (ED-MAPAS). */
@@ -62,6 +62,8 @@ const BUILD_BUDGET_MS = 2;
 
 export class GrassBlocksView {
     private readonly bases: Mesh[];
+    private readonly stands: PlantStand[];
+    private readonly observer: Observer<Scene>;
     private readonly tiles = new Map<string, Tile>();
     private readonly queue: Array<() => void> = [];
     private range = 1;
@@ -83,6 +85,10 @@ export class GrassBlocksView {
             m.setEnabled(false);
             return m;
         });
+        this.stands = this.bases.map((mesh) => new PlantStand([{ mesh, castShadow: false }]));
+        this.observer = scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
+            for (const s of this.stands) s.refresh(scene.frustumPlanes);
+        });
         source.listen?.((touched) => {
             for (const [key, t] of this.tiles) if (touched(t.x0, t.z0)) this.drop(key, t);
         });
@@ -90,9 +96,7 @@ export class GrassBlocksView {
 
     /** Matas que se dibujan ahora mismo. */
     get drawnInstances(): number {
-        let n = 0;
-        for (const t of this.tiles.values()) for (const m of t.meshes) if (m.inScene) n += m.shown;
-        return n;
+        return this.stands.reduce((n, s) => n + s.drawn, 0);
     }
 
     get pendingBuilds(): number {
@@ -157,7 +161,7 @@ export class GrassBlocksView {
             }
         missing.sort((a, b) => a.d - b.d);
         for (const m of missing) {
-            const tile: Tile = { x0: m.x0, z0: m.z0, meshes: [] };
+            const tile: Tile = { x0: m.x0, z0: m.z0, groups: [] };
             this.tiles.set(m.key, tile);
             this.queue.push(() => this.build(m.key, tile));
         }
@@ -176,77 +180,39 @@ export class GrassBlocksView {
                     : [
                           () => {
                               if (this.tiles.get(key) !== tile) return;
-                              const m = {
-                                  mesh: this.instances(kind, key, list),
-                                  total: list.length,
-                                  shown: -1,
-                                  inScene: true,
-                              };
-                              tile.meshes.push(m);
-                              this.apply(tile, m);
+                              const items = list.map((t) => ({ ...t, rotY: t.turn }));
+                              const group = this.stands[kind]!.addGroup(items, GRASS_BLOCKS.ring, true);
+                              tile.groups.push({ kind, group });
+                              this.apply(tile);
                           },
                       ],
             ),
         );
     }
 
-    private instances(kind: number, key: string, tufts: readonly GrassTuft[]): Mesh {
-        const base = this.bases[kind]!;
-        // Mezclado y estable: dibujar sólo las primeras aclara el trozo por igual.
-        const order = (t: GrassTuft): number => {
-            const h = Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453;
-            return h - Math.floor(h);
-        };
-        const list = tufts.map((t) => ({ t, o: order(t) })).sort((a, b) => a.o - b.o);
-        const mesh = base.clone(`${base.name}#${key}`, null, true, false);
-        if (!shareStaticGeometry(base, mesh)) mesh.makeGeometryUnique();
-        mesh.setEnabled(true);
-        const mats = new Float32Array(list.length * 16);
-        const cols = new Float32Array(list.length * 4);
-        const m = new Matrix();
-        const q = new Quaternion();
-        const s = new Vector3();
-        const p = new Vector3();
-        list.forEach(({ t }, i) => {
-            Quaternion.RotationYawPitchRollToRef(t.turn, 0, 0, q);
-            Matrix.ComposeToRef(s.setAll(t.scale), q, p.set(t.x, t.y, t.z), m);
-            m.copyToArray(mats, i * 16);
-            cols.set([t.tint * t.tone[0], t.tint * t.tone[1], t.tint * t.tone[2] * 0.96, 1], i * 4);
-        });
-        mesh.thinInstanceSetBuffer('matrix', mats, 16, true);
-        mesh.thinInstanceSetBuffer('color', cols, 4, true);
-        mesh.thinInstanceRefreshBoundingInfo(false);
-        mesh.isPickable = false;
-        mesh.freezeWorldMatrix();
-        return mesh;
-    }
-
     private refresh(): void {
-        for (const t of this.tiles.values()) for (const m of t.meshes) this.apply(t, m);
+        for (const t of this.tiles.values()) this.apply(t);
     }
 
-    private apply(t: Tile, m: Tile['meshes'][number]): void {
-        const f = ringFraction(GRASS_BLOCKS.ring, this.distance(t.x0, t.z0), this.range) * this.density;
-        const { count, enabled } = vegetationChunkState(m.total, f, this.visible);
-        if (count === m.shown && enabled === m.inScene) return;
-        m.shown = count;
-        // Nunca 0 instancias: ver `applyChunk` en vegetationView.ts.
-        m.mesh.thinInstanceCount = Math.max(1, count);
-        m.mesh.setEnabled(enabled);
-        if (enabled === m.inScene) return;
-        m.inScene = enabled;
-        if (enabled) this.scene.addMesh(m.mesh as AbstractMesh);
-        else this.scene.removeMesh(m.mesh as AbstractMesh);
+    private apply(t: Tile): void {
+        const distance = this.distance(t.x0, t.z0);
+        const f = ringFraction(GRASS_BLOCKS.ring, distance, this.range) * this.density;
+        for (const { kind, group } of t.groups) {
+            const { count, enabled } = vegetationChunkState(group.total, f, this.visible);
+            this.stands[kind]!.setCount(group, enabled ? count : 0, distance, false);
+        }
     }
 
     dispose(): void {
         this.rebuild();
         this.queue.length = 0;
+        this.scene.onBeforeActiveMeshesEvaluationObservable.remove(this.observer);
+        for (const s of this.stands) s.dispose();
         for (const b of this.bases) b.dispose(false, false);
     }
 
     private drop(key: string, t: Tile): void {
         this.tiles.delete(key);
-        for (const m of t.meshes) m.mesh.dispose(false, false);
+        for (const { kind, group } of t.groups) this.stands[kind]!.removeGroups(new Set([group]));
     }
 }

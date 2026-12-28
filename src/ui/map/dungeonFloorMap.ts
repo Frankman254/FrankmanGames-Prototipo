@@ -12,6 +12,9 @@ import { drawLabel, drawMarker } from './mapDraw';
 import { playerArrowAngle } from './mapLogic';
 import { fitZoom, floorView, MAX_FLOOR_ZOOM } from './floorView';
 import type { MapState } from './mapState';
+import { MapCard } from './mapCard';
+import type { ThingSpot } from './mapThings';
+import { zoomButtons } from './zoomButtons';
 
 /** Colores del mapa del piso. */
 const DUNGEON_COLORS: InteriorColors = { floor: [120, 110, 90], wall: [50, 42, 32] };
@@ -33,6 +36,7 @@ export class DungeonFloorMap extends Panel {
     private baseCanvas: HTMLCanvasElement | null = null;
     private baseKey = '';
     private timer = 0;
+    private readonly card: MapCard;
     private dmZoom = 1;
     /** Al abrir (y con «Centrar en mí») se acerca hasta lo que se haya descubierto. */
     private fitPending = true;
@@ -63,7 +67,10 @@ export class DungeonFloorMap extends Panel {
             h('p.hint', { text: 'Rueda: zoom · arrastrar: mover' }),
             button('Centrar en mí', () => this.center(), 'small'),
         );
-        this.body.appendChild(h('div.dm-wrap', null, h('div.dm-view', null, this.canvas), side));
+        this.body.appendChild(
+            h('div.dm-wrap', null, h('div.dm-view', null, this.canvas, zoomButtons((k) => this.zoomBy(k), () => this.center())), side),
+        );
+        this.card = new MapCard(this.canvas, () => ctx.tooltip);
         this.bindCanvas();
     }
 
@@ -87,6 +94,11 @@ export class DungeonFloorMap extends Panel {
         this.timer = 0;
     }
 
+    private zoomBy(k: number): void {
+        this.dmZoom = Math.min(MAX_FLOOR_ZOOM, Math.max(0.3, this.dmZoom * k));
+        this.timer = 0;
+    }
+
     private size(): { w: number; h: number; dpr: number } {
         const r = this.canvas.getBoundingClientRect();
         const scale = this.canvas.offsetWidth > 0 ? r.width / this.canvas.offsetWidth : 1;
@@ -106,8 +118,7 @@ export class DungeonFloorMap extends Panel {
             'wheel',
             (e) => {
                 e.preventDefault();
-                this.dmZoom = Math.min(MAX_FLOOR_ZOOM, Math.max(0.3, this.dmZoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
-                this.timer = 0;
+                this.zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2);
             },
             { passive: false },
         );
@@ -196,7 +207,8 @@ export class DungeonFloorMap extends Panel {
         ctx.restore();
 
         // Marcadores: solo lo que cae en suelo ya descubierto, como en el minimapa.
-        const s = 6;
+        const s = 9;
+        const spots: ThingSpot[] = [];
         const seen = (p: { x: number; y: number }): boolean => fog.isRevealed(p.x - g.originX, p.y - g.originY);
 
         // Enemigos.
@@ -205,6 +217,7 @@ export class DungeonFloorMap extends Panel {
             const q = toScreen(e);
             if (q.x > -20 && q.x < cw + 20 && q.y > -20 && q.y < ch + 20) {
                 drawMarker(ctx, 'enemy', q.x, q.y, s * 0.8, e.color);
+                spots.push({ x: q.x, y: q.y, r: s, thing: { ...e, kind: 'enemy' } });
             }
         }
 
@@ -214,6 +227,7 @@ export class DungeonFloorMap extends Panel {
             const q = toScreen(l);
             if (q.x > -20 && q.x < cw + 20 && q.y > -20 && q.y < ch + 20) {
                 drawMarker(ctx, 'loot', q.x, q.y, s * 0.7, C.loot);
+                spots.push({ x: q.x, y: q.y, r: s, thing: { ...l, kind: 'loot' } });
             }
         }
 
@@ -226,17 +240,20 @@ export class DungeonFloorMap extends Panel {
             if (q.x < -30 || q.x > cw + 30 || q.y < -30 || q.y > ch + 30) continue;
             // Los mismos símbolos de la leyenda: con letreros se pisaban unos a otros.
             const at = { x: q.x, y: q.y };
+            spots.push({ ...at, r: s * 1.4, thing: feat });
             if (feat.kind === 'chest')
                 drawMarker(ctx, 'loot', at.x, at.y, s, feat.opened ? MARKER_COLORS.chestOpened : MARKER_COLORS.chest);
             else {
                 const kind = feat.kind as keyof typeof FEATURE_SYMBOL;
-                if (kind in FEATURE_SYMBOL) drawLabel(ctx, FEATURE_SYMBOL[kind], at.x, at.y, 18, MARKER_COLORS[kind]);
+                if (kind in FEATURE_SYMBOL) drawLabel(ctx, FEATURE_SYMBOL[kind], at.x, at.y, 26, MARKER_COLORS[kind]);
             }
         }
 
         // El jugador va en su sitio del mapa: al arrastrar se mueve con él.
         const me = toScreen(f.player);
         drawMarker(ctx, 'player', me.x, me.y, s * 1.2, C.player, playerArrowAngle(f, 0));
+
+        this.card.refresh(spots, { player: f.player });
 
         // Info del piso.
         const floorNum = f.dungeonFloor != null ? f.dungeonFloor + 1 : '?';

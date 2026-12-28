@@ -3,6 +3,8 @@
 // desde la plaza de la piedra.
 import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
+import vegetation from '../../data/vegetation.json';
+import { parseStaticGlb } from '../../src/render/staticModels';
 import { NavGrid } from '../../src/sim/navGrid';
 import { PLANTA, casaCreadorDoor } from '../../src/world/casaCreador';
 import {
@@ -195,5 +197,21 @@ describe('CLA-BARR1 barriada de Praderas del Norte', () => {
             expect(lotes.some((l) => a.x > l.x0 && a.x < l.x0 + l.ancho && a.y > l.y0 && a.y < l.y0 + l.fondo)).toBe(false);
         }
         expect(barriadaArboles()).toEqual(arboles);
+    });
+});
+
+describe('la barriada se puede dibujar', () => {
+    // El cocotero de Codex solo trae los tres portes y al entrar en la barriada saltaba un error.
+    it('cada árbol que planta tiene su pieza, suelta o en porte mediano', () => {
+        const pieces = new Set<string>();
+        for (const f of ['vegetacion', 'corotu', 'guayacan', 'arboles_bosque', 'arboles_costa', 'vegetacion_codex']) {
+            const raw = readFileSync(`assets/models/${f}.glb`);
+            const data = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
+            for (const name of parseStaticGlb(data).keys()) pieces.add(name);
+        }
+        const kinds = vegetation.kinds as unknown as Record<string, { pieces: { piece: string }[] }>;
+        for (const kind of new Set(barriadaArboles().map((a) => a.especie)))
+            for (const { piece } of kinds[kind]!.pieces)
+                expect(pieces.has(piece) || pieces.has(`${piece}_detalle`), piece).toBe(true);
     });
 });

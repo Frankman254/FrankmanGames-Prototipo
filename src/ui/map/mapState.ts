@@ -51,6 +51,8 @@ export interface MapWorld {
 export interface MapNpc extends Vec {
     id: string;
     name: string;
+    /** Oficio que se ve bajo su nombre («Herrera»). */
+    title?: string;
     merchant: boolean;
     /** «!» misión disponible, «?» por entregar, «?» apagado en curso (PN1-05). */
     marker: NpcMarkerState | null;
@@ -69,6 +71,10 @@ export interface MapLandmark extends Vec {
     name?: string;
     /** MAPA-MAZ-01: se ve aunque esa parte del mapa siga sin explorar (las bocas de mazmorra). */
     known?: boolean;
+    /** MAPA-02: niveles y pisos de una mazmorra, para su tarjeta. */
+    detail?: string;
+    /** MAPA-02: aviso del lugar (de dónde sale su llave). */
+    note?: string;
 }
 
 /** Punto de interés de un piso de mazmorra (DUN-06). */
@@ -101,7 +107,7 @@ export interface MapFrame {
     dungeonFloor?: number | null;
     /** Puntos de interés del piso: escaleras, hilo de retorno, cofres (DUN-06). */
     dungeonFeatures?: readonly DungeonFeature[] | null;
-    enemies: readonly (Vec & { color: string })[];
+    enemies: readonly (Vec & { color: string; name?: string; level?: number })[];
     npcs: readonly MapNpc[];
     loot: readonly Vec[];
     stones: readonly MapStone[];

@@ -6,9 +6,14 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Mapa y rendimiento en los pueblos (2026-12-28)
+
+- Pasar el ratón por un icono, un enemigo, un vecino o una zona del mapa o del minimapa enseña una ficha (`src/ui/map/mapThings.ts`, `mapCard.ts`). Hay zoom con rueda y botones en todos los mapas; la Barriada y Navidad se ven con el suyo.
+- Villa Raspadura en el Mac, en desarrollo a 1920 × 1080: 49–50 fps (antes 31–35), con 788 piezas dibujadas (antes 1.621). La vegetación se agrupa en `src/render/plantStand.ts`. Sin medir en Windows (WIN-02).
+
 ## Estilos de la interfaz y chat (2026-12-27)
 
-- Opciones › Desarrollo › «Marcos de la interfaz»: trece estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Nubes»), seis de ellos con marco de relieve en imagen (`assets/art/marcos/`, MARCOS-02), y doce marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo.
+- Opciones › Desarrollo › «Marcos de la interfaz»: trece estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Huaca»), seis de ellos con marco de relieve en imagen (`assets/art/marcos/`, MARCOS-02), y doce marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo. El marco adornado va solo en ventanas, conversación, barra de hechizos y avisos grandes (MARCOS-03).
 - Chat: pestañas por canal con Botín y Misiones, filtro de lo que sale en «Todo», líneas iguales seguidas juntas y aviso de no leídos (`src/ui/chatLog.ts`, `src/ui/menus/chat.ts`, `chatLogic.ts`, `data/ui/chat.json`).
 - Sin comprobar en Windows.
 

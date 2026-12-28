@@ -19,8 +19,11 @@ import {
     imageCanvas,
     drawQuestArea,
     drawRoute,
+    type MarkerKind,
 } from './mapDraw';
-import { drawBarriadaMinimap } from './barriadaMap';
+import { apartMap, inApart, type ApartMap } from './apartMaps';
+import { MapCard, type CardTip } from './mapCard';
+import { iconScale, type MapThing, type ThingSpot } from './mapThings';
 import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
 import { RedrawGate, pushFrame, pushMinimapItems } from './minimapRedraw';
 import {
@@ -44,8 +47,6 @@ import {
     type MinimapDecorColors,
 } from './minimapDecor';
 import type { MapFrame, MapState, MapWorld } from './mapState';
-import { NAVIDAD, navidadBocas, navidadBounds, navidadPiedra } from '../../world/navidad';
-import { drawNavidadMinimap } from './navidadMap';
 
 const PREFS_KEY = 'frankmangames.minimap';
 
@@ -57,14 +58,10 @@ interface MinimapPrefs {
 /** Suelo y pared de los interiores (F26). */
 const INSIDE_COLORS: InteriorColors = { floor: [150, 128, 92], wall: [62, 50, 38] };
 
-/** Interior sin rejilla de mapa, pero con su propio dibujo de calles (JL-217). */
-const BARRIADA_NAME = 'Praderas del Norte';
-
-/** Mapas aparte con su propio dibujo: la barriada (JL-217) y la isla de Navidad (NAV-VIDA-01). */
-const APART: Record<string, typeof drawBarriadaMinimap> = {
-    [BARRIADA_NAME]: drawBarriadaMinimap,
-    [NAVIDAD.nombre]: drawNavidadMinimap,
-};
+/** MAPA-02: tamaño base de los iconos en píxeles CSS (antes 6,5: se veían pequeñitos). */
+const ICON = 8.5;
+/** Cuánto alrededor del icono cuenta como «encima» (veces su tamaño). */
+const REACH = 1.5;
 
 /** Color de la escalera de bajada, el mismo que en el mapa del piso. */
 const DOWN_STAIRS_COLOR = '#e8a84c';
@@ -74,10 +71,11 @@ export class Minimap {
     private insideKey = '';
     readonly el: HTMLElement;
     private readonly canvas: HTMLCanvasElement;
-    /** MAPA-MAZ-01: marcas con nombre del último dibujo, para el título al pasar el ratón. */
-    private named: { x: number; y: number; name: string }[] = [];
-    private questTitle = '';
-    private hover: string | null = null;
+    /** MAPA-02: todo lo pintado en el último dibujo, para la tarjeta al pasar el ratón. */
+    private spots: ThingSpot[] = [];
+    private readonly card: MapCard;
+    /** Tarjeta flotante de la interfaz (la pone el montaje). */
+    tip: CardTip | null = null;
     private readonly title: HTMLElement;
     private readonly northBtn: HTMLButtonElement;
     /** JL-103: etiqueta del modo de cámara junto al minimapa. */
@@ -149,15 +147,13 @@ export class Minimap {
             },
             { passive: false },
         );
-        // MAPA-MAZ-01: sobre una marca con nombre (una boca de mazmorra), su nombre; si no, la misión.
-        this.canvas.addEventListener('pointermove', (e) => {
-            const r = this.canvas.getBoundingClientRect();
-            const x = e.clientX - r.left;
-            const y = e.clientY - r.top;
-            this.hover = this.named.find((m) => Math.hypot(m.x - x, m.y - y) <= 9)?.name ?? null;
-            this.canvas.title = this.hover ?? this.questTitle;
-        });
-        this.canvas.addEventListener('pointerleave', () => (this.hover = null));
+        // MAPA-02: sobre cualquier icono, su tarjeta (nombre, para qué sirve, a qué distancia).
+        this.card = new MapCard(
+            this.canvas,
+            () => this.tip,
+            () => this.refreshCard(),
+        );
+        this.card.unitWidth = () => this.canvas.width;
         // MAPA-RUTA-01: pulsar el mapa manda caminar hasta ahí (el grande, en ▦ y en su tecla).
         this.canvas.addEventListener('pointerdown', (e) => {
             const at = this.worldAt(e.clientX, e.clientY);
@@ -186,6 +182,22 @@ export class Minimap {
         this.setSize(this.size);
     }
 
+    private refreshCard(): void {
+        const f = this.state.frame;
+        if (!f) return;
+        const w = this.state.world;
+        this.card.refresh(this.spots, {
+            player: f.player,
+            coords: f.inside ? undefined : w?.coords,
+            hint: this.onWalk ? 'Clic: caminar hasta aquí' : undefined,
+        });
+    }
+
+    /** Apunta algo pintado para que el ratón lo encuentre. */
+    private spot(q: { x: number; y: number }, size: number, thing: MapThing): void {
+        this.spots.push({ x: q.x, y: q.y, r: size * REACH, thing });
+    }
+
     /** Hay que repintar en el próximo `update`, cambie o no el fotograma. */
     private redrawSoon(): void {
         this.timer = 0;
@@ -205,7 +217,7 @@ export class Minimap {
     private worldAt(clientX: number, clientY: number): { x: number; y: number } | null {
         const f = this.state.frame;
         if (!f || !this.state.world) return null;
-        if (f.inside && !f.interiorGrid && !APART[f.inside]) return null;
+        if (f.inside && !f.interiorGrid && !apartMap(f.inside)) return null;
         return minimapPointToWorld(
             { x: clientX, y: clientY },
             this.canvas.getBoundingClientRect(),
@@ -379,7 +391,9 @@ export class Minimap {
         this.timer -= dt;
         if (this.timer > 0 || this.el.hidden) return;
         this.timer = 1 / 30;
-        if (this.gate.changed(this.drawInputs)) this.draw();
+        if (!this.gate.changed(this.drawInputs)) return;
+        this.draw();
+        this.refreshCard();
     }
 
     /** JL-217: minimapa de la barriada Praderas del Norte (calles y casas). */
@@ -407,15 +421,15 @@ export class Minimap {
         px: number,
         py: number,
         scale: number,
-        base: typeof drawBarriadaMinimap,
+        apart: ApartMap,
     ): void {
         const yaw = this.prefs.rotate ? f.cameraYaw : 0;
         // Escala más pequeña para la barriada (zona grande).
         const k = minimapPixelsPerMeter(this.state.def.minimap, this.prefs.zoom, scale);
-        base(ctx, px, py, f.player, k, yaw);
+        apart.draw(ctx, px, py, f.player, k, yaw);
         // Marcadores encima: jugador, enemigos, PNJ, botín.
         const C = this.state.def.colors;
-        const s = 5 * scale;
+        const s = ICON * scale * iconScale(this.prefs.zoom);
         const P = (p: { x: number; y: number }): { x: number; y: number } =>
             projectToMinimap(p, f.player, yaw, k, px, py);
         const inBox = (q: { x: number; y: number }): boolean =>
@@ -423,35 +437,56 @@ export class Minimap {
         drawRoute(ctx, f.player, f.route, P, scale);
         for (const l of f.loot) {
             const q = P(l);
-            if (inBox(q)) drawMarker(ctx, 'loot', q.x, q.y, s * 0.9, C.loot);
+            if (!inBox(q)) continue;
+            drawMarker(ctx, 'loot', q.x, q.y, s * 0.8, C.loot);
+            this.spot(q, s * 0.8, { ...l, kind: 'loot' });
         }
         for (const e of f.enemies) {
             const q = P(e);
-            if (inBox(q)) drawMarker(ctx, 'enemy', q.x, q.y, s, e.color);
+            if (!inBox(q)) continue;
+            drawMarker(ctx, 'enemy', q.x, q.y, s * 0.8, e.color);
+            this.spot(q, s * 0.8, { ...e, kind: 'enemy' });
         }
-        for (const n of f.npcs) {
-            const q = P(n);
-            if (inBox(q)) {
-                drawMarker(ctx, n.merchant ? 'merchant' : 'npc', q.x, q.y, s * 0.85, n.merchant ? C.merchant : C.npc);
-                if (n.marker) drawQuestMark(ctx, n.marker, q.x, q.y, s, C.quest);
-            }
+        const at = apart.stone();
+        const piedra = P(at);
+        if (inBox(piedra)) {
+            drawMarker(ctx, 'stone', piedra.x, piedra.y, s, C.stone);
+            this.spot(piedra, s, { ...at, kind: 'stone', known: true });
         }
-        if (f.inside === NAVIDAD.nombre) {
-            const piedra = P(navidadPiedra());
-            if (inBox(piedra)) drawMarker(ctx, 'stone', piedra.x, piedra.y, s, C.stone);
-            for (const b of navidadBocas()) {
-                const q = P(b);
-                if (inBox(q)) drawMarker(ctx, 'dungeon', q.x, q.y, s * 1.1, C.stone);
-            }
-            // La misión seguida, si su sitio está en la isla.
-            const box = navidadBounds();
-            if (f.quest && f.quest.x > box.x0 && f.quest.x < box.x1) {
-                const c = clampToBox(P(f.quest), px, 22 * scale, py);
-                if (!c.outside) drawMarker(ctx, 'quest', c.x, c.y, s * 1.1, C.quest);
-                else drawEdgeArrow(ctx, c, C.quest, scale);
-            }
+        for (const b of f.landmarks) {
+            const q = P(b);
+            if (!inApart(apart, b) || !inBox(q)) continue;
+            drawMarker(ctx, b.kind as MarkerKind, q.x, q.y, s * 1.1, C.stone);
+            this.spot(q, s * 1.1, b);
+        }
+        this.drawNpcs(ctx, f, P, inBox, s);
+        // La misión seguida, si su sitio está en este mapa.
+        if (f.quest && inApart(apart, f.quest)) {
+            const c = clampToBox(P(f.quest), px, 22 * scale, py);
+            if (!c.outside) drawMarker(ctx, 'quest', c.x, c.y, s * 1.1, C.quest);
+            else drawEdgeArrow(ctx, c, C.quest, scale);
+            this.spot(c, s * 1.1, { x: f.quest.x, y: f.quest.y, kind: 'quest', name: f.quest.label });
         }
         drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
+    }
+
+    /** Personajes y mercaderes, con el signo de su misión. */
+    private drawNpcs(
+        ctx: CanvasRenderingContext2D,
+        f: MapFrame,
+        P: (p: { x: number; y: number }) => { x: number; y: number },
+        visible: (q: { x: number; y: number }, n: { x: number; y: number }) => boolean,
+        s: number,
+    ): void {
+        const C = this.state.def.colors;
+        for (const n of f.npcs) {
+            const q = P(n);
+            if (!visible(q, n)) continue;
+            const kind = n.merchant ? 'merchant' : 'npc';
+            drawMarker(ctx, kind, q.x, q.y, s * 0.8, n.merchant ? C.merchant : C.npc);
+            if (n.marker) drawQuestMark(ctx, n.marker, q.x, q.y, s * 0.8);
+            this.spot(q, s * 0.8, { ...n, kind });
+        }
     }
 
     /** F26: lo descubierto del interior, con el jugador en el centro y lo que haya cerca. */
@@ -486,13 +521,29 @@ export class Minimap {
         ctx.drawImage(this.insideCanvas!, g.originX, g.originY, g.cols * g.cellSize, g.rows * g.cellSize);
         ctx.restore();
         const C = st.def.colors;
-        const s = 5 * scale;
+        const s = ICON * 0.9 * scale * iconScale(this.prefs.zoom);
         const P = (p: { x: number; y: number }): { x: number; y: number } =>
             projectToMinimap(p, f.player, yaw, k, px, py);
         const seen = (p: { x: number; y: number }): boolean => fog.isRevealed(p.x - g.originX, p.y - g.originY);
         drawRoute(ctx, f.player, f.route, P, scale);
-        for (const l of f.loot) if (seen(l)) drawMarker(ctx, 'loot', P(l).x, P(l).y, s * 0.9, C.loot);
-        for (const e of f.enemies) if (seen(e)) drawMarker(ctx, 'enemy', P(e).x, P(e).y, s, e.color);
+        const place = (kind: MarkerKind, color: string, size: number, t: MapThing): void => {
+            if (!seen(t)) return;
+            const q = P(t);
+            drawMarker(ctx, kind, q.x, q.y, size, color);
+            this.spot(q, size, t);
+        };
+        for (const l of f.loot) place('loot', C.loot, s * 0.8, { ...l, kind: 'loot' });
+        // MAPA-02: cofres, subida e hilo ya descubiertos, además de la bajada.
+        for (const d of f.dungeonFeatures ?? []) {
+            if (d.kind === 'chest') place('loot', d.opened ? '#8a8a6a' : '#f5d060', s, d);
+            else if (d.kind !== 'down' && seen(d)) {
+                const q = P(d);
+                drawLabel(ctx, d.kind === 'up' ? '↑' : '↩', q.x, q.y, s * 2.2, d.kind === 'up' ? '#6cb4ee' : '#a8e84c');
+                this.spot(q, s, d);
+            }
+        }
+        for (const e of f.enemies) place('enemy', e.color, s * 0.8, { ...e, kind: 'enemy' });
+        this.drawNpcs(ctx, f, P, (_q, n) => seen(n), s);
         // Creador (2026-11-25): la escalera de bajada se marca solo tras descubrirla; si queda
         // fuera del minimapa, una flecha en el borde apunta hacia ella.
         const down = f.dungeonFeatures?.find((d) => d.kind === 'down');
@@ -500,6 +551,7 @@ export class Minimap {
             const b = clampToBox(P(down), px, 12 * scale, py);
             if (!b.outside) drawMarker(ctx, 'quest', b.x, b.y, s * 1.2, DOWN_STAIRS_COLOR);
             else drawEdgeArrow(ctx, b, DOWN_STAIRS_COLOR, scale);
+            this.spot(b, s * 1.2, down);
         }
         drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
     }
@@ -527,6 +579,7 @@ export class Minimap {
             this.canvas.height = py;
         }
         const ctx = this.canvas.getContext('2d')!;
+        this.spots = [];
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = C.fog;
         ctx.fillRect(0, 0, px, py);
@@ -536,9 +589,9 @@ export class Minimap {
             if (!f.interiorGrid) {
                 // JL-217: la barriada es "inside" pero sin interiorGrid (grid muy grande).
                 // Dibuja el minimapa de calles y casas.
-                const base = APART[f.inside];
-                if (base) {
-                    this.drawApart(ctx, f, px, py, uiScale * dpr, base);
+                const apart = apartMap(f.inside);
+                if (apart) {
+                    this.drawApart(ctx, f, px, py, uiScale * dpr, apart);
                     return;
                 }
                 drawLabel(ctx, 'Sin mapa aquí dentro', px / 2, py / 2, 13 * dpr, '#b4a382');
@@ -579,40 +632,39 @@ export class Minimap {
         drawRoute(ctx, f.player, f.route, P, dpr);
         const inBox = (q: { x: number; y: number }): boolean =>
             q.x >= -8 && q.y >= -8 && q.x <= px + 8 && q.y <= py + 8;
-        // UI-PUL-04: iconos algo mayores para que se lean a 220 px.
-        const s = 6.5 * dpr;
+        const s = ICON * uiScale * dpr * iconScale(this.prefs.zoom);
         const seen = (p: { x: number; y: number }): boolean => !st.fog || st.fog.sees(p.x, p.y);
         for (const z of f.stones) {
             const q = P(z);
-            if (inBox(q) && (z.known || seen(z)))
-                drawMarker(ctx, 'stone', q.x, q.y, s, z.known ? C.stone : C.stoneUnknown);
+            if (!inBox(q) || !(z.known || seen(z))) continue;
+            drawMarker(ctx, 'stone', q.x, q.y, s, z.known ? C.stone : C.stoneUnknown);
+            this.spot(q, s, { ...z, kind: 'stone' });
         }
         for (const l of f.loot) {
             const q = P(l);
-            if (inBox(q)) drawMarker(ctx, 'loot', q.x, q.y, s * 0.9, C.loot);
+            if (!inBox(q)) continue;
+            drawMarker(ctx, 'loot', q.x, q.y, s * 0.8, C.loot);
+            this.spot(q, s * 0.8, { ...l, kind: 'loot' });
         }
-        for (const e of f.enemies) {
-            const q = P(e);
-            if (inBox(q)) drawMarker(ctx, 'enemy', q.x, q.y, s, e.color);
-        }
-        for (const n of f.npcs) {
-            const q = P(n);
-            if (!inBox(q) || !seen(n)) continue;
-            drawMarker(ctx, n.merchant ? 'merchant' : 'npc', q.x, q.y, s * 0.85, n.merchant ? C.merchant : C.npc);
-            if (n.marker) drawQuestMark(ctx, n.marker, q.x, q.y, s, C.quest);
-        }
-        for (const fl of st.flags?.list ?? []) {
-            const q = P(fl);
-            if (inBox(q)) drawMarker(ctx, 'flag', q.x, q.y, s, C.flag);
-        }
-        // F09: edificios y puntos de interés del mundo.
-        this.named = [];
+        // F09: edificios y puntos de interés del mundo (debajo de las personas).
         for (const lm of f.landmarks) {
             const q = P(lm);
             if (!inBox(q) || !(lm.known || seen(lm))) continue;
-            drawMarker(ctx, lm.kind as import('./mapDraw').MarkerKind, q.x, q.y, s * 1.1, C.stone);
-            // MAPA-MAZ-01: el nombre al pasar el ratón (en píxeles de CSS).
-            if (lm.name) this.named.push({ x: q.x / dpr, y: q.y / dpr, name: lm.name });
+            drawMarker(ctx, lm.kind as MarkerKind, q.x, q.y, s * 1.1, C.stone);
+            this.spot(q, s * 1.1, lm);
+        }
+        for (const e of f.enemies) {
+            const q = P(e);
+            if (!inBox(q)) continue;
+            drawMarker(ctx, 'enemy', q.x, q.y, s * 0.8, e.color);
+            this.spot(q, s * 0.8, { ...e, kind: 'enemy' });
+        }
+        this.drawNpcs(ctx, f, P, (q, n) => inBox(q) && seen(n), s);
+        for (const fl of st.flags?.list ?? []) {
+            const q = P(fl);
+            if (!inBox(q)) continue;
+            drawMarker(ctx, 'flag', q.x, q.y, s, C.flag);
+            this.spot(q, s, { x: fl.x, y: fl.y, name: fl.name, kind: 'flag' });
         }
         // Jugador: en el centro; la flecha mira hacia donde mira el personaje (MAPA-01).
         drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
@@ -645,9 +697,8 @@ export class Minimap {
             const b = clampToBox(P(f.quest), px, 22 * dpr, py);
             if (!b.outside) drawMarker(ctx, 'quest', b.x, b.y, s * 1.1, C.quest);
             else drawEdgeArrow(ctx, b, C.quest, dpr);
-            this.questTitle = f.quest.label;
-        } else this.questTitle = '';
-        this.canvas.title = this.hover ?? this.questTitle;
+            this.spot(b, s * 1.1, { x: f.quest.x, y: f.quest.y, kind: 'quest', name: f.quest.label });
+        }
     }
 }
 

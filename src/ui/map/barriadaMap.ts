@@ -79,8 +79,8 @@ export function drawBarriadaMinimap(
     // Casas como rectángulos con tejado.
     const casas = barriadaCasas(def);
     for (const casa of casas) {
-        const cx = casa.x + ox;
-        const cy = casa.y + oy;
+        const cx = casa.x;
+        const cy = casa.y;
         const w = 6; // ancho aproximado de la planta
         const d = 5; // fondo aproximado
         ctx.fillStyle = BAR_COLORS.house;

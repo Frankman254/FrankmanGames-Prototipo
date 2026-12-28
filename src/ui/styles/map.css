@@ -523,3 +523,35 @@ body.hud-editing .quest-tracker.behind {
     border-top: 1px solid var(--edge);
     margin-top: 2px;
 }
+
+/* MAPA-02: botones de zoom sobre los mapas grandes. */
+.map-zoom {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.map-zoom-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: var(--br-sm);
+    background: rgba(20, 14, 8, 0.86);
+    color: var(--gold-hi);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.map-zoom-btn:hover {
+    background: rgba(70, 48, 24, 0.95);
+}
+
+.map-zoom-btn:focus-visible {
+    outline: 2px solid var(--gold-hi);
+    outline-offset: 1px;
+}

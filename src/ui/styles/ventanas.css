@@ -2343,10 +2343,6 @@ body:is(.hud-editing, .ui-move-mode) .chat > .hud-grip span {
     min-width: 40px;
     min-height: 30px;
 }
-.hud-itembar.hud-section.folded {
-    height: auto;
-}
-
 /* F29: la barra de desplazamiento ya no cambia las columnas de la mochila al aparecer y
    desaparecer (eso hacía parpadear la rejilla hasta cambiar el tamaño de la ventana). */
 .inv-grid,
@@ -2654,11 +2650,11 @@ img.art-icon-spells {
     right: 2px;
     top: 0;
 }
-.hud-itembar.folded {
-    min-height: 0;
-    height: 0;
-    position: relative;
-    overflow: visible;
+/* Plegada conserva su fila: con altura cero, el botón quedaba fuera de la caja y tapado. */
+.hud-itembar.folded,
+.hud-itembar.hud-section.folded {
+    min-height: 20px;
+    height: auto;
 }
 .hud-itembar.folded .hud-itembar-slots {
     display: none;
@@ -2677,16 +2673,9 @@ img.art-icon-spells {
     cursor: pointer;
 }
 .hud-itembar.folded .hud-itembar-fold {
-    position: absolute;
-    left: -1px;
-    bottom: 1px;
-    width: 12px;
-    height: 12px;
-    font-size: var(--fs-8);
-    opacity: 0.8;
-}
-.hud-itembar.folded .hud-itembar-fold:hover {
-    opacity: 1;
+    width: 34px;
+    height: 18px;
+    flex: none;
     border-color: var(--gold);
 }
 

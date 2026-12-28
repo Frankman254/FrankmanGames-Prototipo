@@ -161,6 +161,12 @@ export class GameHud {
 
         // Barra de acción (abajo, centro): personaje | pociones y hechizos | paneles.
         const bar = h('div.hud-actionbar.hud-bar-zone');
+        // Las pistas («Equípate») se apoyan encima de la barra, mida lo que mida: no la tapan.
+        if (typeof ResizeObserver !== 'undefined')
+            new ResizeObserver(() => {
+                const alto = bar.getBoundingClientRect().height;
+                if (alto > 0) document.documentElement.style.setProperty('--barra-alto', `${Math.round(alto)}px`);
+            }).observe(bar);
         // Estados y mascota, encima de la barra.
         bar.appendChild(h('div.hud-above', null, this.statusRow, this.petBox));
         const row = h('div.hud-slots');

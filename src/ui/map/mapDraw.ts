@@ -293,6 +293,16 @@ export function drawMarker(
 ): void {
     const art = markerImage(kind);
     if (art) {
+        // MAPA-02: base oscura redonda para que el icono se despegue del suelo.
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, s * 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(18,12,8,.62)';
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, s * 0.14);
+        ctx.strokeStyle = 'rgba(240,207,138,.75)';
+        ctx.stroke();
+        ctx.restore();
         ctx.drawImage(art, x - s * 1.7, y - s * 1.7, s * 3.4, s * 3.4);
         return;
     }
@@ -312,10 +322,18 @@ export function drawMarker(
             ctx.closePath();
             break;
         case 'enemy':
-            ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2);
+            ctx.arc(0, 0, s * 0.62, 0, Math.PI * 2);
             break;
         case 'npc':
-            ctx.arc(0, 0, s * 0.75, 0, Math.PI * 2);
+            // MAPA-02: un busto (hombros y cabeza), no un punto.
+            ctx.moveTo(-s, s);
+            ctx.quadraticCurveTo(-s, s * 0.05, 0, s * 0.05);
+            ctx.quadraticCurveTo(s, s * 0.05, s, s);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, -s * 0.45, s * 0.58, 0, Math.PI * 2);
             break;
         case 'merchant':
             ctx.rect(-s * 0.7, -s * 0.7, s * 1.4, s * 1.4);

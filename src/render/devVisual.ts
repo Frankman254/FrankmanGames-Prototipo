@@ -127,7 +127,7 @@ export interface DevVisual {
 }
 
 export const DEV_VISUAL_DEFAULTS: DevVisual = {
-    uiFrame: 'nubes',
+    uiFrame: 'huaca',
     bannerFrame: 'interfaz',
     tonemap: 'aces',
     exposure: 1.3,

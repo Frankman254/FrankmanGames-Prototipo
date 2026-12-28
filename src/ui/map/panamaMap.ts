@@ -25,6 +25,34 @@ export function fitAtlas(a: AtlasDef, w: number, h: number): AtlasFit {
     };
 }
 
+/** Acercamiento sobre el encaje: `k` veces, con la esquina del dibujo en (x, y). */
+export interface AtlasZoom {
+    k: number;
+    x: number;
+    y: number;
+}
+
+export const ATLAS_ZOOM_MAX = 8;
+export const NO_ZOOM: AtlasZoom = { k: 1, x: 0, y: 0 };
+
+/** El dibujo siempre cubre el lienzo: ni se aleja más del encaje ni deja un hueco al arrastrar. */
+export function clampAtlasZoom(z: AtlasZoom, w: number, h: number): AtlasZoom {
+    const k = Math.min(ATLAS_ZOOM_MAX, Math.max(1, z.k));
+    return { k, x: Math.min(0, Math.max(w * (1 - k), z.x)), y: Math.min(0, Math.max(h * (1 - k), z.y)) };
+}
+
+/** Acerca o aleja dejando quieto el punto `p` del lienzo. */
+export function zoomAtlas(z: AtlasZoom, p: Vec, factor: number, w: number, h: number): AtlasZoom {
+    const k = Math.min(ATLAS_ZOOM_MAX, Math.max(1, z.k * factor));
+    const r = k / z.k;
+    return clampAtlasZoom({ k, x: p.x - (p.x - z.x) * r, y: p.y - (p.y - z.y) * r }, w, h);
+}
+
+/** Encaje con el acercamiento ya aplicado. */
+export function zoomedFit(f: AtlasFit, z: AtlasZoom): AtlasFit {
+    return { scale: f.scale * z.k, ox: f.ox * z.k + z.x, oy: f.oy * z.k + z.y };
+}
+
 /** Punto del mundo a píxel: el norte (+Z) queda arriba. */
 export function worldToAtlasView(f: AtlasFit, x: number, z: number): Vec {
     return { x: f.ox + x * f.scale, y: f.oy - z * f.scale };
@@ -76,6 +104,7 @@ export interface PanamaDraw {
     yaw: number;
     sea: string;
     playerColor: string;
+    zoom?: AtlasZoom;
 }
 
 const LAND = '#7d8a4e';
@@ -118,7 +147,8 @@ const rgb = (ctx: CanvasRenderingContext2D, color: string): [number, number, num
 
 export function drawPanama(ctx: CanvasRenderingContext2D, d: PanamaDraw, w: number, h: number): void {
     const a = d.atlas;
-    const f = fitAtlas(a, w, h);
+    const z = d.zoom ?? NO_ZOOM;
+    const f = zoomedFit(fitAtlas(a, w, h), z);
     w = Math.max(1, Math.floor(w));
     h = Math.max(1, Math.floor(h));
     const ids = regionGrid(a, w, h);
@@ -159,7 +189,7 @@ export function drawPanama(ctx: CanvasRenderingContext2D, d: PanamaDraw, w: numb
     }
     tmp.getContext('2d')!.putImageData(img, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(tmp, 0, 0, w, h);
+    ctx.drawImage(tmp, z.x, z.y, w * z.k, h * z.k);
     ctx.imageSmoothingEnabled = true;
     for (const r of a.regions) {
         if (r.kind === 'pais') {
@@ -175,6 +205,6 @@ export function drawPanama(ctx: CanvasRenderingContext2D, d: PanamaDraw, w: numb
     }
     if (d.player) {
         const p = worldToAtlasView(f, d.player.x, d.player.y);
-        drawMarker(ctx, 'player', p.x, p.y, 7, d.playerColor, d.yaw);
+        drawMarker(ctx, 'player', p.x, p.y, 10, d.playerColor, d.yaw);
     }
 }

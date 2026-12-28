@@ -743,10 +743,10 @@ html.relieve .boss-bar:not(.enraged) {
     overflow: visible;
     background: none;
     border: 0 solid transparent;
-    border-image: var(--pieza) 80 / 40px round;
+    border-image: var(--pieza) 80 / 26px round;
 }
 .rotulo.relieve .rot-shine {
-    -webkit-mask-box-image: var(--pieza) 80 / 40px round;
+    -webkit-mask-box-image: var(--pieza) 80 / 26px round;
     background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) -60% 0 / 250%
         100% no-repeat;
     transform: none;

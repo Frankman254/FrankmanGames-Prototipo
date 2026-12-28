@@ -63,8 +63,11 @@ export interface NpcLook {
 const LOOK_RANGE = 8;
 /** Más allá, el cartel del nombre no se lee: deja de dibujarse. */
 const SIGN_RANGE = 22;
-/** Más allá, ni su sombra llega a la pantalla (`shadows.rangeMeters` = 60): fuera de cámara, se para. */
-const ANIMATE_RANGE = 60;
+/** Más allá, el vecino no se dibuja (como las casas de `detail.json`); con margen para no parpadear. */
+const SHOW_RANGE = 90;
+const HIDE_RANGE = 105;
+/** Más allá y fuera de cámara, se para (WIN-02: en el pueblo eran 204 pistas por vecino a la espalda). */
+const ANIMATE_RANGE = 12;
 /**
  * Hueco entre la cabeza y el borde inferior del cartel del nombre (0,85 m de alto). Con la cámara
  * alta, a 0,7 m de centro el cartel tapaba la corona de los PNJ con tocado (La Espeja).
@@ -159,7 +162,7 @@ export class NpcView {
         // Un mapa propio puede traer a alguien que ya existía fuera, y quedarse sin él al borrarlo.
         const here = new Set(world.npcs.map((n) => n.npcId));
         for (const [id, els] of this.npcs)
-            if (els.model.root.isEnabled(false) !== here.has(id)) this.show(els, here.has(id));
+            if (els.model.root.isEnabled(false) && !here.has(id)) this.show(els, false);
         for (const n of world.npcs) {
             let els = this.npcs.get(n.npcId);
             if (!els) {
@@ -170,10 +173,15 @@ export class NpcView {
             els.z = n.pos.y;
             const y = this.ground.sample(els.x, els.z);
             const m = els.model;
-            m.root.position.set(els.x, y, els.z);
             const p = world.player.pos;
             const dx = p.x - els.x;
             const dz = p.y - els.z;
+            // WIN-02: los vecinos de los otros pueblos se repasaban pieza por pieza en cada fotograma.
+            const on = m.root.isEnabled(false);
+            const near = Math.hypot(dx, dz) < (on ? HIDE_RANGE : SHOW_RANGE);
+            if (near !== on) this.show(els, near);
+            if (!near) continue;
+            m.root.position.set(els.x, y, els.z);
             if (dx * dx + dz * dz < LOOK_RANGE * LOOK_RANGE)
                 m.root.rotation.y = npcYawTowardPlayer(els.x, els.z, p.x, p.y);
             // Un clip suelto (mascara, saludo) manda: no se le pisa con el reposo.

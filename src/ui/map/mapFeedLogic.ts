@@ -1,5 +1,5 @@
 import type { LevelColorDef } from '../../data/zonesSchema';
-import { tr } from '../../i18n';
+import { tr, trf } from '../../i18n';
 import { levelColor } from '../../sim/zones';
 import type { MapLandmark, MapStone } from './mapState';
 
@@ -26,16 +26,43 @@ export interface MapEnemyMarkerInput {
     pos: { x: number; y: number };
     level: number;
     state: string;
+    /** Arquetipo, para su nombre (MAPA-02). */
+    def?: { id: string };
 }
 
 export function mapEnemyMarkers(
     enemies: readonly MapEnemyMarkerInput[],
     playerLevel: number,
     colors: readonly LevelColorDef[],
-): Array<{ x: number; y: number; color: string }> {
+    names?: Readonly<Record<string, { name: string } | undefined>>,
+): Array<{ x: number; y: number; color: string; name?: string; level?: number }> {
     return enemies
         .filter((e) => e.state !== 'dead')
-        .map((e) => ({ x: e.pos.x, y: e.pos.y, color: levelColor(e.level - playerLevel, colors) }));
+        .map((e) => {
+            const mark = { x: e.pos.x, y: e.pos.y, color: levelColor(e.level - playerLevel, colors) };
+            const name = e.def && names?.[e.def.id]?.name;
+            return name ? { ...mark, name, level: e.level } : mark;
+        });
+}
+
+/** MAPA-02: lo que la tarjeta de una boca de mazmorra cuenta de ella. */
+export interface DungeonFacts {
+    name: string;
+    entrance: { x: number; y: number };
+    floors: readonly { levelMin: number; levelMax: number }[];
+    key?: { hint: string } | null;
+}
+
+/** Niveles, pisos y de dónde sale la llave de la mazmorra. */
+export function dungeonFacts(d: DungeonFacts): { detail: string; note?: string } {
+    const min = Math.min(...d.floors.map((f) => f.levelMin));
+    const max = Math.max(...d.floors.map((f) => f.levelMax));
+    const detail = trf(d.floors.length === 1 ? 'Niveles {min}–{max} · 1 piso' : 'Niveles {min}–{max} · {pisos} pisos', {
+        min,
+        max,
+        pisos: d.floors.length,
+    });
+    return d.key?.hint ? { detail, note: `${tr('Pide llave.')} ${tr(d.key.hint)}` } : { detail };
 }
 
 /** UI-PUL-01: las Piedras Pintadas llegan al mapa con su nombre en el idioma del jugador. */

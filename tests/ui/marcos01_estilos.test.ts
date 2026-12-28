@@ -71,4 +71,12 @@ describe('MARCOS-01', () => {
         }
         expect(isRelief('nubes')).toBe(false);
     });
+
+    it('MARCOS-03: el marco adornado solo va en ventanas, conversación y barra de hechizos', () => {
+        const css = decor.replace(/\/\*[\s\S]*?\*\//g, '');
+        const framed = [...css.matchAll(/([^{}]+)\{[^{}]*border-image:[^{}]*\}/g)].map((m) => m[1]!).join();
+        for (const c of ['.panel', '.dialogue', '.hud-actionbar']) expect(framed, c).toContain(c);
+        for (const c of ['tooltip', 'minimap', 'chat', 'quest-tracker', 'equip-hint', 'hud-section', 'aim-card'])
+            expect(framed, c).not.toContain(c);
+    });
 });

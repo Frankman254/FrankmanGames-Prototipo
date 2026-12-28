@@ -27,7 +27,7 @@ import {
 } from '../world/barriada';
 import { modelFile } from './modelFiles';
 import { OcclusionPlugin } from './occlusion';
-import { staticMesh } from './staticModels';
+import { hasStaticPiece, staticMesh } from './staticModels';
 import { StreetView } from './streetView';
 import type { LampPost } from './vegetationView';
 
@@ -171,9 +171,12 @@ export class BarriadaView {
                 m4.copyToArray(mats, i * 16);
             });
             for (const p of def.pieces) {
-                const mesh = staticMesh(this.scene, p.piece, `barriada:${kind}:${p.piece}`);
+                // El cocotero solo viene en tres portes, sin la pieza suelta: aquí va el mediano.
+                const loose = hasStaticPiece(p.piece);
+                const mesh = staticMesh(this.scene, loose ? p.piece : `${p.piece}_detalle`, `barriada:${kind}:${p.piece}`);
                 const mat = new StandardMaterial(`barriada-${kind}-${p.piece}`, this.scene);
-                mat.diffuseColor = new Color3(...p.color);
+                // La copa del porte ya trae sus colores.
+                mat.diffuseColor = loose || !p.piece.endsWith('_copa') ? new Color3(...p.color) : Color3.White();
                 mat.specularColor = new Color3(0.03, 0.03, 0.03);
                 mat.backFaceCulling = !p.thin;
                 mat.twoSidedLighting = !!p.thin;

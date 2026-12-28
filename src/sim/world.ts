@@ -2354,7 +2354,8 @@ export class World implements SessionWorld {
     /** `SessionWorld`: barrido del HUD por hueco (el mayor entre el enfriamiento propio y el GCD). */
     hotbarState(): HotbarSlotState[] {
         const p = this.player;
-        const aim = this.aimProvider?.() ?? { point: copy(p.pos), targetId: null };
+        // Con `approachToCast` el alcance no se marca: sin eso, buscar bajo el cursor en cada fotograma sobra.
+        const aim = (!this.approachToCast && this.aimProvider?.()) || { point: p.pos, targetId: null };
         return this.character.spellbook.hotbar.map((spellId) => {
             if (spellId === null) return { spellId, cooldownRemaining: 0, cooldownTotal: 0, affordable: true, inRange: true };
             const s = this.casting.spell(spellId);
@@ -2371,7 +2372,7 @@ export class World implements SessionWorld {
             // Con `approachToCast` (el juego) ni el alcance ni la línea de visión rechazan la
             // pulsación: el personaje se acerca y lanza. El rojo solo avisaría de algo que no pasa
             // (creador 2026-11-24: «la barra sigue poniéndose roja»).
-            const targetId = this.targeting.aimedTarget(s, aim);
+            const targetId = this.approachToCast ? null : this.targeting.aimedTarget(s, aim);
             const inRange =
                 this.approachToCast ||
                 (s.area.type === 'single' && !this.targeting.singleTarget(s, targetId)) ||
