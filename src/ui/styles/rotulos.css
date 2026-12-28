@@ -707,6 +707,177 @@ html.no-ui-anim .rotulo:is([data-frame='nubes'], [data-frame='tembleque']) * {
     animation: none !important;
 }
 
+/* ─── MARCOS-02: avisos con relieve ──────────────────────────────────────── */
+
+/* La placa se abre desde el centro, las alas se descubren desde el texto hacia fuera, el copete cae en su
+   sitio y un brillo recorre el metal. Al irse, las alas se recogen. Las piezas salen de decor.css. */
+.rotulo.relieve,
+html.relieve .boss-bar:not(.enraged) {
+    --rot-hi: var(--metal-hi);
+    --rot-mid: var(--metal-mid);
+    --rot-low: var(--metal-low);
+}
+.rotulo.relieve {
+    --out: calc(var(--rot-time, 4.2s) - 0.95s);
+    min-width: 300px;
+    margin: 58px 150px 22px;
+    padding: 30px 50px 20px;
+    filter: drop-shadow(0 4px 9px rgba(0, 0, 0, 0.55));
+}
+.rotulo.relieve[data-kind='peligro'] {
+    --rot-low: #7a1710;
+}
+.rotulo.relieve :is(.rot-line, .nb-mist) {
+    display: none;
+}
+.rotulo.relieve :is(.rot-plate, .rot-metal) {
+    clip-path: none;
+}
+.rotulo.relieve .rot-plate {
+    inset: 2px;
+    border-radius: 4px;
+}
+.rotulo.relieve .rot-metal {
+    z-index: 1;
+    inset: -8px;
+    overflow: visible;
+    background: none;
+    border: 0 solid transparent;
+    border-image: var(--pieza) 80 / 40px round;
+}
+.rotulo.relieve .rot-shine {
+    -webkit-mask-box-image: var(--pieza) 80 / 40px round;
+    background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) -60% 0 / 250%
+        100% no-repeat;
+    transform: none;
+    animation: rv-brillo 1.7s 0.6s ease-in-out 2 both;
+}
+@keyframes rv-brillo {
+    from {
+        background-position: 130% 0;
+    }
+    to {
+        background-position: -30% 0;
+    }
+}
+.rotulo.relieve .rot-wing {
+    top: calc(50% - 63px);
+    width: 180px;
+    height: 126px;
+    clip-path: none;
+    rotate: none;
+    transform: none;
+    background: var(--ala-i) center / 100% 100% no-repeat;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 33.3%) 100% 0 / 300% 100% no-repeat;
+    mask: linear-gradient(90deg, transparent, #000 33.3%) 100% 0 / 300% 100% no-repeat;
+    animation:
+        rv-abre 0.75s 0.3s cubic-bezier(0.3, 0.1, 0.25, 1) backwards,
+        rv-cierra 0.6s var(--out) ease-in forwards;
+}
+.rotulo.relieve .rot-wing.left {
+    --fuera: 0%;
+    right: calc(100% + 2px);
+}
+.rotulo.relieve .rot-wing.right {
+    --fuera: 100%;
+    left: calc(100% + 2px);
+    background-image: var(--ala-d);
+    -webkit-mask: linear-gradient(270deg, transparent, #000 33.3%) 0 0 / 300% 100% no-repeat;
+    mask: linear-gradient(270deg, transparent, #000 33.3%) 0 0 / 300% 100% no-repeat;
+}
+@keyframes rv-abre {
+    from {
+        -webkit-mask-position: var(--fuera) 0;
+        mask-position: var(--fuera) 0;
+    }
+}
+@keyframes rv-cierra {
+    to {
+        -webkit-mask-position: var(--fuera) 0;
+        mask-position: var(--fuera) 0;
+    }
+}
+/* El mismo brillo, sobre las alas. */
+.rotulo.relieve .rot-wing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    -webkit-mask: var(--ala-i) center / 100% 100% no-repeat;
+    mask: var(--ala-i) center / 100% 100% no-repeat;
+    background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.7) 50%, transparent 58%) 130% 0 / 250%
+        100% no-repeat;
+    animation: rv-brillo 1.7s 0.75s ease-in-out 2 both;
+}
+.rotulo.relieve .rot-wing.right::after {
+    -webkit-mask-image: var(--ala-d);
+    mask-image: var(--ala-d);
+}
+.rv-copete {
+    --w: 230px;
+    position: absolute;
+    z-index: 2;
+    left: calc(50% - var(--w) / 2);
+    top: calc(var(--w) * -0.262);
+    width: var(--w);
+    height: calc(var(--w) * 0.3294);
+    background: var(--copete) center / 100% 100% no-repeat;
+    animation: rv-cae 0.5s 0.12s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes rv-cae {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.7);
+    }
+}
+.rotulo.relieve .rot-art {
+    z-index: 2;
+}
+/* El emblema ocupa el sitio de la gema del copete. */
+.rotulo.relieve .rot-emblem {
+    z-index: 3;
+    left: calc(50% - 18px);
+    top: calc(-60px + var(--copete-y) * 1.353px - 18px);
+    width: 36px;
+    height: 36px;
+}
+.rotulo.relieve .rot-emblem svg {
+    width: 20px;
+    height: 20px;
+}
+.rotulo.relieve .rot-gem {
+    z-index: 3;
+    bottom: -9px;
+}
+.rotulo.relieve .rot-text {
+    z-index: 2;
+}
+
+/* Filigrana y nubes labradas: sin placa, el texto flota en la bruma entre las alas. */
+.rotulo.relieve:is([data-frame='filigrana'], [data-frame='nimbo']) :is(.rot-metal, .rot-plate, .rot-gem) {
+    display: none;
+}
+.rotulo.relieve:is([data-frame='filigrana'], [data-frame='nimbo']) .nb-mist {
+    display: block;
+}
+.rotulo.relieve:is([data-frame='filigrana'], [data-frame='nimbo']) .rot-wing {
+    top: calc(50% - 74px);
+    width: 212px;
+    height: 148px;
+}
+.rotulo.relieve:is([data-frame='filigrana'], [data-frame='nimbo']) .rot-wing.left {
+    right: calc(100% - 34px);
+}
+.rotulo.relieve:is([data-frame='filigrana'], [data-frame='nimbo']) .rot-wing.right {
+    left: calc(100% - 34px);
+}
+.rotulo.relieve:is([data-frame='filigrana'], [data-frame='nimbo']) .rot-text {
+    animation: nb-text-out 0.55s calc(var(--out) + 0.1s) ease-in forwards;
+}
+html.no-ui-anim .rotulo.relieve *,
+html.no-ui-anim .rotulo.relieve *::after {
+    animation: none !important;
+}
+
 /* Muestra en Opciones › Desarrollo. */
 .frame-preview {
     position: relative;

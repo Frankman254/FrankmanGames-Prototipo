@@ -213,3 +213,197 @@
 :root[data-decor]:not([data-theme='claro'], [data-theme='viento']) .equip-hint-card {
     background: color-mix(in srgb, var(--band) 26%, rgba(14, 11, 10, 0.9));
 }
+
+/* ─── MARCOS-02: marcos con relieve ──────────────────────────────────────── */
+
+/* Seis estilos pintados con volumen (`scripts/art/render_marcos.py`). Cada uno trae tres piezas: el marco
+   de nueve trozos, el copete de encima y las alas de los avisos. Las mismas variables sirven a la interfaz
+   (`data-decor`) y a los avisos (`data-frame`); las imágenes solo se cargan cuando el estilo está puesto. */
+
+:root[data-decor='filigrana'] {
+    --marco-canto: #8a5a16;
+}
+:is(:root[data-decor='filigrana'], .rotulo[data-frame='filigrana']) {
+    --pieza: url('../../../assets/art/marcos/filigrana_marco.webp');
+    --copete: url('../../../assets/art/marcos/filigrana_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/filigrana_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/filigrana_ala_d.webp');
+    --metal-hi: #fff0bd;
+    --metal-mid: #d9a441;
+    --metal-low: #6e4315;
+    --copete-y: 30;
+}
+
+:root[data-decor='huaca'] {
+    --marco-canto: #7a4a10;
+}
+:is(:root[data-decor='huaca'], .rotulo[data-frame='huaca']) {
+    --pieza: url('../../../assets/art/marcos/huaca_marco.webp');
+    --copete: url('../../../assets/art/marcos/huaca_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/huaca_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/huaca_ala_d.webp');
+    --metal-hi: #ffe39a;
+    --metal-mid: #cf9330;
+    --metal-low: #5c3608;
+    --copete-y: 28;
+}
+
+:root[data-decor='caoba'] {
+    --marco-canto: #3a1a10;
+}
+:is(:root[data-decor='caoba'], .rotulo[data-frame='caoba']) {
+    --pieza: url('../../../assets/art/marcos/caoba_marco.webp');
+    --copete: url('../../../assets/art/marcos/caoba_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/caoba_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/caoba_ala_d.webp');
+    --metal-hi: #f3dc9a;
+    --metal-mid: #b98f3c;
+    --metal-low: #4a2413;
+    --copete-y: 29;
+}
+
+:root[data-decor='forja'] {
+    --marco-canto: #14181f;
+}
+:is(:root[data-decor='forja'], .rotulo[data-frame='forja']) {
+    --pieza: url('../../../assets/art/marcos/forja_marco.webp');
+    --copete: url('../../../assets/art/marcos/forja_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/forja_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/forja_ala_d.webp');
+    --metal-hi: #ffe7a6;
+    --metal-mid: #8e97a6;
+    --metal-low: #1d232d;
+    --copete-y: 29;
+}
+
+:root[data-decor='nacar'] {
+    --marco-canto: #5f6c80;
+}
+:is(:root[data-decor='nacar'], .rotulo[data-frame='nacar']) {
+    --pieza: url('../../../assets/art/marcos/nacar_marco.webp');
+    --copete: url('../../../assets/art/marcos/nacar_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/nacar_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/nacar_ala_d.webp');
+    --metal-hi: #ffffff;
+    --metal-mid: #b9c6d8;
+    --metal-low: #4d5a70;
+    --copete-y: 43;
+}
+
+:root[data-decor='nimbo'] {
+    --marco-canto: #8a5a16;
+}
+:is(:root[data-decor='nimbo'], .rotulo[data-frame='nimbo']) {
+    --pieza: url('../../../assets/art/marcos/nimbo_marco.webp');
+    --copete: url('../../../assets/art/marcos/nimbo_copete.webp');
+    --ala-i: url('../../../assets/art/marcos/nimbo_ala_i.webp');
+    --ala-d: url('../../../assets/art/marcos/nimbo_ala_d.webp');
+    --metal-hi: #fff4d6;
+    --metal-mid: #dba94a;
+    --metal-low: #74481a;
+    --copete-y: 30;
+}
+
+/* El marco va por encima del borde de la caja y sobresale un poco: no cambia el tamaño de nada. En las
+   ventanas y el chat se pinta en una capa propia, para que la cabecera no lo tape. */
+html.relieve[data-decor][data-decor]
+    :is(
+        .hud-actionbar:not(.split),
+        .hud-section,
+        .hud-pet,
+        .minimap,
+        .world-info:not(.danger),
+        .quest-tracker:not(.ready),
+        .combat-bar,
+        .emote-window,
+        .tooltip,
+        .dialogue,
+        .aim-card,
+        .equip-hint-card
+    ) {
+    --talla: 34px;
+    border-radius: 3px;
+    border-image: var(--pieza) 80 / var(--talla) / calc(var(--talla) * 0.2) round;
+}
+html.relieve[data-decor] :is(.panel, .chat) {
+    --talla: 41px;
+    border-radius: 3px;
+    overflow: visible;
+}
+html.relieve[data-decor] .chat {
+    --talla: 34px;
+    padding: 8px;
+}
+html.relieve[data-decor] :is(.panel, .chat)::after {
+    content: '';
+    position: absolute;
+    z-index: 5;
+    inset: calc(var(--talla) * -0.26 - 1px);
+    border: 0 solid transparent;
+    border-image: var(--pieza) 80 / var(--talla) round;
+    pointer-events: none;
+}
+html.relieve[data-decor] :is(.hud-section, .hud-pet, .tooltip, .equip-hint-card) {
+    --talla: 25px;
+}
+html.relieve[data-decor] .dialogue {
+    --talla: 46px;
+}
+html.relieve[data-decor] .panel-head {
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 45%, rgba(0, 0, 0, 0.32)), var(--band);
+}
+html.relieve[data-decor] .panel-head::before {
+    display: none;
+}
+html.relieve[data-decor] .panel-head::after {
+    height: 2px;
+    background: linear-gradient(90deg, var(--metal-low), var(--metal-hi) 50%, var(--metal-low));
+}
+html.relieve[data-decor] .panel-head h2 {
+    background: none;
+}
+
+/* Copete: sobre la barra de hechizos, las ventanas centradas y la portada. */
+html.relieve[data-decor] .hud-actionbar:not(.split)::before,
+html.relieve[data-decor] .modal.panel::before {
+    content: '';
+    display: block;
+    position: absolute;
+    z-index: 6;
+    inset: auto;
+    left: calc(50% - var(--copete-w) / 2);
+    top: calc(var(--copete-w) * -0.275);
+    width: var(--copete-w);
+    height: calc(var(--copete-w) * 0.3294);
+    border: 0;
+    border-radius: 0;
+    background: var(--copete) center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+html.relieve[data-decor] .hud-actionbar:not(.split) {
+    --copete-w: 112px;
+}
+html.relieve[data-decor] .modal.panel {
+    --copete-w: 170px;
+}
+html.relieve[data-decor] :is(.minimap, .chat, .tooltip, .dialogue, .aim-card, .quest-tracker, .combat-bar)::before {
+    display: none;
+}
+html.relieve[data-decor] :is(.hud-actionbar:not(.split), .minimap) {
+    padding-top: 7px;
+}
+/* Que las esquinas no tapen ni la ✕ ni las coordenadas. */
+html.relieve[data-decor] .panel-close {
+    margin-right: 16px;
+}
+html.relieve[data-decor] .panel > .panel-body {
+    margin-bottom: 7px;
+}
+html.relieve[data-decor] .mm-head {
+    padding-inline: 11px 9px;
+}
+html.relieve[data-decor] :is(.title-rule, .carga-cenefa::after) {
+    height: 56px;
+    background: var(--copete) center / auto 100% no-repeat;
+}

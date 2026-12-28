@@ -8,7 +8,7 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 ## Estilos de la interfaz y chat (2026-12-27)
 
-- Opciones › Desarrollo › «Marcos de la interfaz»: siete estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Nubes») y seis marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo.
+- Opciones › Desarrollo › «Marcos de la interfaz»: trece estilos para toda la interfaz (`src/ui/styles/decor.css`; por defecto «Nubes»), seis de ellos con marco de relieve en imagen (`assets/art/marcos/`, MARCOS-02), y doce marcos de aviso (`src/ui/menus/bannerArt.ts`, `rotulos.css`; por defecto siguen al estilo), con muestra en vivo.
 - Chat: pestañas por canal con Botín y Misiones, filtro de lo que sale en «Todo», líneas iguales seguidas juntas y aviso de no leídos (`src/ui/chatLog.ts`, `src/ui/menus/chat.ts`, `chatLogic.ts`, `data/ui/chat.json`).
 - Sin comprobar en Windows.
 

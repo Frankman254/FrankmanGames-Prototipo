@@ -1,11 +1,13 @@
 // MARCOS-01 (creador, 2026-12-27): estilos de marco para toda la interfaz y marcos de aviso a elegir.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
     BANNER_FRAMES,
     DEV_VISUAL_DEFAULTS,
+    RELIEF_FRAMES,
     UI_FRAMES,
     bannerFrameOf,
+    isRelief,
     normalizeDevVisual,
 } from '../../src/render/devVisual';
 import { cloudArt, curlPath } from '../../src/ui/menus/bannerArt';
@@ -23,7 +25,8 @@ describe('MARCOS-01', () => {
 
     it('cada marco de aviso tiene su dibujo (la placa es la de base)', () => {
         for (const f of BANNER_FRAMES)
-            if (f !== 'interfaz' && f !== 'placa') expect(rotulos, f).toContain(`[data-frame='${f}']`);
+            if (f !== 'interfaz' && f !== 'placa')
+                expect(isRelief(f) ? decor : rotulos, f).toContain(`[data-frame='${f}']`);
     });
 
     it('con «El de la interfaz» el aviso va con el estilo; elegido aparte, manda el elegido', () => {
@@ -52,6 +55,20 @@ describe('MARCOS-01', () => {
 
     it('cada canal del chat tiene su dibujo', () => {
         for (const c of parseChatDef(chatJson).channels)
-            expect(systemIcon((c.id === 'quests' ? 'journal' : `chat_${c.id}`) as SystemIconId)).not.toContain('undefined');
+            expect(systemIcon((c.id === 'quests' ? 'journal' : `chat_${c.id}`) as SystemIconId)).not.toContain(
+                'undefined',
+            );
+    });
+
+    it('MARCOS-02: cada marco con relieve trae sus cuatro piezas y va igual en interfaz y avisos', () => {
+        for (const f of RELIEF_FRAMES) {
+            for (const p of ['marco', 'copete', 'ala_i', 'ala_d']) {
+                expect(existsSync(`assets/art/marcos/${f}_${p}.webp`), `${f}_${p}`).toBe(true);
+                expect(decor).toContain(`assets/art/marcos/${f}_${p}.webp`);
+            }
+            expect(bannerFrameOf({ uiFrame: f, bannerFrame: 'interfaz' })).toBe(f);
+            expect(isRelief(f)).toBe(true);
+        }
+        expect(isRelief('nubes')).toBe(false);
     });
 });

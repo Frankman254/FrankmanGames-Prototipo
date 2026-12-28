@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-27 · MARCOS-02: seis estilos con relieve (Claude coordinador)
+
+- **Seis estilos nuevos** que enmarcan por los cuatro lados ventanas, barra, minimapa, chat, tarjetas y avisos: filigrana, huaca, caoba, forja, nácar y nubes labradas. Se suman a los siete estilos y seis marcos que había; ninguno se quita y el valor por defecto sigue siendo «Nubes».
+- **Avisos:** las alas se descubren desde el centro, el copete cae y un brillo recorre el marco; al cerrar se recogen.
+- **Dibujos propios:** 24 imágenes (unos 0,8 MB) que hace `scripts/art/render_marcos.py` calculando volumen y luz. Registradas en `PROCEDENCIA.md`.
+- La ventana de Opciones recortaba el marco por fuera; con estos estilos ya no.
+- Sin comprobar en Windows. Evidencia: `work/claude-lote29/qa/shots/` (`M_hoja2`, `M_a`, `v2_ventanas`).
+
 ## 2026-12-27 · MARCOS-01 y CHAT-02: estilos para toda la interfaz y chat rehecho (Claude coordinador)
 
 - **Siete estilos** (nubes, oro, mola, pollera, tembleque, sobria y lisa) que cambian a la vez ventanas, barra, minimapa, chat, misiones, tarjetas y pantalla de carga. Por defecto, «Nubes».
@@ -1392,3 +1400,8 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 
 - Cuerpos reparados en `work/codex-manos-malla/`. Los tres cuerpos masculinos tenían dos costuras de 26 bordes abiertos por personaje; se soldaron y se suavizó la flexión de muñeca en los seis modelos. Los modelos alternativos comparten la anatomía continua y el guante de la Diablica se ajusta a la misma superficie. Autoría FrankmanGames y Codex, adaptación propia sobre las bases VRoid CC0 ya registradas.
 - `vanguardia.jpg` y `validacion.log` documentan la comparación antes y después, con las poses vigentes y 144 capturas. La integración de malla se encola antes de CDX-MANOS-01.
+
+## 2026-12-27 · CDX-PJ-06 (Codex)
+
+- Carrera a 1,4 ciclos/s, 4,40 m por ciclo y avance natural propuesto de 6,16 m/s. Se midió 0,34 mm de deslizamiento máximo en apoyo plano en una reproducción del GLB a 600 muestras por ciclo. Los cuerpos activos traían un clip de 0,967 s. Entrega para los seis héroes en `work/codex-cdxpj06/`, con editables Blender y el antes y después en Electron.
+- El injerto conserva las mallas y los otros 17 clips y ya se probó sobre la Vanguardia con las manos reparadas. Pendiente de Claude mantener la cadencia de caminata y revisar capas equipadas y transiciones a cámara de juego. Autoría FrankmanGames y Codex, animación propia del proyecto.

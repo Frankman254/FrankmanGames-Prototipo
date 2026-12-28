@@ -2,8 +2,8 @@
 // peligro). Aquí solo se arma el DOM; el dibujo y el movimiento están en `styles/rotulos.css`.
 // MARCOS-01: el marco se elige en Opciones › Desarrollo; el texto y el emblema son los mismos en todos.
 import { paletteColors, zonePattern } from '../../art/patterns';
-import { bannerFrameOf, devVisual, type BannerFrameId } from '../../render/devVisual';
-import { beadArt, cloudArt } from './bannerArt';
+import { bannerFrameOf, devVisual, isRelief, type BannerFrameId } from '../../render/devVisual';
+import { beadArt, cloudArt, reliefArt } from './bannerArt';
 import { h } from './dom';
 
 export type BannerKind = 'zona' | 'segura' | 'mazmorra' | 'nivel' | 'rango' | 'hazana' | 'mision' | 'peligro';
@@ -67,6 +67,7 @@ export function bannerFrame(
     const art = h('div.rot-art');
     if (style === 'nubes') art.innerHTML = cloudArt();
     else if (style === 'tembleque') art.innerHTML = beadArt();
+    else if (isRelief(style)) art.innerHTML = reliefArt();
     const emblem = h('div.rot-emblem');
     emblem.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${EMBLEMS[kind]}</svg>`;
     const sparks = h('div.rot-sparks');
@@ -78,7 +79,7 @@ export function bannerFrame(
         sparks.append(s);
     }
     const frame = h(
-        'div.rotulo',
+        isRelief(style) ? 'div.rotulo.relieve' : 'div.rotulo',
         { 'data-kind': kind, 'data-frame': style },
         art,
         h('div.rot-wing.left'),

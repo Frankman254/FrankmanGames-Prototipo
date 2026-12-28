@@ -116,7 +116,7 @@ import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
 import { BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
 import { bannerAccent, bannerFrame, placeKind, type BannerKind } from './bannerFrame';
-import { devVisual, onDevVisual } from '../../render/devVisual';
+import { devVisual, isRelief, onDevVisual } from '../../render/devVisual';
 
 export type { Action } from './keybindings';
 export type { GameOptions } from './saveStore';
@@ -1273,7 +1273,12 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     }
 
     // MARCOS-01: el estilo de los marcos se cambia en Opciones › Desarrollo y se ve al momento.
-    onDevVisual((v) => (document.documentElement.dataset['decor'] = v.uiFrame));
+    function applyFrame(): void {
+        const { uiFrame } = devVisual();
+        document.documentElement.dataset['decor'] = uiFrame;
+        document.documentElement.classList.toggle('relieve', isRelief(uiFrame));
+    }
+    onDevVisual(applyFrame);
 
     /** Tema, letra, escalas, opacidad, animaciones, tooltips, ventanas bloqueadas y pantalla completa. */
     function applyLook(o: GameOptions): void {
@@ -1283,7 +1288,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         html.dataset['theme'] = o.theme;
         html.dataset['menuStyle'] = o.menuStyle;
         html.dataset['loadingStyle'] = o.loadingStyle;
-        html.dataset['decor'] = devVisual().uiFrame;
+        applyFrame();
         html.dataset['font'] = o.font;
         html.style.setProperty('--ui-scale', String(uiScale));
         // Los overlays ocupan el viewport sin escalar; sus contenidos sí escalan,

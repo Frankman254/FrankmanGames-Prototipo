@@ -33,7 +33,16 @@ const STYLE_NAMES = {
     plano: 'Plano',
 };
 const MOTION_NAMES = { salta: 'Salta a un lado', sube: 'Sube recto', quieto: 'Casi quieto' };
+const RELIEF_NAMES = {
+    filigrana: 'Filigrana (oro y perlas)',
+    huaca: 'Huaca (oro batido y jade)',
+    caoba: 'Caoba (madera tallada y latón)',
+    forja: 'Forja (balcón de hierro y oro)',
+    nacar: 'Nácar (concha y plata)',
+    nimbo: 'Nubes labradas (oro y rubí)',
+};
 const UI_FRAME_NAMES = {
+    ...RELIEF_NAMES,
     nubes: 'Nubes (volutas doradas)',
     oro: 'Filo de oro',
     mola: 'Mola (triángulos y capas)',
@@ -43,6 +52,7 @@ const UI_FRAME_NAMES = {
     lisa: 'Lisa (sin adornos)',
 };
 const BANNER_NAMES = {
+    ...RELIEF_NAMES,
     interfaz: 'El de la interfaz',
     placa: 'Placa de oro',
     nubes: 'Nubes en espiral (animado)',

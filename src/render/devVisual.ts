@@ -46,17 +46,34 @@ export const CRIT_MARKS = ['filo', 'sol', 'sello', 'letrero', 'clasico', 'ningun
 export type CritMarkStyle = (typeof CRIT_MARKS)[number];
 
 /**
+ * MARCOS-02 (creador, 2026-12-27: «más diseños que se vean de mejor calidad, dejando los actuales»): marcos
+ * con relieve, pintados por `scripts/art/render_marcos.py`. Valen para la interfaz y para los avisos.
+ */
+export const RELIEF_FRAMES = ['filigrana', 'huaca', 'caoba', 'forja', 'nacar', 'nimbo'] as const;
+export type ReliefFrame = (typeof RELIEF_FRAMES)[number];
+export const isRelief = (id: string): id is ReliefFrame => (RELIEF_FRAMES as readonly string[]).includes(id);
+
+/**
  * MARCOS-01 (creador, 2026-12-27): un mismo estilo para ventanas, HUD, chat y minimapa
  * (`ui/styles/decor.css`).
  */
-export const UI_FRAMES = ['oro', 'nubes', 'mola', 'pollera', 'tembleque', 'sobria', 'lisa'] as const;
+export const UI_FRAMES = [...RELIEF_FRAMES, 'oro', 'nubes', 'mola', 'pollera', 'tembleque', 'sobria', 'lisa'] as const;
 export type UiFrame = (typeof UI_FRAMES)[number];
 
 /** Marco de los avisos grandes (`ui/styles/rotulos.css`); `interfaz` = el que va con `uiFrame`. */
-export const BANNER_FRAMES = ['interfaz', 'placa', 'nubes', 'cinta', 'mola', 'tembleque', 'lineas'] as const;
+export const BANNER_FRAMES = [
+    'interfaz',
+    ...RELIEF_FRAMES,
+    'placa',
+    'nubes',
+    'cinta',
+    'mola',
+    'tembleque',
+    'lineas',
+] as const;
 export type BannerFrameId = (typeof BANNER_FRAMES)[number];
 
-const FRAME_OF_UI: Record<UiFrame, Exclude<BannerFrameId, 'interfaz'>> = {
+const FRAME_OF_UI: Record<Exclude<UiFrame, ReliefFrame>, Exclude<BannerFrameId, 'interfaz'>> = {
     oro: 'placa',
     nubes: 'nubes',
     mola: 'mola',
@@ -68,7 +85,7 @@ const FRAME_OF_UI: Record<UiFrame, Exclude<BannerFrameId, 'interfaz'>> = {
 
 /** Marco que llevan de verdad los avisos con estos ajustes. */
 export const bannerFrameOf = (v: Pick<DevVisual, 'uiFrame' | 'bannerFrame'>): Exclude<BannerFrameId, 'interfaz'> =>
-    v.bannerFrame === 'interfaz' ? FRAME_OF_UI[v.uiFrame] : v.bannerFrame;
+    v.bannerFrame !== 'interfaz' ? v.bannerFrame : isRelief(v.uiFrame) ? v.uiFrame : FRAME_OF_UI[v.uiFrame];
 
 export interface DevVisual {
     /** Estilo de los marcos de toda la interfaz. */

@@ -59,9 +59,8 @@ const strokes = (list: Stroke[]): string =>
         })
         .join('');
 
-/** Nubes: bruma detrás del texto, un racimo a cada lado y el rizo de abajo. */
-export function cloudArt(): string {
-    const side = strokes(cloudSide());
+/** Bruma que se junta detrás del texto. */
+export function mistArt(): string {
     const puffs = [
         [50, 50, 62, 78],
         [22, 58, 34, 64],
@@ -75,8 +74,14 @@ export function cloudArt(): string {
                 `<i style="left:${x! - w! / 2}%;top:${y! - hh! / 2}%;width:${w}%;height:${hh}%;--o:${i};--dx:${(x! - 50) * 1.6}px"></i>`,
         )
         .join('');
+    return `<div class="nb-mist">${puffs}</div>`;
+}
+
+/** Nubes: la bruma, un racimo a cada lado y el rizo de abajo. */
+export function cloudArt(): string {
+    const side = strokes(cloudSide());
     return (
-        `<div class="nb-mist">${puffs}</div>` +
+        mistArt() +
         `<svg class="nb-side left" viewBox="0 0 196 124" aria-hidden="true">${side}</svg>` +
         `<svg class="nb-side right" viewBox="0 0 196 124" aria-hidden="true">${side}</svg>` +
         `<svg class="nb-foot" viewBox="0 0 160 30" aria-hidden="true">${strokes(cloudFoot())}</svg>`
@@ -108,3 +113,6 @@ export function beadArt(): string {
         `<svg class="tb-side right" viewBox="0 0 180 100" aria-hidden="true">${side}</svg>`
     );
 }
+
+/** MARCOS-02: marcos con relieve. Las piezas son imágenes (`assets/art/marcos/`) que pone `styles/rotulos.css`. */
+export const reliefArt = (): string => `${mistArt()}<div class="rv-copete"></div>`;
