@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · ESTUDIO-01: catorce canciones con sonido de estudio (Claude coordinador)
+
+- **Mismas canciones, mejor sonido.** Pedasol, Punta Venada, Cambutal, Fonda del camino, Herrera, Iguanera, Chame, islas, pelea en el camino, guardián, «Oro de los hondos» rápida y los avisos de victoria, derrota y peligro: mismas notas, tocadas con instrumentos grabados y mezcla nueva. El creador las comparó con las anteriores y las marcó una por una.
+- Conservan nombre de archivo y volumen. El guardián dura 3 s más y los avisos 0,7 s más, para que se apaguen solos.
+- **Crédito obligatorio** del coro de «Oro de los hondos» rápida, en Opciones › Sonido. Bancos y licencias en `PROCEDENCIA.md`.
+- Pendiente: ajustar cuatro (Choque en la plaza, Ancón, Raíces de la cripta y Donde no llega la luz, rápidas). Las nueve que el creador quiere cambiar siguen como estaban.
+- Sin comprobar en Windows. Evidencia: `work/claude-aud-estudio/musica_antes_y_despues.html`, `work/claude-aud-integrar/`.
+
 ## 2026-12-28 · WIN-02, MAPA-02 y MARCOS-03: pueblos más ligeros, mapa con información y marco solo donde toca (Claude coordinador)
 
 - **Rendimiento.** Villa Raspadura, mismo encuadre, 1920 × 1080, en el Mac y en desarrollo: de 31–35 a 49–50 fps; CPU por cuadro de 28–30 a 19,5 ms; piezas dibujadas de 1.621 a 788. El gasto no era el mundo abierto en sí, sino las plantas y el pasto de alrededor repartidos en demasiadas piezas. También se ahorra en vecinos y peces lejanos y en el repaso de la barra de hechizos. **Sin medir en Windows.**

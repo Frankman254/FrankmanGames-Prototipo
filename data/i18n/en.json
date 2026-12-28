@@ -68,6 +68,8 @@
  "Pulsa un hechizo para comparar sus rangos o arrástralo a la barra. Tu clase empieza con 3 y aprende más al subir de nivel; los pergaminos enseñan otros elementos a cualquier nivel, pero sólo van a la barra con el nivel que piden.": "Click a spell to compare its ranks, or drag it to the bar. Your class starts with 3 and learns more as you level up; scrolls teach other elements at any level, but they only go on the bar at the level they require.",
  "Arrastrar": "Drag",
  "Atajos de teclado": "Keyboard shortcuts",
+ "Créditos de sonido": "Sound credits",
+ "Coro: muestras derivadas de VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), licencia CC BY 4.0, https://doi.org/10.5281/zenodo.1442513; banco epic-choir de thepok. Modificadas para esta música.": "Choir: samples derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), licensed under CC BY 4.0, https://doi.org/10.5281/zenodo.1442513; epic-choir bank by thepok. Modified for this music.",
  "Bajas": "Low",
  "Bajo": "Low",
  "Ballesta": "Crossbow",

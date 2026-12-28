@@ -1,4 +1,5 @@
 // Ventanas modales: pausa, opciones, ranuras de guardado y confirmación.
+import { SOUND_CREDITS } from '../../../audio/credits';
 import { CAMERA_MODES, type CameraMode } from '../../../camera/types';
 import { DEV_INFO_MODES, type DevInfoMode } from '../../perfOverlay';
 import { LANGUAGE_NAMES, LANGUAGES, tr, trf } from '../../../i18n';
@@ -456,6 +457,8 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 ),
                 range('Ambiente', 'ambienceVolume', pct),
                 range('Interfaz', 'uiVolume', pct),
+                h('h4', { text: 'Créditos de sonido' }),
+                ...SOUND_CREDITS.map((text) => h('p.hint', { text })),
             ],
         ],
     ];
