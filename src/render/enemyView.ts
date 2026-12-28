@@ -28,7 +28,7 @@ import { inDetailRange, type DetailDef } from '../world/detail';
 import { devVisual } from './devVisual';
 import { starOutline } from './starOutline';
 import { plateSize, type PlateSize } from './plateSize';
-import { labelInView, stackLabels, topBarCeiling } from './labelStack';
+import { labelInView, nearShrink, stackLabels, topBarCeiling } from './labelStack';
 import { VisualSlide } from './visualSlide';
 
 interface EnemyVisual {
@@ -472,13 +472,15 @@ export class EnemyView {
         if (!camera || !view || plates.length === 0) return;
         const upY = Math.max(0.25, view[5]!);
         const seen = plates.map(({ mesh }) => labelInView(view, mesh.position));
+        const shrink = seen.map(({ depth }) => nearShrink(depth));
+        plates.forEach((p, i) => p.mesh.scaling.setAll(shrink[i]!));
         const lifts = stackLabels(
             seen.map(({ across, up, scale: k }, i) => ({
                 across: across * k,
                 up: up * k,
-                width: plates[i]!.width * k,
-                below: PLATE_HALF * k,
-                above: PLATE_HALF * k,
+                width: plates[i]!.width * shrink[i]! * k,
+                below: PLATE_HALF * shrink[i]! * k,
+                above: PLATE_HALF * shrink[i]! * k,
                 maxDrop: 1.2 * upY * k,
             })),
             2 * upY,

@@ -8,6 +8,7 @@ import {
     type CompendiumZone,
 } from '../../rpg/compendium';
 import { ELEMENTS, type Element } from '../../rpg/contracts';
+import { creatureLabel, creatureNamed, distinctZones, zoneLevels } from './compendiumLabels';
 import type { UiContext } from './context';
 import { button, h } from './dom';
 import { ELEMENT_LABEL, RARITY_LABEL, statLabel, formatModValue } from './format';
@@ -22,6 +23,7 @@ const TABS: ReadonlyArray<[Tab, string]> = [
     ['zones', 'Zonas'],
 ];
 
+const CLIMATE_LABEL: Record<string, string> = { hot: 'Cálido', temperate: 'Templado', cold: 'Frío' };
 const RARITIES: readonly string[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const CATEGORIES: readonly string[] = ['weapon', 'armor', 'jewel', 'consumable', 'scroll', 'petCharm', 'misc'];
 const SLOT_LABELS: Record<string, string> = {
@@ -100,15 +102,17 @@ export class CompendiumPanel extends Panel {
     }
 
     /** Abre la ficha de algo concreto desde otra (enlaces entre fichas). */
-    private go(tab: Tab, name: string): void {
+    private go(tab: Tab, name: string, zone?: string): void {
         const rows: ReadonlyArray<{ id: string; name: string }> = this.data[tab];
-        const row = rows.find((r) => r.name === name);
+        const row =
+            tab === 'creatures' ? creatureNamed(this.data.creatures, name, zone) : rows.find((r) => r.name === name);
         if (!row) return;
         this.tab = tab;
         this.selected[tab] = row.id;
         this.query = '';
         this.search.value = '';
         this.render();
+        this.list.querySelector('.comp-row.on')?.scrollIntoView({ block: 'nearest' });
     }
 
     // ── Filtros ──────────────────────────────────────────────────────────────
@@ -138,7 +142,9 @@ export class CompendiumPanel extends Panel {
         rarSel.value = this.filterRarity;
         rarSel.appendChild(h('option', { value: 'all', text: 'Todas' }));
         for (const rar of RARITIES) {
-            rarSel.appendChild(h('option', { value: rar, text: RARITY_LABEL[rar as keyof typeof RARITY_LABEL] ?? rar }));
+            rarSel.appendChild(
+                h('option', { value: rar, text: RARITY_LABEL[rar as keyof typeof RARITY_LABEL] ?? rar }),
+            );
         }
         rarSel.addEventListener('change', () => {
             this.filterRarity = rarSel.value;
@@ -166,7 +172,7 @@ export class CompendiumPanel extends Panel {
         if (this.tab === 'creatures') {
             shown = this.data.creatures
                 .filter((c) => matchesSearch(c.name, this.query))
-                .map((c) => ({ id: c.id, name: c.name, level: c.level }));
+                .map((c) => ({ id: c.id, name: c.name, level: c.levelMin }));
         } else if (this.tab === 'items') {
             let items = this.data.items.filter((i) => matchesSearch(i.name, this.query));
             if (this.filterCategory !== 'all') items = items.filter((i) => i.category === this.filterCategory);
@@ -178,7 +184,7 @@ export class CompendiumPanel extends Panel {
             }
             shown = items.map((i) => ({ id: i.id, name: i.name, level: i.level, rarity: i.rarity }));
         } else {
-            shown = this.data.zones
+            shown = distinctZones(this.data.zones)
                 .filter((z) => matchesSearch(z.name, this.query))
                 .map((z) => ({ id: z.id, name: z.name, level: z.levelMin }));
         }
@@ -219,11 +225,11 @@ export class CompendiumPanel extends Panel {
     private rowLabel(id: string): string {
         if (this.tab === 'creatures') {
             const c = this.data.creatures.find((x) => x.id === id)!;
-            return `${c.name} · nv. ${c.level}`;
+            return `${creatureLabel(c, this.data.creatures)} · nv. ${c.levelMin}`;
         }
         if (this.tab === 'zones') {
             const z = this.data.zones.find((x) => x.id === id)!;
-            return `${z.name} · ${z.levelMin}–${z.levelMax}`;
+            return `${z.name} · ${zoneLevels(z)}`;
         }
         const i = this.data.items.find((x) => x.id === id)!;
         return `${i.name} · nv. ${i.level}`;
@@ -259,14 +265,14 @@ export class CompendiumPanel extends Panel {
     }
 
     /** Lista de nombres que abren su ficha al pulsarlos. */
-    private links(title: string, names: readonly string[], tab: Tab, empty: string): void {
+    private links(title: string, names: readonly string[], tab: Tab, empty: string, zone?: string): void {
         this.detail.appendChild(h('h4', { text: title }));
         if (names.length === 0) {
             this.detail.appendChild(h('p.hint', { text: empty }));
             return;
         }
         const wrap = h('div.comp-links');
-        for (const n of names) wrap.appendChild(button(n, () => this.go(tab, n), 'small'));
+        for (const n of names) wrap.appendChild(button(n, () => this.go(tab, n, zone), 'small'));
         this.detail.appendChild(wrap);
     }
 
@@ -284,7 +290,7 @@ export class CompendiumPanel extends Panel {
         title.style.color = ELEMENT_COLOR[c.element];
         this.detail.appendChild(title);
         this.facts([
-            ['Nivel', c.levelMin === c.levelMax ? String(c.level) : `${c.levelMin}–${c.levelMax}`],
+            ['Nivel', c.levelMin === c.levelMax ? String(c.levelMin) : `${c.levelMin}–${c.levelMax}`],
             ['Experiencia', String(c.xp)],
             ['Elemento', ELEMENT_LABEL[c.element]],
             ['Vida base', String(c.maxHealth)],
@@ -298,7 +304,15 @@ export class CompendiumPanel extends Panel {
                 : []),
         ]);
         this.renderResists(c);
-        this.links('Zonas', c.zones, 'zones', 'No aparece en ninguna zona del mundo: invocada o de mazmorra.');
+        if (c.zones.length > 0 || c.places.length === 0)
+            this.links('Zonas', c.zones, 'zones', 'Todavía no anda por el mundo.');
+        if (c.places.length > 0) {
+            this.detail.appendChild(h('h4', { text: 'Dónde más sale' }));
+            for (const p of c.places)
+                this.detail.appendChild(
+                    h('div.comp-place', {}, h('span', { text: p.name }), h('span.comp-chance', { text: p.kind })),
+                );
+        }
         this.detail.appendChild(h('h4', { text: 'Botín' }));
         if (c.drops.length === 0) this.detail.appendChild(h('p.hint', { text: 'No suelta objetos.' }));
         const drops = h('div.comp-drops');
@@ -377,9 +391,7 @@ export class CompendiumPanel extends Panel {
         // Botín
         this.links('Lo sueltan', i.droppedBy, 'creatures', 'Ninguna criatura lo suelta.');
         this.detail.appendChild(h('h4', { text: 'Lo venden' }));
-        this.detail.appendChild(
-            h('p.hint', { text: i.soldBy.length > 0 ? i.soldBy.join(', ') : 'Ningún mercader.' }),
-        );
+        this.detail.appendChild(h('p.hint', { text: i.soldBy.length > 0 ? i.soldBy.join(', ') : 'Ningún mercader.' }));
     }
 
     /** Muestra las características posibles con su rango (min–max de cada roll e implicit). */
@@ -414,7 +426,8 @@ export class CompendiumPanel extends Panel {
 
     /** Formatea el rango de una tirada: "Voluntad 3–5" o "Prob. de crítico 1–2 %". */
     private formatRollRange(r: { stat: string; op: 'flat' | 'percent'; min: number; max: number }): string {
-        const one = (v: number): string => formatModValue({ stat: r.stat as any, op: r.op, value: v }).replace(/^\+/, '');
+        const one = (v: number): string =>
+            formatModValue({ stat: r.stat as any, op: r.op, value: v }).replace(/^\+/, '');
         return `${one(r.min)}–${one(r.max)}`;
     }
 
@@ -423,19 +436,23 @@ export class CompendiumPanel extends Panel {
     private zone(z: CompendiumZone): void {
         this.detail.appendChild(h('h3', { text: z.name }));
         this.facts([
-            ['Niveles', `${z.levelMin}–${z.levelMax}`],
-            ['Clima', z.climate],
+            ['Niveles', zoneLevels(z)],
+            ['Clima', CLIMATE_LABEL[z.climate] ?? z.climate],
             ['Segura', z.safe ? 'Sí' : 'No'],
         ]);
-        this.links('Criaturas', z.creatures, 'creatures', 'Sin criaturas.');
+        this.links('Criaturas', z.creatures, 'creatures', 'Sin criaturas.', z.name);
         // Botón "Ver en el mapa"
-        const mapBtn = button('Ver en el mapa', () => {
-            // Cierra el compendio y abre el mapa grande.
-            this.close();
-            // El mapa se abre desde el controlador de menús; emitimos el evento.
-            const event = new CustomEvent('fg:togglePanel', { detail: 'map' });
-            this.ctx.root.dispatchEvent(event);
-        }, 'small');
+        const mapBtn = button(
+            'Ver en el mapa',
+            () => {
+                // Cierra el compendio y abre el mapa grande.
+                this.close();
+                // El mapa se abre desde el controlador de menús; emitimos el evento.
+                const event = new CustomEvent('fg:togglePanel', { detail: 'map' });
+                this.ctx.root.dispatchEvent(event);
+            },
+            'small',
+        );
         mapBtn.classList.add('comp-map-btn');
         this.detail.appendChild(mapBtn);
     }

@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-04: Compendio, mochila y nombres de cerca (Claude coordinador)
+
+- **Compendio (COMPENDIO-01).** 53 criaturas decían «no aparece en ninguna zona». Ahora la ficha nombra la mazmorra, el rincón de la isla, la misión o quien la invoca. Las filas habían perdido su estilo y no se veía cuál estaba elegida: `h()` borraba las clases de la etiqueta cuando también se le pasaba `class`. Clima en español, zonas seguras sin «0–0», nombres repetidos distinguidos por su zona, y el nivel de la lista coincide con el de la ficha.
+- **Tres jefes sin sitio.** Gallote Rey, Tigrillo de Ceniza y Comejenal Mayor están hechos pero no salen en ningún lado; su ficha dice «Todavía no anda por el mundo». Ponerlos lo decide el creador.
+- **Mochila.** Al abrirla por primera vez el personaje salía 1,2 s con los brazos en cruz. Ahora aparece cuando ya tiene su pose.
+- **Nombres de cerca.** A menos de 11 m de la cámara los rótulos de vecinos y criaturas dejan de crecer (`nearShrink`).
+- **Oficios.** El nivel ya no se parte en dos líneas.
+- Misiones: todas las de matar tienen sus criaturas en el mundo o las traen ellas mismas.
+- Evidencia: `work/claude-lote29/qa/shots/d.jpg`, `c4.jpg` (Compendio), `ce.jpg` (nombres, con el tope en 8 m), `l4.jpg` (Oficios y diario) y `mof.jpg` (mochila). Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-03: oficios con herramienta y color de la imagen (Claude coordinador)
 
 - **Oficios (CDX-ANIM-OFI-01).** Los cinco bucles de Codex están en los seis héroes (`assets/models/heroes_vroid/`) y las cuatro herramientas en `herramientas_oficio.glb`. Al trabajar, el héroe guarda el arma y toma pico, hacha, hoz o caña; al parar, moverse, lanzar o caer, el arma vuelve. El clip va en bucle sin asomar el reposo entre golpes, y el sedal sale de la punta de la caña (antes, de un punto sobre la cabeza).
@@ -11,7 +21,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - **Hechizos.** Se cruzaron las 108 descripciones con sus efectos. Se completan tres textos: Furia volcánica no decía que quema, las púas de mangle no decían que apartan y el golpe de escarcha en cono hablaba de un solo objetivo. Las cifras no cambian.
 - Las herramientas de oficio tienen generador y validador (`scripts/blender/herramientas_oficio.py`, `validar_herramientas_oficio.py`).
 - Misiones: se cruzaron cantidades, textos y niveles de todas; no hubo que cambiar nada.
-- Evidencia: `work/claude-lote29/qa/shots/ofi.jpg`, `oz.jpg` y `pe.jpg` (oficios, con el Cazador), `rev.jpg` (color: izquierda Intenso, derecha Limpio) y `cri.jpg` (criaturas). Los seis héroes se miraron en Electron minando o talando (`fe.jpg` y `fef.jpg`); cosechar y pescar, solo con el Cazador. Rótulos: `rb-antes.jpg` y `rb.jpg`, con vecinos; en las criaturas, solo con prueba automática. Sin comprobar en Windows.
+- Evidencia: `work/claude-lote29/qa/shots/ofi.jpg`, `oz.jpg` y `pe.jpg` (oficios, con el Cazador), `rev.jpg` (color: izquierda Intenso, derecha Limpio) y `cri.jpg` (criaturas). Los seis héroes se miraron en Electron minando o talando (`fe.jpg` y `fef.jpg`); cosechar y pescar, solo con el Cazador. Rótulos: `rb-antes.jpg` y `rb.jpg`, con vecinos, y `re.jpg` con criaturas. Sin comprobar en Windows.
 
 ## 2026-12-28 · REVISION-02: mapa sin cuadrado negro y textos de objetos (Claude coordinador)
 

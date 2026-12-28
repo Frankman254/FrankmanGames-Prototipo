@@ -32,7 +32,7 @@ import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import type { HeightField } from '../world/terrain';
 import type { AssetCache } from './assetCache';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
-import { labelInView, stackLabels, topBarCeiling, type StackedLabel } from './labelStack';
+import { labelInView, nearShrink, stackLabels, topBarCeiling, type StackedLabel } from './labelStack';
 import { npcModelAssetId, npcOutfit, npcSignText, npcYawTowardPlayer } from './npcVisualLogic';
 
 interface NpcEls {
@@ -50,6 +50,8 @@ interface NpcEls {
     /** Ancho del cartel pintado y lo que sube para no pisar a otro (ROTULOS-02). */
     signWidth: number;
     lift: number;
+    /** De cerca el cartel encoge para no crecer en pantalla (1: su tamaño). */
+    shrink: number;
     /** Nombre y oficio pintados en el cartel: si cambian, hay que rehacerlo. */
     signKey: string;
 }
@@ -217,6 +219,8 @@ export class NpcView {
             m.setPaused?.(dx * dx + dz * dz > ANIMATE_RANGE * ANIMATE_RANGE && !this.onScreen(m));
             const top = y + m.height + els.lift;
             els.sign.position.set(els.x, top + SIGN_LIFT, els.z);
+            els.sign.scaling.setAll(els.shrink);
+            const above = top + SIGN_LIFT - SIGN_HALF * (1 - els.shrink);
             // El nombre sólo se lee de cerca: a más de 22 m era una llamada por fotograma sin
             // servicio. La moneda del mercader aguanta más (buscas la tienda desde el muelle).
             const d2 = dx * dx + dz * dz;
@@ -228,7 +232,7 @@ export class NpcView {
             if (mk) {
                 const pose = questMarkerPose(this.time, els.phase);
                 // El 3D mide ~1 m: más alto que el dibujo, para no tapar el cartel del nombre.
-                const y = top + SIGN_LIFT + (node ? 1.2 : 0.95) + pose.bob;
+                const y = above + (node ? 1.2 : 0.95) + pose.bob;
                 if (node) {
                     node.setEnabled(true);
                     node.position.set(els.x, y, els.z);
@@ -242,7 +246,7 @@ export class NpcView {
             }
             if (els.coin) {
                 els.coin.setEnabled(mk === null);
-                els.coin.position.set(els.x, top + SIGN_LIFT + 0.8 + Math.sin(this.time * 2) * 0.08, els.z);
+                els.coin.position.set(els.x, above + 0.8 + Math.sin(this.time * 2) * 0.08, els.z);
                 els.coin.rotation.y = this.time * 1.8;
             }
         }
@@ -269,15 +273,17 @@ export class NpcView {
             const signed = els.marker.isEnabled(false) || Object.values(els.marker3d).some((m) => m.isEnabled(false));
             shown.push(els);
             const seen = labelInView(view, { x: p.x, y, z: p.z });
+            els.shrink = nearShrink(seen.depth);
             const k = seen.scale;
+            const half = SIGN_HALF * els.shrink;
             scales.push(k);
             labels.push({
                 across: seen.across * k,
                 up: seen.up * k,
-                width: els.signWidth * k,
-                below: SIGN_HALF * k,
-                above: (signed ? 1.7 * upY : els.coin ? 1.05 * upY : SIGN_HALF) * k,
-                text: SIGN_HALF * k,
+                width: els.signWidth * els.shrink * k,
+                below: half * k,
+                above: (signed ? 1.7 * upY : els.coin ? 1.05 * upY : half) * k,
+                text: half * k,
                 maxDrop: MAX_DROP * upY * k,
             });
         }
@@ -362,7 +368,7 @@ export class NpcView {
         marker.billboardMode = Mesh.BILLBOARDMODE_ALL;
         marker.isPickable = false;
         marker.setEnabled(false);
-        return { model, sign, coin, marker, marker3d: {}, phase: questMarkerPhase(id), x: 0, z: 0, signWidth, lift: 0, signKey };
+        return { model, sign, coin, marker, marker3d: {}, phase: questMarkerPhase(id), x: 0, z: 0, signWidth, lift: 0, shrink: 1, signKey };
     }
 
     /**

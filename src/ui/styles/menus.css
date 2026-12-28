@@ -2452,6 +2452,7 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     background: rgba(var(--accent-rgb), 0.14);
 }
 .job-level {
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 .job-xp {
@@ -2659,6 +2660,12 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     border: 0;
     cursor: pointer;
     text-align: left;
+}
+.comp-place {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 5px;
 }
 .comp-drop:hover {
     background: rgba(var(--accent-rgb), 0.08);

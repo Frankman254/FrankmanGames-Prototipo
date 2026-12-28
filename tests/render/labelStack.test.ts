@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelInView, stackLabels, topBarCeiling, type StackedLabel } from '../../src/render/labelStack';
+import { labelInView, stackLabels, topBarCeiling, type StackedLabel, nearShrink } from '../../src/render/labelStack';
 
 const at = (across: number, up: number, extra: Partial<StackedLabel> = {}): StackedLabel => ({
     across,
@@ -109,5 +109,15 @@ describe('ROTULOS-03: carteles cercanos y lejanos', () => {
 
     it('lo de detrás de la cámara no cuenta', () => {
         expect(labelInView(view, { x: 0, y: 0, z: -4 }).scale).toBe(0);
+    });
+});
+
+describe('REVISION-04: carteles pegados a la cámara', () => {
+    it('de lejos conservan su tamaño y de cerca no crecen más en pantalla', () => {
+        expect(nearShrink(20)).toBe(1);
+        expect(nearShrink(11)).toBe(1);
+        // Lo que ocupa en pantalla es tamaño entre distancia: igual a 2 que a 4 metros.
+        expect(nearShrink(2) / 2).toBeCloseTo(nearShrink(4) / 4);
+        expect(nearShrink(-3)).toBe(1);
     });
 });

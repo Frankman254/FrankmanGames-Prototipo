@@ -231,6 +231,17 @@ export class CharacterPreview {
             this.stats.builds++;
             this.stats.lastBuildMs = performance.now() - t0;
         };
+        // Babylon no mueve las animaciones mientras quedan texturas por cargar: hasta el cuadro
+        // siguiente el modelo está con los brazos en cruz, y no se enseña.
+        const whenPosed = (then: () => void): void => {
+            let loaded = false;
+            const wait = this.scene.onAfterRenderObservable.add(() => {
+                if (loaded) {
+                    this.scene.onAfterRenderObservable.remove(wait);
+                    then();
+                } else loaded = this.scene.getWaitingItemsCount() === 0;
+            });
+        };
         const markReady = (): void => {
             if (this.latest === m) this.canvas.setAttribute('aria-busy', 'false');
             giveTurn();
@@ -239,24 +250,24 @@ export class CharacterPreview {
             // El viejo sigue a la vista mientras el nuevo carga.
             m.root.setEnabled(false);
             this.pending = m;
-            void m.ready.then(
-                () => {
+            const swap = (): void =>
+                whenPosed(() => {
                     show();
                     markReady();
-                },
-                () => {
-                    show();
-                    markReady();
-                },
-            );
+                });
+            void m.ready.then(swap, swap);
         } else {
             show();
-            if (m.ready)
-                void m.ready.then(() => {
-                    frame();
-                    markReady();
-                }, markReady);
-            else markReady();
+            if (m.ready) {
+                m.root.setEnabled(false);
+                const reveal = (): void =>
+                    whenPosed(() => {
+                        if (this.model === m) m.root.setEnabled(true);
+                        frame();
+                        markReady();
+                    });
+                void m.ready.then(reveal, reveal);
+            } else markReady();
         }
     }
 

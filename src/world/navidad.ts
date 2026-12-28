@@ -561,6 +561,18 @@ export function navidadCriaturas(def: NavidadDef = NAVIDAD): Resident[] {
     }));
 }
 
+/** REVISION-04: rincón de la isla donde vive cada criatura suelta, para el Compendio. */
+export function navidadHabitat(def: NavidadDef = NAVIDAD): Map<string, string[]> {
+    const out = new Map<string, string[]>();
+    for (const c of vidaJson.criaturas) {
+        const away = (r: NavidadRincon): number => Math.hypot(c.x - r.x, c.y - r.y) - r.radio;
+        const { nombre } = def.rincones.reduce((a, b) => (away(b) < away(a) ? b : a));
+        const list = out.get(c.tipo) ?? [];
+        if (!list.includes(nombre)) out.set(c.tipo, [...list, nombre]);
+    }
+    return out;
+}
+
 /** Niveles de lo que anda suelto por el pueblo, para el rótulo del sitio. */
 export function navidadNiveles(): { levelMin: number; levelMax: number } {
     const p = NAVIDAD.pueblo;

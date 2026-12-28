@@ -11,6 +11,12 @@ export interface CompendiumDrop {
     chance: number;
 }
 
+export interface CompendiumPlace {
+    name: string;
+    /** Qué clase de sitio es: «Mazmorra» o el nombre de la isla. */
+    kind: string;
+}
+
 export interface CompendiumCreature {
     id: string;
     name: string;
@@ -24,6 +30,8 @@ export interface CompendiumCreature {
     speed: number;
     attackRange: number;
     zones: string[];
+    /** Sitios que no son zonas del mapa: mazmorras y rincones de la isla. */
+    places: CompendiumPlace[];
     drops: CompendiumDrop[];
     gold: { min: number; max: number; chance: number } | null;
     /** Resistencias elementales (porcentaje). Vacío si la criatura no declara ninguna. */
@@ -93,6 +101,8 @@ export interface CompendiumSources {
         safe?: boolean;
         spawns: readonly { archetype: string }[];
     }[];
+    /** Sitios fuera de las zonas del mapa donde sale cada arquetipo. */
+    placesOf?(archetype: string): CompendiumPlace[];
     /** Rango propio de un arquetipo (F20). */
     levelRange?(archetype: string, base: number): { min: number; max: number };
 }
@@ -164,6 +174,7 @@ export function buildCompendium(sources: CompendiumSources): Compendium {
             speed: a?.speed ?? 0,
             attackRange: a?.attack.range ?? 0,
             zones: zonesOf.get(id) ?? [],
+            places: sources.placesOf?.(id) ?? [],
             drops,
             gold: table && table.gold.chance > 0 ? table.gold : null,
             resists,
@@ -205,7 +216,7 @@ export function buildCompendium(sources: CompendiumSources): Compendium {
         creatures: [...new Set(z.spawns.map((s) => content.enemies[s.archetype]?.name ?? s.archetype))],
     }));
     return {
-        creatures: creatures.sort((a, b) => a.level - b.level || byName(a, b)),
+        creatures: creatures.sort((a, b) => a.levelMin - b.levelMin || byName(a, b)),
         items: items.sort(byName),
         zones: zoneRows.sort((a, b) => a.levelMin - b.levelMin || byName(a, b)),
     };

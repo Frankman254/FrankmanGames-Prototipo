@@ -103,3 +103,11 @@ export function labelInView(
     const depth = axis(2);
     return { across: axis(0), up: axis(1), depth, scale: depth > 0.1 ? 10 / depth : 0 };
 }
+
+/** Más cerca que esto, el cartel deja de crecer: pegado a la cámara tapaba media pantalla. */
+const NEAREST = 11;
+
+/** REVISION-04: por cuánto se encoge un cartel a `depth` metros de la cámara. */
+export function nearShrink(depth: number): number {
+    return depth > 0 ? Math.min(1, depth / NEAREST) : 1;
+}

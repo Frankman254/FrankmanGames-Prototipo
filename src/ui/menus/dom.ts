@@ -63,6 +63,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
             if (v === undefined || v === false) continue;
             if (k === 'text') el.append(translatedText(String(v)));
             else if (k === 'html') el.innerHTML = String(v);
+            // Se suma a las clases de la etiqueta: `setAttribute` las borraba.
+            else if (k === 'class') el.classList.add(...String(v).split(' ').filter(Boolean));
             else if (k === 'title' || k === 'placeholder' || k === 'aria-label')
                 setTranslatedAttribute(el, k, String(v));
             else el.setAttribute(k, v === true ? '' : String(v));
