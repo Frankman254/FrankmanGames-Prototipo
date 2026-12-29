@@ -35,7 +35,9 @@ export const DUNGEON_TRACKS = [
     'oro_de_los_hondos_rapida',
 ] as const;
 export type DungeonTrack = (typeof DUNGEON_TRACKS)[number];
-type TrackId = MusicContext | `mazmorra:${DungeonTrack}`;
+/** Cerro Ancón tiene dos canciones (creador, 2026-12-28: «Ponlas» a las dos); al llegar se sortea una. */
+export const ANCON_TRACKS = ['region:ancon', 'region:ancon_danza'] as const;
+type TrackId = MusicContext | `mazmorra:${DungeonTrack}` | (typeof ANCON_TRACKS)[number];
 
 /** Zona no segura → pieza de su región. Las zonas que no estén aquí siguen con la partitura generativa. */
 export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
@@ -127,7 +129,9 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     'region:chame': new URL('../../assets/audio/music/region/chame.ogg?no-inline', import.meta.url).href,
     'region:darien': new URL('../../assets/audio/music/region/darien.ogg?no-inline', import.meta.url).href,
     'region:islas': new URL('../../assets/audio/music/region/islas.ogg?no-inline', import.meta.url).href,
+    // «Niebla en el cerro» y «La Tulivieja baila» (work/claude-aud-estudio/completas.py).
     'region:ancon': new URL('../../assets/audio/music/region/ancon.ogg?no-inline', import.meta.url).href,
+    'region:ancon_danza': new URL('../../assets/audio/music/region/ancon_danza.ogg?no-inline', import.meta.url).href,
 };
 
 /** Bolsa aleatoria: cada pista sale una vez por ciclo y no se repite en el borde. */
@@ -221,6 +225,9 @@ export class ContextMusicPlayer {
     /** Piso cuya canción se sorteó (`undefined` fuera de la mazmorra) y la canción que le tocó. */
     private cryptFloor: number | null | undefined = undefined;
     private cryptTrack: TrackId | null = null;
+    /** Canción que le tocó a Cerro Ancón y cuándo se estuvo allí por última vez. */
+    private anconTrack: TrackId | null = null;
+    private anconAt = -Infinity;
     private switchSeq = 0;
     /** Hay una pista pedida que aún se descarga o decodifica. */
     private loading = false;
@@ -230,7 +237,7 @@ export class ContextMusicPlayer {
     constructor(
         private readonly engine: AudioEngine,
         private readonly fetchFn: typeof fetch = fetch.bind(globalThis),
-        random: () => number = Math.random,
+        private readonly random: () => number = Math.random,
     ) {
         this.dungeon = new DungeonPlaylist(random);
     }
@@ -266,6 +273,13 @@ export class ContextMusicPlayer {
             this.cryptFloor = floor;
             this.cryptTrack = this.dungeon.next();
             newSong = this.wanted === 'crypt';
+        }
+        if (id === 'region:ancon') {
+            const now = this.engine.ctx.currentTime;
+            // Una pelea o una salida corta no cambian la canción: sigue donde iba.
+            if (this.anconTrack === null || (this.wanted !== id && now - this.anconAt >= RESUME_SECONDS))
+                this.anconTrack = ANCON_TRACKS[this.random() < 0.5 ? 0 : 1];
+            this.anconAt = now;
         }
         if (id !== this.wanted || newSong) {
             this.wanted = id;
@@ -309,7 +323,7 @@ export class ContextMusicPlayer {
 
     private async switchTo(id: MusicContext | null): Promise<void> {
         const seq = ++this.switchSeq;
-        const track = id === 'crypt' ? this.cryptTrack : id;
+        const track = id === 'crypt' ? this.cryptTrack : id === 'region:ancon' ? this.anconTrack : id;
         this.loading = track !== null;
         const buffer = track ? await this.buffer(track) : null;
         if (this.wanted !== id || seq !== this.switchSeq) return;

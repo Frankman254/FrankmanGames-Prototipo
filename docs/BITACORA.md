@@ -11,6 +11,13 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - **Sin tocar:** las quemaduras de los monstruos de nivel alto hacen 3 de daño junto a golpes de 500 a 1800, porque su cifra no crece con el nivel. Va a `ACCIONES_CREADOR.md`.
 - Evidencia: `work/claude-lote29/qa/shots/objs.jpg` (Compendio), `jefe.jpg` y `jefe2.jpg` (pelea), `vacio.jpg` (zonas y resumen). Sin comprobar en Windows.
 
+## 2026-12-28 · ESTUDIO-01: las cinco canciones ajustadas (Claude coordinador)
+
+- **Choque en la plaza**, más lenta, más grave y 2 dB más baja («va demasiado rápido, sonidos muy fuertes y chillona»). **Raíces de la cripta** y **Donde no llega la luz**, rápidas, con melodía nueva, una parte de violín y un respiro de marimba.
+- **Cerro Ancón** estrena dos canciones, «Niebla en el cerro» y «La Tulivieja baila». Al llegar se sortea una; una pelea o una salida de menos de dos minutos no la cambian. La zona todavía no tiene áreas en el mapa, así que aún no se oyen jugando.
+- El creador aprobó las muestras y marcó «Ponlas» en las cinco completas. El coro, con crédito en Opciones › Sonido, suena ahora también en «Donde no llega la luz» rápida y «Niebla en el cerro».
+- Prueba nueva: `estudio01_ancon`. Sin comprobar en Windows. Evidencia: `work/claude-aud-estudio/canciones_completas.html`, `work/claude-aud-integrar/`.
+
 ## 2026-12-28 · REVISION-05: una misión de principio a fin, tienda e inglés (Claude coordinador)
 
 - **Misión completa.** «La parranda que no se acaba» (isla de Navidad) se jugó en Electron hasta la entrega: cuenta las bajas, avisa al terminar y paga la recompensa. Para no tardar, a los enemigos se les bajó la vida solo en la prueba. «Entregar» sale ahora la primera del diálogo; antes iba detrás de la charla, y con más de cinco opciones quedaba escondida tras «Ver más».
