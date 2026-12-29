@@ -19,6 +19,7 @@ import { tilePattern, type TileStyle } from '../world/dungeonFloorArt';
 import type { DungeonFloor } from '../world/dungeon';
 import { bentPiece, wallSlots } from './dungeonWalls';
 import type { WallOutline } from '../world/dungeonContour';
+import { liftWallShade, sealNiches, warmCap } from './dungeonKitTouch';
 import { OcclusionPlugin } from './occlusion';
 import { MAX_SCENE_LIGHTS } from './sceneLights';
 import { parseStaticGlb, registerStaticPiece, staticGeometry, staticMesh, type StaticGeometry } from './staticModels';
@@ -49,6 +50,8 @@ const MIN_FLOOR_ALBEDO = 0.39;
  */
 const KIT_SATURATION = 0.72;
 const DARK_KIT_SATURATION = 0.4;
+/** Los muebles, un poco menos: la madera salía naranja encendida. */
+const PROP_SATURATION = 0.5;
 /** Tono del suelo: deja margen para que se note la luz al acercarse sin quemarse junto al jugador. */
 const FLOOR_TINT = 0.86;
 /** Suelos con dibujo que sigue una dirección (vías, alfombra): van en hileras seguidas, no sueltos. */
@@ -119,18 +122,22 @@ export function registerDungeonKit(name: string, data: ArrayBuffer): DungeonKit 
     for (const [piece, g] of pieces) {
         // El suelo sube hasta el mínimo; muros y adornos la mitad (en escala de luz), para no perder el contraste.
         const k = piece.includes('_suelo_') ? gain : Math.sqrt(gain);
-        const sat = gain > 1.5 ? DARK_KIT_SATURATION : KIT_SATURATION;
+        const sat = gain > 1.5 ? DARK_KIT_SATURATION : piece.includes('_prop_') ? PROP_SATURATION : KIT_SATURATION;
         if (g.colors)
             for (let i = 0; i < g.colors.length; i += 4) {
                 const grey = lum(g.colors, i);
                 for (let j = 0; j < 3; j++)
                     g.colors[i + j] = Math.min(1, (grey + (g.colors[i + j]! - grey) * sat) * k) ** (1 / 2.2);
             }
+        if (/_(remate|marco_puerta|esquina_int|esquina_ext)$/.test(piece)) warmCap(g);
         registerStaticPiece(piece, g);
     }
     const wall = pieces.get(`dz_${theme}_muro_a`)!.colors!;
     const stone: Rgb = [0, 0, 0];
     for (let i = 0; i < wall.length; i += 4) for (let j = 0; j < 3; j++) stone[j]! += (wall[i + j]! * 4) / wall.length;
+    for (const [piece, g] of pieces) if (piece.includes('_muro_')) liftWallShade(g, stone);
+    const niche = theme === 'losa' ? pieces.get('dz_losa_muro_c') : undefined;
+    if (niche) registerStaticPiece('dz_losa_muro_c', sealNiches(niche, stone));
     const kit: DungeonKit = {
         theme,
         stone,
@@ -368,7 +375,9 @@ export function buildKitShell(
         );
     }
 
-    const halves = { a: reach(id('muro_a')), b: reach(id('muro_b')), c: reach(id('muro_c')) };
+    // Las tres variantes se alinean por la cara del muro: si se midiera lo que asoman raíces y tuberías,
+    // esa pared quedaría 20 cm hundida, con una ranura negra al pie y juntas abiertas a los lados.
+    const wallHalf = Math.min(reach(id('muro_a')), reach(id('muro_b')), reach(id('muro_c')));
     const outline = floor.outline;
     if (outline) {
         // MAZ-DISENO-01: los muros siguen el contorno redondeado.
@@ -394,8 +403,8 @@ export function buildKitShell(
         };
         for (const slot of wallSlots(outline, ts)) {
             const v = variant();
-            put(id(`muro_${v}`), halves[v], 0, slot, hk);
-            put(id('remate'), halves.a, wallHeight, slot, 1);
+            put(id(`muro_${v}`), wallHalf, 0, slot, hk);
+            put(id('remate'), wallHalf, wallHeight, slot, 1);
         }
     }
     for (const f of outline ? [] : wallFaces(floor)) {
@@ -403,9 +412,9 @@ export function buildKitShell(
         const x = (f.c + 0.5) * ts;
         const z = (f.r + 0.5) * ts;
         const yaw = yawTo(f.dx, f.dz);
-        const off = ts / 2 + WALL_PROUD - halves[v];
+        const off = ts / 2 + WALL_PROUD - wallHalf;
         pieces.add(id(`muro_${v}`), wallMat, matrixAt(x + f.dx * off, 0, z + f.dz * off, yaw, 1, hk, k));
-        const top = ts / 2 + WALL_PROUD - halves.a;
+        const top = ts / 2 + WALL_PROUD - wallHalf;
         pieces.add(id('remate'), wallMat, matrixAt(x + f.dx * top, wallHeight, z + f.dz * top, yaw, 1, 1, k));
     }
     const cornerHalf = reach(id('esquina_ext'));

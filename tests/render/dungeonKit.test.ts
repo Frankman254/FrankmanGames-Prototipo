@@ -58,6 +58,40 @@ describe('kits de mazmorra', () => {
             }
     });
 
+    it('los muros no guardan franjas negras y sus cantos no salen azules', () => {
+        const at = (g: Readonly<{ colors: Float32Array | null }>, i: number) => [0, 1, 2].map((j) => g.colors![i * 4 + j]!);
+        for (const [id] of themes) {
+            for (const v of ['a', 'b', 'c']) {
+                if (id === 'losa' && v === 'c') continue; // La lápida lleva su sombra propia por debajo.
+                const g = staticGeometry(`dz_${id}_muro_${v}`)!;
+                const stone = readyDungeonKit(themes.find(([t]) => t === id)![1].kit)!.stone;
+                const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+                let least = 1;
+                for (let i = 0; i < g.colors!.length / 4; i++) least = Math.min(least, lum(at(g, i)));
+                expect(least, `${id} ${v}`).toBeGreaterThan(lum(stone) * 0.41);
+            }
+            const cap = staticGeometry(`dz_${id}_remate`)!;
+            for (let i = 0; i < cap.colors!.length / 4; i++) {
+                if (cap.normals[i * 3 + 1]! < 0.6) continue;
+                const [r, , b] = at(cap, i);
+                expect(r!, id).toBeGreaterThanOrEqual(b!);
+            }
+        }
+    });
+
+    it('el nicho de la cripta está cerrado por las dos caras del muro', () => {
+        const g = staticGeometry('dz_losa_muro_c')!;
+        for (const side of [1, -1]) {
+            // Vértices de la lápida: tapa el hueco de 0,75 × 1,6 m por delante del fondo.
+            const slab = [...Array(g.positions.length / 3).keys()].filter(
+                (i) => Math.abs(g.positions[i * 3]! - 0.212 * side) < 1e-4 && g.normals[i * 3]! * side > 0.9,
+            );
+            const ys = slab.map((i) => g.positions[i * 3 + 1]!);
+            expect(Math.min(...ys)).toBeLessThan(1.3);
+            expect(Math.max(...ys)).toBeGreaterThan(2.7);
+        }
+    });
+
     it('una sala cerrada lleva una cara por borde y cuatro rincones; un pilar, cuatro cantos', () => {
         const closed = room(['#####', '#...#', '#...#', '#####']);
         expect(wallFaces(closed)).toHaveLength(10);

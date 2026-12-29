@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · MAZ-DISENO-02: rincones feos de las mazmorras (Claude coordinador)
+
+- **Muebles.** Estaban de cara a la pared; ahora miran a la sala. La madera sale menos naranja.
+- **Muros.** Bosque, pantano y otros temas tenían una ranura negra al pie: las paredes con raíces o tuberías quedaban 20 cm hundidas. Ahora todas van alineadas y lo casi negro sube a piedra en sombra.
+- **Nichos de la cripta.** Eran rectángulos negros; ahora llevan una lápida con cruz.
+- **Cantos de los muros.** Salían azul marino; ahora son de piedra.
+- **Escaleras altas.** Se distinguen los peldaños y el arco, que antes eran casi un hueco negro.
+- Los GLB de Codex no se tocan: se corrige al leerlos (`src/render/dungeonKitTouch.ts`) y al montarlos (`dungeonKit.ts`, `dungeonView.ts`). El barril bajo deja de usarse; sigue en el modelo.
+- Dos pruebas nuevas en `tests/render/dungeonKit.test.ts`; la de rompibles nombra ahora dos variantes de barril en vez de tres. Fotos en Electron: `work/claude-lote29/qa/shots/es5.jpg`, `es6.jpg`, `mu.jpg`.
+
 ## 2026-12-29 · LIMITES-01: neblina en la frontera y partidas guardadas dentro de una mazmorra (Claude coordinador)
 
 - **Frontera.** Un banco de neblina espesa tapa Costa Rica y Colombia, donde no se puede entrar (`src/world/limitFog.ts`, `render/limitFogView.ts`). Las costas quedan igual: ahí el límite es el mar.

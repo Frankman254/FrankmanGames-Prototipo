@@ -25,6 +25,7 @@ import {
 import { loadModelContainer } from './modelContainer';
 import { quietInstantiate } from './assetCache';
 import { disposeWithHalo, goldOutline } from './interactOutline';
+import { liftDarks } from './dungeonKitTouch';
 import { hasStaticPiece, staticMesh as libraryMesh, staticTexture } from './staticModels';
 import {
     buildKitShell,
@@ -202,6 +203,9 @@ const MODEL_WALL_HEIGHT = 3.2;
 const TORCH_HEIGHT = 0.62;
 /** Madera de las hojas con los kits: menos encendida, a juego con sus colores. */
 const KIT_DOOR_WOOD: Rgb = [0.36, 0.28, 0.21];
+/** Escaleras altas: sus costados venían casi negros y se leían como un hueco. */
+const STAIR_LIFT = 0.74;
+const TALL_BACK_GLOW: Rgb = [0.62, 0.58, 0.54];
 /** Techo de roca con los kits: oscuro y cálido, que la luz del cielo ya lo enfría. */
 function kitCapColor(kit: DungeonKit): Rgb {
     const l = (kit.stone[0] + kit.stone[1] + kit.stone[2]) / 3;
@@ -456,7 +460,8 @@ export class DungeonFloorView {
             back.position.copyFrom(stairs.position);
             back.rotation.y = t.rotation;
             back.scaling.copyFrom(stairs.scaling);
-            back.material = glow(scene, 'dHoleMat', [0.005, 0.005, 0.01]);
+            // El fondo trae pintados el arco y su hueco: con un poco de luz propia se distinguen.
+            back.material = glow(scene, 'dTallBackMat', TALL_BACK_GLOW);
             // Sin aro en el suelo: lo que se usa lleva el halo dorado (UI-HALO-01).
             goldOutline(stairs);
             tagPickable([stairs, back], { kind });
@@ -865,6 +870,7 @@ export class DungeonFloorView {
         // Las escaleras altas conservan su dibujo, con la piedra del tema.
         for (const t of this.tallStairs) {
             muteColors(t.mesh, 0.15);
+            liftDarks(t.mesh, STAIR_LIFT);
             this.stoneMats.push({ mat: t.mat, k: 1.35 });
         }
         if (this.doorWood) {
@@ -924,7 +930,11 @@ export class DungeonFloorView {
                     : mat(this.scene, `dDecor-${piece}Mat`, [1, 1, 1]);
             mesh.thinInstanceSetBuffer(
                 'matrix',
-                rotatedMatrices(list.map((d) => ({ x: d.pos.x, y: d.y, z: d.pos.y, rot: d.rotation }))),
+                // Los muebles de los kits traen el frente al revés que la utilería base: sin la media
+                // vuelta daban la espalda a la sala.
+                rotatedMatrices(
+                    list.map((d) => ({ x: d.pos.x, y: d.y, z: d.pos.y, rot: d.rotation + (ofKit ? Math.PI : 0) })),
+                ),
                 16,
                 true,
             );
@@ -1113,7 +1123,8 @@ export class DungeonFloorView {
             return mesh;
         };
         const jarVariants = ['d_jarra', 'd_jarra_alta', 'd_jarra_ancha', 'd_jarra_agrietada'] as const;
-        const barrelVariants = ['d_barril', 'd_barril_bajo', 'd_caja'] as const;
+        // Sin `d_barril_bajo`: visto desde arriba era una mancha marrón sin aros.
+        const barrelVariants = ['d_barril', 'd_caja'] as const;
         // Una malla thin-instanced por variante: las familias no comparten matriz.
         const jarMeshes = jarVariants.map((p, k) => make(p, `dJar${k}`, [0.62, 0.36, 0.22], 'barro'));
         const barrelMeshes = barrelVariants.map((p, k) => make(p, `dBarrel${k}`, [0.46, 0.3, 0.17], 'duela'));

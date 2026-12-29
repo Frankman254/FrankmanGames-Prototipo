@@ -19,7 +19,7 @@ const data = loadGameData();
 const def = loadDungeon(data);
 const floor = generateFloor(def, 50);
 const JAR_MESHES = ['dJar0', 'dJar1', 'dJar2', 'dJar3'];
-const BARREL_MESHES = ['dBarrel0', 'dBarrel1', 'dBarrel2'];
+const BARREL_MESHES = ['dBarrel0', 'dBarrel1'];
 
 interface FeatureMeta {
     dungeonFeatures?: Array<{ kind: string; id: string }>;
