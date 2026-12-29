@@ -1,4 +1,4 @@
-// ESTUDIO-01: Cerro Ancón tiene dos canciones; al llegar se sortea una y una pelea no la cambia.
+// ESTUDIO-01: la portada y Cerro Ancón tienen dos canciones; al llegar se sortea una, y en Ancón una pelea no la cambia.
 import { statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ANCON_TRACKS, ContextMusicPlayer, RESUME_SECONDS } from '../../src/audio/contextMusic';
@@ -50,5 +50,17 @@ describe('ESTUDIO-01: Cerro Ancón', () => {
         await m.pon('town');
         m.ctx.currentTime = 320 + RESUME_SECONDS + 1;
         expect(await m.pon('region:ancon')).toBe('region:ancon');
+    });
+});
+
+describe('ESTUDIO-01: portada', () => {
+    it('pueden salir las dos, no cambia mientras se está en ella y se sortea al volver', async () => {
+        let azar = 0;
+        const m = montaje(() => azar);
+        expect(await m.pon('title')).toBe('title');
+        azar = 0.99;
+        expect(await m.pon('title')).toBe('title');
+        await m.pon('town');
+        expect(await m.pon('title')).toBe('title:tambores');
     });
 });

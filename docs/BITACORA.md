@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · ESTUDIO-01: fuera las nueve canciones viejas (Claude coordinador)
+
+- El creador pidió «reemplazar urgentemente las obsoletas». Cambian la portada, Villa Raspadura, el Muelle de Iguanera, Los Santos, Tierras Altas, Darién y las tres normales de la mazmorra. Todas son composiciones nuevas, completas y en bucle.
+- **Portada.** Tiene dos canciones, «El Istmo despierta» y «Tambores del recuerdo»; se sortea una cada vez que se abre.
+- **Aprobadas:** las cuatro de Darién y la mazmorra, completas, y las dos portadas, en muestra. **Provisionales:** «Café y neblina» (Tierras Altas), marcada «Ajustar», y las tres de melodía nueva (Villa Raspadura, Muelle y Los Santos), que el creador aún no ha escuchado.
+- Tierras Altas y Darién todavía no tienen áreas en el mapa, así que aún no se oyen jugando. El coro, con crédito en Opciones › Sonido, suena también en las portadas, Tierras Altas, Darién y «Donde no llega la luz».
+- Prueba nueva: el sorteo de la portada, en `estudio01_ancon`. Sin comprobar en Windows. Evidencia: `work/claude-aud-estudio/`, `work/claude-aud-integrar/qa/`.
+
 ## 2026-12-28 · REVISION-09: ovillo que se perdía, avisos en inglés y textos de objetos (Claude coordinador)
 
 - **Ovillo de regreso.** Al aire libre se gastaba sin hacer nada. Ahora avisa «Solo sirve dentro de una mazmorra» y se queda en la mochila.

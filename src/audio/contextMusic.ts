@@ -37,7 +37,10 @@ export const DUNGEON_TRACKS = [
 export type DungeonTrack = (typeof DUNGEON_TRACKS)[number];
 /** Cerro Ancón tiene dos canciones (creador, 2026-12-28: «Ponlas» a las dos); al llegar se sortea una. */
 export const ANCON_TRACKS = ['region:ancon', 'region:ancon_danza'] as const;
-type TrackId = MusicContext | `mazmorra:${DungeonTrack}` | (typeof ANCON_TRACKS)[number];
+/** La portada tiene dos canciones (creador, 2026-12-28: «Me gustan» las dos); cada vez que se abre se sortea una. */
+export const TITLE_TRACKS = ['title', 'title:tambores'] as const;
+type TrackId =
+    MusicContext | `mazmorra:${DungeonTrack}` | (typeof ANCON_TRACKS)[number] | (typeof TITLE_TRACKS)[number];
 
 /** Zona no segura → pieza de su región. Las zonas que no estén aquí siguen con la partitura generativa. */
 export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
@@ -63,7 +66,7 @@ export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
     ancon: 'ancon',
 };
 
-/** Pueblo (zona `safe`) → su canción. Villa Raspadura y los pueblos sin canción propia suenan «Fiesta en el atrio». */
+/** Pueblo (zona `safe`) → su canción. Villa Raspadura y los pueblos sin canción propia suenan «Domingo en Villa Raspadura». */
 export const TOWN_TRACK: Readonly<Record<string, TownTrack>> = {
     chitri: 'chitri',
     iguanera_muelle: 'iguanera_muelle',
@@ -82,8 +85,12 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     // No incrustar estos archivos largos en el JS: Vite los copia con hash y Electron
     // los carga como los GLB. Los efectos cortos sí siguen inline (vite.config).
     // Las canciones de orquesta van en Ogg/Opus (work/claude-aud-juego-musica/exportar.py).
-    // Creador (2026-12-13, AUD-PUL-01): «usa la A», portada «Saloma y mejorana» en vez de tierra_del_istmo.ogg.
-    title: new URL('../../assets/audio/music/titulo/portada_saloma_y_mejorana.ogg?no-inline', import.meta.url).href,
+    // Creador (2026-12-28): «El Istmo despierta» y «Tambores del recuerdo» en vez de «Saloma y mejorana».
+    title: new URL('../../assets/audio/music/titulo/portada_istmo_despierta.ogg?no-inline', import.meta.url).href,
+    'title:tambores': new URL(
+        '../../assets/audio/music/titulo/portada_tambores_del_recuerdo.ogg?no-inline',
+        import.meta.url,
+    ).href,
     town: new URL('../../assets/audio/music/pueblo/fiesta_en_el_atrio.ogg?no-inline', import.meta.url).href,
     'town:chitri': new URL('../../assets/audio/music/pueblo/chitri.ogg?no-inline', import.meta.url).href,
     'town:iguanera_muelle': new URL('../../assets/audio/music/pueblo/iguanera_muelle.ogg?no-inline', import.meta.url)
@@ -228,6 +235,8 @@ export class ContextMusicPlayer {
     /** Canción que le tocó a Cerro Ancón y cuándo se estuvo allí por última vez. */
     private anconTrack: TrackId | null = null;
     private anconAt = -Infinity;
+    /** Canción sorteada para la portada. */
+    private titleTrack: TrackId = 'title';
     private switchSeq = 0;
     /** Hay una pista pedida que aún se descarga o decodifica. */
     private loading = false;
@@ -281,6 +290,7 @@ export class ContextMusicPlayer {
                 this.anconTrack = ANCON_TRACKS[this.random() < 0.5 ? 0 : 1];
             this.anconAt = now;
         }
+        if (id === 'title' && this.wanted !== id) this.titleTrack = TITLE_TRACKS[this.random() < 0.5 ? 0 : 1];
         if (id !== this.wanted || newSong) {
             this.wanted = id;
             void this.switchTo(id);
@@ -323,7 +333,14 @@ export class ContextMusicPlayer {
 
     private async switchTo(id: MusicContext | null): Promise<void> {
         const seq = ++this.switchSeq;
-        const track = id === 'crypt' ? this.cryptTrack : id === 'region:ancon' ? this.anconTrack : id;
+        const track =
+            id === 'crypt'
+                ? this.cryptTrack
+                : id === 'region:ancon'
+                  ? this.anconTrack
+                  : id === 'title'
+                    ? this.titleTrack
+                    : id;
         this.loading = track !== null;
         const buffer = track ? await this.buffer(track) : null;
         if (this.wanted !== id || seq !== this.switchSeq) return;
