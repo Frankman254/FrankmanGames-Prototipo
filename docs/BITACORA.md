@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · CDX-ICO-10 y CDX-ICO-12: 99 iconos nuevos y fondo por rareza (Claude coordinador)
+
+- **En el juego.** Los 77 objetos sueltos de CDX-ICO-10 y las 22 primeras piezas de conjuntos de CDX-ICO-12, con el acabado Esmalte. Quedan 110 piezas de conjuntos por dibujar.
+- **Fondo por rareza.** Las casillas llenas de la mochila, el equipo, el banco, la tienda y el botín se tiñen con el color de rareza que ya usaba el juego. La Poción de vida suprema se queda con el morado de épica, que es su rareza; Codex proponía dorado.
+- **Marcha de los héroes.** El creador descartó las dos carreras. Se abre MARCHA-02 para probar inclinaciones con referencias.
+- Evidencia: `work/claude-lote29/qa/shots/ic-1.jpg`, `ic-2.jpg`, `ic-3.jpg`.
+
 ## 2026-12-29 · ESTUDIO-01: «Nochebuena en el portal» corregida, en el juego (Claude coordinador)
 
 - El creador pidió el cambio («Sí, cámbiala»). Misma canción, duración y volumen; cambian el tiempo de entrada y la afinación de los instrumentos.
