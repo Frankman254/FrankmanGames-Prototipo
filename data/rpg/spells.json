@@ -2682,7 +2682,7 @@
     },
     "salt_crust": {
       "name": "Costra de salitre",
-      "description": "Endurece tu piel como salitre. Resistencia temporal.",
+      "description": "Endurece tu piel como salitre: durante unos segundos resistes mejor la tierra.",
       "icon": "🧂",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -2988,7 +2988,7 @@
     },
     "frozen_furrow": {
       "name": "Helada del surco",
-      "description": "Carga helada que inmoviliza a los enemigos en su camino.",
+      "description": "Un surco de hielo que avanza en línea e inmoviliza a los enemigos en su camino.",
       "icon": "❄️",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -4292,7 +4292,7 @@
     },
     "magma_ram": {
       "name": "Ariete de magma",
-      "description": "Carga de magma que empuja y quema a los enemigos.",
+      "description": "Una oleada de magma que avanza en línea, empuja a los enemigos y los deja ardiendo.",
       "icon": "🌋",
       "element": "fire",
       "classId": "ember_vanguard",

@@ -2,7 +2,14 @@
 // siguen la costa y el relieve, signos «!»/«?» dibujados y pantalla completa.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { clusterPoints, easeOffsets, spreadOptionsFor, spreadTargets, type SpreadPoint } from '../../src/ui/map/mapSpread';
+import {
+    clusterPoints,
+    easeOffsets,
+    spreadOptionsFor,
+    spreadTargets,
+    thinPoints,
+    type SpreadPoint,
+} from '../../src/ui/map/mapSpread';
 import { WORLD_MAP_ICON } from '../../src/ui/map/worldMap';
 import { areaDepth, buildZoneShapes, chaikin, contour, zoneShapeAt } from '../../src/ui/map/zoneShapes';
 import type { MapZone } from '../../src/ui/map/mapState';
@@ -47,11 +54,20 @@ describe('PN1-16 · separación de iconos', () => {
         expect(WORLD_MAP_ICON).toBeGreaterThan(9);
         const o = spreadOptionsFor(WORLD_MAP_ICON);
         // Personaje junto a la lancha, a 15 px (se pisan): se abren; a 40 px (no se tocan): quietos.
-        const pisan: SpreadPoint[] = [{ id: 'npc:nina', x: 618, y: 488 }, { id: 'lm:lancha', x: 606, y: 497 }];
+        const pisan: SpreadPoint[] = [
+            { id: 'npc:nina', x: 618, y: 488 },
+            { id: 'lm:lancha', x: 606, y: 497 },
+        ];
         const t = spreadTargets(pisan, { x: 612, y: 492 }, o);
-        const d = Math.hypot(618 + t.get('npc:nina')!.x - (606 + t.get('lm:lancha')!.x), 488 + t.get('npc:nina')!.y - (497 + t.get('lm:lancha')!.y));
+        const d = Math.hypot(
+            618 + t.get('npc:nina')!.x - (606 + t.get('lm:lancha')!.x),
+            488 + t.get('npc:nina')!.y - (497 + t.get('lm:lancha')!.y),
+        );
         expect(d).toBeGreaterThanOrEqual(2 * WORLD_MAP_ICON);
-        const lejos: SpreadPoint[] = [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 40, y: 0 }];
+        const lejos: SpreadPoint[] = [
+            { id: 'a', x: 0, y: 0 },
+            { id: 'b', x: 40, y: 0 },
+        ];
         expect(clusterPoints(lejos, o.near)).toHaveLength(2);
     });
 
@@ -202,5 +218,28 @@ describe('PN1-16 · cableado del mapa', () => {
         expect(draw).toMatch(/drawQuestMarker\(/);
         const fn = draw.slice(draw.indexOf('export function drawQuestMark('));
         expect(fn.slice(0, fn.indexOf('\n}'))).not.toMatch(/fillText|strokeText/);
+    });
+});
+
+describe('MAPA-04: huellas que se pisan en el minimapa', () => {
+    it('junta las que se tapan, cuenta cuántas son y deja sueltas las demás', () => {
+        const r = thinPoints(
+            [
+                { x: 0, y: 0 },
+                { x: 5, y: 0 },
+                { x: 40, y: 0 },
+                { x: 0, y: 6 },
+            ],
+            10,
+        );
+        expect(r).toEqual([
+            { at: { x: 0, y: 0 }, count: 3 },
+            { at: { x: 40, y: 0 }, count: 1 },
+        ]);
+    });
+
+    it('no pierde a nadie: la suma de los corros es el total', () => {
+        const pts = Array.from({ length: 60 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 53) % 100 }));
+        expect(thinPoints(pts, 14).reduce((n, k) => n + k.count, 0)).toBe(60);
     });
 });

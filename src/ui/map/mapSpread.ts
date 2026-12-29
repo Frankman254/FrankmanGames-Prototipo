@@ -117,3 +117,18 @@ export function easeOffsets(
     }
     return { offsets, moving };
 }
+
+/**
+ * MAPA-04: iconos del minimapa que se pisan. Queda dibujado el primero de cada corro (el orden de la
+ * lista no cambia entre fotogramas, así que no salta) con cuántos representa.
+ */
+export function thinPoints<T extends Vec>(points: readonly T[], near: number): { at: T; count: number }[] {
+    const kept: { at: T; count: number }[] = [];
+    const near2 = near * near;
+    for (const p of points) {
+        const host = kept.find((k) => (k.at.x - p.x) ** 2 + (k.at.y - p.y) ** 2 < near2);
+        if (host) host.count++;
+        else kept.push({ at: p, count: 1 });
+    }
+    return kept;
+}

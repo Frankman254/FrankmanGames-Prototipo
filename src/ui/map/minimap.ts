@@ -24,6 +24,7 @@ import {
 } from './mapDraw';
 import { apartMap, inApart, type ApartMap } from './apartMaps';
 import { MapCard, type CardTip } from './mapCard';
+import { thinPoints } from './mapSpread';
 import { iconScale, type MapThing, type ThingSpot } from './mapThings';
 import { reliefNeedsUpdate, reliefTile, type ReliefTile } from './minimapRelief';
 import { RedrawGate, pushFrame, pushMinimapItems } from './minimapRedraw';
@@ -442,13 +443,7 @@ export class Minimap {
             drawMarker(ctx, 'loot', q.x, q.y, s * 0.8, C.loot);
             this.spot(q, s * 0.8, { ...l, kind: 'loot' });
         }
-        for (const e of f.enemies) {
-            const q = P(e);
-            if (!inBox(q)) continue;
-            const kind = e.boss ? 'boss' : 'enemy';
-            drawMarker(ctx, kind, q.x, q.y, s * (e.boss ? 1.1 : 0.72), e.color);
-            this.spot(q, s * 0.8, { ...e, kind });
-        }
+        this.drawEnemies(ctx, f, P, inBox, s);
         const at = apart.stone();
         const piedra = P(at);
         if (inBox(piedra)) {
@@ -470,6 +465,30 @@ export class Minimap {
             this.spot(c, s * 1.1, { x: f.quest.x, y: f.quest.y, kind: 'quest', name: f.quest.label });
         }
         drawMarker(ctx, 'player', px / 2, py / 2, s * 1.2, C.player, playerArrowAngle(f, yaw));
+    }
+
+    /** Enemigos: los que se pisarían van en una sola huella con su número; la ficha sigue siendo de cada uno. */
+    private drawEnemies(
+        ctx: CanvasRenderingContext2D,
+        f: MapFrame,
+        P: (p: { x: number; y: number }) => { x: number; y: number },
+        inBox: (q: { x: number; y: number }) => boolean,
+        s: number,
+    ): void {
+        const comunes: { x: number; y: number; color: string }[] = [];
+        const jefes: { x: number; y: number; color: string }[] = [];
+        for (const e of f.enemies) {
+            const q = P(e);
+            if (!inBox(q)) continue;
+            this.spot(q, s * 0.8, { ...e, kind: e.boss ? 'boss' : 'enemy' });
+            (e.boss ? jefes : comunes).push({ ...q, color: e.color });
+        }
+        const r = s * 0.72;
+        for (const { at, count } of thinPoints(comunes, r * 1.9)) {
+            drawMarker(ctx, 'enemy', at.x, at.y, r, at.color);
+            if (count > 1) drawLabel(ctx, String(count), at.x + r * 0.9, at.y + r * 0.8, r * 1.25, '#fff');
+        }
+        for (const q of jefes) drawMarker(ctx, 'boss', q.x, q.y, s * 1.1, q.color);
     }
 
     /** Personajes y mercaderes, con el signo de su misión. */
@@ -653,13 +672,7 @@ export class Minimap {
             drawMarker(ctx, lm.kind as MarkerKind, q.x, q.y, s * 1.1, C.stone);
             this.spot(q, s * 1.1, lm);
         }
-        for (const e of f.enemies) {
-            const q = P(e);
-            if (!inBox(q)) continue;
-            const kind = e.boss ? 'boss' : 'enemy';
-            drawMarker(ctx, kind, q.x, q.y, s * (e.boss ? 1.1 : 0.72), e.color);
-            this.spot(q, s * 0.8, { ...e, kind });
-        }
+        this.drawEnemies(ctx, f, P, inBox, s);
         this.drawNpcs(ctx, f, P, (q, n) => inBox(q) && seen(n), s);
         for (const fl of st.flags?.list ?? []) {
             const q = P(fl);

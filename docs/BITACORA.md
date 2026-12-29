@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-08: textos contra datos, minimapa y bocas de Navidad (Claude coordinador)
+
+- **Bocas de Navidad.** Entre el arco y su fondo negro quedaba un hueco: se veía el paisaje y el clic pasaba de largo. El fondo entra ahora en el arco.
+- **Minimapa (MAPA-04).** Las huellas de enemigos que se pisan se dibujan como una sola con su número. Los jefes siguen aparte y la ficha al pasar el ratón sigue siendo la de cada enemigo.
+- **Misiones.** Se compararon los textos de las 55 con sus datos. «Satos en el muelle» mandaba al sur y los satos están al sureste del campamento: corregido en español e inglés.
+- **Hechizos.** Se compararon las 108 descripciones con sus efectos. «Helada del surco» y «Ariete de magma» decían «Carga», pero son golpes en línea que no mueven al héroe, como dice la tabla de diseño; «Costra de salitre» no decía a qué resiste. Solo cambian textos.
+- Evidencia: `work/claude-lote29/qa/shots/bs.jpg` (bocas) y `mm.jpg` (minimapa). Sin comprobar en Windows.
+
 ## 2026-12-28 · CDX-NAV-03, CDX-PNJ-01 y CDX-PJ-07 en el juego (Claude)
 
 - La isla de Navidad usa los doce bichos propios de Codex y tres bocas de mazmorra distintas. En juego se subió el tamaño del Sapito (×1,5) y del Rey de Barro (×1,3), que de lejos no se leían.

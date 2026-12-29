@@ -231,6 +231,13 @@ export class NavidadView {
         if (boca.isDisposed()) return;
         const puerta = boca.getChildMeshes();
         for (const m of puerta) if (/d_entrada$|d_entrada_runa/.test(m.name)) m.setEnabled(false);
+        // El fondo negro entra en el arco: detrás quedaba un hueco que se veía y por el que se colaba el clic.
+        const fondo = puerta.find((m) => /d_entrada_boca$/.test(m.name));
+        if (fondo) {
+            fondo.unfreezeWorldMatrix();
+            fondo.position.x += 0.5;
+            fondo.scaling.set(1, 1.1, 1.45);
+        }
         const giro = new TransformNode(`${boca.name}:portal`, this.scene);
         giro.parent = boca;
         // La fachada del modelo mira a −Y de Blender; la de la boca, a su +X.
