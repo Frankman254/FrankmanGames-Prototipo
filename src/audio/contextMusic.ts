@@ -24,6 +24,7 @@ export type MusicContext =
     | 'guardian'
     | 'field_fight'
     | 'navidad'
+    | 'navidad_fight'
     | `region:${RegionTrack}`;
 /** Canciones propias de la mazmorra: misterio, desesperanza y combate, normal y rápida (work/claude-audpul01/mazmorra_v1/). */
 export const DUNGEON_TRACKS = [
@@ -127,6 +128,8 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     guardian: new URL('../../assets/audio/music/guardian/musica1_propia.ogg?no-inline', import.meta.url).href,
     // PROPUESTA (2026-12-24): «Nochebuena en el portal», mapa de Navidad.
     navidad: new URL('../../assets/audio/music/navidad/nochebuena_en_el_portal.ogg?no-inline', import.meta.url).href,
+    // Creador (2026-12-29): la canción navideña nueva suena «en las peleas» de la isla. Nombre provisional.
+    navidad_fight: new URL('../../assets/audio/music/navidad/pelea_navidad.ogg?no-inline', import.meta.url).href,
     field_fight: new URL('../../assets/audio/music/region/campo_pelea.ogg?no-inline', import.meta.url).href,
     'region:los_santos': new URL('../../assets/audio/music/region/los_santos.ogg?no-inline', import.meta.url).href,
     'region:herrera': new URL('../../assets/audio/music/region/herrera.ogg?no-inline', import.meta.url).href,
@@ -176,7 +179,7 @@ const CROSSFADE_TC = CROSSFADE_DURATION / 5;
 /** Si se vuelve a una canción antes de este tiempo (s), sigue donde iba: una pelea no la rebobina. */
 export const RESUME_SECONDS = 120;
 /** Las que siempre empiezan por su entrada. */
-const FROM_START: ReadonlySet<string> = new Set(['title', 'guardian', 'town_fight', 'field_fight']);
+const FROM_START: ReadonlySet<string> = new Set(['title', 'guardian', 'town_fight', 'field_fight', 'navidad_fight']);
 /** Pistas decodificadas que se guardan a la vez: dos minutos en estéreo ocupan unos 46 MB. */
 export const MAX_BUFFERS = 4;
 /** Nivel de la música de fondo mientras suena un aviso (victoria, derrota, peligro). */
@@ -206,7 +209,7 @@ export function musicContext(
         return own ? `town:${own}` : 'town';
     }
     // El mapa de Navidad es un sitio aparte (scenes/houseScene.ts), no una zona del mundo.
-    if (zone === 'navidad') return 'navidad';
+    if (zone === 'navidad') return fighting ? 'navidad_fight' : 'navidad';
     // Creador (2026-11-22): cada región con su música propia, y pelea en el camino fuera de los pueblos.
     const region = zone ? REGION_TRACK[zone] : undefined;
     if (region) return fighting ? 'field_fight' : `region:${region}`;

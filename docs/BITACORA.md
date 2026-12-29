@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: canción nueva en las peleas de la isla de Navidad (Claude coordinador)
+
+- **En el juego.** La canción navideña nueva, todavía sin nombre, suena al pelear en la isla («si en las peleas»). Al acabar la pelea, «Nochebuena en el portal» sigue donde iba. En los pisos de mazmorra no cambia nada.
+- **«Nochebuena en el portal», segunda corrección, fuera del juego.** El creador seguía oyendo notas desfasadas: los instrumentos de arco y viento tardaban entre 40 y 300 ms en oírse, y el contrabajo estaba hasta 35 centésimas bajo. Cada nota se adelanta lo que tarda (máximo 140 ms) y se corrige la afinación.
+- **Parecida al mp3, tercera versión, fuera del juego.** Sigue las fases de volumen y densidad de la referencia, sin el limitador que distorsionaba. Melodía, acordes y figuras propios: la coincidencia de acordes compás a compás es 0,07 sobre 1.
+- **Ambiente de la plaza.** Los sonidos sintéticos no gustaron («muy roboticos»). Hay lista de grabaciones reales CC0 de Freesound; no se ha bajado ninguna.
+- Evidencia: `work/claude-aud-estudio/navidad_ajustes2.html`, `work/claude-aud-integrar/qa/musica5.js`.
+
 ## 2026-12-29 · ESTUDIO-01: ajustes de la isla de Navidad, para escuchar (Claude coordinador)
 
 - Al creador le gusta la canción navideña nueva; falta que diga dónde va. Pidió tres ajustes, hechos y todavía fuera del juego.

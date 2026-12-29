@@ -48,17 +48,34 @@ function montaje() {
 describe('AUD-PUL-02', () => {
     it('la Navidad tiene canción y lecho propios, de día y de noche', () => {
         expect(musicContext('game', null, false, false, false, 'navidad')).toBe('navidad');
+        // Creador (2026-12-29): la canción navideña nueva, en las peleas de la isla.
+        expect(musicContext('game', null, false, false, true, 'navidad')).toBe('navidad_fight');
         const amb = loadAudioData().ambience;
         for (const day of [0, 1]) {
             const l = ambienceLayers(amb, { zone: 'navidad', dungeon: null }, day);
             expect(l.beds['navidad_plaza']).toBe(1);
             expect(l.outdoor).toBe(0);
         }
-        for (const f of ['music/navidad/nochebuena_en_el_portal', 'ambience/navidad_plaza']) {
+        for (const f of [
+            'music/navidad/nochebuena_en_el_portal',
+            'music/navidad/pelea_navidad',
+            'ambience/navidad_plaza',
+        ]) {
             const b = readFileSync(`assets/audio/${f}.ogg`);
             expect(b.subarray(0, 4).toString('ascii'), f).toBe('OggS');
             expect(b.subarray(0, 64).includes(Buffer.from('OpusHead')), f).toBe(true);
         }
+    });
+
+    it('la pelea de la isla cambia de canción y al acabar «Nochebuena» sigue donde iba', async () => {
+        const m = montaje();
+        await m.pon('navidad');
+        m.ctx.currentTime = 30;
+        await m.pon('navidad_fight');
+        expect(m.player.activeTrack).toBe('navidad_fight');
+        m.ctx.currentTime = 50;
+        await m.pon('navidad');
+        expect(m.inicios).toEqual([0, 0, 30]);
     });
 
     it('mientras carga la siguiente pista no asoma la partitura generativa', async () => {
