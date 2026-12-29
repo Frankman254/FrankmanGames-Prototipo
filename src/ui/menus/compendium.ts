@@ -276,6 +276,14 @@ export class CompendiumPanel extends Panel {
         this.detail.appendChild(wrap);
     }
 
+    private places(title: string, places: CompendiumItem['places']): void {
+        this.detail.appendChild(h('h4', { text: title }));
+        for (const p of places)
+            this.detail.appendChild(
+                h('div.comp-place', {}, h('span', { text: p.name }), h('span.comp-chance', { text: p.kind })),
+            );
+    }
+
     private facts(rows: ReadonlyArray<[string, string]>): void {
         const dl = h('dl.comp-facts');
         for (const [k, v] of rows) dl.append(h('dt', { text: k }), h('dd', { text: v }));
@@ -307,11 +315,7 @@ export class CompendiumPanel extends Panel {
         if (c.zones.length > 0 || c.places.length === 0)
             this.links('Zonas', c.zones, 'zones', 'Todavía no anda por el mundo.');
         if (c.places.length > 0) {
-            this.detail.appendChild(h('h4', { text: 'Dónde más sale' }));
-            for (const p of c.places)
-                this.detail.appendChild(
-                    h('div.comp-place', {}, h('span', { text: p.name }), h('span.comp-chance', { text: p.kind })),
-                );
+            this.places('Dónde más sale', c.places);
         }
         this.detail.appendChild(h('h4', { text: 'Botín' }));
         if (c.drops.length === 0) this.detail.appendChild(h('p.hint', { text: 'No suelta objetos.' }));
@@ -389,6 +393,11 @@ export class CompendiumPanel extends Panel {
             }
         }
         // Botín
+        if (!i.droppedBy.length && !i.soldBy.length && !i.places.length) {
+            this.detail.appendChild(h('p.hint', { text: 'Todavía no se consigue en el mundo.' }));
+            return;
+        }
+        if (i.places.length > 0) this.places('Cómo se consigue', i.places);
         this.links('Lo sueltan', i.droppedBy, 'creatures', 'Ninguna criatura lo suelta.');
         this.detail.appendChild(h('h4', { text: 'Lo venden' }));
         this.detail.appendChild(h('p.hint', { text: i.soldBy.length > 0 ? i.soldBy.join(', ') : 'Ningún mercader.' }));

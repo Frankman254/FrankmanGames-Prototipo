@@ -2,15 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { buildCompendium } from '../../src/rpg/compendium';
 import { loadDungeons } from '../../src/data/dungeonSchema';
-import { creaturePlaces } from '../../src/ui/menus/compendiumPlaces';
+import { creaturePlaces, itemPlaces } from '../../src/ui/menus/compendiumPlaces';
 import { creatureLabel, creatureNamed, distinctZones, zoneLevels } from '../../src/ui/menus/compendiumLabels';
 
 const data = loadGameData();
+const dungeons = loadDungeons(data);
 const comp = buildCompendium({
     content: data.rpg,
     archetypes: data.enemies.archetypes,
     zones: data.zones.zones,
-    placesOf: creaturePlaces(data, loadDungeons(data)),
+    placesOf: creaturePlaces(data, dungeons),
+    itemPlacesOf: itemPlaces(data, dungeons),
 });
 
 describe('REVISION-04: el Compendio no repite filas', () => {
@@ -43,5 +45,19 @@ describe('REVISION-04: el Compendio no repite filas', () => {
         expect(lost.sort()).toEqual(['ash_alpha', 'comejenal_mayor', 'gallote_rey']);
         const boss = comp.creatures.find((c) => c.id === 'papa_nico')!;
         expect(boss.places).toEqual([{ name: 'La fiesta bajo la cumbre', kind: 'Mazmorra' }]);
+    });
+});
+
+describe('REVISION-06: el Compendio dice de dónde sale cada objeto', () => {
+    const item = (id: string) => comp.items.find((i) => i.id === id)!;
+
+    it('nombra oficio, pesca y misión', () => {
+        expect(item('storm_orb').places.some((p) => p.kind === 'Se fabrica')).toBe(true);
+        expect(item('fish_storm_eel').places.some((p) => p.kind.startsWith('Pesca'))).toBe(true);
+        expect(item('q_pesa_chabela').places.map((p) => p.name)).toEqual([data.rpg.quests.a1_duendes!.name]);
+    });
+
+    it('no enseña nada de pruebas', () => {
+        expect(comp.items.filter((i) => /prueba/i.test(i.name) || i.soldBy.some((s) => /prueba/i.test(s)))).toEqual([]);
     });
 });

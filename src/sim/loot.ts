@@ -203,7 +203,8 @@ export class LootSystem {
             if (isSummon) continue;
 
             let rewardedXp = 0;
-            if (a.xp > 0) {
+            // Al nivel máximo la XP se pierde (`addXp`): ni se anuncia ni se suma al resumen del combate.
+            if (a.xp > 0 && this.host.character.level < this.host.content.progression.maxLevel) {
                 const before = this.host.character.level;
                 const gInfo = this.groupInfo(e, a.level);
                 const gained = rewardXp(

@@ -71,6 +71,8 @@ Ninguna se activa en el juego sin tu visto bueno.
 | **Ya en el juego, provisional:** cuatro hechizos del Cazador tardan más en volver, para cumplir tu regla de daño por enfriamiento: Carcaj final 27,5 s (antes 20), Horno de mangle 12,5 s (antes 9), Flecha de relámpago 10 s (antes 8) y Flecha de pólvora 8 s (antes 7) | BAR-02 | Si las cifras te sirven |
 | **Decisión nueva:** ya no hay un árbol encima del personaje al llegar a la Piedra de Villa Raspadura. Las demás Piedras no se han revisado | VILLA-01 | Si reviso y despejo también las demás |
 | **Ya en el juego, provisional:** los diez kits de mazmorra de Codex, uno por piso y vuelta a empezar cada diez: cripta de losa, osario, casona, bodega, bosque, mina, túnel, pantano, huaca y lava | CDX-MAZ-01…10 | Si apruebas el aspecto de cada tema, sus adornos y el color de las puertas |
+| **Decisión nueva:** las quemaduras y otros daños por segundo de los monstruos no crecen con su nivel. Papá Nico golpea de 500 a 1800 y su quemadura hace 3 | REVISION-06 | Si el daño por segundo crece con el nivel como los golpes |
+| **Decisión nueva:** hay objetos que hoy no salen en ningún sitio: el conjunto de la Iguanera, las huacas y los pergaminos Eco del instante y Égida quieta, entre otros. El Compendio lo dice | REVISION-06 | De dónde sale cada uno |
 | **Decisión nueva:** con aguacero, la luz azulada pone la piedra de un azul muy fuerte | VILLA-01 | Si lo suavizo |
 
 # Probar en el juego

@@ -86,7 +86,7 @@ import type { FileId } from './editor/doc';
 import { PerfOverlay } from './ui/perfOverlay';
 import { DevConsolePanel, devLog, notice } from './ui/devConsole';
 import { buildCompendium } from './rpg/compendium';
-import { creaturePlaces } from './ui/menus/compendiumPlaces';
+import { creaturePlaces, itemPlaces } from './ui/menus/compendiumPlaces';
 import { DEV_KIT_KEY, grantDevMount } from './rpg/devMount';
 import { grantAllItems } from './rpg/devItems';
 import { forceDeath, exhaustPulse, forceDeathAndExhaust } from './rpg/devDeath';
@@ -926,6 +926,7 @@ const menus = benchMode
               archetypes: data.enemies.archetypes,
               zones: data.zones.zones,
               placesOf: creaturePlaces(data, dungeons),
+              itemPlacesOf: itemPlaces(data, dungeons),
               ...(data.zones.archetypeLevels
                   ? { levelRange: (id: string, base: number) => levelRangeOf(data.zones.archetypeLevels!, id, base) }
                   : {}),

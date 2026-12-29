@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-06: de dónde sale cada objeto y pelea con Papá Nico (Claude coordinador)
+
+- **Compendio (COMPENDIO-02).** Cada objeto dice cómo se consigue: se recoge, se fabrica, se pesca, sale de un cofre o lo da una misión. Si no hay forma, dice «Todavía no se consigue en el mundo.». Las seis monturas de prueba y el «Buhonero de pruebas» ya no salen.
+- **Papá Nico.** Se peleó en Electron, con el Cazador a nivel 200 sin armadura y curándolo desde la prueba. El jefe avisa sus golpes, cae, cumple la misión y da su cofre.
+- **Zonas de hechizo.** En las mazmorras se dibujaban también sobre el negro de fuera de la sala. Una tapa invisible (`buildVoidMask`, en `dungeonView.ts`) las corta en el muro.
+- **Experiencia.** Al nivel máximo ya no se anuncia XP que no se gana, ni en el chat ni en el resumen del botín.
+- **Sin tocar:** las quemaduras de los monstruos de nivel alto hacen 3 de daño junto a golpes de 500 a 1800, porque su cifra no crece con el nivel. Va a `ACCIONES_CREADOR.md`.
+- Evidencia: `work/claude-lote29/qa/shots/objs.jpg` (Compendio), `jefe.jpg` y `jefe2.jpg` (pelea), `vacio.jpg` (zonas y resumen). Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-05: una misión de principio a fin, tienda e inglés (Claude coordinador)
 
 - **Misión completa.** «La parranda que no se acaba» (isla de Navidad) se jugó en Electron hasta la entrega: cuenta las bajas, avisa al terminar y paga la recompensa. Para no tardar, a los enemigos se les bajó la vida solo en la prueba. «Entregar» sale ahora la primera del diálogo; antes iba detrás de la charla, y con más de cinco opciones quedaba escondida tras «Ver más».

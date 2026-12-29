@@ -654,5 +654,12 @@
   "Tembleque": "Tembleque",
   "Abanico": "Fan",
   "Cañas": "Canes",
-  "Ve al {place} del pueblo para fabricar.": "Go to the {place} in town to craft."
+  "Ve al {place} del pueblo para fabricar.": "Go to the {place} in town to craft.",
+  "Se fabrica": "Crafted",
+  "Se recoge": "Gathered",
+  "Pesca de noche": "Night fishing",
+  "Recompensa": "Reward",
+  "Cómo se consigue": "How to get it",
+  "Todavía no se consigue en el mundo.": "It cannot be found in the world yet.",
+  "Pesca": "Fishing"
 }

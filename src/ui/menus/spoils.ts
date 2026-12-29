@@ -104,7 +104,7 @@ export class SpoilsPanel extends Panel {
         const who = v.participants.length > 1 ? ` · ${tr('tu parte')} ${Math.round(v.share * 100)} %` : '';
         this.summary.append(
             h('div', {
-                text: `${v.kills} ${v.kills === 1 ? tr('baja') : tr('bajas')} · ${grouped(v.xp)} XP · ${Math.round(v.seconds)} s${who}`,
+                text: `${v.kills} ${v.kills === 1 ? tr('baja') : tr('bajas')}${v.xp > 0 ? ` · ${grouped(v.xp)} XP` : ''} · ${Math.round(v.seconds)} s${who}`,
             }),
             gold,
         );

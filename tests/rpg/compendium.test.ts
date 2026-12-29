@@ -10,7 +10,9 @@ describe('compendio', () => {
         // SACO-01: el saco de práctica no es una criatura que se encuentre por ahí.
         const criaturas = Object.keys(data.rpg.enemies).filter((id) => !data.enemies.archetypes[id]!.training);
         expect(comp.creatures.map((c) => c.id).sort()).toEqual(criaturas.sort());
-        expect(comp.items).toHaveLength(Object.keys(data.rpg.items).length);
+        // REVISION-06: todos menos las monturas de desarrollo.
+        const real = Object.keys(data.rpg.items).filter((id) => !id.startsWith('mount_dev_'));
+        expect(comp.items.map((x) => x.id).sort()).toEqual(real.sort());
         expect(comp.zones).toHaveLength(data.zones.zones.length);
     });
 

@@ -49,6 +49,8 @@ export interface CompendiumItem {
     droppedBy: string[];
     /** Mercaderes que lo venden. */
     soldBy: string[];
+    /** Lo demás: oficios, pesca, cofres y misiones. */
+    places: CompendiumPlace[];
     /** Ranura de equipo (weapon, offhand, chest, head, feet, hands, waist, ring, amulet, huaca). null si no es equipable. */
     slot?: string | null;
     /** Categoría del objeto (weapon, armor, jewel, consumable, scroll, petCharm, misc). */
@@ -103,6 +105,8 @@ export interface CompendiumSources {
     }[];
     /** Sitios fuera de las zonas del mapa donde sale cada arquetipo. */
     placesOf?(archetype: string): CompendiumPlace[];
+    /** De dónde sale cada objeto, aparte de criaturas y mercaderes. */
+    itemPlacesOf?(itemId: string): CompendiumPlace[];
     /** Rango propio de un arquetipo (F20). */
     levelRange?(archetype: string, base: number): { min: number; max: number };
 }
@@ -115,6 +119,9 @@ export function dropChance(table: LootTableDef, itemId: string): number {
     const perRoll = table.chance * (weight / total);
     return 1 - Math.pow(1 - perRoll, table.rolls);
 }
+
+/** Mercader y monturas de desarrollo: existen en `data/`, pero el jugador no los encuentra. */
+const isTestId = (id: string): boolean => /^(mount_)?dev_/.test(id);
 
 const byName = <T extends { name: string }>(a: T, b: T): number => a.name.localeCompare(b.name, 'es');
 
@@ -181,14 +188,15 @@ export function buildCompendium(sources: CompendiumSources): Compendium {
         };
     });
     const soldBy = new Map<string, string[]>();
-    for (const m of Object.values(content.merchants)) {
+    for (const [merchantId, m] of Object.entries(content.merchants)) {
+        if (isTestId(merchantId)) continue;
         for (const s of m.stock) {
             const list = soldBy.get(s.itemId) ?? [];
             if (!list.includes(m.name)) list.push(m.name);
             soldBy.set(s.itemId, list);
         }
     }
-    const items = Object.entries(content.items).map(([id, d]): CompendiumItem => ({
+    const items = Object.entries(content.items).filter(([id]) => !isTestId(id)).map(([id, d]): CompendiumItem => ({
         id,
         name: d.name,
         rarity: d.rarity,
@@ -197,6 +205,7 @@ export function buildCompendium(sources: CompendiumSources): Compendium {
         value: d.value,
         droppedBy: droppedBy.get(id) ?? [],
         soldBy: soldBy.get(id) ?? [],
+        places: sources.itemPlacesOf?.(id) ?? [],
         slot: d.slot,
         category: d.category,
         kind: d.kind,

@@ -161,6 +161,11 @@ function mat(scene: Scene, name: string, rgb: Rgb, occluding = false): StandardM
     return m;
 }
 
+/** Metros de vacío que se tapan alrededor del piso: el hechizo más largo mide 14. */
+const VOID_MARGIN = 16;
+/** Por encima de las zonas del suelo (0,07 más los 0,3 que el sombreador las acerca a la cámara) y por debajo del muro. */
+const VOID_MASK_Y = 0.45;
+
 /**
  * Pieza del kit de mazmorra (CDX-MAZ-00). El kit trae luz horneada en COLOR_0;
  * en la estructura el color lo pone el tema, así que el horneado queda como
@@ -540,6 +545,8 @@ export class DungeonFloorView {
             base.isPickable = false;
         }
 
+        this.buildVoidMask(floor, own);
+
         // Muros (CDX-MAZ-00b): sólo la cara de roca que linda con una celda transitable,
         // con hiladas continuas entre módulos; sin caras internas que delaten el montaje
         // al ver entre muros. Textura sin juntas en todos los temas: las juntas van en la geometría
@@ -659,6 +666,43 @@ export class DungeonFloorView {
     }
 
     /** Lo que el kit cambia fuera de suelo y muros: escalera corta de subida, puertas y piedra suelta. */
+    /**
+     * Tapa invisible sobre lo que no es suelo (vacío y grueso del muro): sólo escribe profundidad, a ras de suelo. Sin ella,
+     * las zonas de los hechizos que cruzan un muro se veían flotando en el vacío (REVISION-06).
+     */
+    private buildVoidMask(floor: DungeonFloor, own: (m: Mesh) => Mesh): void {
+        const ts = floor.tileSize;
+        const margin = Math.ceil(VOID_MARGIN / ts);
+        const isVoid = (c: number, r: number): boolean =>
+            c < 0 || r < 0 || c >= floor.cols || r >= floor.rows || floor.cells[r * floor.cols + c] === 0;
+        const strips: { x: number; y: number; z: number; sx: number; sz: number }[] = [];
+        for (let r = -margin; r < floor.rows + margin; r++) {
+            let from: number | null = null;
+            for (let c = -margin; c <= floor.cols + margin; c++) {
+                const open = c < floor.cols + margin && isVoid(c, r);
+                if (open && from === null) from = c;
+                if (open || from === null) continue;
+                strips.push({
+                    x: ((from + c) / 2) * ts,
+                    y: VOID_MASK_Y,
+                    z: (r + 0.5) * ts,
+                    sx: (c - from) * ts,
+                    sz: ts,
+                });
+                from = null;
+            }
+        }
+        if (strips.length === 0) return;
+        const mask = own(MeshBuilder.CreateGround('dVoidMask', { width: 1, height: 1 }, this.scene));
+        // Sin congelar: un material congelado se salta `disableColorWrite` y no tapaba nada.
+        const material = new StandardMaterial('dVoidMaskMat', this.scene);
+        material.disableLighting = true;
+        material.disableColorWrite = true;
+        mask.material = material;
+        mask.thinInstanceSetBuffer('matrix', matrices(strips), 16, true);
+        mask.isPickable = false;
+    }
+
     private applyKit(kit: DungeonKit, floor: DungeonFloor): void {
         // Las escaleras altas conservan su dibujo, con la piedra del tema.
         for (const t of this.tallStairs) {

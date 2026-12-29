@@ -31,3 +31,33 @@ export function creaturePlaces(
         ...[...new Set(callers(id))].map((name) => ({ name, kind: 'La invoca' })),
     ];
 }
+
+/** Oficios, pesca, cofres de mazmorra y misiones que dan cada objeto. */
+export function itemPlaces(
+    data: GameData,
+    dungeons: Record<string, DungeonDef>,
+): (itemId: string) => CompendiumPlace[] {
+    const out = new Map<string, CompendiumPlace[]>();
+    const add = (itemId: string, name: string, kind: string): void => {
+        const list = out.get(itemId) ?? [];
+        if (!list.some((p) => p.name === name)) list.push({ name, kind });
+        out.set(itemId, list);
+    };
+    const { professions, fishing, lootTables, quests } = data.rpg;
+    for (const n of Object.values(professions.nodes)) add(n.itemId, n.name, 'Se recoge');
+    for (const r of Object.values(professions.recipes))
+        add(r.output, professions.professions[r.profession]?.name ?? r.profession, 'Se fabrica');
+    const addTable = (table: string | null | undefined, name: string, kind: string): void => {
+        for (const e of (table && lootTables[table]?.entries) || []) add(e.itemId, name, kind);
+    };
+    for (const s of Object.values(fishing.spots)) {
+        addTable(s.lootTable, s.name, 'Pesca');
+        addTable(s.nightLootTable, s.name, 'Pesca de noche');
+    }
+    for (const d of Object.values(dungeons)) for (const f of d.floors) addTable(f.chestTable, d.name, 'Cofre');
+    for (const q of Object.values(quests)) {
+        for (const r of q.rewards?.items ?? []) add(r.itemId, q.name, 'Recompensa');
+        for (const g of q.grants ?? []) add(g.itemId, q.name, 'Misión');
+    }
+    return (itemId) => out.get(itemId) ?? [];
+}

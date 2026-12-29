@@ -185,7 +185,7 @@ export class SharedPlay {
         for (const w of winners) {
             const portion = portions.get(w.slot.player.id) ?? 0;
             const ch = w.slot.character;
-            if (portion <= 0) continue;
+            if (portion <= 0 || ch.level >= h.content.progression.maxLevel) continue;
             h.runAs(w.slot, () => {
                 const before = ch.level;
                 const g = h.groupInfo(e, a.level, w.slot.player.pos);

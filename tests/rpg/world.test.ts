@@ -224,6 +224,14 @@ describe('integración: estados y efectos', () => {
 });
 
 describe('integración: botín y progresión', () => {
+    it('REVISION-06: al nivel máximo no se anuncia XP que no se gana', () => {
+        const { w } = arena();
+        w.character.level = w.content.progression.maxLevel;
+        const e = w.spawnEnemy('alpha_wolf', { x: 30, y: 30 });
+        w.enemies.damage(e, 1e6, () => {});
+        expect(run(w, 0.1).filter((x) => x.type === 'xp')).toEqual([]);
+    });
+
     it('un enemigo muerto da XP una vez y suelta su botín al suelo (lootMode ground)', () => {
         const { w } = arena();
         w.content.spoils.lootMode = 'ground';
