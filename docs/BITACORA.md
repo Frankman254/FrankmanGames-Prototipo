@@ -1607,3 +1607,14 @@ Entrega de modelado en `work/codex-cdxpj03/` (2026-12-13), pendiente de revisió
 ## 2026-12-28 · CDX-NAV-03, portales (Codex)
 
 - Entradas del Nacimiento, los Diablicos y los Espíritus del frío modeladas y exportadas. 6.380, 4.076 y 1.740 triángulos, cinco primitivas por puerta y ningún mapa de textura. Cada vano central pasó 231 rayos de comprobación a la altura de un personaje. Doce vistas de Electron y medidas en `work/codex-cdxnav03/`. Falta comprobar el tránsito en el juego al integrarlas.
+
+
+## 2026-12-28 · CDX-PNJ-01 y CDX-NAV-03, modelado (Codex)
+
+- Ocho vecinos revisados de frente, perfil y en marcha. Se transfirieron pesos a las capas del vestuario y se orientaron los accesorios para el agarre en reposo. La Espeja conserva máscara, bastón y danzas. Evidencia en `work/codex-cdxpnj01/`.
+- Catorce criaturas navideñas. Doce conservan los datos de sus clips originales y dos tienen cinco acciones nuevas (trompo y venado). 3.716–7.638 triángulos por criatura y color por vértice. Evidencia por familia y a 28 m junto a la Centinela en `work/codex-cdxnav03/`. Todo pendiente de integración de Claude.
+
+
+## 2026-12-28 · CDX-PJ-07, marcha y muñecas (Codex)
+
+- Los seis candidatos incorporan apoyos guiados, contrarrotación de pelvis y pecho, estabilización de cuello y balanceo de brazos, con ciclo de 1,03 s a 1,70 m/s. Se orientaron las muñecas de Reposo, Caminar y Correr. En el visor se reprodujo la mano de cuerda cerrada fuera de Disparar y se contrastó con la mano relajada. `work/codex-cdx-marcha-20261228/`. Queda enlazar la cadencia en el juego y aplicar la selección de agarre según el estado con el orquestador.
