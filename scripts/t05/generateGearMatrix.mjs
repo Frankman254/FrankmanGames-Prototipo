@@ -70,7 +70,7 @@ const MATERIALS = {
         ['acero', 'Steel', 'acero'],
         ['forja', 'Forged', 'forja'],
         ['cobalto', 'Cobalt', 'cobalto'],
-        ['verdin', 'Verdigris', 'verdin'],
+        ['verdin', 'Verdigris', 'verdín'],
         ['oro viejo', 'Old-Gold', 'oroviejo'],
     ],
     4: [
@@ -252,11 +252,11 @@ const ELEMENT_HEAVY = {
 };
 
 const DESC_BANK = [
-    ['Forjado para aguantar la sal y el tranco.', 'Forged to outlast salt and hard knocks.'],
+    ['Aguanta la sal y el tranco.', 'Outlasts salt and hard knocks.'],
     ['Nunca falla en la mano que trabaja.', 'Never fails in a working hand.'],
-    ['Lo probó primero la gente del muelle.', 'The wharf folk tested it first.'],
-    ['Remendado tres veces, y aguantando.', 'Mended three times, still holding.'],
-    ['Pesa lo justo y protege lo necesario.', 'Weighs the least, protects the most.'],
+    ['La gente del muelle le dio el visto bueno.', 'The wharf folk gave it their nod.'],
+    ['Lleva tres remiendos y sigue aguantando.', 'Mended three times, still holding.'],
+    ['Pesa lo justo y cumple de sobra.', 'Weighs just enough and does the job.'],
     ['Huele a lluvia, a mar y a taller.', 'Smells of rain, sea, and workshop.'],
 ];
 

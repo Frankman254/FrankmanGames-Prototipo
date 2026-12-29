@@ -455,7 +455,7 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
     const wait = use.cooldown > 0 ? ` · espera ${trim(use.cooldown, 1)} s` : '';
     if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada${wait}`;
     if (use.kind === 'dungeonReturn')
-        return `Al usar: vuelves a la superficie desde la cripta${wait}`;
+        return `Al usar: vuelves a la entrada de la mazmorra${wait}`;
     return `Al usar: ${use.effects.map((e) => effectText(e, content, 1)).join('; ')}${wait}`;
 }
 

@@ -60,6 +60,8 @@ import { needsChoice, stepFlag, stepsDone, TUTORIAL, TUTORIAL_FLAGS, tutorialLin
 export interface SessionWorld {
     /** CONJ-01: en combate no se cambia de conjunto. Falta = fuera de combate. */
     readonly inCombat?: boolean;
+    /** Piso de mazmorra (ver `WorldOptions.interior`). */
+    readonly interior?: boolean;
     /** Contexto de efectos con el personaje como lanzador (consumibles). */
     effectContext(tag: string): EffectContext;
     /** Deja un objeto en el suelo junto al jugador. */
@@ -505,8 +507,8 @@ export class GameSession implements GameSessionApi {
                 return this.done(OK);
             case 'dungeonReturn':
                 if ((c.itemCooldowns[def.id] ?? 0) > 0) return fail('En enfriamiento');
-                // Solo funciona dentro de la cripta.
-                if (!this.world) return fail('No puedes usarlo aquí');
+                // Solo funciona en un piso de mazmorra; fuera se gastaba sin hacer nada.
+                if (!this.world?.interior) return fail('Solo sirve dentro de una mazmorra');
                 c.inventory.remove(uid, 1);
                 if (use.cooldown > 0) c.itemCooldowns[def.id] = use.cooldown;
                 c.emit({ type: 'dungeonReturn' });

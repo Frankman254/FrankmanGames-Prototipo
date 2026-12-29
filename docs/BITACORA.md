@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-09: ovillo que se perdía, avisos en inglés y textos de objetos (Claude coordinador)
+
+- **Ovillo de regreso.** Al aire libre se gastaba sin hacer nada. Ahora avisa «Solo sirve dentro de una mazmorra» y se queda en la mochila.
+- **Inglés.** Los avisos que nacen en las reglas (58 fijos y 9 con nombres o números) salían en español: `scripts/i18nUi.mjs` no mira `src/rpg`, `src/sim` ni `src/scenes`. Tienen traducción y una prueba que lo vigila (`tests/ui/i18nAvisos.test.ts`).
+- **Objetos.** Cuatro frases repetidas en 98 piezas concordaban mal («Espada… Forjado») o no pegaban («Arco… protege lo necesario»). «Verdin» lleva tilde y el Tónico de recurso ya nombra la puntería. Solo textos; el generador `generateGearMatrix.mjs` queda igual que los datos.
+- Los 45 estados se compararon con sus datos: ninguno se contradice.
+
 ## 2026-12-28 · REVISION-08: textos contra datos, minimapa y bocas de Navidad (Claude coordinador)
 
 - **Bocas de Navidad.** Entre el arco y su fondo negro quedaba un hueco: se veía el paisaje y el clic pasaba de largo. El fondo entra ahora en el arco.

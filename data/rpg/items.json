@@ -997,7 +997,7 @@
     "ovillo_de_regreso": {
       "weight": 1,
       "name": "Ovillo de regreso",
-      "description": "Un ovillo de hebras luminosas que se desenrolla hacia la superficie. Úsalo dentro de la cripta para volver a la entrada.",
+      "description": "Un ovillo de hebras luminosas que se desenrolla hacia la superficie. Úsalo dentro de una mazmorra para volver a la entrada.",
       "icon": "🧶",
       "category": "consumable",
       "slot": null,
@@ -1116,7 +1116,7 @@
     "resource_tonic": {
       "weight": 1,
       "name": "Tónico de recurso",
-      "description": "Devuelve vigor o maná.",
+      "description": "Devuelve vigor, maná o puntería, según tu clase.",
       "icon": "🧴",
       "kind": "potion",
       "category": "consumable",
@@ -5682,7 +5682,7 @@
     "cobre_sword": {
       "weight": 9,
       "name": "Espada de cobre",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "sword",
       "kind": "sword",
       "category": "weapon",
@@ -5766,7 +5766,7 @@
     "oroviejo_axe": {
       "weight": 11,
       "name": "Hacha de oro viejo",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "axe",
       "kind": "axe",
       "category": "weapon",
@@ -5862,7 +5862,7 @@
     "estano_mace": {
       "weight": 10,
       "name": "Maza de estaño",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "mace",
       "kind": "mace",
       "category": "weapon",
@@ -5946,7 +5946,7 @@
     "titan_mace": {
       "weight": 10,
       "name": "Maza de titán",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "mace",
       "kind": "mace",
       "category": "weapon",
@@ -6048,7 +6048,7 @@
     "bronce_greatsword": {
       "weight": 16,
       "name": "Montonera de bronce",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -6089,8 +6089,8 @@
     },
     "verdin_greatsword": {
       "weight": 16,
-      "name": "Montonera de verdin",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "name": "Montonera de verdín",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -6132,7 +6132,7 @@
     "obsidiana_greatsword": {
       "weight": 16,
       "name": "Montonera de obsidiana",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -6180,7 +6180,7 @@
     "crepusculo_greatsword": {
       "weight": 16,
       "name": "Montonera de crepúsculo",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -6312,7 +6312,7 @@
     "nacar2_hammer": {
       "weight": 14,
       "name": "Mazo de nácar",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "hammer",
       "kind": "hammer",
       "category": "weapon",
@@ -6366,7 +6366,7 @@
     "acero_spear": {
       "weight": 8,
       "name": "Lanza de acero",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "spear",
       "kind": "spear",
       "category": "weapon",
@@ -6414,7 +6414,7 @@
     "crepusculo_spear": {
       "weight": 8,
       "name": "Lanza de crepúsculo",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "spear",
       "kind": "spear",
       "category": "weapon",
@@ -6474,7 +6474,7 @@
     "corindon_dagger": {
       "weight": 3,
       "name": "Daga de corindón",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -6522,7 +6522,7 @@
     "eclipse_dagger": {
       "weight": 3,
       "name": "Daga de eclipse",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -6674,7 +6674,7 @@
     "crepusculo_bow": {
       "weight": 6,
       "name": "Arco de crepúsculo",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "bow",
       "kind": "bow",
       "category": "weapon",
@@ -6729,7 +6729,7 @@
     "plata_crossbow": {
       "weight": 10,
       "name": "Ballesta de plata",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "crossbow",
       "kind": "crossbow",
       "category": "weapon",
@@ -6772,7 +6772,7 @@
     "granito_crossbow": {
       "weight": 10,
       "name": "Ballesta de granito",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "crossbow",
       "kind": "crossbow",
       "category": "weapon",
@@ -6876,7 +6876,7 @@
     "cobre_staff": {
       "weight": 7,
       "name": "Bastón de cobre",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -6924,7 +6924,7 @@
     "cobalto_staff": {
       "weight": 7,
       "name": "Bastón de cobalto",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -6972,7 +6972,7 @@
     "corindon_staff": {
       "weight": 7,
       "name": "Bastón de corindón",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -7020,7 +7020,7 @@
     "bronce_wand": {
       "weight": 2,
       "name": "Varita de bronce",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "wand",
       "kind": "wand",
       "category": "weapon",
@@ -7061,7 +7061,7 @@
     },
     "verdin_wand": {
       "weight": 2,
-      "name": "Varita de verdin",
+      "name": "Varita de verdín",
       "description": "Nunca falla en la mano que trabaja.",
       "icon": "wand",
       "kind": "wand",
@@ -7104,7 +7104,7 @@
     "obsidiana_wand": {
       "weight": 2,
       "name": "Varita de obsidiana",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "wand",
       "kind": "wand",
       "category": "weapon",
@@ -7218,7 +7218,7 @@
     "oroviejo_orb": {
       "weight": 4,
       "name": "Orbe de oro viejo",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "orb",
       "kind": "orb",
       "category": "weapon",
@@ -7307,8 +7307,8 @@
     },
     "verdin_shield": {
       "weight": 10,
-      "name": "Escudo de verdin",
-      "description": "Remendado tres veces, y aguantando.",
+      "name": "Escudo de verdín",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -7343,7 +7343,7 @@
     "perlanegra_shield": {
       "weight": 10,
       "name": "Escudo de perla negra",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -7554,7 +7554,7 @@
     "perlanegra_cape": {
       "weight": 3,
       "name": "Capa de perla negra",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "cape",
       "kind": "cape",
       "category": "armor",
@@ -7607,7 +7607,7 @@
     "cobalto_belt": {
       "weight": 2,
       "name": "Cinturón de cobalto",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "belt",
       "kind": "belt",
       "category": "armor",
@@ -32974,7 +32974,7 @@
     "marea_sword": {
       "weight": 9,
       "name": "Espada de marea",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "sword",
       "kind": "sword",
       "category": "weapon",
@@ -33016,7 +33016,7 @@
     "ambar_sword": {
       "weight": 9,
       "name": "Espada de ámbar",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "sword",
       "kind": "sword",
       "category": "weapon",
@@ -33058,7 +33058,7 @@
     "carbon_sword": {
       "weight": 9,
       "name": "Espada de carbón",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "sword",
       "kind": "sword",
       "category": "weapon",
@@ -33100,7 +33100,7 @@
     "niquel_sword": {
       "weight": 9,
       "name": "Espada de níquel",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "sword",
       "kind": "sword",
       "category": "weapon",
@@ -33142,7 +33142,7 @@
     "renio_sword": {
       "weight": 9,
       "name": "Espada de renio",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "sword",
       "kind": "sword",
       "category": "weapon",
@@ -33226,7 +33226,7 @@
     "ambar_axe": {
       "weight": 11,
       "name": "Hacha de ámbar",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "axe",
       "kind": "axe",
       "category": "weapon",
@@ -33310,7 +33310,7 @@
     "niquel_axe": {
       "weight": 11,
       "name": "Hacha de níquel",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "axe",
       "kind": "axe",
       "category": "weapon",
@@ -33394,7 +33394,7 @@
     "marea_mace": {
       "weight": 10,
       "name": "Maza de marea",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "mace",
       "kind": "mace",
       "category": "weapon",
@@ -33478,7 +33478,7 @@
     "carbon_mace": {
       "weight": 10,
       "name": "Maza de carbón",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "mace",
       "kind": "mace",
       "category": "weapon",
@@ -33562,7 +33562,7 @@
     "renio_mace": {
       "weight": 10,
       "name": "Maza de renio",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "mace",
       "kind": "mace",
       "category": "weapon",
@@ -33604,7 +33604,7 @@
     "marea_greatsword": {
       "weight": 16,
       "name": "Montonera de marea",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -33646,7 +33646,7 @@
     "ambar_greatsword": {
       "weight": 16,
       "name": "Montonera de ámbar",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -33688,7 +33688,7 @@
     "carbon_greatsword": {
       "weight": 16,
       "name": "Montonera de carbón",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -33730,7 +33730,7 @@
     "niquel_greatsword": {
       "weight": 16,
       "name": "Montonera de níquel",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -33772,7 +33772,7 @@
     "renio_greatsword": {
       "weight": 16,
       "name": "Montonera de renio",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "greatsword",
       "kind": "greatsword",
       "category": "weapon",
@@ -33814,7 +33814,7 @@
     "marea_hammer": {
       "weight": 14,
       "name": "Mazo de marea",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "hammer",
       "kind": "hammer",
       "category": "weapon",
@@ -33898,7 +33898,7 @@
     "carbon_hammer": {
       "weight": 14,
       "name": "Mazo de carbón",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "hammer",
       "kind": "hammer",
       "category": "weapon",
@@ -33982,7 +33982,7 @@
     "renio_hammer": {
       "weight": 14,
       "name": "Mazo de renio",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "hammer",
       "kind": "hammer",
       "category": "weapon",
@@ -34072,7 +34072,7 @@
     "ambar_spear": {
       "weight": 8,
       "name": "Lanza de ámbar",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "spear",
       "kind": "spear",
       "category": "weapon",
@@ -34168,7 +34168,7 @@
     "niquel_spear": {
       "weight": 8,
       "name": "Lanza de níquel",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "spear",
       "kind": "spear",
       "category": "weapon",
@@ -34264,7 +34264,7 @@
     "marea_dagger": {
       "weight": 3,
       "name": "Daga de marea",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -34306,7 +34306,7 @@
     "ambar_dagger": {
       "weight": 3,
       "name": "Daga de ámbar",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -34348,7 +34348,7 @@
     "carbon_dagger": {
       "weight": 3,
       "name": "Daga de carbón",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -34390,7 +34390,7 @@
     "niquel_dagger": {
       "weight": 3,
       "name": "Daga de níquel",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -34432,7 +34432,7 @@
     "renio_dagger": {
       "weight": 3,
       "name": "Daga de renio",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "dagger",
       "kind": "dagger",
       "category": "weapon",
@@ -34517,7 +34517,7 @@
     "ambar_bow": {
       "weight": 6,
       "name": "Arco de ámbar",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "bow",
       "kind": "bow",
       "category": "weapon",
@@ -34603,7 +34603,7 @@
     "niquel_bow": {
       "weight": 6,
       "name": "Arco de níquel",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "bow",
       "kind": "bow",
       "category": "weapon",
@@ -34689,7 +34689,7 @@
     "marea_crossbow": {
       "weight": 10,
       "name": "Ballesta de marea",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "crossbow",
       "kind": "crossbow",
       "category": "weapon",
@@ -34775,7 +34775,7 @@
     "carbon_crossbow": {
       "weight": 10,
       "name": "Ballesta de carbón",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "crossbow",
       "kind": "crossbow",
       "category": "weapon",
@@ -34861,7 +34861,7 @@
     "renio_crossbow": {
       "weight": 10,
       "name": "Ballesta de renio",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "crossbow",
       "kind": "crossbow",
       "category": "weapon",
@@ -34904,7 +34904,7 @@
     "marea_staff": {
       "weight": 7,
       "name": "Bastón de marea",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -34946,7 +34946,7 @@
     "ambar_staff": {
       "weight": 7,
       "name": "Bastón de ámbar",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -34988,7 +34988,7 @@
     "carbon_staff": {
       "weight": 7,
       "name": "Bastón de carbón",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -35030,7 +35030,7 @@
     "niquel_staff": {
       "weight": 7,
       "name": "Bastón de níquel",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -35072,7 +35072,7 @@
     "renio_staff": {
       "weight": 7,
       "name": "Bastón de renio",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "staff",
       "kind": "staff",
       "category": "weapon",
@@ -35114,7 +35114,7 @@
     "marea_wand": {
       "weight": 2,
       "name": "Varita de marea",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "wand",
       "kind": "wand",
       "category": "weapon",
@@ -35210,7 +35210,7 @@
     "carbon_wand": {
       "weight": 2,
       "name": "Varita de carbón",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "wand",
       "kind": "wand",
       "category": "weapon",
@@ -35306,7 +35306,7 @@
     "renio_wand": {
       "weight": 2,
       "name": "Varita de renio",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "wand",
       "kind": "wand",
       "category": "weapon",
@@ -35396,7 +35396,7 @@
     "ambar_orb": {
       "weight": 4,
       "name": "Orbe de ámbar",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "orb",
       "kind": "orb",
       "category": "weapon",
@@ -35480,7 +35480,7 @@
     "niquel_orb": {
       "weight": 4,
       "name": "Orbe de níquel",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "orb",
       "kind": "orb",
       "category": "weapon",
@@ -35564,7 +35564,7 @@
     "marea_shield": {
       "weight": 10,
       "name": "Escudo de marea",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -35599,7 +35599,7 @@
     "ambar_shield": {
       "weight": 10,
       "name": "Escudo de ámbar",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -35634,7 +35634,7 @@
     "carbon_shield": {
       "weight": 10,
       "name": "Escudo de carbón",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -35669,7 +35669,7 @@
     "niquel_shield": {
       "weight": 10,
       "name": "Escudo de níquel",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -35704,7 +35704,7 @@
     "renio_shield": {
       "weight": 10,
       "name": "Escudo de renio",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "buckler",
       "kind": "shield",
       "category": "armor",
@@ -35739,7 +35739,7 @@
     "marea_belt": {
       "weight": 2,
       "name": "Cinturón de marea",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "belt",
       "kind": "belt",
       "category": "armor",
@@ -35780,7 +35780,7 @@
     "ambar_belt": {
       "weight": 2,
       "name": "Cinturón de ámbar",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "belt",
       "kind": "belt",
       "category": "armor",
@@ -35821,7 +35821,7 @@
     "carbon_belt": {
       "weight": 2,
       "name": "Cinturón de carbón",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "belt",
       "kind": "belt",
       "category": "armor",
@@ -35862,7 +35862,7 @@
     "niquel_belt": {
       "weight": 2,
       "name": "Cinturón de níquel",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "belt",
       "kind": "belt",
       "category": "armor",
@@ -35903,7 +35903,7 @@
     "renio_belt": {
       "weight": 2,
       "name": "Cinturón de renio",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "belt",
       "kind": "belt",
       "category": "armor",
@@ -35997,7 +35997,7 @@
     "ambar_ring": {
       "weight": 1,
       "name": "Anillo de ámbar",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "ring",
       "kind": "ring",
       "category": "jewel",
@@ -36103,7 +36103,7 @@
     "niquel_ring": {
       "weight": 1,
       "name": "Anillo de níquel",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "ring",
       "kind": "ring",
       "category": "jewel",
@@ -36209,7 +36209,7 @@
     "bone_robe": {
       "weight": 8,
       "name": "Túnica de hueso",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "robe",
       "kind": "robe",
       "category": "armor",
@@ -36250,7 +36250,7 @@
     "acero_robe": {
       "weight": 8,
       "name": "Túnica de acero",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "robe",
       "kind": "robe",
       "category": "armor",
@@ -36291,7 +36291,7 @@
     "perlanegra_robe": {
       "weight": 8,
       "name": "Túnica de perla negra",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "robe",
       "kind": "robe",
       "category": "armor",
@@ -36332,7 +36332,7 @@
     "istmo_robe": {
       "weight": 8,
       "name": "Túnica de istmo",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "robe",
       "kind": "robe",
       "category": "armor",
@@ -36373,7 +36373,7 @@
     "cromo_robe": {
       "weight": 8,
       "name": "Túnica de cromo",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "robe",
       "kind": "robe",
       "category": "armor",
@@ -36414,7 +36414,7 @@
     "bone_hood": {
       "weight": 4,
       "name": "Capucha de hueso",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "hood",
       "kind": "hood",
       "category": "armor",
@@ -36537,7 +36537,7 @@
     "istmo_hood": {
       "weight": 4,
       "name": "Capucha de istmo",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "hood",
       "kind": "hood",
       "category": "armor",
@@ -36619,7 +36619,7 @@
     "bone_bracers": {
       "weight": 2,
       "name": "Brazales de hueso",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "bracers",
       "kind": "bracers",
       "category": "armor",
@@ -36660,7 +36660,7 @@
     "acero_bracers": {
       "weight": 2,
       "name": "Brazales de acero",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "bracers",
       "kind": "bracers",
       "category": "armor",
@@ -36701,7 +36701,7 @@
     "perlanegra_bracers": {
       "weight": 2,
       "name": "Brazales de perla negra",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "bracers",
       "kind": "bracers",
       "category": "armor",
@@ -36742,7 +36742,7 @@
     "istmo_bracers": {
       "weight": 2,
       "name": "Brazales de istmo",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "bracers",
       "kind": "bracers",
       "category": "armor",
@@ -36783,7 +36783,7 @@
     "cromo_bracers": {
       "weight": 2,
       "name": "Brazales de cromo",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "bracers",
       "kind": "bracers",
       "category": "armor",
@@ -36865,7 +36865,7 @@
     "acero_sandals": {
       "weight": 3,
       "name": "Sandalias de acero",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "sandals",
       "kind": "sandals",
       "category": "armor",
@@ -36988,7 +36988,7 @@
     "cromo_sandals": {
       "weight": 3,
       "name": "Sandalias de cromo",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "sandals",
       "kind": "sandals",
       "category": "armor",
@@ -37029,7 +37029,7 @@
     "bone_buckler": {
       "weight": 10,
       "name": "Rodela de hueso",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "buckler",
       "kind": "buckler",
       "category": "armor",
@@ -37064,7 +37064,7 @@
     "acero_buckler": {
       "weight": 10,
       "name": "Rodela de acero",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "buckler",
       "kind": "buckler",
       "category": "armor",
@@ -37099,7 +37099,7 @@
     "perlanegra_buckler": {
       "weight": 10,
       "name": "Rodela de perla negra",
-      "description": "Lo probó primero la gente del muelle.",
+      "description": "La gente del muelle le dio el visto bueno.",
       "icon": "buckler",
       "kind": "buckler",
       "category": "armor",
@@ -37134,7 +37134,7 @@
     "istmo_buckler": {
       "weight": 10,
       "name": "Rodela de istmo",
-      "description": "Forjado para aguantar la sal y el tranco.",
+      "description": "Aguanta la sal y el tranco.",
       "icon": "buckler",
       "kind": "buckler",
       "category": "armor",
@@ -37169,7 +37169,7 @@
     "cromo_buckler": {
       "weight": 10,
       "name": "Rodela de cromo",
-      "description": "Pesa lo justo y protege lo necesario.",
+      "description": "Pesa lo justo y cumple de sobra.",
       "icon": "buckler",
       "kind": "buckler",
       "category": "armor",
@@ -37286,7 +37286,7 @@
     "perlanegra_helmet": {
       "weight": 4,
       "name": "Yelmo de perla negra",
-      "description": "Remendado tres veces, y aguantando.",
+      "description": "Lleva tres remiendos y sigue aguantando.",
       "icon": "helmet",
       "kind": "helmet",
       "category": "armor",
