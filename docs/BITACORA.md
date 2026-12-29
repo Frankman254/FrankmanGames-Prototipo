@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: ajustes de la isla de Navidad, para escuchar (Claude coordinador)
+
+- Al creador le gusta la canción navideña nueva; falta que diga dónde va. Pidió tres ajustes, hechos y todavía fuera del juego.
+- **«Nochebuena en el portal».** La corrección de afinación de la campanita alargaba su pista un 0,8 % y la atrasaba hasta casi un segundo al final. La campana grande sonaba unas 17 centésimas de semitono alta. Ahora la campanita queda a menos de 1 ms de la rejilla y la campana a 1,2 ms; las demás voces no cambian.
+- **Ambiente de la plaza.** Rehecho sin el ruido que sonaba a mar: fogata, pájaros, hojas y campanitas, todo sintetizado, 90 s en bucle y 3 dB más bajo.
+- **Parecida al mp3.** Rehecha con un análisis por capas: textura del punteo, registros, densidad, volumen por tramos y entradas. Acordes y notas propios: la coincidencia de acordes compás a compás con la referencia es 0,06 sobre 1.
+- Evidencia: `work/claude-aud-estudio/navidad_ajustes.html`.
+
 ## 2026-12-29 · ESTUDIO-01: versión parecida al mp3 navideño del creador (Claude coordinador)
 
 - Hecha a petición suya, 2:56 en bucle. De la referencia se midieron tono menor, velocidad, duración, entrada de cada familia de instrumentos y curva de volumen; melodía, acordes y tonalidad son propios. Fuera del juego.
