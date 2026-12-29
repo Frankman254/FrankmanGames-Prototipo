@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: ambiente de la plaza con grabaciones reales, para escuchar (Claude coordinador)
+
+- El creador aprobó «Nochebuena en el portal» corregida y la tercera versión de la parecida al mp3 («ambas ya me gustan»). Siguen fuera del juego hasta que diga dónde van.
+- Autorizó bajar 14 sonidos CC0 de Freesound. Se usan siete: 729396 y 588401 (fogata), 344966, 474342 y 411911 (pájaros), 751473 (hojas) y 437337 (campanitas). Los otros siete se descartan por chillones, por ruido de fondo o por no hacer falta.
+- Bucle de 120 s a −29 LUFS, 3 dB más bajo que el de hoy. Sin el zumbido grave de la fogata, y con el viento solo en ráfagas, para que no parezca mar. Fuera del juego.
+- Evidencia: `work/claude-aud-estudio/plaza_ambiente.html`, `ambiente_real.py`.
+
 ## 2026-12-29 · ESTUDIO-01: canción nueva en las peleas de la isla de Navidad (Claude coordinador)
 
 - **En el juego.** La canción navideña nueva, todavía sin nombre, suena al pelear en la isla («si en las peleas»). Al acabar la pelea, «Nochebuena en el portal» sigue donde iba. En los pisos de mazmorra no cambia nada.
