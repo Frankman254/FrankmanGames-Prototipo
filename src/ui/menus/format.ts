@@ -642,6 +642,13 @@ export function areaText(a: SpellDef['area']): string {
     }
 }
 
+/** ¿El alcance limita dónde se lanza? Sí en objetivos y puntos elegidos; no en lo que sale del lanzador. */
+export function rangeMatters(a: SpellDef['area']): boolean {
+    if (a.type === 'single' || a.type === 'cross') return true;
+    if (a.type === 'star') return a.atTarget !== false;
+    return (a.type === 'circle' || a.type === 'square') && !!a.atTarget;
+}
+
 /**
  * Requisito de nivel de un hechizo para la barra. `known` = ya aprendido;
  * `classId` = clase del jugador (los de su clase se aprenden solos).
@@ -704,7 +711,8 @@ export function spellTooltip(
         { kind: 'fact', label: 'Coste', value: `${cost} de ${resourceName.toLowerCase()}` },
         { kind: 'fact', label: 'Enfriamiento', value: sp.cooldown ? `${trim(sp.cooldown, 1)} s` : 'ninguno' },
     ];
-    if (sp.range) lines.push({ kind: 'fact', label: 'Alcance', value: `${trim(sp.range, 1)} m` });
+    // Lo que sale del lanzador (cono, línea) llega hasta donde dice su zona: ahí el alcance no manda.
+    if (sp.range && rangeMatters(sp.area)) lines.push({ kind: 'fact', label: 'Alcance', value: `${trim(sp.range, 1)} m` });
     if (sp.castTime) lines.push({ kind: 'fact', label: 'Lanzamiento', value: `${trim(sp.castTime, 2)} s` });
     // GCD-01 opción A (creador 2026-11-24): se lanza encima de otro hechizo.
     if (sp.offGlobalCooldown) lines.push({ kind: 'fact', label: 'Ritmo', value: 'libre: se lanza a la vez que otro' });

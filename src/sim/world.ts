@@ -1573,7 +1573,7 @@ export class World implements SessionWorld {
             wall: (spec) => w.displacement.raiseWall(origin, dir, spec),
             summon: (pet, count, duration) => w.summon(pet, count, duration),
             zone: (spec) =>
-                w.addZone(caster, tag, aim, { ...spec, friendlyFire: w.content.spells[tag]?.friendlyFire ?? false }),
+                w.addZone(caster, tag, w.zonePoint(tag, origin, aim), { ...spec, friendlyFire: w.content.spells[tag]?.friendlyFire ?? false }),
             trap: (spec) => void w.placeTrap(caster, tag, areaPoint(w.content, tag, origin, aim), spec),
             reveal: (radius, duration) => w.reveal(caster, areaPoint(w.content, tag, origin, aim), radius, duration),
         };
@@ -1958,6 +1958,14 @@ export class World implements SessionWorld {
 
     private summon(def: PetDef, count: number, duration: number): void {
         for (let i = 0; i < count; i++) this.petKeeper.spawn(def, null, duration);
+    }
+
+    /** Dónde queda una zona: el punto apuntado, nunca más allá del alcance del hechizo que la deja. */
+    private zonePoint(tag: string, origin: Vec2, aim: Vec2): Vec2 {
+        const reach = this.content.spells[tag]?.range ?? 0;
+        const d = dist(origin, aim);
+        if (reach <= 0 || d <= reach) return aim;
+        return { x: origin.x + ((aim.x - origin.x) * reach) / d, y: origin.y + ((aim.y - origin.y) * reach) / d };
     }
 
     private addZone(caster: Actor, tag: string, at: Vec2, spec: ZoneSpec): void {

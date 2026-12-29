@@ -2,6 +2,16 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · REVISION-07: hechizos que no hacían lo que dicen, tienda y mapa (Claude coordinador)
+
+- **Mina de brasa.** El texto y la tabla de diseño dicen que es una trampa a 6 m, pero golpeaba a los pies del Vanguardia. Ahora se deja en el suelo, espera hasta 30 s (como las otras dos trampas) y revienta cuando un enemigo la pisa. Su daño, coste y enfriamiento no cambian. La prueba que fijaba el golpe a los pies se reescribió con la regla de la tabla.
+- **Humareda y Horno de mangle.** La Humareda se podía dejar a cualquier distancia y el Horno estallaba encima de quien lo lanzaba. Los dos caen ahora donde se apunta, a 8 m y a 12 m como dice la tabla. Ninguna zona de hechizo queda más allá de su alcance (`zonePoint`, en `world.ts`).
+- **Fichas.** Los conos y líneas que salen del lanzador ya no anuncian un «Alcance» que no tienen. Seis descripciones corregidas en español e inglés: Lanza glacial, Raíces del telar, Velo nulo, Flecha de anguila, Flecha de brea y Estuario helado. El daño de la mina sigue saliendo en su ficha.
+- **Tienda, banco y mochila.** Elegir un filtro ya no vacía los demás. Los conjuntos van en orden alfabético y, si no queda nada, lo dice.
+- **Mapa.** Los nombres ya no se montan sobre los iconos; si no caben, se quedan las zonas y las misiones.
+- **Pelea.** El nivel del enemigo no se parte en dos líneas y la pista «Equípate» no sale en combate.
+- Evidencia: `work/claude-lote29/qa/shots/mi.jpg` (mina, humareda y horno), `ts.jpg` (tienda), `mpg.jpg` (mapa) y `ti.jpg` (pelea). El banco solo se comprobó con pruebas. Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-06: de dónde sale cada objeto y pelea con Papá Nico (Claude coordinador)
 
 - **Compendio (COMPENDIO-02).** Cada objeto dice cómo se consigue: se recoge, se fabrica, se pesca, sale de un cofre o lo da una misión. Si no hay forma, dice «Todavía no se consigue en el mundo.». Las seis monturas de prueba y el «Buhonero de pruebas» ya no salen.

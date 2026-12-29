@@ -16,7 +16,7 @@ import {
     type BagFilter as BagViewFilter,
     type BagSort,
 } from './bagView';
-import { FOCUS_LABEL, getElements, getSetIds } from './itemFilters';
+import { FOCUS_LABEL, getElements, getSetIds, setOptions } from './itemFilters';
 import {
     EQUIP_SLOTS,
     RARITIES,
@@ -544,9 +544,8 @@ export class InventoryPanel extends Panel {
         clear(this.setSel);
         this.setSel.append(h('option', { value: 'all', text: 'Todo conjunto' }));
         const setIds = getSetIds(bagItems);
-        for (const setId of setIds) {
-            const setName = s.content.sets[setId]?.name ?? setId;
-            this.setSel.append(h('option', { value: setId, text: setName }));
+        for (const o of setOptions(bagItems, s.content.sets)) {
+            this.setSel.append(h('option', { value: o.id, text: o.name }));
         }
         if (this.filter.setId !== 'all' && !setIds.includes(this.filter.setId)) {
             this.filter.setId = 'all';

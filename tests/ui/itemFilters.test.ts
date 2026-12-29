@@ -8,6 +8,7 @@ import {
     matchesCatalogFilter,
     getSetIds,
     getElements,
+    validCatalogFilter,
     type ItemCatalogFilter,
 } from '../../src/ui/menus/itemFilters';
 
@@ -18,6 +19,15 @@ const sets = data.rpg.sets;
 const allFilter: ItemCatalogFilter = { element: 'all', setId: 'all', focus: 'all' };
 
 describe('JUI-02: Clasificador de filtros de catálogo', () => {
+    it('REVISION-07: el filtro solo se reinicia si su opción ya no está en la lista completa', () => {
+        const all = [items['short_sword']!, items['reed_bow']!];
+        const earth: ItemCatalogFilter = { ...allFilter, element: 'earth' };
+        expect(validCatalogFilter(earth, all)).toEqual(earth);
+        expect(validCatalogFilter(earth, [items['reed_bow']!])).toEqual(allFilter);
+        // Elegir un elemento no quita los demás de las opciones: salen de la lista completa.
+        expect(getElements(all)).toEqual(['air', 'earth']);
+    });
+
     it('getElementOf devuelve el elemento del arma', () => {
         // short_sword es earth
         const sword = items['short_sword'];

@@ -1812,9 +1812,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 // EQUIPO-AVISO: tarjeta y pieza que brilla en la mochila.
                 equipHintCard.update(inventory.isOpen);
                 // Con un diálogo, una escena o el mapa grande abiertos, la tarjeta se aparta: no los tapa.
+                // En combate también: ahí abajo se dibujan las zonas de los hechizos.
                 equipHintCard.el.classList.toggle(
                     'behind',
-                    mapOpen() || (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false),
+                    inCombat || mapOpen() || (dialogue !== null && !dialogue.el.hidden) || (storyScene?.isOpen ?? false),
                 );
                 const uid = equipHintCard.uid;
                 for (const el of inventory.el.querySelectorAll<HTMLElement>('.equip-hint-target'))

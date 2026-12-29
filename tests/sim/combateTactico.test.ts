@@ -122,20 +122,37 @@ describe('trampas invisibles', () => {
         expect(w.player.resource).toBe(before);
     });
 
-    it('Mina de brasa daña y quema al enemigo en el área', () => {
+    it('Mina de brasa: queda en el punto apuntado y revienta y quema cuando un enemigo la pisa', () => {
+        // REVISION-07: el texto y la tabla de diseño dicen «trampa a 6 m»; los datos la hacían golpear a los pies.
         const w = arena('ember_vanguard');
         prepareSpells(w.character, 'ember_mine');
-        // ember_mine tiene área circle radio 1 centrada en el jugador (sin atTarget).
-        // Colocar el enemigo dentro del radio.
-        const e = still(w.spawnEnemy('melee', { x: 10.8, y: 10 }));
+        const e = still(w.spawnEnemy('melee', { x: 20, y: 10 }));
         const hpBefore = e.health;
-        expect(w.commandCast('ember_mine', aim(10, 10))).toBeNull();
-        const ev = run(w, 0.5);
-        // HZ-04c: ember_mine es daño de fuego + burn en área, sin knockback ni weariness.
-        const damages = of(ev, 'damage').filter((d) => d.toPlayer === false);
+        expect(w.commandCast('ember_mine', aim(14, 10))).toBeNull();
+        run(w, 1);
+        expect(w.traps).toHaveLength(1);
+        expect(w.traps[0]!.pos).toMatchObject({ x: 14, y: 10 });
+        expect(e.health).toBe(hpBefore);
+        e.pos = { x: 14, y: 10 };
+        const damages = of(run(w, 0.5), 'damage').filter((d) => d.toPlayer === false);
         expect(damages.length).toBeGreaterThanOrEqual(1);
         expect(e.health).toBeLessThan(hpBefore);
         expect(w.enemyActor(e).statuses.has('burn')).toBe(true);
+        expect(w.traps).toHaveLength(0);
+    });
+
+    it('Humareda y Surco anegado no caen más allá de su alcance', () => {
+        const w = arena('ember_vanguard');
+        const p = { ...w.player.pos };
+        for (const id of ['smoke_screen', 'flood_furrow']) {
+            prepareSpells(w.character, id);
+            ready(w);
+            w.zones.length = 0;
+            w.commandCast(id, aim(p.x + 9.5, p.y));
+            run(w, 0.5);
+            if (id === 'flood_furrow') expect(w.zones).toHaveLength(1);
+            for (const z of w.zones) expect(Math.hypot(z.pos.x - p.x, z.pos.y - p.y)).toBeLessThanOrEqual(8.01);
+        }
     });
 
     it('el trampero pone trampas a sus pies que el jugador no ve; pisarla le hace daño y lo enreda', () => {

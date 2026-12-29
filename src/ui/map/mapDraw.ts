@@ -579,11 +579,18 @@ function labelBox(l: { x: number; y: number; w: number; h: number; align?: Canva
  * UI-PUL-04: coloca las etiquetas en orden de prioridad (el de la lista) sin que ninguna pise a
  * otra. Cada una prueba su sitio y, si choca, saltos verticales cada vez más lejos (abajo, arriba);
  * si no cabe en ninguno, no se dibuja. Devuelve las que se colocan, con su `y` final.
+ *
+ * REVISION-07: `icons` son los iconos (centro y medio lado) que un nombre no debe tapar. Una etiqueta `near` va
+ * pegada a su icono: solo prueba un salto y, si no hay sitio libre, se calla (el nombre sale al pasar el ratón);
+ * lejos parecería el nombre de otra cosa. Con `up`, prueba antes hacia arriba (los pueblos: el nombre, encima). Las demás, si no hay hueco sin iconos, van donde no pisen otro nombre.
  */
-export function layoutLabels<T extends { x: number; y: number; w: number; h: number; align?: CanvasTextAlign }>(
+export function layoutLabels<
+    T extends { x: number; y: number; w: number; h: number; align?: CanvasTextAlign; near?: boolean; up?: boolean },
+>(
     labels: readonly T[],
     gap = 2,
     tries = 4,
+    icons: readonly { x: number; y: number; half: number }[] = [],
 ): T[] {
     const placed: T[] = [];
     const hits = (l: T): boolean => {
@@ -593,16 +600,25 @@ export function layoutLabels<T extends { x: number; y: number; w: number; h: num
             return a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
         });
     };
+    const covers = (l: T): boolean => {
+        const a = labelBox(l);
+        return icons.some(
+            (i) => a.left < i.x + i.half && i.x - i.half < a.right && a.top < i.y + i.half && i.y - i.half < a.bottom,
+        );
+    };
     for (const l of labels) {
         const step = l.h + gap;
-        for (let k = 0; k <= tries * 2; k++) {
-            const dy = k === 0 ? 0 : Math.ceil(k / 2) * step * (k % 2 === 1 ? 1 : -1);
+        let fallback: T | null = null;
+        let best: T | null = null;
+        for (let k = 0; k <= (l.near ? 1 : tries * 2) && !best; k++) {
+            const dy = k === 0 ? 0 : Math.ceil(k / 2) * step * ((k % 2 === 1) !== !!l.up ? 1 : -1);
             const c = { ...l, y: l.y + dy };
-            if (!hits(c)) {
-                placed.push(c);
-                break;
-            }
+            if (hits(c)) continue;
+            if (!covers(c)) best = c;
+            else if (!l.near) fallback ??= c;
         }
+        const chosen = best ?? fallback;
+        if (chosen) placed.push(chosen);
     }
     return placed;
 }

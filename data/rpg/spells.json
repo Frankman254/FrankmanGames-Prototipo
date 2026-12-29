@@ -428,7 +428,7 @@
     },
     "glacial_lance": {
       "name": "Lanza glacial",
-      "description": "Lanza un proyectil de escarcha en línea recta que hiela.",
+      "description": "Lanza un proyectil de escarcha en línea recta que atraviesa a todos los que encuentra.",
       "icon": "🗡️",
       "element": "frost",
       "classId": "storm_weaver",
@@ -1143,23 +1143,30 @@
       "range": 6,
       "area": {
         "type": "circle",
-        "radius": 1
+        "radius": 1,
+        "atTarget": true
       },
       "projectileSpeed": null,
       "effects": [
         {
-          "type": "damage",
-          "min": 26,
-          "max": 34,
-          "perLevel": 0.25,
-          "element": "fire",
-          "scaling": 0.4,
-          "trap": true
-        },
-        {
-          "type": "status",
-          "statusId": "burn",
-          "duration": 3
+          "type": "trap",
+          "radius": 1,
+          "duration": 30,
+          "effects": [
+            {
+              "type": "damage",
+              "min": 26,
+              "max": 34,
+              "perLevel": 0.25,
+              "element": "fire",
+              "scaling": 0.4
+            },
+            {
+              "type": "status",
+              "statusId": "burn",
+              "duration": 3
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -1171,7 +1178,7 @@
       "critChance": 0.15,
       "critBonus": 0.25,
       "tags": [
-        "aoe"
+        "trap"
       ],
       "castWhileMoving": true
     },
@@ -2593,7 +2600,8 @@
       "range": 8,
       "area": {
         "type": "circle",
-        "radius": 3
+        "radius": 3,
+        "atTarget": true
       },
       "projectileSpeed": null,
       "effects": [
@@ -3264,7 +3272,7 @@
     },
     "loom_roots": {
       "name": "Raíces del telar",
-      "description": "Raíces de tierra que brotan y inmovilizan a los enemigos.",
+      "description": "Raíces de tierra que brotan e inmovilizan a los enemigos.",
       "icon": "🌿",
       "element": "earth",
       "classId": "storm_weaver",
@@ -3631,7 +3639,7 @@
     },
     "eel_arrow": {
       "name": "Flecha de anguila",
-      "description": "Flecha de rayo que salta entre enemigos.",
+      "description": "Flecha de rayo que salta del objetivo a los enemigos empapados.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "mangrove_hunter",
@@ -3675,7 +3683,7 @@
     },
     "tar_arrow": {
       "name": "Flecha de brea",
-      "description": "Flecha de brea que deja un charco ardiente.",
+      "description": "Flecha de brea que deja un charco ardiente. Dentro, los enemigos no pueden usar hechizos de desplazamiento.",
       "icon": "🔥",
       "element": "fire",
       "classId": "mangrove_hunter",
@@ -3929,7 +3937,7 @@
     },
     "frozen_estuary": {
       "name": "Estero helado",
-      "description": "Helada que cubre el suelo y deja una zona de hielo.",
+      "description": "Helada que cubre el suelo y deja una zona de hielo que sigue dañando. Dentro, los enemigos no pueden usar hechizos de desplazamiento.",
       "icon": "❄️",
       "element": "frost",
       "classId": "mangrove_hunter",
@@ -4600,7 +4608,7 @@
     },
     "null_veil": {
       "name": "Velo nulo",
-      "description": "Te hace invulnerable al daño cuerpo a cuerpo durante unos segundos.",
+      "description": "Vuelve a un aliado, o a ti, invulnerable al daño cuerpo a cuerpo durante unos segundos.",
       "icon": "🛡️",
       "element": "frost",
       "classId": "storm_weaver",
@@ -4924,7 +4932,8 @@
       "range": 12,
       "area": {
         "type": "circle",
-        "radius": 3
+        "radius": 3,
+        "atTarget": true
       },
       "projectileSpeed": null,
       "effects": [

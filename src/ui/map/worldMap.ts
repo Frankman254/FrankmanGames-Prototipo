@@ -683,6 +683,14 @@ export class WorldMap extends Panel {
             px: number;
             color: string;
             align: CanvasTextAlign;
+            /** Nombre de un icono: va pegado a él o no va. */
+            near?: boolean;
+            /** Los pueblos llevan el nombre encima. */
+            up?: boolean;
+            /** Quién elige sitio antes: 0 zonas, 1 misión y banderas, 2 lugares, 3 piedras, 4 personajes. */
+            rank: number;
+            /** Segundo renglón (la franja de niveles de una zona): se mueve con el nombre. */
+            sub?: { text: string; color: string };
         }
         const labels: PendingLabel[] = [];
         const addLabel = (
@@ -692,9 +700,10 @@ export class WorldMap extends Panel {
             px: number,
             color: string,
             align: CanvasTextAlign = 'center',
+            rank = 1,
         ) => {
             const lw = measureLabel(ctx, text, px);
-            labels.push({ x, y, w: lw, h: px + 2, text, px, color, align });
+            labels.push({ x, y, w: lw, h: px + 2, text, px, color, align, rank, near: rank > 1 });
         };
 
         // Zonas: contorno y nombre con su franja (se ven aunque no estén exploradas: es geografía conocida).
@@ -747,8 +756,19 @@ export class WorldMap extends Panel {
                     c = P({ x: lx / Math.max(1, z.areas.length), y: ly / Math.max(1, z.areas.length) });
                 }
                 ctx.restore();
-                addLabel(z.name, c.x, c.y - 8, 14, '#f0cf8a');
-                addLabel(tr(z.band), c.x, c.y + 9, 12, z.safe ? '#8fd47e' : '#ecdfc3');
+                const band = tr(z.band);
+                labels.push({
+                    ...c,
+                    w: Math.max(measureLabel(ctx, z.name, 14), measureLabel(ctx, band, 12)),
+                    h: 32,
+                    text: z.name,
+                    px: 14,
+                    color: '#f0cf8a',
+                    align: 'center',
+                    rank: 0,
+                    up: z.safe,
+                    sub: { text: band, color: z.safe ? '#8fd47e' : '#ecdfc3' },
+                });
             }
         }
         if (f && (!f.inside || apart)) {
@@ -765,7 +785,7 @@ export class WorldMap extends Panel {
                         nameColor: '#d8c8ff',
                         thing: { ...z, kind: 'stone' },
                     });
-                    if (v.zoom >= 2.5 && z.name) addLabel(z.name, q.x, q.y + s * MARKER_HALF + 8, 12, '#d8c8ff');
+                    if (v.zoom >= 2.5 && z.name) addLabel(z.name, q.x, q.y + s * MARKER_HALF + 8, 12, '#d8c8ff', 'center', 3);
                 }
             }
             for (const n of f.npcs) {
@@ -785,7 +805,7 @@ export class WorldMap extends Panel {
                     nameColor: '#ecdfc3',
                     thing: { ...n, kind: n.merchant ? 'merchant' : 'npc' },
                 });
-                if (v.zoom >= 4) addLabel(n.name, q.x, q.y + s * 0.85 * MARKER_HALF + 8, 12, '#ecdfc3');
+                if (v.zoom >= 4) addLabel(n.name, q.x, q.y + s * 0.85 * MARKER_HALF + 8, 12, '#ecdfc3', 'center', 4);
             }
             if (this.layers.quests && f.quest && here(f.quest)) {
                 const q = P(f.quest);
@@ -813,7 +833,7 @@ export class WorldMap extends Panel {
                         thing: lm,
                         ...(lm.name ? { name: tr(lm.name), nameColor: '#d8c8ff' } : {}),
                     });
-                    if (v.zoom >= 3 && lm.name) addLabel(tr(lm.name), q.x, q.y + s * 1.1 * MARKER_HALF + 8, 12, '#d8c8ff');
+                    if (v.zoom >= 3 && lm.name) addLabel(tr(lm.name), q.x, q.y + s * 1.1 * MARKER_HALF + 8, 12, '#d8c8ff', 'center', 2);
                 }
             }
         }
@@ -849,8 +869,13 @@ export class WorldMap extends Panel {
 
         // Evitar solapamientos y dibujar todas las etiquetas.
         // UI-PUL-04: en orden de prioridad y sin pisarse; la que no cabe no se dibuja.
-        for (const lb of labelsFullyInsideViewport(layoutLabels(labelsFullyInsideViewport(shownLabels, cw, ch)), cw, ch)) {
-            drawLabel(ctx, lb.text, lb.x, lb.y, lb.px, lb.color, lb.align);
+        // REVISION-07: tampoco tapan los iconos que están en reposo.
+        shownLabels.sort((a, b) => a.rank - b.rank || Number(b.up ?? false) - Number(a.up ?? false));
+        const inPlace = icons.filter((ic) => !openIds.has(ic.id)).map((ic) => ({ x: ic.x, y: ic.y, half: s * 1.2 }));
+        const laid = layoutLabels(labelsFullyInsideViewport(shownLabels, cw, ch), 2, 4, inPlace);
+        for (const lb of labelsFullyInsideViewport(laid, cw, ch)) {
+            drawLabel(ctx, lb.text, lb.x, lb.sub ? lb.y - 8 : lb.y, lb.px, lb.color, lb.align);
+            if (lb.sub) drawLabel(ctx, lb.sub.text, lb.x, lb.y + 9, 12, lb.sub.color, lb.align);
         }
 
         if (open.length) {

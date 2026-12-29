@@ -108,6 +108,20 @@ describe('UI-PUL-04 · nombres del mapa sin pisarse', () => {
         expect(out[0]).toMatchObject({ x: 100, y: 100 });
         expect(out[1]!.y).not.toBe(100);
     });
+    it('REVISION-07: el nombre de un icono no se aleja de él ni tapa a otro; el de una zona busca hueco', () => {
+        const icons = [
+            { x: 100, y: 100, half: 18 },
+            { x: 100, y: 130, half: 18 },
+        ];
+        // Pegado al primer icono: abajo está el otro icono, así que se calla.
+        expect(layoutLabels([{ x: 100, y: 128, w: 80, h: 14, near: true }], 2, 4, icons)).toEqual([]);
+        // La zona se aparta de los dos iconos.
+        const [zone] = layoutLabels([{ x: 100, y: 100, w: 80, h: 32 }], 2, 4, icons);
+        expect(zone!.y + 16 <= 82 || zone!.y - 16 >= 148).toBe(true);
+        // Sin hueco libre, el nombre de la zona sale igual en su sitio.
+        const wall = Array.from({ length: 30 }, (_, i) => ({ x: 100, y: i * 20 - 200, half: 18 }));
+        expect(layoutLabels([{ x: 100, y: 100, w: 80, h: 32 }], 2, 4, wall)[0]!.y).toBe(100);
+    });
 });
 
 describe('UI-PUL-04 · relieve del minimapa', () => {

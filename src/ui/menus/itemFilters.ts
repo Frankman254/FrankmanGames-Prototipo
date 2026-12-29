@@ -1,5 +1,6 @@
 // JUI-02: Filtros combinables para catálogo grande (mochila, banco, tienda).
 // Clasifica un ItemDef por elemento, conjunto y enfoque sin depender de UI.
+import { language, tr } from '../../i18n';
 import type { Element, ItemDef, ItemSetDef } from '../../rpg/contracts';
 import { ELEMENTS } from '../../rpg/contracts';
 
@@ -179,4 +180,21 @@ export function getElements(items: readonly ItemDef[]): Element[] {
         for (const elem of getElementsOf(def)) seen.add(elem);
     }
     return [...seen].sort();
+}
+
+/** El filtro sin las opciones que ya no están entre `items` (se vendió o se guardó lo último de ese elemento). */
+export function validCatalogFilter(f: ItemCatalogFilter, items: readonly ItemDef[]): ItemCatalogFilter {
+    const element = f.element === 'all' || getElements(items).includes(f.element) ? f.element : 'all';
+    const setId = f.setId === 'all' || getSetIds(items).includes(f.setId) ? f.setId : 'all';
+    return { ...f, element, setId };
+}
+
+/** Opciones del selector de conjuntos, por orden alfabético del nombre que se lee (hay más de cien). */
+export function setOptions(
+    items: readonly ItemDef[],
+    sets: Readonly<Record<string, ItemSetDef>>,
+): { id: string; name: string }[] {
+    return getSetIds(items)
+        .map((id) => ({ id, name: tr(sets[id]?.name ?? id) }))
+        .sort((a, b) => a.name.localeCompare(b.name, language()));
 }

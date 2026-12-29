@@ -9,8 +9,9 @@ import {
     ELEMENT_LABEL,
     FOCUS_LABEL,
     getElements,
-    getSetIds,
+    setOptions,
     matchesCatalogFilter,
+    validCatalogFilter,
     type ItemCatalogFilter,
 } from './itemFilters';
 import { Panel } from './panel';
@@ -252,45 +253,35 @@ export class BankPanel extends Panel {
             for (const uid of this.selected[side]) if (!present.has(uid)) this.selected[side].delete(uid);
             if (this.anchors[side] && !present.has(this.anchors[side]!)) this.anchors[side] = null;
             // JUI-02: filtrar por categoría Y por catálogo (elemento, conjunto, enfoque)
-            const catFilter = this.catalogFilters[side];
-            this.visible[side] = items.filter((item) => {
+            // Las opciones salen de toda la categoría, no de lo ya filtrado: si no, al elegir una se iban las demás.
+            const ofCategory = items.filter((item) => {
                 const def = session.content.items[item.itemId];
-                if (!def) return false;
-                if (this.filters[side] !== 'all' && def.category !== this.filters[side]) return false;
-                return matchesCatalogFilter(def, catFilter, session.content.sets);
+                return def !== undefined && (this.filters[side] === 'all' || def.category === this.filters[side]);
             });
+            const defs = ofCategory.map((item) => session.content.items[item.itemId]!);
+            const catFilter = validCatalogFilter(this.catalogFilters[side], defs);
+            this.catalogFilters[side] = catFilter;
+            this.visible[side] = ofCategory.filter((item) =>
+                matchesCatalogFilter(session.content.items[item.itemId]!, catFilter, session.content.sets),
+            );
             // Poblar selectores dinámicos
             const cs = this.catalogSelectors[side];
             const elementSel = cs?.elementSel;
             const setSel = cs?.setSel;
             const focusSel = cs?.focusSel;
             if (elementSel && setSel && focusSel) {
-                const defs: import('../../rpg/contracts').ItemDef[] = [];
-                for (const it of this.visible[side]) {
-                    const d = session.content.items[it.itemId];
-                    if (d) defs.push(d);
-                }
                 // Elemento
-                const prevElement = catFilter.element;
                 clear(elementSel);
                 elementSel.append(h('option', { value: 'all', text: 'Todo elemento' }));
                 for (const elem of getElements(defs)) {
                     elementSel.append(h('option', { value: elem, text: ELEMENT_LABEL[elem] }));
                 }
-                if (prevElement !== 'all' && !getElements(defs).includes(prevElement)) {
-                    this.catalogFilters[side].element = 'all';
-                }
                 elementSel.value = this.catalogFilters[side].element;
                 // Conjunto
-                const prevSet = catFilter.setId;
                 clear(setSel);
                 setSel.append(h('option', { value: 'all', text: 'Todo conjunto' }));
-                for (const setId of getSetIds(defs)) {
-                    const setName = session.content.sets[setId]?.name ?? setId;
-                    setSel.append(h('option', { value: setId, text: setName }));
-                }
-                if (prevSet !== 'all' && !getSetIds(defs).includes(prevSet)) {
-                    this.catalogFilters[side].setId = 'all';
+                for (const o of setOptions(defs, session.content.sets)) {
+                    setSel.append(h('option', { value: o.id, text: o.name }));
                 }
                 setSel.value = this.catalogFilters[side].setId;
                 // Enfoque

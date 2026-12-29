@@ -3,7 +3,7 @@
 // con el desglose del personaje, y el daño de los efectos compilados y `previewHit` del combate.
 import type { RpgContent } from '../../rpg/content';
 import type { Element, GameSessionApi, PrimaryStat, StatDelta, StatId, StatLine } from '../../rpg/contracts';
-import { DamageEffect, HealEffect, type EffectContext } from '../../rpg/effects';
+import { DamageEffect, HealEffect, TrapEffect, type EffectContext } from '../../rpg/effects';
 import { compileSpell } from '../../rpg/spells';
 import { statPointCost, type PointCosts } from '../../rpg/statCapital';
 import { StatSheet, type Mod } from '../../rpg/stats';
@@ -121,7 +121,8 @@ function spellPower(
     let healMax = 0;
     const low = contextAt('min');
     const high = contextAt('max');
-    for (const e of spell.effects) {
+    // El golpe de una trampa es el del hechizo: también sale en su ficha.
+    for (const e of spell.effects.flatMap((x) => (x instanceof TrapEffect ? x.children : [x]))) {
         if (e instanceof DamageEffect) e.apply(low, low.caster, spell.power);
         else if (e instanceof HealEffect) {
             healMin += e.amount(low, spell.power);

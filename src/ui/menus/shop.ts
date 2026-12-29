@@ -16,8 +16,9 @@ import {
     ELEMENT_LABEL,
     FOCUS_LABEL,
     getElements,
-    getSetIds,
+    setOptions,
     matchesCatalogFilter,
+    validCatalogFilter,
     type ItemCatalogFilter,
 } from './itemFilters';
 import { Panel } from './panel';
@@ -33,7 +34,7 @@ export class ShopPanel extends Panel {
     // UI-14: botón de vender basura
     private readonly junkBtn: HTMLElement;
     // JUI-02: filtros de catálogo para el stock de la tienda
-    private readonly filter: ItemCatalogFilter = { element: 'all', setId: 'all', focus: 'all' };
+    private filter: ItemCatalogFilter = { element: 'all', setId: 'all', focus: 'all' };
     private elementSel: HTMLSelectElement;
     private setSel: HTMLSelectElement;
     private focusSel: HTMLSelectElement;
@@ -146,6 +147,10 @@ export class ShopPanel extends Panel {
         }
         this.heading.textContent = `${tr(v.name)} · ${tr(v.title)}`;
         this.greeting.textContent = `«${tr(v.greeting)}»`;
+        // Las opciones salen de todo lo que se vende, no de lo ya filtrado: si no, al elegir un elemento
+        // desaparecían los demás de la lista.
+        const defs = v.stock.flatMap((o) => s.content.items[o.item.itemId] ?? []);
+        this.filter = validCatalogFilter(this.filter, defs);
         // JUI-02: filtrar stock por catálogo
         const filteredStock = v.stock.filter((offer) => {
             const def = s.content.items[offer.item.itemId];
@@ -153,32 +158,18 @@ export class ShopPanel extends Panel {
             return matchesCatalogFilter(def, this.filter, s.content.sets);
         });
         // Poblar selectores dinámicos
-        const defs: import('../../rpg/contracts').ItemDef[] = [];
-        for (const o of filteredStock) {
-            const d = s.content.items[o.item.itemId];
-            if (d) defs.push(d);
-        }
         // Elemento
-        const prevElement = this.filter.element;
         clear(this.elementSel);
         this.elementSel.append(h('option', { value: 'all', text: 'Todo elemento' }));
         for (const elem of getElements(defs)) {
             this.elementSel.append(h('option', { value: elem, text: ELEMENT_LABEL[elem] }));
         }
-        if (prevElement !== 'all' && !getElements(defs).includes(prevElement)) {
-            this.filter.element = 'all';
-        }
         this.elementSel.value = this.filter.element;
         // Conjunto
-        const prevSet = this.filter.setId;
         clear(this.setSel);
         this.setSel.append(h('option', { value: 'all', text: 'Todo conjunto' }));
-        for (const setId of getSetIds(defs)) {
-            const setName = s.content.sets[setId]?.name ?? setId;
-            this.setSel.append(h('option', { value: setId, text: setName }));
-        }
-        if (prevSet !== 'all' && !getSetIds(defs).includes(prevSet)) {
-            this.filter.setId = 'all';
+        for (const o of setOptions(defs, s.content.sets)) {
+            this.setSel.append(h('option', { value: o.id, text: o.name }));
         }
         this.setSel.value = this.filter.setId;
         // Enfoque
@@ -190,6 +181,8 @@ export class ShopPanel extends Panel {
         this.focusSel.value = this.filter.focus;
         this.fill(this.stock, v, filteredStock, 'stock');
         this.fill(this.buyback, v, v.buyback, 'buyback');
+        if (v.stock.length > 0 && filteredStock.length === 0)
+            this.stock.appendChild(h('span.hint', { text: 'Nada con estos filtros.' }));
         if (v.buyback.length === 0)
             this.buyback.appendChild(h('span.hint', { text: 'Nada todavía: lo que vendas aparecerá aquí.' }));
         clear(this.gold);
@@ -215,7 +208,7 @@ export class ShopPanel extends Panel {
             if (kind === 'buyback' && o.item.quantity > 1)
                 cell.appendChild(h('span.qty', { text: String(o.item.quantity) }));
             if (kind === 'stock' && o.quantity !== null) cell.appendChild(h('span.qty', { text: `×${o.quantity}` }));
-            cell.appendChild(h('span.price', { text: String(totalCost) }));
+            cell.appendChild(h('span.price', { text: grouped(totalCost) }));
             this.ctx.tooltip.bind(cell, () =>
                 itemTooltip(o.item, {
                     content: s.content,

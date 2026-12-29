@@ -3125,6 +3125,15 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     font: var(--fs-11) var(--sans);
     color: var(--ink-dim);
 }
+/* Los nombres de conjunto son largos: el selector no pasa del ancho de la ventana. */
+.shop-filters select {
+    max-width: 100%;
+    min-width: 0;
+}
+.cb-level {
+    flex: none;
+    white-space: nowrap;
+}
 .cb-cast {
     color: var(--bad);
     overflow: hidden;
