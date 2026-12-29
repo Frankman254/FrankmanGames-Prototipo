@@ -1484,6 +1484,8 @@ function placeWorld(): PlaceWorld {
 
 /** Pone al jugador donde dice el guardado (o en la Piedra Pintada más cercana si el sitio ya no existe). */
 function enterPlace(place: SavePlace | null, seed: number, dungeonState?: DungeonSaveState | null): void {
+    // Otra partida cargada sin cerrar el juego no hereda los cofres ni las puertas de la anterior.
+    crypt?.clearState();
     if (session?.character.spectral.active && place?.scene === 'dungeon') {
         newWorld(seed, arriveAt(stones.respawn));
         return;
@@ -2904,12 +2906,9 @@ function bossEnemy(): (typeof world.enemies.list)[number] | undefined {
 function bossView(): { name: string; phase: string; health: number; maxHealth: number; enraged: boolean } | null {
     const boss = bossEnemy();
     if (!boss) return null;
-    const fraction = boss.def.maxHealth > 0 ? boss.health / boss.def.maxHealth : 0;
-    const matriarca = boss.def.id === 'crypt_warden';
-    const phase = fraction <= 0.33 ? 'Hilo roto' : fraction <= 0.66 ? 'Nudos vivos' : 'Telar quieto';
     return {
-        name: matriarca ? 'Matriarca del Hilo Roto' : (world.content.enemies[boss.def.id]?.name ?? boss.def.id),
-        phase: matriarca ? phase : trf('Nivel {level}', { level: boss.level }),
+        name: world.content.enemies[boss.def.id]?.name ?? boss.def.id,
+        phase: trf('Nivel {level}', { level: boss.level }),
         health: boss.health,
         maxHealth: boss.def.maxHealth,
         enraged: false,

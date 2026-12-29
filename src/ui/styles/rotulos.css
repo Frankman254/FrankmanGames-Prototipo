@@ -901,7 +901,8 @@ html.no-ui-anim .rotulo.relieve *::after {
     --rot-low: #6e4315;
     /* Absoluta, no fija: la cola de arriba (topStack.ts) no ve lo fijo y la ficha de combate la tapaba. */
     position: absolute;
-    z-index: 35;
+    /* Bajo las ventanas, que empiezan en 10: les tapaba el título y las pestañas. */
+    z-index: 8;
     top: 34px;
     left: 50%;
     width: min(520px, calc(100vw - 32px));

@@ -2,6 +2,18 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · LIMITES-01: neblina en la frontera y partidas guardadas dentro de una mazmorra (Claude coordinador)
+
+- **Frontera.** Un banco de neblina espesa tapa Costa Rica y Colombia, donde no se puede entrar (`src/world/limitFog.ts`, `render/limitFogView.ts`). Las costas quedan igual: ahí el límite es el mar.
+- **Cargar dentro de un piso.** Las puertas que habías abierto volvían cerradas y no se podían abrir, los cofres vacíos parecían llenos y las vasijas rotas, enteras. Ahora vuelven como las dejaste.
+- **Cofre del jefe.** Si no lo abrías antes de guardar o de cambiar de piso, se perdía. Ahora espera donde cayó el jefe.
+- **Cambiar de partida** sin cerrar el juego ya no hereda los cofres y las puertas de la otra.
+- **Barra del jefe.** Al Sacristán lo llamaba «Matriarca del Hilo Roto», con tres fases que eran solo un letrero, resto de un prototipo. Ahora dice su nombre y su nivel. Además tapaba el título de las ventanas; ya queda debajo.
+- **Misiones.** Ocho objetivos de jefe decían solo el nombre («Papá Nico»). Ahora: «Vence a Papá Nico». La prueba del sato grande buscaba el objetivo por su texto; solo cambia esa frase.
+- **Rendimiento de las mazmorras nuevas (Mac).** En la sala del jefe de los pisos 1, 10, 15 y 25: 8,4 a 8,9 ms por fotograma. La neblina y los dibujos no lo cambian. El banco de la frontera no está medido, ni nada de esto en Windows.
+- Dos tareas de Blender para Codex: CDX-JEFE-01 (cinco jefes con modelo prestado) y CDX-ARENA-01 (piezas de escenario).
+- Pruebas nuevas: `tests/world/limitFog.test.ts`, `tests/world/guardado01_piso.test.ts`. En Electron, guardando y cargando de verdad: `work/claude-lote29/qa/shots/bordes.jpg`, `gu.jpg`, `v3.jpg`.
+
 ## 2026-12-29 · MAZ-DISENO-01: mazmorras con diseño, jefes grandes y arena propia (Claude coordinador)
 
 Pedido del creador del 2026-12-28.

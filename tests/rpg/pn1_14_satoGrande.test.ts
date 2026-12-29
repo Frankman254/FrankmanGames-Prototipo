@@ -41,7 +41,7 @@ describe('PN1-14 · sato grande', () => {
 
     it('es el que pide la misión, y su ficha es la de un sato de nivel 1', () => {
         const q = data.rpg.quests['q_igu_marcas']!;
-        const o = q.objectives.find((x) => x.type === 'kill' && x.text === 'El sato grande')!;
+        const o = q.objectives.find((x) => x.type === 'kill' && x.text === 'Vence al sato grande')!;
         expect(o.type === 'kill' && o.archetypes).toEqual(['sato_grande']);
         const r = data.rpg.enemies['sato_grande']!;
         expect(r.level).toBe(data.rpg.enemies['melee']!.level);

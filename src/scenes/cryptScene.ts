@@ -880,6 +880,7 @@ export class CryptScene {
         this.floorView?.dispose();
         this.floor = f.index;
         this.floorData = f;
+        this.addGuardianChest();
         this.floorView = new DungeonFloorView(v.scene, this.def, f, this.opened, this.openedDoors, this.broken);
         // El piso siguiente ya tiene su kit leído cuando se baje.
         void loadDungeonKit(this.def.themes[this.def.floors[f.index + 1]?.theme ?? '']?.kit);
@@ -902,6 +903,18 @@ export class CryptScene {
         if (!at) return;
         this.guardianExit = at;
         this.floorView?.addReturn(at, at);
+    }
+
+    /** Cofre del guardián ya vencido y sin abrir: vuelve a la lista del piso. Devuelve el que añade. */
+    private addGuardianChest(): { id: string; pos: Vec2 } | null {
+        const f = this.floorData;
+        if (!f || !this.defeatedGuardians.has(f.index)) return null;
+        const id = `guardian:${f.index}`;
+        const at = f.spawns.find((s) => s.guardian)?.pos;
+        if (!at || this.opened.has(id) || f.chests.some((c) => c.id === id)) return null;
+        const chest = { id, pos: { ...at } };
+        f.chests.push(chest);
+        return chest;
     }
 
     /** ¿Hay enemigos peleando cerca del jugador? */
@@ -940,7 +953,16 @@ export class CryptScene {
         for (const id of state.broken) this.broken.add(id);
         for (const id of state.sprung) this.sprung.add(id);
         for (const f of state.defeatedGuardians ?? []) this.defeatedGuardians.add(f);
-        // El piso ya está montado (`enter` corre antes): sin esto, cargar con el guardián vencido lo deja sin hilo.
+        // El piso ya está montado (`enter` corre antes): hay que ponerle encima lo que traía el guardado. Sin esto
+        // las puertas abiertas seguían cerrando el paso y el guardián vencido se quedaba sin hilo ni cofre.
+        if (this.floorData) {
+            const chest = this.addGuardianChest();
+            if (chest) this.floorView?.addChest(chest.id, chest.pos);
+            for (const id of this.opened) this.floorView?.setOpened(id);
+            for (const id of this.openedDoors) this.floorView?.setDoorOpen(id, true);
+            for (const id of this.broken) this.floorView?.setBroken(id);
+            this.stampDoors(this.host.world(), this.floorData);
+        }
         this.showGuardianExit();
     }
 

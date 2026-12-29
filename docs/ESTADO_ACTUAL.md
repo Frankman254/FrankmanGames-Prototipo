@@ -40,6 +40,7 @@ Manos soldadas y dedos por tipo de arma en los seis héroes, carrera y paso nuev
 ## Combate y mazmorra (2026-12-24)
 
 - Las salas tienen formas distintas, el suelo lleva patrón y dibujo, las esquinas son curvas y fuera del piso hay neblina espesa. Cada jefe pelea en su arena (forma, dibujo y colores en `arena` de cada `dungeon.json`) y es más grande que en el mundo (MAZ-DISENO-01).
+- Un banco de neblina tapa Costa Rica y Colombia. Una partida guardada dentro de un piso vuelve con sus puertas, cofres y vasijas como quedaron, y el cofre del jefe sin abrir se conserva (LIMITES-01).
 - Los diez temas de la cripta usan los kits de Codex (`mazmorra_<tema>.glb` en `assets/models/`): suelo, muros, esquinas, puertas, antorcha y adornos propios, repetidos cada diez pisos. El kit se carga al entrar en el piso y el del siguiente se adelanta. Montaje en `src/render/dungeonKit.ts`; adornos por tema en `data/dungeon.json` (`decor.byTheme`).
 - El recorte que deja ver al personaje solo quita lo que está entre él y la cámara; antes borraba también la pared a su espalda. Vale para toda la partida, también para árboles y casas.
 - El suelo de la cripta recibe la luz de las antorchas y del personaje. El mapa del piso tiene el norte arriba y se arrastra entero, con la flecha.

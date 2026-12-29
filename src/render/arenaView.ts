@@ -55,6 +55,9 @@ import type { AnimationDataDef, AssetManifest } from '../data/worldSchema';
 import { playerLookSpec } from './characters/playerLook';
 import { FarWorldView } from './farWorldView';
 import { useLinearFog } from './linearFog';
+import { regionAt } from '../world/atlas';
+import { playableAt } from '../world/shape';
+import { LimitFogView } from './limitFogView';
 import { SeaView } from './seaView';
 import { TerrainView } from './terrainView';
 import type { WorldStream } from '../world/stream';
@@ -109,6 +112,7 @@ export class ArenaView {
     readonly terrain: TerrainView;
     private readonly far: FarWorldView;
     private readonly sea: SeaView;
+    private readonly limitFog: LimitFogView;
     readonly stream: WorldStream;
     readonly heights: HeightField;
     /** Altura extra del jugador (m): la pone la cripta mientras recorre una escalera alta. */
@@ -216,6 +220,13 @@ export class ArenaView {
             height: (x, z) => terrainHeight(overworld.def, x, z, shape),
         });
         this.sea = new SeaView(this.scene, overworld.atlas.seaLevel, this.ground);
+        const bounds = overworld.stream.ctx.bounds;
+        this.limitFog = new LimitFogView(
+            this.scene,
+            (x, z) => regionAt(overworld.atlas, x, z) !== null && !playableAt(overworld.atlas, bounds, x, z),
+            (x, z) => this.groundExact.sample(x, z),
+            this.ground,
+        );
         this.stream = overworld.stream;
         this.vegetation = buildVegetation(this.scene, overworld, overworld.detail);
         this.grassBlocks = new GrassBlocksView(this.scene, worldGrass(overworld));
@@ -608,6 +619,7 @@ export class ArenaView {
             this.stream.update(at.x, at.y);
             this.terrain.update(at.x, at.y);
             this.sea.update(at.x, at.y, frameSeconds);
+            this.limitFog.update(at.x, at.y, frameSeconds);
             const light = this.atmosphere.state;
             this.far.update(focus, light.haze, Math.min(1, light.sun * 0.7 + light.ambient * 0.6));
         }
