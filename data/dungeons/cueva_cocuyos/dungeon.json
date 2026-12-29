@@ -174,6 +174,7 @@
   "themes": {
     "cueva": {
       "_rol": "Cueva de tierra con verdín y luz de cocuyos (PROPUESTA). Mientras no haya kit mazmorra_cueva, el kit base teñido.",
+      "natural": true,
       "floor": [
         0.27,
         0.24,
@@ -329,7 +330,26 @@
       "chestTable": "goblin_skirmisher",
       "guardian": {
         "archetype": "night_sato",
-        "level": 7
+        "level": 7,
+        "size": 2
+      },
+      "arena": {
+        "shape": "caverna",
+        "w": 15,
+        "h": 15,
+        "motif": "flor",
+        "colors": [
+          [
+            0.5,
+            0.72,
+            0.28
+          ],
+          [
+            0.85,
+            0.95,
+            0.5
+          ]
+        ]
       }
     }
   ]

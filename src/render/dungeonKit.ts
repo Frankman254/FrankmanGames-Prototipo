@@ -15,7 +15,10 @@ import {
 } from '@babylonjs/core';
 import { Rng } from '../core/rng';
 import type { Rgb } from '../data/dungeonSchema';
+import { tilePattern, type TileStyle } from '../world/dungeonFloorArt';
 import type { DungeonFloor } from '../world/dungeon';
+import { bentPiece, wallSlots } from './dungeonWalls';
+import type { WallOutline } from '../world/dungeonContour';
 import { OcclusionPlugin } from './occlusion';
 import { MAX_SCENE_LIGHTS } from './sceneLights';
 import { parseStaticGlb, registerStaticPiece, staticGeometry, staticMesh, type StaticGeometry } from './staticModels';
@@ -233,6 +236,20 @@ export function kitCorners(
     return { ext, int };
 }
 
+/** Como `kitCorners`, sólo con las esquinas que el contorno deja en ángulo recto. */
+function squareCorners(outline: WallOutline, ts: number, half: number): { ext: KitCorner[]; int: KitCorner[] } {
+    const ext: KitCorner[] = [];
+    const int: KitCorner[] = [];
+    for (const { p, u, v, kind } of outline.square) {
+        const dx = -(u.x + v.x);
+        const dz = -(u.y + v.y);
+        const out = WALL_PROUD + CORNER_PROUD - half;
+        if (kind === 'canto') ext.push({ x: p.x + dx * out, z: p.y + dz * out, yaw: yawTo(dx, dz) - yawTo(1, 1) });
+        else int.push({ x: p.x - dx * out, z: p.y - dz * out, yaw: yawTo(-dx, -dz) - yawTo(1, -1) });
+    }
+    return { ext, int };
+}
+
 /** Material de un kit: el color viaja en los vértices y el relieve, en su textura. */
 export function kitMaterial(scene: Scene, kit: DungeonKit, name: string, occluding: boolean): StandardMaterial {
     const m = new StandardMaterial(name, scene);
@@ -328,22 +345,60 @@ export function buildKitShell(
 
     const run = RUNNERS[kit.theme];
     const plain = (['a', 'b', 'c'] as const).filter((v) => v !== run?.variant);
-    const floorVariant = (t: { x: number; z: number }): string => {
+    // En las salas manda el patrón (MAZ-DISENO-01): dos losas del kit que se alternan. Las vías y la
+    // alfombra quedan para los pasillos.
+    const pattern = tilePattern(floor);
+    const styleAt = (t: { x: number; z: number }): TileStyle | null =>
+        pattern(Math.floor(t.x / ts), Math.floor(t.z / ts));
+    const [first, second] = [plain[floor.index % plain.length]!, plain[(floor.index + 1) % plain.length]!];
+    const floorVariant = (t: { x: number; z: number }, style: TileStyle | null): string => {
         const v = variant();
+        if (style) return style.second ? second : first;
         if (!run) return v;
         const across = Math.floor((run.along === 'x' ? t.z : t.x) / ts);
         return across % run.every === 3 ? run.variant : v === run.variant ? plain[Math.floor(t.x + t.z) % 2]! : v;
     };
-    for (const t of floorTiles)
+    for (const t of floorTiles) {
+        const style = styleAt(t);
         pieces.add(
-            id(`suelo_${floorVariant(t)}`),
+            id(`suelo_${floorVariant(t, style)}`),
             floorMat,
             matrixAt(t.x, 0, t.z, 0, k, 1, k),
-            FLOOR_TINT - rng.range(0, floor.theme.floorVariation),
+            (FLOOR_TINT - rng.range(0, floor.theme.floorVariation)) * (style?.shade ?? 1),
         );
+    }
 
     const halves = { a: reach(id('muro_a')), b: reach(id('muro_b')), c: reach(id('muro_c')) };
-    for (const f of wallFaces(floor)) {
+    const outline = floor.outline;
+    if (outline) {
+        // MAZ-DISENO-01: los muros siguen el contorno redondeado.
+        const put = (
+            piece: string,
+            half: number,
+            y: number,
+            slot: ReturnType<typeof wallSlots>[number],
+            sy: number,
+        ): void => {
+            const yaw = yawTo(slot.dx, slot.dz);
+            const face = half - WALL_PROUD;
+            if (slot.bend) {
+                pieces.add(
+                    bentPiece(piece, slot.bend, KIT_TILE, face),
+                    wallMat,
+                    matrixAt(slot.x, y, slot.z, yaw, 1, sy, 1),
+                );
+                return;
+            }
+            const m = matrixAt(slot.x - slot.dx * face, y, slot.z - slot.dz * face, yaw, 1, sy, slot.stretch * k);
+            pieces.add(piece, wallMat, m);
+        };
+        for (const slot of wallSlots(outline, ts)) {
+            const v = variant();
+            put(id(`muro_${v}`), halves[v], 0, slot, hk);
+            put(id('remate'), halves.a, wallHeight, slot, 1);
+        }
+    }
+    for (const f of outline ? [] : wallFaces(floor)) {
         const v = variant();
         const x = (f.c + 0.5) * ts;
         const z = (f.r + 0.5) * ts;
@@ -353,7 +408,8 @@ export function buildKitShell(
         const top = ts / 2 + WALL_PROUD - halves.a;
         pieces.add(id('remate'), wallMat, matrixAt(x + f.dx * top, wallHeight, z + f.dz * top, yaw, 1, 1, k));
     }
-    const corners = kitCorners(floor, reach(id('esquina_ext')));
+    const cornerHalf = reach(id('esquina_ext'));
+    const corners = outline ? squareCorners(outline, ts, cornerHalf) : kitCorners(floor, cornerHalf);
     for (const c of corners.ext) pieces.add(id('esquina_ext'), wallMat, matrixAt(c.x, 0, c.z, c.yaw, 1, hk, 1));
     for (const c of corners.int) pieces.add(id('esquina_int'), wallMat, matrixAt(c.x, 0, c.z, c.yaw, 1, hk, 1));
 

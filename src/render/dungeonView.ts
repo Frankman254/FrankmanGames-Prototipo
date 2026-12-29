@@ -14,6 +14,7 @@ import {
     StandardMaterial,
     TransformNode,
     VertexBuffer,
+    VertexData,
     Vector3,
     type AbstractMesh,
     type Texture,
@@ -35,6 +36,11 @@ import {
     readyDungeonKit,
     type DungeonKit,
 } from './dungeonKit';
+import { buildFloorArt } from './dungeonFloorArtView';
+import { DungeonFog } from './dungeonFog';
+import { tilePattern } from '../world/dungeonFloorArt';
+import { bentPiece, rinconFan, wallSlots } from './dungeonWalls';
+import { cutTiles, insideCut } from '../world/dungeonContour';
 import type { DungeonDef, Rgb } from '../data/dungeonSchema';
 import { Rng } from '../core/rng';
 import type { DungeonFloor, DungeonStairs, DungeonTorch } from '../world/dungeon';
@@ -161,6 +167,8 @@ function mat(scene: Scene, name: string, rgb: Rgb, occluding = false): StandardM
     return m;
 }
 
+/** La niebla de fuera va justo por encima del remate de los muros (m). */
+const FOG_LIFT = 0.26;
 /** Metros de vacío que se tapan alrededor del piso: el hechizo más largo mide 14. */
 const VOID_MARGIN = 16;
 /** Por encima de las zonas del suelo (0,07 más los 0,3 que el sombreador las acerca a la cámara) y por debajo del muro. */
@@ -253,6 +261,65 @@ function rotatedMatrices(
     return buf;
 }
 
+/** Cara de arriba de `d_remate` (m). */
+const CAP_TOP = 0.04;
+/** Trozos por lado en que se parte el techo de una baldosa de roca rebajada. */
+const SHAVE_SUB = 8;
+
+/** Baldosas de roca con un canto rebajado y los trozos de techo que les quedan (el remate tapa el borde). */
+function shavedTiles(floor: DungeonFloor): Map<number, Array<{ x: number; z: number; w: number; d: number }>> {
+    const ts = floor.tileSize;
+    const cuts = (floor.outline?.cuts ?? []).filter((k) => k.kind === 'canto');
+    const byTile = new Map<number, typeof cuts>();
+    for (const k of cuts)
+        for (const { c, r } of cutTiles(k, ts)) {
+            const i = r * floor.cols + c;
+            if (!floor.cells[i]) byTile.set(i, [...(byTile.get(i) ?? []), k]);
+        }
+    const out = new Map<number, Array<{ x: number; z: number; w: number; d: number }>>();
+    const s = ts / SHAVE_SUB;
+    for (const [i, list] of byTile) {
+        const x0 = (i % floor.cols) * ts;
+        const z0 = Math.floor(i / floor.cols) * ts;
+        const left: Array<{ x: number; z: number; w: number; d: number }> = [];
+        for (let r = 0; r < SHAVE_SUB; r++) {
+            let from = -1;
+            for (let c = 0; c <= SHAVE_SUB; c++) {
+                const solid = c < SHAVE_SUB && !list.some((k) => insideCut(k, x0 + (c + 0.5) * s, z0 + (r + 0.5) * s));
+                if (solid && from < 0) from = c;
+                if (solid || from < 0) continue;
+                left.push({ x: x0 + ((from + c) / 2) * s, z: z0 + (r + 0.5) * s, w: (c - from) * s, d: s });
+                from = -1;
+            }
+        }
+        out.set(i, left);
+    }
+    return out;
+}
+
+/** Bloques de muro sueltos de hasta 2 × 2 baldosas, rodeados de suelo. */
+function pillarSpots(floor: DungeonFloor): Array<{ x: number; z: number; w: number; d: number }> {
+    const { cols, rows, cells, tileSize: ts } = floor;
+    if (!floor.outline) return [];
+    const open = (c: number, r: number): boolean =>
+        c >= 0 && r >= 0 && c < cols && r < rows && cells[r * cols + c] === 1;
+    const out: Array<{ x: number; z: number; w: number; d: number }> = [];
+    for (let r = 1; r < rows - 1; r++)
+        for (let c = 1; c < cols - 1; c++) {
+            if (open(c, r) || !open(c - 1, r) || !open(c, r - 1)) continue;
+            const w = open(c + 1, r) ? 1 : 2;
+            const d = open(c, r + 1) ? 1 : 2;
+            let alone = true;
+            for (let y = r - 1; y <= r + d && alone; y++)
+                for (let x = c - 1; x <= c + w && alone; x++) {
+                    const inside = x >= c && x < c + w && y >= r && y < r + d;
+                    alone = inside !== open(x, y);
+                }
+            if (alone) out.push({ x: (c + w / 2) * ts, z: (r + d / 2) * ts, w: w * ts, d: d * ts });
+        }
+    return out;
+}
+
 function tagPickable(meshes: readonly AbstractMesh[], f: DungeonFeature): void {
     for (const m of meshes) {
         m.isPickable = true;
@@ -312,6 +379,7 @@ export class DungeonFloorView {
     private readonly doorFrames: Mesh[] = [];
     private leafScaleY = 1;
     private upStairs: Mesh | null = null;
+    private readonly fog: DungeonFog;
     private readonly tallStairs: Array<{ mesh: Mesh; mat: StandardMaterial }> = [];
     private doorWood: StandardMaterial | null = null;
     private leafMesh: Mesh | null = null;
@@ -350,6 +418,8 @@ export class DungeonFloorView {
             return { x: pos.x, y: wh * TORCH_HEIGHT + 0.4, z: pos.z };
         });
         this.blockers = floor.wallRects.map((r) => ({ x: r.x, z: r.y, hw: r.w / 2, hd: r.d / 2, top: wh }));
+        this.fog = new DungeonFog(scene, floor, wh + FOG_LIFT, th.fogColor ?? def.light.fogColor);
+        this.fog.mesh.parent = this.root;
         const kit = readyDungeonKit(th.kit);
         this.shell = this.buildShell(def, floor, kit);
         if (!kit && th.kit !== undefined)
@@ -485,6 +555,10 @@ export class DungeonFloorView {
                     !wet((c + 0.5) * ts, (r + 0.5) * ts)
                 )
                     floorTiles.push({ x: (c + 0.5) * ts, y: 0, z: (r + 0.5) * ts });
+        // Donde un canto de roca se rebaja asoma suelo que no es una baldosa del piso.
+        const shaved = shavedTiles(floor);
+        for (const i of shaved.keys())
+            floorTiles.push({ x: ((i % floor.cols) + 0.5) * ts, y: 0, z: (Math.floor(i / floor.cols) + 0.5) * ts });
         const pieceScale = ts / MODEL_TILE;
         if (!kit) {
             const tile = own(staticMesh(scene, 'd_baldosa', 'dFloor'));
@@ -499,14 +573,23 @@ export class DungeonFloorView {
                 true,
             );
             const colors = new Float32Array(floorTiles.length * 4);
-            floorTiles.forEach((_, i) => {
-                const k = 1 + rng.range(-th.floorVariation, th.floorVariation);
+            const pattern = tilePattern(floor);
+            floorTiles.forEach((t, i) => {
+                const shade = pattern(Math.floor(t.x / ts), Math.floor(t.z / ts))?.shade ?? 1;
+                const k = shade * (1 + rng.range(-th.floorVariation, th.floorVariation));
                 colors.set([k, k, k, 1], i * 4);
             });
             tile.thinInstanceSetBuffer('color', colors, 4, true);
             tile.receiveShadows = true;
             tile.isPickable = false;
         }
+        const art = buildFloorArt(
+            scene,
+            floor,
+            def.light.torch.color,
+            (c, r) => pit.has(r * floor.cols + c) || wet((c + 0.5) * ts, (r + 0.5) * ts),
+        );
+        if (art) own(art);
         // Junta oscura bajo las baldosas.
         // Con escalera alta de bajada, la junta rodea su hueco en cuatro franjas.
         // Casi gris y muy oscura: también es el vacío tras los muros, y con color las antorchas la encienden.
@@ -545,7 +628,7 @@ export class DungeonFloorView {
             base.isPickable = false;
         }
 
-        this.buildVoidMask(floor, own);
+        this.buildVoidMask(floor, shaved, own);
 
         // Muros (CDX-MAZ-00b): sólo la cara de roca que linda con una celda transitable,
         // con hiladas continuas entre módulos; sin caras internas que delaten el montaje
@@ -559,38 +642,64 @@ export class DungeonFloorView {
             wallMat.freeze();
             const wall = own(staticMesh(scene, 'd_muro_cara', 'dWall'));
             wall.material = wallMat;
-            const exposed = floor.wallTiles.flatMap(({ c, r }) =>
-                (
-                    [
-                        [1, 0],
-                        [-1, 0],
-                        [0, 1],
-                        [0, -1],
-                    ] as const
-                ).flatMap(([dx, dz]) => {
-                    const column = c + dx;
-                    const row = r + dz;
-                    if (
-                        column < 0 ||
-                        row < 0 ||
-                        column >= floor.cols ||
-                        row >= floor.rows ||
-                        floor.cells[row * floor.cols + column] !== 1
-                    )
-                        return [];
-                    return [
-                        yawMatrix(
-                            (c + 0.5) * ts,
-                            0,
-                            (r + 0.5) * ts,
-                            yawOf(dx, dz),
-                            pieceScale,
-                            wh / MODEL_WALL_HEIGHT,
-                            pieceScale,
-                        ),
-                    ];
-                }),
-            );
+            const slots = floor.outline ? wallSlots(floor.outline, ts) : [];
+            const bent = new Map<string, Matrix[]>();
+            const exposed: Matrix[] = [];
+            const half = ts / 2;
+            for (const s of slots) {
+                const yaw = yawOf(s.dx, s.dz);
+                const sy = wh / MODEL_WALL_HEIGHT;
+                if (!s.bend) {
+                    exposed.push(
+                        yawMatrix(s.x - s.dx * half, 0, s.z - s.dz * half, yaw, pieceScale, sy, pieceScale * s.stretch),
+                    );
+                    continue;
+                }
+                const piece = bentPiece('d_muro_cara', s.bend, MODEL_TILE, MODEL_TILE / 2);
+                bent.set(piece, [...(bent.get(piece) ?? []), yawMatrix(s.x, 0, s.z, yaw, 1, sy, 1)]);
+            }
+            for (const [piece, list] of bent) {
+                const curve = own(staticMesh(scene, piece, `dWall-${piece}`));
+                curve.material = wallMat;
+                curve.thinInstanceSetBuffer('matrix', packMatrices(list), 16, true);
+                curve.isPickable = false;
+                curve.receiveShadows = true;
+            }
+            const faces = floor.outline
+                ? []
+                : floor.wallTiles.flatMap(({ c, r }) =>
+                      (
+                          [
+                              [1, 0],
+                              [-1, 0],
+                              [0, 1],
+                              [0, -1],
+                          ] as const
+                      ).flatMap(([dx, dz]) => {
+                          const column = c + dx;
+                          const row = r + dz;
+                          if (
+                              column < 0 ||
+                              row < 0 ||
+                              column >= floor.cols ||
+                              row >= floor.rows ||
+                              floor.cells[row * floor.cols + column] !== 1
+                          )
+                              return [];
+                          return [
+                              yawMatrix(
+                                  (c + 0.5) * ts,
+                                  0,
+                                  (r + 0.5) * ts,
+                                  yawOf(dx, dz),
+                                  pieceScale,
+                                  wh / MODEL_WALL_HEIGHT,
+                                  pieceScale,
+                              ),
+                          ];
+                      }),
+                  );
+            exposed.push(...faces);
             wall.thinInstanceSetBuffer('matrix', packMatrices(exposed), 16, true);
             wall.isPickable = false;
             wall.receiveShadows = true;
@@ -600,18 +709,19 @@ export class DungeonFloorView {
         cap.thinInstanceSetBuffer(
             'matrix',
             matrices(
-                floor.wallTiles.map((t) => ({
-                    x: (t.c + 0.5) * ts,
-                    y: wh + 0.01,
-                    z: (t.r + 0.5) * ts,
-                    sx: pieceScale,
-                    sz: pieceScale,
-                })),
+                [
+                    ...floor.wallTiles
+                        .filter((t) => !shaved.has(t.r * floor.cols + t.c))
+                        .map((t) => ({ x: (t.c + 0.5) * ts, z: (t.r + 0.5) * ts, w: ts, d: ts })),
+                    ...[...shaved.values()].flat(),
+                ].map((r) => ({ x: r.x, y: wh + 0.01, z: r.z, sx: r.w / MODEL_TILE, sz: r.d / MODEL_TILE })),
             ),
             16,
             true,
         );
         cap.isPickable = false;
+        this.buildCornerCaps(floor, wh + 0.01 + CAP_TOP, cap.material as StandardMaterial, own);
+        this.buildPillarLids(floor, wh, th.wall, own);
 
         // Antorchas: soporte quieto y fuego animado por instancias (TorchRig:
         // nucleo, halo, humo y chispa; 4 draw calls por piso). La luz real la
@@ -665,16 +775,63 @@ export class DungeonFloorView {
         return m;
     }
 
-    /** Lo que el kit cambia fuera de suelo y muros: escalera corta de subida, puertas y piedra suelta. */
+    /** Capitel de los pilares: sin él, el techo oscuro del muro los hacía parecer chimeneas huecas. */
+    private buildPillarLids(floor: DungeonFloor, y: number, wall: Rgb, own: (m: Mesh) => Mesh): void {
+        const lids = pillarSpots(floor);
+        if (lids.length === 0) return;
+        const material = this.stone('dPillarTop', wall, 1.25, true);
+        const lid = own(
+            MeshBuilder.CreateCylinder(
+                'dPillarTop',
+                { height: 1, diameterBottom: 1, diameterTop: 0.95, tessellation: 24 },
+                this.scene,
+            ),
+        );
+        lid.material = material;
+        lid.isPickable = false;
+        // Tapa la cornisa entera y vuela un poco.
+        const put = lids.map((p) => ({ x: p.x, y: y + 0.18, z: p.z, sx: p.w * 1.16, sy: 0.2, sz: p.d * 1.16 }));
+        lid.thinInstanceSetBuffer('matrix', matrices(put), 16, true);
+    }
+
+    /** Techo de los rincones rellenos: un abanico por rincón, en una sola malla. */
+    private buildCornerCaps(floor: DungeonFloor, y: number, material: StandardMaterial, own: (m: Mesh) => Mesh): void {
+        const positions: number[] = [];
+        const indices: number[] = [];
+        for (const k of floor.outline?.cuts ?? []) {
+            if (k.kind !== 'rincon') continue;
+            const fan = rinconFan(k);
+            const base = positions.length / 3;
+            for (const [x, z] of fan) positions.push(x, y, z);
+            // Cara hacia arriba sea cual sea el giro del rincón.
+            const up = k.u.x * k.v.y - k.u.y * k.v.x > 0;
+            for (let i = 1; i + 1 < fan.length; i++)
+                indices.push(base, base + (up ? i : i + 1), base + (up ? i + 1 : i));
+        }
+        if (indices.length === 0) return;
+        const data = new VertexData();
+        data.positions = positions;
+        data.normals = positions.map((_, i) => (i % 3 === 1 ? 1 : 0));
+        data.indices = indices;
+        const mesh = own(new Mesh('dCornerCaps', this.scene));
+        data.applyToMesh(mesh);
+        mesh.material = material;
+        mesh.isPickable = false;
+    }
+
     /**
      * Tapa invisible sobre lo que no es suelo (vacío y grueso del muro): sólo escribe profundidad, a ras de suelo. Sin ella,
      * las zonas de los hechizos que cruzan un muro se veían flotando en el vacío (REVISION-06).
      */
-    private buildVoidMask(floor: DungeonFloor, own: (m: Mesh) => Mesh): void {
+    private buildVoidMask(floor: DungeonFloor, shaved: ReadonlyMap<number, unknown>, own: (m: Mesh) => Mesh): void {
         const ts = floor.tileSize;
         const margin = Math.ceil(VOID_MARGIN / ts);
         const isVoid = (c: number, r: number): boolean =>
-            c < 0 || r < 0 || c >= floor.cols || r >= floor.rows || floor.cells[r * floor.cols + c] === 0;
+            c < 0 ||
+            r < 0 ||
+            c >= floor.cols ||
+            r >= floor.rows ||
+            (floor.cells[r * floor.cols + c] === 0 && !shaved.has(r * floor.cols + c));
         const strips: { x: number; y: number; z: number; sx: number; sz: number }[] = [];
         for (let r = -margin; r < floor.rows + margin; r++) {
             let from: number | null = null;
@@ -703,6 +860,7 @@ export class DungeonFloorView {
         mask.isPickable = false;
     }
 
+    /** Lo que el kit cambia fuera de suelo y muros: escalera corta de subida, puertas y piedra suelta. */
     private applyKit(kit: DungeonKit, floor: DungeonFloor): void {
         // Las escaleras altas conservan su dibujo, con la piedra del tema.
         for (const t of this.tallStairs) {
@@ -1153,6 +1311,7 @@ export class DungeonFloorView {
 
     update(dt: number): void {
         this.time += dt;
+        this.fog.update(dt);
         if (this.leafMesh) {
             for (const d of this.doorEls.values()) {
                 if (d.t === d.target) continue;
@@ -1172,6 +1331,7 @@ export class DungeonFloorView {
     dispose(): void {
         this.disposed = true;
         this.torchRig.dispose();
+        this.fog.dispose();
         for (const g of this.chestClips) g.dispose();
         disposeWithHalo(this.root);
         // La piedra que el kit dejó sin malla (postes, escalera base).

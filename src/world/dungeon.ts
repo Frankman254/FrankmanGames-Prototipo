@@ -1,5 +1,5 @@
 // Pisos de mazmorra generados con semilla (`data/dungeon.json`): salas
-// rectangulares unidas por pasillos en L sobre una rejilla de baldosas, con
+// de varias formas unidas por pasillos en L sobre una rejilla de baldosas, con
 // escaleras, cofres, antorchas y la lista de monstruos con su nivel. Sólo datos;
 // nada de DOM ni de render, para poder probarlo y reconstruir el `World`.
 //   · Un piso es siempre el mismo: semilla = seed + índice × 7919.
@@ -11,7 +11,9 @@ import type { DungeonDef, DungeonFloorDef, DungeonThemeDef } from '../data/dunge
 import type { LootTableDef } from '../rpg/contracts';
 import type { FishingSpotDef } from '../rpg/content';
 import { waterDistance, type NavGrid, type RectObstacle } from '../sim/navGrid';
+import { fineRock, wallOutline, type WallOutline } from './dungeonContour';
 import { placeDecor, type DungeonDecor } from './dungeonDecor';
+import { arenaMask, roomMask, shapesFor, type Mask } from './dungeonShapes';
 import { placeTallStair, tallStairDesign, type TallStairPlacement } from './tallStairs';
 import { Rng } from '../core/rng';
 import type { Vec2 } from '../core/vec2';
@@ -63,6 +65,8 @@ export interface DungeonSpawn {
     pos: Vec2;
     level: number;
     guardian: boolean;
+    /** Cuánto más grande que en el mundo (guardianes). */
+    size?: number;
     rare?: boolean;
 }
 
@@ -153,6 +157,8 @@ export interface DungeonFloor {
     wallTiles: Array<{ c: number; r: number }>;
     /** Muros fusionados en rectángulos (cámara). */
     wallRects: RectObstacle[];
+    /** Contorno con las esquinas redondeadas: lo que se dibuja y contra lo que se choca (MAZ-DISENO-01). */
+    outline?: WallOutline;
 }
 
 const FLOOR_SEED_STEP = 7919;
@@ -186,6 +192,9 @@ function irregularWater(
 /** Lado mínimo (baldosas) de una sala con estanque, y margen seco (m) alrededor del agua. */
 const POOL_MIN_ROOM = 8;
 const POOL_MARGIN = 1.2;
+/** Pasillos en diagonal: baldosas de diferencia que hacen falta en los dos ejes, y probabilidad. */
+const SLANT_MIN = 5;
+const SLANT_CHANCE = 0.35;
 /** Nada de jarras junto a las escaleras ni donde aparece el jugador (m). */
 const STAIRS_CLEARANCE = 2.5;
 /** Una boca más ancha que esto (baldosas) es un pasillo que pasa rozando: no lleva puerta. */
@@ -345,6 +354,44 @@ function stairsRotation(cells: Uint8Array, cols: number, rows: number, c: number
  * El jugador debe aparecer en el lado +X local (primer escalón), desplazado
  * perpendicularmente para no solaparse con la escalera.
  */
+/** Baldosas del centro de la arena a la entrada de la bajada: los peldaños siguen hacia el muro. */
+const BEHIND_BOSS = 5;
+
+/** Sitio de la bajada de una arena: al otro lado de la boca por la que se entra. */
+function behindBoss(
+    cells: Uint8Array,
+    cols: number,
+    rows: number,
+    rm: Room,
+    mid: { c: number; r: number },
+): { c: number; r: number; rotation: number } {
+    const open = (c: number, r: number): boolean =>
+        c >= 0 && r >= 0 && c < cols && r < rows && cells[r * cols + c] === 1;
+    const sides = [
+        { dc: -1, dr: 0, n: 0 },
+        { dc: 1, dr: 0, n: 0 },
+        { dc: 0, dr: -1, n: 0 },
+        { dc: 0, dr: 1, n: 0 },
+    ];
+    for (let r = rm.y0; r < rm.y0 + rm.h; r++) {
+        if (open(rm.x0 - 1, r)) sides[0]!.n++;
+        if (open(rm.x0 + rm.w, r)) sides[1]!.n++;
+    }
+    for (let c = rm.x0; c < rm.x0 + rm.w; c++) {
+        if (open(c, rm.y0 - 1)) sides[2]!.n++;
+        if (open(c, rm.y0 + rm.h)) sides[3]!.n++;
+    }
+    const mouth = sides.reduce((a, b) => (b.n > a.n ? b : a));
+    const reachOf = (dc: number): number => Math.min(BEHIND_BOSS, Math.floor((dc ? rm.w : rm.h) / 2) - 4);
+    let dc = -mouth.dc;
+    let dr = -mouth.dr;
+    // En un salón estrecho no cabe enfrente de la boca: va en una punta.
+    if (reachOf(dc) < BEHIND_BOSS && reachOf(dr) > reachOf(dc)) [dc, dr] = [Math.abs(dr), Math.abs(dc)];
+    let k = Math.max(2, reachOf(dc));
+    while (k > 1 && !open(mid.c + dc * k, mid.r + dr * k)) k--;
+    return { c: mid.c + dc * k, r: mid.r + dr * k, rotation: Math.atan2(-dr, dc) };
+}
+
 function arrivalBesideStairs(stairs: DungeonStairs, cells: Uint8Array, cols: number, ts: number): Vec2 {
     // Dirección del primer escalón: +X local rotado por la rotación de la escalera.
     const cos = Math.cos(stairs.rotation);
@@ -705,7 +752,7 @@ function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFlo
         () => true,
         handProps.filter((p) => /altar|sarcofago|mesa/.test(p.piece)).map((p) => p.pos),
     );
-    return withTallStairs(
+    return roundWalls(withTallStairs(
         {
             index,
             map: floorMap,
@@ -744,7 +791,7 @@ function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFlo
             wallRects: mergeRects(wallMask, grid.cols, grid.rows, ts),
         },
         true,
-    );
+    ));
 }
 
 /**
@@ -755,8 +802,8 @@ function generateHandFloor(def: DungeonDef, index: number, designed: DesignedFlo
  */
 /** Distancia mínima entre una antorcha y la entrada de una escalera alta (J16). */
 const TALL_STAIR_TORCH_CLEARANCE = 2.2;
-/** Baldosas que se aleja del centro de su sala la entrada de una bajada alta (PN1-26b; la subida, 3). */
-const TALL_STAIR_DOWN_REACH = 8;
+/** Baldosas que se aleja del centro de su sala la entrada de una bajada alta, o de una subida (PN1-26b). */
+const TALL_STAIR_REACH = 8;
 
 function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
     const { cols, rows, cells, tileSize: ts } = f;
@@ -839,7 +886,7 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
         const anchors: Array<{ c: number; r: number }> = [];
         // En los pisos hechos a mano la escalera no se mueve de su baldosa.
         // La bajada busca más lejos: en las salas pequeñas de la Cueva de los Cocuyos no cabía a 3 baldosas.
-        for (let rad = 0; rad <= (keepPlace ? 0 : kind === 'down' ? TALL_STAIR_DOWN_REACH : 3); rad++)
+        for (let rad = 0; rad <= (keepPlace ? 0 : TALL_STAIR_REACH); rad++)
             for (let dr = -rad; dr <= rad; dr++)
                 for (let dc = -rad; dc <= rad; dc++)
                     if (Math.max(Math.abs(dc), Math.abs(dr)) === rad) anchors.push({ c: home.c + dc, r: home.r + dr });
@@ -945,6 +992,64 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
         ],
     };
 }
+
+/** Subdivisiones de la baldosa en la roca de la rejilla de paso (0,375 m). */
+const ROCK_SUB = 4;
+
+/**
+ * Redondea los muros del piso ya terminado: no mueve nada de lo colocado (cada esquina se recorta lo
+ * que dejen los objetos, las antorchas y las puertas) y rehace la roca de los obstáculos.
+ */
+function roundWalls(f: DungeonFloor): DungeonFloor {
+    const { cells, cols, rows, tileSize: ts } = f;
+    // Rodear una escalera o un obstáculo puede costar un paso de una baldosa: la roca no lo pisa.
+    const around = (k: { c: number; r: number }): Vec2[] =>
+        [-1, 0, 1].flatMap((dr) =>
+            [-1, 0, 1].filter((dc) => cells[(k.r + dr) * cols + k.c + dc]).map((dc) => tileCenter(ts, k.c + dc, k.r + dr)),
+        );
+    const outline = wallOutline({
+        cells,
+        cols,
+        rows,
+        tileSize: ts,
+        pins: [
+            ...f.torches.map((t) => ({ x: t.x, y: t.y, reach: TORCH_WALL_REACH })),
+            ...f.doors.flatMap((d) =>
+                [-1, 1].map((s) => ({
+                    x: d.x + (d.horizontal ? (s * d.span) / 2 : 0),
+                    y: d.y + (d.horizontal ? 0 : (s * d.span) / 2),
+                    reach: ts / 2,
+                })),
+            ),
+        ],
+        keep: [
+            f.upStairs,
+            ...(f.downStairs ? [f.downStairs] : []),
+            ...[f.upStairs, f.downStairs].flatMap((s) => (s?.tall?.cells ?? []).flatMap(around)),
+            f.arrivalFromAbove,
+            f.arrivalFromBelow,
+            ...f.chests.map((c) => c.pos),
+            ...f.breakables.map((b) => b.pos),
+            ...f.spawns.map((s) => s.pos),
+            ...f.ambushes.flatMap((a) => a.spawns.map((s) => s.pos)),
+            ...f.props.map((p) => p.pos),
+            ...f.decor.flatMap((d) => (d.solid ? around(d) : [d.pos])),
+        ],
+    });
+    // La roca de baldosas enteras va siempre la primera en `obstacles`.
+    const square = new Uint8Array(cells.length);
+    for (let i = 0; i < cells.length; i++) square[i] = cells[i] ? 0 : 1;
+    const rest = f.obstacles.slice(mergeRects(square, cols, rows, ts).length);
+    const rock = fineRock(cells, cols, rows, ts, outline, ROCK_SUB);
+    return {
+        ...f,
+        outline,
+        obstacles: [...mergeRects(rock, cols * ROCK_SUB, rows * ROCK_SUB, ts / ROCK_SUB), ...rest],
+    };
+}
+
+/** Muro recto que necesita una antorcha a cada lado (m). */
+const TORCH_WALL_REACH = 0.8;
 
 /** Distancia libre (m) entre un adorno y una escalera, llegada, cofre o pieza a evitar. */
 const DECOR_CLEARANCE = 2.4;
@@ -1052,6 +1157,22 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
     // Salas: intentos al azar sin solaparse (con dos baldosas de roca entre medias).
     const target = rng.int(fd.rooms.min, fd.rooms.max);
     const rooms: Room[] = [];
+    // Con arena, la llegada (sala 0) y la del jefe (sala 1) van primero, en esquinas opuestas.
+    const arena = fd.arena;
+    if (arena) {
+        const right = rng.chance(0.5);
+        const low = rng.chance(0.5);
+        const side = Math.max(fd.roomSize.min, Math.min(10, fd.roomSize.max));
+        const corner = (w: number, h: number, r: boolean, l: boolean, gap: number): Room => ({
+            x0: r ? cols - w - gap : gap,
+            y0: l ? rows - h - gap : gap,
+            w,
+            h,
+        });
+        // La llegada deja roca detrás para la escalera alta.
+        rooms.push(corner(side, side, !right, !low, 7), corner(arena.w, arena.h, right, low, 2));
+        if (overlaps(rooms[0]!, rooms[1]!, 2)) throw new Error(`[dungeon] piso ${index}: no cabe la arena`);
+    }
     for (let tries = 0; tries < 600 && rooms.length < target; tries++) {
         const w = rng.int(fd.roomSize.min, fd.roomSize.max);
         const h = rng.int(fd.roomSize.min, fd.roomSize.max);
@@ -1061,8 +1182,19 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         rooms.push(rm);
     }
     if (rooms.length < 2) throw new Error(`[dungeon] piso ${index}: no caben dos salas en ${cols}×${rows}`);
-    for (const rm of rooms)
-        for (let r = rm.y0; r < rm.y0 + rm.h; r++) for (let c = rm.x0; c < rm.x0 + rm.w; c++) set(c, r);
+    // Las formas usan su propia semilla: no cambian el sitio de las salas ni lo que hay en ellas.
+    const shapeRng = new Rng(floorSeed(def, index) ^ 0xf02a);
+    const paint = (rm: Room, mask: Mask): void => {
+        for (let r = 0; r < rm.h; r++)
+            for (let c = 0; c < rm.w; c++) if (mask[r * rm.w + c]) set(rm.x0 + c, rm.y0 + r);
+    };
+    const bossMask = arena ? arenaMask(arena.shape, arena.w, arena.h, shapeRng) : null;
+    rooms.forEach((rm, i) => {
+        if (i === 1 && bossMask) return paint(rm, bossMask);
+        const plain = i === 0 || (fd.pools > 0 && Math.min(rm.w, rm.h) >= POOL_MIN_ROOM);
+        const shapes = shapesFor(rm.w, rm.h, theme.natural === true, plain);
+        paint(rm, roomMask(shapes[shapeRng.int(0, shapes.length - 1)]!, rm.w, rm.h, shapeRng));
+    });
 
     // Pasillos: árbol de expansión mínima (Prim, distancia Manhattan entre centros) y algún bucle.
     const centers = rooms.map(roomCenterTile);
@@ -1074,7 +1206,8 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         let best: [number, number] | null = null;
         for (const a of inTree)
             for (let b = 0; b < rooms.length; b++)
-                if (!inTree.has(b) && (!best || md(a, b) < md(best[0], best[1]))) best = [a, b];
+                // A la arena se llega por una sola boca, y nunca directo desde la entrada.
+                if (!inTree.has(b) && (!arena || (b === 1 ? inTree.size === rooms.length - 1 && (a !== 0 || rooms.length < 3) : a !== 1)) && (!best || md(a, b) < md(best[0], best[1]))) best = [a, b];
         links.push(best!);
         inTree.add(best![1]);
     }
@@ -1082,7 +1215,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         links.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
     const extra: Array<[number, number]> = [];
     for (let a = 0; a < rooms.length; a++)
-        for (let b = a + 1; b < rooms.length; b++) if (!linked(a, b)) extra.push([a, b]);
+        for (let b = a + 1; b < rooms.length; b++) if (!linked(a, b) && !(arena && (a === 1 || b === 1))) extra.push([a, b]);
     extra.sort((p, q) => md(p[0], p[1]) - md(q[0], q[1]));
     const pool = extra.slice(0, fd.extraLinks * 3);
     for (let k = 0; k < fd.extraLinks && pool.length > 0; k++)
@@ -1098,16 +1231,58 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         for (let r = Math.min(r0, r1) - lo; r <= Math.max(r0, r1) - lo + cw - 1; r++)
             for (let k = 0; k < cw; k++) set(c - lo + k, r);
     };
+    /** Pasillo en diagonal: el contorno lo convierte en un tramo recto al bies. */
+    const carveSlant = (p: { c: number; r: number }, q: { c: number; r: number }): void => {
+        const n = Math.max(Math.abs(q.c - p.c), Math.abs(q.r - p.r));
+        for (let i = 0; i <= n; i++) {
+            const c = Math.round(p.c + ((q.c - p.c) * i) / n);
+            const r = Math.round(p.r + ((q.r - p.r) * i) / n);
+            for (let dr = 0; dr < cw; dr++) for (let dc = 0; dc < cw; dc++) set(c - lo + dc, r - lo + dr);
+        }
+    };
+    /** ¿Pasa por la arena (con dos baldosas de margen) el pasillo en L que dobla en (c, r)? */
+    const crossesArena = (p: { c: number; r: number }, bend: { c: number; r: number }, q: { c: number; r: number }): boolean => {
+        const rm = rooms[1]!;
+        const hits = (a: { c: number; r: number }, b: { c: number; r: number }): boolean =>
+            Math.max(a.c, b.c) >= rm.x0 - 3 &&
+            Math.min(a.c, b.c) < rm.x0 + rm.w + 3 &&
+            Math.max(a.r, b.r) >= rm.y0 - 3 &&
+            Math.min(a.r, b.r) < rm.y0 + rm.h + 3;
+        return hits(p, bend) || hits(bend, q);
+    };
     for (const [a, b] of links) {
         const p = centers[a]!;
         const q = centers[b]!;
-        if (rng.chance(0.5)) {
+        let across = rng.chance(0.5);
+        if (arena) {
+            // El último tramo entra por el eje de la arena; los demás pasillos la rodean.
+            const rm = rooms[1]!;
+            if (b === 1) across = p.r < rm.y0 - 2 || p.r >= rm.y0 + rm.h + 2;
+            else if (crossesArena(p, { c: across ? q.c : p.c, r: across ? p.r : q.r }, q)) across = !across;
+        } else if (Math.min(Math.abs(p.c - q.c), Math.abs(p.r - q.r)) >= SLANT_MIN && shapeRng.chance(SLANT_CHANCE)) {
+            carveSlant(p, q);
+            continue;
+        }
+        if (across) {
             carveH(p.r, p.c, q.c);
             carveV(q.c, p.r, q.r);
         } else {
             carveV(p.c, p.r, q.r);
             carveH(q.r, p.c, q.c);
         }
+    }
+
+    // Los pasillos llegan al centro de las salas: en la arena se rehace la planta fuera de los dos ejes.
+    if (bossMask) {
+        const rm = rooms[1]!;
+        const mid = centers[1]!;
+        const before = cells.slice();
+        for (let r = 0; r < rm.h; r++)
+            for (let c = 0; c < rm.w; c++)
+                if (Math.abs(rm.x0 + c - mid.c) > 1 && Math.abs(rm.y0 + r - mid.r) > 1)
+                    cells[(rm.y0 + r) * cols + rm.x0 + c] = bossMask[r * rm.w + c]!;
+        const reach = floodDistances(cells, cols, rows, centers[0]!.c, centers[0]!.r);
+        if (centers.some((k) => reach[k.r * cols + k.c]! < 0)) cells.set(before);
     }
 
     // Ningún paso más estrecho que MIN_PASSAGE_TILES (recortes junto al borde o cruces raros).
@@ -1122,6 +1297,12 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         const c = centers[i]!;
         if (dist[c.r * cols + c.c]! > dist[centers[exitRoom]!.r * cols + centers[exitRoom]!.c]!) exitRoom = i;
     }
+    if (arena) exitRoom = 1;
+    // La escalera de bajada necesita un muro recto: la sala de salida vuelve a ser ochavada.
+    else {
+        const rm = rooms[exitRoom]!;
+        paint(rm, roomMask(Math.min(rm.w, rm.h) >= 6 ? 'ochavada' : 'recta', rm.w, rm.h, shapeRng));
+    }
     const isLast = index === def.floors.length - 1;
     const at = (t: { c: number; r: number }): Vec2 => tileCenter(ts, t.c, t.r);
     const startCenter = centers[startRoom]!;
@@ -1129,8 +1310,10 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
     const upRot = stairsRotation(cells, cols, rows, startCenter.c, startCenter.r);
     const upStairsPos = at(startCenter);
     const upStairs = { x: upStairsPos.x, y: upStairsPos.y, rotation: upRot };
-    const downRot = isLast ? 0 : stairsRotation(cells, cols, rows, exitCenter.c, exitCenter.r);
-    const downStairsPos = isLast ? null : at(exitCenter);
+    // En una arena la bajada va detrás del jefe, al fondo: el centro es para pelear.
+    const deep = arena && !isLast ? behindBoss(cells, cols, rows, rooms[exitRoom]!, exitCenter) : null;
+    const downRot = isLast ? 0 : (deep?.rotation ?? stairsRotation(cells, cols, rows, exitCenter.c, exitCenter.r));
+    const downStairsPos = isLast ? null : at(deep ?? exitCenter);
     const downStairs = isLast ? null : { x: downStairsPos!.x, y: downStairsPos!.y, rotation: downRot };
     const arrivalFromAbove = arrivalBesideStairs(upStairs, cells, cols, ts);
     const arrivalFromBelow = arrivalBesideStairs(
@@ -1168,9 +1351,27 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
 
     // Monstruos: por sala (no en la de llegada), lejos del borde de la sala y del agua.
     const spawns: DungeonSpawn[] = [];
+    const open = (c: number, r: number): boolean => {
+        for (let dr = -1; dr <= 1; dr++)
+            for (let dc = -1; dc <= 1; dc++) if (!cells[(r + dr) * cols + c + dc]) return false;
+        return true;
+    };
+    /** Baldosa despejada de la sala más cercana a (c, r): fuera de los rincones que quita la forma. */
+    const settle = (rm: Room, c: number, r: number): Vec2 => {
+        let best = { c, r };
+        let far = open(c, r) ? 0 : Infinity;
+        for (let y = rm.y0 + 1; y < rm.y0 + rm.h - 1 && far > 0; y++)
+            for (let x = rm.x0 + 1; x < rm.x0 + rm.w - 1; x++) {
+                const d = Math.hypot(x - c, y - r);
+                if (d < far && open(x, y)) {
+                    far = d;
+                    best = { c: x, r: y };
+                }
+            }
+        return tileCenter(ts, best.c, best.r);
+    };
     const inside = (rm: Room): Vec2 => {
-        const pick = (): Vec2 =>
-            tileCenter(ts, rng.int(rm.x0 + 1, rm.x0 + rm.w - 2), rng.int(rm.y0 + 1, rm.y0 + rm.h - 2));
+        const pick = (): Vec2 => settle(rm, rng.int(rm.x0 + 1, rm.x0 + rm.w - 2), rng.int(rm.y0 + 1, rm.y0 + rm.h - 2));
         let p = pick();
         for (let t = 0; t < 30 && !dry(p); t++) p = pick();
         return p;
@@ -1192,9 +1393,10 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
     if (fd.guardian)
         spawns.push({
             archetype: fd.guardian.archetype,
-            pos: downStairs ? arrivalFromBelow : at(centers[exitRoom]!),
+            pos: downStairs && !arena ? arrivalFromBelow : at(centers[exitRoom]!),
             level: fd.guardian.level,
             guardian: true,
+            ...(fd.guardian.size ? { size: fd.guardian.size } : {}),
         });
 
     // Cofres: en una esquina de salas al azar (ni la de llegada ni, si se puede, la de salida).
@@ -1206,7 +1408,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         const rm = rooms[ri]!;
         const c = rng.chance(0.5) ? rm.x0 + 1 : rm.x0 + rm.w - 2;
         const r = rng.chance(0.5) ? rm.y0 + 1 : rm.y0 + rm.h - 2;
-        chests.push({ id: `${index}:${ri}`, pos: tileCenter(ts, c, r) });
+        chests.push({ id: `${index}:${ri}`, pos: settle(rm, c, r) });
     }
 
     // Muros visibles: roca con algún vecino (8 direcciones) de suelo.
@@ -1274,8 +1476,19 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         for (let c = rm.x0 + rm.w - 1; c >= rm.x0; c--) ring.push({ c, r: rm.y0 + rm.h, nx: 0, ny: -1 });
         for (let r = rm.y0 + rm.h - 1; r >= rm.y0; r--) ring.push({ c: rm.x0 - 1, r, nx: 1, ny: 0 });
         const offset = rng.int(0, def.light.torchEvery - 1);
-        ring.forEach((t, k) => {
+        /** Tramo recto de muro: así la antorcha no obliga a dejar una esquina en ángulo recto. */
+        const flat = (t: { c: number; r: number; nx: number; ny: number }): boolean =>
+            [-1, 0, 1].every((s) => {
+                const c = t.c + (t.ny ? s : 0);
+                const r = t.r + (t.nx ? s : 0);
+                return !cells[r * cols + c] && !!cells[(r + t.ny) * cols + c + t.nx];
+            });
+        const taken = new Set<string>();
+        ring.forEach((_, k) => {
             if ((k + offset) % def.light.torchEvery !== 0) return;
+            const t = [0, 1, -1, 2, -2].map((s) => ring[k + s]).find((o) => o && flat(o) && !taken.has(`${o.c},${o.r}`)) ?? ring[k]!;
+            if (taken.has(`${t.c},${t.r}`)) return;
+            taken.add(`${t.c},${t.r}`);
             // La baldosa debe ser roca (no suelo).
             if (cells[t.r * cols + t.c]) return;
             // No sobre puertas.
@@ -1357,7 +1570,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         (c, r) => roomOf[r * cols + c] === 1 && dry(tileCenter(ts, c, r)),
     );
 
-    return withTallStairs({
+    return roundWalls(withTallStairs({
         index,
         map: floorMap,
         def: fd,
@@ -1388,7 +1601,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         obstacles: [...mergeRects(solid, cols, rows, ts), ...floorDecor.obstacles],
         wallTiles,
         wallRects: mergeRects(wallMask, cols, rows, ts),
-    });
+    }));
 }
 
 /**
@@ -1508,17 +1721,20 @@ function placeBreakables(
     const out: DungeonBreakable[] = [];
     if (fd.breakablesPerRoom.max <= 0) return out;
     const rock = (c: number, r: number): boolean => cells[r * cols + c] !== 1;
+    const add = (list: Array<{ c: number; r: number }>, c: number, r: number): void => {
+        if (!rock(c, r)) list.push({ c, r });
+    };
     for (const rm of rooms) {
         const spots: Array<{ c: number; r: number }> = [];
         for (let c = rm.x0; c < rm.x0 + rm.w; c++) {
-            if (rock(c - 1, rm.y0 - 1) && rock(c, rm.y0 - 1) && rock(c + 1, rm.y0 - 1)) spots.push({ c, r: rm.y0 });
+            if (rock(c - 1, rm.y0 - 1) && rock(c, rm.y0 - 1) && rock(c + 1, rm.y0 - 1)) add(spots, c, rm.y0);
             if (rock(c - 1, rm.y0 + rm.h) && rock(c, rm.y0 + rm.h) && rock(c + 1, rm.y0 + rm.h))
-                spots.push({ c, r: rm.y0 + rm.h - 1 });
+                add(spots, c, rm.y0 + rm.h - 1);
         }
         for (let r = rm.y0 + 1; r < rm.y0 + rm.h - 1; r++) {
-            if (rock(rm.x0 - 1, r - 1) && rock(rm.x0 - 1, r) && rock(rm.x0 - 1, r + 1)) spots.push({ c: rm.x0, r });
+            if (rock(rm.x0 - 1, r - 1) && rock(rm.x0 - 1, r) && rock(rm.x0 - 1, r + 1)) add(spots, rm.x0, r);
             if (rock(rm.x0 + rm.w, r - 1) && rock(rm.x0 + rm.w, r) && rock(rm.x0 + rm.w, r + 1))
-                spots.push({ c: rm.x0 + rm.w - 1, r });
+                add(spots, rm.x0 + rm.w - 1, r);
         }
         const n = rng.int(fd.breakablesPerRoom.min, fd.breakablesPerRoom.max);
         for (let k = 0; k < n && spots.length > 0; k++) {

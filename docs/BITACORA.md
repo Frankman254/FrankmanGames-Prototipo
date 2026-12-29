@@ -2,6 +2,19 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · MAZ-DISENO-01: mazmorras con diseño, jefes grandes y arena propia (Claude coordinador)
+
+Pedido del creador del 2026-12-28.
+
+- **Pisos.** Siete formas de sala, seis patrones de losa, dibujos embutidos gastados por el uso, cenefas y manchas (`src/world/dungeonShapes.ts`, `dungeonFloorArt.ts`).
+- **Muros.** Las esquinas se curvan o van en diagonal doblando las piezas de Codex (`dungeonContour.ts`, `render/dungeonWalls.ts`). Se choca con lo que se ve. Los pilares llevan capitel.
+- **Neblina.** Todo lo que no es suelo queda bajo una niebla espesa que se mueve (`render/dungeonFog.ts`).
+- **Jefes.** Entre 1,4 y 2,6 veces más grandes, con arena propia por jefe: forma, dibujo y colores. La bajada va al fondo y el vecino de salida espera junto al muro. Tamaños y radios son `PROPUESTA`; vida, daño y nivel no cambian.
+- **Colores.** El Cangrejo Abuelo, el Cangrejo Machetero y cinco jefes hondos dejan de ser de un solo tono.
+- La prueba «todas las salas quedan unidas» mira ahora solo las baldosas de suelo: las salas ya no son rectángulos llenos. Pruebas nuevas: `tests/world/maz_diseno01.test.ts`.
+- Seis tareas de iconos para Codex: CDX-ICO-10…15.
+- Fotos en Electron: `work/claude-lote29/qa/shots/arte5.jpg` a `arte9.jpg`.
+
 ## 2026-12-28 · ESTUDIO-01: fuera las nueve canciones viejas (Claude coordinador)
 
 - El creador pidió «reemplazar urgentemente las obsoletas». Cambian la portada, Villa Raspadura, el Muelle de Iguanera, Los Santos, Tierras Altas, Darién y las tres normales de la mazmorra. Todas son composiciones nuevas, completas y en bucle.

@@ -171,7 +171,8 @@ describe('mazmorra: generación', () => {
                 for (const rm of f.rooms)
                     for (let r = rm.y0; r < rm.y0 + rm.h; r++)
                         for (let c = rm.x0; c < rm.x0 + rm.w; c++)
-                            expect(dist[r * f.cols + c]).toBeGreaterThanOrEqual(0);
+                            // MAZ-DISENO-01: las salas ya no llenan su rectángulo; lo que es suelo sí se alcanza.
+                            if (f.cells[r * f.cols + c]) expect(dist[r * f.cols + c]).toBeGreaterThanOrEqual(0);
             }
         }
     });

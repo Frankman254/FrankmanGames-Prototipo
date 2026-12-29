@@ -951,7 +951,15 @@
           }
         ],
         "chestTable": "chame_beast",
-        "guardian": "chame_grandcrab"
+        "guardian": "chame_grandcrab",
+        "guardianSize": 2.6,
+        "arena": {
+          "shape": "caverna",
+          "w": 19,
+          "h": 19,
+          "motif": "anillos",
+          "colors": [[0.72, 0.36, 0.24], [0.88, 0.78, 0.58]]
+        }
       },
       {
         "fromLevel": 20,
@@ -976,7 +984,15 @@
           }
         ],
         "chestTable": "boquete_beast",
-        "guardian": "boquete_foreman"
+        "guardian": "boquete_foreman",
+        "guardianSize": 1.8,
+        "arena": {
+          "shape": "plaza",
+          "w": 19,
+          "h": 19,
+          "motif": "flor",
+          "colors": [[0.6, 0.2, 0.14], [0.9, 0.78, 0.5]]
+        }
       },
       {
         "fromLevel": 30,
@@ -1001,7 +1017,15 @@
           }
         ],
         "chestTable": "cerro_punta_beast",
-        "guardian": "cerropunta_boar"
+        "guardian": "cerropunta_boar",
+        "guardianSize": 2.1,
+        "arena": {
+          "shape": "claro",
+          "w": 19,
+          "h": 19,
+          "motif": "rombos",
+          "colors": [[0.3, 0.46, 0.4], [0.8, 0.86, 0.82]]
+        }
       },
       {
         "family": "espejos",
@@ -1022,7 +1046,26 @@
           }
         ],
         "chestTable": "espejo_beast",
-        "guardian": "la_espeja"
+        "guardian": "la_espeja",
+        "guardianSize": 2.3,
+        "arena": {
+          "shape": "espejos",
+          "w": 19,
+          "h": 19,
+          "motif": "estrella",
+          "colors": [
+            [
+              0.62,
+              0.5,
+              0.78
+            ],
+            [
+              0.86,
+              0.8,
+              0.95
+            ]
+          ]
+        }
       },
       {
         "fromLevel": 40,
@@ -1047,7 +1090,15 @@
           }
         ],
         "chestTable": "baru_beast",
-        "guardian": "baru_elder"
+        "guardian": "baru_elder",
+        "guardianSize": 2.4,
+        "arena": {
+          "shape": "claro",
+          "w": 21,
+          "h": 21,
+          "motif": "sol",
+          "colors": [[0.78, 0.32, 0.12], [0.94, 0.7, 0.28]]
+        }
       },
       {
         "fromLevel": 50,
@@ -1072,7 +1123,15 @@
           }
         ],
         "chestTable": "darien_beast",
-        "guardian": "darien_harpy"
+        "guardian": "darien_harpy",
+        "guardianSize": 1.4,
+        "arena": {
+          "shape": "plaza",
+          "w": 19,
+          "h": 19,
+          "motif": "huaca",
+          "colors": [[0.62, 0.16, 0.16], [0.86, 0.84, 0.74]]
+        }
       },
       {
         "fromLevel": 60,
@@ -1097,7 +1156,15 @@
           }
         ],
         "chestTable": "bocas_beast",
-        "guardian": "bocas_captain"
+        "guardian": "bocas_captain",
+        "guardianSize": 1.75,
+        "arena": {
+          "shape": "salon",
+          "w": 13,
+          "h": 21,
+          "motif": "estrella",
+          "colors": [[0.18, 0.28, 0.5], [0.86, 0.7, 0.34]]
+        }
       },
       {
         "fromLevel": 70,
@@ -1122,7 +1189,26 @@
           }
         ],
         "chestTable": "perlas_beast",
-        "guardian": "perlas_shark"
+        "guardian": "perlas_shark",
+        "guardianSize": 2.2,
+        "arena": {
+          "shape": "lago",
+          "w": 21,
+          "h": 21,
+          "motif": "anillos",
+          "colors": [
+            [
+              0.2,
+              0.48,
+              0.56
+            ],
+            [
+              0.72,
+              0.86,
+              0.84
+            ]
+          ]
+        }
       },
       {
         "fromLevel": 80,
@@ -1147,7 +1233,15 @@
           }
         ],
         "chestTable": "fortuna_beast",
-        "guardian": "fortuna_titan"
+        "guardian": "fortuna_titan",
+        "guardianSize": 2.1,
+        "arena": {
+          "shape": "plaza",
+          "w": 21,
+          "h": 21,
+          "motif": "greca",
+          "colors": [[0.34, 0.52, 0.64], [0.82, 0.92, 0.95]]
+        }
       },
       {
         "fromLevel": 90,
@@ -1172,7 +1266,15 @@
           }
         ],
         "chestTable": "ancon_beast",
-        "guardian": "ancon_driver"
+        "guardian": "ancon_driver",
+        "guardianSize": 1.8,
+        "arena": {
+          "shape": "circo",
+          "w": 19,
+          "h": 19,
+          "motif": "pista",
+          "colors": [[0.68, 0.16, 0.14], [0.92, 0.74, 0.24]]
+        }
       }
     ]
   },

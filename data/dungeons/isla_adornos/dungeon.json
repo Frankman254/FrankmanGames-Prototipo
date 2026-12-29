@@ -199,6 +199,7 @@
   },
   "themes": {
     "raices": {
+      "natural": true,
       "_rol": "La raíz del Gran Pino (PROPUESTA).",
       "floor": [
         0.3,
@@ -229,6 +230,7 @@
       "kit": "mazmorra_bosque"
     },
     "nevado": {
+      "natural": true,
       "_rol": "La raíz del Gran Pino (PROPUESTA).",
       "floor": [
         0.62,
@@ -716,6 +718,24 @@
       "guardian": {
         "archetype": "gran_pino_prendido",
         "level": 100
+      },
+      "arena": {
+        "shape": "claro",
+        "w": 21,
+        "h": 21,
+        "motif": "flor",
+        "colors": [
+          [
+            0.66,
+            0.16,
+            0.18
+          ],
+          [
+            0.92,
+            0.76,
+            0.36
+          ]
+        ]
       },
       "pools": 0,
       "breakablesPerRoom": {

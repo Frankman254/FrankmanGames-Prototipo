@@ -179,7 +179,8 @@ export class EnemyView {
         const h = Math.max(model.height * e.size, 0.6);
         // Caja de clic más holgada que el cuerpo (creador 2026-11-20: «la hitbox de cada enemigo
         // debe ser más grande»); además el motor toma el enemigo más cercano al cursor.
-        const hitR = Math.max(r * 1.6, 0.6);
+        // Un jefe grande se marca por su bulto, no sólo por su base.
+        const hitR = Math.max(r * 1.6, 0.6, h > 2.4 ? h * 0.26 : 0);
         const proxy = MeshBuilder.CreateCapsule(
             `enemyHit${e.id}`,
             { radius: hitR, height: Math.max(h * 1.15, 2 * hitR), tessellation: 8 },

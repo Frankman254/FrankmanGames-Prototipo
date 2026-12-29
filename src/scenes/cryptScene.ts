@@ -596,7 +596,13 @@ export class CryptScene {
                     pools: f.pools,
                 }),
         );
-        for (const s of f.spawns) w.spawnEnemy(s.archetype, s.pos, s.level, null, s.guardian);
+        for (const s of f.spawns) {
+            const e = w.spawnEnemy(s.archetype, s.pos, s.level, null, s.guardian);
+            if (!s.size) continue;
+            // El cuerpo crece menos que el modelo: el jugador tiene que poder rodearlo.
+            e.size *= s.size;
+            e.radius *= Math.sqrt(s.size);
+        }
         this.sprung.clear();
         this.baseBlocked = w.grid.blocked.slice();
         this.stampDoors(w, f);
@@ -649,7 +655,7 @@ export class CryptScene {
         if (exit && !floor.downStairs) {
             const boss = floor.spawns.find((s) => s.guardian)?.pos ?? floor.arrivalFromAbove;
             const [spot] = cryptStaffSpots(
-                boss,
+                this.backOfArena(floor, boss, (p) => w.grid.walkable(p)),
                 1,
                 (p) => w.grid.walkable(p),
                 floor.chests.map((chest) => chest.pos),
@@ -679,6 +685,26 @@ export class CryptScene {
             const spot = spots[i];
             if (spot && w.placeInteriorNpc(n.id, n.merchantId, spot)) this.staff.push(n.id);
         });
+    }
+
+    /** Sitio junto al muro del fondo de la sala del jefe: al lado de él, su cuerpo lo tapaba. */
+    private backOfArena(floor: DungeonFloor, boss: Vec2, walkable: (p: Vec2) => boolean): Vec2 {
+        const ts = floor.tileSize;
+        const room = floor.rooms.find(
+            (r) =>
+                boss.x >= r.x0 * ts && boss.x < (r.x0 + r.w) * ts && boss.y >= r.y0 * ts && boss.y < (r.y0 + r.h) * ts,
+        );
+        if (!room) return boss;
+        const reach = (Math.min(room.w, room.h) / 2) * ts - 3;
+        const from = floor.arrivalFromAbove;
+        let best = boss;
+        for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const p = { x: boss.x + Math.cos(a) * reach, y: boss.y + Math.sin(a) * reach };
+            if (!walkable(p)) continue;
+            if (Math.hypot(p.x - from.x, p.y - from.y) > Math.hypot(best.x - from.x, best.y - from.y)) best = p;
+        }
+        return best;
     }
 
     /** ¿Hay pelea cerca del jugador? (el guía no saca a nadie en combate). */

@@ -154,6 +154,7 @@
   },
   "themes": {
     "hielo": {
+      "natural": true,
       "_rol": "Cueva de hielo bajo el árbol (PROPUESTA).",
       "floor": [
         0.5,
@@ -265,6 +266,24 @@
       "guardian": {
         "archetype": "frio_guardian",
         "level": 20
+      },
+      "arena": {
+        "shape": "lago",
+        "w": 19,
+        "h": 19,
+        "motif": "copo",
+        "colors": [
+          [
+            0.52,
+            0.76,
+            0.94
+          ],
+          [
+            0.94,
+            0.98,
+            1
+          ]
+        ]
       },
       "pools": 0,
       "breakablesPerRoom": {

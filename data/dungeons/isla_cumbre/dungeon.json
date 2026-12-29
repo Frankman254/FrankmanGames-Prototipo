@@ -688,6 +688,24 @@
         "archetype": "papa_nico",
         "level": 200
       },
+      "arena": {
+        "shape": "salon",
+        "w": 15,
+        "h": 23,
+        "motif": "sol",
+        "colors": [
+          [
+            0.6,
+            0.1,
+            0.14
+          ],
+          [
+            0.94,
+            0.76,
+            0.34
+          ]
+        ]
+      },
       "pools": 0,
       "breakablesPerRoom": {
         "min": 0,

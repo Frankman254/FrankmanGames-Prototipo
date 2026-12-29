@@ -699,6 +699,24 @@
         "archetype": "don_cascabelon",
         "level": 50
       },
+      "arena": {
+        "shape": "circo",
+        "w": 19,
+        "h": 19,
+        "motif": "pista",
+        "colors": [
+          [
+            0.72,
+            0.14,
+            0.16
+          ],
+          [
+            0.94,
+            0.86,
+            0.68
+          ]
+        ]
+      },
       "pools": 0,
       "breakablesPerRoom": {
         "min": 0,

@@ -31,6 +31,45 @@ export interface DungeonThemeDef {
   torchColor?: Rgb;
   /** Color de la niebla del tema; si falta, `light.fogColor`. */
   fogColor?: Rgb;
+  /** Cueva, bosque…: las salas salen irregulares en vez de labradas (MAZ-DISENO-01). */
+  natural?: boolean;
+  /** Color de los dibujos del suelo; si falta, sale del de las antorchas. */
+  accent?: Rgb;
+}
+
+/** Planta de la arena de un jefe (`src/world/dungeonShapes.ts`). */
+export const ARENA_SHAPES = ['claro', 'salon', 'circo', 'espejos', 'lago', 'juguetes', 'capilla', 'plaza', 'caverna'] as const;
+export type ArenaShape = (typeof ARENA_SHAPES)[number];
+/** Dibujos del suelo (`src/world/dungeonFloorArt.ts`). */
+export const FLOOR_MOTIFS = ['sol', 'flor', 'anillos', 'greca', 'rombos', 'estrella', 'pista', 'copo', 'ajedrez', 'huaca'] as const;
+export type FloorMotif = (typeof FLOOR_MOTIFS)[number];
+
+/** Sala propia del guardián de un piso: planta, tamaño en baldosas y dibujo del suelo (MAZ-DISENO-01). */
+export interface DungeonArenaDef {
+  shape: ArenaShape;
+  w: number;
+  h: number;
+  motif: FloorMotif;
+  /** Dos colores del dibujo; si faltan, los del tema. */
+  colors?: [Rgb, Rgb];
+}
+
+export function parseArena(r: Reader, raw: unknown): DungeonArenaDef {
+  const o = r.obj(raw);
+  const size = (key: string): number => {
+    const v = r.num(o, key, { int: true, min: 11, max: 27 });
+    // Con lado impar el jefe y las bocas quedan justo en el eje.
+    if (v % 2 === 0) r.fail(key, 'el lado de una arena es impar');
+    return v;
+  };
+  const arena: DungeonArenaDef = { shape: r.str(o, 'shape', ARENA_SHAPES) as ArenaShape, w: size('w'), h: size('h'), motif: r.str(o, 'motif', FLOOR_MOTIFS) as FloorMotif };
+  if (o['colors'] !== undefined) {
+    const list = r.arr(o, 'colors');
+    if (list.length !== 2) r.fail('colors', 'se esperaban dos colores');
+    const holder = { a: list[0], b: list[1] };
+    arena.colors = [rgb(r.child('colors'), holder, 'a'), rgb(r.child('colors'), holder, 'b')];
+  }
+  return arena;
 }
 
 /** Una pieza de utilería repartida con semilla por los pisos generados (DUN-OBST-01). */
@@ -76,7 +115,8 @@ export interface DungeonFloorDef {
   chests: number;
   chestTable: string;
   /** Monstruo fuerte del último piso, en la sala más lejana (o null). */
-  guardian: { archetype: string; level: number } | null;
+  /** `size`: cuánto más grande que en el mundo se ve el guardián (sólo el modelo y su cuerpo). */
+  guardian: { archetype: string; level: number; size?: number } | null;
   /** Estanques de pesca (salas grandes con agua en el centro). */
   pools: number;
   /** Tablas de pesca de los estanques (día y noche). */
@@ -88,6 +128,8 @@ export interface DungeonFloorDef {
   doorChance: number;
   /** Probabilidad de que una sala esconda una emboscada que sale al entrar. */
   ambushChance: number;
+  /** Sala del guardián con planta propia, en la otra punta del piso (MAZ-DISENO-01). */
+  arena?: DungeonArenaDef;
 }
 
 /** Botín y sorpresas de las jarras y barriles. */
@@ -188,8 +230,10 @@ interface DeepTier {
   spawns: DungeonFloorDef['spawns'];
   chestTable: string;
   guardian: string;
+  guardianSize?: number;
   poolLootTable: string;
   poolNightLootTable: string | null;
+  arena?: DungeonArenaDef;
 }
 
 /** Crecimiento lineal con tope: start + perFloor · k, entero. */
@@ -233,7 +277,7 @@ export function parseDeep(r: Reader, raw: unknown, first: number, themes: readon
     if (spawns.length === 0) c.fail('spawns', 'hace falta al menos un monstruo');
     const poolLootTable = t['poolLootTable'] === undefined ? 'fishing_meadow' : c.str(t, 'poolLootTable', lootTables);
     const poolNightLootTable = t['poolNightLootTable'] === undefined ? (poolLootTable === 'fishing_meadow' ? 'fishing_meadow_night' : null) : t['poolNightLootTable'] === null ? null : c.str(t, 'poolNightLootTable', lootTables);
-    return { fromLevel: c.num(t, 'fromLevel', { int: true, min: 1, max: 100 }), theme: c.str(t, 'theme', themes), spawns, chestTable: c.str(t, 'chestTable', lootTables), guardian: c.str(t, 'guardian', archetypes), poolLootTable, poolNightLootTable };
+    return { fromLevel: c.num(t, 'fromLevel', { int: true, min: 1, max: 100 }), theme: c.str(t, 'theme', themes), spawns, chestTable: c.str(t, 'chestTable', lootTables), guardian: c.str(t, 'guardian', archetypes), ...(t['guardianSize'] === undefined ? {} : { guardianSize: c.num(t, 'guardianSize', { min: 1, max: 4 }) }), poolLootTable, poolNightLootTable, ...(t['arena'] === undefined ? {} : { arena: parseArena(c.child('arena'), t['arena']) }) };
   });
   if (tiers.length === 0) r.fail('tiers', 'hace falta al menos un tramo');
   for (let i = 1; i < tiers.length; i++) if (tiers[i]!.fromLevel <= tiers[i - 1]!.fromLevel) r.fail(`tiers[${i}].fromLevel`, 'los tramos van de menor a mayor');
@@ -259,13 +303,14 @@ export function parseDeep(r: Reader, raw: unknown, first: number, themes: readon
       spawns: tier.spawns,
       chests,
       chestTable: tier.chestTable,
-      guardian: guarded ? { archetype: tier.guardian, level: Math.min(100, levelMax + guardianBonus) } : null,
+      guardian: guarded ? { archetype: tier.guardian, level: Math.min(100, levelMax + guardianBonus), ...(tier.guardianSize ? { size: tier.guardianSize } : {}) } : null,
       pools: grow(pools, k),
       poolLootTable: tier.poolLootTable,
       poolNightLootTable: tier.poolNightLootTable,
       breakablesPerRoom,
       doorChance,
       ambushChance,
+      ...(guarded && tier.arena ? { arena: tier.arena } : {}),
     });
   }
   return out;
@@ -308,6 +353,8 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     if (v['kit'] !== undefined) entry.kit = c.str(v, 'kit');
     if (v['torchColor'] !== undefined) entry.torchColor = rgb(c, v, 'torchColor');
     if (v['fogColor'] !== undefined) entry.fogColor = rgb(c, v, 'fogColor');
+    if (v['natural'] !== undefined) entry.natural = v['natural'] === true;
+    if (v['accent'] !== undefined) entry.accent = rgb(c, v, 'accent');
     themes[id] = entry;
   }
   const cyc = o['themeCycle'] === undefined ? [] : r.arr(o, 'themeCycle');
@@ -354,7 +401,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
     if (f['guardian'] !== null && f['guardian'] !== undefined) {
       const gc = c.child('guardian');
       const g = gc.obj(f['guardian']);
-      guardian = { archetype: gc.str(g, 'archetype', archetypes), level: gc.num(g, 'level', { int: true, min: 1, max: 200 }) };
+      guardian = { archetype: gc.str(g, 'archetype', archetypes), level: gc.num(g, 'level', { int: true, min: 1, max: 200 }), ...(g['size'] === undefined ? {} : { size: gc.num(g, 'size', { min: 1, max: 4 }) }) };
     }
     return {
       theme,
@@ -376,6 +423,7 @@ export function parseDungeon(raw: unknown, archetypes: readonly string[], lootTa
       breakablesPerRoom: f['breakablesPerRoom'] === undefined ? { min: 0, max: 0 } : range(c, f, 'breakablesPerRoom', 0, 12),
       doorChance: c.num(f, 'doorChance', { min: 0, max: 1, def: 0 }),
       ambushChance: c.num(f, 'ambushChance', { min: 0, max: 1, def: 0 }),
+      ...(f['arena'] === undefined ? {} : { arena: parseArena(c.child('arena'), f['arena']) }),
     };
   });
   if (floors.length === 0) r.fail('floors', 'hace falta al menos un piso');

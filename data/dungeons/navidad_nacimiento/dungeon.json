@@ -266,6 +266,24 @@
         "archetype": "juguete_rey",
         "level": 8
       },
+      "arena": {
+        "shape": "juguetes",
+        "w": 15,
+        "h": 15,
+        "motif": "ajedrez",
+        "colors": [
+          [
+            0.7,
+            0.22,
+            0.18
+          ],
+          [
+            0.93,
+            0.84,
+            0.62
+          ]
+        ]
+      },
       "pools": 0,
       "breakablesPerRoom": {
         "min": 0,

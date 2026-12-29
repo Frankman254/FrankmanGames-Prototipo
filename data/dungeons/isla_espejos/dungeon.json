@@ -699,6 +699,24 @@
         "archetype": "espeja_nochebuena",
         "level": 150
       },
+      "arena": {
+        "shape": "espejos",
+        "w": 21,
+        "h": 21,
+        "motif": "estrella",
+        "colors": [
+          [
+            0.42,
+            0.62,
+            0.86
+          ],
+          [
+            0.9,
+            0.95,
+            1
+          ]
+        ]
+      },
       "pools": 0,
       "breakablesPerRoom": {
         "min": 0,
