@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: versión parecida al mp3 navideño del creador (Claude coordinador)
+
+- Hecha a petición suya, 2:56 en bucle. De la referencia se midieron tono menor, velocidad, duración, entrada de cada familia de instrumentos y curva de volumen; melodía, acordes y tonalidad son propios. Fuera del juego.
+- La isla de Navidad tiene una sola canción, «Nochebuena en el portal», que suena también al pelear, más el ambiente de la plaza. El creador decidirá dónde va la nueva. La canción aparte queda guardada.
+- Evidencia: `work/claude-aud-estudio/isla_de_navidad.html`.
+
 ## 2026-12-29 · ESTUDIO-01: paleta navideña aprobada y canción nueva completa (Claude coordinador)
 
 - El creador aprobó la versión navideña de la portada, la canción aparte, la muestra navideña y los 16 instrumentos de la paleta.
