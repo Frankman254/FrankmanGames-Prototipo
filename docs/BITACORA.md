@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: paleta navideña aprobada y canción nueva completa (Claude coordinador)
+
+- El creador aprobó la versión navideña de la portada, la canción aparte, la muestra navideña y los 16 instrumentos de la paleta.
+- La portada no cambia: se sortea entre «El Istmo despierta» y «Tambores del recuerdo», como dijo.
+- La canción navideña nueva está completa (2:01, en bucle), con las notas de la muestra y una parte nueva. Fuera del juego hasta que la escuche y diga su sitio. Evidencia: `work/claude-aud-estudio/navidad_nueva_completa.html`.
+
 ## 2026-12-29 · ESTUDIO-01: cuatro canciones aprobadas en el juego y paleta navideña (Claude coordinador)
 
 - **En el juego.** El creador marcó «Ponla» en «El Istmo despierta» (portada), «Redes al sol» (Muelle de Iguanera), «Polvo y sombrero» (Los Santos) y «Café y neblina» (Tierras Altas). Sustituyen a las anteriores con el mismo nombre y volumen. Tierras Altas aún no tiene áreas en el mapa. «Café y neblina» ya no lleva coro.
