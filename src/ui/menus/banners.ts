@@ -1,5 +1,6 @@
 // UI-16 / ARQ-05: cola de banners y texto de contexto de la pantalla de muerte,
 // sin DOM. `menus/index.ts` pinta; esto decide qué se ve, cuándo y cuánto dura.
+import { tr, trf } from '../../i18n';
 
 /** Un banner de mayor prioridad interrumpe al de menor; uno igual o menor espera en cola. */
 export const BANNER_PRIORITY = {
@@ -86,8 +87,8 @@ export function deathContextText(
     playerLevel: number | undefined,
 ): string {
     const lines: string[] = [];
-    if (ctx?.zone) lines.push(ctx.zone);
-    if (ctx?.floor !== undefined) lines.push(`piso ${ctx.floor + 1}`);
-    if (ctx?.level !== undefined && playerLevel !== undefined) lines.push(`nivel ${playerLevel}`);
+    if (ctx?.zone) lines.push(tr(ctx.zone));
+    if (ctx?.floor !== undefined) lines.push(trf('piso {floor}', { floor: ctx.floor + 1 }));
+    if (ctx?.level !== undefined && playerLevel !== undefined) lines.push(trf('nivel {level}', { level: playerLevel }));
     return lines.length ? ` — ${lines.join(', ')}` : '';
 }

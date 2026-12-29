@@ -46,5 +46,8 @@ describe('avisos de las reglas en inglés', () => {
             'Recuperas el pulso: se acabó «Sin pulso»',
         ];
         expect(casos.filter((t) => tr(t) === t)).toEqual([]);
+        expect(tr('Sin pulso: Estás muerto: busca un Alzador para revivir.')).toBe(
+            'No pulse: You are dead: find a Raiser to come back.',
+        );
     });
 });

@@ -627,6 +627,8 @@ export interface ContentDb {
     quests?: Record<string, QuestDef>;
     /** Añadido en el Slice 06. */
     npcs?: Record<string, NpcDef>;
+    /** Pulso: su nombre y cuánto devuelve cada consumible (la ficha del objeto lo dice). */
+    energy?: { readonly name: string; readonly items: Readonly<Record<string, number>> };
     progression: {
         maxLevel: number;
         /** xpToNext(n) = round(base · n^exponent). */

@@ -6,6 +6,7 @@ import {
     BannerQueue,
     deathContextText,
 } from '../../src/ui/menus/banners';
+import { setLanguage } from '../../src/i18n';
 /**
  * UI-16: Pantalla de muerte y de subir de nivel — textos claros y que no tapen el combate.
  *
@@ -86,6 +87,9 @@ describe('UI-16: death screen context y banner queue', () => {
 
         it('sin contexto no añade texto extra', () => {
             expect(deathContextText(undefined, 12)).toBe('');
+            setLanguage('en');
+            expect(deathContextText({ floor: 12, level: 3 }, 12)).toBe(' — floor 13, level 12');
+            setLanguage('es');
         });
 
         it('solo con piso de cripta', () => {

@@ -1919,6 +1919,9 @@ input[type='search'].opt-search {
 }
 .death-modal .panel-head h2 {
     color: var(--band-ink);
+    /* «Has caído — piso 13, nivel 200» no cabe en una línea: baja a la siguiente en vez de cortarse. */
+    white-space: normal;
+    text-wrap: balance;
 }
 
 .title-block {

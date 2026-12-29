@@ -1911,7 +1911,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                         'div.row-end',
                         null,
                         button(
-                            spectral ? tr('Continuar como espectro') : trf('Reaparecer en {where}', { where }),
+                            spectral ? tr('Continuar como espectro') : trf('Reaparecer en {where}', { where: tr(where) }),
                             () => {
                                 popModal();
                                 onRespawn();

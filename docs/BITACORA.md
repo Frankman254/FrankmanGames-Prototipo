@@ -2,6 +2,17 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · REVISION-10: fichas y muerte en inglés (Claude coordinador)
+
+- **Fichas de hechizos.** En inglés, 98 formas de línea seguían en español («Rango 6/6», «Escudo de 2760 durante 12 s», «Cono de 6.5 m»). La causa principal: las frases traducidas no se reconocían con mayúscula inicial ni con sangría. Corregido en `src/i18n.ts` y completado en `src/i18nPatterns.ts`.
+- **Trago de pulso.** Su ficha decía «Al usar:» y nada más, también en español. Ahora: «Al usar: recupera 35 de pulso». La cifra sale de `data/rpg/energy.json`, no cambia.
+- **Muerte.** El título decía «piso 13» y el aviso «Sin pulso» salía en español.
+- **Botones dorados.** Con el foco del teclado, el rótulo salía blanco sobre dorado y no se leía; pasaba en toda ventana que enfoca su botón principal al abrirse. Ahora conserva la tinta oscura.
+- **Ventana de muerte.** El título ya no se corta y el nombre de la piedra se traduce.
+- **Chat en inglés.** Los avisos del juego se traducen también en el chat; antes, solo en el cartel. Lo que escribe el jugador ya no se traduce nunca.
+- Prueba nueva: genera las fichas de todos los hechizos y objetos en inglés y falla si queda español. En Electron: `work/claude-lote29/qa/shots/t-1.jpg`, `t-3.jpg`, `mt-1.jpg`.
+- **Neblina de la frontera, medida en Mac:** 8,38 ms por fotograma con ella y sin ella. En Windows no está medida.
+
 ## 2026-12-29 · MAZ-DISENO-02: rincones feos de las mazmorras (Claude coordinador)
 
 - **Muebles.** Estaban de cara a la pared; ahora miran a la sala. La madera sale menos naranja.

@@ -150,6 +150,10 @@ describe('UI-PUL-02: contraste de los textos en todos los temas', () => {
         expect(last('.gold b')).toMatch(/color:\s*var\(--gold-hi\)/);
         // La tecla del hechizo va sobre su chapa negra fija: tinta clara fija.
         expect(last('.on-bar')).toMatch(/color:\s*#ffd777/);
+        // Con el ratón encima o con el foco del teclado, el botón dorado conserva su tinta oscura.
+        expect(css('buttonsMola.css')).toMatch(
+            /\.btn\.primary:enabled:is\(:hover, :focus-visible\) \{\s*color: var\(--mola-primary-text\)/,
+        );
         // El botón principal toma la tinta del tema.
         expect(last('.btn.primary')).toMatch(/color:\s*var\(--btn-primary-ink/);
     });

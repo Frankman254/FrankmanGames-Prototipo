@@ -364,7 +364,7 @@ export function itemTooltip(it: ItemInstance, ctx: ItemTipContext): TipLine[] {
         lines.push({ kind: 'hint', text: 'Mantén Alt / ⌥ Option para ver los rangos posibles' });
     if (def.use) {
         lines.push({ kind: 'sep' });
-        lines.push({ kind: 'text', text: useText(def.use, ctx.content) });
+        lines.push({ kind: 'text', text: useText(def.use, ctx.content, ctx.content.energy?.items[def.id]) });
         const taught = def.use.kind === 'learnSpell' ? ctx.content.spells[def.use.spellId] : undefined;
         const need = taught?.unlockLevel ?? 1;
         if (need > 1)
@@ -441,7 +441,7 @@ function hintFor(cat: ItemCategory, equipped: boolean): string {
     return 'Arrastra fuera para tirar';
 }
 
-function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: ContentDb): string {
+function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: ContentDb, pulse = 0): string {
     if (use.kind === 'learnSpell')
         return `Enseña «${content.spells[use.spellId]?.name ?? use.spellId}» (o sube su rango)`;
     if (use.kind === 'summonPet') return `Invoca: ${content.pets[use.petId]?.name ?? use.petId}`;
@@ -456,7 +456,9 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
     if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada${wait}`;
     if (use.kind === 'dungeonReturn')
         return `Al usar: vuelves a la entrada de la mazmorra${wait}`;
-    return `Al usar: ${use.effects.map((e) => effectText(e, content, 1)).join('; ')}${wait}`;
+    const does = use.effects.map((e) => effectText(e, content, 1));
+    if (pulse > 0) does.unshift(`recupera ${pulse} de ${(content.energy?.name ?? 'pulso').toLowerCase()}`);
+    return `Al usar: ${does.join('; ')}${wait}`;
 }
 
 /**
@@ -568,7 +570,7 @@ function statusMechanics(s: StatusDef, content: ContentDb, scale: number): strin
         out.push(
             trf('Cada {every} s: {effect}', {
                 every: trim(s.tick.every, 1),
-                effect: effectText(s.tick.effect, content, scale),
+                effect: tr(effectText(s.tick.effect, content, scale)),
             }) + (s.maxStacks > 1 ? ` ${trf('(se acumula {n} veces)', { n: s.maxStacks })}` : ''),
         );
     if (s.control === 'stun') out.push(tr('No puede moverse ni lanzar'));
@@ -736,7 +738,7 @@ export function spellTooltip(
         const text = capitalize(effectText(e, content, scale, level, rank));
         lines.push({
             kind: 'stat',
-            text: final && e.type === 'damage' ? trf('Base: {effect}', { effect: text }) : text,
+            text: final && e.type === 'damage' ? trf('Base: {effect}', { effect: tr(text) }) : text,
             tone: 'implicit',
             color,
         });

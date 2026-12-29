@@ -173,7 +173,7 @@
     font-weight: 750;
     text-shadow: none;
 }
-:root .menus-root .btn.primary:enabled:hover {
+:root .menus-root .btn.primary:enabled:is(:hover, :focus-visible) {
     color: var(--mola-primary-text);
     border-color: var(--mola-bright);
 }

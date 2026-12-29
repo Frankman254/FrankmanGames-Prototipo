@@ -104,9 +104,11 @@ const PATTERNS: Record<Language, readonly [RegExp, string][]> = {
         [/^Item (\d+): (.+); key (.+)$/, 'Item $1: $2; key $3'],
         [/^Entregar: (.+)$/, 'Turn in: $1'],
         [/^Sobre «(.+)»…$/, 'About «$1»…'],
-        ...EN_LAST,
     ],
 };
+
+/** Los que encajan con casi todo: solo cuando ningún otro sirve. */
+const LAST: Record<Language, readonly [RegExp, string][]> = { es: [], en: EN_LAST };
 
 const CONTENT_VALUE_FIELDS: Readonly<Record<string, string>> = {
     'Hechizo {slot}: {spell}; tecla {key}': 'spell',
@@ -129,14 +131,30 @@ export function language(): Language {
     return current;
 }
 
-/** Un trozo: la tabla, o uno de los patrones con número (con su nombre traducido). */
-function piece(text: string): string {
+/** La tabla o el primer patrón que encaje; `undefined` si nada lo traduce. */
+function match(text: string, patterns: readonly [RegExp, string][]): string | undefined {
     const direct = TABLES[current][text];
     if (direct !== undefined) return direct;
-    for (const [re, out] of PATTERNS[current]) {
+    for (const [re, out] of patterns) {
         const m = re.exec(text);
         if (m) return out.replace(/\$(\d)/g, (_, i: string) => piece(m[Number(i)]!));
     }
+    return undefined;
+}
+
+/** Un trozo: la tabla, o uno de los patrones con número (con su nombre traducido). */
+function piece(text: string): string {
+    // Las fichas sangran sus líneas de detalle.
+    const lead = text.length - text.trimStart().length;
+    if (lead) return text.slice(0, lead) + piece(text.slice(lead));
+    const exact = match(text, PATTERNS[current]);
+    if (exact !== undefined) return exact;
+    // Y ponen mayúscula a frases que en los patrones van en minúscula («Escudo de 30 durante 5 s»).
+    const low = text.charAt(0).toLowerCase() + text.slice(1);
+    const lower = low === text ? undefined : match(low, PATTERNS[current]);
+    if (lower !== undefined) return lower.charAt(0).toUpperCase() + lower.slice(1);
+    const last = match(text, LAST[current]);
+    if (last !== undefined) return last;
     // Listas («+5 Agilidad, +3 % Probabilidad de crítico»): elemento a elemento.
     if (text.includes(', ')) {
         const parts = text.split(', ');

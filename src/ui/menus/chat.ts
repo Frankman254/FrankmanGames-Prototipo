@@ -372,8 +372,9 @@ export class ChatBox {
                     p.kind ? h(`span.cp.cp-${p.kind}` as 'span', { text: p.text }) : h('span', { text: p.text }),
                 );
         } else if (line.author) {
-            row.append(h('span.cp.cp-player', { text: line.author }), h('span', { text: `: ${line.text}` }));
-        } else row.append(line.text);
+            // Lo que escribe una persona no se traduce: va tal cual.
+            row.append(h('span.cp.cp-player', { text: line.author }), `: ${line.text}`);
+        } else row.append(tr(line.text));
         if (line.count) row.appendChild(h('span.chat-count', { text: `×${line.count}` }));
         this.lines.appendChild(row);
         while (this.lines.childElementCount > this.def.maxLines) this.lines.firstElementChild?.remove();

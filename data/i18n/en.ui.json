@@ -587,6 +587,7 @@
  "Nivel {level} · al máximo": "Level {level} · maxed",
  "{name} · nivel {level} · {xp} / {xpToNext} XP": "{name} · level {level} · {xp} / {xpToNext} XP",
  "nivel {level}": "level {level}",
+ "piso {floor}": "floor {floor}",
   "Al usar: eliges un nombre nuevo": "On use: choose a new name",
   "Al usar: cambias los colores de piel, pelo, ojos y ropa": "On use: change skin, hair, eye and clothing colours",
   "Al usar: cambias el sexo, la cara, las cejas, el peinado y la figura": "On use: change sex, face, brows, hairstyle and figure",
