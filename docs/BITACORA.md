@@ -2,6 +2,11 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: «Nochebuena en el portal» corregida, en el juego (Claude coordinador)
+
+- El creador pidió el cambio («Sí, cámbiala»). Misma canción, duración y volumen; cambian el tiempo de entrada y la afinación de los instrumentos.
+- Evidencia: `work/claude-aud-integrar/exportar6.py`; el archivo anterior se guarda en `work/claude-aud-integrar/anterior/`.
+
 ## 2026-12-29 · ESTUDIO-01: ambiente de la plaza con grabaciones reales, para escuchar (Claude coordinador)
 
 - El creador aprobó «Nochebuena en el portal» corregida y la tercera versión de la parecida al mp3 («ambas ya me gustan»). Siguen fuera del juego hasta que diga dónde van.
