@@ -14,11 +14,10 @@ import type { CharacterModel } from './characterModel';
 import { GhostBody } from './ghostBody';
 import { workAnim, type WorkKind } from './workAnim';
 
-/** Velocidad base típica del jugador (moveSpeed de data/rpg/classes.json).
- *  Se usa como referencia para los umbrales walk/run de pickGait(), de modo
- *  que la decisión se expresa en relación con la velocidad de juego y no con
- *  la velocidad del clip GLB (runSpeed). */
-const DEFAULT_MOVE_SPEED = 6;
+/** Referencia de los umbrales de marcha (CDX-PJ-07, 2026-12-28): con `GAIT_BAND` vuelve a caminar
+ *  por debajo de 2,0 m/s y corre desde 2,26. El clip «Caminar» avanza 1,70 m/s y como mucho se
+ *  acelera ×1,4: a más velocidad los pies patinan. Antes era 6 y caminaba hasta 5,1 m/s. */
+export const GAIT_SPEED = 2.66;
 
 /** Emotes que se repiten en bucle corto (máximo 4 s). */
 const LOOPING_EMOTES = new Set(['dance', 'sleep']);
@@ -265,11 +264,8 @@ export class PlayerAvatar {
                 // la velocidad cae de la banda; si no tiene clip «Caminar», correr
                 // como siempre. `this.gait` no se pisa al pararse: al volver a andar
                 // se retoma la marcha que correspondía.
-                // La referencia es la velocidad de juego (moveSpeed), no la del
-                // clip GLB (runSpeed), para que los umbrales walk/run se expresen
-                // en relación con la velocidad real de juego.
                 const canWalk = m.hasClip?.('walk') ?? false;
-                this.gait = pickGait(this.gait, p.speed, DEFAULT_MOVE_SPEED, canWalk);
+                this.gait = pickGait(this.gait, p.speed, GAIT_SPEED, canWalk);
                 m.play(this.gait);
             }
         }

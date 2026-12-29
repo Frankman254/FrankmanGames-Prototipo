@@ -46,6 +46,13 @@ import { OcclusionPlugin } from './occlusion';
 import { staticMesh } from './staticModels';
 import type { LampPost } from './vegetationView';
 
+/** Mazmorras de la isla con portal propio (CDX-NAV-03); las demás usan la puerta de piedra. */
+const PORTALES: Record<string, string | undefined> = {
+    navidad_nacimiento: 'portal_nacimiento',
+    navidad_robado: 'portal_pascua',
+    navidad_hielo: 'portal_hielo',
+};
+
 interface Sitio {
     x: number;
     y: number;
@@ -193,7 +200,7 @@ export class NavidadView {
         void this.pieces();
     }
 
-    /** Las tres bocas: la misma puerta de piedra que la Cripta, con el montículo nevado. */
+    /** Las bocas: la puerta de piedra de la Cripta con el montículo nevado; las que tienen portal propio lo llevan encima. */
     private bocas(): void {
         for (const b of navidadBocas()) {
             const root = buildCryptEntrance(
@@ -207,6 +214,42 @@ export class NavidadView {
             root.parent = this.root;
             for (const m of root.getChildMeshes()) goldOutline(m);
             this.mouths.set(root, b.dungeon);
+            const portal = PORTALES[b.dungeon];
+            if (portal) void this.portal(portal, root);
+        }
+    }
+
+    /** El portal de CDX-NAV-03 en lugar de la puerta de piedra: solo quedan el montículo y el hueco oscuro. */
+    private async portal(glb: string, boca: TransformNode): Promise<void> {
+        let container: Awaited<ReturnType<typeof modelFile>>;
+        try {
+            container = await modelFile(this.scene, glb);
+        } catch (e) {
+            console.warn(`[navidad] no se pudo cargar ${glb}.glb`, e);
+            return;
+        }
+        if (boca.isDisposed()) return;
+        const puerta = boca.getChildMeshes();
+        for (const m of puerta) if (/d_entrada$|d_entrada_runa/.test(m.name)) m.setEnabled(false);
+        const giro = new TransformNode(`${boca.name}:portal`, this.scene);
+        giro.parent = boca;
+        // La fachada del modelo mira a −Y de Blender; la de la boca, a su +X.
+        giro.rotation.y = Math.PI / 2;
+        const entries = container.instantiateModelsToScene((n) => `navidad:${n}`, true, { doNotInstantiate: true });
+        for (const node of entries.rootNodes) {
+            node.parent = giro;
+            for (const m of node.getChildMeshes(false)) {
+                if (m.material) {
+                    m.material.fogEnabled = false;
+                    if (m.material instanceof PBRMaterial) m.material.usePhysicalLightFalloff = false;
+                }
+                m.metadata = puerta[0]?.metadata;
+                m.isPickable = true;
+                m.receiveShadows = true;
+                this.shadows?.addShadowCaster(m, false);
+                goldOutline(m);
+                m.freezeWorldMatrix();
+            }
         }
     }
 

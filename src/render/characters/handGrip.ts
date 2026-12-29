@@ -76,6 +76,7 @@ export class HandGrip {
     private profiles: { R: HandProfile | null; L: HandProfile | null } = { R: null, L: null };
     /** Postura de las manos que no llevan nada (la pone quien sabe qué clip suena). */
     private free: HandProfile | null = null;
+    private drawing = false;
 
     /** Se construye con el esqueleto en reposo (recién instanciado, antes del primer clip). */
     constructor(
@@ -186,6 +187,11 @@ export class HandGrip {
         this.profiles = profiles;
     }
 
+    /** ¿Está tirando de la cuerda del arco? Si no, esa mano va libre. */
+    setDrawing(on: boolean): void {
+        this.drawing = on;
+    }
+
     setFree(profile: HandProfile | null): void {
         this.free = profile;
     }
@@ -205,7 +211,7 @@ export class HandGrip {
     /** Cada fotograma, tras las animaciones. */
     apply(): void {
         for (const [side, hand] of this.hands) {
-            const pose = this.poses[side];
+            const pose = this.profiles[side] === 'cuerda' && !this.drawing ? null : this.poses[side];
             if (!pose) {
                 if (this.applyBaked(side, hand, this.free)) hand.active = true;
                 else if (hand.active) this.release(hand);

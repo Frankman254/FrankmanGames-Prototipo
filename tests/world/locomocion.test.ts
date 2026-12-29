@@ -246,8 +246,8 @@ describe('integración PlayerAvatar', () => {
         const m = new MockGltfCharacter(hero!.clips);
         const avatar = new PlayerAvatar(scene, m, ground);
 
-        // pickGait usa DEFAULT_MOVE_SPEED (6 m/s) como referencia, no runSpeed del GLB.
-        // Walk: speed < 0.75 * 6 = 4.5 m/s.  Run: speed > 0.85 * 6 = 5.1 m/s.
+        // pickGait usa GAIT_SPEED (2,66 m/s) como referencia: la marcha de CDX-PJ-07 es natural a 1,70 m/s.
+        // Walk: speed < 0.75 * 2.66 ≈ 2.0 m/s.  Run: speed > 0.85 * 2.66 ≈ 2.26 m/s.
         const base = {
             alive: true,
             spectral: false,
@@ -267,10 +267,16 @@ describe('integración PlayerAvatar', () => {
         avatar.sync({ ...base, speed: 0, prevPos: { x: 10, y: 0 } }, 10, 0, 0, 1 / 60, true);
         expect(m.getLastPlayed()).toBe('idle');
 
-        // Velocidad baja (3 m/s, 50% de moveSpeed) → walk
-        const slow = { ...base, speed: 3, prevPos: { x: 9.9, y: 0 }, pos: { x: 10, y: 0 } };
+        // Velocidad de marcha (1,7 m/s) → walk
+        const slow = { ...base, speed: 1.7, prevPos: { x: 9.9, y: 0 }, pos: { x: 10, y: 0 } };
         avatar.sync(slow, 10, 0, 0, 1 / 60, true);
         expect(m.getLastPlayed()).toBe('walk');
+
+        // Entre los dos umbrales (2,17 m/s) sigue andando; a 3 m/s ya corre.
+        avatar.sync({ ...slow, speed: 2.17 } as Player, 10, 0, 0, 1 / 60, true);
+        expect(m.getLastPlayed()).toBe('walk');
+        avatar.sync({ ...slow, speed: 3 } as Player, 10, 0, 0, 1 / 60, true);
+        expect(m.getLastPlayed()).toBe('run');
 
         // Velocidad alta (6 m/s, 100% de moveSpeed) → run
         const fast = { ...base, speed: 6, prevPos: { x: 9.5, y: 0 }, pos: { x: 10, y: 0 } };

@@ -28,6 +28,10 @@ describe('assets/models', () => {
             'mazmorra.glb',
             // ISLA-NAV-01: piezas grandes de la isla de Navidad.
             'isla_navidad.glb',
+            // CDX-NAV-03: bocas de las tres mazmorras de la isla.
+            'portal_nacimiento.glb',
+            'portal_pascua.glb',
+            'portal_hielo.glb',
             // INTERIORES-01: salas de la iglesia y del castillo.
             'iglesia_interior.glb',
             'castillo_interior.glb',

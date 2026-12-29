@@ -41,7 +41,7 @@ import { pieceItemId, SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } f
 import { cordClipFor } from './setCordsMath';
 import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
-import { freeProfile, handGrips, handProfiles } from './gripPose';
+import { drawsBow, freeProfile, handGrips, handProfiles } from './gripPose';
 import { HandGrip, type BakedHands } from './handGrip';
 import { RestGestures } from './restGestures';
 import type { WorkTool } from './workAnim';
@@ -906,6 +906,7 @@ export class GltfCharacter implements CharacterModel {
         // El clip del oficio trae sus propios dedos, cerrados sobre la herramienta.
         if (this.workTool) return this.finishPose();
         this.handGrip?.setFree(this.gesture || this.pose ? null : freeProfile(this.cur?.state ?? null));
+        this.handGrip?.setDrawing(drawsBow((this.gesture ?? this.cur)?.group.name));
         this.handGrip?.apply();
         this.finishPose();
     }

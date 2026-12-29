@@ -17,6 +17,8 @@ const blenderDir = join(projectRoot, 'scripts', 'blender');
 
 // GLB cubiertos por validadores de grupo (no detectables por nombre de archivo)
 const GROUP_COVERED = new Set([
+  // validar_criaturas_codex.py (CDX-NAV-03)
+  'juguete_ovejita.glb', 'juguete_soldadito.glb', 'juguete_sapito.glb', 'juguete_rey.glb', 'pascua_ratero.glb', 'pascua_tamborero.glb', 'pascua_vejiga.glb', 'pascua_mayor.glb', 'frio_zorro.glb', 'frio_tigrillo.glb', 'frio_soplon.glb', 'frio_guardian.glb', 'portal_nacimiento.glb', 'portal_pascua.glb', 'portal_hielo.glb',
   // validar_isla_navidad.py (ISLA-NAV-01)
   'isla_navidad.glb',
   // validar_navidad_familias.py (ISLA-NAV-01)

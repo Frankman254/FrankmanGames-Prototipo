@@ -10,7 +10,7 @@
         "y": 127
       },
       "look": "fisher",
-      "model": "npc.pescadora",
+      "model": "npc_marina",
       "dialogue": {
         "entry": [
           {
@@ -92,7 +92,7 @@
         "y": 134
       },
       "look": "guard",
-      "model": "npc.guardia_m",
+      "model": "npc_odila",
       "dialogue": {
         "entry": [
           {
@@ -181,7 +181,7 @@
         "y": 142
       },
       "look": "elder",
-      "model": "npc.anciano",
+      "model": "npc_celso",
       "dialogue": {
         "entry": [
           {
@@ -259,7 +259,7 @@
     },
     "smith": {
       "merchant": true,
-      "model": "npc.herrera",
+      "model": "npc_brunilda",
       "dialogue": {
         "entry": [
           {
@@ -304,7 +304,7 @@
     },
     "apothecary": {
       "merchant": true,
-      "model": "npc.boticario",
+      "model": "npc_tobias",
       "dialogue": {
         "entry": [
           {
@@ -1653,7 +1653,7 @@
         "y": 157.5
       },
       "look": "guard",
-      "model": "npc.guardia_h",
+      "model": "npc_berto",
       "dialogue": {
         "entry": [
           {
@@ -1881,7 +1881,7 @@
         "y": 126.5
       },
       "look": "default",
-      "model": "npc.guardia_h",
+      "model": "npc_chelo",
       "dialogue": {
         "entry": [
           {

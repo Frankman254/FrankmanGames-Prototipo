@@ -36,6 +36,18 @@
     }
   },
   "templates": {
+    "juguete_ovejita": {"kind": "gltf", "file": "assets/models/juguete_ovejita.glb", "yawDeg": 90, "runSpeed": 4.35, "height": 1.0, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Caminar", "hit": "Golpeado", "death": "Morir", "attack": "Atacar"}, "events": {"attack": [{"t": 0.5, "type": "hit"}]}},
+    "juguete_soldadito": {"kind": "gltf", "file": "assets/models/juguete_soldadito.glb", "yawDeg": 90, "runSpeed": 1.94, "height": 1.2, "clips": {"idle": "Reposo", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Disparar", "cast": "Disparar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.62, "type": "hit"}], "cast": [{"t": 0.62, "type": "cast"}]}},
+    "juguete_sapito": {"kind": "gltf", "file": "assets/models/juguete_sapito.glb", "yawDeg": 90, "runSpeed": 1.13, "height": 0.7, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Caminar", "hit": "Golpeado", "death": "Morir", "attack": "Atacar"}, "events": {"attack": [{"t": 0.5, "type": "hit"}]}},
+    "juguete_rey": {"kind": "gltf", "file": "assets/models/juguete_rey.glb", "yawDeg": 90, "runSpeed": 1.59, "height": 2.1, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Atacar", "cast": "Lanzar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.5, "type": "hit"}], "cast": [{"t": 0.55, "type": "cast"}], "walk": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}]}},
+    "pascua_ratero": {"kind": "gltf", "file": "assets/models/pascua_ratero.glb", "yawDeg": 90, "runSpeed": 1.43, "height": 1.1, "clips": {"idle": "Reposo", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Atacar", "cast": "Lanzar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.5, "type": "hit"}], "cast": [{"t": 0.55, "type": "cast"}]}},
+    "pascua_tamborero": {"kind": "gltf", "file": "assets/models/pascua_tamborero.glb", "yawDeg": 90, "runSpeed": 1.56, "height": 1.2, "clips": {"idle": "Reposo", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Atacar", "cast": "Lanzar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.5, "type": "hit"}], "cast": [{"t": 0.55, "type": "cast"}]}},
+    "pascua_vejiga": {"kind": "gltf", "file": "assets/models/pascua_vejiga.glb", "yawDeg": 90, "runSpeed": 2.27, "height": 1.7, "clips": {"idle": "Reposo", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Atacar", "cast": "Lanzar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.5, "type": "hit"}], "cast": [{"t": 0.55, "type": "cast"}]}},
+    "pascua_mayor": {"kind": "gltf", "file": "assets/models/pascua_mayor.glb", "yawDeg": 90, "runSpeed": 3.47, "height": 2.6, "clips": {"idle": "Reposo", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Atacar", "cast": "Lanzar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.5, "type": "hit"}], "cast": [{"t": 0.55, "type": "cast"}]}},
+    "frio_zorro": {"kind": "gltf", "file": "assets/models/frio_zorro.glb", "yawDeg": 90, "runSpeed": 5.41, "height": 1.1, "clips": {"idle": "Reposo", "run": "Correr", "attack": "Atacar", "hit": "Golpeado", "death": "Morir"}, "events": {"attack": [{"t": 0.5, "type": "hit"}]}},
+    "frio_tigrillo": {"kind": "gltf", "file": "assets/models/frio_tigrillo.glb", "yawDeg": 90, "runSpeed": 4.67, "height": 1.2, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Caminar", "hit": "Golpeado", "death": "Morir", "attack": "Atacar"}, "events": {"attack": [{"t": 0.5, "type": "hit"}]}},
+    "frio_soplon": {"kind": "gltf", "file": "assets/models/frio_soplon.glb", "yawDeg": 90, "runSpeed": 2.44, "height": 1.8, "clips": {"idle": "Reposo", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Conjurar", "cast": "Conjurar", "evade": "Rodar"}, "events": {"run": [{"t": 0.05, "type": "footstep"}, {"t": 0.55, "type": "footstep"}], "attack": [{"t": 0.55, "type": "cast"}], "cast": [{"t": 0.55, "type": "cast"}]}},
+    "frio_guardian": {"kind": "gltf", "file": "assets/models/frio_guardian.glb", "yawDeg": 90, "runSpeed": 5.01, "height": 2.8, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Correr", "hit": "Golpeado", "death": "Morir", "attack": "Atacar", "cast": "Lanzar", "evade": "Rodar"}, "events": {"run": [{"t": 0.1, "type": "footstep"}, {"t": 0.6, "type": "footstep"}], "attack": [{"t": 0.5, "type": "hit"}], "cast": [{"t": 0.6, "type": "cast"}]}},
     "duende_nav_monte": {"kind": "gltf", "file": "assets/models/duende_nav_monte.glb", "yawDeg": 90, "runSpeed": 1.6, "height": 0.94, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Caminar", "hit": "Golpeado", "death": "Morir", "attack": "Atacar"}, "events": {"walk": [{"t": 0.02, "type": "footstep"}, {"t": 0.52, "type": "footstep"}], "run": [{"t": 0.02, "type": "footstep"}, {"t": 0.52, "type": "footstep"}], "attack": [{"t": 0.45, "type": "hit"}]}},
     "duende_nav_honda": {"kind": "gltf", "file": "assets/models/duende_nav_honda.glb", "yawDeg": 90, "runSpeed": 1.6, "height": 0.94, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Caminar", "hit": "Golpeado", "death": "Morir", "attack": "Atacar"}, "events": {"walk": [{"t": 0.02, "type": "footstep"}, {"t": 0.52, "type": "footstep"}], "run": [{"t": 0.02, "type": "footstep"}, {"t": 0.52, "type": "footstep"}], "attack": [{"t": 0.45, "type": "hit"}]}},
     "duende_nav_saco": {"kind": "gltf", "file": "assets/models/duende_nav_saco.glb", "yawDeg": 90, "runSpeed": 1.6, "height": 0.94, "clips": {"idle": "Reposo", "walk": "Caminar", "run": "Caminar", "hit": "Golpeado", "death": "Morir", "attack": "Atacar"}, "events": {"walk": [{"t": 0.02, "type": "footstep"}, {"t": 0.52, "type": "footstep"}], "run": [{"t": 0.02, "type": "footstep"}, {"t": 0.52, "type": "footstep"}], "attack": [{"t": 0.45, "type": "hit"}]}},
@@ -2549,37 +2561,37 @@
       "template": "centinela",
       "file": "assets/models/heroes_vroid/centinela.glb",
       "runSpeed": 6.16,
-      "walkSpeed": 0.92
+      "walkSpeed": 1.7
     },
     "player.centinela_f": {
       "template": "centinela_f",
       "file": "assets/models/heroes_vroid/centinela_f.glb",
       "runSpeed": 6.16,
-      "walkSpeed": 0.92
+      "walkSpeed": 1.7
     },
     "player.oraculo": {
       "template": "oraculo",
       "file": "assets/models/heroes_vroid/oraculo.glb",
       "runSpeed": 6.16,
-      "walkSpeed": 0.92
+      "walkSpeed": 1.7
     },
     "player.oraculo_f": {
       "template": "oraculo_f",
       "file": "assets/models/heroes_vroid/oraculo_f.glb",
       "runSpeed": 6.16,
-      "walkSpeed": 0.92
+      "walkSpeed": 1.7
     },
     "player.cazador": {
       "template": "cazador",
       "file": "assets/models/heroes_vroid/cazador.glb",
       "runSpeed": 6.16,
-      "walkSpeed": 0.92
+      "walkSpeed": 1.7
     },
     "player.cazador_f": {
       "template": "cazador_f",
       "file": "assets/models/heroes_vroid/cazador_f.glb",
       "runSpeed": 6.16,
-      "walkSpeed": 0.92
+      "walkSpeed": 1.7
     },
     "player": {
       "template": "personaje",
@@ -5380,9 +5392,14 @@
     "enemy.la_espeja": {
       "template": "espejo"
     },
-    "npc_diablica_espejo": {
-      "template": "espejo"
-    },
+    "npc_diablica_espejo": {"template": "espejo", "file": "assets/models/vecinos/la_espeja.glb"},
+    "npc_brunilda": {"template": "centinela_f", "file": "assets/models/vecinos/brunilda_yunque.glb"},
+    "npc_odila": {"template": "centinela_f", "file": "assets/models/vecinos/odila_brezo.glb"},
+    "npc_tobias": {"template": "oraculo", "file": "assets/models/vecinos/tobias_cardo.glb"},
+    "npc_marina": {"template": "cazador_f", "file": "assets/models/vecinos/marina_junco.glb"},
+    "npc_celso": {"template": "oraculo", "file": "assets/models/vecinos/celso_musgo.glb"},
+    "npc_chelo": {"template": "centinela", "file": "assets/models/vecinos/chelo_yute.glb"},
+    "npc_berto": {"template": "centinela", "file": "assets/models/vecinos/berto_candado.glb"},
     "enemy.espejo_bailarin": {
       "template": "personaje",
       "model": "humanoid",
@@ -5596,18 +5613,18 @@
         }
       }
     },
-    "enemy.juguete_ovejita": {"template": "pecari", "scale": 0.85, "palettes": {"default": {"skin": [0.95, 0.91, 0.84], "cloth": [0.86, 0.8, 0.72], "trim": [0.98, 0.95, 0.9], "hair": [0.45, 0.33, 0.26], "gear": [0.78, 0.5, 0.38]}}},
-    "enemy.juguete_soldadito": {"template": "arquero", "model": "archer", "scale": 0.75, "palettes": {"default": {"skin": [0.9, 0.7, 0.52], "cloth": [0.74, 0.16, 0.14], "trim": [0.95, 0.78, 0.28], "hair": [0.14, 0.16, 0.3], "gear": [0.6, 0.4, 0.24]}}},
-    "enemy.juguete_sapito": {"template": "rana", "palettes": {"default": {"skin": [0.42, 0.72, 0.36], "cloth": [0.3, 0.5, 0.28], "trim": [0.95, 0.8, 0.3], "hair": [0.2, 0.3, 0.16], "gear": [0.85, 0.3, 0.2]}}},
-    "enemy.juguete_rey": {"template": "personaje", "model": "humanoid", "scale": 1.65, "palettes": {"default": {"skin": [0.74, 0.47, 0.33], "cloth": [0.62, 0.34, 0.24], "trim": [0.96, 0.78, 0.26], "hair": [0.42, 0.24, 0.18], "gear": [0.95, 0.76, 0.24]}}},
-    "enemy.pascua_ratero": {"template": "diablillo", "model": "imp", "scale": 1.1, "palettes": {"default": {"skin": [0.82, 0.2, 0.13], "cloth": [0.2, 0.42, 0.22], "trim": [0.98, 0.8, 0.28], "hair": [0.14, 0.08, 0.08], "gear": [0.95, 0.7, 0.2]}}},
-    "enemy.pascua_tamborero": {"template": "diablillo", "model": "imp", "scale": 1.25, "palettes": {"default": {"skin": [0.92, 0.62, 0.14], "cloth": [0.66, 0.12, 0.12], "trim": [1, 0.88, 0.45], "hair": [0.16, 0.09, 0.05], "gear": [0.75, 0.2, 0.14]}}},
-    "enemy.pascua_vejiga": {"template": "diablico_sucio", "model": "imp", "scale": 1.35},
-    "enemy.pascua_mayor": {"template": "diablico_sucio", "model": "imp", "scale": 2.1},
-    "enemy.frio_zorro": {"template": "zorro", "model": "fox", "scale": 1.45, "palettes": {"default": {"skin": [0.8, 0.92, 1], "cloth": [0.6, 0.78, 0.92], "trim": [0.95, 0.99, 1], "hair": [0.42, 0.62, 0.82], "gear": [0.6, 0.85, 1]}}},
-    "enemy.frio_tigrillo": {"template": "jaguar", "model": "jaguar", "scale": 1.25, "palettes": {"default": {"skin": [0.62, 0.82, 0.96], "cloth": [0.42, 0.62, 0.82], "trim": [0.92, 0.98, 1], "hair": [0.25, 0.42, 0.62], "gear": [0.6, 0.88, 1]}}},
-    "enemy.frio_soplon": {"template": "chaman", "model": "shaman", "scale": 1.1, "palettes": {"default": {"skin": [0.7, 0.85, 0.96], "cloth": [0.5, 0.68, 0.86], "trim": [0.95, 0.98, 1], "hair": [0.88, 0.94, 1], "gear": [0.55, 0.82, 1]}}},
-    "enemy.frio_guardian": {"template": "cripta_guardian", "scale": 1.95},
+    "enemy.juguete_ovejita": {"template": "juguete_ovejita"},
+    "enemy.juguete_soldadito": {"template": "juguete_soldadito"},
+    "enemy.juguete_sapito": {"template": "juguete_sapito", "scale": 1.5},
+    "enemy.juguete_rey": {"template": "juguete_rey", "scale": 1.3},
+    "enemy.pascua_ratero": {"template": "pascua_ratero"},
+    "enemy.pascua_tamborero": {"template": "pascua_tamborero"},
+    "enemy.pascua_vejiga": {"template": "pascua_vejiga"},
+    "enemy.pascua_mayor": {"template": "pascua_mayor"},
+    "enemy.frio_zorro": {"template": "frio_zorro"},
+    "enemy.frio_tigrillo": {"template": "frio_tigrillo"},
+    "enemy.frio_soplon": {"template": "frio_soplon"},
+    "enemy.frio_guardian": {"template": "frio_guardian"},
     "enemy.nav_duende_monte": {"template": "duende_nav_monte", "scale": 1.38},
     "enemy.nav_duende_honda": {"template": "duende_nav_honda", "scale": 1.32},
     "enemy.nav_duende_saco": {"template": "duende_nav_saco", "scale": 1.6},

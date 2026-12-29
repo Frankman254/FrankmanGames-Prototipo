@@ -1,4 +1,4 @@
-"""Valida las criaturas rehechas por Codex (CDX-VIEJO-07…12). Uso: python3 scripts/blender/validar_criaturas_codex.py
+"""Valida las criaturas rehechas por Codex (CDX-VIEJO-07…12 y CDX-NAV-03). Uso: python3 scripts/blender/validar_criaturas_codex.py
 
 Comprueba lo que el juego da por hecho: los clips que nombra `data/assets.json`, pesos normalizados,
 menos de 10.000 triángulos, texturas de 1024 px como mucho y, en las mascotas, seis aspectos por malla.
@@ -14,7 +14,12 @@ PLANTILLAS = [
     'gallote_rey', 'talingo', 'maton_tulivieja', 'sacristan', 'zorro_skins', 'lobo_skins', 'cripta_rata',
     'cripta_rata_cueva', 'cripta_rata_huaca', 'cripta_guardian', 'cripta_guardian_cueva', 'cripta_guardian_huaca',
     'cripta_bruto', 'cripta_bruto_cueva', 'cripta_bruto_huaca',
+    'juguete_ovejita', 'juguete_soldadito', 'juguete_sapito', 'juguete_rey',
+    'pascua_ratero', 'pascua_tamborero', 'pascua_vejiga', 'pascua_mayor',
+    'frio_zorro', 'frio_tigrillo', 'frio_soplon', 'frio_guardian',
 ]
+# Bocas de mazmorra de la isla de Navidad (CDX-NAV-03): piezas quietas, sin huesos.
+PORTALES = ['portal_nacimiento', 'portal_pascua', 'portal_hielo']
 
 
 def leer(doc, raw, i):
@@ -76,6 +81,14 @@ def main():
         tri, fallos = validar(plantillas[nombre])
         mal += bool(fallos)
         print(f'{nombre}: {tri} triángulos', '; '.join(fallos) or 'bien')
+    for nombre in PORTALES:
+        datos = (RAIZ / 'assets/models' / f'{nombre}.glb').read_bytes()
+        doc = json.loads(datos[20:20 + struct.unpack_from('<I', datos, 12)[0]])
+        tri = sum(doc['accessors'][p['indices']]['count'] // 3 for m in doc['meshes'] for p in m['primitives'])
+        alto = max(doc['accessors'][p['attributes']['POSITION']]['max'][1] for m in doc['meshes'] for p in m['primitives'])
+        fallo = tri >= 10000 or not 4 < alto < 6 or bool(doc.get('images'))
+        mal += fallo
+        print(f'{nombre}: {tri} triángulos, {alto:.2f} m', 'mal' if fallo else 'bien')
     sys.exit(1 if mal else 0)
 
 

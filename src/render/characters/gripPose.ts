@@ -219,6 +219,11 @@ export function handProfiles(weapon: string, offhand: string): { R: HandProfile 
     return { R: PROFILES[weapon] ?? null, L: PROFILES[offhand] ?? null };
 }
 
+/** CDX-PJ-07: la mano de la cuerda solo la agarra mientras suena un clip de disparo; el resto va suelta. */
+export function drawsBow(clip: string | null | undefined): boolean {
+    return !!clip && /(^|:)Disparar$/.test(clip);
+}
+
 /** Postura de la mano libre según el movimiento; `null` la deja como la anima el clip. */
 export function freeProfile(state: string | null): 'libre' | 'accion' | null {
     if (state === 'idle' || state === 'walk' || state === 'run') return 'libre';

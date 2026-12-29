@@ -1,7 +1,7 @@
 // CDX-MANOS-01 y CDX-PJ-05: dedos medidos por arma, mano libre y piezas hechas para la izquierda.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { freeProfile, handProfiles, PROFILES } from '../../src/render/characters/gripPose';
+import { drawsBow, freeProfile, handProfiles, PROFILES } from '../../src/render/characters/gripPose';
 import { isLeftPiece } from '../../src/render/characters/skinnedSet';
 import { OFFHAND_LOOKS, WEAPON_LOOKS } from '../../src/world/look';
 
@@ -30,6 +30,12 @@ describe('CDX-MANOS-01: dedos medidos', () => {
         expect(handProfiles('bow', 'none')).toEqual({ R: 'cuerda', L: PROFILES.bow });
         expect(handProfiles('none', 'none')).toEqual({ R: null, L: null });
         expect(handProfiles('sword', 'shield')).toEqual({ R: PROFILES.sword, L: PROFILES.shield });
+    });
+
+    it('la mano de la cuerda solo la agarra al disparar', () => {
+        expect(drawsBow('player:Disparar')).toBe(true);
+        expect(drawsBow('Disparar')).toBe(true);
+        for (const clip of ['player:Reposo', 'player:Caminar', 'player:Correr', 'player:Lanzar', null]) expect(drawsBow(clip)).toBe(false);
     });
 
     it('la mano libre descansa al andar y se abre al lanzar; al morir manda el clip', () => {

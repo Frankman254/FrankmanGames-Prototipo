@@ -2,6 +2,15 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-28 · CDX-NAV-03, CDX-PNJ-01 y CDX-PJ-07 en el juego (Claude)
+
+- La isla de Navidad usa los doce bichos propios de Codex y tres bocas de mazmorra distintas. En juego se subió el tamaño del Sapito (×1,5) y del Rey de Barro (×1,3), que de lejos no se leían.
+- Ocho vecinos de Villa Raspadura llevan modelo propio (`assets/models/vecinos/`).
+- Los seis héroes estrenan reposo, marcha y carrera. Caminan por debajo de 2,0 m/s y corren desde 2,26; la mano de la cuerda del arco va suelta salvo al disparar.
+- La prueba de locomoción fijaba que a 3 m/s se camina; ahora fija 1,7 y 2,17 andando y 3 corriendo.
+- El trompo y el venado de hielo no se colocaron: serían enemigos nuevos y los decide el creador.
+- Evidencia en Electron: `work/claude-lote29/qa/shots/` (`nb.jpg`, `nc.jpg`, `ne.jpg`, `nf.jpg`). Berto Candado, en la cripta, no se fotografió. Sin comprobar en Windows.
+
 ## 2026-12-28 · REVISION-07: hechizos que no hacían lo que dicen, tienda y mapa (Claude coordinador)
 
 - **Mina de brasa.** El texto y la tabla de diseño dicen que es una trampa a 6 m, pero golpeaba a los pies del Vanguardia. Ahora se deja en el suelo, espera hasta 30 s (como las otras dos trampas) y revienta cuando un enemigo la pisa. Su daño, coste y enfriamiento no cambian. La prueba que fijaba el golpe a los pies se reescribió con la regla de la tabla.
