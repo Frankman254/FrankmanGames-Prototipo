@@ -1,6 +1,6 @@
 # Acciones del creador
 
-Actualizado: 2026-12-28. Las preguntas 1–40 ya están respondidas:
+Actualizado: 2026-12-29. Las preguntas 1–40 ya están respondidas:
 - las preguntas, en [historico/ACCIONES_CREADOR_HASTA_2026-12-20](historico/ACCIONES_CREADOR_HASTA_2026-12-20.md);
 - tu respuesta íntegra, en [historico/RESPUESTA_CREADOR_2026-12-20](historico/RESPUESTA_CREADOR_2026-12-20.md);
 - lo que decide, en [diseno/00_DECISIONES](diseno/00_DECISIONES.md#actualización-del-creador-2026-12-20-rumbo-de-la-rebanada-1-10);
@@ -20,6 +20,8 @@ Ninguna se activa en el juego sin tu visto bueno.
 
 | Entrega | Tarea | Qué decides |
 |---|---|---|
+| **Ya en el juego, provisional:** jaguar nuevo de Codex, con las patas unidas al cuerpo. Lo usan el Jaguar Friolento del Barú (dorado) y el Tigrillo de Ceniza (gris con brasas). Foto: `work/claude-lote29/qa/shots/jag.jpg` | CDX-ENE-02 | Si te gustan la forma y los colores |
+| **Para elegir:** otra forma de correr para los seis héroes, más inclinada y con zancada larga. No está en el juego. `work/codex-quaternius-cadencia/seis-heroes.jpg` | — | Si dejas la carrera actual o pones la nueva |
 | **Aspecto de las mazmorras aprobado (2026-12-29).** Queda por confirmar el tamaño de los jefes. Fotos: `work/claude-lote29/qa/shots/arte9.jpg` | MAZ-DISENO-01 | Si los jefes ya imponen o los quieres más grandes |
 | **Ya en el juego:** pasto en bloques en Villa Raspadura e Iguanera | PASTO-BLOQUES-01 | Si te gusta lo tupido que quedó y si lo quieres en el resto del mapa. En la PC con Windows: si va fluido; si no, baja la vegetación en Opciones y dímelo |
 | **Ya en el juego, provisional:** la isla de Navidad grande, con cuatro zonas (nivel 50, 100, 150 y 200) y cuatro mazmorras de 10 pisos. Se llega por la Piedra de Villa Raspadura; junto a cada boca hay un guía con la misión | ISLA-NAV-01 | **1.** Los nombres de los jefes: Don Cascabelón, El Gran Pino Prendido, La Espeja de Nochebuena y Papá Nico. **2.** Si la dificultad va bien: necesito que pelees con un jefe. **3.** Si quieres equipo propio de nivel 150 y 200, que hoy no existe |

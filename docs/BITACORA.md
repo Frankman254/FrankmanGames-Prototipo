@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · CDX-ENE-02: jaguar nuevo de Codex en el juego (Claude coordinador)
+
+- **Modelo.** Torso y patas en una sola superficie; antes las patas flotaban. Mismo esqueleto y clips. De 1.048 a 4.750 triángulos.
+- **Color.** El juego multiplica el tinte por el pelaje pintado y salía rojo oscuro. Paletas corregidas en `data/assets.json`: Jaguar Friolento del Barú, dorado; Tigrillo de Ceniza, gris con brasas.
+- **Pruebas.** 7.813 en verde y tipos limpios. Visto en Electron en reposo: `work/claude-lote29/qa/shots/jag.jpg`; los cinco clips, en la hoja de Codex `work/codex-cdxene02/jaguar/jaguar-antes-despues.jpg`.
+
 ## 2026-12-29 · Aspecto de las mazmorras aprobado (creador)
 
 - El creador aprueba el aspecto de MAZ-DISENO-01 y 02 («Sí, me gusta»). El tamaño de los jefes sigue como `PROPUESTA`. Solo cambian documentos.
