@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · ESTUDIO-01: cuatro canciones aprobadas en el juego y paleta navideña (Claude coordinador)
+
+- **En el juego.** El creador marcó «Ponla» en «El Istmo despierta» (portada), «Redes al sol» (Muelle de Iguanera), «Polvo y sombrero» (Los Santos) y «Café y neblina» (Tierras Altas). Sustituyen a las anteriores con el mismo nombre y volumen. Tierras Altas aún no tiene áreas en el mapa. «Café y neblina» ya no lleva coro.
+- **Paleta navideña.** De la canción que mandó se midió qué instrumentos suenan y cuándo entran, sin copiar notas ni audio. Hay 16 equivalentes propios, sueltos para que elija, y una canción nueva en muestra hecha con ellos, a 126 por minuto.
+- **Completas sin sitio.** La versión navideña de la portada y la canción aparte están completas y en bucle, fuera del juego: falta que el creador diga dónde suenan y cómo se llama la segunda.
+- **Regla nueva del creador.** Variar la velocidad y buscar canciones que inviten a bailar o a tararear.
+- Medido y probado en Electron; sin comprobar en Windows. Evidencia: `work/claude-aud-estudio/paleta_navidad_y_completas.html`, `work/claude-aud-integrar/qa/`.
+
 ## 2026-12-29 · CDX-ENE-02: jaguar nuevo de Codex en el juego (Claude coordinador)
 
 - **Modelo.** Torso y patas en una sola superficie; antes las patas flotaban. Mismo esqueleto y clips. De 1.048 a 4.750 triángulos.
