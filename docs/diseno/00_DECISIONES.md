@@ -360,3 +360,7 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Isla de Navidad:** «brutales las propuestas y tu imaginacion prefiero la A». Isla sorpresa en el mapa de Panamá con cuatro zonas (nivel 50, 100, 150 y 200), mazmorras de 10 pisos y un vecino al final que devuelve a la entrada (ISLA-NAV-01). Los nombres son provisionales.
 - **Villa Raspadura:** iglesia y castillo con «npc que den misiones», «mas muebles puertas y npcs dentro» (INTERIORES-01).
 - **Interfaz y daños:** texturas «manteniendo el color del tema», «todo activable y desactivable en desarrollo», y opciones nuevas «sin tumbar las actuales» (VENTANAS-01, AJUSTES-01, DANO-02).
+
+## Decisión del creador (2026-12-29): aspecto de las mazmorras
+
+- **Mazmorras:** a «¿Te gusta el nuevo aspecto de las mazmorras?», «Sí, me gusta» (MAZ-DISENO-01, MAZ-DISENO-02). Las cifras, como el tamaño y el radio de los jefes, siguen siendo `PROPUESTA`.

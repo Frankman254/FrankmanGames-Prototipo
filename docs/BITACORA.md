@@ -2,6 +2,10 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · Aspecto de las mazmorras aprobado (creador)
+
+- El creador aprueba el aspecto de MAZ-DISENO-01 y 02 («Sí, me gusta»). El tamaño de los jefes sigue como `PROPUESTA`. Solo cambian documentos.
+
 ## 2026-12-29 · REVISION-10: fichas y muerte en inglés (Claude coordinador)
 
 - **Fichas de hechizos.** En inglés, 98 formas de línea seguían en español («Rango 6/6», «Escudo de 2760 durante 12 s», «Cono de 6.5 m»). La causa principal: las frases traducidas no se reconocían con mayúscula inicial ni con sangría. Corregido en `src/i18n.ts` y completado en `src/i18nPatterns.ts`.
