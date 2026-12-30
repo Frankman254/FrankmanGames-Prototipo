@@ -14,6 +14,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Modelados y renderizados 20 equipables en Esmalte. Comprobados en el visor de Electron a 32, 48 y 96 px. Corte acumulado de 70/132, con 62 pendientes.
 - Se guardaron las 20 escenas editables y una selección de seis piezas con indicaciones para el ajuste sobre los héroes. La integración y la prueba con rig siguen pendientes.
 - Evidencia: `work/codex-iconos/cdx-ico-12/tulivieja-coiba-azuero/validar.log`, `editar-verificado.log` y `piezas-visibles.blend`.
+- Integrados en el juego el mismo día (Claude coordinador): van 70 de 132.
 
 ## 2026-12-29 · CDX-ICO-12: Mangle Rojo, Campanas de Portobelo y Camino de Cruces (Codex)
 
