@@ -57,7 +57,7 @@
       "color": "#b45cf0",
       "pointCost": { "type": "fixed", "cost": 2 },
       "elements": [],
-      "effects": ["Hoy: recurso máximo (+2) y regeneración de recurso (+0,25 % por punto, reglas derivadas de progression.json)."]
+      "effects": ["Hoy: solo regeneración de recurso (+0,05 % por punto, regla derivada de progression.json). El recurso máximo es escaso y lo dan pocas piezas (creador, 2026-12-29, EQ-PUNTOS-01)."]
     }
   }
 }

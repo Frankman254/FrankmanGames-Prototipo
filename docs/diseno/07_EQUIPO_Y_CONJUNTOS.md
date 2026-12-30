@@ -4,11 +4,11 @@ Dirección del creador (2026-11-15): el equipo debe ofrecer elecciones completas
 
 Las capturas de otro juego aportadas por el creador se usaron únicamente para abstraer una idea general: **al subir de nivel aumenta la variedad de líneas útiles, no solo una cifra grande**. No se copian objetos, nombres, iconos, siluetas, combinaciones exactas ni valores.
 
-## Propuesta 2026-12-29: el equivalente a PA y PM (EQ-PUNTOS-01, segunda versión, sin aprobar)
+## Propuesta 2026-12-29: el equivalente a PA y PM (EQ-PUNTOS-01, paso 1 en prueba)
 
-Idea del creador: «jugar con la punteria o recurso, osea en vez de un pa seria algo como 50 de punteria, y seria algo escaso que no de cualquier parte»; «cualquier parte puede dar alcance pero hay que jugar con las piezas para ponerte las que den alcance, tampoco vas a poner que todo de alcanse». Sustituye a la primera versión: se quitan los puntos de Ritmo. **Nada de esta sección está en el juego**, salvo las cifras redondas.
+Idea del creador: «jugar con la punteria o recurso, osea en vez de un pa seria algo como 50 de punteria, y seria algo escaso que no de cualquier parte»; «cualquier parte puede dar alcance pero hay que jugar con las piezas para ponerte las que den alcance, tampoco vas a poner que todo de alcanse». Sustituye a la primera versión: se quitan los puntos de Ritmo. **En el juego, a prueba:** las cifras redondas y el paso 1 (recurso escaso, abajo). Alcance, límites y objetos de prueba no están.
 
-### Lo que hay hoy (medido en `data/rpg/`)
+### Lo que había antes del paso 1 (medido en `data/rpg/`)
 
 - 1058 piezas equipables. Dan recurso máximo 49, y casi todas entre 20 y 50.
 - Reducción de enfriamiento: 68 piezas, con 1–6 % cada una, y una huaca con 8 %. El tope total es 50 %.
@@ -48,6 +48,24 @@ Los topes de recurso y velocidad que usan las dos capas se fijan midiendo con eq
 2. Alcance como característica, visible en Características y en las fichas de hechizo.
 3. Límites por objeto («tu velocidad no puede pasar de…»).
 4. Los cinco objetos de prueba, en duelo contra el mismo equipo sin ellos. Después, el resto por franjas de nivel.
+
+### Paso 1: recurso escaso (en el juego a prueba, `PROPUESTA`)
+
+Creador, 2026-12-29: «Sí, pruébalo», a quitar al Espíritu el recurso máximo.
+
+- **Espíritu:** solo da regeneración, +0,05 % por punto. No se ha tocado esa cifra, que viene de una queja suya del 2026-12-24.
+- **Piezas:** pierden la línea 46 de 49. Quedan tres, con cifra fija: Collar de perlas negras (75) y Túnica de istmo (135), 50; Túnica de cromo (175), 100.
+- **Conjuntos:** con cuatro piezas, los de Ánimo dan 50 (niveles 41–140) o 100 (141–200). Bocas del Vendaval baja de 70 a 50 y la Pollera sigue en 30.
+- **Bolsa base por nivel:** sube a 2,8 / 3 / 2,9 (antes 2,6 / 2,7 / 2,5). Sin eso, al nivel 200 no cabían cinco hechizos medios.
+- **Esperas:** Estero helado, 13,5 → 15,5 s, y Flecha de niebla, 6,5 → 7 s, por la regla de daño ÷ 60.
+
+| Nivel 200 | Bolsa con equipo de daño | Hechizos medios por bolsa | Lo más que añade el equipo |
+|---|---|---|---|
+| Vanguardia | 785 → 657 | 6,1 → 5,1 | 1.000 → 150 en piezas sueltas |
+| Tejedora | 1.021 → 757 | 6,9 → 5,1 | igual |
+| Cazador | 828 → 697 | 6,0 → 5,1 | igual |
+
+**Por decidir:** el Espíritu queda flojo. 100 puntos dan un 5 % más de regeneración, 1,2 por segundo al nivel 200.
 
 ### Cifras redondas (ya en el juego)
 
@@ -170,7 +188,7 @@ Los diez conjuntos productivos anteriores se conservan. La matriz nueva añade *
 
 ### Aprendizaje a cambio de poder
 
-`experienceGain` («Aprendizaje») es una secundaria separada de Espíritu. Espíritu mantiene recurso y regeneración; Aprendizaje aumenta únicamente la XP de personaje, con tope global de +100 %. Cada franja tiene un conjunto de cuatro piezas que sólo tira Aprendizaje: no da primarias, Vida, Potencia, daño, resistencia, crítico ni utilidad táctica. Por tanto, quien lo vista progresa más rápido pero necesita ayuda o acepta combates mucho más lentos; no obtiene progreso y poder de la misma inversión.
+`experienceGain` («Aprendizaje») es una secundaria separada de Espíritu. Espíritu mantiene la regeneración (el recurso máximo, no, desde el 2026-12-29); Aprendizaje aumenta únicamente la XP de personaje, con tope global de +100 %. Cada franja tiene un conjunto de cuatro piezas que sólo tira Aprendizaje: no da primarias, Vida, Potencia, daño, resistencia, crítico ni utilidad táctica. Por tanto, quien lo vista progresa más rápido pero necesita ayuda o acepta combates mucho más lentos; no obtiene progreso y poder de la misma inversión.
 
 ## Reglas de presupuesto
 

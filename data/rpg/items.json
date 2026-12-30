@@ -910,12 +910,6 @@
           "op": "flat",
           "min": 2,
           "max": 5
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 2,
-          "max": 4
         }
       ],
       "dropWeight": 5
@@ -1226,14 +1220,166 @@
       },
       "dropWeight": 6
     },
-    "scroll_hearth_ring": {"weight": 1, "name": "Pergamino: Ruedo de fogón", "description": "Enseña (o mejora) Ruedo de fogón.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "uncommon", "level": 1, "value": 25, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "hearth_ring"}, "dropWeight": 12},
-    "scroll_make_way": {"weight": 1, "name": "Pergamino: Abran paso", "description": "Enseña (o mejora) Abran paso.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "uncommon", "level": 1, "value": 25, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "make_way"}, "dropWeight": 12},
-    "scroll_hearth_ember": {"weight": 1, "name": "Pergamino: Tizón", "description": "Enseña (o mejora) Tizón.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "uncommon", "level": 1, "value": 25, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "hearth_ember"}, "dropWeight": 12},
-    "scroll_wind_pestle": {"weight": 1, "name": "Pergamino: Pilón de viento", "description": "Enseña (o mejora) Pilón de viento.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "uncommon", "level": 1, "value": 25, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "wind_pestle"}, "dropWeight": 12},
-    "scroll_trick_totuma": {"weight": 1, "name": "Pergamino: Totuma tramposa", "description": "Enseña (o mejora) Totuma tramposa.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "uncommon", "level": 1, "value": 25, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "trick_totuma"}, "dropWeight": 12},
-    "scroll_call_diablico": {"weight": 1, "name": "Pergamino: Diablico de espejos", "description": "Enseña (o mejora) Diablico de espejos.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "rare", "level": 1, "value": 45, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "call_diablico"}, "dropWeight": 6},
-    "scroll_call_crab": {"weight": 1, "name": "Pergamino: Cangrejo de la orilla", "description": "Enseña (o mejora) Cangrejo de la orilla.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "rare", "level": 1, "value": 45, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "call_crab"}, "dropWeight": 6},
-    "scroll_call_heron": {"weight": 1, "name": "Pergamino: Garza sanadora", "description": "Enseña (o mejora) Garza sanadora.", "icon": "📜", "kind": "scroll", "category": "scroll", "slot": null, "rarity": "rare", "level": 1, "value": 45, "maxStack": 10, "implicit": [], "rolls": [], "use": {"kind": "learnSpell", "spellId": "call_heron"}, "dropWeight": 6},
+    "scroll_hearth_ring": {
+      "weight": 1,
+      "name": "Pergamino: Ruedo de fogón",
+      "description": "Enseña (o mejora) Ruedo de fogón.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 25,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "hearth_ring"
+      },
+      "dropWeight": 12
+    },
+    "scroll_make_way": {
+      "weight": 1,
+      "name": "Pergamino: Abran paso",
+      "description": "Enseña (o mejora) Abran paso.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 25,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "make_way"
+      },
+      "dropWeight": 12
+    },
+    "scroll_hearth_ember": {
+      "weight": 1,
+      "name": "Pergamino: Tizón",
+      "description": "Enseña (o mejora) Tizón.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 25,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "hearth_ember"
+      },
+      "dropWeight": 12
+    },
+    "scroll_wind_pestle": {
+      "weight": 1,
+      "name": "Pergamino: Pilón de viento",
+      "description": "Enseña (o mejora) Pilón de viento.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 25,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "wind_pestle"
+      },
+      "dropWeight": 12
+    },
+    "scroll_trick_totuma": {
+      "weight": 1,
+      "name": "Pergamino: Totuma tramposa",
+      "description": "Enseña (o mejora) Totuma tramposa.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "uncommon",
+      "level": 1,
+      "value": 25,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "trick_totuma"
+      },
+      "dropWeight": 12
+    },
+    "scroll_call_diablico": {
+      "weight": 1,
+      "name": "Pergamino: Diablico de espejos",
+      "description": "Enseña (o mejora) Diablico de espejos.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "rare",
+      "level": 1,
+      "value": 45,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "call_diablico"
+      },
+      "dropWeight": 6
+    },
+    "scroll_call_crab": {
+      "weight": 1,
+      "name": "Pergamino: Cangrejo de la orilla",
+      "description": "Enseña (o mejora) Cangrejo de la orilla.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "rare",
+      "level": 1,
+      "value": 45,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "call_crab"
+      },
+      "dropWeight": 6
+    },
+    "scroll_call_heron": {
+      "weight": 1,
+      "name": "Pergamino: Garza sanadora",
+      "description": "Enseña (o mejora) Garza sanadora.",
+      "icon": "📜",
+      "kind": "scroll",
+      "category": "scroll",
+      "slot": null,
+      "rarity": "rare",
+      "level": 1,
+      "value": 45,
+      "maxStack": 10,
+      "implicit": [],
+      "rolls": [],
+      "use": {
+        "kind": "learnSpell",
+        "spellId": "call_heron"
+      },
+      "dropWeight": 6
+    },
     "scroll_gust": {
       "weight": 1,
       "name": "Pergamino: Ráfaga",
@@ -3163,12 +3309,6 @@
           "max": 14
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 7,
-          "max": 11
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -4254,7 +4394,13 @@
       "level": 75,
       "value": 397,
       "maxStack": 1,
-      "implicit": [],
+      "implicit": [
+        {
+          "stat": "maxResource",
+          "op": "flat",
+          "value": 50
+        }
+      ],
       "rolls": [
         {
           "stat": "flow",
@@ -4273,12 +4419,6 @@
           "op": "flat",
           "min": 12,
           "max": 25
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 15,
-          "max": 20
         },
         {
           "stat": "discovery",
@@ -4826,12 +4966,6 @@
           "op": "flat",
           "min": 16,
           "max": 30
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 18,
-          "max": 25
         },
         {
           "stat": "tackle",
@@ -20377,12 +20511,6 @@
           "max": 7
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 4,
-          "max": 6
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -20414,12 +20542,6 @@
         },
         {
           "stat": "spirit",
-          "op": "flat",
-          "min": 3,
-          "max": 6
-        },
-        {
-          "stat": "maxResource",
           "op": "flat",
           "min": 3,
           "max": 6
@@ -20461,12 +20583,6 @@
           "max": 5
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 3,
-          "max": 5
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -20498,12 +20614,6 @@
         },
         {
           "stat": "spirit",
-          "op": "flat",
-          "min": 4,
-          "max": 6
-        },
-        {
-          "stat": "maxResource",
           "op": "flat",
           "min": 4,
           "max": 6
@@ -21043,12 +21153,6 @@
           "max": 14
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 7,
-          "max": 11
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -21080,12 +21184,6 @@
         },
         {
           "stat": "spirit",
-          "op": "flat",
-          "min": 6,
-          "max": 11
-        },
-        {
-          "stat": "maxResource",
           "op": "flat",
           "min": 6,
           "max": 11
@@ -21127,12 +21225,6 @@
           "max": 10
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 5,
-          "max": 8
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -21166,12 +21258,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 8,
-          "max": 11
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 7,
           "max": 11
         },
         {
@@ -21733,12 +21819,6 @@
           "max": 20
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 11,
-          "max": 16
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -21772,12 +21852,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 8,
-          "max": 16
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 10,
           "max": 16
         },
         {
@@ -21817,12 +21891,6 @@
           "max": 15
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 8,
-          "max": 12
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -21857,12 +21925,6 @@
           "op": "flat",
           "min": 12,
           "max": 17
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 11,
-          "max": 15
         },
         {
           "stat": "resourceRegen",
@@ -22447,12 +22509,6 @@
           "max": 25
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 15,
-          "max": 20
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -22492,12 +22548,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 11,
-          "max": 20
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 13,
           "max": 20
         },
         {
@@ -22543,12 +22593,6 @@
           "max": 19
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 11,
-          "max": 16
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 1,
@@ -22588,12 +22632,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 17,
-          "max": 20
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 14,
           "max": 20
         },
         {
@@ -23233,12 +23271,6 @@
           "max": 35
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 18,
-          "max": 25
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -23284,12 +23316,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 14,
-          "max": 25
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 16,
           "max": 25
         },
         {
@@ -23341,12 +23367,6 @@
           "max": 25
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 13,
-          "max": 20
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -23392,12 +23412,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 21,
-          "max": 25
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 18,
           "max": 25
         },
         {
@@ -24091,12 +24105,6 @@
           "max": 40
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 22,
-          "max": 30
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -24142,12 +24150,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 17,
-          "max": 30
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 19,
           "max": 30
         },
         {
@@ -24199,12 +24201,6 @@
           "max": 30
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 16,
-          "max": 25
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -24250,12 +24246,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 25,
-          "max": 30
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 21,
           "max": 30
         },
         {
@@ -24973,12 +24963,6 @@
           "max": 45
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 26,
-          "max": 35
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 3,
@@ -25024,12 +25008,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 20,
-          "max": 35
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 23,
           "max": 35
         },
         {
@@ -25081,12 +25059,6 @@
           "max": 35
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 19,
-          "max": 30
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -25133,12 +25105,6 @@
           "op": "flat",
           "min": 29,
           "max": 40
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 25,
-          "max": 35
         },
         {
           "stat": "resourceRegen",
@@ -25855,12 +25821,6 @@
           "max": 55
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 29,
-          "max": 40
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 3,
@@ -25906,12 +25866,6 @@
           "stat": "spirit",
           "op": "flat",
           "min": 23,
-          "max": 40
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 26,
           "max": 40
         },
         {
@@ -25963,12 +25917,6 @@
           "max": 40
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 21,
-          "max": 30
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -26015,12 +25963,6 @@
           "op": "flat",
           "min": 34,
           "max": 45
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 28,
-          "max": 40
         },
         {
           "stat": "resourceRegen",
@@ -26737,12 +26679,6 @@
           "max": 60
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 33,
-          "max": 45
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 3,
@@ -26789,12 +26725,6 @@
           "op": "flat",
           "min": 26,
           "max": 50
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 29,
-          "max": 45
         },
         {
           "stat": "resourceRegen",
@@ -26845,12 +26775,6 @@
           "max": 45
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 24,
-          "max": 35
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -26897,12 +26821,6 @@
           "op": "flat",
           "min": 38,
           "max": 50
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 32,
-          "max": 45
         },
         {
           "stat": "resourceRegen",
@@ -27619,12 +27537,6 @@
           "max": 65
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 36,
-          "max": 50
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 3,
@@ -27671,12 +27583,6 @@
           "op": "flat",
           "min": 29,
           "max": 55
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 32,
-          "max": 50
         },
         {
           "stat": "resourceRegen",
@@ -27727,12 +27633,6 @@
           "max": 45
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 27,
-          "max": 40
-        },
-        {
           "stat": "resourceRegen",
           "op": "flat",
           "min": 2,
@@ -27779,12 +27679,6 @@
           "op": "flat",
           "min": 42,
           "max": 55
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 35,
-          "max": 50
         },
         {
           "stat": "resourceRegen",
@@ -36241,12 +36135,6 @@
           "max": 60
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 4,
-          "max": 7
-        },
-        {
           "stat": "resist.frost",
           "op": "flat",
           "min": 1,
@@ -36280,12 +36168,6 @@
           "op": "flat",
           "min": 89,
           "max": 150
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 12,
-          "max": 18
         },
         {
           "stat": "resist.frost",
@@ -36323,12 +36205,6 @@
           "max": 250
         },
         {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 19,
-          "max": 30
-        },
-        {
           "stat": "resist.frost",
           "op": "flat",
           "min": 4,
@@ -36349,7 +36225,13 @@
       "level": 135,
       "value": 1040,
       "maxStack": 1,
-      "implicit": [],
+      "implicit": [
+        {
+          "stat": "maxResource",
+          "op": "flat",
+          "value": 50
+        }
+      ],
       "rolls": [
         {
           "stat": "intellect",
@@ -36362,12 +36244,6 @@
           "op": "flat",
           "min": 205,
           "max": 340
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 27,
-          "max": 40
         },
         {
           "stat": "resist.frost",
@@ -36390,7 +36266,13 @@
       "level": 175,
       "value": 1230,
       "maxStack": 1,
-      "implicit": [],
+      "implicit": [
+        {
+          "stat": "maxResource",
+          "op": "flat",
+          "value": 100
+        }
+      ],
       "rolls": [
         {
           "stat": "intellect",
@@ -36403,12 +36285,6 @@
           "op": "flat",
           "min": 264,
           "max": 440
-        },
-        {
-          "stat": "maxResource",
-          "op": "flat",
-          "min": 34,
-          "max": 50
         },
         {
           "stat": "resist.frost",
@@ -47347,6 +47223,22 @@
       "rolls": [],
       "dropWeight": 0
     },
-    "q_estrella_navidad": {"_estado": "PROPUESTA (Navidad): nombre y texto provisionales.", "weight": 1, "name": "Estrella de papel", "description": "Papel de seda y varillas de caña. Le falta un árbol debajo.", "icon": "⭐", "kind": "key", "category": "quest", "slot": null, "rarity": "common", "level": 1, "value": 0, "maxStack": 1, "implicit": [], "rolls": [], "dropWeight": 0}
+    "q_estrella_navidad": {
+      "_estado": "PROPUESTA (Navidad): nombre y texto provisionales.",
+      "weight": 1,
+      "name": "Estrella de papel",
+      "description": "Papel de seda y varillas de caña. Le falta un árbol debajo.",
+      "icon": "⭐",
+      "kind": "key",
+      "category": "quest",
+      "slot": null,
+      "rarity": "common",
+      "level": 1,
+      "value": 0,
+      "maxStack": 1,
+      "implicit": [],
+      "rolls": [],
+      "dropWeight": 0
+    }
   }
 }

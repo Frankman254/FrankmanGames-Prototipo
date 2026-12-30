@@ -381,4 +381,8 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 ## Decisión del creador (2026-12-29): máximos de los objetos en cifras redondas
 
 - **Cifras redondas:** «los maximos que dan los items son cifras redondas ejemplo 350 de vida, o 270 de vida pero nunca unos 257 de vida ni en las caracteristicas elementales». «al tirar los dados puede dar entre 300 a 350 de vida y caer en 347». El paso (5 en 5, y 10 en 10 en la vida desde 100) es `PROPUESTA`.
-- **PA y alcance:** su idea (50 de puntería como algo escaso, alcance en cualquier ranura pero en pocas piezas, objetos de nivel 200 con límites) está desarrollada en [07_EQUIPO_Y_CONJUNTOS](07_EQUIPO_Y_CONJUNTOS.md) y espera su visto bueno.
+- **PA y alcance:** su idea (50 de puntería como algo escaso, alcance en cualquier ranura pero en pocas piezas, objetos de nivel 200 con límites) está desarrollada en [07_EQUIPO_Y_CONJUNTOS](07_EQUIPO_Y_CONJUNTOS.md) y su paso 1 está en prueba.
+
+## Decisión del creador (2026-12-29): probar el recurso escaso
+
+- **Espíritu:** a «¿Pruebo el recurso escaso, quitándole al Espíritu el recurso máximo?», «Sí, pruébalo» (EQ-PUNTOS-01, paso 1). Es una prueba: las cifras y las piezas elegidas son `PROPUESTA`.

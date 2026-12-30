@@ -28,11 +28,12 @@ function resourceUse(
 }
 
 describe('presupuesto de recursos', () => {
-    it('Espíritu amplía la reserva sin multiplicar por cuatro la regeneración', () => {
+    it('Espíritu solo da regeneración, y sin multiplicarla por cuatro', () => {
         for (const id of ['ember_vanguard', 'storm_weaver', 'mangrove_hunter']) {
             const empty = hero(id);
             const invested = hero(id, 145);
-            expect(invested.maxResource - empty.maxResource, id).toBe(290);
+            // Creador (2026-12-29): el recurso es «algo escaso que no de cualquier parte»; Espíritu deja de dar +2 por punto.
+            expect(invested.maxResource - empty.maxResource, id).toBe(0);
             expect(invested.stats.get('resourceRegen') / empty.stats.get('resourceRegen'), id).toBeCloseTo(1.0725);
             // Creador (2026-12-24): a nivel 200 la barra no se acababa nunca; Espíritu pasa de +0,25 % a +0,05 % por punto.
             // BAL-RECURSO (creador, 2026-12-09): la regeneración base sube; el tope lo pone la

@@ -1801,7 +1801,7 @@ function parseCharacteristics(raw: unknown): Record<PrimaryStat, CharacteristicD
  * 1. Mapeo 1:1 exclusivo: cada primaria ofensiva controla exactamente 1 elemento y
  *    cada elemento pertenece a una primaria exclusiva.
  * 2. Vitalidad y Espíritu no controlan elementos (0 elementos).
- * 3. Vitalidad da vida y Espíritu da recurso por reglas derivadas.
+ * 3. Vitalidad da vida y Espíritu da regeneración de recurso por reglas derivadas.
  * 4. Ninguna regla derivada produce probabilidad de crítico.
  * 5. Los hechizos asociados se DERIVAN aquí.
  */
@@ -1838,8 +1838,8 @@ function checkCharacteristics(c: RpgContent): void {
         c.rules.derived.some((d) => d.from === from && d.to === to && d.op === op && d.per > 0);
     if (!hasDerived('vitality', 'maxHealth', 'flat'))
         fail('characteristics.vitality', 'Vitalidad promete vida pero no hay regla derivada vitality→maxHealth');
-    if (!hasDerived('spirit', 'maxResource', 'flat'))
-        fail('characteristics.spirit', 'Espíritu promete recurso pero no hay regla derivada spirit→maxResource');
+    if (!hasDerived('spirit', 'resourceRegen', 'percent'))
+        fail('characteristics.spirit', 'Espíritu promete regeneración pero no hay regla derivada spirit→resourceRegen');
     for (const d of c.rules.derived)
         if (d.to === 'critChance')
             fail(

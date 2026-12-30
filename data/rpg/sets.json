@@ -407,7 +407,7 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "cooldownReduction",
@@ -2924,6 +2924,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3048,6 +3053,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3172,6 +3182,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3296,6 +3311,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3420,6 +3440,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3544,6 +3569,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
             }
           ]
         }
@@ -3668,6 +3698,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
             }
           ]
         }
@@ -3792,6 +3827,11 @@
               "stat": "spirit",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
             }
           ]
         }

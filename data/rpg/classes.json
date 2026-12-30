@@ -32,7 +32,7 @@
         "will": 0
       },
       "statsPerLevel": {
-        "maxResource": 2.6,
+        "maxResource": 2.8,
         "resourceRegen": 0.09,
         "maxHealth": 5
       },
@@ -135,7 +135,7 @@
         "will": 0
       },
       "statsPerLevel": {
-        "maxResource": 2.7,
+        "maxResource": 3,
         "resourceRegen": 0.1,
         "maxHealth": 5
       },
@@ -238,7 +238,7 @@
         "will": 0
       },
       "statsPerLevel": {
-        "maxResource": 2.5,
+        "maxResource": 2.9,
         "resourceRegen": 0.09,
         "maxHealth": 5
       },

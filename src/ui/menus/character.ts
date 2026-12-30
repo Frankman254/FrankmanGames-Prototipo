@@ -36,7 +36,7 @@ const PRIMARY_HINT: Record<PrimaryStat, string> = {
     flow: 'Daño de agua y hallazgo de botín',
     will: 'Daño de rayo y concentración',
     vitality: 'Vida máxima',
-    spirit: 'Recurso máximo y su regeneración',
+    spirit: 'Regeneración de recurso',
 };
 
 /** Qué significa cada cifra derivada; sale al pasar el ratón. */

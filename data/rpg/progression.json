@@ -46,12 +46,6 @@
       },
       {
         "from": "spirit",
-        "to": "maxResource",
-        "op": "flat",
-        "per": 2
-      },
-      {
-        "from": "spirit",
         "to": "resourceRegen",
         "op": "percent",
         "per": 0.05

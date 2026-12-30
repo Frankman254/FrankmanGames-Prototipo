@@ -366,6 +366,8 @@ for (let index = 0; index < BANDS.length; index++) {
                     modifiers: [
                         { stat: 'resourceRegen', op: 'flat', value: Math.min(5, Math.max(1, Math.round(level / 50))) },
                         { stat: 'spirit', op: 'flat', value: round5(5 + level * 0.1) },
+                        // Recurso escaso (creador, 2026-12-29): lo da el conjunto, no cada pieza.
+                        ...(band >= 3 ? [{ stat: 'maxResource', op: 'flat', value: band >= 8 ? 100 : 50 }] : []),
                     ],
                 },
             ],
@@ -375,12 +377,10 @@ for (let index = 0; index < BANDS.length; index++) {
         for (const piece of PIECES) {
             const id = `${setId}_${piece.suffix}`;
             const spirit = range(level * 0.3, level * 0.5);
-            const resource = range(level * 0.2, level * 0.4);
             const regen = range(Math.max(1, level / 40), Math.min(8, Math.max(1, level / 25)));
             const hp = range(level * 0.25, level * 0.45);
             const damage = range(1, Math.min(8, Math.max(1, 8 * (level / 200))));
             const rolls = [{ stat: 'spirit', op: 'flat', ...spirit }];
-            if (band >= 1) rolls.push({ stat: 'maxResource', op: 'flat', ...resource });
             if (band >= 2) rolls.push({ stat: 'resourceRegen', op: 'flat', ...regen });
             if (band >= 3) rolls.push({ stat: 'maxHealth', op: 'flat', ...hp });
             if (band >= 4) rolls.push({ stat: 'healthRegen', op: 'flat', ...regen });

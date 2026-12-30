@@ -2,6 +2,18 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · EQ-PUNTOS-01, paso 1: recurso escaso a prueba (Claude coordinador)
+
+- El Espíritu deja de dar recurso máximo. Lo dan tres piezas y algunos conjuntos. La bolsa base sube un poco para que sigan cabiendo cinco hechizos medios al nivel 200. Dos esperas del Cazador suben por la regla de daño ÷ 60.
+- En combate contra enemigos de nivel 25 a 90, mismas victorias y duraciones parecidas.
+- Evidencia: `work/claude-lote29/qa/recurso-despues.txt` y `work/claude-lote29/qa/fiel-despues/FIEL.md`.
+
+## 2026-12-29 · Tres cargas cinematográficas adicionales (Codex)
+
+- Segunda tanda para arranque y viajes: activación de la Piedra Pintada con su modelo del juego, carta con recorrido animado y haz del Faro de Iguanera. El visor original enlaza a la segunda tanda y mantiene sus tres propuestas.
+- Probadas a 720p, ultrapanorámico y 4K, con reproducción, pausa y modo de movimiento reducido. El progreso es de demostración.
+- Evidencia: `work/codex-identidad-carga/cinematicas/comparativa-cinematica.jpg`, `cargas-cinematograficas.mp4` y `capturas/validacion.json`.
+
 ## 2026-12-29 · Propuestas de identidad y carga (Codex)
 
 - Tres nombres candidatos, tres iconos Esmalte de aplicación, tres pantallas para arranque y viaje, y tres animaciones combinables. Comparación con ilustraciones originales del juego.

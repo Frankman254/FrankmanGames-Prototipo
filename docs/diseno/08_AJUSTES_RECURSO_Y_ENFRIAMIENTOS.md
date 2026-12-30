@@ -62,6 +62,7 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
      - El coste sube por rango (`costPercent`): 16 % los de daño más alto, 11 % los fuertes, 6 % el resto de daño y 3 % los que no hacen daño.
      - Los que daban mucho daño por poco recurso suben más: Salto de garza 30 %, Lluvia de flechas y Flecha de caza 28 %, Estero helado, Disparo perforante y Vendaval de plomo 22 %. Sin esto, con el bloqueo de 0,5 s el duelo espejo del Cazador caía de 10,2 a 7 s; ahora la media es de 12,9 s y el mínimo, 10,4 s (12 peleas).
      - Lluvia de flechas pasa de 16 a 17,5 s de espera por la regla 1.
+     - EQ-PUNTOS-01, paso 1: Estero helado pasa de 13,5 a 15,5 s y Flecha de niebla de 6,5 a 7 s, por la misma regla. Detalle en [07_EQUIPO_Y_CONJUNTOS](07_EQUIPO_Y_CONJUNTOS.md).
      - Con equipo a nivel 200, un hechizo medio gasta el 14–16 % del recurso (antes, el 8,5–9,6 %) y los más fuertes, hasta el 44 %. Lo vigila `tests/rpg/resourceBalance.test.ts`.
 
 **Hechizos que suben** (potencia = daño medio por lanzamiento a nivel 200):

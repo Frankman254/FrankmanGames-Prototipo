@@ -131,11 +131,17 @@ describe('rutas de equipo 1–200', () => {
                 ).toBe(true);
             }
 
-            // Ánimo: spirit + maxResource + resourceRegen (resourceRegen desde band >= 2)
+            // Ánimo: spirit + resourceRegen (desde band >= 2). El recurso máximo es escaso (creador, 2026-12-29):
+            // ya no sale en las piezas; lo da el conjunto con cuatro puestas (desde band >= 3).
             const spirit = items.filter((item) => item.setId === `spec_${String(band).padStart(2, '0')}_spirit`);
             const spiritStats = spirit.flatMap((item) => item.rolls.map((r) => r.stat));
             expect(spiritStats.includes('spirit'), `spirit band ${band}`).toBe(true);
-            expect(spiritStats.includes('maxResource'), `spirit band ${band}`).toBe(true);
+            expect(spiritStats.includes('maxResource'), `spirit band ${band}`).toBe(false);
+            const bonus = data.rpg.sets[`spec_${String(band).padStart(2, '0')}_spirit`]!.bonuses.find((b) => b.pieces === 4)!;
+            expect(
+                bonus.modifiers.find((m) => m.stat === 'maxResource')?.value,
+                `spirit band ${band}`,
+            ).toBe(band < 3 ? undefined : band < 8 ? 50 : 100);
             if (band >= 2) {
                 expect(spiritStats.includes('resourceRegen'), `spirit band ${band}`).toBe(true);
             }
