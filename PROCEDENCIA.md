@@ -1366,7 +1366,7 @@ Archivos exactos de la entrada ICO-02 anterior:
 | 2026-12-24 | Efectos `src/audio/sfx/generated_original/crit_trinin_{campanas,voz,marimba,acordeon}_01.wav` (CRIT-SON-01: cuatro timbres del «¡trininín!» del crítico, a elegir por el creador) | Sintetizados por código con `scripts/generateSfx.mjs` (parciales de campana y marimba, sierras desafinadas, voz por formantes con pulso de garganta; semilla fija) | Proyecto | Propia | PCM 16 bits mono 44 100 Hz con bloque LIST/INFO. Sin muestras ni voces de nadie. Con estos, la carpeta tiene 31 WAV |
 | 2026-12-13 | Pasos `src/audio/sfx/pasos/footstep_{grass,path,sand,wood,stone,water}_0{1..6}.wav` (36) | Sintetizados por código con `scripts/audio/render_pasos.py` (ruido con semilla fija, senos, síntesis modal y filtros; determinista). Sin muestras ajenas | Proyecto | Propia | AUD-PUL-01, aprobado por el creador el 2026-12-13 como primera versión («aun suenan sinteticos pero como primeras versiones me parecen bien para integrarlos»). Seis superficies con seis variaciones, elegidas por `src/audio/surface.ts`. PCM 16 bits mono 44 100 Hz con LIST/INFO (`ISFT = FrankmanGames scripts/audio/render_pasos.py`). Respaldo: recetas `footstep_<superficie>` de `data/audio/sfx.json` |
 | 2026-12-05 | `src/audio/sfx/avisos/aviso_te_vieron.wav`, `src/audio/sfx/avisos/aviso_golpe.wav`, `src/audio/sfx/avisos/aviso_hechizo.wav` | Diseño de sonido propio con instrumentos grabados: `work/claude-audamb01/avisos_v5.py` (T03, G01, H03) y `work/claude-audamb01/exportar_avisos.py`. Instrumentos de VS Chamber Orchestra 2 Community Edition (CC0 1.0, github.com/sgossner/VSCO-2-CE) renderizados con sfizz 1.2.3 (BSD-2). Capas grabadas de Freesound, todas CC0 1.0: «Sword Unsheathe» de SecureSubset (freesound.org/people/SecureSubset/sounds/788532/) y «Rest Stop Metal Pole» de yfjesse (freesound.org/people/yfjesse/sounds/734237/) en el golpe; «E flat Tibetan singing bowl struck» de mttvn (freesound.org/people/mttvn/sounds/535950/) en el hechizo. Recortadas, afinadas, ecualizadas y mezcladas; sala propia | FrankmanGames + Claude | Propia del proyecto (fuentes CC0) | Avisos de combate elegidos por el creador el 2026-12-05 («ahora si usa T03, g01 y H03»): «te vieron» (redoble y tambores, 1,55 s), «golpe viene» (espada pesada, 0,74 s) y «hechizo viene» (cuenco y marimba, 1,09 s). PCM 16 bits mono 44 100 Hz a unos −14/−16 LUFS. Se incrustan en el build como data URL; respaldo: recetas `alerted`, `telegraph` y `telegraph_spell` de `data/audio/sfx.json`. Manifiesto de fuentes en `work/claude-audamb01/avisos_v5/FUENTES_EXPORTADAS.json` |
-| 2026-12-30 | `assets/audio/voces/heroes/` y `assets/audio/voces/enemigos/` (615 archivos; inventario literal antes de «texturas-personajes») | Voces de esfuerzo, daño y caída (AUD-VOZ-01): `work/claude-aud-voces/reparto.py` y `reparto3.py`, exportadas con `exporta.py`. Unas son síntesis propia (voz por formantes, modos, ruido filtrado) y otras parten de grabaciones de Freesound, todas CC0 1.0, recortadas, afinadas y mezcladas: «Animal - Dog, Retriever (Teen)» de colinpoh (freesound.org/people/colinpoh/sounds/146343); «Dog's Yelping 7» de unfa (freesound.org/people/unfa/sounds/160478); «Small Dog Cry» de haulaway (freesound.org/people/haulaway/sounds/735365); «Goblin Growl» de qubodup (freesound.org/people/qubodup/sounds/442817); «Goblin Snarl» de qubodup (freesound.org/people/qubodup/sounds/442815); «coyote barks and howls» de dkaufman (freesound.org/people/dkaufman/sounds/256533); «Chihuahua Puppy Whine» de AustinXYZ (freesound.org/people/AustinXYZ/sounds/350593); «Dog Bark1.wav» de MisterTood (freesound.org/people/MisterTood/sounds/9031); «Angry tiger.wav» de schots (freesound.org/people/schots/sounds/439280); «Tiger Roar» de lauramellis (freesound.org/people/lauramellis/sounds/263115); «Tiger.mp3» de Bidone (freesound.org/people/Bidone/sounds/67357); «Tiger roar female» de eZZin (freesound.org/people/eZZin/sounds/811790); «Angry Pig Oinking» de Jofae (freesound.org/people/Jofae/sounds/352698); «Pig in slop squealing» de mrmunk (freesound.org/people/mrmunk/sounds/344972); «Pig - Multiple Snorts 4 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233181); «Pig - Grunt and Squeal 2 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233175); «Pig - Grunt and Squeal 4 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233177); «Pig - Grunt and Squeal 3 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233176); «Goblin Cackle.wav» de spookymodem (freesound.org/people/spookymodem/sounds/202096); «grunt.wav» de Reitanna (freesound.org/people/Reitanna/sounds/242623); «Imp Laugh» de scorpion67890 (freesound.org/people/scorpion67890/sounds/205751); «Goblin Scream.wav» de spookymodem (freesound.org/people/spookymodem/sounds/202100); «Goblin Death.wav» de spookymodem (freesound.org/people/spookymodem/sounds/249813); «oof - qdo.wav» de qdo (freesound.org/people/qdo/sounds/528732); «R21-15-Female Fighting Grunts.wav» de craigsmith (freesound.org/people/craigsmith/sounds/482814); «human grunts 3» de Halgrimm (freesound.org/people/Halgrimm/sounds/218895); «Big Character Grunts» de IENBA (freesound.org/people/IENBA/sounds/770124); «Goblin Scream» de qubodup (freesound.org/people/qubodup/sounds/442816); «Witch's Laugh.wav» de NikoMyth (freesound.org/people/NikoMyth/sounds/348142); «witch (laughing).wav» de ZyryTSounds (freesound.org/people/ZyryTSounds/sounds/237984); «Female Grunts Breaths Struggle» de petebuchwald (freesound.org/people/petebuchwald/sounds/724211); «Male Grunts» de Kodack (freesound.org/people/Kodack/sounds/256603); «GRUNT 2.wav» de vmgraw (freesound.org/people/vmgraw/sounds/257709); «Voice_AdultMale_PainGrunts_09.wav» de MrFossy (freesound.org/people/MrFossy/sounds/547209); «female grunts breaths» de martian (freesound.org/people/martian/sounds/218908); «GRUNT 1.wav» de vmgraw (freesound.org/people/vmgraw/sounds/257710); «EffortNoise.wav» de Keskaowl (freesound.org/people/Keskaowl/sounds/507730); «GruntF.ogg» de egomassive (freesound.org/people/egomassive/sounds/536750); «Voice_Male_Attack_Mono.wav» de Nox_Sound (freesound.org/people/Nox_Sound/sounds/474651); «Alligator Growls 02.wav» de D.jones (freesound.org/people/D.jones/sounds/527844); «monkey angry» de riippumattog (freesound.org/people/riippumattog/sounds/833439); «male_hurt9.ogg» de micahlg (freesound.org/people/micahlg/sounds/413186); «Male Death Sound» de Blankened (freesound.org/people/Blankened/sounds/554443) | FrankmanGames + Claude; autores de las grabaciones, en el origen | Propia del proyecto; grabaciones CC0 1.0 | Elegidas por el creador el 2026-12-29 y el 2026-12-30. Ogg/Opus mono 48 kHz. Sin voces ni sonidos de otros juegos |
+| 2026-12-30 | `assets/audio/voces/heroes/` y `assets/audio/voces/enemigos/` (695 archivos; inventario literal antes de «texturas-personajes») | Voces de esfuerzo, daño y caída (AUD-VOZ-01): `work/claude-aud-voces/reparto.py`, `reparto3.py` y `ajustes4.py`, exportadas con `exporta.py`. Unas son síntesis propia (voz por formantes, modos, ruido filtrado) y otras parten de grabaciones de Freesound, todas CC0 1.0, recortadas, afinadas y mezcladas: «Animal - Dog, Retriever (Teen)» de colinpoh (freesound.org/people/colinpoh/sounds/146343); «Dog's Yelping 7» de unfa (freesound.org/people/unfa/sounds/160478); «Small Dog Cry» de haulaway (freesound.org/people/haulaway/sounds/735365); «Goblin Growl» de qubodup (freesound.org/people/qubodup/sounds/442817); «Goblin Snarl» de qubodup (freesound.org/people/qubodup/sounds/442815); «coyote barks and howls» de dkaufman (freesound.org/people/dkaufman/sounds/256533); «Chihuahua Puppy Whine» de AustinXYZ (freesound.org/people/AustinXYZ/sounds/350593); «Dog Bark1.wav» de MisterTood (freesound.org/people/MisterTood/sounds/9031); «Angry tiger.wav» de schots (freesound.org/people/schots/sounds/439280); «Tiger Roar» de lauramellis (freesound.org/people/lauramellis/sounds/263115); «Tiger.mp3» de Bidone (freesound.org/people/Bidone/sounds/67357); «Tiger roar female» de eZZin (freesound.org/people/eZZin/sounds/811790); «Angry Pig Oinking» de Jofae (freesound.org/people/Jofae/sounds/352698); «Pig in slop squealing» de mrmunk (freesound.org/people/mrmunk/sounds/344972); «Pig - Multiple Snorts 4 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233181); «Pig - Grunt and Squeal 2 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233175); «Pig - Grunt and Squeal 4 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233177); «Pig - Grunt and Squeal 3 - 96kHz.wav» de JarredGibb (freesound.org/people/JarredGibb/sounds/233176); «Goblin Cackle.wav» de spookymodem (freesound.org/people/spookymodem/sounds/202096); «grunt.wav» de Reitanna (freesound.org/people/Reitanna/sounds/242623); «Imp Laugh» de scorpion67890 (freesound.org/people/scorpion67890/sounds/205751); «Goblin Scream.wav» de spookymodem (freesound.org/people/spookymodem/sounds/202100); «Goblin Death.wav» de spookymodem (freesound.org/people/spookymodem/sounds/249813); «oof - qdo.wav» de qdo (freesound.org/people/qdo/sounds/528732); «R21-15-Female Fighting Grunts.wav» de craigsmith (freesound.org/people/craigsmith/sounds/482814); «human grunts 3» de Halgrimm (freesound.org/people/Halgrimm/sounds/218895); «Big Character Grunts» de IENBA (freesound.org/people/IENBA/sounds/770124); «Goblin Scream» de qubodup (freesound.org/people/qubodup/sounds/442816); «Witch's Laugh.wav» de NikoMyth (freesound.org/people/NikoMyth/sounds/348142); «witch (laughing).wav» de ZyryTSounds (freesound.org/people/ZyryTSounds/sounds/237984); «Female Grunts Breaths Struggle» de petebuchwald (freesound.org/people/petebuchwald/sounds/724211); «Male Grunts» de Kodack (freesound.org/people/Kodack/sounds/256603); «GRUNT 2.wav» de vmgraw (freesound.org/people/vmgraw/sounds/257709); «Voice_AdultMale_PainGrunts_09.wav» de MrFossy (freesound.org/people/MrFossy/sounds/547209); «female grunts breaths» de martian (freesound.org/people/martian/sounds/218908); «GRUNT 1.wav» de vmgraw (freesound.org/people/vmgraw/sounds/257710); «EffortNoise.wav» de Keskaowl (freesound.org/people/Keskaowl/sounds/507730); «GruntF.ogg» de egomassive (freesound.org/people/egomassive/sounds/536750); «Voice_Male_Attack_Mono.wav» de Nox_Sound (freesound.org/people/Nox_Sound/sounds/474651); «Alligator Growls 02.wav» de D.jones (freesound.org/people/D.jones/sounds/527844); «monkey angry» de riippumattog (freesound.org/people/riippumattog/sounds/833439); «male_hurt9.ogg» de micahlg (freesound.org/people/micahlg/sounds/413186); «Male Death Sound» de Blankened (freesound.org/people/Blankened/sounds/554443) | FrankmanGames + Claude; autores de las grabaciones, en el origen | Propia del proyecto; grabaciones CC0 1.0 | Elegidas por el creador el 2026-12-29 y el 2026-12-30. Ogg/Opus mono 48 kHz. Sin voces ni sonidos de otros juegos |
 | 2026-10-31 | `src/audio/music/` | — | — | — | **Excluida** del repositorio (`.gitignore`): contenía música del juego FATE original. Nada del código la carga |
 | 2026-10-31 | `src/audio/music/` (rama `guardado-presets`) | Archivos locales del creador, en su equipo | — | — | Sigue **excluida** (`.gitignore`). A petición del creador, `src/audio/localMusic.ts` la puede reproducir **sólo con `npm run dev`** (Vite la sirve desde el disco del creador) si existe `src/audio/music/local.json`; el módulo se importa tras `import.meta.env.DEV` y el build no lo incluye (comprobado con `grep` en `dist/`). Ninguna canción entra en el repositorio ni en el ejecutable |
 | 2026-11-02 | Alzadores en src/render/resurrectorView.ts | Cilindros y anillos generados por codigo | Proyecto | Propia | Sin modelos, texturas ni assets externos |
@@ -1567,6 +1567,11 @@ assets/audio/voces/enemigos/cerropunta_shaman_1/ataca_1.ogg
 assets/audio/voces/enemigos/cerropunta_shaman_1/cae_0.ogg
 assets/audio/voces/enemigos/cerropunta_shaman_1/dano_0.ogg
 assets/audio/voces/enemigos/cerropunta_shaman_1/dano_1.ogg
+assets/audio/voces/enemigos/cerropunta_wisp_0/ataca_0.ogg
+assets/audio/voces/enemigos/cerropunta_wisp_0/ataca_1.ogg
+assets/audio/voces/enemigos/cerropunta_wisp_0/cae_0.ogg
+assets/audio/voces/enemigos/cerropunta_wisp_0/dano_0.ogg
+assets/audio/voces/enemigos/cerropunta_wisp_0/dano_1.ogg
 assets/audio/voces/enemigos/cerropunta_wraith_0/ataca_0.ogg
 assets/audio/voces/enemigos/cerropunta_wraith_0/ataca_1.ogg
 assets/audio/voces/enemigos/cerropunta_wraith_0/cae_0.ogg
@@ -1582,6 +1587,16 @@ assets/audio/voces/enemigos/chame_chitra_0/ataca_1.ogg
 assets/audio/voces/enemigos/chame_chitra_0/cae_0.ogg
 assets/audio/voces/enemigos/chame_chitra_0/dano_0.ogg
 assets/audio/voces/enemigos/chame_chitra_0/dano_1.ogg
+assets/audio/voces/enemigos/chame_crab_0/ataca_0.ogg
+assets/audio/voces/enemigos/chame_crab_0/ataca_1.ogg
+assets/audio/voces/enemigos/chame_crab_0/cae_0.ogg
+assets/audio/voces/enemigos/chame_crab_0/dano_0.ogg
+assets/audio/voces/enemigos/chame_crab_0/dano_1.ogg
+assets/audio/voces/enemigos/chame_grandcrab_0/ataca_0.ogg
+assets/audio/voces/enemigos/chame_grandcrab_0/ataca_1.ogg
+assets/audio/voces/enemigos/chame_grandcrab_0/cae_0.ogg
+assets/audio/voces/enemigos/chame_grandcrab_0/dano_0.ogg
+assets/audio/voces/enemigos/chame_grandcrab_0/dano_1.ogg
 assets/audio/voces/enemigos/chame_heron_0/ataca_0.ogg
 assets/audio/voces/enemigos/chame_heron_0/ataca_1.ogg
 assets/audio/voces/enemigos/chame_heron_0/cae_0.ogg
@@ -1597,6 +1612,11 @@ assets/audio/voces/enemigos/cripta_bruto_0/ataca_1.ogg
 assets/audio/voces/enemigos/cripta_bruto_0/cae_0.ogg
 assets/audio/voces/enemigos/cripta_bruto_0/dano_0.ogg
 assets/audio/voces/enemigos/cripta_bruto_0/dano_1.ogg
+assets/audio/voces/enemigos/cripta_guardian_0/ataca_0.ogg
+assets/audio/voces/enemigos/cripta_guardian_0/ataca_1.ogg
+assets/audio/voces/enemigos/cripta_guardian_0/cae_0.ogg
+assets/audio/voces/enemigos/cripta_guardian_0/dano_0.ogg
+assets/audio/voces/enemigos/cripta_guardian_0/dano_1.ogg
 assets/audio/voces/enemigos/cripta_rata_0/ataca_0.ogg
 assets/audio/voces/enemigos/cripta_rata_0/ataca_1.ogg
 assets/audio/voces/enemigos/cripta_rata_0/cae_0.ogg
@@ -1647,6 +1667,11 @@ assets/audio/voces/enemigos/don_cascabelon_0/ataca_1.ogg
 assets/audio/voces/enemigos/don_cascabelon_0/cae_0.ogg
 assets/audio/voces/enemigos/don_cascabelon_0/dano_0.ogg
 assets/audio/voces/enemigos/don_cascabelon_0/dano_1.ogg
+assets/audio/voces/enemigos/espeja_nochebuena_0/ataca_0.ogg
+assets/audio/voces/enemigos/espeja_nochebuena_0/ataca_1.ogg
+assets/audio/voces/enemigos/espeja_nochebuena_0/cae_0.ogg
+assets/audio/voces/enemigos/espeja_nochebuena_0/dano_0.ogg
+assets/audio/voces/enemigos/espeja_nochebuena_0/dano_1.ogg
 assets/audio/voces/enemigos/espejo_bailarin_0/ataca_0.ogg
 assets/audio/voces/enemigos/espejo_bailarin_0/ataca_1.ogg
 assets/audio/voces/enemigos/espejo_bailarin_0/cae_0.ogg
@@ -1667,6 +1692,11 @@ assets/audio/voces/enemigos/espejo_cascabelero_1/ataca_1.ogg
 assets/audio/voces/enemigos/espejo_cascabelero_1/cae_0.ogg
 assets/audio/voces/enemigos/espejo_cascabelero_1/dano_0.ogg
 assets/audio/voces/enemigos/espejo_cascabelero_1/dano_1.ogg
+assets/audio/voces/enemigos/espejo_llamador_0/ataca_0.ogg
+assets/audio/voces/enemigos/espejo_llamador_0/ataca_1.ogg
+assets/audio/voces/enemigos/espejo_llamador_0/cae_0.ogg
+assets/audio/voces/enemigos/espejo_llamador_0/dano_0.ogg
+assets/audio/voces/enemigos/espejo_llamador_0/dano_1.ogg
 assets/audio/voces/enemigos/fortuna_archer_0/ataca_0.ogg
 assets/audio/voces/enemigos/fortuna_archer_0/ataca_1.ogg
 assets/audio/voces/enemigos/fortuna_archer_0/cae_0.ogg
@@ -1717,6 +1747,11 @@ assets/audio/voces/enemigos/frio_soplon_0/ataca_1.ogg
 assets/audio/voces/enemigos/frio_soplon_0/cae_0.ogg
 assets/audio/voces/enemigos/frio_soplon_0/dano_0.ogg
 assets/audio/voces/enemigos/frio_soplon_0/dano_1.ogg
+assets/audio/voces/enemigos/frio_tigrillo_0/ataca_0.ogg
+assets/audio/voces/enemigos/frio_tigrillo_0/ataca_1.ogg
+assets/audio/voces/enemigos/frio_tigrillo_0/cae_0.ogg
+assets/audio/voces/enemigos/frio_tigrillo_0/dano_0.ogg
+assets/audio/voces/enemigos/frio_tigrillo_0/dano_1.ogg
 assets/audio/voces/enemigos/frio_zorro_0/ataca_0.ogg
 assets/audio/voces/enemigos/frio_zorro_0/ataca_1.ogg
 assets/audio/voces/enemigos/frio_zorro_0/cae_0.ogg
@@ -1752,6 +1787,11 @@ assets/audio/voces/enemigos/juguete_ovejita_0/ataca_1.ogg
 assets/audio/voces/enemigos/juguete_ovejita_0/cae_0.ogg
 assets/audio/voces/enemigos/juguete_ovejita_0/dano_0.ogg
 assets/audio/voces/enemigos/juguete_ovejita_0/dano_1.ogg
+assets/audio/voces/enemigos/juguete_rey_0/ataca_0.ogg
+assets/audio/voces/enemigos/juguete_rey_0/ataca_1.ogg
+assets/audio/voces/enemigos/juguete_rey_0/cae_0.ogg
+assets/audio/voces/enemigos/juguete_rey_0/dano_0.ogg
+assets/audio/voces/enemigos/juguete_rey_0/dano_1.ogg
 assets/audio/voces/enemigos/juguete_sapito_0/ataca_0.ogg
 assets/audio/voces/enemigos/juguete_sapito_0/ataca_1.ogg
 assets/audio/voces/enemigos/juguete_sapito_0/cae_0.ogg
@@ -1762,6 +1802,11 @@ assets/audio/voces/enemigos/juguete_soldadito_0/ataca_1.ogg
 assets/audio/voces/enemigos/juguete_soldadito_0/cae_0.ogg
 assets/audio/voces/enemigos/juguete_soldadito_0/dano_0.ogg
 assets/audio/voces/enemigos/juguete_soldadito_0/dano_1.ogg
+assets/audio/voces/enemigos/la_espeja_0/ataca_0.ogg
+assets/audio/voces/enemigos/la_espeja_0/ataca_1.ogg
+assets/audio/voces/enemigos/la_espeja_0/cae_0.ogg
+assets/audio/voces/enemigos/la_espeja_0/dano_0.ogg
+assets/audio/voces/enemigos/la_espeja_0/dano_1.ogg
 assets/audio/voces/enemigos/melee_0/ataca_0.ogg
 assets/audio/voces/enemigos/melee_0/ataca_1.ogg
 assets/audio/voces/enemigos/melee_0/cae_0.ogg
@@ -1777,6 +1822,16 @@ assets/audio/voces/enemigos/minion_1/ataca_1.ogg
 assets/audio/voces/enemigos/minion_1/cae_0.ogg
 assets/audio/voces/enemigos/minion_1/dano_0.ogg
 assets/audio/voces/enemigos/minion_1/dano_1.ogg
+assets/audio/voces/enemigos/nav_acordeonero_0/ataca_0.ogg
+assets/audio/voces/enemigos/nav_acordeonero_0/ataca_1.ogg
+assets/audio/voces/enemigos/nav_acordeonero_0/cae_0.ogg
+assets/audio/voces/enemigos/nav_acordeonero_0/dano_0.ogg
+assets/audio/voces/enemigos/nav_acordeonero_0/dano_1.ogg
+assets/audio/voces/enemigos/nav_acordeonero_1/ataca_0.ogg
+assets/audio/voces/enemigos/nav_acordeonero_1/ataca_1.ogg
+assets/audio/voces/enemigos/nav_acordeonero_1/cae_0.ogg
+assets/audio/voces/enemigos/nav_acordeonero_1/dano_0.ogg
+assets/audio/voces/enemigos/nav_acordeonero_1/dano_1.ogg
 assets/audio/voces/enemigos/nav_arbolito_0/ataca_0.ogg
 assets/audio/voces/enemigos/nav_arbolito_0/ataca_1.ogg
 assets/audio/voces/enemigos/nav_arbolito_0/cae_0.ogg
@@ -1872,6 +1927,16 @@ assets/audio/voces/enemigos/pascua_ratero_0/ataca_1.ogg
 assets/audio/voces/enemigos/pascua_ratero_0/cae_0.ogg
 assets/audio/voces/enemigos/pascua_ratero_0/dano_0.ogg
 assets/audio/voces/enemigos/pascua_ratero_0/dano_1.ogg
+assets/audio/voces/enemigos/pascua_tamborero_0/ataca_0.ogg
+assets/audio/voces/enemigos/pascua_tamborero_0/ataca_1.ogg
+assets/audio/voces/enemigos/pascua_tamborero_0/cae_0.ogg
+assets/audio/voces/enemigos/pascua_tamborero_0/dano_0.ogg
+assets/audio/voces/enemigos/pascua_tamborero_0/dano_1.ogg
+assets/audio/voces/enemigos/pascua_tamborero_1/ataca_0.ogg
+assets/audio/voces/enemigos/pascua_tamborero_1/ataca_1.ogg
+assets/audio/voces/enemigos/pascua_tamborero_1/cae_0.ogg
+assets/audio/voces/enemigos/pascua_tamborero_1/dano_0.ogg
+assets/audio/voces/enemigos/pascua_tamborero_1/dano_1.ogg
 assets/audio/voces/enemigos/pascua_vejiga_0/ataca_0.ogg
 assets/audio/voces/enemigos/pascua_vejiga_0/ataca_1.ogg
 assets/audio/voces/enemigos/pascua_vejiga_0/cae_0.ogg
@@ -1917,6 +1982,11 @@ assets/audio/voces/enemigos/ranged_1/ataca_1.ogg
 assets/audio/voces/enemigos/ranged_1/cae_0.ogg
 assets/audio/voces/enemigos/ranged_1/dano_0.ogg
 assets/audio/voces/enemigos/ranged_1/dano_1.ogg
+assets/audio/voces/enemigos/saco_practica_0/ataca_0.ogg
+assets/audio/voces/enemigos/saco_practica_0/ataca_1.ogg
+assets/audio/voces/enemigos/saco_practica_0/cae_0.ogg
+assets/audio/voces/enemigos/saco_practica_0/dano_0.ogg
+assets/audio/voces/enemigos/saco_practica_0/dano_1.ogg
 assets/audio/voces/enemigos/sato_grande_0/ataca_0.ogg
 assets/audio/voces/enemigos/sato_grande_0/ataca_1.ogg
 assets/audio/voces/enemigos/sato_grande_0/cae_0.ogg
@@ -1952,6 +2022,16 @@ assets/audio/voces/enemigos/trapper_1/ataca_1.ogg
 assets/audio/voces/enemigos/trapper_1/cae_0.ogg
 assets/audio/voces/enemigos/trapper_1/dano_0.ogg
 assets/audio/voces/enemigos/trapper_1/dano_1.ogg
+assets/audio/voces/heroes/cazador_f/cae_0.ogg
+assets/audio/voces/heroes/cazador_f/dano_0.ogg
+assets/audio/voces/heroes/cazador_f/dano_1.ogg
+assets/audio/voces/heroes/cazador_f/dano_2.ogg
+assets/audio/voces/heroes/cazador_f/fuerte_0.ogg
+assets/audio/voces/heroes/cazador_f/fuerte_1.ogg
+assets/audio/voces/heroes/cazador_f/golpe_0.ogg
+assets/audio/voces/heroes/cazador_f/golpe_1.ogg
+assets/audio/voces/heroes/cazador_f/golpe_2.ogg
+assets/audio/voces/heroes/cazador_f/hechizo_0.ogg
 assets/audio/voces/heroes/cazador_m/cae_0.ogg
 assets/audio/voces/heroes/cazador_m/dano_0.ogg
 assets/audio/voces/heroes/cazador_m/dano_1.ogg

@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · AUD-VOZ-01: Cazadora y 12 enemigos con voz (Claude)
+
+- Entran las 13 voces que el creador eligió entre las opciones A y B. Ya suenan 107 enemigos y cinco de los seis héroes.
+- La Tejedora mujer sigue sin voz: el creador la oyó tapada y poco femenina. Se rehízo con tomas agudas y claras, en dos versiones por elegir.
+- Isla de Navidad: página con las siete canciones para que el creador diga cuál va en cada zona. En el juego no cambia nada todavía.
+- Evidencia: `work/claude-aud-voces/canciones_por_zona.html`, `work/claude-aud-integrar/qa/voz3.js`.
+
 ## 2026-12-30 · AUD-VOZ-01: voces en el juego (Claude)
 
 - Entran las voces que el creador aprobó: Vanguardia hombre y mujer, Tejedor, Cazador y 95 enemigos. Suenan al pegar, al recibir daño y al caer. Los golpes básicos llevan voz seis de cada diez veces.
