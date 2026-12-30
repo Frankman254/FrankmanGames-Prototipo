@@ -2,6 +2,26 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · CDX-ICO-12: Tulivieja, Perla de Coiba y Tambor de Azuero (Codex)
+
+- Modelados y renderizados 20 equipables en Esmalte. Comprobados en el visor de Electron a 32, 48 y 96 px. Corte acumulado de 70/132, con 62 pendientes.
+- Se guardaron las 20 escenas editables y una selección de seis piezas con indicaciones para el ajuste sobre los héroes. La integración y la prueba con rig siguen pendientes.
+- Evidencia: `work/codex-iconos/cdx-ico-12/tulivieja-coiba-azuero/validar.log`, `editar-verificado.log` y `piezas-visibles.blend`.
+
+## 2026-12-29 · CDX-ICO-12: Mangle Rojo, Campanas de Portobelo y Camino de Cruces (Codex)
+
+- Quince iconos nuevos en Esmalte. Se llega a 50 de 132, con 82 pendientes. Cada familia se comprobó en el visor de Electron a 32, 48 y 96 px.
+- Se verificaron las 13 escenas editables de Diablica Espeja y Cazador del Darién y se anotaron las piezas que definen sus siluetas como candidatas para vestir a los héroes.
+- Evidencia: `work/codex-iconos/cdx-ico-12/mangle-portobelo-cruces/validar.log`, `work/codex-iconos/cdx-ico-12/darien-espeja/editar-verificado.log` y `work/codex-iconos/cdx-ico-12/NOTAS.md`.
+- Integrados en el juego el mismo día (Claude coordinador): van 50 de 132.
+
+## 2026-12-29 · CDX-ICO-12: Diablica Espeja y Cazador del Darién (Codex)
+
+- Se añadieron 13 iconos al borrador de Esmalte. La Diablica conserva el ajuar del juego y toma como referencia el Corpus Christi de Antón. En el Cazador se trabajaron la chunga, el cocobolo y las hojas de bijao.
+- Verificados 13 PNG transparentes a 32, 48 y 96 px en el visor de Electron. Avance de 35/132, pendiente de integración.
+- Evidencia: `work/codex-iconos/cdx-ico-12/darien-espeja/validar.log` y `antes-despues.png`.
+- Integrados en el juego el mismo día (Claude coordinador): van 35 de 132. Para retocar en Blender: la blusa se lee como un maniquí y el collar no cierra como collar a 48 px.
+
 ## 2026-12-29 · CDX-ICO-10 y CDX-ICO-12: 99 iconos nuevos y fondo por rareza (Claude coordinador)
 
 - **En el juego.** Los 77 objetos sueltos de CDX-ICO-10 y las 22 primeras piezas de conjuntos de CDX-ICO-12, con el acabado Esmalte. Quedan 110 piezas de conjuntos por dibujar.
