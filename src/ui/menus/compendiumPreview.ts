@@ -17,6 +17,7 @@ import { disposeWhenSettled } from '../../render/disposeWhenSettled';
 import { AssetCache } from '../../render/assetCache';
 import { createCharacter, type CharacterModel } from '../../render/characters/characterModel';
 import type { AnimationDataDef, AssetManifest } from '../../data/worldSchema';
+import { deferProgramDelete } from '../../render/deferProgramDelete';
 
 const FRAME_MS = 1000 / 30;
 /** Velocidad de rotación automática (radianes/segundo). */
@@ -73,6 +74,7 @@ export class CreaturePreview implements CreaturePreview3d {
         this.canvas.className = 'comp-preview-3d';
         this.canvas.setAttribute('aria-label', tr('Vista 3D de la criatura (arrastra para girarla)'));
         this.engine = new Engine(this.canvas, true, { alpha: true, premultipliedAlpha: false, stencil: false }, true);
+        deferProgramDelete(this.engine._gl);
         this.scene = new Scene(this.engine);
         this.scene.clearColor = new Color4(0, 0, 0, 0);
         // Sin picking: el giro lo lleva `bindDrag`. Además así el lienzo no se vuelve enfocable.

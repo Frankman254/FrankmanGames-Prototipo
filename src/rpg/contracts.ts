@@ -310,8 +310,8 @@ export interface SpellDef {
     projectileSpeed: number | null;
     effects: EffectDef[];
     maxRank: number;
-    /** Por rango por encima de 1: % extra de efectos numéricos y −coste. */
-    perRank: { effectPercent: number; costPercent: number; areaPercent?: number };
+    /** Por rango por encima de 1: % extra de efectos numéricos y de coste, y % menos de enfriamiento. */
+    perRank: { effectPercent: number; costPercent: number; areaPercent?: number; cooldownPercent?: number };
     critChance: number;
     critBonus: number;
     tags: string[];
@@ -836,6 +836,7 @@ export interface GameSessionApi {
     saveLoadout?(index: number, name?: string): CommandResult;
     useLoadout?(index: number): CommandResult;
     renameLoadout?(index: number, name: string): CommandResult;
+    setLoadoutIcon?(index: number, icon: string | null): CommandResult;
     clearLoadout?(index: number): CommandResult;
     spendStatPoint(stat: PrimaryStat): CommandResult;
     /** Gasta hasta `budget` puntos libres en una característica (Infinity = todos los que alcancen). */
@@ -1507,6 +1508,8 @@ export interface SpoilsView {
     /** XP ganada (ya sumada al personaje al abatir a cada enemigo). */
     xp: number;
     kills: number;
+    /** Quiénes cayeron, por tipo y nivel (los guardados de antes no lo traen). */
+    foes?: { archetype: string; level: number; count: number }[];
     seconds: number;
     /** Parte del jugador en el último combate (0..1). */
     share: number;

@@ -1,14 +1,17 @@
 // CONJ-01 — «Mis conjuntos»: cinco botones para guardar y ponerse de una vez el equipo y la barra de
 // hechizos. Sale en la mochila y en el libro de hechizos. La lógica está en `src/rpg/loadouts.ts`.
 import type { CommandResult } from '../../rpg/contracts';
-import { LOADOUT_NAME_MAX } from '../../rpg/loadouts';
+import { LOADOUT_ICONS, LOADOUT_NAME_MAX } from '../../rpg/loadouts';
 import { tr, trf } from '../../i18n';
 import { spellAccess } from '../spellAccess';
 import { button, clear, h } from './dom';
 import type { UiContext } from './context';
+import { loadoutIconName, loadoutIconSvg } from './loadoutIcons';
 
 /** Conjunto señalado en la caja; compartido por la mochila y el libro. */
 let selected = 0;
+/** La fila de iconos está desplegada. */
+let picking = false;
 
 export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
     const s = ctx.session();
@@ -27,12 +30,15 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
             type: 'button',
             'aria-pressed': String(i === selected),
         });
-        chip.append(h('b', { text: String(i + 1) }), h('span', { text: l ? l.name : tr('Vacío') }));
+        const mark = h('b', { text: String(i + 1) });
+        if (l?.icon) mark.innerHTML = loadoutIconSvg(l.icon);
+        chip.append(mark, h('span', { text: l ? l.name : tr('Vacío') }));
         chip.title = l
             ? trf('{pieces} piezas y {spells} hechizos', { pieces: l.pieces, spells: l.spells })
             : tr('Pulsa Guardar para meter aquí lo que llevas puesto y tu barra');
         chip.addEventListener('click', () => {
             selected = i;
+            picking = false;
             if (l && !l.active) again(s.useLoadout?.(i), '');
             else renderLoadoutBar(ctx, box);
         });
@@ -60,6 +66,25 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
         chips.children[selected]!.querySelector('span')!.textContent = now;
         ctx.toast(tr('Nombre cambiado'), 'info');
     });
+    const icons = h('div.loadout-icons');
+    if (cur && picking) {
+        const pick = (id: (typeof LOADOUT_ICONS)[number] | null, label: string): void => {
+            const b = h(`button.loadout-icon${(cur.icon ?? null) === id ? '.sel' : ''}` as 'button', {
+                type: 'button',
+                title: tr(label),
+                'aria-label': tr(label),
+            });
+            if (id) b.innerHTML = loadoutIconSvg(id);
+            else b.textContent = String(selected + 1);
+            b.addEventListener('click', () => {
+                picking = false;
+                again(s.setLoadoutIcon?.(selected, id), '');
+            });
+            icons.append(b);
+        };
+        pick(null, 'Sin icono: enseña el número');
+        for (const id of LOADOUT_ICONS) pick(id, loadoutIconName(id));
+    }
     const save = (): void => again(s.saveLoadout?.(selected, name.value), tr('Conjunto guardado'));
     const tools = h(
         'div.loadout-tools',
@@ -79,6 +104,17 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
             'small',
         ),
     );
+    if (cur && s.setLoadoutIcon)
+        tools.append(
+            button(
+                'Icono',
+                () => {
+                    picking = !picking;
+                    renderLoadoutBar(ctx, box);
+                },
+                'small',
+            ),
+        );
     if (cur)
         tools.append(
             button(
@@ -98,5 +134,5 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
         : 'Cada conjunto guarda tu equipo y tu barra. Un clic se lo pone. Fuera de combate.';
     const title = h('h4', { text: 'Mis conjuntos' });
     title.title = tr(hint);
-    box.append(title, chips, tools, h('p.hint', { text: hint }));
+    box.append(title, chips, tools, ...(icons.childElementCount ? [icons] : []), h('p.hint', { text: hint }));
 }

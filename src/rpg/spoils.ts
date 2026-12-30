@@ -23,11 +23,30 @@ export interface Contribution {
     time: number;
 }
 
+/** Enemigos iguales abatidos en el combate, para la lista de la ventana. */
+export interface FoeTally {
+    archetype: string;
+    level: number;
+    count: number;
+}
+
+/** Junta los del mismo tipo y nivel; el orden es el de llegada. */
+export function tallyFoes(into: FoeTally[], more: readonly FoeTally[]): FoeTally[] {
+    const out = into.map((f) => ({ ...f }));
+    for (const m of more) {
+        const same = out.find((f) => f.archetype === m.archetype && f.level === m.level);
+        if (same) same.count += m.count;
+        else out.push({ ...m });
+    }
+    return out;
+}
+
 export interface SpoilsPool {
     gold: number;
     xp: number;
     kills: number;
     items: ItemInstance[];
+    foes: FoeTally[];
 }
 
 /** Lo que le toca a un participante. */
@@ -43,6 +62,7 @@ export interface Allotment {
 export interface CombatResult {
     seconds: number;
     kills: number;
+    foes: FoeTally[];
     /** Cayó todo el grupo. */
     wiped: boolean;
     allotments: Allotment[];
@@ -120,7 +140,7 @@ export class Encounter {
     elapsed = 0;
     private calm = 0;
     readonly parts = new Map<string, Contribution>();
-    pool: SpoilsPool = { gold: 0, xp: 0, kills: 0, items: [] };
+    pool: SpoilsPool = { gold: 0, xp: 0, kills: 0, items: [], foes: [] };
 
     constructor(
         readonly rules: SpoilsRules,
@@ -148,12 +168,13 @@ export class Encounter {
     }
 
     /** Recompensa de un enemigo abatido (las monedas y objetos se reparten al acabar). */
-    addKill(xp: number, gold: number, items: ItemInstance[]): void {
+    addKill(xp: number, gold: number, items: ItemInstance[], foe?: Omit<FoeTally, 'count'>): void {
         this.active = true;
         this.pool.kills++;
         this.pool.xp += Math.max(0, xp);
         this.pool.gold += Math.max(0, gold);
         this.pool.items.push(...items);
+        if (foe) this.pool.foes = tallyFoes(this.pool.foes, [{ ...foe, count: 1 }]);
     }
 
     /**
@@ -175,6 +196,7 @@ export class Encounter {
         const result: CombatResult = {
             seconds: this.elapsed,
             kills: this.pool.kills,
+            foes: this.pool.foes,
             wiped,
             allotments: distribute(this.rng, this.pool, this.parts, this.rules),
         };
@@ -187,6 +209,6 @@ export class Encounter {
         this.elapsed = 0;
         this.calm = 0;
         this.parts.clear();
-        this.pool = { gold: 0, xp: 0, kills: 0, items: [] };
+        this.pool = { gold: 0, xp: 0, kills: 0, items: [], foes: [] };
     }
 }

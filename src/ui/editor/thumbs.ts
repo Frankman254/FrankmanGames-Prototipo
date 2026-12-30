@@ -13,6 +13,7 @@ import {
 } from '@babylonjs/core';
 import { modelFile } from '../../render/modelFiles';
 import { piezaDe, type PiezaCatalogo } from '../../world/ownMap';
+import { deferProgramDelete } from '../../render/deferProgramDelete';
 
 const SIZE = 168;
 /** Sin trabajo durante este rato se suelta la memoria de vídeo (los modelos se vuelven a leer si hace falta). */
@@ -107,6 +108,7 @@ export class Thumbs {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = SIZE;
         const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, premultipliedAlpha: false });
+        deferProgramDelete(engine._gl);
         const scene = new Scene(engine);
         scene.clearColor = new Color4(0, 0, 0, 0);
         const camera = new ArcRotateCamera('mini', -Math.PI / 2 - 0.6, 1.12, 5, Vector3.Zero(), scene);

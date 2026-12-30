@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Hechizos. classId null = universal (se aprende con pergamino). unlockLevel (por defecto 1) es el nivel requerido para ponerlo en la barra; además, la clase de origen lo aprende sola al alcanzarlo. Un pergamino puede enseñarlo antes, pero no se equipa hasta tener el nivel. Cualquier clase puede equipar cualquier hechizo conocido. area: self (sobre el lanzador), single (enemigo bajo el cursor o el último atacado; range = distancia entre bordes con línea de visión), circle (radius; atTarget = centrado en el punto apuntado, a ≤ range del lanzador), cone (length, angleDeg) y line (length, width) salen del lanzador hacia el cursor. Efectos: los de daño, empuje y perjuicios van a cada objetivo alcanzado; curación, escudo, mejoras, desplazamientos, recurso, invocación y zonas van al lanzador una vez. perRank: por rango sobre 1, +effectPercent % a los números de los efectos y −costPercent % de coste. Daño: ver src/sim/damage.ts. Combate v2: los de un objetivo son teledirigidos (con projectileSpeed vuelan hasta el objetivo aunque se mueva; sin él llegan en el acto) y se pueden reenviar; friendlyFire = el área alcanza también a mascotas y aliados (nunca al lanzador); castWhileMoving = se lanza sin pararse. Combate táctico: trap = trampa invisible en el punto apuntado (círculo atTarget) o a los pies (self); se dispara cuando un rival la pisa y le aplica sus effects (daño, estado, empuje, atracción); maxActive y minSpacing opcionales (si no, data/rpg/tactics.json). reveal = revela las trampas rivales cercanas un rato. Hechizos de desplazamiento (dash, teleport, blink, recoil, swap): no se pueden usar desorientado. Desplazamientos: blink (al punto apuntado), swap (cambiar el sitio con el objetivo), pull (atraer al objetivo), recoil (saltar hacia atrás), knockback (empujar), dash (cargar). V3: cada hechizo declara su probabilidad de crítico propio (critChance, 5–30 %; PROPUESTA: básicos y utilitarios bajos, firmas pesadas hasta 25 %, controles 5 %); el crítico global del personaje (equipo/sets/mascotas/buffs, 0 sin ellos) se suma y la tirada es UNA por lanzamiento compartido entre todas las líneas de daño. `double_monsoon` es un hechizo de prueba multilínea (agua+tormenta) sólo para desarrollo (devOnly). offGlobalCooldown: true = hechizo libre, ni pone ni espera el enfriamiento global (GCD-01 opción A, creador 2026-11-24); la lista inicial son las defensas propias y los movimientos instantáneos, PROPUESTA. wall (RD-06, experimental, creador 2026-12-04): muro sólido temporal donde estaba el lanzador, de cara al punto apuntado (length × thickness m, duration s); bloquea el paso y la línea de visión y los enemigos lo rodean. Las cifras de Retroceso helado (4 × 0,8 m, 4 s) son PROPUESTA. Su descripción también es PROPUESTA.",
+  "_nota": "Hechizos. classId null = universal (se aprende con pergamino). unlockLevel (por defecto 1) es el nivel requerido para ponerlo en la barra; además, la clase de origen lo aprende sola al alcanzarlo. Un pergamino puede enseñarlo antes, pero no se equipa hasta tener el nivel. Cualquier clase puede equipar cualquier hechizo conocido. area: self (sobre el lanzador), single (enemigo bajo el cursor o el último atacado; range = distancia entre bordes con línea de visión), circle (radius; atTarget = centrado en el punto apuntado, a ≤ range del lanzador), cone (length, angleDeg) y line (length, width) salen del lanzador hacia el cursor. Efectos: los de daño, empuje y perjuicios van a cada objetivo alcanzado; curación, escudo, mejoras, desplazamientos, recurso, invocación y zonas van al lanzador una vez. perRank: por rango sobre 1, +effectPercent % a los números de los efectos +costPercent % de coste (más cuanto más daña) y −cooldownPercent % de enfriamiento (creador, 2026-12-29). Daño: ver src/sim/damage.ts. Combate v2: los de un objetivo son teledirigidos (con projectileSpeed vuelan hasta el objetivo aunque se mueva; sin él llegan en el acto) y se pueden reenviar; friendlyFire = el área alcanza también a mascotas y aliados (nunca al lanzador); castWhileMoving = se lanza sin pararse. Combate táctico: trap = trampa invisible en el punto apuntado (círculo atTarget) o a los pies (self); se dispara cuando un rival la pisa y le aplica sus effects (daño, estado, empuje, atracción); maxActive y minSpacing opcionales (si no, data/rpg/tactics.json). reveal = revela las trampas rivales cercanas un rato. Hechizos de desplazamiento (dash, teleport, blink, recoil, swap): no se pueden usar desorientado. Desplazamientos: blink (al punto apuntado), swap (cambiar el sitio con el objetivo), pull (atraer al objetivo), recoil (saltar hacia atrás), knockback (empujar), dash (cargar). V3: cada hechizo declara su probabilidad de crítico propio (critChance, 5–30 %; PROPUESTA: básicos y utilitarios bajos, firmas pesadas hasta 25 %, controles 5 %); el crítico global del personaje (equipo/sets/mascotas/buffs, 0 sin ellos) se suma y la tirada es UNA por lanzamiento compartido entre todas las líneas de daño. `double_monsoon` es un hechizo de prueba multilínea (agua+tormenta) sólo para desarrollo (devOnly). offGlobalCooldown: true = hechizo libre, ni pone ni espera el enfriamiento global (GCD-01 opción A, creador 2026-11-24); la lista inicial son las defensas propias y los movimientos instantáneos, PROPUESTA. wall (RD-06, experimental, creador 2026-12-04): muro sólido temporal donde estaba el lanzador, de cara al punto apuntado (length × thickness m, duration s); bloquea el paso y la línea de visión y los enemigos lo rodean. Las cifras de Retroceso helado (4 × 0,8 m, 4 s) son PROPUESTA. Su descripción también es PROPUESTA.",
   "spells": {
     "fiery_slash": {
       "name": "Tajo sísmico",
@@ -11,7 +11,7 @@
       "unlockLevel": 3,
       "resourceCost": 12,
       "cooldown": 6,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 1.8,
       "area": {
@@ -37,7 +37,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 11,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -48,14 +49,14 @@
     },
     "charge": {
       "name": "Embestida",
-      "description": "Apunta hacia donde quieres cargar: avanzas, dañas y apartas a todos los enemigos del trayecto.",
+      "description": "Avanzas hacia donde apuntas: dañas y apartas a quien esté en medio.",
       "icon": "🐂",
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 1,
       "resourceCost": 15,
       "cooldown": 9.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -88,8 +89,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -101,14 +103,14 @@
     },
     "ember_whirl": {
       "name": "Remolino de brasas",
-      "description": "Golpe de fuego a tu alrededor que deja quemando a los enemigos. Úsalo cuando quedes rodeado.",
+      "description": "Golpe de fuego a tu alrededor que deja quemando a los enemigos.",
       "icon": "🌀",
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 1,
       "resourceCost": 18,
       "cooldown": 5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -134,8 +136,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -147,14 +150,14 @@
     },
     "iron_shout": {
       "name": "Rugido de hierro",
-      "description": "Un rugido que te devuelve el aliento: recuperas Vigor más deprisa y resistes mejor la tierra.",
+      "description": "Un rugido que devuelve el Vigor más deprisa y endurece contra la tierra.",
       "icon": "🗣️",
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 1,
       "resourceCost": 10,
       "cooldown": 16,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -200,7 +203,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -212,14 +216,14 @@
     },
     "searing_mark": {
       "name": "Marca abrasadora",
-      "description": "Marca a un enemigo con fuego a distancia. El daño es bajo pero quema durante varios segundos.",
+      "description": "Marca de fuego a distancia: pega poco, pero quema varios segundos.",
       "icon": "🔥",
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 5,
       "resourceCost": 10,
       "cooldown": 4,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -244,7 +248,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -262,7 +267,7 @@
       "unlockLevel": 7,
       "resourceCost": 20,
       "cooldown": 18,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -281,7 +286,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -300,7 +306,7 @@
       "unlockLevel": 9,
       "resourceCost": 14,
       "cooldown": 9,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 7,
       "area": {
@@ -324,7 +330,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 16,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -343,7 +350,7 @@
       "unlockLevel": 12,
       "resourceCost": 15,
       "cooldown": 18,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -372,7 +379,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -417,7 +425,7 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -435,7 +443,7 @@
       "unlockLevel": 5,
       "resourceCost": 22,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -457,8 +465,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -477,7 +486,7 @@
       "unlockLevel": 1,
       "resourceCost": 30,
       "cooldown": 13,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -503,8 +512,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -524,7 +534,7 @@
       "unlockLevel": 3,
       "resourceCost": 15,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 8,
@@ -543,8 +553,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -563,7 +574,7 @@
       "unlockLevel": 15,
       "resourceCost": 35,
       "cooldown": 10,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -606,8 +617,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -626,7 +638,7 @@
       "unlockLevel": 7,
       "resourceCost": 28,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -653,8 +665,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -673,7 +686,7 @@
       "unlockLevel": 13,
       "resourceCost": 18,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 9,
@@ -694,7 +707,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -713,7 +727,7 @@
       "unlockLevel": 9,
       "resourceCost": 16,
       "cooldown": 10,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -746,8 +760,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -767,7 +782,7 @@
       "unlockLevel": 11,
       "resourceCost": 20,
       "cooldown": 20,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -785,7 +800,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -804,7 +820,7 @@
       "unlockLevel": 1,
       "resourceCost": 10,
       "cooldown": 16,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -850,7 +866,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -862,14 +879,14 @@
     },
     "rime_shard": {
       "name": "Esquirla de escarcha",
-      "description": "Pergamino de escarcha: un proyectil que daña y ralentiza a un enemigo. Se aprende antes, pero sólo va a la barra desde el nivel 5.",
+      "description": "Un proyectil de escarcha que daña y ralentiza.",
       "icon": "🔹",
       "element": "frost",
       "classId": null,
       "unlockLevel": 5,
       "resourceCost": 12,
       "cooldown": 3,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 9,
       "area": {
@@ -893,7 +910,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0,
@@ -911,7 +929,7 @@
       "unlockLevel": 3,
       "resourceCost": 20,
       "cooldown": 15,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0.5,
       "range": 0,
       "area": {
@@ -934,7 +952,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -952,7 +971,7 @@
       "unlockLevel": 4,
       "resourceCost": 18,
       "cooldown": 25,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -969,7 +988,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 10
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -987,7 +1007,7 @@
       "unlockLevel": 6,
       "resourceCost": 30,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0.6,
       "range": 0,
       "area": {
@@ -1005,7 +1025,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 10
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -1023,7 +1044,7 @@
       "unlockLevel": 2,
       "resourceCost": 12,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -1048,8 +1069,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0,
@@ -1068,7 +1090,7 @@
       "unlockLevel": 8,
       "resourceCost": 15,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1085,7 +1107,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 10
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -1103,7 +1126,7 @@
       "unlockLevel": 10,
       "resourceCost": 25,
       "cooldown": 40,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1120,7 +1143,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 10
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -1138,7 +1162,7 @@
       "unlockLevel": 2,
       "resourceCost": 14,
       "cooldown": 6,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 6,
       "area": {
@@ -1172,8 +1196,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1191,7 +1216,7 @@
       "unlockLevel": 6,
       "resourceCost": 12,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 1.8,
       "area": {
@@ -1216,7 +1241,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 11,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1235,7 +1261,7 @@
       "unlockLevel": 2,
       "resourceCost": 14,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -1262,8 +1288,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 22,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1281,7 +1308,7 @@
       "unlockLevel": 4,
       "resourceCost": 12,
       "cooldown": 9,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 9,
       "area": {
@@ -1306,7 +1333,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 11,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1318,14 +1346,14 @@
     },
     "bramble_snare": {
       "name": "Lazo de zarzas",
-      "description": "Pergamino: deja en el suelo un lazo invisible para los enemigos; quien lo pisa queda enredado.",
+      "description": "Un lazo escondido en el suelo: quien lo pisa queda enredado.",
       "icon": "🪤",
       "element": "earth",
       "classId": null,
       "unlockLevel": 3,
       "resourceCost": 12,
       "cooldown": 5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -1358,8 +1386,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -1370,14 +1399,14 @@
     },
     "seer_dust": {
       "name": "Polvo vidente",
-      "description": "Pergamino: un puñado de polvo que se pega a las trampas ocultas cercanas y las deja a la vista un rato.",
+      "description": "Un puñado de polvo que descubre las trampas ocultas cercanas.",
       "icon": "✨",
       "element": "earth",
       "classId": null,
       "unlockLevel": 2,
       "resourceCost": 8,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1395,7 +1424,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 10
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.5,
@@ -1406,14 +1436,14 @@
     },
     "hunter_arrow": {
       "name": "Flecha de caza",
-      "description": "Proyectil básico del arco impulsado por viento cortante. Gana carga acumulativa: cada lanzamiento suma daño al siguiente.",
+      "description": "Flecha de viento cortante. Cada lanzamiento suma daño al siguiente.",
       "icon": "🏹",
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
       "resourceCost": 8,
-      "cooldown": 6,
-      "globalCooldown": 1,
+      "cooldown": 4,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 13,
       "area": {
@@ -1439,7 +1469,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 28,
+        "cooldownPercent": 15
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1450,14 +1481,14 @@
     },
     "powder_arrow": {
       "name": "Flecha de pólvora",
-      "description": "Una flecha con carga de pólvora que estalla donde cae: daña a todos en un círculo, los aparta del centro y los deja ardiendo.",
+      "description": "Flecha con pólvora que estalla: aparta a los enemigos y los deja ardiendo.",
       "icon": "💥",
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
       "resourceCost": 16,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 11,
       "area": {
@@ -1490,8 +1521,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1503,14 +1535,14 @@
     },
     "hawk_eye": {
       "name": "Ojo de halcón",
-      "description": "Afinas la vista del cazador: ganas potencia, que suma a todos los elementos, y probabilidad de crítico.",
+      "description": "Afinas la vista: ganas potencia y probabilidad de crítico.",
       "icon": "🦅",
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
       "resourceCost": 10,
       "cooldown": 16,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1556,7 +1588,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1575,7 +1608,7 @@
       "unlockLevel": 3,
       "resourceCost": 14,
       "cooldown": 5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -1597,8 +1630,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 16,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1617,7 +1651,7 @@
       "unlockLevel": 4,
       "resourceCost": 16,
       "cooldown": 23,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -1644,8 +1678,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1664,7 +1699,7 @@
       "unlockLevel": 5,
       "resourceCost": 15,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -1691,8 +1726,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 22,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1711,7 +1747,7 @@
       "unlockLevel": 9,
       "resourceCost": 10,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1738,8 +1774,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 30,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1759,7 +1796,7 @@
       "unlockLevel": 7,
       "resourceCost": 12,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -1784,7 +1821,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1803,7 +1841,7 @@
       "unlockLevel": 11,
       "resourceCost": 14,
       "cooldown": 9,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1830,8 +1868,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1851,7 +1890,7 @@
       "unlockLevel": 14,
       "resourceCost": 14,
       "cooldown": 18,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -1880,7 +1919,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -1898,8 +1938,8 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 12,
       "resourceCost": 24,
-      "cooldown": 16,
-      "globalCooldown": 1,
+      "cooldown": 17.5,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -1926,8 +1966,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 28,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1946,7 +1987,7 @@
       "unlockLevel": 18,
       "resourceCost": 18,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -1973,8 +2014,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -1993,7 +2035,7 @@
       "unlockLevel": 20,
       "resourceCost": 24,
       "cooldown": 10,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -2019,8 +2061,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2039,7 +2082,7 @@
       "unlockLevel": 18,
       "resourceCost": 24,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 11,
       "area": {
@@ -2066,8 +2109,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2086,7 +2130,7 @@
       "unlockLevel": 20,
       "resourceCost": 20,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -2111,7 +2155,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 11,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2129,7 +2174,7 @@
       "unlockLevel": 18,
       "resourceCost": 18,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -2156,8 +2201,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2176,7 +2222,7 @@
       "unlockLevel": 20,
       "resourceCost": 21,
       "cooldown": 11,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -2203,8 +2249,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 16,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2223,7 +2270,7 @@
       "unlockLevel": 16,
       "resourceCost": 18,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -2256,8 +2303,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2276,7 +2324,7 @@
       "unlockLevel": 16,
       "resourceCost": 24,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 11,
       "area": {
@@ -2309,8 +2357,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2329,7 +2378,7 @@
       "unlockLevel": 16,
       "resourceCost": 18,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -2362,8 +2411,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2375,14 +2425,14 @@
     },
     "weapon_mastery": {
       "name": "Dominio de arma",
-      "description": "Perfecciona durante unos instantes el daño de los ataques básicos del arma equipada, sin aumentar los hechizos.",
+      "description": "Tus ataques con el arma pegan más fuerte durante unos instantes.",
       "icon": "⚔",
       "element": "earth",
       "classId": null,
       "unlockLevel": 20,
       "resourceCost": 18,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0.2,
       "range": 0,
       "area": {
@@ -2399,7 +2449,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 5
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0,
       "critBonus": 0,
@@ -2417,7 +2468,7 @@
       "unlockLevel": 1,
       "resourceCost": 20,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0.25,
       "range": 18,
       "area": {
@@ -2443,7 +2494,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 8,
-        "costPercent": 3
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0,
@@ -2461,7 +2513,7 @@
       "unlockLevel": 30,
       "resourceCost": 14,
       "cooldown": 5.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -2488,8 +2540,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2508,7 +2561,7 @@
       "unlockLevel": 35,
       "resourceCost": 13,
       "cooldown": 4,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 1.8,
       "area": {
@@ -2533,7 +2586,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2551,7 +2605,7 @@
       "unlockLevel": 40,
       "resourceCost": 15,
       "cooldown": 5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 1.8,
       "area": {
@@ -2577,7 +2631,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2588,14 +2643,14 @@
     },
     "smoke_screen": {
       "name": "Humareda",
-      "description": "Una nube de humo que desorienta a los enemigos de dentro: no pueden usar hechizos de desplazamiento.",
+      "description": "Nube de humo: los enemigos de dentro no pueden usar desplazamientos.",
       "icon": "💨",
       "element": "air",
       "classId": "ember_vanguard",
       "unlockLevel": 45,
       "resourceCost": 18,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -2622,8 +2677,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -2642,7 +2698,7 @@
       "unlockLevel": 70,
       "resourceCost": 16,
       "cooldown": 6.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -2670,8 +2726,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2689,7 +2746,7 @@
       "unlockLevel": 50,
       "resourceCost": 22,
       "cooldown": 15,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -2722,7 +2779,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -2741,7 +2799,7 @@
       "unlockLevel": 100,
       "resourceCost": 20,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -2768,8 +2826,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2787,7 +2846,7 @@
       "unlockLevel": 90,
       "resourceCost": 24,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -2814,8 +2873,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -2834,7 +2894,7 @@
       "unlockLevel": 110,
       "resourceCost": 22,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -2860,8 +2920,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2879,7 +2940,7 @@
       "unlockLevel": 120,
       "resourceCost": 26,
       "cooldown": 18,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -2925,7 +2986,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -2944,7 +3006,7 @@
       "unlockLevel": 150,
       "resourceCost": 28,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -2976,8 +3038,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -2995,7 +3058,7 @@
       "unlockLevel": 165,
       "resourceCost": 26,
       "cooldown": 9,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -3022,8 +3085,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3034,14 +3098,14 @@
     },
     "volcanic_fury": {
       "name": "Furia volcánica",
-      "description": "Explosión volcánica de fuego en área. El golpe más fuerte de la Vanguardia, y deja ardiendo.",
+      "description": "Explosión volcánica: el golpe más fuerte de la Vanguardia. Deja ardiendo.",
       "icon": "🌋",
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 200,
       "resourceCost": 40,
       "cooldown": 20,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -3067,8 +3131,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 16,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3079,14 +3144,14 @@
     },
     "mist_veil": {
       "name": "Velo de bajareque",
-      "description": "Una nube de niebla que desorienta a los enemigos de dentro: no pueden usar hechizos de desplazamiento.",
+      "description": "Nube de niebla: los enemigos de dentro no pueden usar desplazamientos.",
       "icon": "🌫️",
       "element": "air",
       "classId": "storm_weaver",
       "unlockLevel": 25,
       "resourceCost": 16,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -3120,8 +3185,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -3140,7 +3206,7 @@
       "unlockLevel": 30,
       "resourceCost": 10,
       "cooldown": 3,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3165,7 +3231,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3183,7 +3250,7 @@
       "unlockLevel": 60,
       "resourceCost": 22,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -3208,8 +3275,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -3229,7 +3297,7 @@
       "unlockLevel": 50,
       "resourceCost": 18,
       "cooldown": 6,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -3260,8 +3328,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3279,7 +3348,7 @@
       "unlockLevel": 80,
       "resourceCost": 22,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -3306,8 +3375,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3325,7 +3395,7 @@
       "unlockLevel": 90,
       "resourceCost": 24,
       "cooldown": 7,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3353,8 +3423,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3372,7 +3443,7 @@
       "unlockLevel": 110,
       "resourceCost": 30,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3394,8 +3465,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3413,7 +3485,7 @@
       "unlockLevel": 135,
       "resourceCost": 28,
       "cooldown": 9,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3439,8 +3511,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3458,7 +3531,7 @@
       "unlockLevel": 190,
       "resourceCost": 35,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 15,
       "area": {
@@ -3485,8 +3558,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3504,7 +3578,7 @@
       "unlockLevel": 180,
       "resourceCost": 32,
       "cooldown": 10,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3531,8 +3605,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3550,7 +3625,7 @@
       "unlockLevel": 200,
       "resourceCost": 40,
       "cooldown": 20,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -3576,8 +3651,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 16,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3595,7 +3671,7 @@
       "unlockLevel": 30,
       "resourceCost": 12,
       "cooldown": 6,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 8,
       "area": {
@@ -3626,8 +3702,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -3646,7 +3723,7 @@
       "unlockLevel": 35,
       "resourceCost": 14,
       "cooldown": 4,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 14,
       "area": {
@@ -3672,7 +3749,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3683,14 +3761,14 @@
     },
     "tar_arrow": {
       "name": "Flecha de brea",
-      "description": "Flecha de brea que deja un charco ardiente. Dentro, los enemigos no pueden usar hechizos de desplazamiento.",
+      "description": "Deja un charco de brea ardiente donde no se pueden usar desplazamientos.",
       "icon": "🔥",
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 40,
       "resourceCost": 16,
       "cooldown": 6,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3741,8 +3819,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3760,7 +3839,7 @@
       "unlockLevel": 60,
       "resourceCost": 16,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3777,7 +3856,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -3796,7 +3876,7 @@
       "unlockLevel": 70,
       "resourceCost": 14,
       "cooldown": 5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 14,
       "area": {
@@ -3826,7 +3906,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3837,14 +3918,14 @@
     },
     "charcoal_cloud": {
       "name": "Nube de carbón",
-      "description": "Nube de carbón que desorienta a los enemigos de dentro: no pueden usar hechizos de desplazamiento.",
+      "description": "Nube de carbón: los enemigos de dentro no pueden usar desplazamientos.",
       "icon": "💨",
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 80,
       "resourceCost": 20,
       "cooldown": 12,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -3878,8 +3959,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -3898,7 +3980,7 @@
       "unlockLevel": 110,
       "resourceCost": 20,
       "cooldown": 6.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 14,
       "area": {
@@ -3925,8 +4007,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -3937,14 +4020,14 @@
     },
     "frozen_estuary": {
       "name": "Estero helado",
-      "description": "Helada que cubre el suelo y deja una zona de hielo que sigue dañando. Dentro, los enemigos no pueden usar hechizos de desplazamiento.",
+      "description": "Deja el suelo helado: daña a quien lo pisa y no le deja usar desplazamientos.",
       "icon": "❄️",
       "element": "frost",
       "classId": "mangrove_hunter",
       "unlockLevel": 165,
       "resourceCost": 28,
       "cooldown": 13.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -3995,8 +4078,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 22,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -4014,7 +4098,7 @@
       "unlockLevel": 200,
       "resourceCost": 40,
       "cooldown": 27.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 15,
       "area": {
@@ -4041,8 +4125,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 16,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -4060,7 +4145,7 @@
       "unlockLevel": 25,
       "resourceCost": 20,
       "cooldown": 24,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 6,
       "area": {
@@ -4092,7 +4177,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4113,7 +4199,7 @@
       "unlockLevel": 60,
       "resourceCost": 22,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -4131,8 +4217,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 3,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4151,7 +4238,7 @@
       "unlockLevel": 80,
       "resourceCost": 20,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -4169,7 +4256,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4188,7 +4276,7 @@
       "unlockLevel": 135,
       "resourceCost": 20,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -4234,7 +4322,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4253,7 +4342,7 @@
       "unlockLevel": 180,
       "resourceCost": 24,
       "cooldown": 21,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -4279,8 +4368,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 16,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4299,7 +4389,7 @@
       "unlockLevel": 190,
       "resourceCost": 30,
       "cooldown": 10,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 0,
       "area": {
@@ -4332,8 +4422,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -4344,14 +4435,14 @@
     },
     "woven_power": {
       "name": "Hebra de poder",
-      "description": "Tejes la tormenta alrededor de un aliado o de ti: da potencia, que suma a todos los elementos.",
+      "description": "Tejes la tormenta alrededor de ti o de un aliado: da potencia.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 40,
       "resourceCost": 20,
       "cooldown": 24,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -4383,7 +4474,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4404,7 +4496,7 @@
       "unlockLevel": 70,
       "resourceCost": 16,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -4420,7 +4512,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4439,7 +4532,7 @@
       "unlockLevel": 100,
       "resourceCost": 22,
       "cooldown": 8,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -4465,7 +4558,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -4476,14 +4570,14 @@
     },
     "charged_loom": {
       "name": "Telar cargado",
-      "description": "Cargas el telar de un aliado o el tuyo: los hechizos vuelven antes y el recurso se recupera más deprisa.",
+      "description": "Tú o un aliado recuperáis antes los hechizos y el recurso.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 120,
       "resourceCost": 22,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -4528,7 +4622,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4549,7 +4644,7 @@
       "unlockLevel": 150,
       "resourceCost": 20,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -4594,7 +4689,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4615,7 +4711,7 @@
       "unlockLevel": 165,
       "resourceCost": 22,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 10,
       "area": {
@@ -4632,7 +4728,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4653,7 +4750,7 @@
       "unlockLevel": 25,
       "resourceCost": 20,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -4699,7 +4796,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4718,7 +4816,7 @@
       "unlockLevel": 50,
       "resourceCost": 18,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -4736,7 +4834,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4755,7 +4854,7 @@
       "unlockLevel": 90,
       "resourceCost": 18,
       "cooldown": 6,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -4788,8 +4887,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 6,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -4807,7 +4907,7 @@
       "unlockLevel": 100,
       "resourceCost": 16,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -4823,7 +4923,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4835,14 +4936,14 @@
     },
     "macabre_shot": {
       "name": "Disparo macabro",
-      "description": "Un pacto con los diablos del espejo: probabilidad de crítico y daño fijo en todos los elementos. Si el pacto sale crítico, además da potencia.",
+      "description": "Un pacto con los diablos del espejo: más crítico y daño fijo. Si sale crítico, también potencia.",
       "icon": "💀",
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 120,
       "resourceCost": 24,
       "cooldown": 36,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "offGlobalCooldown": true,
       "castTime": 0,
       "range": 0,
@@ -4908,7 +5009,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -4927,7 +5029,7 @@
       "unlockLevel": 135,
       "resourceCost": 26,
       "cooldown": 12.5,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -4955,8 +5057,9 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4,
-        "areaPercent": 6
+        "costPercent": 11,
+        "areaPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -4974,7 +5077,7 @@
       "unlockLevel": 150,
       "resourceCost": 20,
       "cooldown": 24,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -4991,7 +5094,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -5012,7 +5116,7 @@
       "unlockLevel": 180,
       "resourceCost": 28,
       "cooldown": 10,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 14,
       "area": {
@@ -5038,7 +5142,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 16,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -5049,14 +5154,14 @@
     },
     "tuna_arrow": {
       "name": "Flecha de tuna",
-      "description": "Flecha de rayo que va de enemigo en enemigo como una tuna de carnaval: salta al más cercano a 2 m del último alcanzado y cada salto suma 10 al daño base, hasta 10 saltos. Si no hay nadie cerca, la tuna se acaba.",
+      "description": "Rayo que salta de enemigo en enemigo, como una tuna de carnaval. Cada salto pega más fuerte.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "mangrove_hunter",
       "unlockLevel": 158,
       "resourceCost": 30,
       "cooldown": 14,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 13,
       "area": {
@@ -5082,7 +5187,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 6,
+        "cooldownPercent": 4
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -5101,7 +5207,7 @@
       "unlockLevel": 190,
       "resourceCost": 22,
       "cooldown": 30,
-      "globalCooldown": 1,
+      "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,
       "area": {
@@ -5146,7 +5252,8 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 4
+        "costPercent": 3,
+        "cooldownPercent": 4
       },
       "critChance": 0.05,
       "critBonus": 0.25,
@@ -5157,6 +5264,336 @@
       "castWhileMoving": true,
       "friendlyFire": false,
       "allyTargetable": true
+    },
+    "hearth_ring": {
+      "name": "Ruedo de fogón",
+      "description": "Un anillo de fuego a tu alrededor: bueno cuando te rodean.",
+      "icon": "🔥",
+      "element": "fire",
+      "classId": null,
+      "unlockLevel": 8,
+      "resourceCost": 24,
+      "cooldown": 9,
+      "globalCooldown": 0.5,
+      "castTime": 0,
+      "range": 0,
+      "area": {
+        "type": "circle",
+        "radius": 3.5
+      },
+      "projectileSpeed": null,
+      "effects": [
+        {
+          "type": "damage",
+          "min": 13,
+          "max": 17,
+          "perLevel": 0.05,
+          "element": "fire",
+          "scaling": 0.35
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 12,
+        "areaPercent": 6,
+        "costPercent": 6,
+        "cooldownPercent": 4
+      },
+      "critChance": 0.1,
+      "critBonus": 0.25,
+      "tags": [
+        "aoe"
+      ],
+      "castWhileMoving": true,
+      "friendlyFire": false
+    },
+    "make_way": {
+      "name": "Abran paso",
+      "description": "Zapateas el suelo y apartas a todos los que tienes encima.",
+      "icon": "👣",
+      "element": "earth",
+      "classId": null,
+      "unlockLevel": 3,
+      "resourceCost": 12,
+      "cooldown": 12,
+      "globalCooldown": 0.5,
+      "castTime": 0,
+      "range": 0,
+      "area": {
+        "type": "circle",
+        "radius": 2.6
+      },
+      "projectileSpeed": null,
+      "effects": [
+        {
+          "type": "damage",
+          "min": 3,
+          "max": 5,
+          "perLevel": 0,
+          "element": "earth",
+          "scaling": 0.1
+        },
+        {
+          "type": "knockback",
+          "distance": 4
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 12,
+        "areaPercent": 6,
+        "costPercent": 6,
+        "cooldownPercent": 4
+      },
+      "critChance": 0.05,
+      "critBonus": 0.25,
+      "tags": [
+        "control"
+      ],
+      "castWhileMoving": true,
+      "friendlyFire": false
+    },
+    "hearth_ember": {
+      "name": "Tizón",
+      "description": "Lanzas una brasa barata y rápida: ideal para rematar.",
+      "icon": "🪵",
+      "element": "fire",
+      "classId": null,
+      "unlockLevel": 2,
+      "resourceCost": 9,
+      "cooldown": 2.5,
+      "globalCooldown": 0.5,
+      "castTime": 0,
+      "range": 10,
+      "area": {
+        "type": "single"
+      },
+      "projectileSpeed": 20,
+      "effects": [
+        {
+          "type": "damage",
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.05,
+          "element": "fire",
+          "scaling": 0.3
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 12,
+        "costPercent": 6,
+        "cooldownPercent": 4
+      },
+      "critChance": 0.1,
+      "critBonus": 0.25,
+      "tags": [
+        "projectile"
+      ],
+      "castWhileMoving": true
+    },
+    "wind_pestle": {
+      "name": "Pilón de viento",
+      "description": "Un mazazo de aire que pega y frena al enemigo.",
+      "icon": "🌪️",
+      "element": "air",
+      "classId": null,
+      "unlockLevel": 9,
+      "resourceCost": 15,
+      "cooldown": 9,
+      "globalCooldown": 0.5,
+      "castTime": 0,
+      "range": 8,
+      "area": {
+        "type": "single"
+      },
+      "projectileSpeed": null,
+      "effects": [
+        {
+          "type": "damage",
+          "min": 11,
+          "max": 15,
+          "perLevel": 0.05,
+          "element": "air",
+          "scaling": 0.35
+        },
+        {
+          "type": "status",
+          "statusId": "weariness",
+          "duration": 3
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 12,
+        "costPercent": 6,
+        "cooldownPercent": 4
+      },
+      "critChance": 0.1,
+      "critBonus": 0.25,
+      "tags": [
+        "control"
+      ],
+      "castWhileMoving": true
+    },
+    "trick_totuma": {
+      "name": "Totuma tramposa",
+      "description": "Le lanzas una totuma de agua y lo que salpica te cura a ti.",
+      "icon": "🥥",
+      "element": "water",
+      "classId": null,
+      "unlockLevel": 10,
+      "resourceCost": 20,
+      "cooldown": 9,
+      "globalCooldown": 0.5,
+      "castTime": 0,
+      "range": 9,
+      "area": {
+        "type": "single"
+      },
+      "projectileSpeed": 16,
+      "effects": [
+        {
+          "type": "damage",
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.05,
+          "element": "water",
+          "scaling": 0.3
+        },
+        {
+          "type": "heal",
+          "min": 8,
+          "max": 11,
+          "scaling": 0.15,
+          "perLevel": 0.5
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 12,
+        "costPercent": 6,
+        "cooldownPercent": 4
+      },
+      "critChance": 0.1,
+      "critBonus": 0.25,
+      "tags": [
+        "projectile",
+        "heal"
+      ],
+      "castWhileMoving": true
+    },
+    "call_diablico": {
+      "name": "Diablico de espejos",
+      "description": "Un diablico baila y pelea a tu lado unos segundos.",
+      "icon": "👹",
+      "element": "fire",
+      "classId": null,
+      "unlockLevel": 14,
+      "resourceCost": 30,
+      "cooldown": 32,
+      "globalCooldown": 0.5,
+      "castTime": 0.6,
+      "range": 0,
+      "area": {
+        "type": "self"
+      },
+      "projectileSpeed": null,
+      "effects": [
+        {
+          "type": "summon",
+          "archetype": "mirror_diablico",
+          "count": 1,
+          "duration": 15
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 15,
+        "costPercent": 3,
+        "cooldownPercent": 4
+      },
+      "critChance": 0,
+      "critBonus": 0,
+      "tags": [
+        "summon"
+      ],
+      "castWhileMoving": false
+    },
+    "call_crab": {
+      "name": "Cangrejo de la orilla",
+      "description": "Un cangrejo que pega poco, pero ralentiza a pellizcos.",
+      "icon": "🦀",
+      "element": "water",
+      "classId": null,
+      "unlockLevel": 12,
+      "resourceCost": 26,
+      "cooldown": 30,
+      "globalCooldown": 0.5,
+      "castTime": 0.6,
+      "range": 0,
+      "area": {
+        "type": "self"
+      },
+      "projectileSpeed": null,
+      "effects": [
+        {
+          "type": "summon",
+          "archetype": "shore_crab",
+          "count": 1,
+          "duration": 15
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 15,
+        "costPercent": 3,
+        "cooldownPercent": 4
+      },
+      "critChance": 0,
+      "critBonus": 0,
+      "tags": [
+        "summon"
+      ],
+      "castWhileMoving": false
+    },
+    "call_heron": {
+      "name": "Garza sanadora",
+      "description": "Una garza que te acompaña y te va curando.",
+      "icon": "🪶",
+      "element": "air",
+      "classId": null,
+      "unlockLevel": 16,
+      "resourceCost": 30,
+      "cooldown": 36,
+      "globalCooldown": 0.5,
+      "castTime": 0.6,
+      "range": 0,
+      "area": {
+        "type": "self"
+      },
+      "projectileSpeed": null,
+      "effects": [
+        {
+          "type": "summon",
+          "archetype": "mending_heron",
+          "count": 1,
+          "duration": 16
+        }
+      ],
+      "maxRank": 6,
+      "perRank": {
+        "effectPercent": 15,
+        "costPercent": 3,
+        "cooldownPercent": 4
+      },
+      "critChance": 0,
+      "critBonus": 0,
+      "tags": [
+        "summon",
+        "heal"
+      ],
+      "castWhileMoving": false
     }
   }
 }

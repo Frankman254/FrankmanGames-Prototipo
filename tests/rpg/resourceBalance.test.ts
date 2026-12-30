@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { buildData, openField, rawData } from '../../scripts/balance/data';
+import { makeSessionAt } from '../../scripts/balance/scenarios';
 import { loadGameData } from '../../src/data';
 import { Character } from '../../src/rpg/character';
 import { compileSpell } from '../../src/rpg/spells';
@@ -115,6 +117,26 @@ describe('presupuesto de recursos', () => {
                 });
             }
     });
+});
+
+// Creador (2026-12-29): «a medida que subimos de nivel el coste … deberia ser mayor», y «los hechizos que causan una
+// cantidad brutal de daño deberian usar mucho recurso». Con el coste de verdad (rango y nivel) y equipo puesto.
+describe('BAL-RECURSO: a nivel alto y con equipo el recurso pesa, pero cabe una ráfaga', () => {
+    const gear = openField(buildData(rawData()));
+    for (const level of [50, 100, 200])
+        for (const classId of ['ember_vanguard', 'storm_weaver', 'mangrove_hunter'])
+            it(`${classId} ${level}`, () => {
+                const c = makeSessionAt(gear, classId, level, 1, true).character;
+                const { progression } = gear.rpg;
+                const costs = Object.values(gear.rpg.spells)
+                    .filter((s) => s.classId === classId && !s.devOnly && (s.unlockLevel ?? 1) <= level)
+                    .map((s) => compileSpell(gear.rpg, s, rankAtLevel(s, level, progression.maxLevel, progression.spellRankFactors!), level).cost)
+                    .sort((a, b) => b - a);
+                const share = costs.reduce((a, b) => a + b, 0) / costs.length / c.maxResource;
+                expect(share).toBeGreaterThan(0.11);
+                expect(5 * share).toBeLessThan(1);
+                if (level === 200) expect(costs[0]! / c.maxResource).toBeGreaterThan(0.33);
+            });
 });
 
 describe('BAL-RECURSO: los monstruos sueltan tónicos de recurso', () => {

@@ -167,13 +167,16 @@ function playerAttacker(s: GameSessionApi, content: RpgContent, stats: AttackerP
     };
 }
 
-/** Daño final de un hechizo con las características actuales, antes de las resistencias del objetivo. */
-export function finalDamage(s: GameSessionApi, spellId: string, rank: number): PowerLine | undefined {
+/** Daño y cura finales de un hechizo con las características actuales, antes de las resistencias del objetivo. */
+export function finalPower(s: GameSessionApi, spellId: string, rank: number): { final?: PowerLine; heal?: PowerLine } {
     const content = rulesOf(s);
-    if (!content) return undefined;
+    if (!content) return {};
     const p = s.player();
     const attacker = playerAttacker(s, content, sheetFrom(p.stats, content));
-    return spellPower(content, spellId, rank, p.level, attacker).find((l) => l.kind === 'damage');
+    const lines = spellPower(content, spellId, rank, p.level, attacker);
+    const final = lines.find((l) => l.kind === 'damage');
+    const heal = lines.find((l) => l.kind === 'heal');
+    return { ...(final ? { final } : {}), ...(heal ? { heal } : {}) };
 }
 
 /** Ataque básico (mano principal) y hechizos aprendidos del jugador con las cifras de `stats`. */

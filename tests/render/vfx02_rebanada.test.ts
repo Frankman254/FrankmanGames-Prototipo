@@ -15,7 +15,7 @@ describe('VFX-02: perfiles de la rebanada 1–10', () => {
     it('la rebanada tiene hechizos de las tres clases y pergaminos', () => {
         const classes = new Set(rebanada.map(([, s]) => s.classId ?? 'pergamino'));
         expect([...classes].sort()).toEqual(['ember_vanguard', 'mangrove_hunter', 'pergamino', 'storm_weaver']);
-        expect(rebanada.length).toBe(36);
+        expect(rebanada.length).toBe(41); // 36 + cinco hechizos generales (creador, 2026-12-29);
     });
 
     it('cada hechizo de la rebanada tiene perfil con las cuatro fases y su elemento', () => {

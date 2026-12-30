@@ -4,6 +4,47 @@ Dirección del creador (2026-11-15): el equipo debe ofrecer elecciones completas
 
 Las capturas de otro juego aportadas por el creador se usaron únicamente para abstraer una idea general: **al subir de nivel aumenta la variedad de líneas útiles, no solo una cifra grande**. No se copian objetos, nombres, iconos, siluetas, combinaciones exactas ni valores.
 
+## Propuesta 2026-12-29: el equivalente a PA y PM (EQ-PUNTOS-01, sin aprobar)
+
+Encargo del creador: «analizar la cantidad de sets y objetos equipables y hacer algunos indispensables» y «no hemos definido bien que sera el equivalente a puntos de accion y que parte del set u objeto equipable debe darlo principalmente». Su mensaje quedó cortado en «se me ocurre»: falta su idea. **Nada de esta sección está en el juego.**
+
+### Lo que hay hoy (medido en `data/rpg/`)
+
+- 1064 piezas equipables y 138 conjuntos. 246 piezas no son de conjunto, y 125 de ellas son armas.
+- Fuera de conjunto casi no hay joyas: 12 anillos y 5 amuletos en 200 niveles.
+- La reducción de enfriamiento sale sobre todo en los conjuntos de apoyo y espíritu, con 1–6 % por pieza. En amuletos solo hay tres, con 1–3 %.
+- La velocidad sale en 12 botas, con 3–4 % o de 0,2 a 1 m/s. Nada da alcance.
+- Ninguna pieza pide una característica para dar su bono, y ninguna resta nada.
+- Conclusión: hay cantidad, pero ninguna pieza que haga pensar «esa la necesito».
+
+### Propuesta
+
+Tres puntos enteros y escasos, no porcentajes sueltos:
+
+| Punto | Equivale a | Qué hace cada punto | Pieza principal | Tope por equipo |
+|---|---|---|---|---:|
+| **Ritmo** | PA | −10 % de enfriamiento en todos los hechizos y −10 % de bloqueo entre hechizos | Amuleto | 3 |
+| **Paso** | PM | +0,5 m/s | Botas | 3 |
+| **Alcance** | Alcance | +1 m en los hechizos a distancia | Sombrero | 3 |
+
+- Fuera de su pieza principal, un punto solo sale en objetos señalados y en el bono final de algunos conjuntos. Hay más fuentes que tope, y ahí está la elección.
+- La reducción de enfriamiento actual se queda como línea menor y suma con Ritmo bajo el tope de 50 % que ya existe.
+
+### Objetos señalados (nombres y cifras provisionales)
+
+| Nivel | Objeto | Da | A cambio |
+|---:|---|---|---|
+| 60 | Anillo del Repique | 1 Ritmo | casi nada más; no se llevan dos iguales |
+| 90 | Machete del Vendaval | 1 Ritmo si tienes 100 de Agilidad | sin la Agilidad es un arma normal |
+| 105 | Vara del Estero | 1 Ritmo, 1 Paso, 1 Alcance, Intelecto y Espíritu | resta Fuerza |
+
+### Orden si se aprueba
+
+1. Los tres puntos en `src/rpg/` con sus topes, y visibles en Características.
+2. Bonos con condición y líneas negativas en objetos.
+3. Los tres objetos de prueba, medidos en duelo contra el mismo equipo sin ellos.
+4. Después, amuletos, botas y sombreros por franja, y anillos y amuletos sueltos.
+
 ## Revisión 2026-11-18 (EQ-07)
 
 Respuesta a la queja del creador del 2026-11-18 ([decisión](00_DECISIONES.md)). Esta sección manda sobre las reglas de presupuesto de más abajo donde choquen: el tope de crítico de 4 % por pieza, el daño elemental hasta 30 y la Vida de nivel alto. Todo lo que no son cifras del creador es `PROPUESTA`.

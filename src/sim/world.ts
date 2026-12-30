@@ -2440,6 +2440,7 @@ export class World implements SessionWorld {
                 gold: mine.gold,
                 xp: mine.xp,
                 kills: result.kills,
+                foes: result.foes,
                 seconds: result.seconds,
                 share: mine.share,
                 items: mine.items,

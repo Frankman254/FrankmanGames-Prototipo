@@ -172,12 +172,13 @@ export const EN_SENTENCES: readonly [RegExp, string][] = [
     p('cono de # m \\(#°\\)', '$1 m cone ($2°)'),
     p('línea de # m', '$1 m line'),
     // La ficha une las dos mitades con « · », y se traducen por separado.
-    p('GOLPE CRÍTICO \\(Base: # %', 'CRITICAL HIT (Base: $1 %'),
-    p('Actual: # %\\)', 'Current: $1 %)'),
+    p('GOLPE CRÍTICO: # %', 'CRITICAL HIT: $1 %'),
     p('siguiente rango: (.+)', 'next rank: $1'),
     p('efectos', 'effects'),
     p('zona', 'area'),
     p('coste', 'cost'),
+    p('coste #', 'cost $1'),
+    p('espera # s', '$1 s wait'),
     p('requiere nivel (\\d+) para ponerlo en la barra', 'requires level $1 to put it on the bar'),
     p(
         'ya lo conoces: podrás equiparlo al llegar al nivel (\\d+)\\.',

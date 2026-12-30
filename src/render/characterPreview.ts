@@ -28,6 +28,7 @@ import type { PreviewMotion } from '../world/previewMotion';
 import { WAVE } from './characters/restGestures';
 import { createCharacter, type CharacterModel } from './characters/characterModel';
 import type { PlayerChars, PlayerLookSpec } from './characters/playerLook';
+import { deferProgramDelete } from './deferProgramDelete';
 
 const FRAME_MS = 1000 / 30;
 /** Cada cuánto saluda en el vestíbulo (segundos, con algo de azar). */
@@ -102,6 +103,7 @@ export class CharacterPreview {
         this.canvas.setAttribute('aria-label', tr('Tu personaje (arrastra para girarlo)'));
         this.canvas.setAttribute('aria-busy', 'true');
         this.engine = new Engine(this.canvas, true, { alpha: true, premultipliedAlpha: false, stencil: false }, true);
+        deferProgramDelete(this.engine._gl);
         this.scene = new Scene(this.engine);
         this.scene.clearColor = new Color4(0, 0, 0, 0);
         // Sin picking: el giro lo lleva `bindDrag`. Además así el lienzo no se vuelve enfocable

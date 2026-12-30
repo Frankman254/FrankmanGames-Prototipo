@@ -9,8 +9,8 @@ describe('perfiles de hechizo (data/spell-fx.json)', () => {
     const data = loadGameData();
     const spellIds = Object.keys(data.rpg.spells);
 
-    it('carga los 36 perfiles sin errores (19 + 17 de VFX-02)', () => {
-        expect(Object.keys(profiles).length).toBe(36);
+    it('carga los 41 perfiles sin errores (19 + 17 de VFX-02 + 5 hechizos generales)', () => {
+        expect(Object.keys(profiles).length).toBe(41);
     });
 
     it('cada perfil tiene un hechizo existente y el elemento coincide', () => {
@@ -54,7 +54,7 @@ describe('perfiles de hechizo (data/spell-fx.json)', () => {
         for (const id of spellIds) {
             if (!registry.has(id)) unprofiled++;
         }
-        expect(unprofiled, 'hechizos sin perfil (usan fallback)').toBe(spellIds.length - 36);
+        expect(unprofiled, 'hechizos sin perfil (usan fallback)').toBe(spellIds.length - 41);
         expect(unprofiled).toBeGreaterThan(0);
     });
 

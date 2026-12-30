@@ -710,6 +710,9 @@ function parseSpell(id: string, o: Obj, r: Reader): SpellDef {
             ...(per['areaPercent'] !== undefined
                 ? { areaPercent: pr.num(per, 'areaPercent', { min: 0, max: 100, def: 0 }) }
                 : {}),
+            ...(per['cooldownPercent'] !== undefined
+                ? { cooldownPercent: pr.num(per, 'cooldownPercent', { min: 0, max: 18, def: 0 }) }
+                : {}),
         },
         critChance: r.num(o, 'critChance', { min: 0, max: 1, def: 0 }),
         critBonus: r.num(o, 'critBonus', { min: 0, max: 10, def: 0 }),

@@ -95,7 +95,7 @@ describe('tooltips', () => {
         expect(dmg(r3)).toMatchObject({ text: '27–37 de daño de fuego' });
     });
 
-    it('un hechizo enseña la sección de golpe crítico en dorado e indica base y actual', () => {
+    it('un hechizo enseña la sección de golpe crítico en dorado con la probabilidad total (creador, 2026-12-29: «simplificar los textos»)', () => {
         const sp = FAKE_CONTENT.spells['ignite_slash']!;
         const lines = spellTooltip(sp, 1, FAKE_CONTENT, 'Vigor', {
             level: 5,
@@ -109,7 +109,6 @@ describe('tooltips', () => {
         );
         expect(critHeader).toBeDefined();
         expect(critHeader).toMatchObject({ color: '#f5c542' });
-        expect(critHeader?.text).toContain('Base:');
-        expect(critHeader?.text).toContain('Actual:');
+        expect(critHeader?.text).toMatch(/^GOLPE CRÍTICO: \d+ %$/);
     });
 });

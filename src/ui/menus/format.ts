@@ -2,7 +2,7 @@
 import { coins, tr, trf } from '../../i18n';
 import { TWO_HANDED_KINDS } from '../../rpg/contracts';
 import { rankDistance, statusAtRank } from '../../rpg/effects';
-import { scaleAreaDef, spellCost } from '../../rpg/spells';
+import { scaleAreaDef, spellCooldown, spellCost } from '../../rpg/spells';
 import { CRIT_COLOR, ELEMENT_COLOR, itemIcon, spellIcon } from './icons';
 import type {
     ContentDb,
@@ -672,17 +672,17 @@ export function spellLevelLines(sp: SpellDef, player: { level: number; classId: 
     return lines;
 }
 
-/** Cuánto de tus características entra en el golpe: la potencia suma igual que la del elemento. */
-function scalingLine(e: Extract<SpellDef['effects'][number], { type: 'damage' }>, content: ContentDb): TipLine | null {
-    // La regla vive en `RpgContent`; el contenido de prueba de la interfaz no la trae.
-    const stat = (content as { rules?: { elementStat?: Record<Element, StatId> } }).rules?.elementStat?.[e.element];
-    if (!stat) return null;
-    return {
-        kind: 'stat',
-        text: `  ${trf('+ {n} % de tu {stat} y tu Potencia', { n: trim((e.scaling ?? 0) * 100, 1), stat: tr(statLabel(stat)) })}`,
-        tone: 'implicit',
-        color: '#a89c86',
-    };
+/** Golpes directos de un hechizo; el de una trampa también es suyo. */
+const hitsOf = (sp: SpellDef) =>
+    sp.effects
+        .flatMap((e) => (e.type === 'trap' ? e.effects : [e]))
+        .filter((e): e is Extract<SpellDef['effects'][number], { type: 'damage' }> => e.type === 'damage');
+
+/** Lo que tus características añaden al golpe medio, ya calculado (creador, 2026-12-29: «lo que da ya calculado sin %»). */
+function statsShare(total: { min: number; max: number }, base: { min: number; max: number }): TipLine | null {
+    const plus = Math.round((total.min + total.max - base.min - base.max) / 2);
+    if (plus <= 0) return null;
+    return { kind: 'stat', text: `  ${trf('+{n} por tus características', { n: plus })}`, tone: 'implicit', color: '#a89c86' };
 }
 
 export function spellTooltip(
@@ -697,6 +697,8 @@ export function spellTooltip(
         critChance?: number;
         /** Daño con las características del jugador, antes de las resistencias del objetivo. */
         final?: { min: number; max: number; critMin?: number; critMax?: number };
+        /** Lo que cura de verdad con las características del jugador. */
+        heal?: { min: number; max: number };
     },
 ): TipLine[] {
     const extra = Math.max(0, rank - 1);
@@ -711,13 +713,13 @@ export function spellTooltip(
         { kind: 'sub', text: `Rango ${rank}/${sp.maxRank} · ${origin} · ${ELEMENT_LABEL[sp.element]}` },
         { kind: 'sep' },
         { kind: 'fact', label: 'Coste', value: `${cost} de ${resourceName.toLowerCase()}` },
-        { kind: 'fact', label: 'Enfriamiento', value: sp.cooldown ? `${trim(sp.cooldown, 1)} s` : 'ninguno' },
+        { kind: 'fact', label: 'Enfriamiento', value: sp.cooldown ? `${trim(spellCooldown(sp, rank), 2)} s` : 'ninguno' },
     ];
     // Lo que sale del lanzador (cono, línea) llega hasta donde dice su zona: ahí el alcance no manda.
     if (sp.range && rangeMatters(sp.area)) lines.push({ kind: 'fact', label: 'Alcance', value: `${trim(sp.range, 1)} m` });
     if (sp.castTime) lines.push({ kind: 'fact', label: 'Lanzamiento', value: `${trim(sp.castTime, 2)} s` });
     // GCD-01 opción A (creador 2026-11-24): se lanza encima de otro hechizo.
-    if (sp.offGlobalCooldown) lines.push({ kind: 'fact', label: 'Ritmo', value: 'libre: se lanza a la vez que otro' });
+    if (sp.offGlobalCooldown) lines.push({ kind: 'fact', label: 'Ritmo', value: 'libre: no frena a los demás' });
     lines.push({ kind: 'fact', label: 'Zona', value: areaText(scaledArea) });
     // --- Descripción narrativa (sin cifras) ---
     lines.push({ kind: 'sep' }, { kind: 'text', text: sp.description });
@@ -726,26 +728,45 @@ export function spellTooltip(
     // El daño del hechizo y el que se hace de verdad son cifras distintas: se enseñan las dos, con
     // su nombre (creador, 2026-12-24: «si esos daños … son el daño base o es el final»).
     const final = player?.final;
-    if (final)
+    const healed = player?.heal;
+    const baseOf = (e: { min: number; max: number; perLevel?: number }): { min: number; max: number } => ({
+        min: (e.min + (e.perLevel ?? 0) * level) * scale,
+        max: (e.max + (e.perLevel ?? 0) * level) * scale,
+    });
+    const sum = (list: { min: number; max: number }[]): { min: number; max: number } =>
+        list.reduce((a, x) => ({ min: a.min + x.min, max: a.max + x.max }), { min: 0, max: 0 });
+    if (final) {
         lines.push({
             kind: 'stat',
-            text: trf('Daño final con tus características: {range}', { range: `${final.min}–${final.max}` }),
+            text: trf('Daño final: {range}', { range: `${final.min}–${final.max}` }),
             tone: 'rolled',
             color: '#ffe9b0',
         });
-    for (const e of sp.effects) {
-        const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
-        const text = capitalize(effectText(e, content, scale, level, rank));
+        const share = statsShare(final, sum(hitsOf(sp).map(baseOf)));
+        if (share) lines.push(share);
+    }
+    if (healed) {
         lines.push({
             kind: 'stat',
-            text: final && e.type === 'damage' ? trf('Base: {effect}', { effect: tr(text) }) : text,
-            tone: 'implicit',
-            color,
+            text: trf('Curación final: {range}', { range: `${healed.min}–${healed.max}` }),
+            tone: 'rolled',
+            color: '#9fe0a0',
         });
+        const share = statsShare(healed, sum(sp.effects.flatMap((e) => (e.type === 'heal' ? [baseOf(e)] : []))));
+        if (share) lines.push(share);
+    }
+    for (const e of sp.effects) {
+        const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
+        const range = (x: { min: number; max: number }): string => `${Math.round(x.min)}–${Math.round(x.max)}`;
+        const text =
+            final && e.type === 'damage'
+                ? trf('Daño base: {range} de {element}', { range: range(baseOf(e)), element: tr(ELEMENT_LABEL[e.element]) })
+                : healed && e.type === 'heal'
+                  ? trf('Curación base: {range}', { range: range(baseOf(e)) })
+                  : capitalize(effectText(e, content, scale, level, rank));
+        lines.push({ kind: 'stat', text, tone: 'implicit', color });
         // Sub-desglose limpio para estados: duración, cada mod, narrativa
         if (e.type === 'status') lines.push(...statusDetailLines(e, content, scale, rank));
-        const scaling = e.type === 'damage' && e.scaling ? scalingLine(e, content) : null;
-        if (scaling) lines.push(scaling);
     }
     // --- GOLPE CRÍTICO ---
     if (sp.critChance > 0) {
@@ -755,7 +776,7 @@ export function spellTooltip(
         const mult = 1 + (sp.critBonus > 0 ? sp.critBonus : 0.5);
         lines.push({
             kind: 'section',
-            text: `GOLPE CRÍTICO (Base: ${trim(baseChance * 100, 0)} % · Actual: ${trim(totalChance * 100, 0)} %)`,
+            text: `GOLPE CRÍTICO: ${trim(totalChance * 100, 0)} %`,
             color: CRIT_COLOR,
         });
         if (final?.critMin !== undefined)
@@ -778,6 +799,8 @@ export function spellTooltip(
                     color: CRIT_COLOR,
                 });
             } else if (e.type === 'heal') {
+                // Las curas que ya enseñan su cifra final no repiten la base.
+                if (healed) continue;
                 const cmin = Math.round((e.min + (e.perLevel ?? 0) * level) * scale * mult);
                 const cmax = Math.round((e.max + (e.perLevel ?? 0) * level) * scale * mult);
                 lines.push({
@@ -812,8 +835,8 @@ export function spellTooltip(
         // Los que llevan cifras por rango no siguen el porcentaje: se comparan en la tabla de rangos.
         if (sp.effects.some((e) => e.type !== 'status' || !(e.rankModifiers || e.rankCounter)))
             nextParts.push(`+${sp.perRank.effectPercent} % efectos`);
-        if (sp.perRank.areaPercent) nextParts.push(`+${sp.perRank.areaPercent} % zona`);
-        nextParts.push(`−${sp.perRank.costPercent} % coste`);
+        nextParts.push(`coste ${spellCost(content, sp, rank + 1, level)}`);
+        if (sp.perRank.cooldownPercent && sp.cooldown) nextParts.push(`espera ${trim(spellCooldown(sp, rank + 1), 2)} s`);
         lines.push({ kind: 'hint', text: `Siguiente rango: ${nextParts.join(', ')}` });
     }
     return lines;

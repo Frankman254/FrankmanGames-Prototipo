@@ -3149,6 +3149,38 @@
           "quantity": 1
         },
         {
+          "itemId": "scroll_hearth_ring",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_make_way",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_hearth_ember",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_wind_pestle",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_trick_totuma",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_call_diablico",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_call_crab",
+          "quantity": 1
+        },
+        {
+          "itemId": "scroll_call_heron",
+          "quantity": 1
+        },
+        {
           "itemId": "charm_moss_turtle",
           "quantity": 1
         },

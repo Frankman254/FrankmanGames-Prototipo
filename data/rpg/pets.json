@@ -25,6 +25,9 @@
       "_skins": "MASC-SKINS (creador 2026-12-22): solo cosméticas, sin precio ni ventaja; id = variante KHR_materials_variants del GLB. Nombres y skin por defecto PROPUESTA.",
       "skins": { "default": "T05", "options": [{ "id": "T01", "name": "Tortuga de brasas" }, { "id": "T02", "name": "Tortuga del manglar" }, { "id": "T03", "name": "Tortuga de la laguna" }, { "id": "T04", "name": "Tortuga orquídea" }, { "id": "T05", "name": "Tortuga de jade" }, { "id": "T06", "name": "Tortuga lunar" }] }
     },
+    "mirror_diablico": {"name": "Diablico de espejos", "description": "Aliado temporal: pelea a tu lado.", "icon": "👹", "behavior": "fighter", "speed": 7, "followDistance": 2.5, "reach": 10, "maxHealth": 50, "attack": {"min": 7, "max": 10, "element": "fire", "range": 1.2, "cooldown": 1.2}, "ownerBonus": []},
+    "shore_crab": {"name": "Cangrejo de la orilla", "description": "Aliado temporal: pellizca y ralentiza.", "icon": "🦀", "behavior": "fighter", "speed": 6.5, "followDistance": 2.2, "reach": 9, "maxHealth": 70, "attack": {"min": 4, "max": 6, "element": "water", "range": 1.1, "cooldown": 1.1, "onHit": {"statusId": "chilled", "chance": 0.4, "cooldown": 4, "duration": 2}}, "ownerBonus": []},
+    "mending_heron": {"name": "Garza sanadora", "description": "Aliado temporal: te va curando.", "icon": "🪶", "behavior": "guardian", "speed": 7, "followDistance": 2, "maxHealth": 40, "aura": {"every": 4, "effect": {"type": "status", "statusId": "regeneration", "duration": 5}}, "ownerBonus": []},
     "spirit_wolf": {
       "name": "Lobo espectral", "description": "Aliado temporal de Espíritu lobuno.", "icon": "🐺",
       "behavior": "fighter", "speed": 7.5, "followDistance": 2.5, "reach": 10, "maxHealth": 50,

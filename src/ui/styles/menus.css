@@ -3272,11 +3272,6 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
 }
 
 /* ─── Botín de fin de combate y Pulso (muerte-botin) ─── */
-.panel-spoils {
-    left: calc(50% - 150px);
-    top: 22%;
-    width: 300px;
-}
 .spoils-summary {
     display: grid;
     gap: 6px;
@@ -3365,6 +3360,38 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+.loadout-chip b svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    margin: 0 auto;
+    filter: drop-shadow(0 1px 1px #000a);
+}
+.loadout-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+    gap: 3px;
+    margin-top: 4px;
+}
+.loadout-icon {
+    display: grid;
+    place-items: center;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--ink);
+    cursor: pointer;
+}
+.loadout-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.loadout-icon:hover,
+.loadout-icon.sel {
+    border-color: var(--gold);
 }
 .loadout-chip.empty {
     opacity: 0.6;

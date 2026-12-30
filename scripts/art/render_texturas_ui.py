@@ -90,9 +90,11 @@ def petate():
 
 def mola():
     """Capas de tela recortadas en laberinto escalonado."""
-    e = 512 / 32
+    # La muestra se repite cuatro veces en la loseta: la mola va tupida, sin claros.
+    e = 512 / 64
+    copias = [(a, b) for a in (0, 32) for b in (0, 32)]
     anillos = []
-    for cx, cy in ((8, 8), (24, 24)):
+    for cx, cy in [(a + c, b + c) for a, b in copias for c in (8, 24)]:
         for r in (7.0, 5.0, 3.0, 1.0):
             pts = []
             n = int(r) + 1
@@ -103,12 +105,12 @@ def mola():
                 pts += q[::-1] if giro else q
             anillos.append([(x * e, y * e) for x, y in pts])
     grecas = []
-    for cx, cy in ((24, 8), (8, 24)):
+    for cx, cy in [(a + c, b + 32 - c) for a, b in copias for c in (8, 24)]:
         for s in (1, -1):
-            g = [(-5, -3), (5, -3), (5, 3), (-2.5, 3), (-2.5, 0), (2.5, 0)]
+            g = [(-6, -6), (6, -6), (6, 6), (-3, 6), (-3, 0), (3, 0)]
             grecas.append([((cx + s * x) * e, (cy + s * (y + 0.0) - s * 0) * e) for x, y in g])
-    m = lineas([[*a, a[0], a[1]] for a in anillos], 9) | lineas(grecas, 9)
-    borde = lineas([[*a, a[0], a[1]] for a in anillos], 15) | lineas(grecas, 15)
+    m = lineas([[*a, a[0], a[1]] for a in anillos], 5) | lineas(grecas, 5)
+    borde = lineas([[*a, a[0], a[1]] for a in anillos], 8.5) | lineas(grecas, 8.5)
     puntada = 0.35 * np.sin((X + Y) * TAU * 90) * (borde & ~m)
     return bisel(m, 3) * 0.9 + bisel(borde, 2) * 0.55 + puntada + 0.13 * ruido(8, 0.7), 0.95
 
@@ -148,7 +150,7 @@ def barro():
     """Barro alisado a mano con franjas de grecas incisas."""
     h = 0.32 * ruido(51, 40, 1.2) + 0.9 * ruido(52, 30) + 0.12 * ruido(53, 0.9)
     t = []
-    for y0 in (64, 320):
+    for y0 in (24, 152, 280, 408):
         for i in range(8):
             x = i * 64
             t.append([(x, y0 + 44), (x, y0), (x + 48, y0), (x + 48, y0 + 30), (x + 18, y0 + 30), (x + 18, y0 + 16), (x + 32, y0 + 16)])
@@ -158,7 +160,7 @@ def barro():
     puntos = silueta(
         lambda g, dx, dy: [
             g.ellipse([v * SS for v in (x + dx - 3.4, y + dy - 3.4, x + dx + 3.4, y + dy + 3.4)], fill=255)
-            for y in (192 + 8, 448 + 8)
+            for y in (110, 238, 366, 494)
             for x in range(16, 512, 32)
         ]
     )
@@ -183,9 +185,10 @@ def encaje():
     tul = np.minimum(np.abs(np.sin((X + Y) * f * math.pi)), np.abs(np.sin((X - Y) * f * math.pi)))
     h = 0.7 * np.exp(-((tul / 0.25) ** 2))
     formas, aros = [], []
-    for cx, cy, R in ((128, 128, 62), (384, 384, 62), (384, 128, 34), (128, 384, 34)):
+    flores = ((64, 64, 44), (192, 192, 44), (192, 64, 30), (64, 192, 30))
+    for cx, cy, R in [(x + a, y + b, r) for a in (0, 256) for b in (0, 256) for x, y, r in flores]:
         for i in range(8):
-            a = i * TAU / 8 + (0.2 if R < 50 else 0)
+            a = i * TAU / 8 + (0.2 if R < 40 else 0)
             pt = []
             for t in np.linspace(0, TAU, 28):
                 r, w = R * (0.62 + 0.38 * math.cos(t)), R * 0.2 * math.sin(t)
@@ -193,12 +196,12 @@ def encaje():
             formas.append(pt)
         for q in (0.2, 1.22):
             aros.append([(cx + math.cos(a) * R * q * (1 + (0.07 * math.cos(16 * a) if q > 1 else 0)), cy + math.sin(a) * R * q * (1 + (0.07 * math.cos(16 * a) if q > 1 else 0))) for a in np.linspace(0, TAU, 160)])
-    ramas = [[(x, 256 * j + 26 * math.sin(x / 512 * TAU * 2 + j * math.pi)) for x in range(0, 516, 4)] for j in (0, 1)]
+    ramas = [[(x, 128 * j + 13 * math.sin(x / 512 * TAU * 4 + j * math.pi)) for x in range(0, 516, 4)] for j in range(4)]
     ramas += [[(y, x) for x, y in r] for r in ramas]
     flor = poli(formas)
-    hueco = nd.binary_erosion(flor, iterations=round(5 * SS * M / 1024))
-    h = np.where(dist(~(flor | lineas(aros + ramas, 4))) < 0.5, 0, h)
-    m = (flor & ~hueco) | lineas(aros + ramas, 5)
+    hueco = nd.binary_erosion(flor, iterations=round(3.4 * SS * M / 1024))
+    h = np.where(dist(~(flor | lineas(aros + ramas, 3))) < 0.5, 0, h)
+    m = (flor & ~hueco) | lineas(aros + ramas, 3.4)
     return h * (~flor) + bisel(m, 2.6) * 1.25 + hueco * 0.35 * np.sin((X + Y) * TAU * 110), 0.9
 
 

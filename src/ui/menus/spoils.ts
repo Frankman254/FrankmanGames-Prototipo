@@ -4,6 +4,7 @@
 // `autoCloseSeconds` y entonces recoge lo que quepa (lo demás cae a los pies).
 import { grouped, tr } from '../../i18n';
 import type { SpoilsView } from '../../rpg/contracts';
+import type { RpgContent } from '../../rpg/content';
 import type { UiContext } from './context';
 import { button, clear, h } from './dom';
 import { itemTooltip } from './format';
@@ -14,6 +15,7 @@ import { Panel } from './panel';
 const DEFAULT_AUTO_CLOSE = 12;
 
 export class SpoilsPanel extends Panel {
+    private readonly foes: HTMLElement;
     private readonly summary: HTMLElement;
     private readonly grid: HTMLElement;
     private readonly countdown: HTMLElement;
@@ -23,10 +25,14 @@ export class SpoilsPanel extends Panel {
 
     constructor(ctx: UiContext) {
         super(ctx, tr('Botín del combate'), 'panel-spoils', () => this.finish());
+        this.foes = h('ul.spoils-foes');
         this.summary = h('div.spoils-summary');
         this.grid = h('div.shop-grid.spoils-grid');
         this.countdown = h('span.hint');
         this.body.append(
+            h('h4', { text: tr('Enemigos derrotados') }),
+            this.foes,
+            h('h4', { text: tr('Has conseguido') }),
             this.summary,
             this.grid,
             h(
@@ -101,13 +107,24 @@ export class SpoilsPanel extends Panel {
             this.report(s.takeSpoils!('gold'));
             this.afterTake();
         });
+        const total = v.items.reduce((n, it) => n + it.quantity, 0);
         const who = v.participants.length > 1 ? ` · ${tr('tu parte')} ${Math.round(v.share * 100)} %` : '';
         this.summary.append(
-            h('div', {
-                text: `${v.kills} ${v.kills === 1 ? tr('baja') : tr('bajas')}${v.xp > 0 ? ` · ${grouped(v.xp)} XP` : ''} · ${Math.round(v.seconds)} s${who}`,
-            }),
             gold,
+            h('span.spoils-total', { text: `${grouped(total)} ${total === 1 ? tr('objeto') : tr('objetos')}` }),
+            ...(v.xp > 0 ? [h('span.spoils-total', { text: `+${grouped(v.xp)} XP` })] : []),
         );
+        clear(this.foes);
+        for (const f of v.foes ?? []) {
+            const name = (s.content as Partial<RpgContent>).enemies?.[f.archetype]?.name ?? f.archetype;
+            this.foes.append(
+                h('li', null, h('b', { text: `${f.count} ×` }), h('span', { text: tr(name) }), h('small', { text: `${tr('niv.')} ${f.level}` })),
+            );
+        }
+        // Un botín guardado antes de llevar la lista solo sabe cuántos fueron.
+        if (!v.foes?.length)
+            this.foes.append(h('li', null, h('span', { text: `${v.kills} ${v.kills === 1 ? tr('baja') : tr('bajas')}` })));
+        this.foes.append(h('li.spoils-time', { text: `${tr('Combate')} · ${Math.round(v.seconds)} s${who}` }));
         clear(this.grid);
         for (const it of v.items) {
             const def = s.content.items[it.itemId];

@@ -368,3 +368,12 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 ## Decisión del creador (2026-12-29): caminar y correr
 
 - **Marcha de los héroes:** «esta buena la carrera y correr las abc estan bien, con coforme se aumenta la velocidad se aumentaría la inclinacion asi que configuralos en franjas de velocidad segun como esta implementada en el juego la velocidad», y después «digo correr y caminar todas estan bien» (MARCHA-02). Se usan todas las variantes. Los cortes entre franjas son `PROPUESTA` visual.
+
+## Decisión del creador (2026-12-29): esperas, coste y hechizos generales
+
+- **Flecha de caza:** «poner el hechizo de caza con un enfriamiento en nivel 1 de 4 segundos y en nivel maximo de 1 segundo». Sustituye los 6 s del 2026-12-24.
+- **Bloqueo entre hechizos:** «al tirar un hechizo no se deberia bloquear tanto tiempo todos los demas hechizos debes bajar ese tiempo». Pasa de 1 s a 0,5 s (`PROPUESTA`). Chispa sigue en 0,8 s.
+- **Coste:** «a medida que subimos de nivel el coste de punteria (recurso) deberia ser mayor» y «los hechizos que causan una cantidad brutal de daño deberian usar mucho recurso, aun debemos balancear eso en el juego». Cifras `PROPUESTA`.
+- **Fichas de hechizo:** «debes simplificar los textos», «deberia decir daño final y daño base» y «debe decir lo que da ya calculado sin %».
+- **Conjuntos:** un icono por conjunto «de un numero definido de iconos que debemos crear».
+- **Hechizos generales:** «debemos tener mas hechizos generales para todas las clases»; de otros juegos se toman ideas, «sin copiarte». Nombres y cifras, provisionales.

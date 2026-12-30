@@ -34,7 +34,9 @@ function run(w: World, seconds: number): void {
 
 describe('efectos de mascota al impacto', () => {
     it('sin efecto configurado, las mascotas de los datos sólo pegan', () => {
-        for (const p of Object.values(loadGameData().rpg.pets)) expect(p.attack?.onHit, p.id).toBeUndefined();
+        // El Cangrejo de la orilla (hechizo general, creador 2026-12-29) es el único que lo tiene: ralentiza.
+        for (const p of Object.values(loadGameData().rpg.pets))
+            expect(p.attack?.onHit?.statusId, p.id).toBe(p.id === 'shore_crab' ? 'chilled' : undefined);
     });
 
     it('aplica el estado al objetivo y no a otro', () => {

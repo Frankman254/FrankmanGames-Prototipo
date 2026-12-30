@@ -8,7 +8,7 @@ import { rankLadder, type RankLadderStep } from '../../rpg/spellRank';
 import type { UiContext } from './context';
 import { artIcon } from './artIcons';
 import { button, clear, h } from './dom';
-import { finalDamage } from './characterLogic';
+import { finalPower } from './characterLogic';
 import { spellTooltip } from './format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from './icons';
 import { Panel } from './panel';
@@ -255,7 +255,7 @@ export class SpellbookPanel extends Panel {
                         classId: p.classId,
                         known: !!rank,
                         critChance,
-                        final: finalDamage(s, sp.id, rank ?? 1),
+                        ...finalPower(s, sp.id, rank ?? 1),
                     }),
                 );
                 card.addEventListener('click', () => {
@@ -285,7 +285,7 @@ export class SpellbookPanel extends Panel {
         const cfg = s.content.progression.spellRankFactors;
         const maxLevel = s.content.progression.maxLevel;
         const steps = cfg && maxLevel ? rankLadder({ unlockLevel: sp.unlockLevel, maxRank: sp.maxRank }, maxLevel, cfg) : [];
-        const t = rankTable(sp, s.content, resName, { level: p.level, classId: p.classId });
+        const t = rankTable(sp, s.content, resName, { level: p.level, classId: p.classId }, (r) => finalPower(s, sp.id, r));
 
         const back = h('button.btn.spell-ranks-back', { type: 'button', text: 'Volver a los hechizos' });
         back.addEventListener('click', () => {
@@ -329,7 +329,7 @@ export class SpellbookPanel extends Panel {
                 h('div', null, h('div.spell-name', { text: sp.name }), h('p', { text: sp.description })),
             ),
             h('table.spell-ranks', null, h('thead', null, head), body),
-            h('p.hint', { text: trf('Cifras a tu nivel ({level}), sin contar tus características.', { level: p.level }) }),
+            h('p.hint', { text: trf('Cifras a tu nivel ({level}) y con lo que llevas puesto.', { level: p.level }) }),
         );
     }
 

@@ -222,7 +222,12 @@ export class LootSystem {
                     this.host.emit({ type: 'levelUp', level: l });
             }
             const drop = this.roll(a, this.host.character.stats.get('discovery'));
-            if (!drop) continue;
+            const foe = { archetype: e.def.id, level: a.level };
+            if (!drop) {
+                // Sin tabla de botín también cuenta en el resumen: cayó y dio su XP.
+                if (this.host.content.spoils.lootMode === 'window') this.host.encounter.addKill(rewardedXp, 0, [], foe);
+                continue;
+            }
             // PN1-26c: botín propio de la zona donde nació (la llave de la Cueva en La Cocuyera).
             if (e.zoneId)
                 drop.items.push(
@@ -233,6 +238,7 @@ export class LootSystem {
                     rewardedXp,
                     drop.gold,
                     drop.items.map((it) => this.host.character.items.create(it.itemId, it.quantity)),
+                    foe,
                 );
                 continue;
             }

@@ -51,7 +51,6 @@ const SLOTS: readonly Slot[] = [
     { selector: '.spectral-guide', mode: 'top', isVisible: shown },
     { selector: '.levelup-banner', mode: 'top', isVisible: (el) => el.classList.contains('on') && el.offsetHeight > 0 },
     { selector: '.layer-toast', mode: 'padding', isVisible: (el) => el.childElementCount > 0 },
-    { selector: '.panel-spoils', mode: 'top', isVisible: shown },
 ];
 
 const START = 10;

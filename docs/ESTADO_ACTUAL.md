@@ -6,6 +6,13 @@ Revisión: 2026-12-07, sobre HEAD. Aquí solo hay hechos comprobados con código
 
 «Existe en el código», «compila», «pasa los tests», «se vio en Electron» y «el creador lo aprobó» son evidencias distintas. Ninguna fila de este documento equivale a aprobación del creador.
 
+## Combate, fichas y conjuntos (2026-12-29)
+
+- Espera y coste de un hechizo dependen de su rango (`spellCooldown` y `spellCost` en `src/rpg/spells.ts`); el bloqueo común es de 0,5 s, salvo Chispa (0,8 s).
+- La ventana de victoria suma enemigos, objetos y monedas de la pelea (`src/rpg/spoils.ts`).
+- Cada conjunto guardado puede llevar uno de 18 iconos (`LOADOUT_ICONS` en `src/rpg/loadouts.ts`).
+- Hay ocho hechizos generales nuevos (`classId: null`), tres de ellos con aliado. Sus pergaminos se venden en la botica.
+
 ## Repaso de hechizos, misiones y rótulos (2026-12-28)
 
 - Los nombres de hechizo de cada criatura salen de `spellNames` en `data/enemies.json`; el arquetipo base solo pone el de reserva.

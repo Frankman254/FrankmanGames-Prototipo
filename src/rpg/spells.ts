@@ -191,11 +191,17 @@ export function spellCost(
     rank: number,
     level: number,
 ): number {
-    const cheaper = 1 - (def.perRank.costPercent * Math.max(0, rank - 1)) / 100;
-    return Math.max(0, Math.round(def.resourceCost * cheaper * levelCostFactor(content, level)));
+    const dearer = 1 + (def.perRank.costPercent * Math.max(0, rank - 1)) / 100;
+    return Math.max(0, Math.round(def.resourceCost * dearer * levelCostFactor(content, level)));
 }
 
-/** Por rango sobre 1: +effectPercent % de efecto y −costPercent % de coste. El coste sube con `level`. */
+/** Enfriamiento propio con ese rango: cada rango lo acorta (creador, 2026-12-29). */
+export function spellCooldown(def: Pick<SpellDef, 'cooldown' | 'perRank'>, rank: number): number {
+    const less = ((def.perRank.cooldownPercent ?? 0) * Math.max(0, rank - 1)) / 100;
+    return Math.round(def.cooldown * Math.max(0, 1 - less) * 100) / 100;
+}
+
+/** Por rango sobre 1: +effectPercent % de efecto, +costPercent % de coste y −cooldownPercent % de espera. */
 export function compileSpell(content: RpgContent, def: SpellDef, rank: number, level = 1): CompiledSpell {
     const extra = Math.max(0, rank - 1);
     const areaScale = def.perRank.areaPercent ? 1 + (def.perRank.areaPercent * extra) / 100 : 1;
@@ -205,7 +211,7 @@ export function compileSpell(content: RpgContent, def: SpellDef, rank: number, l
         def,
         rank,
         cost: spellCost(content, def, rank, level),
-        cooldown: def.cooldown,
+        cooldown: spellCooldown(def, rank),
         globalCooldown: def.globalCooldown,
         castTime: def.castTime,
         range: def.range,

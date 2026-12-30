@@ -49,9 +49,11 @@ export function rankTable(
     content: ContentDb,
     resourceName: string,
     player: { level: number; classId: string },
+    /** Daño y cura finales del jugador a cada rango. */
+    power: (rank: number) => Pick<NonNullable<Parameters<typeof spellTooltip>[4]>, 'final' | 'heal'> = () => ({}),
 ): RankTable {
     const tips = Array.from({ length: sp.maxRank }, (_, i) =>
-        spellTooltip(sp, i + 1, content, resourceName, { ...player, known: true }),
+        spellTooltip(sp, i + 1, content, resourceName, { ...player, known: true, ...power(i + 1) }),
     );
     const section = (lines: TipLine[], which: 0 | 1 | 2): { text: string; color?: string }[] => {
         let at = 0;

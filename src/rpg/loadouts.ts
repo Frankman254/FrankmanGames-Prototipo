@@ -9,8 +9,34 @@ import type { Character } from './character';
 export const LOADOUT_COUNT = 5;
 export const LOADOUT_NAME_MAX = 18;
 
+/** Iconos para reconocer un conjunto de un vistazo: por elemento o por aquello a lo que se dedica. */
+export const LOADOUT_ICONS = [
+    'fuego',
+    'agua',
+    'aire',
+    'tierra',
+    'escarcha',
+    'rayo',
+    'dano',
+    'critico',
+    'vida',
+    'defensa',
+    'curacion',
+    'velocidad',
+    'recurso',
+    'botin',
+    'experiencia',
+    'carga',
+    'oficio',
+    'jefe',
+] as const;
+export type LoadoutIcon = (typeof LOADOUT_ICONS)[number];
+export const isLoadoutIcon = (x: unknown): x is LoadoutIcon => (LOADOUT_ICONS as readonly unknown[]).includes(x);
+
 export interface LoadoutSave {
     name: string;
+    /** Sin icono (o de una partida anterior) enseña su número. */
+    icon?: LoadoutIcon;
     /** Hueco → uid de la pieza. Hueco ausente = vacío. */
     equipment: Partial<Record<EquipSlot, string>>;
     hotbar: (string | null)[];
@@ -18,6 +44,7 @@ export interface LoadoutSave {
 
 export interface LoadoutView {
     name: string;
+    icon?: LoadoutIcon;
     pieces: number;
     spells: number;
     /** Es exactamente lo que lleva ahora. */
@@ -39,6 +66,7 @@ export function normalizeLoadouts(x: unknown): (LoadoutSave | null)[] {
         for (const s of EQUIP_SLOTS) if (typeof eq[s] === 'string') equipment[s] = eq[s] as string;
         return {
             name: cleanLoadoutName(typeof o['name'] === 'string' ? o['name'] : '', i),
+            ...(isLoadoutIcon(o['icon']) ? { icon: o['icon'] } : {}),
             equipment,
             hotbar: o['hotbar'].map((s) => (typeof s === 'string' ? s : null)),
         };
@@ -57,6 +85,7 @@ export function captureLoadout(c: Character, name: string): LoadoutSave {
 export function loadoutView(c: Character, l: LoadoutSave): LoadoutView {
     return {
         name: l.name,
+        ...(l.icon ? { icon: l.icon } : {}),
         pieces: Object.keys(l.equipment).length,
         spells: l.hotbar.filter(Boolean).length,
         active:

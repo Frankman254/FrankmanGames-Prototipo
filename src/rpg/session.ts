@@ -1,7 +1,7 @@
 // La sesión de juego que usa la interfaz (`GameSessionApi`) y su fábrica.
 // Envuelve al `Character`; si hay un mundo enlazado, los consumibles usan su
 // contexto de efectos y lo que se tira cae al suelo.
-import { LOADOUT_COUNT, applyLoadout, captureLoadout, cleanLoadoutName, loadoutView, type LoadoutView } from './loadouts';
+import { LOADOUT_COUNT, applyLoadout, captureLoadout, cleanLoadoutName, isLoadoutIcon, loadoutView, type LoadoutView } from './loadouts';
 import { appearanceKey, defaultAppearance, type Appearance } from './appearance';
 import { mergeAppearance, validateName, type MakeoverChange } from './makeover';
 import { Rng } from '../core/rng';
@@ -52,6 +52,7 @@ import type { HitSpec } from '../sim/damage';
 import type { Vec2 } from '../core/vec2';
 import { contentForSave } from './progressionConfig';
 import { equipHint, type EquipHint } from './equipHint';
+import { tallyFoes } from './spoils';
 import { SPELL_FLAG, spellHint, type SpellHint } from './spellHint';
 import { flagForScene, nearMark, pendingScene, rumboLine, RUMBO_FLAGS, type StoryScene } from './rumbo';
 import { needsChoice, stepFlag, stepsDone, TUTORIAL, TUTORIAL_FLAGS, tutorialLine } from './tutorial';
@@ -595,7 +596,11 @@ export class GameSession implements GameSessionApi {
 
     saveLoadout(index: number, name = ''): CommandResult {
         if (index < 0 || index >= LOADOUT_COUNT) return fail('Ese conjunto no existe');
-        this.character.loadouts[index] = captureLoadout(this.character, cleanLoadoutName(name, index));
+        const icon = this.character.loadouts[index]?.icon;
+        this.character.loadouts[index] = {
+            ...captureLoadout(this.character, cleanLoadoutName(name, index)),
+            ...(icon ? { icon } : {}),
+        };
         return this.done(OK);
     }
 
@@ -621,6 +626,16 @@ export class GameSession implements GameSessionApi {
         if (!l) return fail('Ese conjunto está vacío');
         l.name = cleanLoadoutName(name, index);
         return this.done(OK);
+    }
+
+    /** Icono del conjunto, de la lista fija; null = vuelve a enseñar su número. */
+    setLoadoutIcon(index: number, icon: string | null): CommandResult {
+        const l = this.character.loadouts[index];
+        if (!l) return fail('Ese conjunto está vacío');
+        if (icon === null) delete l.icon;
+        else if (isLoadoutIcon(icon)) l.icon = icon;
+        else return fail('Ese icono no existe');
+        return OK;
     }
 
     clearLoadout(index: number): CommandResult {
@@ -926,7 +941,10 @@ export class GameSession implements GameSessionApi {
                   )
                   .map((p) => ({ ...p }))
             : [];
-        this.addSpoils({ ...raw, items, participants });
+        const foes = (Array.isArray(raw.foes) ? raw.foes : [])
+            .filter((f) => f && typeof f.archetype === 'string' && Number.isFinite(f.level) && Number.isFinite(f.count))
+            .map((f) => ({ archetype: f.archetype, level: f.level, count: f.count }));
+        this.addSpoils({ ...raw, items, participants, foes });
     }
 
     /**
@@ -952,6 +970,7 @@ export class GameSession implements GameSessionApi {
                   gold: cur.gold + v.gold,
                   xp: cur.xp + v.xp,
                   kills: cur.kills + v.kills,
+                  foes: tallyFoes(cur.foes ?? [], v.foes ?? []),
                   seconds: cur.seconds + v.seconds,
                   items: [...cur.items, ...v.items.map(copy)],
               }
@@ -965,6 +984,7 @@ export class GameSession implements GameSessionApi {
                   ...p,
                   items: p.items.map((it) => ({ ...it, rolled: it.rolled.map((m) => ({ ...m })) })),
                   participants: p.participants.map((x) => ({ ...x })),
+                  foes: (p.foes ?? []).map((f) => ({ ...f })),
               }
             : null;
     }

@@ -20,7 +20,9 @@ Ninguna se activa en el juego sin tu visto bueno.
 
 | Entrega | Tarea | Qué decides |
 |---|---|---|
+| **Para decidir:** qué hace aquí de PA y PM. Propuesta: Ritmo (amuleto), Paso (botas) y Alcance (sombrero), con tope de 3 cada uno. Detalle en [07_EQUIPO_Y_CONJUNTOS](diseno/07_EQUIPO_Y_CONJUNTOS.md) | EQ-PUNTOS-01 | **1.** Si te gusta o cuál era tu idea: tu mensaje se cortó en «se me ocurre». **2.** Nombres y topes |
 | **Ya en el juego, provisional:** jaguar nuevo de Codex, con las patas unidas al cuerpo. Lo usan el Jaguar Friolento del Barú (dorado) y el Tigrillo de Ceniza (gris con brasas). Foto: `work/claude-lote29/qa/shots/jag.jpg` | CDX-ENE-02 | Si te gustan la forma y los colores |
+| **Ya en el juego, provisional:** ocho hechizos generales (Ruedo de fogón, Abran paso, Tizón, Pilón de viento, Totuma tramposa, Diablico de espejos, Cangrejo de la orilla y Garza sanadora) y el coste nuevo de todos los hechizos | PULIDO-0129 | Nombres, cifras y si el recurso se gasta a buen ritmo a nivel alto |
 | **Aspecto de las mazmorras aprobado (2026-12-29).** Queda por confirmar el tamaño de los jefes. Fotos: `work/claude-lote29/qa/shots/arte9.jpg` | MAZ-DISENO-01 | Si los jefes ya imponen o los quieres más grandes |
 | **Ya en el juego:** pasto en bloques en Villa Raspadura e Iguanera | PASTO-BLOQUES-01 | Si te gusta lo tupido que quedó y si lo quieres en el resto del mapa. En la PC con Windows: si va fluido; si no, baja la vegetación en Opciones y dímelo |
 | **Ya en el juego, provisional:** la isla de Navidad grande, con cuatro zonas (nivel 50, 100, 150 y 200) y cuatro mazmorras de 10 pisos. Se llega por la Piedra de Villa Raspadura; junto a cada boca hay un guía con la misión | ISLA-NAV-01 | **1.** Los nombres de los jefes: Don Cascabelón, El Gran Pino Prendido, La Espeja de Nochebuena y Papá Nico. **2.** Si la dificultad va bien: necesito que pelees con un jefe. **3.** Si quieres equipo propio de nivel 150 y 200, que hoy no existe |

@@ -2,12 +2,26 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · PULIDO-0129: victoria, esperas, coste, fichas, iconos de conjunto y hechizos generales (Claude coordinador)
+
+- La ventana de victoria sale arriba a la izquierda, con la lista de enemigos y el total de monedas y objetos. La espera entre hechizos baja de 1 a 0,5 s; Flecha de caza va de 4 a 1 s; el coste sube con el rango. Ocho hechizos generales nuevos.
+- Visto en Electron: victoria, tabla de rangos de Flecha de caza, selector de iconos, cabecera lisa, Abran paso, Ruedo de fogón y las tres invocaciones. También Tizón, Pilón de viento y Totuma tramposa contra un enemigo de nivel 60. No se compraron los pergaminos en la botica.
+- WebGL «Program object expected»: se provoca borrando un sombreador que aún se está compilando (cuatro tandas de 12 borrados dieron más de 100 avisos cada una; dos tandas que comprobaban antes que había terminado, ninguno). `src/render/deferProgramDelete.ts` hace esperar el borrado. En partidas normales no saltó ni con ni sin el arreglo, así que falta confirmar que era la causa del aviso del creador.
+- Suite completa: un solo fallo, por tiempo de espera, en `jl42_compPreview`; suelta pasa (10 de 10).
+- Evidencia: `work/claude-lote29/qa/shots/v2-victoria.jpg`, `v3-flecha.jpg`, `v4-m.jpg`, `v5-m.jpg`, `v6-m.jpg` y `work/claude-lote29/qa/gl1.js`, `gl2.js`.
+
 ## 2026-12-29 · MARCHA-02: caminar y correr por franjas de velocidad (Claude coordinador)
 
 - El creador aprobó todas las variantes y pidió repartirlas según la velocidad del juego. Los seis héroes traen siete clips de marcha y el juego elige por velocidad real, con margen entre franjas.
 - Palmas hacia el cuerpo también en Reposo.
 - Medido en Electron con el Cazador: el arco pasaba a 2–6 cm del centro de la cabeza al correr y ahora queda a 27–33 cm; la punta del bastón entraba 27–49 cm en el suelo y ahora va por encima. Los otros cinco héroes se revisaron en láminas, no corriendo en Electron.
 - Evidencia: `work/claude-marcha/hojas/`, `work/claude-lote29/qa/shots/ma2.jpg` y `work/claude-lote29/qa/shots/ar.jpg`.
+
+## 2026-12-29 · CDX-ICO-12: equipables visibles y dos conjuntos nuevos (Codex)
+
+- Ajustadas las seis piezas de Tulivieja, Coiba y Azuero. Los GLB preservan el rig y la mano usa el agarre del juego. Verificación en Electron en las siete franjas de marcha con los seis héroes. Pendiente prueba en partida, ya anotada para el coordinador.
+- Diez iconos en Esmalte para Guardián de las Esclusas y Nube del Barú. 80 de 132 listos, 70 integrados al registrar la entrega.
+- Evidencia: `work/codex-iconos/cdx-ico-12/tulivieja-coiba-azuero/ajuste/validar.log` y `work/codex-iconos/cdx-ico-12/esclusas-baru/validar.log`.
 
 ## 2026-12-29 · CDX-ICO-12: Tulivieja, Perla de Coiba y Tambor de Azuero (Codex)
 

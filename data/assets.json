@@ -3544,6 +3544,9 @@
       "model": "turtle",
       "scale": 1.2
     },
+    "pet.mirror_diablico": {"template": "diablico_sucio", "scale": 0.8},
+    "pet.shore_crab": {"template": "cangrejo", "scale": 1, "palettes": {"default": {"skin": [0.38, 0.5, 0.58], "cloth": [0.3, 0.4, 0.46], "trim": [0.86, 0.48, 0.26], "hair": [0.12, 0.15, 0.18], "gear": [0.88, 0.74, 0.56]}}},
+    "pet.mending_heron": {"template": "garza", "scale": 0.9, "palettes": {"default": {"skin": [0.663, 0.722, 0.741], "cloth": [0.894, 0.871, 0.824], "trim": [0.322, 0.388, 0.427], "hair": [0.188, 0.243, 0.322], "gear": [0.682, 0.537, 0.306]}}},
     "pet.spirit_wolf": {
       "template": "lobo_skins",
       "model": "wolf",

@@ -1,6 +1,7 @@
 // HZ-BAL-NOCHE: reglas que las cifras de los hechizos tienen que seguir cumpliendo.
 // - Enfriamientos (creador, 2026-12-09): enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60,
-//   y tiempo global ≥ 1 s si hay enfriamiento propio; Chispa sigue a 0,8 s. Flecha de caza dejó de
+//   Tiempo entre hechizos: 0,5 s (creador, 2026-12-29: «al tirar un hechizo no se deberia bloquear tanto
+//   tiempo todos los demas»; antes 1 s); Chispa sigue a 0,8 s. Flecha de caza dejó de
 //   ser de relleno: el creador pidió ponerle enfriamiento (2026-12-24).
 // - Acumulación: la misma ventaja de dos lanzadores no se suma, y lo que un personaje puede
 //   juntar por sí solo tiene un máximo escrito.
@@ -9,6 +10,7 @@ import { PlayerBot } from '../../scripts/balance/bot';
 import { buildData, FIELD_CENTER, openField, rawData } from '../../scripts/balance/data';
 import { DT, makeSessionAt, SKILLS } from '../../scripts/balance/scenarios';
 import { statusAtRank } from '../../src/rpg/effects';
+import { spellCooldown } from '../../src/rpg/spells';
 import { StatSheet } from '../../src/rpg/stats';
 import { StatusSet } from '../../src/rpg/status';
 import { Rng } from '../../src/core/rng';
@@ -65,9 +67,9 @@ function damagePerCast(classId: string): Map<string, { casts: number; damage: nu
 }
 
 describe('HZ-BAL: regla de enfriamientos', () => {
-    it('tiempo global ≥ 1 s con enfriamiento propio; el hechizo de relleno (Chispa) sigue a 0,8 s', () => {
+    it('tiempo entre hechizos de 0,5 s con enfriamiento propio; el hechizo de relleno (Chispa) sigue a 0,8 s', () => {
         for (const s of classSpells) {
-            if (s.cooldown > 0) expect(s.globalCooldown, s.id).toBeGreaterThanOrEqual(1);
+            if (s.cooldown > 0) expect(s.globalCooldown, s.id).toBe(0.5);
             else expect(s.globalCooldown, s.id).toBe(0.8);
         }
         expect(classSpells.filter((s) => s.cooldown === 0).map((s) => s.id).sort()).toEqual(['spark']);
@@ -78,6 +80,8 @@ describe('HZ-BAL: regla de enfriamientos', () => {
             let checked = 0;
             for (const [id, x] of damagePerCast(classId)) {
                 const cooldown = data.rpg.spells[id]?.cooldown ?? 0;
+                // Creador (2026-12-29): «el hechizo de caza con un enfriamiento en nivel 1 de 4 segundos y en nivel maximo de 1 segundo».
+                if (id === 'hunter_arrow') continue;
                 if (cooldown <= 0 || x.casts < MIN_CASTS || x.damage === 0) continue;
                 checked++;
                 expect(x.damage / x.casts / 60, id).toBeLessThanOrEqual(cooldown);
@@ -117,6 +121,11 @@ describe('HZ-EFECTOS-01: ningún efecto se acaba antes de poder aprovecharlo (cr
 });
 
 describe('CREADOR-02: Flecha de caza con enfriamiento', () => {
+    it('espera 4 s en rango 1 y 1 s en el máximo (creador, 2026-12-29)', () => {
+        const s = data.rpg.spells['hunter_arrow']!;
+        expect([1, 2, 3, 4, 5, 6].map((r) => spellCooldown(s, r))).toEqual([4, 3.4, 2.8, 2.2, 1.6, 1]);
+    });
+
     it('la carga dura más que la espera: lanzarla en cuanto vuelve sigue sumando daño', () => {
         const s = data.rpg.spells['hunter_arrow']!;
         const stack = s.effects.find((e) => e.type === 'selfStack')!;

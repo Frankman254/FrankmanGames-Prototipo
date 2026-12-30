@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
 import { Rng } from '../../src/core/rng';
-import { applyLoadout, captureLoadout, loadoutView, normalizeLoadouts } from '../../src/rpg/loadouts';
+import { loadoutIconSvg } from '../../src/ui/menus/loadoutIcons';
+import { applyLoadout, captureLoadout, LOADOUT_ICONS, loadoutView, normalizeLoadouts } from '../../src/rpg/loadouts';
 import { EQUIP_SLOTS } from '../../src/rpg/contracts';
 import { content, hero, session } from './helpers';
 
@@ -85,6 +86,21 @@ describe('CONJ-01: conjuntos de equipo y barra', () => {
         delete save.loadouts;
         expect(Character.fromSave(db, save, new Rng(1)).loadouts).toEqual([null, null, null, null, null]);
         expect(normalizeLoadouts('roto')).toEqual([null, null, null, null, null]);
+    });
+
+    it('cada conjunto lleva su icono de la lista, sigue tras volver a guardarlo y viaja en el guardado (creador, 2026-12-29)', () => {
+        const s = session();
+        expect(s.setLoadoutIcon(0, 'fuego').ok).toBe(false);
+        s.saveLoadout(0);
+        expect(s.setLoadoutIcon(0, 'inventado' as never).ok).toBe(false);
+        expect(s.setLoadoutIcon(0, 'botin').ok).toBe(true);
+        s.saveLoadout(0);
+        expect(s.character.loadouts[0]?.icon).toBe('botin');
+        const back = Character.fromSave(db, JSON.parse(JSON.stringify(s.character.toSave(new Date(0)))), new Rng(1));
+        expect(back.loadouts[0]?.icon).toBe('botin');
+        expect(s.setLoadoutIcon(0, null).ok).toBe(true);
+        expect(s.character.loadouts[0]?.icon).toBeUndefined();
+        for (const id of LOADOUT_ICONS) expect(loadoutIconSvg(id), id).toContain('<svg');
     });
 
     it('vacío, en espíritu o en combate no se cambia', () => {

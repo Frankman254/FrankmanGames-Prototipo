@@ -228,7 +228,7 @@ describe('botín de fin de combate', () => {
         ]);
         const split = shares(parts, rules().weights);
         expect([...split.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1);
-        const out = distribute(new Rng(3), { gold: 101, xp: 100, kills: 1, items: [] }, parts, rules());
+        const out = distribute(new Rng(3), { gold: 101, xp: 100, kills: 1, items: [], foes: [] }, parts, rules());
         expect(out.reduce((n, x) => n + x.gold, 0)).toBe(101);
         expect(out.every((x) => x.xp >= 25)).toBe(true);
     });
@@ -285,7 +285,7 @@ describe('botín de fin de combate', () => {
             { uid: 'u1', itemId: 'item_1', quantity: 1, rolled: [] },
             { uid: 'u2', itemId: 'item_2', quantity: 1, rolled: [] },
         ];
-        const out = distribute(new Rng(42), { gold: 0, xp: 0, kills: 1, items }, parts, rules());
+        const out = distribute(new Rng(42), { gold: 0, xp: 0, kills: 1, items, foes: [] }, parts, rules());
         const totalItems = out.reduce((n, a) => n + a.items.length, 0);
         expect(totalItems).toBe(2);
     });
@@ -295,7 +295,7 @@ describe('botín de fin de combate', () => {
             ['a', { damage: 3, healing: 0, time: 10 }],
             ['b', { damage: 13, healing: 0, time: 10 }],
         ]);
-        const out = distribute(new Rng(1), { gold: 0, xp: 1000, kills: 1, items: [] }, parts, rules());
+        const out = distribute(new Rng(1), { gold: 0, xp: 1000, kills: 1, items: [], foes: [] }, parts, rules());
         // 'a' llega justo al mínimo; el reparto completo cabe en el pool.
         for (const a of out) {
             if (a.share > 0) {
@@ -319,7 +319,7 @@ describe('botín de fin de combate', () => {
                 { damage: player.damage, healing: 0, time: 10 },
             ] as const),
         );
-        const out = distribute(new Rng(2), { gold: 0, xp: monsterXp, kills: 1, items: [] }, parts, rules());
+        const out = distribute(new Rng(2), { gold: 0, xp: monsterXp, kills: 1, items: [], foes: [] }, parts, rules());
 
         expect(out).toHaveLength(count);
         expect(out.reduce((total, allotment) => total + allotment.xp, 0)).toBe(monsterXp);
@@ -330,13 +330,13 @@ describe('botín de fin de combate', () => {
             ['a', { damage: 100, healing: 0, time: 5 }],
             ['b', { damage: 900, healing: 0, time: 5 }],
         ]);
-        const out = distribute(new Rng(1), { gold: 100, xp: 100, kills: 1, items: [] }, parts, rules());
+        const out = distribute(new Rng(1), { gold: 100, xp: 100, kills: 1, items: [], foes: [] }, parts, rules());
         expect(out[0]!.share).toBeGreaterThanOrEqual(out[1]!.share);
     });
 
     it('distribute() con pool vacío', () => {
         const parts = new Map([['a', { damage: 100, healing: 0, time: 5 }]]);
-        const out = distribute(new Rng(1), { gold: 0, xp: 0, kills: 0, items: [] }, parts, rules());
+        const out = distribute(new Rng(1), { gold: 0, xp: 0, kills: 0, items: [], foes: [] }, parts, rules());
         expect(out.length).toBe(1);
         expect(out[0]!.gold).toBe(0);
         expect(out[0]!.xp).toBe(0);
@@ -344,7 +344,7 @@ describe('botín de fin de combate', () => {
     });
 
     it('distribute() sin participantes devuelve array vacío', () => {
-        const out = distribute(new Rng(1), { gold: 100, xp: 100, kills: 1, items: [] }, new Map(), rules());
+        const out = distribute(new Rng(1), { gold: 100, xp: 100, kills: 1, items: [], foes: [] }, new Map(), rules());
         expect(out).toHaveLength(0);
     });
 
@@ -456,7 +456,7 @@ describe('botín de fin de combate', () => {
             ['a', { damage: 900, healing: 0, time: 10 }],
             ['b', { damage: 100, healing: 0, time: 10 }],
         ]);
-        const out = distribute(new Rng(7), { gold: 100, xp: 0, kills: 0, items: [] }, parts, rules());
+        const out = distribute(new Rng(7), { gold: 100, xp: 0, kills: 0, items: [], foes: [] }, parts, rules());
         // El gold total debe ser exactamente 100
         expect(out.reduce((n, a) => n + a.gold, 0)).toBe(100);
         // 'a' tiene más share, recibe el remainder

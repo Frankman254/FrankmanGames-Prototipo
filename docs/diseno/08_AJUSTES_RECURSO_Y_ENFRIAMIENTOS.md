@@ -56,6 +56,14 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
      - Cinco potenciadores que estaban activos solo del 20 al 27 % del tiempo suben a un tercio: `steady_aim`, `anvil_rhythm`, `charged_loom`, `gale_tempo` y `hunt_drum`, a 10 s. `macabre_shot` se queda en 8 s: es un estallido de crítico y con 12 s el duelo entre dos Cazadores de nivel 200 bajaba de 10 s.
      - Flecha de relámpago (`lightning_arrow`) sube de 10 a 11 s de enfriamiento: al acumular carga pega más, y así cumple la regla 1.
 
+   - **Cambio del creador (2026-12-29)** (PULIDO-0129; coste y bloqueo, `PROPUESTA`):
+     - El bloqueo común (regla 2) baja de 1 s a 0,5 s. Chispa conserva 0,8 s.
+     - La espera de cada hechizo baja un 4 % por rango (`cooldownPercent`). Flecha de caza va de 4 s en el rango 1 a 1 s en el rango 6.
+     - El coste sube por rango (`costPercent`): 16 % los de daño más alto, 11 % los fuertes, 6 % el resto de daño y 3 % los que no hacen daño.
+     - Los que daban mucho daño por poco recurso suben más: Salto de garza 30 %, Lluvia de flechas y Flecha de caza 28 %, Estero helado, Disparo perforante y Vendaval de plomo 22 %. Sin esto, con el bloqueo de 0,5 s el duelo espejo del Cazador caía de 10,2 a 7 s; ahora la media es de 12,9 s y el mínimo, 10,4 s (12 peleas).
+     - Lluvia de flechas pasa de 16 a 17,5 s de espera por la regla 1.
+     - Con equipo a nivel 200, un hechizo medio gasta el 14–16 % del recurso (antes, el 8,5–9,6 %) y los más fuertes, hasta el 44 %. Lo vigila `tests/rpg/resourceBalance.test.ts`.
+
 **Hechizos que suben** (potencia = daño medio por lanzamiento a nivel 200):
 
 | Clase | Hechizo | Potencia | Enfriamiento antes → después |

@@ -33,6 +33,7 @@ import {
 import { FAKE_CONTENT } from './content';
 import { allocatedStatCapital, DEFAULT_POINT_COSTS, statPointCost } from '../../../rpg/statCapital';
 import { fitsEquipSlot } from '../../../rpg/items';
+import { spellCooldown } from '../../../rpg/spells';
 
 /** Orden en que la hoja de personaje lista las estadísticas. */
 export const STAT_ORDER: StatId[] = [
@@ -514,8 +515,8 @@ export class FakeSession implements GameSessionApi {
         if (this.resource < cost) return fail(`Falta ${this.classDef().resource.name.toLowerCase()}`);
         this.resource -= cost;
         const cdr = Math.min(0.5, this.stat('cooldownReduction'));
-        if (sp.cooldown > 0)
-            this.spellCd.set(spellId, { remaining: sp.cooldown * (1 - cdr), total: sp.cooldown * (1 - cdr) });
+        const own = spellCooldown(sp, this.known.find((k) => k.spellId === spellId)?.rank ?? 1) * (1 - cdr);
+        if (own > 0) this.spellCd.set(spellId, { remaining: own, total: own });
         if (sp.globalCooldown > 0) this.gcd = { remaining: sp.globalCooldown, total: sp.globalCooldown };
         if (sp.area.type === 'self') {
             const rank = this.known.find((k) => k.spellId === spellId)?.rank ?? 1;
@@ -692,7 +693,7 @@ export class FakeSession implements GameSessionApi {
     private spellCost(spellId: string): number {
         const sp = this.content.spells[spellId]!;
         const rank = this.known.find((k) => k.spellId === spellId)?.rank ?? 1;
-        return Math.round(sp.resourceCost * (1 - ((rank - 1) * sp.perRank.costPercent) / 100));
+        return Math.round(sp.resourceCost * (1 + ((rank - 1) * sp.perRank.costPercent) / 100));
     }
 
     private applySelf(e: EffectDef, scale: number): void {

@@ -1494,9 +1494,67 @@ input[type='search'] {
     bottom: -12px;
     font-size: var(--fs-xs);
 }
+/* A la izquierda, entre el borde de arriba y el chat: el personaje y lo que tiene cerca quedan libres
+   (creador, 2026-12-29: «no tapar tanto la vision del jugador»). */
 .panel-spoils {
-    left: calc(50% - 130px);
-    width: 260px;
+    left: 10px;
+    top: 16%;
+    width: 232px;
+}
+.panel-spoils .panel-body {
+    padding: 6px 8px 8px;
+}
+.panel-spoils h4 {
+    margin: 2px 0 4px;
+    font: 700 var(--fs-sm) var(--sans);
+    letter-spacing: 0.04em;
+    color: var(--gold);
+}
+.spoils-foes {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    max-height: 96px;
+    overflow-y: auto;
+    font-size: var(--fs-115);
+}
+.spoils-foes li {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    line-height: 1.45;
+}
+.spoils-foes li span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.spoils-foes b {
+    color: var(--gold);
+}
+.spoils-foes small,
+.spoils-foes .spoils-time {
+    color: var(--ink-dim);
+}
+.panel-spoils .spoils-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    margin-bottom: 6px;
+}
+.spoils-total {
+    font-weight: 700;
+    color: var(--ink);
+}
+.panel-spoils .spoils-grid {
+    grid-template-columns: repeat(auto-fill, var(--cell));
+    gap: 3px;
+    margin-bottom: 6px;
+    max-height: calc(var(--cell) * 3 + 6px);
+    overflow-y: auto;
 }
 
 /* ─── Diario, compendio y oficios ────────────────────────────────────────── */
