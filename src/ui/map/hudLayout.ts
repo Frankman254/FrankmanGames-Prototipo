@@ -12,6 +12,7 @@
 //   tamaño, separar o unir la barra y «Restablecer».
 // - Colocar solo lee: el candado, «Listo», cambiar de perfil, recargar, cambiar la resolución o que
 //   un elemento crezca o encoja vuelven a calcular el sitio desde el ancla, sin guardar nada.
+import { resizeWatch } from '../resizeWatch';
 import type { UiContext } from '../menus/context';
 import { systemIcon } from '../menus/systemIcons';
 import { button, h, setTranslatedAttribute } from '../menus/dom';
@@ -270,7 +271,7 @@ export class HudLayout {
         this.watched.add(el);
         let inline = `${el.style.width}|${el.style.height}`;
         let timer = 0;
-        new ResizeObserver(() => {
+        resizeWatch(() => {
             const key = this.keyOf.get(el);
             if (!key || this.els.get(key) !== el) return;
             const now = `${el.style.width}|${el.style.height}`;

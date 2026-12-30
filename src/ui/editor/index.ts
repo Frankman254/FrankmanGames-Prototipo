@@ -2,6 +2,7 @@
 // Con él abierto se pausa la simulación, la cámara es libre y el ratón y el teclado son suyos: escucha en
 // fase de captura, así que el juego no recibe nada. Qué se edita lo decide dónde está el jugador:
 // `SceneDoc` iguala los tres casos y aquí nadie pregunta cuál es, salvo para poner, probar y guardar.
+import { resizeWatch } from '../resizeWatch';
 import { Matrix, Vector3 } from '@babylonjs/core';
 import './editor.css';
 import terrainTxt from '../../../data/terrain.json?raw';
@@ -1015,7 +1016,7 @@ export function mountEditor(host: EditorHost): EditorHandle {
 
     // El lienzo del juego se muda al hueco central para que ratón y tamaño cuadren.
     let home: { parent: HTMLElement; next: ChildNode | null } | null = null;
-    const resizer = new ResizeObserver(() => active && home && view.engine.resize());
+    const resizer = resizeWatch(() => active && home && view.engine.resize());
     function moveCanvas(): void {
         if (home) return;
         home = { parent: canvas.parentElement!, next: canvas.nextSibling };

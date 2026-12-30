@@ -103,6 +103,8 @@ export interface OptionsActions {
     resetWindows(): void;
     /** Entrar en el modo «Editar interfaz» (mover los elementos del HUD). */
     editHud(): void;
+    /** Cierra las opciones y mide qué frena el juego en este equipo. */
+    measurePc(): void;
     /** Tecla actual de una acción, para recordarla junto a su opción. */
     keyLabel(a: Action): string;
     /** Muestra ajustes que sólo consumen las partidas de prueba. */
@@ -396,6 +398,12 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 check('Pantalla completa', 'fullscreen', 'fullscreen'),
                 select('Tamaño de ventana', 'windowSize', WINDOW_SIZES, (v) => WINDOW_SIZE_NAMES[v]),
                 select('Límite de FPS', 'fpsCap', FPS_CAPS, (v) => (v === 0 ? 'Sin límite' : `${v} FPS`)),
+                h(
+                    'div.opt-row.check',
+                    null,
+                    h('span', { text: 'Qué frena el juego en este equipo (20 s)' }),
+                    button('Medir', a.measurePc, 'small'),
+                ),
                 h('h4', { text: 'Detalle' }),
                 select('Sombras', 'shadows', SHADOW_LEVELS, (v) => SHADOW_NAMES[v]),
                 range('Hierba y vegetación', 'vegetationDensity', pct),

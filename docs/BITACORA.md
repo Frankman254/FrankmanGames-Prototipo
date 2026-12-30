@@ -2,6 +2,25 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · Propuestas de identidad y carga (Codex)
+
+- Tres nombres candidatos, tres iconos Esmalte de aplicación, tres pantallas para arranque y viaje, y tres animaciones combinables. Comparación con ilustraciones originales del juego.
+- Verificado el visor en 720p, ultrapanorámico y 4K, y modo de movimiento reducido. ICO multirresolución y editable de Blender guardados. Pendiente la elección del creador.
+- Evidencia: `work/codex-identidad-carga/comparativa-carga.jpg`, `nombres-e-iconos.png`, `animaciones-carga.mp4` y `capturas/validacion.json`.
+
+## 2026-12-29 · CDX-ICO-16: Mis conjuntos y hechizos generales (Codex)
+
+- Entrega de 18 emblemas Esmalte para elegir, ocho hechizos y sus ocho pergaminos con el mismo motivo estampado. Se conservaron los ID.
+- Validado el selector con 108 selecciones sobre tres fondos, a 20 y 24 px. Integración pedida al coordinador. Evidencia en `work/codex-iconos/cdx-ico-16/validar.log` y `selector-24px.png`.
+
+## 2026-12-29 · WIN-03 y EQ-REDONDO-01: camino gráfico de Windows, medidor y cifras redondas (Claude coordinador)
+
+- Babylon apaga los bloques de uniformes en Chrome de Mac y los deja encendidos en Windows: el PC del creador dibujaba por un camino que aquí nunca se probó. Ahora los dos usan el mismo. Es una sospecha razonable, no una causa demostrada: en el Mac los dos caminos dan 120 fps en el Salón de los espejos.
+- Las texturas de huesos se reescriben en vez de volver a crearse en cada fotograma.
+- Medidor en Opciones › Gráficos: quita una cosa cada vez y dice cuánto ahorra. Los avisos de ResizeObserver salían de seis ajustes de la interfaz; ahora esperan al fotograma siguiente.
+- 1.634 tiradas de objetos pasan a cifras redondas. Propuesta EQ-PUNTOS-01 rehecha con la idea del creador, sin implementar.
+- Evidencia: `work/claude-lote29/qa/win5.js`, `win6.js`, `win8.js` y `work/claude-lote29/qa/shots/w7-boton.jpg`, `w8-fin.jpg`.
+
 ## 2026-12-29 · PULIDO-0129: victoria, esperas, coste, fichas, iconos de conjunto y hechizos generales (Claude coordinador)
 
 - La ventana de victoria sale arriba a la izquierda, con la lista de enemigos y el total de monedas y objetos. La espera entre hechizos baja de 1 a 0,5 s; Flecha de caza va de 4 a 1 s; el coste sube con el rango. Ocho hechizos generales nuevos.

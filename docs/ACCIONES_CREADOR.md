@@ -20,7 +20,8 @@ Ninguna se activa en el juego sin tu visto bueno.
 
 | Entrega | Tarea | Qué decides |
 |---|---|---|
-| **Para decidir:** qué hace aquí de PA y PM. Propuesta: Ritmo (amuleto), Paso (botas) y Alcance (sombrero), con tope de 3 cada uno. Detalle en [07_EQUIPO_Y_CONJUNTOS](diseno/07_EQUIPO_Y_CONJUNTOS.md) | EQ-PUNTOS-01 | **1.** Si te gusta o cuál era tu idea: tu mensaje se cortó en «se me ocurre». **2.** Nombres y topes |
+| **Para elegir:** tres nombres públicos, tres iconos y tres diseños animados para el arranque y los viajes. Visor en `work/codex-identidad-carga/index.html`, láminas y animaciones en la misma carpeta. | Identidad y carga | Nombre, icono, pantalla y animación. Se pueden combinar. |
+| **Para decidir:** el equivalente a PA y PM, ya con tu idea: 50 de recurso (100 al nivel 200) como algo escaso, alcance en pocas piezas y objetos de nivel 200 con límites. Detalle en [07_EQUIPO_Y_CONJUNTOS](diseno/07_EQUIPO_Y_CONJUNTOS.md) | EQ-PUNTOS-01 | **1.** Si te gusta. **2.** Si el Espíritu puede dejar de dar recurso máximo: hoy una sola pieza da hasta 130 y así no sería escaso |
 | **Ya en el juego, provisional:** jaguar nuevo de Codex, con las patas unidas al cuerpo. Lo usan el Jaguar Friolento del Barú (dorado) y el Tigrillo de Ceniza (gris con brasas). Foto: `work/claude-lote29/qa/shots/jag.jpg` | CDX-ENE-02 | Si te gustan la forma y los colores |
 | **Ya en el juego, provisional:** ocho hechizos generales (Ruedo de fogón, Abran paso, Tizón, Pilón de viento, Totuma tramposa, Diablico de espejos, Cangrejo de la orilla y Garza sanadora) y el coste nuevo de todos los hechizos | PULIDO-0129 | Nombres, cifras y si el recurso se gasta a buen ritmo a nivel alto |
 | **Aspecto de las mazmorras aprobado (2026-12-29).** Queda por confirmar el tamaño de los jefes. Fotos: `work/claude-lote29/qa/shots/arte9.jpg` | MAZ-DISENO-01 | Si los jefes ya imponen o los quieres más grandes |
@@ -87,6 +88,7 @@ Solo lo que toca la rebanada del 1 al 10. Nada de esto frena el trabajo. Si algo
 - **Clic en el minimapa (MAPA-RUTA-01)**: haz clic en el minimapa para caminar hasta allí. La línea blanca de la ruta sale solo en el minimapa; en el mundo queda la marca del destino.
 - **La Cocuyera**: la cadena entera, de Chelo en la Fonda hasta el frasco del hada. Cuando estén PN1-26b y PN1-26c, también la llave, el guardián de la entrada y la salida.
 - **Rendimiento (WIN-02)**: lo primero, Villa Raspadura, que iba a 29 fps. En Windows, con `npm start` y en pantalla completa, por el pueblo y el campo. Anota dónde da tirones y cuánta memoria usa.
+- **Medidor (WIN-03)**: en Windows, `git pull origin master`, `npm ci` y `npm start`. Entra donde vaya lento, abre Opciones › Gráficos › «Qué frena el juego en este equipo» y pulsa Medir. No toques nada durante 20 segundos, pulsa Copiar y pega el texto en el chat.
 - **Hechizos libres (GCD-01)**: un ataque y enseguida una defensa o un movimiento; salen los dos.
 - **Barra de hechizos (HUD-ROJO-02/03, CLA-BAR1)**: ya no se pone roja al apuntar lejos.
 - **Creador de personaje (CLA-CR1)**: altura y complexión.

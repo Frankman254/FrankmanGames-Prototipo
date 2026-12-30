@@ -3,6 +3,7 @@
 // sólo en esta partida.
 // CHAT-02 (creador, 2026-12-27): cada línea es de un solo canal. La fila de arriba elige qué canal
 // se lee; el embudo elige qué canales salen en «Todo».
+import { resizeWatch } from '../resizeWatch';
 import {
     bubbleSeconds,
     ChatLog,
@@ -190,7 +191,7 @@ export class ChatBox {
         }
         if (typeof ResizeObserver === 'undefined') return;
         let timer = 0;
-        new ResizeObserver(() => {
+        resizeWatch(() => {
             // Al cambiar de tamaño (o al volver a verse) sigue abajo si estaba abajo.
             if (this.stick) this.lines.scrollTop = this.lines.scrollHeight;
             if (!this.el.style.width && !this.el.style.height) return;

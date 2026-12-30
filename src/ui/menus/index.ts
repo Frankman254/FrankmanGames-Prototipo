@@ -1,6 +1,8 @@
 // Punto de montaje de toda la interfaz de menús (DOM/CSS sobre el lienzo).
 // `main.ts` sólo llama a `mountMenus(factory)`: cambiar la `FakeSession` por la
 // sesión real es cambiar la fábrica que se pasa, nada más.
+import { PC_PROBE_EVENT } from '../../dev/pcProbeReport';
+import { resizeWatch } from '../resizeWatch';
 import { defaultAppearance, type Appearance } from '../../rpg/appearance';
 import type { MakeoverPart } from '../../rpg/makeover';
 import { makeoverModal } from './screens/makeover';
@@ -426,7 +428,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         const r = sysMenu.querySelector('.sys-row')?.getBoundingClientRect();
         if (r && r.width > 0) setReservedCorner({ w: window.innerWidth - r.left + 4, h: r.bottom + 4 });
     };
-    new ResizeObserver(reserveSysMenu).observe(sysMenu);
+    resizeWatch(reserveSysMenu).observe(sysMenu);
     window.addEventListener('resize', reserveSysMenu);
     function refreshSysMenuLabels(): void {
         sysMenu.setAttribute('aria-label', tr('Menú del sistema'));
@@ -1252,6 +1254,14 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     });
                 },
                 keyLabel: (a) => keys.label(a),
+                measurePc: () => {
+                    if (screen !== 'game') {
+                        toast('Se mide durante la partida', 'warn');
+                        return;
+                    }
+                    closeModals();
+                    window.dispatchEvent(new Event(PC_PROBE_EVENT));
+                },
                 editHud: () => {
                     if (screen !== 'game') {
                         toast('El HUD se edita durante la partida', 'warn');

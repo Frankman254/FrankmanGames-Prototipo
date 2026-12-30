@@ -29,6 +29,7 @@ Manos soldadas y dedos por tipo de arma en los seis héroes, carrera y paso nuev
 
 - Pasar el ratón por un icono, un enemigo, un vecino o una zona del mapa o del minimapa enseña una ficha (`src/ui/map/mapThings.ts`, `mapCard.ts`). Hay zoom con rueda y botones en todos los mapas; la Barriada y Navidad se ven con el suyo.
 - Villa Raspadura en el Mac, en desarrollo a 1920 × 1080: 49–50 fps (antes 31–35), con 788 piezas dibujadas (antes 1.621). La vegetación se agrupa en `src/render/plantStand.ts`. Sin medir en Windows (WIN-02).
+- El juego dibuja en Windows por el mismo camino que en el Mac (`src/render/gpuPath.ts`) y trae un medidor en Opciones › Gráficos. Sin medir en Windows (WIN-03).
 
 ## Estilos de la interfaz y chat (2026-12-27)
 

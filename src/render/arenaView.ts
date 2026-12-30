@@ -73,6 +73,7 @@ import { AmbientView } from './ambientView';
 import { HitPauseController } from './hitPause';
 import type { DetailDef } from '../world/detail';
 import { deferProgramDelete } from './deferProgramDelete';
+import { reuseBoneTextures, useSharedGpuPath } from './gpuPath';
 
 /** Calidad gráfica que se puede cambiar en marcha (Opciones → Gráficos). */
 export interface GraphicsQuality {
@@ -193,6 +194,8 @@ export class ArenaView {
             { preserveDrawingBuffer: false, stencil: true, powerPreference: 'high-performance' },
             true,
         );
+        useSharedGpuPath(this.engine);
+        reuseBoneTextures(this.engine._gl);
         deferProgramDelete(this.engine._gl);
         this.scene = new Scene(this.engine);
         skipDisabledMeshes(this.scene);

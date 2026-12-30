@@ -2980,3 +2980,28 @@ img.art-icon-spells {
 .opt-pages:not(.searching) .opt-card.folded {
     display: none;
 }
+
+/* Medidor de Opciones › Gráficos (WIN-03). */
+.pc-probe {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 9999;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: rgb(12 14 20 / 92%);
+    color: #f2ead6;
+}
+.pc-probe pre {
+    margin: 0 0 8px;
+    font: 14px/1.45 ui-monospace, Consolas, monospace;
+}
+.pc-probe button {
+    margin-right: 8px;
+    padding: 6px 14px;
+    border: 1px solid #c9a24a;
+    border-radius: 6px;
+    background: #2b2416;
+    color: inherit;
+    cursor: pointer;
+}

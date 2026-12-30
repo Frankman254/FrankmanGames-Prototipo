@@ -5,6 +5,7 @@
 // la regla de manos. A la derecha, la mochila con filtros (grupo, tipo y
 // rareza) y orden por criterio. Arrastrar y soltar, clic derecho para usar o
 // equipar (Mayús + clic derecho: mano izquierda) y monedas, como antes.
+import { resizeWatch } from '../resizeWatch';
 import { grouped, tr } from '../../i18n';
 import {
     BAG_FILTER_DEFAULT,
@@ -372,7 +373,7 @@ export class InventoryPanel extends Panel {
         // se queda como está hasta que cambie de verdad el tamaño de la ventana.
         let changes: number[] = [];
         let lastViewport = `${innerWidth}x${innerHeight}`;
-        this.gridObserver = new ResizeObserver(() => {
+        this.gridObserver = resizeWatch(() => {
             if (!this.isOpen) return;
             const next = this.measureGrid();
             if (next.columns === this.gridSpace.columns && next.rows === this.gridSpace.rows) return;

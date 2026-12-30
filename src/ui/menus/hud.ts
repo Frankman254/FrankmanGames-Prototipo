@@ -3,6 +3,7 @@
 // barra de hechizos con barrido de enfriamiento, pociones rápidas
 // (Q/E), estados con tiempo, retrato de la mascota y accesos a los paneles.
 // Se refresca cada fotograma con lo que dan las vistas de la sesión.
+import { resizeWatch } from '../resizeWatch';
 import { tr, trf } from '../../i18n';
 import { artIcon, gameMenuIconUrl, portraitImg, type GameMenuIconId } from './artIcons';
 import { systemIcon } from './systemIcons';
@@ -163,7 +164,7 @@ export class GameHud {
         const bar = h('div.hud-actionbar.hud-bar-zone');
         // Las pistas («Equípate») se apoyan encima de la barra, mida lo que mida: no la tapan.
         if (typeof ResizeObserver !== 'undefined')
-            new ResizeObserver(() => {
+            resizeWatch(() => {
                 const alto = bar.getBoundingClientRect().height;
                 if (alto > 0) document.documentElement.style.setProperty('--barra-alto', `${Math.round(alto)}px`);
             }).observe(bar);

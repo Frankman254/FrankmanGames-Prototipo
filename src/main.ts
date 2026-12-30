@@ -112,6 +112,7 @@ import { DamageMeter } from './sim/damageMeter';
 import { computeDamageBreakdown, type SpellDamageLine, type SpellHitData } from './sim/damageBreakdown';
 import { DamageMeterView } from './ui/dev/damageMeterView';
 import { createBench } from './dev/bench';
+import { PC_PROBE_EVENT } from './dev/pcProbeReport';
 import { LEVEL_CATALOG_FREE_SLOTS, type PresetWorld } from './dev/presets';
 import { devPresetsMenu } from './dev/presetsMenu';
 import type { DungeonSaveState, SavePlace } from './rpg/contracts';
@@ -1758,6 +1759,9 @@ const benchRunner = createBench(
     },
     { humansOnly: benchHumansOnly, assets: benchAssets, counts: benchCounts },
 );
+
+// Opciones › Gráficos › «Medir este PC» (WIN-03): el medidor se carga solo si se pide.
+window.addEventListener(PC_PROBE_EVENT, () => void import('./dev/pcProbe').then((m) => m.runPcProbe(view)));
 
 // Acceso de depuración desde la consola (sólo en `npm run dev`).
 if (import.meta.env.DEV) {

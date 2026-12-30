@@ -4,46 +4,54 @@ Dirección del creador (2026-11-15): el equipo debe ofrecer elecciones completas
 
 Las capturas de otro juego aportadas por el creador se usaron únicamente para abstraer una idea general: **al subir de nivel aumenta la variedad de líneas útiles, no solo una cifra grande**. No se copian objetos, nombres, iconos, siluetas, combinaciones exactas ni valores.
 
-## Propuesta 2026-12-29: el equivalente a PA y PM (EQ-PUNTOS-01, sin aprobar)
+## Propuesta 2026-12-29: el equivalente a PA y PM (EQ-PUNTOS-01, segunda versión, sin aprobar)
 
-Encargo del creador: «analizar la cantidad de sets y objetos equipables y hacer algunos indispensables» y «no hemos definido bien que sera el equivalente a puntos de accion y que parte del set u objeto equipable debe darlo principalmente». Su mensaje quedó cortado en «se me ocurre»: falta su idea. **Nada de esta sección está en el juego.**
+Idea del creador: «jugar con la punteria o recurso, osea en vez de un pa seria algo como 50 de punteria, y seria algo escaso que no de cualquier parte»; «cualquier parte puede dar alcance pero hay que jugar con las piezas para ponerte las que den alcance, tampoco vas a poner que todo de alcanse». Sustituye a la primera versión: se quitan los puntos de Ritmo. **Nada de esta sección está en el juego**, salvo las cifras redondas.
 
 ### Lo que hay hoy (medido en `data/rpg/`)
 
-- 1064 piezas equipables y 138 conjuntos. 246 piezas no son de conjunto, y 125 de ellas son armas.
-- Fuera de conjunto casi no hay joyas: 12 anillos y 5 amuletos en 200 niveles.
-- La reducción de enfriamiento sale sobre todo en los conjuntos de apoyo y espíritu, con 1–6 % por pieza. En amuletos solo hay tres, con 1–3 %.
-- La velocidad sale en 12 botas, con 3–4 % o de 0,2 a 1 m/s. Nada da alcance.
-- Ninguna pieza pide una característica para dar su bono, y ninguna resta nada.
-- Conclusión: hay cantidad, pero ninguna pieza que haga pensar «esa la necesito».
+- 1058 piezas equipables. Dan recurso máximo 49, y casi todas entre 20 y 50.
+- Reducción de enfriamiento: 68 piezas, con 1–6 % cada una, y una huaca con 8 %. El tope total es 50 %.
+- Alcance no da ninguna pieza, y ninguna resta ni limita nada.
+- El coste de los hechizos sube con el nivel, y la bolsa también. Sin equipo, la bolsa llena da unos cinco hechizos corrientes en cualquier nivel. Un hechizo corriente al rango máximo cuesta 50 al nivel 60, 69 al 100 y 117 al 200; el más caro del 200, 359.
+- Por eso un «PA» equivale a **un hechizo más por bolsa**: 50 de recurso al nivel 60, y unos 100 al 200.
+- **El problema:** cada punto de Espíritu da 2 de recurso, y 225 piezas dan Espíritu, hasta 65. Una sola de esas piezas ya da 130 de recurso. Con eso, 50 o 100 de puntería no sería escaso.
 
 ### Propuesta
 
-Tres puntos enteros y escasos, no porcentajes sueltos:
+| Línea | Equivale a | Cuánto | Dónde sale |
+|---|---|---|---|
+| **Recurso** (Vigor, Maná o Puntería) | PA | 50 por pieza hasta el nivel 100 y 100 en el 200, siempre cifra redonda | Pocos amuletos y anillos, alguna capa y el bono final de algunos conjuntos |
+| **Velocidad** | PM | +0,5 m/s | Botas, y pocas capas y anillos |
+| **Alcance** | Alcance | +1 m en hechizos a distancia | Cualquier ranura, pero solo en objetos elegidos: no más de 1 de cada 10 por nivel |
 
-| Punto | Equivale a | Qué hace cada punto | Pieza principal | Tope por equipo |
-|---|---|---|---|---:|
-| **Ritmo** | PA | −10 % de enfriamiento en todos los hechizos y −10 % de bloqueo entre hechizos | Amuleto | 3 |
-| **Paso** | PM | +0,5 m/s | Botas | 3 |
-| **Alcance** | Alcance | +1 m en los hechizos a distancia | Sombrero | 3 |
+1. **Que el recurso sea escaso de verdad.** El Espíritu deja de dar recurso máximo y se queda con la regeneración. Las 49 piezas actuales que dan recurso se revisan: lo conservan solo las elegidas.
+2. **El enfriamiento sigue como está**, en porcentaje y con su tope. No se añade otra línea que haga lo mismo: el recurso dice cuántos hechizos lanzas y el enfriamiento, cada cuánto repites uno.
+3. **Objetos únicos de nivel 200 que obligan a elegir:** dan algo escaso y a cambio ponen un límite a otra cosa.
+4. **Piezas con recurso, sin daño fijo.** Traen vida, sabiduría o potencia, pero el daño se busca en otra ranura.
 
-- Fuera de su pieza principal, un punto solo sale en objetos señalados y en el bono final de algunos conjuntos. Hay más fuentes que tope, y ahí está la elección.
-- La reducción de enfriamiento actual se queda como línea menor y suma con Ritmo bajo el tope de 50 % que ya existe.
-
-### Objetos señalados (nombres y cifras provisionales)
+### Objetos de prueba (nombres y cifras provisionales)
 
 | Nivel | Objeto | Da | A cambio |
 |---:|---|---|---|
-| 60 | Anillo del Repique | 1 Ritmo | casi nada más; no se llevan dos iguales |
-| 90 | Machete del Vendaval | 1 Ritmo si tienes 100 de Agilidad | sin la Agilidad es un arma normal |
-| 105 | Vara del Estero | 1 Ritmo, 1 Paso, 1 Alcance, Intelecto y Espíritu | resta Fuerza |
+| 60 | Anillo | 50 de recurso y hasta 50 de vida | Sin daño fijo; no se llevan dos iguales |
+| 200 | Anillo | 100 de recurso, hasta 300 de vida y 50 de potencia | Sin daño fijo |
+| 200 | Capa A | 100 de recurso | Tu velocidad no puede llegar al tope |
+| 200 | Capa B | +0,5 m/s | Tu recurso no puede llegar al tope |
+| 200 | Sombrero | +1 m de alcance | Menos vida que los otros sombreros de su nivel |
+
+Los topes de recurso y velocidad que usan las dos capas se fijan midiendo con equipo completo.
 
 ### Orden si se aprueba
 
-1. Los tres puntos en `src/rpg/` con sus topes, y visibles en Características.
-2. Bonos con condición y líneas negativas en objetos.
-3. Los tres objetos de prueba, medidos en duelo contra el mismo equipo sin ellos.
-4. Después, amuletos, botas y sombreros por franja, y anillos y amuletos sueltos.
+1. Espíritu sin recurso máximo y repaso de las 49 piezas, midiendo cuántos hechizos lanza cada clase antes de quedarse seca.
+2. Alcance como característica, visible en Características y en las fichas de hechizo.
+3. Límites por objeto («tu velocidad no puede pasar de…»).
+4. Los cinco objetos de prueba, en duelo contra el mismo equipo sin ellos. Después, el resto por franjas de nivel.
+
+### Cifras redondas (ya en el juego)
+
+«los maximos que dan los items son cifras redondas ejemplo 350 de vida, o 270 de vida pero nunca unos 257». Desde 20, los máximos van de 5 en 5, y la vida desde 100, de 10 en 10. Donde el redondeo pasaba de la curva de equipo (187 líneas) se redondea hacia abajo. Los mínimos no cambian. La tirada sigue pudiendo caer en 347. Se guarda en `tests/rpg/cifrasRedondas.test.ts`.
 
 ## Revisión 2026-11-18 (EQ-07)
 
