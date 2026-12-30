@@ -6,7 +6,7 @@ import { tr, trf } from '../../i18n';
 import { spellAccess } from '../spellAccess';
 import { button, clear, h } from './dom';
 import type { UiContext } from './context';
-import { loadoutIconName, loadoutIconSvg } from './loadoutIcons';
+import { loadoutIconName, loadoutIconHtml } from './loadoutIcons';
 
 /** Conjunto señalado en la caja; compartido por la mochila y el libro. */
 let selected = 0;
@@ -31,7 +31,7 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
             'aria-pressed': String(i === selected),
         });
         const mark = h('b', { text: String(i + 1) });
-        if (l?.icon) mark.innerHTML = loadoutIconSvg(l.icon);
+        if (l?.icon) mark.innerHTML = loadoutIconHtml(l.icon);
         chip.append(mark, h('span', { text: l ? l.name : tr('Vacío') }));
         chip.title = l
             ? trf('{pieces} piezas y {spells} hechizos', { pieces: l.pieces, spells: l.spells })
@@ -74,7 +74,7 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
                 title: tr(label),
                 'aria-label': tr(label),
             });
-            if (id) b.innerHTML = loadoutIconSvg(id);
+            if (id) b.innerHTML = loadoutIconHtml(id);
             else b.textContent = String(selected + 1);
             b.addEventListener('click', () => {
                 picking = false;

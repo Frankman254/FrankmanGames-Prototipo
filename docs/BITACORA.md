@@ -13,6 +13,11 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - Entrega de 18 emblemas Esmalte para elegir, ocho hechizos y sus ocho pergaminos con el mismo motivo estampado. Se conservaron los ID.
 - Validado el selector con 108 selecciones sobre tres fondos, a 20 y 24 px. Integración pedida al coordinador. Evidencia en `work/codex-iconos/cdx-ico-16/validar.log` y `selector-24px.png`.
 
+## 2026-12-29 · CDX-ICO-16 y CDX-ICO-12: 44 iconos de Codex en el juego (Claude coordinador)
+
+- Entran los 18 emblemas de «Mis conjuntos», ocho hechizos generales con sus pergaminos, y diez piezas de Guardián de las Esclusas y Nube del Barú. Los emblemas pasan de 20 a 24 px. Los conjuntos guardados conservan su icono.
+- Evidencia: `work/claude-lote29/qa/shots/w9-conj.jpg`.
+
 ## 2026-12-29 · WIN-03 y EQ-REDONDO-01: camino gráfico de Windows, medidor y cifras redondas (Claude coordinador)
 
 - Babylon apaga los bloques de uniformes en Chrome de Mac y los deja encendidos en Windows: el PC del creador dibujaba por un camino que aquí nunca se probó. Ahora los dos usan el mismo. Es una sospecha razonable, no una causa demostrada: en el Mac los dos caminos dan 120 fps en el Salón de los espejos.

@@ -3361,9 +3361,9 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.loadout-chip b svg {
-    width: 20px;
-    height: 20px;
+.loadout-chip b img {
+    width: 24px;
+    height: 24px;
     display: block;
     margin: 0 auto;
     filter: drop-shadow(0 1px 1px #000a);
@@ -3385,9 +3385,9 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     color: var(--ink);
     cursor: pointer;
 }
-.loadout-icon svg {
-    width: 20px;
-    height: 20px;
+.loadout-icon img {
+    width: 24px;
+    height: 24px;
 }
 .loadout-icon:hover,
 .loadout-icon.sel {

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
 import { Rng } from '../../src/core/rng';
-import { loadoutIconSvg } from '../../src/ui/menus/loadoutIcons';
+import { loadoutIconHtml } from '../../src/ui/menus/loadoutIcons';
 import { applyLoadout, captureLoadout, LOADOUT_ICONS, loadoutView, normalizeLoadouts } from '../../src/rpg/loadouts';
 import { EQUIP_SLOTS } from '../../src/rpg/contracts';
 import { content, hero, session } from './helpers';
@@ -100,7 +100,7 @@ describe('CONJ-01: conjuntos de equipo y barra', () => {
         expect(back.loadouts[0]?.icon).toBe('botin');
         expect(s.setLoadoutIcon(0, null).ok).toBe(true);
         expect(s.character.loadouts[0]?.icon).toBeUndefined();
-        for (const id of LOADOUT_ICONS) expect(loadoutIconSvg(id), id).toContain('<svg');
+        for (const id of LOADOUT_ICONS) expect(loadoutIconHtml(id), id).toContain('<img');
     });
 
     it('vacío, en espíritu o en combate no se cambia', () => {

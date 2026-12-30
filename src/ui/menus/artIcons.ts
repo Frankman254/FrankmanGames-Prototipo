@@ -27,6 +27,7 @@ export type ArtIconFamily =
     | 'classes'
     | 'pets'
     | 'professions'
+    | 'conjuntos'
     | 'editor';
 
 /** URL del PNG de un id, o null si no hay. */
