@@ -77,6 +77,8 @@ export class HandGrip {
     /** Postura de las manos que no llevan nada (la pone quien sabe qué clip suena). */
     private free: HandProfile | null = null;
     private drawing = false;
+    /** Peso (0-1) del giro de muñeca de carrera (`GripPose.run`). */
+    private running = 0;
 
     /** Se construye con el esqueleto en reposo (recién instanciado, antes del primer clip). */
     constructor(
@@ -192,6 +194,10 @@ export class HandGrip {
         this.drawing = on;
     }
 
+    setRunning(weight: number): void {
+        this.running = weight;
+    }
+
     setFree(profile: HandProfile | null): void {
         this.free = profile;
     }
@@ -235,8 +241,10 @@ export class HandGrip {
             if (!wq) continue;
             // Si el clip no escribió la muñeca este fotograma, sigue la del clip anterior.
             if (!hand.applied || !wq.equalsWithEpsilon(hand.applied, 1e-7)) hand.animated.copyFrom(wq);
-            Quaternion.RotationAxisToRef(hand.flexAxis, pose.wrist.flex * DEG, tmpQ);
-            Quaternion.RotationAxisToRef(hand.deviateAxis, pose.wrist.deviate * DEG, tmpQ2);
+            const flex = pose.wrist.flex + (pose.run?.flex ?? 0) * this.running;
+            const deviate = pose.wrist.deviate + (pose.run?.deviate ?? 0) * this.running;
+            Quaternion.RotationAxisToRef(hand.flexAxis, flex * DEG, tmpQ);
+            Quaternion.RotationAxisToRef(hand.deviateAxis, deviate * DEG, tmpQ2);
             hand.animated.multiplyToRef(tmpQ, wq);
             wq.multiplyToRef(tmpQ2, wq);
             hand.applied = (hand.applied ?? new Quaternion()).copyFrom(wq);

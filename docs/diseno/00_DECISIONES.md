@@ -364,3 +364,7 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 ## Decisión del creador (2026-12-29): aspecto de las mazmorras
 
 - **Mazmorras:** a «¿Te gusta el nuevo aspecto de las mazmorras?», «Sí, me gusta» (MAZ-DISENO-01, MAZ-DISENO-02). Las cifras, como el tamaño y el radio de los jefes, siguen siendo `PROPUESTA`.
+
+## Decisión del creador (2026-12-29): caminar y correr
+
+- **Marcha de los héroes:** «esta buena la carrera y correr las abc estan bien, con coforme se aumenta la velocidad se aumentaría la inclinacion asi que configuralos en franjas de velocidad segun como esta implementada en el juego la velocidad», y después «digo correr y caminar todas estan bien» (MARCHA-02). Se usan todas las variantes. Los cortes entre franjas son `PROPUESTA` visual.

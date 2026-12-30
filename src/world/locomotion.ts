@@ -26,3 +26,29 @@ export function pickGait(prev: Gait, speed: number, naturalRun: number, canWalk:
     if (prev === 'run') return r < GAIT_BAND.runExit ? 'walk' : 'run';
     return r >= GAIT_BAND.runEnter ? 'run' : 'walk';
 }
+
+/** Un estilo de marcha: su clip, la velocidad (m/s) a la que va a su ritmo y desde cuál se usa. */
+export interface Stride {
+    clip: string;
+    speed: number;
+    from: number;
+}
+
+/** Margen (fracción) que hay que rebasar para cambiar de estilo: sin él parpadearía justo en el corte. */
+export const STRIDE_MARGIN = 0.04;
+
+/**
+ * MARCHA-02 (creador, 2026-12-29): «conforme se aumenta la velocidad se aumentaría la inclinacion».
+ * Estilo que toca a `speed`, con `strides` ordenados por `from`; `prev` es el índice en uso (-1 si
+ * no había ninguno).
+ */
+export function pickStride(strides: readonly Stride[], prev: number, speed: number): number {
+    let at = 0;
+    for (let i = 1; i < strides.length; i++) {
+        const from = strides[i]!.from;
+        // Subir pide pasar el corte con holgura; bajar, quedarse por debajo con holgura.
+        const cut = prev < 0 ? from : prev >= i ? from * (1 - STRIDE_MARGIN) : from * (1 + STRIDE_MARGIN);
+        if (speed >= cut) at = i;
+    }
+    return at;
+}

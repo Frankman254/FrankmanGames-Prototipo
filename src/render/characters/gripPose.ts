@@ -14,6 +14,8 @@ export interface GripPose {
     readonly curl: Readonly<Record<Finger, readonly [number, number, number]>>;
     readonly oppose: number;
     readonly wrist: { readonly flex: number; readonly deviate: number };
+    /** Giro de muñeca que se suma al correr (MARCHA-02): con el codo doblado, lo largo daba en la cara o en el suelo. */
+    readonly run?: { readonly flex: number; readonly deviate: number };
 }
 
 /** Puño cerrado sobre un mango redondo de ~3 cm (espada, hacha, maza). */
@@ -66,6 +68,7 @@ const POLE: GripPose = {
     },
     oppose: 40,
     wrist: { flex: 0, deviate: 0 },
+    run: { flex: 0, deviate: 35 },
 };
 
 /** Varita: pinza de pulgar e índice; el resto recoge sin apretar. */
@@ -105,6 +108,7 @@ const BOW_HOLD: GripPose = {
     },
     oppose: 35,
     wrist: { flex: 0, deviate: 5 },
+    run: { flex: -30, deviate: 40 },
 };
 
 /** Mano de la cuerda: índice y corazón en gancho, anular y meñique recogidos, pulgar dentro. */

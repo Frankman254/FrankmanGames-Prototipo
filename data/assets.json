@@ -2560,38 +2560,116 @@
     "player.centinela": {
       "template": "centinela",
       "file": "assets/models/heroes_vroid/centinela.glb",
-      "runSpeed": 6.16,
-      "walkSpeed": 1.7
+      "runSpeed": 6,
+      "walkSpeed": 1.7,
+      "strides": {
+        "walk": [
+          {"clip": "Caminar_A", "speed": 1.2, "from": 0},
+          {"clip": "Caminar", "speed": 1.7, "from": 1.45},
+          {"clip": "Caminar_C", "speed": 2.15, "from": 1.9}
+        ],
+        "run": [
+          {"clip": "Correr_A", "speed": 3.8, "from": 0},
+          {"clip": "Correr", "speed": 6, "from": 5},
+          {"clip": "Correr_C", "speed": 7, "from": 6.5},
+          {"clip": "Correr_D", "speed": 8.4, "from": 7.7}
+        ]
+      }
     },
     "player.centinela_f": {
       "template": "centinela_f",
       "file": "assets/models/heroes_vroid/centinela_f.glb",
-      "runSpeed": 6.16,
-      "walkSpeed": 1.7
+      "runSpeed": 6,
+      "walkSpeed": 1.7,
+      "strides": {
+        "walk": [
+          {"clip": "Caminar_A", "speed": 1.2, "from": 0},
+          {"clip": "Caminar", "speed": 1.7, "from": 1.45},
+          {"clip": "Caminar_C", "speed": 2.15, "from": 1.9}
+        ],
+        "run": [
+          {"clip": "Correr_A", "speed": 3.8, "from": 0},
+          {"clip": "Correr", "speed": 6, "from": 5},
+          {"clip": "Correr_C", "speed": 7, "from": 6.5},
+          {"clip": "Correr_D", "speed": 8.4, "from": 7.7}
+        ]
+      }
     },
     "player.oraculo": {
       "template": "oraculo",
       "file": "assets/models/heroes_vroid/oraculo.glb",
-      "runSpeed": 6.16,
-      "walkSpeed": 1.7
+      "runSpeed": 6,
+      "walkSpeed": 1.7,
+      "strides": {
+        "walk": [
+          {"clip": "Caminar_A", "speed": 1.2, "from": 0},
+          {"clip": "Caminar", "speed": 1.7, "from": 1.45},
+          {"clip": "Caminar_C", "speed": 2.15, "from": 1.9}
+        ],
+        "run": [
+          {"clip": "Correr_A", "speed": 3.8, "from": 0},
+          {"clip": "Correr", "speed": 6, "from": 5},
+          {"clip": "Correr_C", "speed": 7, "from": 6.5},
+          {"clip": "Correr_D", "speed": 8.4, "from": 7.7}
+        ]
+      }
     },
     "player.oraculo_f": {
       "template": "oraculo_f",
       "file": "assets/models/heroes_vroid/oraculo_f.glb",
-      "runSpeed": 6.16,
-      "walkSpeed": 1.7
+      "runSpeed": 6,
+      "walkSpeed": 1.7,
+      "strides": {
+        "walk": [
+          {"clip": "Caminar_A", "speed": 1.2, "from": 0},
+          {"clip": "Caminar", "speed": 1.7, "from": 1.45},
+          {"clip": "Caminar_C", "speed": 2.15, "from": 1.9}
+        ],
+        "run": [
+          {"clip": "Correr_A", "speed": 3.8, "from": 0},
+          {"clip": "Correr", "speed": 6, "from": 5},
+          {"clip": "Correr_C", "speed": 7, "from": 6.5},
+          {"clip": "Correr_D", "speed": 8.4, "from": 7.7}
+        ]
+      }
     },
     "player.cazador": {
       "template": "cazador",
       "file": "assets/models/heroes_vroid/cazador.glb",
-      "runSpeed": 6.16,
-      "walkSpeed": 1.7
+      "runSpeed": 6,
+      "walkSpeed": 1.7,
+      "strides": {
+        "walk": [
+          {"clip": "Caminar_A", "speed": 1.2, "from": 0},
+          {"clip": "Caminar", "speed": 1.7, "from": 1.45},
+          {"clip": "Caminar_C", "speed": 2.15, "from": 1.9}
+        ],
+        "run": [
+          {"clip": "Correr_A", "speed": 3.8, "from": 0},
+          {"clip": "Correr", "speed": 6, "from": 5},
+          {"clip": "Correr_C", "speed": 7, "from": 6.5},
+          {"clip": "Correr_D", "speed": 8.4, "from": 7.7}
+        ]
+      }
     },
     "player.cazador_f": {
       "template": "cazador_f",
       "file": "assets/models/heroes_vroid/cazador_f.glb",
-      "runSpeed": 6.16,
-      "walkSpeed": 1.7
+      "runSpeed": 6,
+      "walkSpeed": 1.7,
+      "strides": {
+        "walk": [
+          {"clip": "Caminar_A", "speed": 1.2, "from": 0},
+          {"clip": "Caminar", "speed": 1.7, "from": 1.45},
+          {"clip": "Caminar_C", "speed": 2.15, "from": 1.9}
+        ],
+        "run": [
+          {"clip": "Correr_A", "speed": 3.8, "from": 0},
+          {"clip": "Correr", "speed": 6, "from": 5},
+          {"clip": "Correr_C", "speed": 7, "from": 6.5},
+          {"clip": "Correr_D", "speed": 8.4, "from": 7.7}
+        ]
+      }
     },
     "player": {
       "template": "personaje",

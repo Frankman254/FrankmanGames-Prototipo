@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-29 · MARCHA-02: caminar y correr por franjas de velocidad (Claude coordinador)
+
+- El creador aprobó todas las variantes y pidió repartirlas según la velocidad del juego. Los seis héroes traen siete clips de marcha y el juego elige por velocidad real, con margen entre franjas.
+- Palmas hacia el cuerpo también en Reposo.
+- Medido en Electron con el Cazador: el arco pasaba a 2–6 cm del centro de la cabeza al correr y ahora queda a 27–33 cm; la punta del bastón entraba 27–49 cm en el suelo y ahora va por encima. Los otros cinco héroes se revisaron en láminas, no corriendo en Electron.
+- Evidencia: `work/claude-marcha/hojas/`, `work/claude-lote29/qa/shots/ma2.jpg` y `work/claude-lote29/qa/shots/ar.jpg`.
+
 ## 2026-12-29 · CDX-ICO-12: Tulivieja, Perla de Coiba y Tambor de Azuero (Codex)
 
 - Modelados y renderizados 20 equipables en Esmalte. Comprobados en el visor de Electron a 32, 48 y 96 px. Corte acumulado de 70/132, con 62 pendientes.

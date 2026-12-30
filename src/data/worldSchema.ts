@@ -7,6 +7,7 @@ import type { Vec2 } from '../core/vec2';
 import type { AnimEventDef } from '../world/anim';
 import type { LightingDef, Rgb } from '../world/dayNight';
 import { ANIM_EVENT_TYPES, ANIM_STATES, PROCEDURAL_MODELS, type AnimState, type ProceduralModel } from '../world/rigs';
+import type { Gait, Stride } from '../world/locomotion';
 import type { FbmDef } from '../world/noise';
 import { PROP_KINDS, PROP_STYLES, SCATTER_SHAPES, flattenProps, type BiomeArea, type PropDef, type PropKind, type PropStyle, type ScatterKindDef, type ScatterShape, type VegetationDef } from '../world/scatter';
 import type { WorldBounds } from '../world/shape';
@@ -401,6 +402,8 @@ export type AssetEntry =
       /** Velocidad natural del clip de caminar, si está medida (sin ella, la de correr por la proporción
        *  de duraciones). */
       walkSpeed?: number;
+      /** Estilos de caminar y correr por franja de velocidad; vacío: el clip de `clips` para todas. */
+      strides: Partial<Record<Gait, Stride[]>>;
       /** Tope de la velocidad de reproducción de caminar y correr (sin él, el clip se acelera hasta
        *  igualar el paso del juego, aunque se vea frenético). */
       maxAnimRate: number;
@@ -565,6 +568,7 @@ export function parseAssets(raw: unknown): AssetManifest {
         yawDeg: c.num(e, 'yawDeg', { min: -360, max: 360, def: 0 }),
         runSpeed: c.num(e, 'runSpeed', { min: 0.1, max: 50 }),
         ...(e['walkSpeed'] === undefined ? {} : { walkSpeed: c.num(e, 'walkSpeed', { min: 0.1, max: 50 }) }),
+        strides: e['strides'] === undefined ? {} : readStrides(c.child('strides'), e['strides']),
         maxAnimRate: c.num(e, 'maxAnimRate', { min: 0.3, max: 50, def: 50 }),
         clips,
         events: e['events'] === undefined ? {} : readEvents(c.child('events'), e['events']),
@@ -586,6 +590,29 @@ export function parseAssets(raw: unknown): AssetManifest {
       const t = out[target];
       if (!t || t.kind !== 'gltf') list.child(id).child('classModels').fail(cls, `«${target}» no es una entrada glTF de assets`);
     }
+  }
+  return out;
+}
+
+/** Franjas de `strides`: ordenadas por `from`, y la primera desde 0 para que ninguna velocidad quede sin clip. */
+function readStrides(r: Reader, v: unknown): Partial<Record<Gait, Stride[]>> {
+  const o = r.obj(v);
+  const out: Partial<Record<Gait, Stride[]>> = {};
+  for (const gait of Object.keys(o)) {
+    if (gait.startsWith('_')) continue;
+    if (gait !== 'walk' && gait !== 'run') r.fail(gait, 'marcha desconocida (válidas: walk, run)');
+    const list = o[gait];
+    const c = r.child(gait);
+    if (!Array.isArray(list) || list.length === 0) c.fail('0', 'se esperaba al menos un estilo');
+    const strides = (list as unknown[]).map((it, i) => {
+      const ic = c.child(String(i));
+      const io = ic.obj(it);
+      return { clip: ic.str(io, 'clip'), speed: ic.num(io, 'speed', { min: 0.1, max: 50 }), from: ic.num(io, 'from', { min: 0, max: 50 }) };
+    });
+    strides.forEach((s, i) => {
+      if (i === 0 ? s.from !== 0 : s.from <= strides[i - 1]!.from) c.fail(String(i), 'los cortes `from` empiezan en 0 y van en aumento');
+    });
+    out[gait as Gait] = strides;
   }
   return out;
 }

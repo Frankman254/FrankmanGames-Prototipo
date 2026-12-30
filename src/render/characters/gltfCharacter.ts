@@ -18,6 +18,7 @@ import {
 } from '@babylonjs/core';
 import type { AssetEntry } from '../../data/worldSchema';
 import { crossedEvents, type AnimEvent } from '../../world/anim';
+import { pickStride, type Stride } from '../../world/locomotion';
 import { modelPartsFor, type BodyType, type CharacterLook } from '../../world/look';
 import type { AnimState } from '../../world/rigs';
 import type { AssetCache } from '../assetCache';
@@ -100,7 +101,15 @@ export class GltfCharacter implements CharacterModel {
     /** `playNamed` pedido antes de que el GLB terminara de cargar. */
     private pendingNamed: { clip: string; onDone?: () => void; speed?: number; loop?: boolean } | null = null;
     /** `spell`: el clip es una danza de hechizo (`spellClips`) que hace de `cast` hasta que cambie el estado. */
-    private cur: { state: AnimState; key: string; group: AnimationGroup; last: number; spell?: boolean } | null = null;
+    private cur: {
+        state: AnimState;
+        key: string;
+        group: AnimationGroup;
+        last: number;
+        spell?: boolean;
+        /** MARCHA-02: índice del estilo de `strides` que suena (-1: aún el clip general). */
+        stride?: number;
+    } | null = null;
     private fading: Array<{ group: AnimationGroup; w: number }> = [];
     private pending: { state: AnimState; opts: PlayOptions } | null = null;
     private disposed = false;
@@ -119,6 +128,7 @@ export class GltfCharacter implements CharacterModel {
     private poseObserver: Observer<Scene> | null = null;
     /** PERS-PUL-01: postura de las manos según el arma (héroes VRoid). */
     private handGrip: HandGrip | null = null;
+    private runCarry = 0;
     /** ANIM-CARGA: gestos del personaje quieto (mirar alrededor, estirarse…). */
     private rest: RestGestures | null = null;
     private readonly sceneRef: Scene;
@@ -528,7 +538,7 @@ export class GltfCharacter implements CharacterModel {
             key = 'idle';
         }
         // Una danza de hechizo sigue sonando mientras dure su estado (aviso → ataque → recuperación).
-        if (this.cur && !opts.restart && (this.cur.group === g || (this.cur.spell && this.cur.state === state))) {
+        if (this.cur && !opts.restart && (this.cur.group === g || ((this.cur.spell || this.cur.stride !== undefined) && this.cur.state === state))) {
             this.cur.group.speedRatio = opts.speed ?? 1;
             this.cur.state = state;
             return;
@@ -553,9 +563,42 @@ export class GltfCharacter implements CharacterModel {
             this.cur.group.setWeightForAllAnimatables(1);
             this.fading.push({ group: this.cur.group, w: 1 });
         }
+        // Entre marchas se conserva la fase: el pie que estaba apoyado sigue apoyado.
+        const phase = this.cur && this.strides(state) && this.strides(this.cur.state) ? this.normalized(this.cur.group) : 0;
         g.start(loop, speed, g.from, g.to, false);
+        if (phase > 0) g.goToFrame(g.from + phase * (g.to - g.from));
         g.setWeightForAllAnimatables(this.fading.length > 0 ? 0 : SOLO);
-        this.cur = { state, key, group: g, last: 0, spell };
+        this.cur = { state, key, group: g, last: phase, spell, ...(this.strides(state) ? { stride: -1 } : {}) };
+    }
+
+    private strides(state: AnimState): readonly Stride[] | undefined {
+        return state === 'walk' || state === 'run' ? this.entry.strides[state] : undefined;
+    }
+
+    /** MARCHA-02: pone el estilo que toca a esta velocidad, sin perder el paso. Devuelve su velocidad natural. */
+    private strideFor(moveSpeed: number): number | null {
+        const c = this.cur!;
+        const list = this.strides(c.state);
+        if (!list) return null;
+        const at = pickStride(list, c.stride ?? -1, moveSpeed);
+        if (at !== c.stride) {
+            const g = this.named(list[at]!.clip);
+            if (!g) return null;
+            if (g !== c.group) {
+                const { state, key, group } = c;
+                // Si aún estaba entrando, se releva sin más: fundirlo desde peso 1 daría un tirón.
+                const entering = this.fading.length > 0;
+                const last = this.normalized(group);
+                this.startGroup(g, state, key, true, 1);
+                if (entering) {
+                    this.fading = this.fading.filter((f) => f.group !== group);
+                    group.stop();
+                }
+                this.cur!.last = last;
+            }
+            this.cur!.stride = at;
+        }
+        return list[at]!.speed;
     }
 
     /**
@@ -729,7 +772,10 @@ export class GltfCharacter implements CharacterModel {
     update(dt: number, moveSpeed: number): AnimEvent[] {
         const out: AnimEvent[] = [];
         if (!this.cur) return out;
-        const c = this.cur;
+        let c = this.cur;
+        const carry = c.state === 'run' && !this.gesture && !this.pose ? 1 : 0;
+        this.runCarry += (carry - this.runCarry) * Math.min(1, dt * 10);
+        this.handGrip?.setRunning(this.runCarry);
         this.rest?.update(dt, c.state === 'idle' && !this.gesture && !this.pose);
         // Con un clip suelto en curso, el grupo base solo cede su peso (`blendGesture`):
         // el gesto termina solo (no en bucle) y devuelve el peso al estado base.
@@ -745,7 +791,10 @@ export class GltfCharacter implements CharacterModel {
             // mismo paso más lento, así que su velocidad natural es la proporción de
             // duraciones (medido en los GLB: 0,667 s correr / 1,067 s caminar). Sin
             // clip propio (c.key==='run') sigue valiendo la regla antigua.
-            const natural = c.key === 'walk' && this.groups.has('walk') ? this.walkSpeed : this.entry.runSpeed;
+            const natural =
+                this.strideFor(moveSpeed) ??
+                (c.key === 'walk' && this.groups.has('walk') ? this.walkSpeed : this.entry.runSpeed);
+            c = this.cur;
             c.group.speedRatio = Math.min(this.entry.maxAnimRate, Math.max(0.3, moveSpeed / natural));
         }
         const curW = this.fadePrevious(dt, 1);
