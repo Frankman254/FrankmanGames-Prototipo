@@ -120,8 +120,9 @@ describe('T05: matriz categoría × franja', () => {
             ),
         }));
         // Las rutas `route_*` son mono-elementales por diseño (EQ-07 les da ocho piezas).
+        // Los bloques intermedios `mid_*` también: el creador los pidió «de cada elemento» (2026-12-30).
         const late = setsWithPieces.filter(
-            (s) => !s.id.startsWith('route_') && s.pieces.length >= 5 && s.pieces.every((p) => p.level >= 50),
+            (s) => !/^(route|mid)_/.test(s.id) && s.pieces.length >= 5 && s.pieces.every((p) => p.level >= 50),
         );
         expect(late.length, 'sets de 5 piezas en franja alta').toBeGreaterThanOrEqual(2);
         for (const s of late) expect(s.elements.size, `set ${s.id}: multielemental`).toBeGreaterThanOrEqual(2);

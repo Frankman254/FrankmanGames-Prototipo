@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · EQ-HUECOS-01: los conjuntos que faltaban (Claude coordinador)
+
+- 355 piezas en 41 conjuntos: Potencia, cuatro y cinco elementos, cinco bloques intermedios, y faja y capa con recurso. Ninguna pieza anterior cambia.
+- Las vende el herrero; las de nivel 105 o más también caen en la isla de Navidad, con la misma probabilidad de equipo.
+- Se midió con las tres clases y se bajaron la potencia y el crítico del primer borrador. Cifras en `diseno/07_EQUIPO_Y_CONJUNTOS.md`.
+- Iconos prestados hasta CDX-ICO-17. El modelo 3D que se ve puesto también es prestado (`models` en `itemArt.json`): sin él, 141 armas, sombreros y capas salían sin su figura.
+- Evidencia: `work/claude-lote29/qa/sets_*.txt`, `qa/antes/`, `qa/shots/hu*.jpg`.
+
 ## 2026-12-30 · LOTE-1230: entregas de Codex, conjuntos en la barra y mínimos redondos (Claude coordinador)
 
 - **Codex, integrado:** las seis pantallas de carga aprobadas, al azar en el arranque y los viajes; los 52 iconos que faltaban (132 de 132) y dos retoques; y seis prendas ajustadas a los héroes: velo, sayo y bastón de la Tulivieja, boina y mochila de Coiba y tambor de Azuero.

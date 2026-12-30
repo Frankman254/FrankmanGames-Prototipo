@@ -25,9 +25,11 @@ describe('JL-15: iconos de objetos', () => {
       (k: string) => !k.startsWith('_'),
     );
 
+    // EQ-HUECOS-01: una pieza nueva puede tomar prestado un PNG que existe, si está declarado en itemArt.json.
+    const borrowed: Record<string, string> = readJson('rpg/itemArt.json').art;
     const missing: string[] = [];
     for (const id of itemIds) {
-      const iconPath = join(ICONS, id + '.png');
+      const iconPath = join(ICONS, (borrowed[id] ?? id) + '.png');
       if (!existsSync(iconPath)) {
         missing.push(id);
       }
@@ -57,6 +59,15 @@ describe('JL-15: iconos de objetos', () => {
     }
 
     expect(missing, `Objetos sin icono:\n${missing.join('\n')}`).toHaveLength(0);
+  });
+
+  it('los iconos prestados son de piezas que existen y aún no tienen el suyo', () => {
+    const items = readJson('rpg/items.json').items;
+    const borrowed: Record<string, string> = readJson('rpg/itemArt.json').art;
+    const stale = Object.entries(borrowed).filter(
+      ([id, from]) => !items[id] || !items[from] || borrowed[from] || existsSync(join(ICONS, id + '.png')),
+    );
+    expect(stale).toEqual([]);
   });
 
   it('no hay iconos huérfanos (opcional, informativo)', () => {

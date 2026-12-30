@@ -4710,6 +4710,1941 @@
           ]
         }
       ]
+    },
+    "mid_105_earth": {
+      "name": "de Valle de Antón: Tierra Labrada",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_fire": {
+      "name": "de Valle de Antón: Fogón Vivo",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_air": {
+      "name": "de Valle de Antón: Brisa Alta",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_water": {
+      "name": "de Valle de Antón: Marea Clara",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_frost": {
+      "name": "de Valle de Antón: Sereno Frío",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_lightning": {
+      "name": "de Valle de Antón: Relámpago Lejano",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_earth": {
+      "name": "de Isla Iguana: Tierra Labrada",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_fire": {
+      "name": "de Isla Iguana: Fogón Vivo",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_air": {
+      "name": "de Isla Iguana: Brisa Alta",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_water": {
+      "name": "de Isla Iguana: Marea Clara",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_frost": {
+      "name": "de Isla Iguana: Sereno Frío",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_lightning": {
+      "name": "de Isla Iguana: Relámpago Lejano",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_earth": {
+      "name": "de Cerro Hoya: Tierra Labrada",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_fire": {
+      "name": "de Cerro Hoya: Fogón Vivo",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_air": {
+      "name": "de Cerro Hoya: Brisa Alta",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_water": {
+      "name": "de Cerro Hoya: Marea Clara",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_frost": {
+      "name": "de Cerro Hoya: Sereno Frío",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_lightning": {
+      "name": "de Cerro Hoya: Relámpago Lejano",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_earth": {
+      "name": "de Río Sambú: Tierra Labrada",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_fire": {
+      "name": "de Río Sambú: Fogón Vivo",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_air": {
+      "name": "de Río Sambú: Brisa Alta",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_water": {
+      "name": "de Río Sambú: Marea Clara",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_frost": {
+      "name": "de Río Sambú: Sereno Frío",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_lightning": {
+      "name": "de Río Sambú: Relámpago Lejano",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_earth": {
+      "name": "de Punta Burica: Tierra Labrada",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_fire": {
+      "name": "de Punta Burica: Fogón Vivo",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_air": {
+      "name": "de Punta Burica: Brisa Alta",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_water": {
+      "name": "de Punta Burica: Marea Clara",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_frost": {
+      "name": "de Punta Burica: Sereno Frío",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_lightning": {
+      "name": "de Punta Burica: Relámpago Lejano",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        }
+      ]
+    },
+    "pot_065_power": {
+      "name": "del Trapiche Viejo",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "pot_085_power": {
+      "name": "de la Caldera",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "pot_105_power": {
+      "name": "del Tambor Mayor",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "pot_125_power": {
+      "name": "de la Fragua Honda",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    "pot_145_power": {
+      "name": "de la Marejada",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    "pot_165_power": {
+      "name": "del Cerro Tute",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    "pot_185_power": {
+      "name": "de Punta Mala",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        }
+      ]
+    },
+    "tetra_160_vientos": {
+      "name": "de los Cuatro Vientos",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            }
+          ]
+        }
+      ]
+    },
+    "penta_160_quebradas": {
+      "name": "de las Cinco Quebradas",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            }
+          ]
+        }
+      ]
+    },
+    "tetra_200_esquinas": {
+      "name": "de las Cuatro Esquinas",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            }
+          ]
+        }
+      ]
+    },
+    "penta_200_tambores": {
+      "name": "de los Cinco Tambores",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            }
+          ]
+        }
+      ]
     }
   }
 }

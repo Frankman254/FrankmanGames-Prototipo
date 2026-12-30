@@ -12,10 +12,17 @@ import {
 } from '../../rpg/appearance';
 import type { Character } from '../../rpg/character';
 import type { CharacterSex } from '../../rpg/contracts';
+import itemArt from '../../../data/rpg/itemArt.json';
 import { lookFor, lookKey, withGear, type CharacterLook } from '../../world/look';
 
 /** Huecos del cuerpo que se ven puestos si el objeto tiene modelo a medida (EQ-10). */
 const BODY_SLOTS = ['chest', 'waist', 'hands', 'feet', 'amulet', 'ring1', 'ring2'] as const;
+
+/** Piezas que se ven puestas con el modelo de otra mientras no tienen el suyo (EQ-HUECOS-01). */
+const BORROWED: Readonly<Record<string, string>> = itemArt.models;
+export function modelItem(id: string | null): string | null {
+    return id === null ? null : (BORROWED[id] ?? id);
+}
 
 export interface PlayerChars {
     assets: AssetManifest;
@@ -103,10 +110,10 @@ export function lookSpecFor(ch: PlayerLookInput, chars: PlayerChars): PlayerLook
     const look = withGear(
         lookFor(base.looks, fem && base.looks?.[`${classId}_f`] ? `${classId}_f` : classId),
         base.gear,
-        ch.weapon,
-        ch.offhand,
+        modelItem(ch.weapon),
+        modelItem(ch.offhand),
         ch.kindOf,
-        ch.worn,
+        { head: modelItem(ch.worn.head), back: modelItem(ch.worn.back), body: ch.worn.body.map(modelItem) },
     );
     look.face = chosen.face;
     look.hairCut = chosen.hair;

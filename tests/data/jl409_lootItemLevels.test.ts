@@ -13,8 +13,9 @@ const tables = (raw.loot as { tables: Record<string, LootTableSource> }).tables;
 
 const TONIC_EXCEPTIONS = 60;
 const NAVIDAD_EXCEPTIONS = 78;
-// De nivel 145 a 200 aún no hay piezas propias: sueltan las más altas que existen.
-const ISLA_EXCEPTIONS = 934;
+// Eran 934. EQ-HUECOS-01 (creador, 2026-12-30: «Sí, créalos») añade a esas mismas tablas los conjuntos de 85 a 200,
+// y cada tabla la comparten enemigos de niveles distintos: 577 más. La huella de los demás enemigos no cambia.
+const ISLA_EXCEPTIONS = 1511;
 
 describe('JL-409: nivel de los objetos de botín', () => {
     it('mantiene identificadas todas las excepciones al margen de ±5', () => {

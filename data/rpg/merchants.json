@@ -3073,6 +3073,1426 @@
         {
           "itemId": "wood_guayacan",
           "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_head",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_back",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_head",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_back",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_head",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_back",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_head",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_back",
+          "quantity": null
+        },
+        {
+          "itemId": "aguatero_belt",
+          "quantity": null
+        },
+        {
+          "itemId": "campanario_cape",
+          "quantity": null
         }
       ]
     },
@@ -5419,6 +6839,1426 @@
         },
         {
           "itemId": "cotton_boll",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_105_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_125_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_145_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_165_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_earth_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_fire_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_air_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_water_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_frost_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_head",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_lightning_back",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_sword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_axe",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_mace",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_greatsword",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_hammer",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_spear",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_dagger",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_bow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_crossbow",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_staff",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_wand",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_orb",
+          "quantity": null
+        },
+        {
+          "itemId": "mid_185_shield",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_065_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_085_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_105_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_125_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_145_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_165_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_ring",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_amulet",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_waist",
+          "quantity": null
+        },
+        {
+          "itemId": "pot_185_power_back",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_head",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_160_vientos_back",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_head",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_160_quebradas_back",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_head",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "tetra_200_esquinas_back",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_head",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_chest",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_hands",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_feet",
+          "quantity": null
+        },
+        {
+          "itemId": "penta_200_tambores_back",
+          "quantity": null
+        },
+        {
+          "itemId": "aguatero_belt",
+          "quantity": null
+        },
+        {
+          "itemId": "campanario_cape",
           "quantity": null
         }
       ]

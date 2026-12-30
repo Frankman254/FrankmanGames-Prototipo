@@ -71,16 +71,28 @@ Creador, 2026-12-29: «Sí, pruébalo», a quitar al Espíritu el recurso máxim
 
 «los maximos que dan los items son cifras redondas ejemplo 350 de vida, o 270 de vida pero nunca unos 257». Desde 20, los máximos van de 5 en 5, y la vida desde 100, de 10 en 10. Donde el redondeo pasaba de la curva de equipo (187 líneas) se redondea hacia abajo. El 2026-12-30 se redondearon igual los mínimos (1351 líneas, al valor redondo más cercano: la media no cambia) y la carga de cinco cinturones. La tirada sigue pudiendo caer en 347. Se guarda en `tests/rpg/cifrasRedondas.test.ts`.
 
-### Huecos del catálogo (revisión del 2026-12-30, `PROPUESTA`)
+### Huecos del catálogo (EQ-HUECOS-01, 2026-12-30, `PROPUESTA`)
 
-1064 equipables y 138 conjuntos.
+El creador preguntó si había piezas «cada 5 lvl», «de cada elemento», «de potencia» y de «bi, tri, cuadra y quintuple elemento». Faltaban y dijo «Sí, créalos». Se añadieron 355 piezas en 41 conjuntos sin tocar ninguna anterior: 1.419 equipables y 179 conjuntos.
 
-- **Niveles.** Cada 20 niveles hay un bloque completo de 70 a 99 piezas, con los diez huecos y los seis elementos: 11-15, 31-35, 51-55… hasta 191-195. Entre bloques hay de 1 a 16 piezas. No hay ninguna en 101-110, 121-125, 136-140, 146-150, 161-165, 181-185 ni 196-200.
-- **Elementos por conjunto.** 60 de uno, 15 de dos (hasta el nivel 144) y 8 de tres (hasta el 192). Ninguno de cuatro ni de cinco. Ninguna pieza lleva más de tres.
-- **Potencia.** No hay un conjunto propio. La dan los 10 de precisión y, como bono, el de Cazador del Darién y el de la Tulivieja.
-- **Recurso.** Máximo de recurso: Pollera, Bocas y los de espíritu desde la banda 3, más tres piezas sueltas. Las togas de Istmo y de Cromo ocupan la pechera, igual que los de espíritu, y no se combinan con ellos.
+| Familia | Niveles | Qué da y qué cede |
+|---|---|---|
+| Bloques intermedios | 105, 125, 145, 165 y 185 | Seis elementos con ocho prendas cada uno, doce armas y escudo. Cifras entre las de las dos rutas vecinas; ceden un 15 % de vida por crítico en los guantes |
+| Potencia | 65, 85, 105… 185 | Anillo, amuleto, cinturón y capa. Sirve a cualquier elemento, con la mitad de lo que daría la primaria y la mitad de daño fijo, a todos los elementos (EQ-07). Combina con las armaduras de Ánimo, Precisión o de varios elementos |
+| Cuatro y cinco elementos | 160 y 200 | Cinco prendas. Cada primaria al 50 % (cuatro) o 40 % (cinco) de la de un solo elemento; daño fijo y vida completos, y Hallazgo por ser también de agua, como pide EQ-07 |
+| Recurso | 125 y 185 | Faja del aguatero (+50) y Capa del campanario (+100). Poca potencia y sin daño fijo |
 
-Propuesta, por orden: un conjunto de Potencia por banda desde el nivel 60; uno de cuatro elementos y uno de cinco al 160 y al 200; un bloque intermedio cada 20 niveles (105, 125, 145, 165, 185) con los diez huecos; y un cinturón y una capa con recurso, que sí combinan con los de espíritu.
+**Medido** con un jugador simulado contra cinco enemigos de su nivel, seis peleas por caso. El simulado usa hechizos de varios elementos, así que favorece la Potencia:
+
+- Los bloques intermedios pegan como la ruta siguiente, entre un 8 % menos y un 16 % más según la clase, con menos vida.
+- Al 200, armadura de Precisión con joyas de Potencia pega entre un 7 y un 17 % más que con joyas de un elemento. Con el primer borrador llegaba al 33 % y se bajó. La armadura de Precisión ya era la que más pegaba (57–85 % sobre la ruta) y no se tocó.
+- Cinco elementos con Potencia pega entre un 14 y un 59 % más que la ruta completa del 192, y menos que Precisión.
+- La regla de enfriamiento ≥ daño ÷ 60 se cumple sin cambiar hechizos, pero justa: Estuario helado va en 15,43 de 15,5. Más equipo de nivel 200 obligará a alargarlo.
+- Con todas las piezas de recurso se suman 300 puntos: 957 en la Vanguardia, 997 en el Cazador y 1.057 en la Tejedora.
+
+**Dónde se consiguen:** el herrero las vende todas. Las de nivel 105 o más caen también en la isla de Navidad; la probabilidad de que caiga equipo es la misma, repartida entre más piezas. Hasta que Codex haga los suyos (CDX-ICO-17), usan el icono de una pieza parecida. Puestas en el héroe se ven con el modelo 3D de esa misma pieza.
+
+**Sigue faltando:** entre un bloque y otro (por ejemplo, 116–124) hay muy pocas piezas.
 
 ## Revisión 2026-11-18 (EQ-07)
 

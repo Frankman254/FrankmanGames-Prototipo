@@ -392,4 +392,5 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Conjuntos:** «los conjuntos deben poder ser arrastrados a el apartado de objetos para poder cambiarlo ingame».
 - **Cifras:** pregunta si todo está «con cifras redondas como maximos y minimos». Los mínimos también pasan a redondos.
 - **Pantallas de carga:** aprobadas las seis de Codex, elegibles. El icono y el nombre del ejecutable siguen pendientes de la prueba en Windows.
-- **Sin decidir:** el bloqueo entre hechizos a 0,1 s (pregunta «que pasa si el enfriamiento global lo ponemos a 0.1 seg?») y los conjuntos nuevos de Potencia y de cuatro y cinco elementos.
+- **Sin decidir:** el bloqueo entre hechizos a 0,1 s (pregunta «que pasa si el enfriamiento global lo ponemos a 0.1 seg?»).
+- **Conjuntos que faltaban:** a «¿Creo los conjuntos y niveles que faltan, con cifras a prueba?», «Sí, créalos» (EQ-HUECOS-01). Es una prueba: cifras y nombres son `PROPUESTA`.

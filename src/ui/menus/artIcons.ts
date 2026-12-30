@@ -3,6 +3,10 @@
 // `assets/icons/<familia>/<id>.png`. Si un id no tiene PNG, quien llama dibuja el de siempre
 // (SVG por código o emoji). No se recolorean: rareza, cantidad o duración son capas de interfaz.
 import { tr } from '../../i18n';
+import itemArt from '../../../data/rpg/itemArt.json';
+
+/** Piezas que toman prestado el PNG de otra mientras no tienen el suyo (EQ-HUECOS-01). */
+const BORROWED: Record<string, string> = itemArt.art;
 const FILES: Record<string, string> = import.meta.glob('/assets/icons/*/*.png', {
     query: '?url',
     import: 'default',
@@ -32,7 +36,9 @@ export type ArtIconFamily =
 
 /** URL del PNG de un id, o null si no hay. */
 export function artIconUrl(family: ArtIconFamily, id: string): string | null {
-    return FILES[`/assets/icons/${family}/${id}.png`] ?? null;
+    const own = FILES[`/assets/icons/${family}/${id}.png`];
+    if (own || family !== 'items') return own ?? null;
+    return FILES[`/assets/icons/items/${BORROWED[id]}.png`] ?? null;
 }
 
 /** `<img>` listo para `innerHTML`, o null si no hay PNG para ese id. */

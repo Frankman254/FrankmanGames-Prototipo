@@ -51,10 +51,12 @@ describe('EQ-07: contrato del equipo', () => {
         expect(bad).toEqual([]);
     });
 
-    it('las primarias de una pieza son de elementos distintos y como mucho tres', () => {
+    it('las primarias de una pieza son de elementos distintos y como mucho cinco', () => {
         for (const i of gear) {
             const p = lines(i).filter((s) => PRIMARIES.includes(s));
-            expect(p.length, i.id).toBeLessThanOrEqual(3);
+            // Creador, 2026-12-30: «hay sets bi, tri, cuadra y quintuple elemento?» y «Sí, créalos».
+            const most = /^(tetra|penta)_/.test(i.id) ? 5 : 3;
+            expect(p.length, i.id).toBeLessThanOrEqual(most);
         }
     });
 
@@ -71,7 +73,9 @@ describe('EQ-07: contrato del equipo', () => {
                 lines(i).some((s) => PRIMARIES.includes(s)),
                 i.id,
             ).toBe(false);
-            expect(lines(i), i.id).toContain('elementalDamage');
+            // Creador, 2026-12-29: las piezas de recurso «no dan daños fijos».
+            if (lines(i).includes('maxResource')) expect(lines(i), i.id).not.toContain('elementalDamage');
+            else expect(lines(i), i.id).toContain('elementalDamage');
         }
     });
 
@@ -80,7 +84,7 @@ describe('EQ-07: contrato del equipo', () => {
         for (const i of gear) {
             const factor = curveDoc.slotFactor[i.slot as keyof typeof curveDoc.slotFactor] ?? 1;
             const nPrim = lines(i).filter((s) => PRIMARIES.includes(s)).length;
-            const share = curveDoc.elementShare[String(Math.max(1, nPrim)) as '1' | '2' | '3'];
+            const share = curveDoc.elementShare[String(Math.max(1, nPrim)) as keyof typeof curveDoc.elementShare];
             for (const r of i.rolls) {
                 if (!curveOf(r.stat)) continue;
                 const part = PRIMARIES.includes(r.stat) ? share : 1;

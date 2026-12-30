@@ -165,7 +165,9 @@ describe('iconos de arte (Codex)', () => {
         const { artIconIds } = await import('../../src/ui/menus/artIcons');
         const { spellIcon, statusIcon } = await import('../../src/ui/menus/icons');
         const items = new Set(artIconIds('items'));
-        expect(items).toEqual(new Set(Object.keys(game.items)));
+        // Préstamo declarado hasta que Codex dibuje el propio (CDX-ICO-17); jl15_itemIcons vigila que ninguno sobre.
+        const { art } = JSON.parse(readFileSync('data/rpg/itemArt.json', 'utf8')) as { art: Record<string, string> };
+        expect(new Set([...items, ...Object.keys(art)])).toEqual(new Set(Object.keys(game.items)));
         for (const d of Object.values(game.items)) expect(itemIcon(d), d.id).toContain('art-icon');
         const sps = new Set(artIconIds('spells'));
         for (const sp of Object.values(game.spells)) expect(spellIcon(sp), sp.id).toContain('art-icon');
