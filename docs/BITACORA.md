@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · AUD-VOZ-01: voces en el juego (Claude)
+
+- Entran las voces que el creador aprobó: Vanguardia hombre y mujer, Tejedor, Cazador y 95 enemigos. Suenan al pegar, al recibir daño y al caer. Los golpes básicos llevan voz seis de cada diez veces.
+- En una pelea en Electron sonaron ataque, queja y caída, y un comejen sin voz conservó el sonido anterior.
+- Las 14 voces por ajustar tienen dos opciones cada una en `work/claude-aud-voces/voces_ab.html`.
+- Evidencia: `work/claude-aud-integrar/qa/voz2.js`.
+
 ## 2026-12-29 · EQ-PUNTOS-01, paso 1: recurso escaso a prueba (Claude coordinador)
 
 - El Espíritu deja de dar recurso máximo. Lo dan tres piezas y algunos conjuntos. La bolsa base sube un poco para que sigan cabiendo cinco hechizos medios al nivel 200. Dos esperas del Cazador suben por la regla de daño ÷ 60.

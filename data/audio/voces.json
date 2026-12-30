@@ -1,0 +1,16 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "Voces de esfuerzo y daño (AUD-VOZ-01). Grabaciones en assets/audio/voces/heroes/<banco>/ y enemigos/<arquetipo>_<0|1>/ (0 y 1: las dos voces, hombre y mujer, de un mismo enemigo; cada individuo se queda con una). Gestos: golpe, fuerte y hechizo (héroe), ataca (enemigo), dano y cae. Sin banco suena la receta de siempre. chance = parte de los golpes básicos que llevan voz; cooldown en segundos por personaje; gap = segundos mínimos entre dos voces de enemigos; loadRange = metros a los que se carga la voz de un enemigo; maxBanks = voces de enemigo decodificadas a la vez.",
+  "heroes": {
+    "ember_vanguard": { "masculino": "vanguardia_m", "femenino": "vanguardia_f" },
+    "storm_weaver": { "masculino": "tejedora_m", "femenino": "tejedora_f" },
+    "mangrove_hunter": { "masculino": "cazador_m", "femenino": "cazador_f" }
+  },
+  "gain": { "hero": 1, "enemy": 0.9 },
+  "vary": { "pitch": 0.04, "gain": 0.08 },
+  "basicChance": 0.6,
+  "cooldown": { "attack": 1.2, "hurt": 0.6 },
+  "gap": 0.09,
+  "loadRange": 34,
+  "maxBanks": 20
+}

@@ -31,6 +31,7 @@ import { ambienceLayers, approachLayers, pondDistance, type AmbienceLayers } fro
 import { ambienceMix, moodTargets } from './score';
 import { StingerPlayer, dangerCrossed } from './stingers';
 import { ContextMusicPlayer, isOpenWorldContext, musicContext, type MusicContext } from './contextMusic';
+import { REPLACED, VoicePlayer, enemyBank, voiceFor } from './voices';
 import type { UiSoundEvent } from '../ui/menus/uiSound';
 import type { MenuScreen } from '../ui/menus';
 import { soundLevels, type SoundChannel } from '../ui/menus/saveStore';
@@ -89,6 +90,9 @@ export class AudioDirector {
     ambienceLayers: AmbienceLayers | null = null;
     contextMusic: ContextMusicPlayer | null = null;
     stingers: StingerPlayer | null = null;
+    /** AUD-VOZ-01: voces del héroe y de los enemigos. */
+    voices: VoicePlayer | null = null;
+    private voicesAt = -Infinity;
     private healthFrac = 1;
     private vol: VolumeOptions = { volume: 1, musicVolume: 1, sfxVolume: 1, ambienceVolume: 1, uiVolume: 1 };
     private footsteps = 0;
@@ -199,6 +203,7 @@ export class AudioDirector {
             const music = this.contextMusic;
             this.stingers = new StingerPlayer(this.engine, (seconds) => music.duck(seconds));
             this.stingers.preload();
+            this.voices = new VoicePlayer(this.engine);
             // Mientras se decodifican (o si fallan) suenan las recetas sintetizadas.
             void loadSamples(ctx, this.data.sfx).then((m) => {
                 if (!this.audioUnavailable) this.samples = m;
@@ -239,6 +244,7 @@ export class AudioDirector {
         this.ambienceBeds = null;
         this.contextMusic = null;
         this.stingers = null;
+        this.voices = null;
         this.localMusic = null;
         this.samples.clear();
         this.steps.clear();
@@ -284,13 +290,45 @@ export class AudioDirector {
     onEvents(world: World, events: readonly GameEvent[]): void {
         if (!this.engine || events.length === 0) return;
         const ctx = this.cueContext(world);
+        // Quien cae en este mismo cuadro no se queja además del último golpe.
+        const falling = new Set(events.flatMap((e) => (e.type === 'enemyDeath' ? [e.enemyId] : [])));
+        const heroFalls = events.some((e) => e.type === 'playerDeath');
         for (const e of events) {
-            for (const c of cuesForEvent(e, ctx)) this.play(c, world);
+            const voiced = this.voice(e, world, ctx, falling, heroFalls);
+            for (const c of cuesForEvent(e, ctx)) if (!voiced || !REPLACED.has(c.sound)) this.play(c, world);
             // Avisos musicales: derrota al morir; victoria al vencer a un guardián o limpiar el lugar.
             if (e.type === 'playerDeath') this.stingers?.play('defeat');
             else if (e.type === 'outcome' && e.outcome === 'victory') this.stingers?.play('victory');
             else if (e.type === 'enemyDeath' && world.enemies.get(e.enemyId)?.guardian) this.stingers?.play('victory');
         }
+    }
+
+    /** Voz del suceso. Devuelve true si ese personaje tiene voz lista (aunque esta vez calle): entonces sobra la receta. */
+    private voice(
+        e: GameEvent,
+        world: World,
+        ctx: CueContext,
+        falling: ReadonlySet<number>,
+        heroFalls: boolean,
+    ): boolean {
+        const v = this.voices;
+        const cue = v && voiceFor(e, ctx.playerId);
+        if (!v || !cue) return false;
+        const bank = this.voiceBank(world, cue.who);
+        if (!bank || !v.ready(bank)) return false;
+        if (cue.gesture === 'dano' && (cue.who === null ? heroFalls : falling.has(cue.who))) return true;
+        const at = cue.who === null ? null : ctx.positionOf(cue.who);
+        const p = world.player.pos;
+        const yawDeg = this.m.view.rig.viewYawDeg;
+        v.play(bank, cue, at ? spatialize({ x: p.x, z: p.y, yawDeg }, at.x, at.z, this.data.mix.spatial) : {});
+        return true;
+    }
+
+    private voiceBank(world: World, who: number | null): string | null {
+        if (!this.voices) return null;
+        if (who === null) return this.voices.heroBank(world.character.classDef.id, world.character.sex);
+        const en = world.enemies.get(who);
+        return en ? enemyBank(this.voices.banks, en.def.id, en.id) : null;
     }
 
     private onSession(e: SessionEvent): void {
@@ -415,8 +453,15 @@ export class AudioDirector {
         let alerted = 0;
         let nearest: { x: number; y: number } | null = null;
         let nearestD = Infinity;
+        // Las voces de los de cerca se piden dos veces por segundo: no hace falta en cada cuadro.
+        const voices = now - this.voicesAt > 500 ? this.voices : null;
+        if (voices) {
+            this.voicesAt = now;
+            voices.want(this.voiceBank(world, null));
+        }
         for (const e of world.enemies.list) {
             const d = Math.hypot(e.pos.x - p.x, e.pos.y - p.y);
+            if (voices && d < voices.def.loadRange) voices.want(enemyBank(voices.banks, e.def.id, e.id));
             if (d > md.threatRange || !ALERTED.has(e.state)) continue;
             alerted++;
             if (ENGAGED.has(e.state)) engaged++;
