@@ -97,6 +97,10 @@ try {
         mobile: false,
     });
 
+    // Las postales por zona son del estilo clásico; el de serie es ahora una escena animada distinta cada vez.
+    await cdp('Page.addScriptToEvaluateOnNewDocument', {
+        source: `localStorage.setItem('frankmangames.options', JSON.stringify({ ...JSON.parse(localStorage.getItem('frankmangames.options') ?? '{}'), loadingStyle: 'clasico', loadingMotion: 'propia' }))`,
+    });
     const results = [];
     for (const testCase of CASES) {
         const { zone, expected } = testCase;

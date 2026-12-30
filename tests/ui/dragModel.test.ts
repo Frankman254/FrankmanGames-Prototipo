@@ -18,6 +18,17 @@ describe('modelo de arrastre', () => {
         expect(fitsSlot({ slot: null }, 'weapon')).toBe(false);
     });
 
+    it('conjunto → barra de objetos lo fija; sacarlo de la barra lo quita', () => {
+        const chip = { kind: 'loadout', index: 2 } as const;
+        const pinned = { ...chip, pin: 4 };
+        expect(resolveDrop(chip, { kind: 'itembar', index: 4 }, def)).toEqual({ op: 'pinLoadout', slot: 4, index: 2 });
+        expect(resolveDrop(pinned, { kind: 'itembar', index: 4 }, def)).toEqual({ op: 'none' });
+        expect(resolveDrop(pinned, { kind: 'trash' }, def)).toEqual({ op: 'pinLoadout', slot: 4, index: null });
+        expect(resolveDrop(chip, { kind: 'trash' }, def)).toEqual({ op: 'none' });
+        expect(resolveDrop(chip, { kind: 'inventory', index: 0 }, def)).toEqual({ op: 'none' });
+        expect(resolveDrop({ kind: 'inventory', index: 0, uid: 'potion' }, { kind: 'itembar', index: 0 }, def)).toEqual({ op: 'none' });
+    });
+
     it('mochila → mochila mueve; al mismo hueco no hace nada', () => {
         expect(
             resolveDrop({ kind: 'inventory', index: 2, uid: 'sword' }, { kind: 'inventory', index: 5 }, def),

@@ -2717,7 +2717,8 @@ img.art-icon-spells {
     min-height: 20px;
     height: auto;
 }
-.hud-itembar.folded .hud-itembar-slots {
+/* Plegada, se abre sola mientras se arrastra un conjunto hacia ella. */
+body:not([data-drag='loadout']) .hud-itembar.folded .hud-itembar-slots {
     display: none;
 }
 .hud-itembar-fold {
@@ -3004,4 +3005,18 @@ img.art-icon-spells {
     background: #2b2416;
     color: inherit;
     cursor: pointer;
+}
+
+/* Conjunto fijado en la barra de objetos. */
+.item-slot.loadout-slot .icon {
+    display: grid;
+    place-items: center;
+}
+.item-slot.loadout-slot.active {
+    outline: 2px solid var(--gold, #e3b65c);
+    outline-offset: -2px;
+}
+.loadout-num {
+    font-size: 1.35em;
+    line-height: 1;
 }

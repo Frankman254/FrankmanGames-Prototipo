@@ -7,12 +7,15 @@ export type DragSource =
     | { kind: 'inventory'; index: number; uid: string }
     | { kind: 'equipment'; slot: EquipSlot; uid: string }
     | { kind: 'spell'; spellId: string } // desde el libro de hechizos
-    | { kind: 'hotbar'; index: number; spellId: string };
+    | { kind: 'hotbar'; index: number; spellId: string }
+    /** Conjunto de «Mis conjuntos»; `pin`, si se arrastra desde la barra de objetos. */
+    | { kind: 'loadout'; index: number; pin?: number };
 
 export type DropTarget =
     | { kind: 'inventory'; index: number }
     | { kind: 'equipment'; slot: EquipSlot }
     | { kind: 'hotbar'; index: number }
+    | { kind: 'itembar'; index: number } // hueco de la barra de objetos donde cabe un conjunto
     | { kind: 'shop' } // soltar sobre la tienda abierta = vender
     | { kind: 'trash' } // soltar fuera de todo panel
     | { kind: 'none' }; // soltar sobre un panel que no acepta nada: se cancela
@@ -24,6 +27,7 @@ export type DropCommand =
     | { op: 'swapEquip'; from: EquipSlot; to: EquipSlot } // anillo 1 ↔ anillo 2
     | { op: 'assign'; index: number; spellId: string | null }
     | { op: 'swapHotbar'; a: number; b: number }
+    | { op: 'pinLoadout'; slot: number; index: number | null }
     | { op: 'drop'; uid: string } // pide confirmación antes de tirar
     | { op: 'sell'; uid: string } // pide cantidad si es una pila
     | { op: 'none' };
@@ -76,6 +80,12 @@ export function resolveDrop(
             // Soltar fuera de otro hueco válido cancela el arrastre. Vaciar la barra
             // sigue siendo una operación válida de la sesión, pero debe ser explícita.
             return { op: 'none' };
+        case 'loadout':
+            if (dst.kind === 'itembar')
+                return dst.index === src.pin ? { op: 'none' } : { op: 'pinLoadout', slot: dst.index, index: src.index };
+            // Sacarlo de la barra al mundo lo quita de ahí; el conjunto sigue guardado.
+            if (dst.kind === 'trash' && src.pin !== undefined) return { op: 'pinLoadout', slot: src.pin, index: null };
+            return { op: 'none' };
     }
 }
 
@@ -115,6 +125,8 @@ export function applyDrop(session: GameSessionApi, cmd: DropCommand): { ok: true
             if (session.spellbook().hotbar[cmd.a] !== b) return session.assignHotbar(cmd.a, b);
             return { ok: true };
         }
+        case 'pinLoadout':
+            return session.pinLoadout?.(cmd.slot, cmd.index) ?? { ok: true };
         case 'drop':
         case 'sell':
         case 'none':

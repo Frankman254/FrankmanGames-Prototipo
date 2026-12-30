@@ -38,7 +38,16 @@ import {
 } from './heldGear';
 import { addFaceOverlay, applyBrows, browPiece, softenFaceAlpha, type FaceMaterial } from './faceDetails';
 import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
-import { pieceItemId, SKINNED_DROPS, SKINNED_SETS, SkinnedSet, skinnedSetUrl } from './skinnedSet';
+import {
+    FLAT_HAIR_HEADS,
+    inSkinnedSet,
+    ISTMO_PIECES,
+    pieceItemId,
+    SKINNED_DROPS,
+    SKINNED_SETS,
+    SkinnedSet,
+    skinnedSetUrl,
+} from './skinnedSet';
 import { cordClipFor } from './setCordsMath';
 import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
@@ -325,7 +334,7 @@ export class GltfCharacter implements CharacterModel {
         if (root) {
             for (const setId of SKINNED_SETS) {
                 // Lo de la izquierda también puede ser del conjunto (dos bastones, CDX-PJ-05).
-                const wanted = new Set([...items, look.offhandItem ?? ''].filter((i) => i.startsWith(`${setId}_`)));
+                const wanted = new Set([...items, look.offhandItem ?? ''].filter((i) => inSkinnedSet(setId, i)));
                 const url = wanted.size > 0 ? skinnedSetUrl(setId, heroKey) : undefined;
                 if (!url) continue;
                 const set = await SkinnedSet.mount(scene, url, name, wanted, this.inner, this.joints, root, {
@@ -385,7 +394,7 @@ export class GltfCharacter implements CharacterModel {
             ];
             for (const m of [...this.meshes]) {
                 const part = m.name.slice(m.name.indexOf(':') + 1).replace(/_primitive\d+$/, '');
-                if (!drop.includes(part)) continue;
+                if (!drop.includes(part) && ![...fitted].some((id) => ISTMO_PIECES[id]?.test(part))) continue;
                 this.meshes.splice(this.meshes.indexOf(m), 1);
                 m.dispose(false, false);
             }
@@ -431,7 +440,8 @@ export class GltfCharacter implements CharacterModel {
             }
         }
         // PERS-PUL-01: bajo capucha, el pelo aplastado si el modelo lo trae; si no, el normal.
-        const hooded = !!look.headItem && look.headKind === 'hood' && !dropsHair(look.headKind, this.entry.file);
+        const flat = look.headKind === 'hood' || (fitted.has(look.headItem ?? '') && FLAT_HAIR_HEADS.has(look.headItem ?? ''));
+        const hooded = !!look.headItem && flat && !dropsHair(look.headKind, this.entry.file);
         const partOf = (m: AbstractMesh) => m.name.slice(m.name.indexOf(':') + 1).replace(/_primitive\d+$/, '');
         const { drop: hairDrop } = hoodHairDrops(this.meshes.map(partOf), hooded);
         for (const m of [...this.meshes]) {

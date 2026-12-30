@@ -12,7 +12,7 @@
 
 // ─── Estadísticas ───────────────────────────────────────────────────────────
 
-import type { LoadoutSave, LoadoutView } from './loadouts';
+import type { LoadoutPins, LoadoutSave, LoadoutView } from './loadouts';
 import type { Appearance } from './appearance';
 import type { MakeoverChange, MakeoverPart } from './makeover';
 import type { SpectralSaveData } from './spectral';
@@ -838,6 +838,9 @@ export interface GameSessionApi {
     renameLoadout?(index: number, name: string): CommandResult;
     setLoadoutIcon?(index: number, icon: string | null): CommandResult;
     clearLoadout?(index: number): CommandResult;
+    /** Conjunto fijado en cada hueco de la barra de objetos. */
+    loadoutPins?(): Readonly<LoadoutPins>;
+    pinLoadout?(slot: number, index: number | null): CommandResult;
     spendStatPoint(stat: PrimaryStat): CommandResult;
     /** Gasta hasta `budget` puntos libres en una característica (Infinity = todos los que alcancen). */
     spendStatPoints(stat: PrimaryStat, budget: number): CommandResult;
@@ -1031,6 +1034,8 @@ export interface SaveData {
     dropStreaks?: Record<string, number>;
     /** CONJ-01: conjuntos de equipo y barra. Falta = ninguno. */
     loadouts?: (LoadoutSave | null)[];
+    /** Conjuntos fijados en la barra de objetos. Falta = ninguno. */
+    loadoutPins?: LoadoutPins;
 }
 
 /** HADA-02: aspecto del hada guía (id de `data/fairy.json` y color `#rrggbb`). */

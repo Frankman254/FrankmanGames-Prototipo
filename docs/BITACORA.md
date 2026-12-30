@@ -2,6 +2,20 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · LOTE-1230: entregas de Codex, conjuntos en la barra y mínimos redondos (Claude coordinador)
+
+- **Codex, integrado:** las seis pantallas de carga aprobadas, al azar en el arranque y los viajes; los 52 iconos que faltaban (132 de 132) y dos retoques; y seis prendas ajustadas a los héroes: velo, sayo y bastón de la Tulivieja, boina y mochila de Coiba y tambor de Azuero.
+- **Mis conjuntos** se arrastran a la barra de objetos y se cambian con clic o con su tecla, fuera de combate.
+- **Mínimos redondos:** 1.351 mínimos de `data/rpg/items.json`, como ya lo estaban los máximos. Revisión de huecos del catálogo en `diseno/07_EQUIPO_Y_CONJUNTOS.md`.
+- **Bloqueo entre hechizos, medido con 0,5 y 0,1 s:** sin cambios. Con 0,1 la bolsa se vacía antes, la Vanguardia pega un 20–33 % más y el Cazador un 11–13 % menos.
+- Evidencia: `work/claude-lote29/qa/shots/cg-*.jpg`, `cg3-fijados.jpg`, `cg7-sombrero.jpg`, `ge1-mochila.jpg`, `ge3-*.jpg`.
+
+## 2026-12-30 · CDX-ICO-12: cierre del arte de conjuntos en Esmalte (Codex)
+
+- Completados los 52 iconos restantes. Total de la entrega: 132 de 132. Se revisaron también la blusa y el collar de la Diablica Espeja.
+- Validación de los 52 nuevos en el visor de Electron a 32, 48 y 96 px. La tanda final está en cola de integración.
+- Evidencia: `work/codex-iconos/cdx-ico-12/cierre-conjuntos/validar.log` y `work/codex-iconos/cdx-ico-12/muestra-132.json`.
+
 ## 2026-12-30 · AUD-VOZ-01: Cazadora y 12 enemigos con voz (Claude)
 
 - Entran las 13 voces que el creador eligió entre las opciones A y B. Ya suenan 107 enemigos y cinco de los seis héroes.

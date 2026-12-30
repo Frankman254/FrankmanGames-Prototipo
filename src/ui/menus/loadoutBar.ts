@@ -6,7 +6,7 @@ import { tr, trf } from '../../i18n';
 import { spellAccess } from '../spellAccess';
 import { button, clear, h } from './dom';
 import type { UiContext } from './context';
-import { loadoutIconName, loadoutIconHtml } from './loadoutIcons';
+import { loadoutIconName, loadoutIconHtml, loadoutMark } from './loadoutIcons';
 
 /** Conjunto señalado en la caja; compartido por la mochila y el libro. */
 let selected = 0;
@@ -34,7 +34,7 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
         if (l?.icon) mark.innerHTML = loadoutIconHtml(l.icon);
         chip.append(mark, h('span', { text: l ? l.name : tr('Vacío') }));
         chip.title = l
-            ? trf('{pieces} piezas y {spells} hechizos', { pieces: l.pieces, spells: l.spells })
+            ? (l.pieces === 1 ? trf('1 pieza y {spells} hechizos', { spells: l.spells }) : trf('{pieces} piezas y {spells} hechizos', { pieces: l.pieces, spells: l.spells }))
             : tr('Pulsa Guardar para meter aquí lo que llevas puesto y tu barra');
         chip.addEventListener('click', () => {
             selected = i;
@@ -42,6 +42,12 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
             if (l && !l.active) again(s.useLoadout?.(i), '');
             else renderLoadoutBar(ctx, box);
         });
+        if (l && s.pinLoadout)
+            ctx.drag.draggable(
+                chip,
+                () => ({ kind: 'loadout', index: i }),
+                () => loadoutMark(l.icon, i),
+            );
         chips.appendChild(chip);
     });
     const cur = list[selected] ?? null;
@@ -130,8 +136,8 @@ export function renderLoadoutBar(ctx: UiContext, box: HTMLElement): void {
             ),
         );
     const hint = hand
-        ? 'Cada conjunto guarda tu equipo y tu barra. Un clic se lo pone; también Mayús + 1 a 5. Fuera de combate.'
-        : 'Cada conjunto guarda tu equipo y tu barra. Un clic se lo pone. Fuera de combate.';
+        ? 'Cada conjunto guarda tu equipo y tu barra. Un clic se lo pone; también Mayús + 1 a 5. Arrástralo a la barra de objetos para tenerlo a mano. Fuera de combate.'
+        : 'Cada conjunto guarda tu equipo y tu barra. Un clic se lo pone. Arrástralo a la barra de objetos para tenerlo a mano. Fuera de combate.';
     const title = h('h4', { text: 'Mis conjuntos' });
     title.title = tr(hint);
     box.append(title, chips, tools, ...(icons.childElementCount ? [icons] : []), h('p.hint', { text: hint }));

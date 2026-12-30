@@ -36,8 +36,30 @@ const FILES: Record<string, string> = import.meta.glob('/assets/models/sets/*/*.
     eager: true,
 });
 
-/** Conjuntos con piezas a medida con piel (prefijo del id de objeto = id del conjunto). */
-export const SKINNED_SETS = ['diablica_espeja', 'iguanera'] as const;
+/** Conjuntos con piezas a medida con piel (prefijo del id de objeto = id del conjunto, salvo `istmo`). */
+export const SKINNED_SETS = ['diablica_espeja', 'iguanera', 'istmo'] as const;
+
+const BACK_COVERS = /^Capa$|^Identidad_arco_(carcaj|correa|enganche|sujecion)$/;
+
+/**
+ * Piezas sueltas de varios conjuntos que Codex ajustó en un mismo archivo, `sets/istmo/` (CDX-ICO-12),
+ * y lo que cada una tapa del héroe. El resto de esos conjuntos sigue con su modelo de `equipo.glb`.
+ */
+export const ISTMO_PIECES: Readonly<Record<string, RegExp | null>> = {
+    tulivieja_veil: null,
+    tulivieja_robe: /^(Ropa|Ropa2|Mangas|Cinto_1|Cinto_2)$|^Identidad_/,
+    bi_perla_coiba_head: null,
+    bi_perla_coiba_back: BACK_COVERS,
+    tri_tambor_azuero_back: BACK_COVERS,
+};
+
+/** ¿Ese objeto se busca en el archivo de ese conjunto? */
+export function inSkinnedSet(setId: string, itemId: string): boolean {
+    return setId === 'istmo' ? itemId in ISTMO_PIECES : itemId.startsWith(`${setId}_`);
+}
+
+/** Tocados sin capucha que también piden el pelo aplastado: con el normal, asoma por la copa. */
+export const FLAT_HAIR_HEADS: ReadonlySet<string> = new Set(['bi_perla_coiba_head']);
 
 /** Ruta del archivo del conjunto para ese héroe, si existe. */
 export function skinnedSetUrl(setId: string, heroKey: string): string | undefined {

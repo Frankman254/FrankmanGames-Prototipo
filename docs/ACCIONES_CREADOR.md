@@ -20,7 +20,10 @@ Ninguna se activa en el juego sin tu visto bueno.
 
 | Entrega | Tarea | Qué decides |
 |---|---|---|
-| **Para elegir:** tres nombres públicos, tres iconos y tres diseños animados para el arranque y los viajes. Visor inicial en `work/codex-identidad-carga/index.html`. Segunda tanda con Piedra Pintada, Carta de los Dos Mares y Faro de Iguanera en `work/codex-identidad-carga/cinematicas/index.html`. | Identidad y carga | Nombre, icono, pantalla y animación. Se pueden combinar. |
+| **Aprobado por el creador:** El Compás del Istmo, icono Rosa de los vientos y seis pantallas de carga elegibles. Visores en `work/codex-identidad-carga/index.html` y `work/codex-identidad-carga/cinematicas/index.html`. | Identidad y carga | Verificar el icono y el nombre del ejecutable de Windows y probar las seis opciones de carga tras la integración. |
+| **Para decidir:** huecos del catálogo. Faltan un conjunto de Potencia, uno de cuatro y uno de cinco elementos, y bloques completos en los niveles 105, 125, 145, 165 y 185. Detalle en [07_EQUIPO_Y_CONJUNTOS](diseno/07_EQUIPO_Y_CONJUNTOS.md) | LOTE-1230 | Si se crean y en qué orden |
+| **Para decidir:** bloqueo entre hechizos. Medido con 0,5 y 0,1 s; se recomienda dejar 0,5 | LOTE-1230 | Si se queda en 0,5 o pruebas otra cifra |
+| **Ya en el juego:** pantallas de carga, conjuntos en la barra de objetos y las prendas de Tulivieja, Coiba y Azuero | LOTE-1230 | Si te gustan al jugar |
 | **Ya en el juego, a prueba:** recurso escaso. El Espíritu ya no da recurso máximo; lo dan tres piezas y algunos conjuntos, 50 o 100. Detalle en [07_EQUIPO_Y_CONJUNTOS](diseno/07_EQUIPO_Y_CONJUNTOS.md) | EQ-PUNTOS-01 | **1.** Si a nivel alto la bolsa se gasta a buen ritmo. **2.** Si el Espíritu debe dar más regeneración: 100 puntos dan solo un 5 % |
 | **Ya en el juego, provisional:** jaguar nuevo de Codex, con las patas unidas al cuerpo. Lo usan el Jaguar Friolento del Barú (dorado) y el Tigrillo de Ceniza (gris con brasas). Foto: `work/claude-lote29/qa/shots/jag.jpg` | CDX-ENE-02 | Si te gustan la forma y los colores |
 | **Ya en el juego, provisional:** ocho hechizos generales (Ruedo de fogón, Abran paso, Tizón, Pilón de viento, Totuma tramposa, Diablico de espejos, Cangrejo de la orilla y Garza sanadora) y el coste nuevo de todos los hechizos | PULIDO-0129 | Nombres, cifras y si el recurso se gasta a buen ritmo a nivel alto |

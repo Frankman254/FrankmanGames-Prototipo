@@ -386,3 +386,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 ## Decisión del creador (2026-12-29): probar el recurso escaso
 
 - **Espíritu:** a «¿Pruebo el recurso escaso, quitándole al Espíritu el recurso máximo?», «Sí, pruébalo» (EQ-PUNTOS-01, paso 1). Es una prueba: las cifras y las piezas elegidas son `PROPUESTA`.
+
+## Decisión del creador (2026-12-30): conjuntos en la barra de objetos y más cifras redondas
+
+- **Conjuntos:** «los conjuntos deben poder ser arrastrados a el apartado de objetos para poder cambiarlo ingame».
+- **Cifras:** pregunta si todo está «con cifras redondas como maximos y minimos». Los mínimos también pasan a redondos.
+- **Pantallas de carga:** aprobadas las seis de Codex, elegibles. El icono y el nombre del ejecutable siguen pendientes de la prueba en Windows.
+- **Sin decidir:** el bloqueo entre hechizos a 0,1 s (pregunta «que pasa si el enfriamiento global lo ponemos a 0.1 seg?») y los conjuntos nuevos de Potencia y de cuatro y cinco elementos.

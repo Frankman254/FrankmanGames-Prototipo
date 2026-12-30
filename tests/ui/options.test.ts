@@ -49,15 +49,20 @@ describe('opciones: temas', () => {
 });
 
 describe('opciones: campos nuevos', () => {
-    it('conserva diseños independientes y usa el clásico para opciones antiguas o inválidas', () => {
+    // Creador, 2026-12-30: «integra lo que esta dejando codex al juego» (las seis pantallas de carga aprobadas).
+    it('conserva diseños independientes; la carga sale variada en opciones antiguas o inválidas', () => {
         const mem = new MemoryStore();
-        expect(loadOptions(mem)).toMatchObject({ menuStyle: 'clasico', loadingStyle: 'clasico' });
+        expect(loadOptions(mem)).toMatchObject({ menuStyle: 'clasico', loadingStyle: 'variada', loadingMotion: 'propia' });
         saveOptions(mem, { ...DEFAULT_OPTIONS, menuStyle: 'tallado', loadingStyle: 'panoramico' });
         expect(loadOptions(mem)).toMatchObject({ menuStyle: 'tallado', loadingStyle: 'panoramico' });
         expect(normalizeOptions({ menuStyle: 'postal', loadingStyle: 'limpio' })).toMatchObject({
             menuStyle: 'clasico',
-            loadingStyle: 'clasico',
+            loadingStyle: 'variada',
         });
+        // «Clásico» sin haberlo elegido (opciones de antes) pasa a variada; elegido ahora, se respeta.
+        expect(normalizeOptions({ loadingStyle: 'clasico' }).loadingStyle).toBe('variada');
+        saveOptions(mem, { ...DEFAULT_OPTIONS, loadingStyle: 'clasico', loadingMotion: 'pulso' });
+        expect(loadOptions(mem)).toMatchObject({ loadingStyle: 'clasico', loadingMotion: 'pulso' });
     });
 
     it('los perfiles de progresión QA están aislados y el personalizado se recorta', () => {

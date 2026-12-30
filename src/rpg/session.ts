@@ -1,7 +1,18 @@
 // La sesión de juego que usa la interfaz (`GameSessionApi`) y su fábrica.
 // Envuelve al `Character`; si hay un mundo enlazado, los consumibles usan su
 // contexto de efectos y lo que se tira cae al suelo.
-import { LOADOUT_COUNT, applyLoadout, captureLoadout, cleanLoadoutName, isLoadoutIcon, loadoutView, type LoadoutView } from './loadouts';
+import {
+    LOADOUT_COUNT,
+    LOADOUT_PIN_SLOTS,
+    applyLoadout,
+    captureLoadout,
+    cleanLoadoutName,
+    isLoadoutIcon,
+    loadoutView,
+    pinLoadout,
+    type LoadoutPins,
+    type LoadoutView,
+} from './loadouts';
 import { appearanceKey, defaultAppearance, type Appearance } from './appearance';
 import { mergeAppearance, validateName, type MakeoverChange } from './makeover';
 import { Rng } from '../core/rng';
@@ -641,6 +652,19 @@ export class GameSession implements GameSessionApi {
     clearLoadout(index: number): CommandResult {
         if (!this.character.loadouts[index]) return fail('Ese conjunto está vacío');
         this.character.loadouts[index] = null;
+        const pin = this.character.loadoutPins.indexOf(index);
+        if (pin >= 0) this.character.loadoutPins[pin] = null;
+        return this.done(OK);
+    }
+
+    loadoutPins(): Readonly<LoadoutPins> {
+        return this.character.loadoutPins;
+    }
+
+    pinLoadout(slot: number, index: number | null): CommandResult {
+        if (!Number.isInteger(slot) || slot < 0 || slot >= LOADOUT_PIN_SLOTS) return fail('Ese hueco no existe');
+        if (index !== null && !this.character.loadouts[index]) return fail('Ese conjunto está vacío');
+        pinLoadout(this.character.loadoutPins, slot, index);
         return this.done(OK);
     }
 

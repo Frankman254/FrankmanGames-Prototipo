@@ -18,6 +18,7 @@ import { finalPower } from './characterLogic';
 import { spellCost } from '../../rpg/spells';
 import { spellTooltip, type TipLine } from './format';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
+import { loadoutMark } from './loadoutIcons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
 import { accessState, handLabel, thirdRowLabel } from '../spellAccess';
 import { unusedHotbarRows } from './hotbarRows';
@@ -53,6 +54,8 @@ interface Potion {
 }
 
 interface ItemBarSlot {
+    /** Conjunto fijado aquí, o null si lo ocupa un consumible. */
+    loadout: number | null;
     root: HTMLElement;
     icon: HTMLElement;
     count: HTMLElement;
@@ -88,6 +91,8 @@ export class GameHud {
     /** U07: los demás consumibles de la mochila en la barra de objetos (uno por objeto). */
     private readonly itemSlots: ItemBarSlot[] = [];
     private extraKey = '';
+    /** Despliega la barra de objetos: lo que se acaba de fijar tiene que quedar a la vista. */
+    openItemBar: () => void = () => {};
     private readonly pointsDot: HTMLElement;
     private reasonTimer = 0;
     private statusKey = '';
@@ -248,6 +253,7 @@ export class GameHud {
             folded = false;
         }
         setFolded(folded);
+        this.openItemBar = () => setFolded(false);
         fold.addEventListener('click', (e) => {
             e.stopPropagation();
             setFolded(!itembar.classList.contains('folded'));
@@ -432,14 +438,27 @@ export class GameHud {
         );
         const icon = h('div.icon');
         const count = h('div.count');
-        const slot: ItemBarSlot = { root, icon, count, key, uid: null, itemId: null };
+        const slot: ItemBarSlot = { root, icon, count, key, uid: null, itemId: null, loadout: null };
         root.append(icon, count, h('div.key', { text: key }));
+        const pin = index - 2;
+        root.dataset['drop'] = dropAttr({ kind: 'itembar', index: pin });
+        this.ctx.drag.draggable(
+            root,
+            () => (slot.loadout === null ? null : { kind: 'loadout', index: slot.loadout, pin }),
+            () => icon.innerHTML,
+        );
+        root.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            if (slot.loadout !== null) this.ctx.session().pinLoadout?.(pin, null);
+        });
         root.addEventListener('click', (e) => {
             e.stopPropagation();
             this.useItemSlot(index);
         });
         this.ctx.tooltip.bind(root, () =>
-            slot.uid
+            slot.loadout !== null
+                ? this.loadoutTip(slot.loadout)
+                : slot.uid
                 ? itemTip(this.ctx, slot.uid, false)
                 : [{ kind: 'hint', text: trf('Hueco {key}: sin objeto utilizable', { key }) }],
         );
@@ -448,6 +467,17 @@ export class GameHud {
     }
 
     /** Otros consumibles de la mochila (ocho huecos, uno por objeto, con su cantidad). */
+    private loadoutTip(index: number): TipLine[] {
+        const l = this.ctx.session().loadouts?.()[index];
+        if (!l) return [];
+        return [
+            { kind: 'title', text: l.name, rarity: 'common' },
+            { kind: 'text', text: l.pieces === 1 ? trf('1 pieza y {spells} hechizos', { spells: l.spells }) : trf('{pieces} piezas y {spells} hechizos', { pieces: l.pieces, spells: l.spells }) },
+            { kind: 'hint', text: tr(l.active ? 'Lo llevas puesto' : 'Clic o su tecla para ponértelo, fuera de combate') },
+            { kind: 'hint', text: tr('Clic derecho o arrastrarlo fuera lo quita de la barra') },
+        ];
+    }
+
     private updateExtraItems(): void {
         const s = this.ctx.session();
         const shown = new Set(this.potions.map((p) => p.itemId).filter((x): x is string => !!x));
@@ -459,24 +489,34 @@ export class GameHud {
             if (t) t.count += it.quantity;
             else totals.set(it.itemId, { uid: it.uid, count: it.quantity });
         }
-        const list = [...totals.entries()].slice(0, 8);
-        const key = list.map(([id, t]) => `${id}:${t.count}`).join('|');
+        const sets = s.loadouts?.() ?? [];
+        const pins = this.itemSlots.map((_, i) => s.loadoutPins?.()[i] ?? null);
+        const list = [...totals.entries()].slice(0, pins.filter((p) => p === null).length);
+        const key =
+            list.map(([id, t]) => `${id}:${t.count}`).join('|') +
+            pins.map((p) => (p === null ? '' : `/${p}${sets[p]?.icon ?? ''}${sets[p]?.name}${sets[p]?.active}`)).join(';');
         if (key === this.extraKey) return;
         this.extraKey = key;
+        let next = 0;
         this.itemSlots.forEach((slot, i) => {
-            const entry = list[i];
+            const pin = pins[i] ?? null;
+            const set = pin === null ? null : (sets[pin] ?? null);
+            slot.loadout = set ? pin : null;
+            slot.root.classList.toggle('loadout-slot', !!set);
+            slot.root.classList.toggle('active', !!set?.active);
+            const entry = pin === null ? list[next++] : undefined;
             const id = entry?.[0] ?? null;
             const total = entry?.[1] ?? null;
             slot.uid = total?.uid ?? null;
             slot.itemId = id;
-            slot.icon.innerHTML = id ? itemIcon(s.content.items[id]!) : '';
+            slot.icon.innerHTML = set ? loadoutMark(set.icon, pin!) : id ? itemIcon(s.content.items[id]!) : '';
             slot.count.textContent = total ? String(total.count) : '';
-            slot.root.classList.toggle('empty', !id);
+            slot.root.classList.toggle('empty', !id && !set);
             slot.root.setAttribute(
                 'aria-label',
                 trf('Objeto {slot}: {item}; tecla {key}', {
                     slot: i + 3,
-                    item: id ? s.content.items[id]!.name : tr('Hueco vacío'),
+                    item: set ? set.name : id ? s.content.items[id]!.name : tr('Hueco vacío'),
                     key: slot.key || tr('Sin tecla asignada'),
                 }),
             );
@@ -487,7 +527,13 @@ export class GameHud {
     useItemSlot(index: number): void {
         if (index === 0) return this.quickUse('health');
         if (index === 1) return this.quickUse('resource');
-        const uid = this.itemSlots[index - 2]?.uid;
+        const slot = this.itemSlots[index - 2];
+        if (slot && slot.loadout !== null) {
+            const used = this.ctx.session().useLoadout?.(slot.loadout);
+            if (used && !used.ok) this.flashReason(used.reason);
+            return;
+        }
+        const uid = slot?.uid;
         if (!uid) return this.flashReason('No hay un objeto utilizable en ese hueco');
         const r = this.ctx.session().useItem(uid);
         if (r && !r.ok) this.flashReason(r.reason);

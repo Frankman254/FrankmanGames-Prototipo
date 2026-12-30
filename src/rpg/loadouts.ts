@@ -8,6 +8,30 @@ import type { Character } from './character';
 /** Cuántos conjuntos guarda cada personaje. */
 export const LOADOUT_COUNT = 5;
 export const LOADOUT_NAME_MAX = 18;
+/** Huecos de la barra de objetos (los que siguen a las dos pociones) donde cabe un conjunto. */
+export const LOADOUT_PIN_SLOTS = 8;
+
+/** Conjunto fijado en cada hueco de la barra de objetos; null = lo ocupan los consumibles. */
+export type LoadoutPins = (number | null)[];
+
+/** Creador, 2026-12-30: «los conjuntos deben poder ser arrastrados a el apartado de objetos». */
+export function normalizeLoadoutPins(x: unknown): LoadoutPins {
+    const list = Array.isArray(x) ? x : [];
+    const seen = new Set<number>();
+    return Array.from({ length: LOADOUT_PIN_SLOTS }, (_, i) => {
+        const n = list[i] as unknown;
+        if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= LOADOUT_COUNT || seen.has(n)) return null;
+        seen.add(n);
+        return n;
+    });
+}
+
+/** Fija un conjunto en un hueco. Si ya estaba en otro, cambian de sitio; null lo quita. */
+export function pinLoadout(pins: LoadoutPins, slot: number, index: number | null): void {
+    const before = index === null ? -1 : pins.indexOf(index);
+    if (before >= 0) pins[before] = pins[slot] ?? null;
+    pins[slot] = index;
+}
 
 /** Iconos para reconocer un conjunto de un vistazo: por elemento o por aquello a lo que se dedica. */
 export const LOADOUT_ICONS = [

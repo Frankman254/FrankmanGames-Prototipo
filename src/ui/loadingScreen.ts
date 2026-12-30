@@ -5,7 +5,16 @@
 import './styles/carga.css';
 import { tr } from '../i18n';
 import { UI_LAYER_Z } from './menus/windows';
-import { LOADING_TIPS, loadingProgressPercent, nextLoadingTipIndexFor, selectLoadingBackground } from './loadingScreenLogic';
+import {
+    LOADING_TIPS,
+    loadingProgressPercent,
+    nextLoadingTipIndexFor,
+    resolveStage,
+    selectLoadingBackground,
+    type LoadingMotion,
+    type StageStyle,
+} from './loadingScreenLogic';
+import { LoadingStage } from './loadingStage';
 
 const LOADING_BACKGROUNDS: Record<string, string> = import.meta.glob('/assets/art/carga/*.jpg', {
     query: '?url',
@@ -45,6 +54,8 @@ const FADE_MS = 150;
 
 export class LoadingScreen {
     private root: HTMLElement | null = null;
+    /** Pantalla de Codex puesta ahora; null = tarjeta clásica, postal o panorámica. */
+    private stage: LoadingStage | null = null;
     private background!: HTMLElement;
     private kicker!: HTMLElement;
     private title!: HTMLElement;
@@ -53,6 +64,7 @@ export class LoadingScreen {
     private status!: HTMLElement;
     private tip!: HTMLElement;
     private active = false;
+    private lastStage: StageStyle | null = null;
     private tipIndex = Math.floor(Math.random() * LOADING_TIPS.length);
 
     constructor(private readonly deps: LoadingDeps) {}
@@ -110,6 +122,7 @@ export class LoadingScreen {
                     wait(5000),
                 ]);
             this.progress(1, tr('Listo'));
+            await this.stage?.arrive();
         } finally {
             this.deps.pause(false);
             await this.hide();
@@ -147,15 +160,29 @@ export class LoadingScreen {
     }
 
     private show(text: LoadingText): void {
+        this.tipIndex = nextLoadingTipIndexFor(this.tipIndex, text.zone);
+        const { loadingStyle, loadingMotion } = document.documentElement.dataset;
+        const random = this.deps.random ?? Math.random;
+        const style = resolveStage(loadingStyle, random(), this.lastStage);
+        if (style) {
+            this.lastStage = style;
+            this.stage = new LoadingStage(style, 'viaje', loadingMotion as LoadingMotion | undefined, random());
+            this.stage.root.style.zIndex = String(UI_LAYER_Z.auxiliary + 5);
+            this.label(text);
+            document.body.appendChild(this.stage.root);
+            this.stage.start();
+            return;
+        }
         this.root ??= this.build();
         this.label(text);
-        this.tipIndex = nextLoadingTipIndexFor(this.tipIndex, text.zone);
         this.tip.textContent = tr(LOADING_TIPS[this.tipIndex]!);
         this.root.classList.remove('fuera');
         this.root.hidden = false;
     }
 
     private label(text: LoadingText): void {
+        this.stage?.label({ ...text, tip: LOADING_TIPS[this.tipIndex]! });
+        if (this.stage) return;
         if (!this.root) return;
         this.kicker.textContent = tr(text.kicker);
         this.title.textContent = tr(text.title);
@@ -168,11 +195,21 @@ export class LoadingScreen {
     }
 
     private progress(f: number, status: string): void {
+        if (this.stage) return this.stage.progress(f, status);
         this.bar.style.width = `${loadingProgressPercent(f)}%`;
         this.status.textContent = status;
     }
 
     private async hide(): Promise<void> {
+        const stage = this.stage;
+        if (stage) {
+            stage.root.classList.add('fuera');
+            await wait(FADE_MS);
+            stage.stop();
+            stage.root.remove();
+            this.stage = null;
+            return;
+        }
         if (!this.root) return;
         this.root.classList.add('fuera');
         await wait(FADE_MS);

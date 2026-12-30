@@ -331,7 +331,7 @@
             {
               "stat": "intellect",
               "op": "flat",
-              "value": 22
+              "value": 20
             },
             {
               "stat": "resist.lightning",

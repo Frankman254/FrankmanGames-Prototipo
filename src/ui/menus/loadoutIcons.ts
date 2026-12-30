@@ -25,3 +25,6 @@ const NAMES: Record<LoadoutIcon, string> = {
 
 export const loadoutIconName = (id: LoadoutIcon): string => NAMES[id];
 export const loadoutIconHtml = (id: LoadoutIcon): string => artIcon('conjuntos', id) ?? '';
+/** Lo que enseña un conjunto en un hueco: su emblema o, sin él, su número. */
+export const loadoutMark = (icon: LoadoutIcon | undefined, index: number): string =>
+    icon ? loadoutIconHtml(icon) : `<b class="loadout-num">${index + 1}</b>`;

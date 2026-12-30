@@ -69,7 +69,18 @@ Creador, 2026-12-29: «Sí, pruébalo», a quitar al Espíritu el recurso máxim
 
 ### Cifras redondas (ya en el juego)
 
-«los maximos que dan los items son cifras redondas ejemplo 350 de vida, o 270 de vida pero nunca unos 257». Desde 20, los máximos van de 5 en 5, y la vida desde 100, de 10 en 10. Donde el redondeo pasaba de la curva de equipo (187 líneas) se redondea hacia abajo. Los mínimos no cambian. La tirada sigue pudiendo caer en 347. Se guarda en `tests/rpg/cifrasRedondas.test.ts`.
+«los maximos que dan los items son cifras redondas ejemplo 350 de vida, o 270 de vida pero nunca unos 257». Desde 20, los máximos van de 5 en 5, y la vida desde 100, de 10 en 10. Donde el redondeo pasaba de la curva de equipo (187 líneas) se redondea hacia abajo. El 2026-12-30 se redondearon igual los mínimos (1351 líneas, al valor redondo más cercano: la media no cambia) y la carga de cinco cinturones. La tirada sigue pudiendo caer en 347. Se guarda en `tests/rpg/cifrasRedondas.test.ts`.
+
+### Huecos del catálogo (revisión del 2026-12-30, `PROPUESTA`)
+
+1064 equipables y 138 conjuntos.
+
+- **Niveles.** Cada 20 niveles hay un bloque completo de 70 a 99 piezas, con los diez huecos y los seis elementos: 11-15, 31-35, 51-55… hasta 191-195. Entre bloques hay de 1 a 16 piezas. No hay ninguna en 101-110, 121-125, 136-140, 146-150, 161-165, 181-185 ni 196-200.
+- **Elementos por conjunto.** 60 de uno, 15 de dos (hasta el nivel 144) y 8 de tres (hasta el 192). Ninguno de cuatro ni de cinco. Ninguna pieza lleva más de tres.
+- **Potencia.** No hay un conjunto propio. La dan los 10 de precisión y, como bono, el de Cazador del Darién y el de la Tulivieja.
+- **Recurso.** Máximo de recurso: Pollera, Bocas y los de espíritu desde la banda 3, más tres piezas sueltas. Las togas de Istmo y de Cromo ocupan la pechera, igual que los de espíritu, y no se combinan con ellos.
+
+Propuesta, por orden: un conjunto de Potencia por banda desde el nivel 60; uno de cuatro elementos y uno de cinco al 160 y al 200; un bloque intermedio cada 20 niveles (105, 125, 145, 165, 185) con los diez huecos; y un cinturón y una capa con recurso, que sí combinan con los de espíritu.
 
 ## Revisión 2026-11-18 (EQ-07)
 

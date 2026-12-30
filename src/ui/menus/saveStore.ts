@@ -1,5 +1,6 @@
 // Guardado en 12 ranuras y opciones, sobre `localStorage` (o cualquier objeto
 // con la misma forma, para los tests). Nada sale del equipo.
+import { LOADING_MOTIONS, savedLoadingStyle, type LoadingMotion, type LoadingStyle } from '../loadingScreenLogic';
 import { CAMERA_MODES, LEGACY_CAMERA_MODE_MAP, type CameraMode } from '../../camera/types';
 import { DEV_INFO_MODES, type DevInfoMode } from '../perfOverlay';
 import { LANGUAGES, type Language } from '../../i18n';
@@ -557,7 +558,7 @@ export const CRIT_SOUNDS = [
     'monedas',
     'clasico',
 ] as const;
-export const LOADING_STYLES = ['clasico', 'postal', 'panoramico'] as const;
+export { LOADING_MOTIONS, LOADING_STYLES } from '../loadingScreenLogic';
 
 export interface GameOptions {
     /** Idioma de la interfaz. */
@@ -599,7 +600,9 @@ export interface GameOptions {
     // Interfaz
     theme: ThemeId;
     menuStyle: (typeof MENU_STYLES)[number];
-    loadingStyle: (typeof LOADING_STYLES)[number];
+    loadingStyle: LoadingStyle;
+    /** Dibujo en marcha de las cargas Bitácora, Horizonte y Umbral. */
+    loadingMotion: LoadingMotion;
     font: FontId;
     /** Escala de toda la interfaz (paneles, HUD y ventanas). */
     uiScale: number;
@@ -762,7 +765,8 @@ export const DEFAULT_OPTIONS: GameOptions = {
     ...GRAPHICS_PRESETS.alto,
     theme: 'pergamino',
     menuStyle: 'clasico',
-    loadingStyle: 'clasico',
+    loadingStyle: 'variada',
+    loadingMotion: 'propia',
     font: 'clasica',
     language: 'es',
     uiScale: 1,
@@ -872,7 +876,8 @@ export function normalizeOptions(raw: unknown): GameOptions {
         occlusionCut: bool('occlusionCut'),
         theme: pick('theme', THEMES, theme),
         menuStyle: pick('menuStyle', MENU_STYLES),
-        loadingStyle: pick('loadingStyle', LOADING_STYLES),
+        loadingStyle: savedLoadingStyle(o),
+        loadingMotion: pick('loadingMotion', LOADING_MOTIONS),
         font: pick('font', FONTS),
         language: pick('language', LANGUAGES),
         uiScale: num('uiScale'),

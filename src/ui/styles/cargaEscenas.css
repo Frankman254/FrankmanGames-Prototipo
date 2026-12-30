@@ -1,0 +1,578 @@
+/* Pantallas de carga de Codex (src/ui/loadingStage.ts): tres láminas y tres escenas dibujadas.
+   Todo se mide con --u, que sale del tamaño de la pantalla, para verse igual en 720p y en 4K. */
+.carga.carga-escena {
+    display: block;
+    position: fixed;
+    inset: 0;
+    container-type: size;
+    isolation: isolate;
+    overflow: hidden;
+    background: #0b1716;
+    color: #fff0d5;
+    font: 15px/1.45 var(--sans, system-ui, sans-serif);
+    user-select: none;
+    transition: opacity 150ms ease;
+    --u: min(1cqw, 1.84cqh);
+    --llegada: 0;
+    --accent: #f2c780;
+    --low: #ab7355;
+    --light: #fff8e6;
+    --dim: #dfd4bb;
+    --title: Georgia, 'Times New Roman', serif;
+}
+.carga.carga-escena.fuera {
+    opacity: 0;
+}
+.carga-escena :is(.ce-fondo, .ce-velo, .ce-lienzo, .ce-marco, .ce-remate) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+.carga-escena .ce-fondo {
+    object-fit: cover;
+}
+.carga-escena .ce-velo {
+    background:
+        linear-gradient(90deg, #101816 2%, #101916ee 18%, #111c1abb 34%, #12201c48 56%, transparent 75%),
+        linear-gradient(0deg, #0b1312 2%, #0b17166b 26%, transparent 55%);
+}
+.carga-escena .ce-marco {
+    inset: calc(var(--u) * 1.75);
+    width: auto;
+    height: auto;
+    border: 1px solid #e7c78e58;
+}
+.carga-escena .ce-remate {
+    inset: calc(var(--u) * 1.75);
+    width: auto;
+    height: auto;
+    opacity: calc(var(--llegada) * 0.6);
+    border: 1px solid color-mix(in srgb, var(--accent) 66%, transparent);
+    box-shadow: inset 0 0 calc(var(--u) * 3) color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.carga-escena p {
+    margin: 0;
+}
+.carga-escena .ce-marca {
+    position: absolute;
+    top: calc(var(--u) * 3.6);
+    left: calc(var(--u) * 4.8);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 0.9);
+    color: var(--light);
+}
+.carga-escena .ce-marca img {
+    display: block;
+    width: calc(var(--u) * 4.3);
+    height: calc(var(--u) * 4.3);
+}
+.carga-escena .ce-marca strong {
+    display: block;
+    font: 700 calc(var(--u) * 1.45) / 1.15 var(--title);
+}
+.carga-escena .ce-marca small {
+    display: block;
+    margin-top: 0.4em;
+    font-size: max(9px, calc(var(--u) * 0.72));
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+}
+.carga-escena .ce-carril {
+    position: absolute;
+    left: calc(var(--u) * 5.3);
+    right: 54%;
+    bottom: calc(var(--u) * 9.9);
+}
+.carga-escena .ce-lugar::before {
+    content: '';
+    display: block;
+    width: calc(var(--u) * 3.7);
+    height: 2px;
+    margin-bottom: calc(var(--u) * 1.6);
+    background: var(--accent);
+}
+.carga-escena .ce-kicker {
+    margin-bottom: calc(var(--u) * 0.8);
+    color: var(--accent);
+    font-size: max(11px, calc(var(--u) * 1.01));
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+.carga-escena .carga-titulo {
+    margin: 0;
+    max-width: 11em;
+    font: 700 calc(var(--u) * 5.6) / 1 var(--title);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    color: var(--light);
+    text-shadow: 0 3px 10px #14191656;
+}
+.carga-escena .ce-sub {
+    margin-top: calc(var(--u) * 1.1);
+    font-size: max(12px, calc(var(--u) * 1.42));
+    font-weight: 500;
+    color: var(--dim);
+}
+.carga-escena .ce-avance {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 1.2);
+    max-width: calc(var(--u) * 30.5);
+    margin-top: calc(var(--u) * 2.6);
+}
+.carga-escena .ce-medidor {
+    flex: 1;
+    min-width: 0;
+}
+.carga-escena .ce-texto {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8em;
+    margin-bottom: calc(var(--u) * 0.68);
+    font-size: max(12px, calc(var(--u) * 1.02));
+    font-weight: 620;
+    color: var(--light);
+}
+.carga-escena .ce-porcentaje {
+    flex: none;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.carga-escena .ce-barra {
+    height: max(3px, calc(var(--u) * 0.32));
+    border-radius: 5px;
+    overflow: hidden;
+    background: #e3e2cc3b;
+}
+.carga-escena .ce-barra i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--low), var(--accent));
+    transform: scaleX(0.03);
+    transform-origin: left;
+    transition: transform 0.3s ease-out;
+}
+/* Montar el juego ocupa el hilo: esta transición sigue corriendo sin él. */
+.carga-escena .ce-barra i.lenta {
+    transition: transform 2.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.carga-escena .ce-consejo {
+    position: absolute;
+    left: calc(var(--u) * 5.3);
+    right: 45%;
+    bottom: calc(var(--u) * 3.9);
+    font-size: max(12px, calc(var(--u) * 1.02));
+    color: var(--dim);
+}
+.carga-escena .ce-consejo::before {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.8em;
+    transform: rotate(45deg);
+    background: var(--accent);
+}
+.carga-escena .ce-canto {
+    position: absolute;
+    right: calc(var(--u) * 3.9);
+    bottom: calc(var(--u) * 3.7);
+    width: calc(var(--u) * 5.5);
+    height: calc(var(--u) * 2.1);
+    opacity: 0.78;
+    border: solid var(--accent);
+    border-width: 0 1px 1px 0;
+}
+.carga-escena[data-momento='arranque'] .ce-marca strong {
+    display: none;
+}
+.carga-escena[data-momento='arranque'] .ce-marca small {
+    font-size: max(10px, calc(var(--u) * 0.95));
+    color: var(--light);
+}
+
+/* Horizonte: la ilustración entera y todo en el pie. */
+.carga-escena[data-escena='horizonte'] {
+    --accent: #bef7df;
+    --low: #47a99b;
+    --light: #f6fff2;
+    --dim: #dfecdd;
+
+    & .ce-velo {
+        background:
+            linear-gradient(180deg, #131d21bb, transparent 19%, transparent 53%, #12282580 70%, #0a201e 100%),
+            linear-gradient(90deg, #12292438, transparent 67%);
+    }
+    & .ce-marco {
+        inset: auto 3.05% 3.3%;
+        height: 1px;
+        border: 0;
+        background: #c6e6c777;
+    }
+    & .ce-carril {
+        left: calc(var(--u) * 4.5);
+        right: calc(var(--u) * 4.5);
+        bottom: calc(var(--u) * 7.1);
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+        gap: calc(var(--u) * 4);
+        align-items: end;
+    }
+    & .ce-lugar::before {
+        display: none;
+    }
+    & .carga-titulo {
+        max-width: none;
+        font-size: calc(var(--u) * 5.2);
+        text-wrap: pretty;
+    }
+    & .ce-avance {
+        max-width: none;
+        margin: 0 0 calc(var(--u) * 0.6);
+    }
+    & .ce-consejo {
+        left: calc(var(--u) * 4.5);
+        right: 25%;
+        bottom: calc(var(--u) * 4);
+    }
+    & .ce-canto {
+        width: calc(var(--u) * 3);
+        height: calc(var(--u) * 1.25);
+    }
+}
+
+/* Umbral: destino a la derecha y sombras violetas. */
+.carga-escena[data-escena='umbral'] {
+    --accent: #e7c3f0;
+    --low: #8a79bb;
+    --light: #fff1fb;
+    --dim: #e0d4e5;
+
+    & .ce-fondo {
+        filter: brightness(0.76) saturate(0.83);
+    }
+    & .ce-velo {
+        background:
+            linear-gradient(270deg, #1a1424 0%, #241c30ed 16%, #241b30cf 35%, #231c3140 61%, transparent 84%),
+            linear-gradient(0deg, #171622d9, transparent 25%);
+    }
+    & .ce-marco {
+        inset: 2.6%;
+        border-color: #e4bdea35;
+    }
+    & .ce-marca {
+        left: auto;
+        right: calc(var(--u) * 6.1);
+        top: calc(var(--u) * 4.4);
+    }
+    & .ce-carril,
+    & .ce-consejo {
+        left: 57%;
+        right: calc(var(--u) * 6.2);
+    }
+    & .ce-carril {
+        bottom: calc(var(--u) * 11.1);
+    }
+    & .ce-consejo {
+        bottom: calc(var(--u) * 5);
+    }
+    & .carga-titulo {
+        font-size: calc(var(--u) * 5);
+    }
+    & .ce-canto {
+        right: auto;
+        left: calc(var(--u) * 4.1);
+        transform: scaleX(-1);
+    }
+}
+
+/* Escenas dibujadas. */
+.carga-escena .ce-rotulo {
+    position: absolute;
+    top: calc(var(--u) * 4.75);
+    right: calc(var(--u) * 4.25);
+    display: flex;
+    align-items: center;
+    gap: 0.66em;
+    font-size: max(10px, calc(var(--u) * 0.91));
+    font-weight: 780;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--low);
+}
+.carga-escena .ce-rotulo i {
+    width: 0.58em;
+    aspect-ratio: 1;
+    transform: rotate(45deg);
+    background: var(--accent);
+    box-shadow: 0 0 0.95em var(--accent);
+}
+.carga-escena[data-escena='piedra'] {
+    --accent: #7af5f1;
+    --low: #e6cf9d;
+    --dim: #d3dacb;
+
+    & .ce-fondo {
+        filter: saturate(0.75) brightness(0.8);
+    }
+    & .ce-velo {
+        background:
+            linear-gradient(90deg, #101d1cfa, #102021c7 27%, #0d22243b 65%, #0c1717c9),
+            linear-gradient(0deg, #0b1716 1%, transparent 45%);
+    }
+    & .ce-carril {
+        right: auto;
+        width: 38%;
+        bottom: calc(var(--u) * 8.4);
+    }
+}
+.carga-escena[data-escena='carta'] {
+    --accent: #f3dcaa;
+    --low: #f6cc8d;
+    --dim: #e3d1af;
+
+    & .ce-fondo {
+        filter: saturate(0.55) sepia(0.37) brightness(0.54);
+        object-position: 45% center;
+    }
+    & .ce-velo {
+        background:
+            linear-gradient(90deg, #132b28b0, #172d2554 52%, #1a2218bb 65%, #191e16f4),
+            linear-gradient(0deg, #1b1e17dc 0, transparent 72%);
+    }
+    & :is(.ce-carril, .ce-consejo, .ce-marca) {
+        left: 63%;
+        right: calc(var(--u) * 4.6);
+    }
+    & .ce-carril {
+        bottom: calc(var(--u) * 10.3);
+    }
+    & .ce-consejo {
+        bottom: calc(var(--u) * 4.3);
+    }
+    & .carga-titulo {
+        font-size: calc(var(--u) * 4.5);
+        text-wrap: pretty;
+    }
+    & .ce-rotulo {
+        left: calc(var(--u) * 5.3);
+        right: auto;
+    }
+}
+.carga-escena[data-escena='faro'] {
+    --accent: #ffe3b3;
+    --low: #edcca0;
+    --dim: #e7ddcb;
+
+    & .ce-fondo {
+        filter: brightness(0.65) saturate(0.67);
+    }
+    & .ce-velo {
+        background:
+            linear-gradient(0deg, #151925 0, #151925ed 12%, #1519258a 31%, transparent 63%),
+            linear-gradient(90deg, #14222d68, transparent 53%);
+    }
+    & .ce-carril {
+        left: 20%;
+        right: 20%;
+        bottom: calc(var(--u) * 7.7);
+        text-align: center;
+    }
+    & .ce-lugar::before {
+        width: calc(var(--u) * 7.8);
+        margin-inline: auto;
+        background: linear-gradient(90deg, transparent, var(--low) 50%, transparent);
+    }
+    & .carga-titulo {
+        max-width: none;
+        font-size: calc(var(--u) * 5.1);
+    }
+    & .ce-avance {
+        margin-inline: auto;
+    }
+    & .ce-consejo {
+        left: 20%;
+        right: 20%;
+        bottom: calc(var(--u) * 3.35);
+        text-align: center;
+    }
+    & .ce-rotulo {
+        top: auto;
+        right: calc(var(--u) * 4.3);
+        bottom: calc(var(--u) * 4.15);
+    }
+}
+
+/* Lo que se mueve junto a la barra: aguja, marea o cristal. */
+.carga-escena .ce-motor {
+    position: relative;
+    flex: none;
+    width: calc(var(--u) * 4.3);
+    height: calc(var(--u) * 4.3);
+    color: var(--accent);
+}
+.carga-escena .ce-motor > div {
+    position: absolute;
+    inset: 0;
+    display: none;
+    box-sizing: border-box;
+}
+.carga-escena[data-movimiento='aguja'] .ce-motor .aguja,
+.carga-escena[data-movimiento='marea'] .ce-motor .marea,
+.carga-escena[data-movimiento='pulso'] .ce-motor .pulso {
+    display: block;
+}
+.ce-motor :is(i, b, em) {
+    position: absolute;
+    box-sizing: border-box;
+}
+.ce-motor .aguja {
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: #10232479;
+}
+.ce-motor .aguja::before,
+.ce-motor .aguja::after {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.6;
+}
+.ce-motor .aguja::after {
+    inset: 21%;
+    border-style: dotted;
+    opacity: 0.46;
+}
+.ce-motor .aguja i {
+    inset: 14%;
+    background: linear-gradient(105deg, currentColor 52%, #fbecd1 52% 67%, #997a4a 67%);
+    clip-path: polygon(50% 0, 62% 38%, 91% 50%, 65% 61%, 50% 100%, 36% 64%, 9% 50%, 38% 37%);
+    animation: ce-buscar 3.1s cubic-bezier(0.68, 0.13, 0.37, 0.9) infinite;
+}
+.ce-motor .aguja b {
+    inset: 43%;
+    border-radius: 50%;
+    background: #294a43;
+    outline: 1px solid currentColor;
+}
+@keyframes ce-buscar {
+    0%,
+    100% {
+        transform: rotate(-22deg);
+    }
+    36% {
+        transform: rotate(62deg);
+    }
+    62% {
+        transform: rotate(41deg);
+    }
+}
+.ce-motor .marea {
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+    border-radius: 50%;
+    background: #103d3b8a;
+}
+.ce-motor .marea i {
+    left: -15%;
+    bottom: 19%;
+    width: 142%;
+    height: 34%;
+    border-top: solid max(1px, calc(var(--u) * 0.12));
+    border-radius: 50%;
+    animation: ce-marea 1.4s ease-in-out infinite;
+}
+.ce-motor .marea i:nth-child(2) {
+    bottom: 37%;
+    opacity: 0.7;
+    animation-delay: -0.34s;
+}
+.ce-motor .marea i:nth-child(3) {
+    bottom: 3%;
+    opacity: 0.44;
+    animation-delay: -0.67s;
+}
+.ce-motor .marea b {
+    top: 26%;
+    left: 47%;
+    width: 13%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0.9em currentColor;
+    opacity: 0.8;
+}
+@keyframes ce-marea {
+    0%,
+    100% {
+        transform: translate(-9%, 15%) rotate(-15deg);
+    }
+    50% {
+        transform: translate(7%, -17%) rotate(-3deg);
+    }
+}
+.ce-motor .pulso :is(i, b) {
+    inset: 12%;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.45;
+    animation: ce-halo 2.35s ease-out infinite;
+}
+.ce-motor .pulso b {
+    animation-delay: 0.42s;
+}
+.ce-motor .pulso em {
+    inset: 21%;
+    clip-path: polygon(50% 0, 78% 17%, 94% 54%, 63% 94%, 38% 100%, 7% 56%, 18% 25%);
+    background: conic-gradient(
+        from 105deg at 48% 49%,
+        #6f62a6 15%,
+        #b389ae 30%,
+        #d8ccd9 64%,
+        currentColor 70%,
+        #817fbb 88%
+    );
+    animation: ce-latido 2.35s ease-in-out infinite;
+}
+@keyframes ce-halo {
+    0% {
+        transform: rotate(45deg) scale(0.67);
+        opacity: 0.64;
+    }
+    72%,
+    100% {
+        transform: rotate(45deg) scale(1.2);
+        opacity: 0;
+    }
+}
+@keyframes ce-latido {
+    0%,
+    100% {
+        transform: scale(0.93);
+        opacity: 0.82;
+    }
+    36% {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+}
+.no-ui-anim .ce-motor * {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ce-motor *,
+    .carga-escena .ce-barra i {
+        animation: none;
+        transition: none;
+    }
+}

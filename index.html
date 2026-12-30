@@ -205,6 +205,14 @@
             #arranque.fuera {
                 opacity: 0;
             }
+            /* Medio segundo de margen: boot.ts pone aquí la pantalla de carga elegida en Opciones. */
+            #arranque:not(.visto) > * {
+                visibility: hidden;
+                animation: arranque-visible 0s 0.7s forwards;
+            }
+            #arranque.escena::after {
+                display: none;
+            }
             #arranque > img {
                 position: absolute;
                 inset: 0;
@@ -274,6 +282,11 @@
                 letter-spacing: 0.02em;
                 color: #d6d3c0;
             }
+            @keyframes arranque-visible {
+                to {
+                    visibility: visible;
+                }
+            }
             @keyframes arranque-aguja {
                 0%,
                 100% {
@@ -292,7 +305,7 @@
                 }
             }
             @media (prefers-reduced-motion: reduce) {
-                #arranque *,
+                #arranque.visto *,
                 #arranque {
                     animation: none !important;
                 }

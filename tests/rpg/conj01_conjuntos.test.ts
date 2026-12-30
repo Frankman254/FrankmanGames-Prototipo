@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Character } from '../../src/rpg/character';
 import { Rng } from '../../src/core/rng';
 import { loadoutIconHtml } from '../../src/ui/menus/loadoutIcons';
-import { applyLoadout, captureLoadout, LOADOUT_ICONS, loadoutView, normalizeLoadouts } from '../../src/rpg/loadouts';
+import { applyLoadout, captureLoadout, LOADOUT_ICONS, loadoutView, normalizeLoadoutPins, normalizeLoadouts } from '../../src/rpg/loadouts';
 import { EQUIP_SLOTS } from '../../src/rpg/contracts';
 import { content, hero, session } from './helpers';
 
@@ -101,6 +101,27 @@ describe('CONJ-01: conjuntos de equipo y barra', () => {
         expect(s.setLoadoutIcon(0, null).ok).toBe(true);
         expect(s.character.loadouts[0]?.icon).toBeUndefined();
         for (const id of LOADOUT_ICONS) expect(loadoutIconHtml(id), id).toContain('<img');
+    });
+
+    // Creador, 2026-12-30: «los conjuntos deben poder ser arrastrados a el apartado de objetos para poder cambiarlo ingame».
+    it('se fija en la barra de objetos, se mueve, se guarda con el personaje y se quita', () => {
+        const s = session();
+        expect(s.pinLoadout(3, 0).ok).toBe(false);
+        s.saveLoadout(0);
+        s.saveLoadout(1);
+        expect(s.pinLoadout(3, 0).ok).toBe(true);
+        expect(s.pinLoadout(5, 1).ok).toBe(true);
+        expect(s.pinLoadout(5, 0).ok).toBe(true);
+        expect(s.loadoutPins()).toEqual([null, null, null, 1, null, 0, null, null]);
+        expect(s.pinLoadout(8, 0).ok).toBe(false);
+        const save = s.character.toSave(new Date(0));
+        expect(Character.fromSave(db, save, new Rng(1)).loadoutPins).toEqual(s.loadoutPins());
+        delete save.loadoutPins;
+        expect(Character.fromSave(db, save, new Rng(1)).loadoutPins).toEqual(Array(8).fill(null));
+        s.clearLoadout(0);
+        s.pinLoadout(3, null);
+        expect(s.loadoutPins().every((n) => n === null)).toBe(true);
+        expect(normalizeLoadoutPins([1, 1, 9, 'x', -1, 2.5])).toEqual([1, null, null, null, null, null, null, null]);
     });
 
     it('vacío, en espíritu o en combate no se cambia', () => {

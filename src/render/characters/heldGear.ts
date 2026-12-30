@@ -24,6 +24,16 @@ const FILES: Record<string, string> = import.meta.glob('/assets/models/equipo.gl
 });
 const GEAR_URL = FILES['/assets/models/equipo.glb'];
 
+const OWN_FILES: Record<string, string> = import.meta.glob('/assets/models/armas/*.glb', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+});
+/** Armas rehechas con archivo propio: mandan sobre la de `equipo.glb`. */
+export const OWN_GEAR: Readonly<Record<string, string | undefined>> = {
+    tulivieja_staff: OWN_FILES['/assets/models/armas/baston-quebrada.glb'],
+};
+
 /** Mano de cada hueco, con los nombres de hueso del esqueleto común (`scripts/blender/fg_rig.py`). */
 export const HAND_JOINT = { weapon: 'handR', offhand: 'handL' } as const;
 export type HeldSlot = keyof typeof HAND_JOINT;
@@ -48,17 +58,20 @@ export const gearNodeName = (itemId: string): string => `obj_${itemId}`;
 
 // Una carga por escena: una copia de una malla de otra escena no se dibuja (la vista 3D de la
 // mochila tiene su propia escena).
-const loading = new WeakMap<Scene, Promise<AssetContainer | null>>();
+const loading = new WeakMap<Scene, Map<string, Promise<AssetContainer | null>>>();
 
-function gearFile(scene: Scene): Promise<AssetContainer | null> {
-    if (!GEAR_URL) return Promise.resolve(null);
-    let p = loading.get(scene);
+function gearFile(scene: Scene, itemId: string): Promise<AssetContainer | null> {
+    const url = OWN_GEAR[itemId] ?? GEAR_URL;
+    if (!url) return Promise.resolve(null);
+    let files = loading.get(scene);
+    if (!files) loading.set(scene, (files = new Map()));
+    let p = files.get(url);
     if (!p) {
-        p = loadModelContainer(GEAR_URL, scene).catch((err: unknown) => {
-            console.warn('[equipo] no se pudo cargar equipo.glb', err);
+        p = loadModelContainer(url, scene).catch((err: unknown) => {
+            console.warn('[equipo] no se pudo cargar', url, err);
             return null;
         });
-        loading.set(scene, p);
+        files.set(url, p);
     }
     return p;
 }
@@ -87,7 +100,7 @@ export async function attachHeld(
     local?: Matrix,
     gripped?: Matrix,
 ): Promise<boolean> {
-    const c = await gearFile(scene);
+    const c = await gearFile(scene, itemId);
     const src = c ? findGear(c, itemId) : null;
     if (!src) return false;
     const copy = src.clone(`${prefix}:${src.name}`, hand as TransformNode, false);
@@ -132,7 +145,7 @@ export async function attachFitted(
     restRel: ReadonlyMap<string, Matrix>,
 ): Promise<AbstractMesh[]> {
     if (!fit) return [];
-    const c = await gearFile(scene);
+    const c = await gearFile(scene, itemId);
     const src = c ? findGear(c, itemId) : null;
     if (!src) return [];
     const head = `${gearNodeName(itemId)}@`;

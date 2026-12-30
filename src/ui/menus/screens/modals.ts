@@ -24,6 +24,7 @@ import {
     LABEL_MAX,
     CRIT_SOUNDS,
     type SoundChannel,
+    LOADING_MOTIONS,
     LOADING_STYLES,
     MENU_STYLES,
     THEMES,
@@ -217,6 +218,7 @@ type PickKey =
     | 'theme'
     | 'menuStyle'
     | 'loadingStyle'
+    | 'loadingMotion'
     | 'critSound'
     | 'font'
     | 'fpsCap'
@@ -471,7 +473,21 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                     ({ clasico: 'Clásico', tallado: 'Madera tallada', limpio: 'Líneas limpias' })[v],
                 ),
                 select('Diseño de la pantalla de carga', 'loadingStyle', LOADING_STYLES, (v) =>
-                    ({ clasico: 'Clásico', postal: 'Postal', panoramico: 'Panorámico' })[v],
+                    ({
+                        variada: 'Variada (cada vez una)',
+                        bitacora: 'Bitácora',
+                        horizonte: 'Horizonte',
+                        umbral: 'Umbral',
+                        piedra: 'Piedra Pintada',
+                        carta: 'Carta de los Dos Mares',
+                        faro: 'Faro de Iguanera',
+                        clasico: 'Clásico',
+                        postal: 'Postal',
+                        panoramico: 'Panorámico',
+                    })[v],
+                ),
+                select('Dibujo en marcha de la carga', 'loadingMotion', LOADING_MOTIONS, (v) =>
+                    ({ propia: 'El de cada diseño', aguja: 'Aguja', marea: 'Marea', pulso: 'Cristal' })[v],
                 ),
                 select('Letra', 'font', FONTS, (v) => FONT_NAMES[v]),
                 h('h4', { text: 'Tamaño' }),

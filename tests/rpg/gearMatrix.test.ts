@@ -241,16 +241,17 @@ describe('T05: matriz categoría × franja', () => {
         }
     });
 
+    // Mínimos redondos desde el 2026-12-30 (creador: «cifras redondas como maximos y minimos»).
     it('el Bastón de la quebrada fija el patrón de nivel 96 sin estadísticas duplicadas', () => {
         const staff = data.rpg.items['tulivieja_staff']!;
         expect(staff.weapon).toMatchObject({ min: 16, max: 25, element: 'lightning' });
         expect(staff.implicit).toEqual([]);
         expect(staff.rolls).toEqual([
-            { stat: 'intellect', op: 'flat', min: 46, max: 70 },
+            { stat: 'intellect', op: 'flat', min: 45, max: 70 },
             { stat: 'power', op: 'flat', min: 11, max: 20 },
             { stat: 'critChance', op: 'flat', min: 0.02, max: 0.04 },
-            { stat: 'maxHealth', op: 'flat', min: 51, max: 100 },
-            { stat: 'spirit', op: 'flat', min: 21, max: 30 },
+            { stat: 'maxHealth', op: 'flat', min: 50, max: 100 },
+            { stat: 'spirit', op: 'flat', min: 20, max: 30 },
             { stat: 'tackle', op: 'flat', min: 2, max: 5 },
             { stat: 'damage.lightning', op: 'flat', min: 3, max: 7 },
         ]);

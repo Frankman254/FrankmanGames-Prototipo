@@ -61,6 +61,7 @@ export class DragController {
         this.ghost.style.zIndex = String(UI_LAYER_Z.auxiliary);
         this.root.appendChild(this.ghost);
         document.body.classList.add('is-dragging');
+        document.body.dataset['drag'] = src.kind;
     }
 
     private moveGhost(x: number, y: number): void {
@@ -96,6 +97,7 @@ export class DragController {
         this.hover = null;
         a.from.classList.remove('drag-from');
         document.body.classList.remove('is-dragging', 'drag-trash');
+        delete document.body.dataset['drag'];
         this.active = null;
         this.tooltip.suppress(false);
         // El clic que sigue al pointerup no debe contar como clic normal.

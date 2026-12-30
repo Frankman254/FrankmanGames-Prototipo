@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cordClipFor, cordLevels, cordRotations, dampLevels, eulerXYZ, flareScale, panelForward, panelOffset, panelScale } from '../../src/render/characters/setCordsMath';
-import { pieceItemId, skinnedSetUrl } from '../../src/render/characters/skinnedSet';
+import { inSkinnedSet, ISTMO_PIECES, pieceItemId, skinnedSetUrl } from '../../src/render/characters/skinnedSet';
 
 const len = (q: readonly number[]) => Math.hypot(...q);
 
@@ -59,6 +59,19 @@ describe('CDX-PJ-02: controles del ajuar con piel', () => {
     it('cada héroe tiene su archivo del ajuar', () => {
         for (const k of ['cazador', 'centinela', 'oraculo', 'cazador_f', 'centinela_f', 'oraculo_f'])
             expect(skinnedSetUrl('diablica_espeja', k), k).toBeTruthy();
+    });
+    it('CDX-ICO-12: velo, sayo, sombrero y mochilas ajustados, con archivo para cada héroe', async () => {
+        for (const k of ['cazador', 'centinela', 'oraculo', 'cazador_f', 'centinela_f', 'oraculo_f'])
+            expect(skinnedSetUrl('istmo', k), k).toBeTruthy();
+        const { items } = (await import('../../data/rpg/items.json')).default as unknown as { items: Record<string, unknown> };
+        for (const id of Object.keys(ISTMO_PIECES)) expect(items[id], id).toBeTruthy();
+        expect(inSkinnedSet('istmo', 'tulivieja_robe')).toBe(true);
+        expect(inSkinnedSet('istmo', 'bi_perla_coiba_chest')).toBe(false);
+        expect(inSkinnedSet('iguanera', 'iguanera_head')).toBe(true);
+        // El sayo tapa la ropa y los emblemas; la mochila, solo el carcaj y su correaje.
+        expect(ISTMO_PIECES['tulivieja_robe']!.test('Ropa2')).toBe(true);
+        expect(ISTMO_PIECES['tulivieja_robe']!.test('Botas')).toBe(false);
+        expect(ISTMO_PIECES['bi_perla_coiba_back']!.test('Identidad_arco_insignia')).toBe(false);
     });
 });
 

@@ -1303,6 +1303,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         html.dataset['theme'] = o.theme;
         html.dataset['menuStyle'] = o.menuStyle;
         html.dataset['loadingStyle'] = o.loadingStyle;
+        html.dataset['loadingMotion'] = o.loadingMotion;
         applyFrame();
         html.dataset['font'] = o.font;
         html.style.setProperty('--ui-scale', String(uiScale));
@@ -1577,7 +1578,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             });
             return;
         }
-        report(applyDrop(s, cmd));
+        const done = applyDrop(s, cmd);
+        report(done);
+        if (done.ok && cmd.op === 'pinLoadout' && cmd.index !== null) hud?.openItemBar();
         for (const p of panels()) p.invalidate();
     }
 
