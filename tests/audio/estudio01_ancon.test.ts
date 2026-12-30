@@ -1,7 +1,7 @@
-// ESTUDIO-01: la portada y Cerro Ancón tienen dos canciones; al llegar se sortea una, y en Ancón una pelea no la cambia.
+// ESTUDIO-01: la portada, Cerro Ancón y la isla de Navidad tienen dos canciones; al llegar se sortea una, y una pelea no la cambia.
 import { statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ANCON_TRACKS, ContextMusicPlayer, RESUME_SECONDS } from '../../src/audio/contextMusic';
+import { ANCON_TRACKS, ContextMusicPlayer, NAVIDAD_TRACKS, RESUME_SECONDS } from '../../src/audio/contextMusic';
 import type { AudioEngine } from '../../src/audio/engine';
 
 function montaje(sorteo: () => number) {
@@ -50,6 +50,31 @@ describe('ESTUDIO-01: Cerro Ancón', () => {
         await m.pon('town');
         m.ctx.currentTime = 320 + RESUME_SECONDS + 1;
         expect(await m.pon('region:ancon')).toBe('region:ancon');
+    });
+});
+
+describe('ESTUDIO-01: isla de Navidad', () => {
+    it('pueden salir las dos canciones', async () => {
+        expect(NAVIDAD_TRACKS).toHaveLength(2);
+        for (const f of ['nochebuena_en_el_portal', 'paseo_navidad'])
+            expect(statSync(`assets/audio/music/navidad/${f}.ogg`).isFile()).toBe(true);
+        expect(await montaje(() => 0).pon('navidad')).toBe('navidad');
+        expect(await montaje(() => 0.99).pon('navidad')).toBe('navidad:paseo');
+    });
+
+    it('una pelea, aunque sea larga, no cambia la canción; volver a la isla mucho después sortea otra vez', async () => {
+        let azar = 0.99;
+        const m = montaje(() => azar);
+        await m.pon('navidad');
+        azar = 0;
+        m.ctx.currentTime = 30;
+        expect(await m.pon('navidad_fight')).toBe('navidad_fight');
+        m.ctx.currentTime = 30 + RESUME_SECONDS * 2;
+        await m.pon('navidad_fight');
+        expect(await m.pon('navidad')).toBe('navidad:paseo');
+        await m.pon('town');
+        m.ctx.currentTime += RESUME_SECONDS + 1;
+        expect(await m.pon('navidad')).toBe('navidad');
     });
 });
 

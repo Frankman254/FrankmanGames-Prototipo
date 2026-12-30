@@ -38,10 +38,21 @@ export const DUNGEON_TRACKS = [
 export type DungeonTrack = (typeof DUNGEON_TRACKS)[number];
 /** Cerro Ancón tiene dos canciones (creador, 2026-12-28: «Ponlas» a las dos); al llegar se sortea una. */
 export const ANCON_TRACKS = ['region:ancon', 'region:ancon_danza'] as const;
+/** La isla de Navidad tiene dos canciones para pasear (creador, 2026-12-29: «Turnarla en la isla»); al llegar se sortea una. */
+export const NAVIDAD_TRACKS = ['navidad', 'navidad:paseo'] as const;
 /** La portada tiene dos canciones (creador, 2026-12-28: «Me gustan» las dos); cada vez que se abre se sortea una. */
 export const TITLE_TRACKS = ['title', 'title:tambores'] as const;
 type TrackId =
-    MusicContext | `mazmorra:${DungeonTrack}` | (typeof ANCON_TRACKS)[number] | (typeof TITLE_TRACKS)[number];
+    | MusicContext
+    | `mazmorra:${DungeonTrack}`
+    | (typeof ANCON_TRACKS)[number]
+    | (typeof NAVIDAD_TRACKS)[number]
+    | (typeof TITLE_TRACKS)[number];
+/** Sitios con más de una canción. */
+const PLACE_TRACKS: Partial<Record<MusicContext, readonly [TrackId, TrackId]>> = {
+    'region:ancon': ANCON_TRACKS,
+    navidad: NAVIDAD_TRACKS,
+};
 
 /** Zona no segura → pieza de su región. Las zonas que no estén aquí siguen con la partitura generativa. */
 export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
@@ -128,6 +139,8 @@ const TRACK_URL: Partial<Record<TrackId, string>> = {
     guardian: new URL('../../assets/audio/music/guardian/musica1_propia.ogg?no-inline', import.meta.url).href,
     // PROPUESTA (2026-12-24): «Nochebuena en el portal», mapa de Navidad.
     navidad: new URL('../../assets/audio/music/navidad/nochebuena_en_el_portal.ogg?no-inline', import.meta.url).href,
+    // La otra canción de la isla, sin nombre todavía.
+    'navidad:paseo': new URL('../../assets/audio/music/navidad/paseo_navidad.ogg?no-inline', import.meta.url).href,
     // Creador (2026-12-29): la canción navideña nueva suena «en las peleas» de la isla. Nombre provisional.
     navidad_fight: new URL('../../assets/audio/music/navidad/pelea_navidad.ogg?no-inline', import.meta.url).href,
     field_fight: new URL('../../assets/audio/music/region/campo_pelea.ogg?no-inline', import.meta.url).href,
@@ -235,9 +248,8 @@ export class ContextMusicPlayer {
     /** Piso cuya canción se sorteó (`undefined` fuera de la mazmorra) y la canción que le tocó. */
     private cryptFloor: number | null | undefined = undefined;
     private cryptTrack: TrackId | null = null;
-    /** Canción que le tocó a Cerro Ancón y cuándo se estuvo allí por última vez. */
-    private anconTrack: TrackId | null = null;
-    private anconAt = -Infinity;
+    /** Canción que le tocó a cada sitio de `PLACE_TRACKS` y cuándo se estuvo allí por última vez. */
+    private readonly placeTrack = new Map<MusicContext, { track: TrackId; at: number }>();
     /** Canción sorteada para la portada. */
     private titleTrack: TrackId = 'title';
     private switchSeq = 0;
@@ -286,12 +298,15 @@ export class ContextMusicPlayer {
             this.cryptTrack = this.dungeon.next();
             newSong = this.wanted === 'crypt';
         }
-        if (id === 'region:ancon') {
-            const now = this.engine.ctx.currentTime;
+        // La pelea de la isla solo suena en la isla: por larga que sea, cuenta como seguir allí.
+        const place = id === 'navidad_fight' ? 'navidad' : id;
+        const tracks = place ? PLACE_TRACKS[place] : undefined;
+        if (place && tracks) {
+            const at = this.engine.ctx.currentTime;
+            const last = this.placeTrack.get(place);
             // Una pelea o una salida corta no cambian la canción: sigue donde iba.
-            if (this.anconTrack === null || (this.wanted !== id && now - this.anconAt >= RESUME_SECONDS))
-                this.anconTrack = ANCON_TRACKS[this.random() < 0.5 ? 0 : 1];
-            this.anconAt = now;
+            const draw = !last || (this.wanted !== id && at - last.at >= RESUME_SECONDS);
+            this.placeTrack.set(place, { track: draw ? tracks[this.random() < 0.5 ? 0 : 1] : last.track, at });
         }
         if (id === 'title' && this.wanted !== id) this.titleTrack = TITLE_TRACKS[this.random() < 0.5 ? 0 : 1];
         if (id !== this.wanted || newSong) {
@@ -339,11 +354,9 @@ export class ContextMusicPlayer {
         const track =
             id === 'crypt'
                 ? this.cryptTrack
-                : id === 'region:ancon'
-                  ? this.anconTrack
-                  : id === 'title'
-                    ? this.titleTrack
-                    : id;
+                : id === 'title'
+                  ? this.titleTrack
+                  : ((id && this.placeTrack.get(id)?.track) ?? id);
         this.loading = track !== null;
         const buffer = track ? await this.buffer(track) : null;
         if (this.wanted !== id || seq !== this.switchSeq) return;

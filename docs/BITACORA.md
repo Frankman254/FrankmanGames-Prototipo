@@ -37,6 +37,12 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 - **Marcha de los héroes.** El creador descartó las dos carreras. Se abre MARCHA-02 para probar inclinaciones con referencias.
 - Evidencia: `work/claude-lote29/qa/shots/ic-1.jpg`, `ic-2.jpg`, `ic-3.jpg`.
 
+## 2026-12-29 · ESTUDIO-01: dos canciones para pasear por la isla de Navidad (Claude coordinador)
+
+- Pedido del creador: «Turnarla en la isla». Al llegar se sortea «Nochebuena en el portal» o la parecida a su mp3, todavía sin nombre. Una pelea no cambia la que tocó; tras más de dos minutos fuera se sortea otra vez.
+- El sorteo de Cerro Ancón y el de la isla comparten código en `src/audio/contextMusic.ts`.
+- Evidencia: `tests/audio/estudio01_ancon.test.ts`, `work/claude-aud-integrar/exportar7.py`.
+
 ## 2026-12-29 · ESTUDIO-01: «Nochebuena en el portal» corregida, en el juego (Claude coordinador)
 
 - El creador pidió el cambio («Sí, cámbiala»). Misma canción, duración y volumen; cambian el tiempo de entrada y la afinación de los instrumentos.
