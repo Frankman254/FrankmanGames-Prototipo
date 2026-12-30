@@ -19,6 +19,8 @@ export interface PlayerSlot {
     readonly castQueue: { spellId: string; aim: Aim }[];
     /** Regeneración acumulada hasta emitir un `heal` de al menos 1. */
     regenAccum: number;
+    /** RD-05: segundos que sigue delatado por haber atacado desde una nube. */
+    exposed: number;
     /** Segundos sin avanzar por su camino (re-planificar). */
     stuckTime: number;
     /** Espera para volver a buscar camino hacia el objetivo del ataque básico. */
@@ -59,6 +61,9 @@ export function makePlayerBody(ch: Character, id: number, start: Vec2, radius: n
         get spectral() {
             return ch.spectral.active;
         },
+        get concealed() {
+            return ch.statuses.list.some((s) => s.def.conceal);
+        },
         invulnerable: 0,
         get resource() {
             return ch.resource;
@@ -88,6 +93,7 @@ export function makeSlot(player: Player, character: Character): PlayerSlot {
         pendingCast: null,
         castQueue: [],
         regenAccum: 0,
+        exposed: 0,
         stuckTime: 0,
         attackRepath: 0,
         tackles: new Set(),
@@ -106,8 +112,16 @@ export interface TargetRef {
     readonly radius: number;
     readonly alive: boolean;
     readonly hidden?: boolean;
+    /** RD-05: oculto en una nube: solo lo ve quien esté a esta distancia, borde a borde. Sin él, se ve normal. */
+    readonly seenWithin?: number | undefined;
     readonly health?: number;
     readonly maxHealth?: number;
     /** CARACTER-01: nivel del personaje, para los monstruos que respetan al fuerte. Sin él, cuenta como no más fuerte. */
     readonly level?: number;
+}
+
+/** RD-05: a qué distancia se le ve (borde a borde) si una nube lo oculta; undefined si no, o si se acaba de delatar. */
+export function concealment(sl: PlayerSlot): number | undefined {
+    if (sl.exposed > 0) return undefined;
+    return sl.character.statuses.list.find((s) => s.def.conceal)?.def.conceal?.seenWithin;
 }

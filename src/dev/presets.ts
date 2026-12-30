@@ -114,6 +114,7 @@ const SIMPLE_MOD_STATS = [
     'discovery',
     'castStability',
     'elementalDamage',
+    'ward',
 ] as const;
 const VALID_MOD_STATS = new Set<string>([
     ...SIMPLE_MOD_STATS,

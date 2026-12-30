@@ -11,7 +11,8 @@
 //   5. objetivo: × (1 − min(resist.<elemento>, tope) / 100). Combate v2: no hay
 //      armadura; la defensa es sólo la resistencia de cada elemento (tope en
 //      datos, 50 %) y no se erosiona.
-//   6. redondeo hacia abajo en cada paso; mínimo 1
+//   6. − `ward` (resistencia fija, creador 2026-12-30), como mucho la mitad del golpe
+//   7. redondeo hacia abajo en cada paso; mínimo 1
 import type { Element, PrimaryStat, StatId } from '../rpg/contracts';
 import type { Rng } from '../core/rng';
 
@@ -43,6 +44,8 @@ export interface HitSpec {
      * (ataque básico, contra, estados, zonas: un golpe, una tirada).
      */
     critRoll?: boolean;
+    /** Potencia que vale solo para este golpe (Dominio de arma en el ataque básico); se suma a la del atacante. */
+    extraPower?: number;
 }
 
 export interface DamageRules {
@@ -56,6 +59,9 @@ export interface DamageRoll {
     amount: number;
     crit: boolean;
 }
+
+/** La resistencia fija nunca quita más de esta parte del golpe (PROPUESTA): los golpes pequeños siguen doliendo. */
+const WARD_MAX_SHARE = 0.5;
 
 const NO_STATS: StatSource = { get: () => 0 };
 
@@ -86,7 +92,7 @@ export function clampCritChance(total: number): number {
 function baseAmount(roll: number, hit: HitSpec, attacker: AttackerProfile | null, rules: DamageRules): number {
     const a = attacker?.stats ?? NO_STATS;
     const el = hit.element;
-    const elementalStat = a.get(rules.elementStat[el]) + a.get('power');
+    const elementalStat = a.get(rules.elementStat[el]) + a.get('power') + (hit.extraPower ?? 0);
     let v = Math.floor(roll + hit.scaling * elementalStat);
     const affinity = attacker && attacker.affinity.includes(el) ? attacker.affinityBonus : 0;
     const pct = a.get('damagePercent') + affinity;
@@ -104,7 +110,8 @@ export function effectiveResist(d: StatSource, el: Element, rules: DamageRules):
 }
 
 function afterResist(v: number, el: Element, d: StatSource, rules: DamageRules): number {
-    return Math.max(1, Math.floor(v * (1 - effectiveResist(d, el, rules) / 100)));
+    const taken = Math.floor(v * (1 - effectiveResist(d, el, rules) / 100));
+    return Math.max(1, taken - Math.min(d.get('ward'), Math.floor(taken * WARD_MAX_SHARE)));
 }
 
 /** Horquilla de daño esperada (sin azar): normal y con crítico. */

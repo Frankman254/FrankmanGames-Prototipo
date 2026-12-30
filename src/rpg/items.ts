@@ -15,6 +15,7 @@ import {
     type ItemDef,
     type ItemInstance,
     type ItemKind,
+    type ItemSetDef,
 } from './contracts';
 import type { Mod } from './stats';
 
@@ -670,14 +671,46 @@ export class Equipment {
     }
 }
 
-/** Piezas equipadas por set. */
-export function setCounts(content: ContentDb, map: EquipMap): Map<string, number> {
-    const counts = new Map<string, number>();
+/** Partes puestas de cada conjunto: huecos distintos, para que dos armas del mismo conjunto no valgan por dos partes. */
+export function setCounts(
+    content: Pick<ContentDb, 'items'>,
+    map: Partial<Record<string, { itemId: string } | null>>,
+): Map<string, number> {
+    const worn = new Map<string, Set<string>>();
     for (const inst of Object.values(map)) {
-        const setId = inst ? content.items[inst.itemId]?.setId : undefined;
-        if (setId) counts.set(setId, (counts.get(setId) ?? 0) + 1);
+        const def = inst ? content.items[inst.itemId] : undefined;
+        if (!def?.setId || !def.slot) continue;
+        worn.set(def.setId, (worn.get(def.setId) ?? new Set()).add(def.slot));
     }
-    return counts;
+    return new Map([...worn].map(([id, slots]) => [id, slots.size]));
+}
+
+/** Partes que tiene el conjunto entero (varias armas a elegir cuentan como una). */
+export function setSize(content: Pick<ContentDb, 'items'>, setId: string): number {
+    const slots = Object.values(content.items).filter((d) => d.setId === setId);
+    return new Set(slots.map((d) => d.slot)).size;
+}
+
+/**
+ * Escalones de un conjunto: en cada uno, lo que cambia y el total que se tiene de ello. `active`: los alcanzados
+ * con `worn` partes.
+ */
+export function setTiers(
+    set: ItemSetDef,
+    worn = 0,
+): { pieces: number; modifiers: ItemSetDef['bonuses'][number]['modifiers']; active: boolean }[] {
+    return set.bonuses.map(({ pieces }) => {
+        const total = new Map<string, ItemSetDef['bonuses'][number]['modifiers'][number]>();
+        for (const m of set.bonuses.filter((b) => b.pieces <= pieces).flatMap((b) => b.modifiers)) {
+            const key = `${m.stat}|${m.op}`;
+            // Redondeo: 0,02 + 0,04 no debe enseñar 0,060000000000000005.
+            total.set(key, { ...m, value: Math.round(((total.get(key)?.value ?? 0) + m.value) * 1e4) / 1e4 });
+        }
+        const here = new Set(
+            set.bonuses.filter((b) => b.pieces === pieces).flatMap((b) => b.modifiers.map((m) => `${m.stat}|${m.op}`)),
+        );
+        return { pieces, modifiers: [...total].filter(([k]) => here.has(k)).map(([, m]) => m), active: pieces <= worn };
+    });
 }
 
 /**

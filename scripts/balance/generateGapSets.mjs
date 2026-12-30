@@ -6,6 +6,7 @@
 // Solo añade o rehace SUS piezas (prefijos mid_, pot_, tetra_, penta_ y RESOURCE_PIECES). Las cifras salen de
 // interpolar las bandas vecinas (`route_*` y las armas de metal), que no se tocan. Se puede ejecutar varias veces.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { ladder } from './setLadders.mjs';
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const ITEMS = 'data/rpg/items.json';
@@ -129,6 +130,51 @@ const pieceBase = (level, slot, setId) => {
     });
 };
 const mod = (stat, value) => ({ stat, op: 'flat', value });
+/** Tirada secundaria de una pieza, en mitad de su curva (`fraction` se guarda en tanto por uno). */
+const secondary = (stat, level, slot, key = stat, share = 0.8) => {
+    const [lo, hi] = CURVE.curve[key];
+    const at = (i) => (lo[i] + ((hi[i] - lo[i]) * (level - 1)) / 199) * CURVE.slotFactor[slot] * share;
+    const k = CURVE.fraction.includes(stat) ? 100 : 1;
+    const min = Math.max(1, Math.round(at(0)));
+    return { stat, op: 'flat', min: min / k, max: Math.max(min, Math.round(at(2))) / k };
+};
+
+// Creador, 2026-12-30: conjuntos de 2, 3, 4, 5 y 8 piezas que se combinan (hasta tres a la vez), con el arma dentro de
+// algunos. Cada bloque reparte sus huecos de otra manera, para que haya que elegir.
+const PLANS = {
+    105: [
+        ['faena', ['weapon', 'hands', 'ring']],
+        ['camino', ['chest', 'waist', 'feet']],
+        ['fiesta', ['head', 'amulet', 'back']],
+    ],
+    125: [
+        ['camino', ['head', 'chest', 'hands', 'feet', 'back']],
+        ['fiesta', ['ring', 'amulet', 'waist']],
+    ],
+    145: [
+        ['faena', ['weapon', 'head', 'hands', 'feet']],
+        ['camino', ['chest', 'waist', 'back']],
+        ['fiesta', ['ring', 'amulet']],
+    ],
+    165: [
+        ['faena', ['weapon', 'hands', 'waist', 'feet', 'back']],
+        ['camino', ['head', 'chest']],
+        ['fiesta', ['ring', 'amulet']],
+    ],
+    185: [['gala', SLOTS]],
+};
+const ROLE_NAMES = {
+    faena: ['faena', 'work'],
+    camino: ['camino', 'road'],
+    fiesta: ['fiesta', 'feast'],
+    gala: ['gala', 'gala'],
+};
+/** Resistencia de paso: los dos elementos que siguen al propio. */
+const others = (el) => {
+    const all = Object.keys(ELEMENTS);
+    const i = all.indexOf(el);
+    return [all[(i + 1) % 6], all[(i + 2) % 6]];
+};
 
 // ---- 1. Bloques intermedios: seis elementos × ocho huecos, más armas y escudo ----
 const BLOCKS = [
@@ -229,7 +275,8 @@ const critRoll = (level, slot) => {
 for (const b of BLOCKS) {
     const setBand = nearest(b.level);
     for (const [el, e] of Object.entries(ELEMENTS)) {
-        const setId = `mid_${b.level}_${el}`;
+        const base = `mid_${b.level}_${el}`;
+        const roleOf = (slot) => PLANS[b.level].find(([, slots]) => slots.includes(slot))[0];
         for (const slot of SLOTS) {
             const r = (stat, k = 1) => {
                 const x = routeRoll(b.level, el, slot, stat);
@@ -238,40 +285,45 @@ for (const b of BLOCKS) {
             const model = items[`route_08_${el}_${slot}`];
             const name = model.name.replace('Perlas de Coiba', b.place);
             add(
-                `${setId}_${slot}`,
+                `${base}_${slot}`,
                 `route_${setBand}_${el}_${slot}`,
                 en[model.name].replace('Coiba Pearls', b.placeEn),
                 b.flavor[1],
-                pieceBase(b.level, slot, setId)(name, b.flavor[0], [
+                pieceBase(b.level, slot, `${base}_${roleOf(slot)}`)(name, b.flavor[0], [
                     ...r(e.primary),
                     ...r('maxHealth', MID_HEALTH),
                     ...(slot === 'hands' ? [critRoll(b.level, slot)] : []),
                     ...r(e.extra),
                     ...r(`damage.${el}`),
                     ...r(`resist.${el}`),
+                    ...(slot === 'amulet' ? [secondary('critBonus', b.level, slot)] : []),
+                    ...(slot === 'waist' || slot === 'chest' ? [secondary('ward', b.level, slot)] : []),
+                    ...(slot === 'back'
+                        ? others(el).map((o) => secondary(`resist.${o}`, b.level, slot, 'resist', 0.5))
+                        : []),
                 ]),
             );
         }
-        const setName = `de ${b.place}: ${e.title}`;
-        texts[setName] = en[sets[`route_08_${el}`].name].replace('Coiba Pearls', b.placeEn);
-        sets[setId] = {
-            name: setName,
-            bonuses: [
-                { pieces: 2, modifiers: [mod(e.primary, b.level < 150 ? 10 : 15)] },
-                { pieces: 4, modifiers: [mod(`damage.${el}`, b.level < 150 ? 3 : 4), mod('critChance', 0.01)] },
-                { pieces: 6, modifiers: [mod('critBonus', 0.05)] },
-                { pieces: 8, modifiers: [mod('maxHealth', b.level < 150 ? 100 : 150)] },
-            ],
-        };
+        for (const [role, slots] of PLANS[b.level]) {
+            const [es, english] = ROLE_NAMES[role];
+            const setName = `de ${b.place}: ${e.title} (${es})`;
+            texts[setName] = `${en[sets[`route_08_${el}`].name].replace('Coiba Pearls', b.placeEn)} (${english})`;
+            sets[`${base}_${role}`] = {
+                name: setName,
+                bonuses: ladder({ role, size: slots.length, level: b.level, el, primary: e.primary, extra: e.extra }),
+            };
+        }
     }
     const [lo, hi, t] = b.from;
     for (const w of WEAPONS) {
         const [x, y] = [items[`${lo}_${w}`], items[`${hi}_${w}`]];
         const mix = (p, q) => p + (q - p) * t;
-        const rolls = y.rolls.map((r) => {
-            const a = x.rolls.find((k) => k.stat === r.stat) ?? r;
-            return roll(r.stat, mix(a.min, r.min), mix(a.max, r.max));
-        });
+        const rolls = y.rolls
+            .filter((r) => r.stat !== 'ward')
+            .map((r) => {
+                const a = x.rolls.find((k) => k.stat === r.stat) ?? r;
+                return roll(r.stat, mix(a.min, r.min), mix(a.max, r.max));
+            });
         const weapon = y.weapon && {
             ...y.weapon,
             min: Math.round(mix(x.weapon.min, y.weapon.min)),
@@ -291,8 +343,12 @@ for (const b of BLOCKS) {
                 ...m,
                 value: nice(m.stat, mix(m.value, y.implicit.find((k) => k.stat === m.stat)?.value ?? m.value)),
             })),
-            rolls,
+            rolls: w === 'shield' ? [...rolls, secondary('ward', b.level, 'offhand', 'ward', 1)] : rolls,
             ...(weapon ? { weapon } : {}),
+            // El arma del elemento cuenta para el conjunto de faena; el jugador elige cuál de ellas lleva.
+            ...(weapon && PLANS[b.level].some(([, slots]) => slots.includes('weapon'))
+                ? { setId: `mid_${b.level}_${weapon.element}_faena` }
+                : {}),
         });
     }
 }
@@ -366,33 +422,42 @@ const meanPrimary = (level, slot) => {
     return { min: mean('min'), max: mean('max') };
 };
 for (const [level, name, nameEn, es, english] of POWER_SETS) {
-    const setId = `pot_${String(level).padStart(3, '0')}_power`;
+    const base = `pot_${String(level).padStart(3, '0')}_power`;
+    // Unos niveles van en dos parejas que se combinan con lo que sea; otros, en un juego de cuatro.
+    const pairs = [65, 105, 145].includes(level);
+    const setOf = (slot) => (pairs ? `${base}_${slot === 'ring' || slot === 'amulet' ? 'alhaja' : 'abrigo'}` : base);
     for (const [slot, word, wordEn] of POWER_SLOTS) {
         const p = meanPrimary(level, slot);
         const dmg = routeRoll(level, 'fire', slot, 'damage.fire');
         const hp = routeRoll(level, 'fire', slot, 'maxHealth');
         add(
-            `${setId}_${slot}`,
+            `${base}_${slot}`,
             `route_${nearest(level)}_fire_${slot}`,
             `${wordEn} ${nameEn}`,
             english,
-            pieceBase(level, slot, setId)(`${word} ${name}`, es, [
+            pieceBase(level, slot, setOf(slot))(`${word} ${name}`, es, [
                 roll('power', p.min * POWER_SHARE, p.max * POWER_SHARE),
                 roll('maxHealth', hp.min, hp.max),
                 roll('elementalDamage', dmg.min * POWER_DAMAGE, dmg.max * POWER_DAMAGE),
                 ...(slot === 'amulet' ? [critRoll(level, slot)] : []),
                 ...(slot === 'waist' || slot === 'back' ? [roll('spirit', level / 8, level / 4)] : []),
+                ...(slot === 'waist' ? [secondary('ward', level, slot)] : []),
+                ...(slot === 'back'
+                    ? Object.keys(ELEMENTS).map((o) => secondary(`resist.${o}`, level, slot, 'resist', 0.3))
+                    : []),
             ]),
         );
     }
-    texts[name] = nameEn;
-    sets[setId] = {
-        name,
-        bonuses: [
-            { pieces: 2, modifiers: [mod('power', level < 120 ? 5 : 10)] },
-            { pieces: 4, modifiers: [mod('power', level < 120 ? 5 : 10)] },
-        ],
-    };
+    const kits = pairs
+        ? [
+              [`${base}_alhaja`, `${name} (alhajas)`, `${nameEn} (jewels)`],
+              [`${base}_abrigo`, `${name} (abrigo)`, `${nameEn} (cloak and belt)`],
+          ]
+        : [[base, name, nameEn]];
+    for (const [id, kitName, kitNameEn] of kits) {
+        texts[kitName] = kitNameEn;
+        sets[id] = { name: kitName, bonuses: ladder({ role: 'power', size: pairs ? 2 : 4, level }) };
+    }
 }
 
 // ---- 3. Cuatro y cinco elementos: se cede primaria, no daño fijo ni vida (EQ-07) ----
@@ -468,6 +533,8 @@ for (const [setId, level, els, name, nameEn, es, english] of MULTI) {
                             const r = routeRoll(level, 'water', slot, 'discovery');
                             return roll('discovery', r.min, r.max);
                         }),
+                    ...(slot === 'chest' ? [secondary('ward', level, slot)] : []),
+                    ...(slot === 'hands' ? [critRoll(level, slot)] : []),
                 ]),
                 rarity: 'legendary',
             },
@@ -476,13 +543,7 @@ for (const [setId, level, els, name, nameEn, es, english] of MULTI) {
     texts[name] = nameEn;
     sets[setId] = {
         name,
-        bonuses: [
-            { pieces: 2, modifiers: els.map((el) => mod(ELEMENTS[el].primary, 5)) },
-            {
-                pieces: 5,
-                modifiers: [...els.map((el) => mod(`damage.${el}`, level < 180 ? 3 : 4)), mod('critChance', 0.02)],
-            },
-        ],
+        bonuses: ladder({ role: 'multi', size: 5, level, els, primaries: els.map((el) => ELEMENTS[el].primary) }),
     };
 }
 

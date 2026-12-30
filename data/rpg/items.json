@@ -3554,6 +3554,12 @@
           "op": "flat",
           "min": 1,
           "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 1,
+          "max": 2
         }
       ],
       "dropWeight": 40
@@ -4193,6 +4199,12 @@
           "op": "flat",
           "min": 1,
           "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 5
@@ -7478,6 +7490,12 @@
           "op": "flat",
           "min": 1,
           "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 8
@@ -7525,6 +7543,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 4
@@ -8194,6 +8218,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "setId": "istmo_tideplate",
@@ -21061,6 +21091,12 @@
           "op": "flat",
           "min": 1,
           "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 2
         }
       ],
       "dropWeight": 18
@@ -21120,6 +21156,12 @@
           "stat": "resist.earth",
           "op": "flat",
           "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
           "max": 2
         }
       ],
@@ -21715,6 +21757,12 @@
           "op": "flat",
           "min": 1,
           "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 17
@@ -21787,6 +21835,12 @@
           "op": "flat",
           "min": 1,
           "max": 2
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 17
@@ -22393,6 +22447,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 16
@@ -22477,6 +22537,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 16
@@ -23143,6 +23209,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 15
@@ -23239,6 +23311,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 15
@@ -23965,6 +24043,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 14
@@ -24073,6 +24157,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 14
@@ -24811,6 +24901,12 @@
           "op": "flat",
           "min": 2,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 13
@@ -24931,6 +25027,12 @@
           "op": "flat",
           "min": 2,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 13
@@ -25669,6 +25771,12 @@
           "op": "flat",
           "min": 3,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 8
         }
       ],
       "dropWeight": 12
@@ -25789,6 +25897,12 @@
           "op": "flat",
           "min": 3,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 8
         }
       ],
       "dropWeight": 12
@@ -26527,6 +26641,12 @@
           "op": "flat",
           "min": 3,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 9
         }
       ],
       "dropWeight": 11
@@ -26647,6 +26767,12 @@
           "op": "flat",
           "min": 3,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 9
         }
       ],
       "dropWeight": 11
@@ -27385,6 +27511,12 @@
           "op": "flat",
           "min": 3,
           "max": 5
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 5,
+          "max": 10
         }
       ],
       "dropWeight": 10
@@ -27505,6 +27637,12 @@
           "op": "flat",
           "min": 3,
           "max": 5
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 5,
+          "max": 10
         }
       ],
       "dropWeight": 10
@@ -35494,6 +35632,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 4
@@ -35529,6 +35673,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 4
@@ -35564,6 +35714,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 20
@@ -35599,6 +35755,12 @@
           "op": "flat",
           "min": 2,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 20
@@ -35634,6 +35796,12 @@
           "op": "flat",
           "min": 3,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 8
         }
       ],
       "dropWeight": 20
@@ -47252,7 +47420,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47300,7 +47468,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -47332,6 +47500,12 @@
           "op": "flat",
           "min": 4,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 13
@@ -47348,7 +47522,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -47402,7 +47576,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -47450,7 +47624,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -47486,7 +47660,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47506,6 +47680,12 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.02,
+          "max": 0.05
         }
       ],
       "dropWeight": 13
@@ -47522,7 +47702,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -47542,6 +47722,12 @@
           "op": "flat",
           "min": 4,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -47558,7 +47744,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_earth",
+      "setId": "mid_105_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47578,6 +47764,18 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 13
@@ -47594,7 +47792,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47642,7 +47840,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -47674,6 +47872,12 @@
           "op": "flat",
           "min": 4,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 13
@@ -47690,7 +47894,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -47744,7 +47948,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -47792,7 +47996,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -47828,7 +48032,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47848,6 +48052,12 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.02,
+          "max": 0.05
         }
       ],
       "dropWeight": 13
@@ -47864,7 +48074,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -47884,6 +48094,12 @@
           "op": "flat",
           "min": 4,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -47900,7 +48116,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_fire",
+      "setId": "mid_105_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47920,6 +48136,18 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 13
@@ -47936,7 +48164,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -47984,7 +48212,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48016,6 +48244,12 @@
           "op": "flat",
           "min": 4,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 13
@@ -48032,7 +48266,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -48086,7 +48320,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48134,7 +48368,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -48170,7 +48404,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48190,6 +48424,12 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.02,
+          "max": 0.05
         }
       ],
       "dropWeight": 13
@@ -48206,7 +48446,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48226,6 +48466,12 @@
           "op": "flat",
           "min": 4,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -48242,7 +48488,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_air",
+      "setId": "mid_105_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48262,6 +48508,18 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 13
@@ -48278,7 +48536,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48326,7 +48584,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48358,6 +48616,12 @@
           "op": "flat",
           "min": 4,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 13
@@ -48374,7 +48638,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -48428,7 +48692,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48476,7 +48740,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -48518,7 +48782,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48544,6 +48808,12 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.02,
+          "max": 0.05
         }
       ],
       "dropWeight": 13
@@ -48560,7 +48830,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48586,6 +48856,12 @@
           "op": "flat",
           "min": 4,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -48602,7 +48878,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_water",
+      "setId": "mid_105_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48628,6 +48904,18 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 13
@@ -48644,7 +48932,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48692,7 +48980,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48724,6 +49012,12 @@
           "op": "flat",
           "min": 4,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 13
@@ -48740,7 +49034,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -48794,7 +49088,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48842,7 +49136,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -48878,7 +49172,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48898,6 +49192,12 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.02,
+          "max": 0.05
         }
       ],
       "dropWeight": 13
@@ -48914,7 +49214,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -48934,6 +49234,12 @@
           "op": "flat",
           "min": 4,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -48950,7 +49256,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_frost",
+      "setId": "mid_105_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -48970,6 +49276,18 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 13
@@ -48986,7 +49304,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -49034,7 +49352,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -49066,6 +49384,12 @@
           "op": "flat",
           "min": 4,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 13
@@ -49082,7 +49406,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -49136,7 +49460,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -49184,7 +49508,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -49220,7 +49544,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -49240,6 +49564,12 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.02,
+          "max": 0.05
         }
       ],
       "dropWeight": 13
@@ -49256,7 +49586,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -49276,6 +49606,12 @@
           "op": "flat",
           "min": 4,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -49292,7 +49628,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "mid_105_lightning",
+      "setId": "mid_105_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -49312,6 +49648,18 @@
           "op": "flat",
           "min": 5,
           "max": 11
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 13
@@ -49356,7 +49704,8 @@
         "element": "fire",
         "speed": 1.4,
         "range": 1.3
-      }
+      },
+      "setId": "mid_105_fire_faena"
     },
     "mid_105_axe": {
       "weight": 11,
@@ -49398,7 +49747,8 @@
         "element": "earth",
         "speed": 1.1,
         "range": 1.3
-      }
+      },
+      "setId": "mid_105_earth_faena"
     },
     "mid_105_mace": {
       "weight": 10,
@@ -49440,7 +49790,8 @@
         "element": "fire",
         "speed": 1,
         "range": 1.3
-      }
+      },
+      "setId": "mid_105_fire_faena"
     },
     "mid_105_greatsword": {
       "weight": 16,
@@ -49482,7 +49833,8 @@
         "element": "lightning",
         "speed": 0.85,
         "range": 1.6
-      }
+      },
+      "setId": "mid_105_lightning_faena"
     },
     "mid_105_hammer": {
       "weight": 14,
@@ -49524,7 +49876,8 @@
         "element": "earth",
         "speed": 0.9,
         "range": 1.4
-      }
+      },
+      "setId": "mid_105_earth_faena"
     },
     "mid_105_spear": {
       "weight": 8,
@@ -49572,7 +49925,8 @@
         "element": "water",
         "speed": 1.2,
         "range": 2.2
-      }
+      },
+      "setId": "mid_105_water_faena"
     },
     "mid_105_dagger": {
       "weight": 3,
@@ -49614,7 +49968,8 @@
         "element": "frost",
         "speed": 1.7,
         "range": 1.1
-      }
+      },
+      "setId": "mid_105_frost_faena"
     },
     "mid_105_bow": {
       "weight": 6,
@@ -49657,7 +50012,8 @@
         "element": "air",
         "speed": 1.1,
         "range": 10
-      }
+      },
+      "setId": "mid_105_air_faena"
     },
     "mid_105_crossbow": {
       "weight": 10,
@@ -49700,7 +50056,8 @@
         "element": "lightning",
         "speed": 1,
         "range": 9.5
-      }
+      },
+      "setId": "mid_105_lightning_faena"
     },
     "mid_105_staff": {
       "weight": 7,
@@ -49742,7 +50099,8 @@
         "element": "frost",
         "speed": 1.2,
         "range": 1.5
-      }
+      },
+      "setId": "mid_105_frost_faena"
     },
     "mid_105_wand": {
       "weight": 2,
@@ -49790,7 +50148,8 @@
         "element": "water",
         "speed": 1.35,
         "range": 6.5
-      }
+      },
+      "setId": "mid_105_water_faena"
     },
     "mid_105_orb": {
       "weight": 4,
@@ -49832,7 +50191,8 @@
         "element": "lightning",
         "speed": 1.2,
         "range": 8
-      }
+      },
+      "setId": "mid_105_lightning_faena"
     },
     "mid_105_shield": {
       "weight": 10,
@@ -49865,6 +50225,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 4
@@ -49881,7 +50247,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -49929,7 +50295,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -49961,6 +50327,12 @@
           "op": "flat",
           "min": 5,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 11
@@ -49977,7 +50349,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50031,7 +50403,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50079,7 +50451,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50115,7 +50487,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50135,6 +50507,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 11
@@ -50151,7 +50529,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50171,6 +50549,12 @@
           "op": "flat",
           "min": 5,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -50187,7 +50571,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_earth",
+      "setId": "mid_125_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50207,6 +50591,18 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 11
@@ -50223,7 +50619,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50271,7 +50667,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50303,6 +50699,12 @@
           "op": "flat",
           "min": 5,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 11
@@ -50319,7 +50721,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50373,7 +50775,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50421,7 +50823,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50457,7 +50859,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50477,6 +50879,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 11
@@ -50493,7 +50901,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50513,6 +50921,12 @@
           "op": "flat",
           "min": 5,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -50529,7 +50943,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_fire",
+      "setId": "mid_125_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50549,6 +50963,18 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 11
@@ -50565,7 +50991,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50613,7 +51039,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50645,6 +51071,12 @@
           "op": "flat",
           "min": 5,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 11
@@ -50661,7 +51093,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50715,7 +51147,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50763,7 +51195,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50799,7 +51231,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50819,6 +51251,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 11
@@ -50835,7 +51273,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -50855,6 +51293,12 @@
           "op": "flat",
           "min": 5,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -50871,7 +51315,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_air",
+      "setId": "mid_125_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50891,6 +51335,18 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 11
@@ -50907,7 +51363,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50955,7 +51411,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -50987,6 +51443,12 @@
           "op": "flat",
           "min": 5,
           "max": 7
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 11
@@ -51003,7 +51465,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51057,7 +51519,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51105,7 +51567,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51147,7 +51609,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51173,6 +51635,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 11
@@ -51189,7 +51657,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51215,6 +51683,12 @@
           "op": "flat",
           "min": 5,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -51231,7 +51705,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_water",
+      "setId": "mid_125_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51257,6 +51731,18 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 11
@@ -51273,7 +51759,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51321,7 +51807,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51353,6 +51839,12 @@
           "op": "flat",
           "min": 5,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 11
@@ -51369,7 +51861,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51423,7 +51915,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51471,7 +51963,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51507,7 +51999,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51527,6 +52019,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 11
@@ -51543,7 +52041,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51563,6 +52061,12 @@
           "op": "flat",
           "min": 5,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -51579,7 +52083,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_frost",
+      "setId": "mid_125_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51599,6 +52103,18 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 11
@@ -51615,7 +52131,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51663,7 +52179,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51695,6 +52211,12 @@
           "op": "flat",
           "min": 5,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 11
@@ -51711,7 +52233,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51765,7 +52287,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51813,7 +52335,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51849,7 +52371,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51869,6 +52391,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 11
@@ -51885,7 +52413,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -51905,6 +52433,12 @@
           "op": "flat",
           "min": 5,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -51921,7 +52455,7 @@
       "level": 125,
       "value": 1273,
       "maxStack": 1,
-      "setId": "mid_125_lightning",
+      "setId": "mid_125_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -51941,6 +52475,18 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 11
@@ -52494,6 +53040,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 4
@@ -52510,7 +53062,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -52558,7 +53110,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -52590,6 +53142,12 @@
           "op": "flat",
           "min": 6,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 9
@@ -52606,7 +53164,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -52660,7 +53218,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -52708,7 +53266,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -52744,7 +53302,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -52764,6 +53322,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 9
@@ -52780,7 +53344,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -52800,6 +53364,12 @@
           "op": "flat",
           "min": 6,
           "max": 12
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -52816,7 +53386,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_earth",
+      "setId": "mid_145_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -52836,6 +53406,18 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 9
@@ -52852,7 +53434,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -52900,7 +53482,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -52932,6 +53514,12 @@
           "op": "flat",
           "min": 6,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 9
@@ -52948,7 +53536,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53002,7 +53590,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53050,7 +53638,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -53086,7 +53674,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -53106,6 +53694,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 9
@@ -53122,7 +53716,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53142,6 +53736,12 @@
           "op": "flat",
           "min": 6,
           "max": 12
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -53158,7 +53758,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_fire",
+      "setId": "mid_145_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53178,6 +53778,18 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 9
@@ -53194,7 +53806,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53242,7 +53854,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53274,6 +53886,12 @@
           "op": "flat",
           "min": 6,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 9
@@ -53290,7 +53908,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53344,7 +53962,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53392,7 +54010,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -53428,7 +54046,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -53448,6 +54066,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 9
@@ -53464,7 +54088,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53484,6 +54108,12 @@
           "op": "flat",
           "min": 6,
           "max": 12
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -53500,7 +54130,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_air",
+      "setId": "mid_145_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53520,6 +54150,18 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 9
@@ -53536,7 +54178,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53584,7 +54226,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53616,6 +54258,12 @@
           "op": "flat",
           "min": 6,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 9
@@ -53632,7 +54280,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53686,7 +54334,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53734,7 +54382,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -53776,7 +54424,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -53802,6 +54450,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 9
@@ -53818,7 +54472,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53844,6 +54498,12 @@
           "op": "flat",
           "min": 6,
           "max": 12
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -53860,7 +54520,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_water",
+      "setId": "mid_145_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53886,6 +54546,18 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 9
@@ -53902,7 +54574,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -53950,7 +54622,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -53982,6 +54654,12 @@
           "op": "flat",
           "min": 6,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 9
@@ -53998,7 +54676,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -54052,7 +54730,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -54100,7 +54778,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -54136,7 +54814,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -54156,6 +54834,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 9
@@ -54172,7 +54856,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -54192,6 +54876,12 @@
           "op": "flat",
           "min": 6,
           "max": 12
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -54208,7 +54898,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_frost",
+      "setId": "mid_145_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -54228,6 +54918,18 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 9
@@ -54244,7 +54946,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -54292,7 +54994,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -54324,6 +55026,12 @@
           "op": "flat",
           "min": 6,
           "max": 8
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 9
@@ -54340,7 +55048,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -54394,7 +55102,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -54442,7 +55150,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -54478,7 +55186,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -54498,6 +55206,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 9
@@ -54514,7 +55228,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -54534,6 +55248,12 @@
           "op": "flat",
           "min": 6,
           "max": 12
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -54550,7 +55270,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "mid_145_lightning",
+      "setId": "mid_145_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -54570,6 +55290,18 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 9
@@ -54614,7 +55346,8 @@
         "element": "fire",
         "speed": 1.4,
         "range": 1.3
-      }
+      },
+      "setId": "mid_145_fire_faena"
     },
     "mid_145_axe": {
       "weight": 11,
@@ -54656,7 +55389,8 @@
         "element": "earth",
         "speed": 1.1,
         "range": 1.3
-      }
+      },
+      "setId": "mid_145_earth_faena"
     },
     "mid_145_mace": {
       "weight": 10,
@@ -54698,7 +55432,8 @@
         "element": "fire",
         "speed": 1,
         "range": 1.3
-      }
+      },
+      "setId": "mid_145_fire_faena"
     },
     "mid_145_greatsword": {
       "weight": 16,
@@ -54740,7 +55475,8 @@
         "element": "lightning",
         "speed": 0.85,
         "range": 1.6
-      }
+      },
+      "setId": "mid_145_lightning_faena"
     },
     "mid_145_hammer": {
       "weight": 14,
@@ -54782,7 +55518,8 @@
         "element": "earth",
         "speed": 0.9,
         "range": 1.4
-      }
+      },
+      "setId": "mid_145_earth_faena"
     },
     "mid_145_spear": {
       "weight": 8,
@@ -54830,7 +55567,8 @@
         "element": "water",
         "speed": 1.2,
         "range": 2.2
-      }
+      },
+      "setId": "mid_145_water_faena"
     },
     "mid_145_dagger": {
       "weight": 3,
@@ -54872,7 +55610,8 @@
         "element": "frost",
         "speed": 1.7,
         "range": 1.1
-      }
+      },
+      "setId": "mid_145_frost_faena"
     },
     "mid_145_bow": {
       "weight": 6,
@@ -54915,7 +55654,8 @@
         "element": "air",
         "speed": 1.1,
         "range": 10
-      }
+      },
+      "setId": "mid_145_air_faena"
     },
     "mid_145_crossbow": {
       "weight": 10,
@@ -54958,7 +55698,8 @@
         "element": "lightning",
         "speed": 1,
         "range": 9.5
-      }
+      },
+      "setId": "mid_145_lightning_faena"
     },
     "mid_145_staff": {
       "weight": 7,
@@ -55000,7 +55741,8 @@
         "element": "frost",
         "speed": 1.2,
         "range": 1.5
-      }
+      },
+      "setId": "mid_145_frost_faena"
     },
     "mid_145_wand": {
       "weight": 2,
@@ -55048,7 +55790,8 @@
         "element": "water",
         "speed": 1.35,
         "range": 6.5
-      }
+      },
+      "setId": "mid_145_water_faena"
     },
     "mid_145_orb": {
       "weight": 4,
@@ -55090,7 +55833,8 @@
         "element": "lightning",
         "speed": 1.2,
         "range": 8
-      }
+      },
+      "setId": "mid_145_lightning_faena"
     },
     "mid_145_shield": {
       "weight": 10,
@@ -55123,6 +55867,12 @@
           "op": "flat",
           "min": 2,
           "max": 3
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 4
@@ -55139,7 +55889,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -55187,7 +55937,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_camino",
       "implicit": [],
       "rolls": [
         {
@@ -55219,6 +55969,12 @@
           "op": "flat",
           "min": 6,
           "max": 9
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -55235,7 +55991,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55289,7 +56045,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55337,7 +56093,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -55373,7 +56129,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -55393,6 +56149,12 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.07
         }
       ],
       "dropWeight": 7
@@ -55409,7 +56171,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55429,6 +56191,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -55445,7 +56213,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_earth",
+      "setId": "mid_165_earth_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55465,6 +56233,18 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 7
@@ -55481,7 +56261,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -55529,7 +56309,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_camino",
       "implicit": [],
       "rolls": [
         {
@@ -55561,6 +56341,12 @@
           "op": "flat",
           "min": 6,
           "max": 9
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -55577,7 +56363,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55631,7 +56417,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55679,7 +56465,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -55715,7 +56501,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -55735,6 +56521,12 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.07
         }
       ],
       "dropWeight": 7
@@ -55751,7 +56543,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55771,6 +56563,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -55787,7 +56585,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_fire",
+      "setId": "mid_165_fire_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55807,6 +56605,18 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 7
@@ -55823,7 +56633,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -55871,7 +56681,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_camino",
       "implicit": [],
       "rolls": [
         {
@@ -55903,6 +56713,12 @@
           "op": "flat",
           "min": 6,
           "max": 9
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -55919,7 +56735,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -55973,7 +56789,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56021,7 +56837,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -56057,7 +56873,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -56077,6 +56893,12 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.07
         }
       ],
       "dropWeight": 7
@@ -56093,7 +56915,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56113,6 +56935,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -56129,7 +56957,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_air",
+      "setId": "mid_165_air_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56149,6 +56977,18 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 7
@@ -56165,7 +57005,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -56213,7 +57053,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_camino",
       "implicit": [],
       "rolls": [
         {
@@ -56245,6 +57085,12 @@
           "op": "flat",
           "min": 6,
           "max": 9
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -56261,7 +57107,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56315,7 +57161,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56363,7 +57209,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -56405,7 +57251,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -56431,6 +57277,12 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.07
         }
       ],
       "dropWeight": 7
@@ -56447,7 +57299,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56473,6 +57325,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -56489,7 +57347,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_water",
+      "setId": "mid_165_water_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56515,6 +57373,18 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 7
@@ -56531,7 +57401,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -56579,7 +57449,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_camino",
       "implicit": [],
       "rolls": [
         {
@@ -56611,6 +57481,12 @@
           "op": "flat",
           "min": 6,
           "max": 9
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -56627,7 +57503,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56681,7 +57557,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56729,7 +57605,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -56765,7 +57641,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -56785,6 +57661,12 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.07
         }
       ],
       "dropWeight": 7
@@ -56801,7 +57683,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56821,6 +57703,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -56837,7 +57725,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_frost",
+      "setId": "mid_165_frost_faena",
       "implicit": [],
       "rolls": [
         {
@@ -56857,6 +57745,18 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 7
@@ -56873,7 +57773,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -56921,7 +57821,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_camino",
       "implicit": [],
       "rolls": [
         {
@@ -56953,6 +57853,12 @@
           "op": "flat",
           "min": 6,
           "max": 9
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -56969,7 +57875,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -57023,7 +57929,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -57071,7 +57977,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -57107,7 +58013,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_fiesta",
       "implicit": [],
       "rolls": [
         {
@@ -57127,6 +58033,12 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.07
         }
       ],
       "dropWeight": 7
@@ -57143,7 +58055,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -57163,6 +58075,12 @@
           "op": "flat",
           "min": 6,
           "max": 13
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -57179,7 +58097,7 @@
       "level": 165,
       "value": 2200,
       "maxStack": 1,
-      "setId": "mid_165_lightning",
+      "setId": "mid_165_lightning_faena",
       "implicit": [],
       "rolls": [
         {
@@ -57199,6 +58117,18 @@
           "op": "flat",
           "min": 8,
           "max": 17
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 3,
+          "max": 4
         }
       ],
       "dropWeight": 7
@@ -57243,7 +58173,8 @@
         "element": "fire",
         "speed": 1.4,
         "range": 1.3
-      }
+      },
+      "setId": "mid_165_fire_faena"
     },
     "mid_165_axe": {
       "weight": 11,
@@ -57285,7 +58216,8 @@
         "element": "earth",
         "speed": 1.1,
         "range": 1.3
-      }
+      },
+      "setId": "mid_165_earth_faena"
     },
     "mid_165_mace": {
       "weight": 10,
@@ -57327,7 +58259,8 @@
         "element": "fire",
         "speed": 1,
         "range": 1.3
-      }
+      },
+      "setId": "mid_165_fire_faena"
     },
     "mid_165_greatsword": {
       "weight": 16,
@@ -57369,7 +58302,8 @@
         "element": "lightning",
         "speed": 0.85,
         "range": 1.6
-      }
+      },
+      "setId": "mid_165_lightning_faena"
     },
     "mid_165_hammer": {
       "weight": 14,
@@ -57411,7 +58345,8 @@
         "element": "earth",
         "speed": 0.9,
         "range": 1.4
-      }
+      },
+      "setId": "mid_165_earth_faena"
     },
     "mid_165_spear": {
       "weight": 8,
@@ -57459,7 +58394,8 @@
         "element": "water",
         "speed": 1.2,
         "range": 2.2
-      }
+      },
+      "setId": "mid_165_water_faena"
     },
     "mid_165_dagger": {
       "weight": 3,
@@ -57501,7 +58437,8 @@
         "element": "frost",
         "speed": 1.7,
         "range": 1.1
-      }
+      },
+      "setId": "mid_165_frost_faena"
     },
     "mid_165_bow": {
       "weight": 6,
@@ -57544,7 +58481,8 @@
         "element": "air",
         "speed": 1.1,
         "range": 10
-      }
+      },
+      "setId": "mid_165_air_faena"
     },
     "mid_165_crossbow": {
       "weight": 10,
@@ -57587,7 +58525,8 @@
         "element": "lightning",
         "speed": 1,
         "range": 9.5
-      }
+      },
+      "setId": "mid_165_lightning_faena"
     },
     "mid_165_staff": {
       "weight": 7,
@@ -57629,7 +58568,8 @@
         "element": "frost",
         "speed": 1.2,
         "range": 1.5
-      }
+      },
+      "setId": "mid_165_frost_faena"
     },
     "mid_165_wand": {
       "weight": 2,
@@ -57677,7 +58617,8 @@
         "element": "water",
         "speed": 1.35,
         "range": 6.5
-      }
+      },
+      "setId": "mid_165_water_faena"
     },
     "mid_165_orb": {
       "weight": 4,
@@ -57719,7 +58660,8 @@
         "element": "lightning",
         "speed": 1.2,
         "range": 8
-      }
+      },
+      "setId": "mid_165_lightning_faena"
     },
     "mid_165_shield": {
       "weight": 10,
@@ -57752,6 +58694,12 @@
           "op": "flat",
           "min": 2,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 20
@@ -57768,7 +58716,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -57816,7 +58764,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -57848,6 +58796,12 @@
           "op": "flat",
           "min": 7,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 5
@@ -57864,7 +58818,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -57918,7 +58872,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -57966,7 +58920,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58002,7 +58956,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58022,6 +58976,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.04,
+          "max": 0.08
         }
       ],
       "dropWeight": 5
@@ -58038,7 +58998,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58058,6 +59018,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -58074,7 +59040,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_earth",
+      "setId": "mid_185_earth_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58094,6 +59060,18 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 5
@@ -58110,7 +59088,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58158,7 +59136,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58190,6 +59168,12 @@
           "op": "flat",
           "min": 7,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 5
@@ -58206,7 +59190,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58260,7 +59244,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58308,7 +59292,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58344,7 +59328,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58364,6 +59348,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.04,
+          "max": 0.08
         }
       ],
       "dropWeight": 5
@@ -58380,7 +59370,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58400,6 +59390,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -58416,7 +59412,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_fire",
+      "setId": "mid_185_fire_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58436,6 +59432,18 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 5
@@ -58452,7 +59460,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58500,7 +59508,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58532,6 +59540,12 @@
           "op": "flat",
           "min": 7,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 5
@@ -58548,7 +59562,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58602,7 +59616,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58650,7 +59664,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58686,7 +59700,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58706,6 +59720,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.04,
+          "max": 0.08
         }
       ],
       "dropWeight": 5
@@ -58722,7 +59742,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58742,6 +59762,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -58758,7 +59784,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_air",
+      "setId": "mid_185_air_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58778,6 +59804,18 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 5
@@ -58794,7 +59832,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58842,7 +59880,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58874,6 +59912,12 @@
           "op": "flat",
           "min": 7,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 5
@@ -58890,7 +59934,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58944,7 +59988,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -58992,7 +60036,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59034,7 +60078,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59060,6 +60104,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.04,
+          "max": 0.08
         }
       ],
       "dropWeight": 5
@@ -59076,7 +60126,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59102,6 +60152,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -59118,7 +60174,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_water",
+      "setId": "mid_185_water_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59144,6 +60200,18 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 5
@@ -59160,7 +60228,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59208,7 +60276,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59240,6 +60308,12 @@
           "op": "flat",
           "min": 7,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 5
@@ -59256,7 +60330,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59310,7 +60384,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59358,7 +60432,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59394,7 +60468,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59414,6 +60488,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.04,
+          "max": 0.08
         }
       ],
       "dropWeight": 5
@@ -59430,7 +60510,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59450,6 +60530,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -59466,7 +60552,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_frost",
+      "setId": "mid_185_frost_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59486,6 +60572,18 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 5
@@ -59502,7 +60600,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59550,7 +60648,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59582,6 +60680,12 @@
           "op": "flat",
           "min": 7,
           "max": 10
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 5
@@ -59598,7 +60702,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59652,7 +60756,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59700,7 +60804,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59736,7 +60840,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59756,6 +60860,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "critBonus",
+          "op": "flat",
+          "min": 0.04,
+          "max": 0.08
         }
       ],
       "dropWeight": 5
@@ -59772,7 +60882,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59792,6 +60902,12 @@
           "op": "flat",
           "min": 7,
           "max": 15
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -59808,7 +60924,7 @@
       "level": 185,
       "value": 2760,
       "maxStack": 1,
-      "setId": "mid_185_lightning",
+      "setId": "mid_185_lightning_gala",
       "implicit": [],
       "rolls": [
         {
@@ -59828,6 +60944,18 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 5
@@ -60381,6 +61509,12 @@
           "op": "flat",
           "min": 3,
           "max": 4
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 7
         }
       ],
       "dropWeight": 20
@@ -60397,7 +61531,7 @@
       "level": 65,
       "value": 360,
       "maxStack": 1,
-      "setId": "pot_065_power",
+      "setId": "pot_065_power_alhaja",
       "implicit": [],
       "rolls": [
         {
@@ -60433,7 +61567,7 @@
       "level": 65,
       "value": 360,
       "maxStack": 1,
-      "setId": "pot_065_power",
+      "setId": "pot_065_power_alhaja",
       "implicit": [],
       "rolls": [
         {
@@ -60475,7 +61609,7 @@
       "level": 65,
       "value": 360,
       "maxStack": 1,
-      "setId": "pot_065_power",
+      "setId": "pot_065_power_abrigo",
       "implicit": [],
       "rolls": [
         {
@@ -60501,6 +61635,12 @@
           "op": "flat",
           "min": 8,
           "max": 16
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 1,
+          "max": 2
         }
       ],
       "dropWeight": 17
@@ -60517,7 +61657,7 @@
       "level": 65,
       "value": 360,
       "maxStack": 1,
-      "setId": "pot_065_power",
+      "setId": "pot_065_power_abrigo",
       "implicit": [],
       "rolls": [
         {
@@ -60543,6 +61683,42 @@
           "op": "flat",
           "min": 8,
           "max": 16
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 1,
+          "max": 1
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 1,
+          "max": 1
         }
       ],
       "dropWeight": 17
@@ -60663,6 +61839,12 @@
           "op": "flat",
           "min": 11,
           "max": 20
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 15
@@ -60705,6 +61887,42 @@
           "op": "flat",
           "min": 11,
           "max": 20
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 1,
+          "max": 2
         }
       ],
       "dropWeight": 15
@@ -60721,7 +61939,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "pot_105_power",
+      "setId": "pot_105_power_alhaja",
       "implicit": [],
       "rolls": [
         {
@@ -60757,7 +61975,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "pot_105_power",
+      "setId": "pot_105_power_alhaja",
       "implicit": [],
       "rolls": [
         {
@@ -60799,7 +62017,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "pot_105_power",
+      "setId": "pot_105_power_abrigo",
       "implicit": [],
       "rolls": [
         {
@@ -60825,6 +62043,12 @@
           "op": "flat",
           "min": 13,
           "max": 25
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 13
@@ -60841,7 +62065,7 @@
       "level": 105,
       "value": 905,
       "maxStack": 1,
-      "setId": "pot_105_power",
+      "setId": "pot_105_power_abrigo",
       "implicit": [],
       "rolls": [
         {
@@ -60867,6 +62091,42 @@
           "op": "flat",
           "min": 13,
           "max": 25
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 1,
+          "max": 2
         }
       ],
       "dropWeight": 13
@@ -60987,6 +62247,12 @@
           "op": "flat",
           "min": 16,
           "max": 30
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 4
         }
       ],
       "dropWeight": 11
@@ -61029,6 +62295,42 @@
           "op": "flat",
           "min": 16,
           "max": 30
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 1,
+          "max": 2
         }
       ],
       "dropWeight": 11
@@ -61045,7 +62347,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "pot_145_power",
+      "setId": "pot_145_power_alhaja",
       "implicit": [],
       "rolls": [
         {
@@ -61081,7 +62383,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "pot_145_power",
+      "setId": "pot_145_power_alhaja",
       "implicit": [],
       "rolls": [
         {
@@ -61123,7 +62425,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "pot_145_power",
+      "setId": "pot_145_power_abrigo",
       "implicit": [],
       "rolls": [
         {
@@ -61149,6 +62451,12 @@
           "op": "flat",
           "min": 18,
           "max": 35
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 2,
+          "max": 5
         }
       ],
       "dropWeight": 9
@@ -61165,7 +62473,7 @@
       "level": 145,
       "value": 1704,
       "maxStack": 1,
-      "setId": "pot_145_power",
+      "setId": "pot_145_power_abrigo",
       "implicit": [],
       "rolls": [
         {
@@ -61191,6 +62499,42 @@
           "op": "flat",
           "min": 18,
           "max": 35
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 2
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 2
         }
       ],
       "dropWeight": 9
@@ -61311,6 +62655,12 @@
           "op": "flat",
           "min": 20,
           "max": 40
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 5
         }
       ],
       "dropWeight": 7
@@ -61353,6 +62703,42 @@
           "op": "flat",
           "min": 20,
           "max": 40
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 7
@@ -61473,6 +62859,12 @@
           "op": "flat",
           "min": 25,
           "max": 45
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 6
         }
       ],
       "dropWeight": 5
@@ -61515,6 +62907,42 @@
           "op": "flat",
           "min": 25,
           "max": 45
+        },
+        {
+          "stat": "resist.earth",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.fire",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.air",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.water",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.frost",
+          "op": "flat",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "stat": "resist.lightning",
+          "op": "flat",
+          "min": 2,
+          "max": 3
         }
       ],
       "dropWeight": 5
@@ -61671,6 +63099,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -61749,6 +63183,12 @@
           "op": "flat",
           "min": 7,
           "max": 17
+        },
+        {
+          "stat": "critChance",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.05
         }
       ],
       "dropWeight": 7
@@ -62085,6 +63525,12 @@
           "op": "flat",
           "min": 9,
           "max": 18
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 3,
+          "max": 7
         }
       ],
       "dropWeight": 7
@@ -62175,6 +63621,12 @@
           "op": "flat",
           "min": 7,
           "max": 17
+        },
+        {
+          "stat": "critChance",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.05
         }
       ],
       "dropWeight": 7
@@ -62511,6 +63963,12 @@
           "op": "flat",
           "min": 11,
           "max": 20
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 8
         }
       ],
       "dropWeight": 3
@@ -62589,6 +64047,12 @@
           "op": "flat",
           "min": 9,
           "max": 20
+        },
+        {
+          "stat": "critChance",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 3
@@ -62925,6 +64389,12 @@
           "op": "flat",
           "min": 11,
           "max": 20
+        },
+        {
+          "stat": "ward",
+          "op": "flat",
+          "min": 4,
+          "max": 8
         }
       ],
       "dropWeight": 3
@@ -63015,6 +64485,12 @@
           "op": "flat",
           "min": 9,
           "max": 20
+        },
+        {
+          "stat": "critChance",
+          "op": "flat",
+          "min": 0.03,
+          "max": 0.06
         }
       ],
       "dropWeight": 3

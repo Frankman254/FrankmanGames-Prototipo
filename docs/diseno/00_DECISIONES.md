@@ -394,3 +394,11 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Pantallas de carga:** aprobadas las seis de Codex, elegibles. El icono y el nombre del ejecutable siguen pendientes de la prueba en Windows.
 - **Sin decidir:** el bloqueo entre hechizos a 0,1 s (pregunta «que pasa si el enfriamiento global lo ponemos a 0.1 seg?»).
 - **Conjuntos que faltaban:** a «¿Creo los conjuntos y niveles que faltan, con cifras a prueba?», «Sí, créalos» (EQ-HUECOS-01). Es una prueba: cifras y nombres son `PROPUESTA`.
+
+## Decisión del creador (2026-12-30): tamaños de conjunto, anillos y ocultarse
+
+- **Conjuntos:** «hay sets de 3 partes que al tener las 3 partes da el bono maximo», «hay veces que se pueden poner 3 conjuntos a la vez», «tambien las armas pueden formar parte de un conjunto», «hay conjuntos de hasta 8 piezas (set completo) pero tambien de 4, 5 etc.» y pequeños de 2 con «algo leve». «por regla general apartir de 3 piezas ya van dando 1 pa, si es un set grande pueden dar pm alcance y mas cosas». «no debemos hacer una copia de dofus tampoco». Es la idea; las cifras son `PROPUESTA`.
+- **Secundarias:** «poner caracteristicas secundarias a los sets y objetos de las que ya tenemos configuradas en el juego, como resistencias fijas y %, critico, daño critico, daños fijos genrrales y daños elementales». La resistencia fija no existía y se creó.
+- **Anillos:** «no podemos ponernos 2 veces el mismo anillo debe decir ya estas equipado para que el jugador elija otro anillo».
+- **Ocultarse:** «un hechizo que dice que nos vuelve invisibles en una zona pero aun asi los enemigos nos ven». Cumple la decisión de las nubes del 2026-12-04 (RD-05).
+- **Dominio de arma:** «en nivel maximo puedes poner que da 350% de potencia solo a daño con armas, y critico un 400%». Se aplica como Potencia, la misma característica del equipo, contada solo en los golpes con arma. Los rangos 1 a 5 (50, 100, 150, 200 y 250) y el 5 % de crítico del hechizo son `PROPUESTA`.

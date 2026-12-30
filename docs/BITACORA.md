@@ -2,6 +2,21 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · EQ-CONJ-02: conjuntos por tramos, anillos, nubes y Dominio de arma (Claude coordinador)
+
+- Conjuntos de 2 a 8 piezas con premio por tramo. Reglas y medidas en `diseno/07_EQUIPO_Y_CONJUNTOS.md`.
+- No se pueden llevar dos anillos iguales: sale «Ya lo llevas equipado: elige otro anillo».
+- Quien está dentro de una nube queda oculto a más de medio metro; si ataca, se delata segundo y medio.
+- Dominio de arma prometía un 20 % y a nivel 200 daba un 4 %, porque solo contaba la tirada del arma. Ahora da Potencia solo para el arma: 350 al rango 6 y 400 si sale crítico. En Electron, los tiros pasaron de 376 a 507 de media.
+- Por la regla de enfriamiento subieron Estuario helado (15,5 → 16 s) y Flecha de niebla (7 → 7,5 s).
+- Evidencia: `work/claude-lote29/qa/sets-*.txt`, `qa/cj*.js`, `qa/shots/cj*.jpg`.
+
+## 2026-12-30 · CDX-ICO-12: revisión de equipables (Codex)
+
+- Las 132 piezas con icono Esmalte tienen malla editable en Blender. En el juego, 13 se ajustan al rig, 45 se montan por anclaje y 74 carecen de una apariencia específica verificada.
+- Nueve candidatas del Compás para los seis héroes, con sombrero, casaca y mochila por variante. Se probaron al caminar y correr en 648 vistas de Electron. Tres casacas cubren piezas sin apariencia verificada. Quedan 71 sin apariencia verificada ni candidato.
+- Evidencia en `work/codex-iconos/cdx-ico-12/ajuste-compas/`. La integración y la prueba con otros equipables en los mapas están en la cola de Claude.
+
 ## 2026-12-30 · EQ-HUECOS-01: los conjuntos que faltaban (Claude coordinador)
 
 - 355 piezas en 41 conjuntos: Potencia, cuatro y cinco elementos, cinco bloques intermedios, y faja y capa con recurso. Ninguna pieza anterior cambia.

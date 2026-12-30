@@ -12,6 +12,9 @@ const ROOT = resolve(__dirname, '../..');
 const ELEMENTS = ['earth', 'fire', 'air', 'water', 'frost', 'lightning'] as const;
 const PRIMARY_STATS = ['strength', 'agility', 'intellect', 'calm', 'flow', 'will', 'vitality', 'spirit'] as const;
 const VALID_SECONDARY = new Set([
+    // Resistencia fija (creador, 2026-12-30: «resistencias fijas y %»).
+    'ward',
+    'elementalDamage',
     'maxHealth',
     'maxResource',
     'power',

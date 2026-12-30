@@ -133,6 +133,11 @@ export function applyLoadout(c: Character, l: LoadoutSave): { missingPieces: num
     for (const s of EQUIP_SLOTS) {
         const uid = l.equipment[s];
         if (!uid || c.equipment.get(s)?.uid === uid) continue;
+        // Otro ejemplar del mismo anillo (o huaca) en el hueco de al lado le cerraría el paso.
+        const id = c.inventory.find(uid)?.itemId;
+        for (const o of EQUIP_SLOTS)
+            if (o !== s && id && /^(ring|huaca)/.test(o) && c.equipment.get(o)?.itemId === id && l.equipment[o] !== c.equipment.get(o)!.uid)
+                c.unequip(o);
         if (!owned(uid) || !c.equip(uid, s).ok) missingPieces++;
     }
     let missingSpells = 0;

@@ -328,7 +328,7 @@ export class EnemySystem {
     targetOf(e: Enemy, ctx: EnemyContext): TargetRef {
         const list = ctx.players;
         if (!list) return ctx.player;
-        const valid = (r: TargetRef): boolean => r.alive && !r.hidden && (ctx.canHurt?.(e, r.id) ?? true);
+        const valid = (r: TargetRef): boolean => r.alive && sees(e, r) && (ctx.canHurt?.(e, r.id) ?? true);
         if (e.targeting === 'weakest') {
             let weakest: TargetRef | null = null;
             let weakestRatio = Infinity;
@@ -392,7 +392,7 @@ export class EnemySystem {
                 }
                 if (
                     pl.alive &&
-                    !pl.hidden &&
+                    sees(e, pl) &&
                     dist(e.pos, pl.pos) <= a.sightRange &&
                     this.provokedBy(e, pl) &&
                     ctx.grid.lineOfSight(e.pos, pl.pos)
@@ -402,7 +402,7 @@ export class EnemySystem {
             }
             case 'acquire':
                 face(e, pl.pos);
-                if (!pl.alive || pl.hidden) return enter(e, 'idle');
+                if (!pl.alive || !sees(e, pl)) return enter(e, 'idle');
                 if (e.stateTime >= a.acquireSeconds) enter(e, 'pursue');
                 return;
             case 'pursue':
@@ -477,7 +477,7 @@ export class EnemySystem {
     private pursue(e: Enemy, dt: number, ctx: EnemyContext, useRepath: () => boolean): void {
         const a = e.def;
         const pl = this.targetOf(e, ctx);
-        if (!pl.alive || pl.hidden || dist(e.pos, e.home) > a.leashRange) {
+        if (!pl.alive || !sees(e, pl) || dist(e.pos, e.home) > a.leashRange) {
             // Soltar la correa: vuelve a casa sin mirar al jugador.
             enter(e, 'idle');
             e.returning = true;
@@ -627,7 +627,7 @@ export class EnemySystem {
         if (at.effect === 'damage') {
             if (!ctx.players) {
                 if (at.homing) {
-                    if (ctx.player.alive) ctx.launchHoming(e, at);
+                    if (ctx.player.alive && !veiled(e, ctx.player)) ctx.launchHoming(e, at);
                     return;
                 }
                 if (ctx.player.alive && shapeHitsCircle(t, ctx.player.pos, ctx.player.radius)) ctx.hitPlayer(e, at);
@@ -671,6 +671,16 @@ export function moveSecondsLeft(e: Enemy): number | null {
     if (e.state !== 'telegraph' || !e.current.move) return null;
     const left = e.current.telegraphSeconds + e.telegraphExtra - e.stateTime;
     return left <= ENEMY_MOVE_SECONDS ? Math.max(0, left) : null;
+}
+
+/** RD-05: ¿lo tapa una nube a ojos de este enemigo? */
+function veiled(e: Enemy, r: TargetRef): boolean {
+    return r.seenWithin !== undefined && dist(e.pos, r.pos) - e.radius - r.radius > r.seenWithin;
+}
+
+/** ¿Lo ve? Ni volando alto ni oculto en una nube. */
+function sees(e: Enemy, r: TargetRef): boolean {
+    return !r.hidden && !veiled(e, r);
 }
 
 function enter(e: Enemy, s: EnemyState): void {

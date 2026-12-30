@@ -2425,7 +2425,7 @@
     },
     "weapon_mastery": {
       "name": "Dominio de arma",
-      "description": "Tus ataques con el arma pegan más fuerte durante unos instantes.",
+      "description": "Durante unos instantes, ganas mucha potencia solo para los golpes con el arma. No cambia el daño de tus hechizos.",
       "icon": "⚔",
       "element": "earth",
       "classId": null,
@@ -2443,7 +2443,22 @@
         {
           "type": "status",
           "statusId": "weapon_mastery",
-          "duration": 12
+          "duration": 12,
+          "rankModifiers": [
+            {
+              "stat": "weaponPower",
+              "op": "flat",
+              "values": [
+                50,
+                100,
+                150,
+                200,
+                250,
+                350
+              ],
+              "crit": 50
+            }
+          ]
         }
       ],
       "maxRank": 6,
@@ -2452,7 +2467,7 @@
         "costPercent": 3,
         "cooldownPercent": 4
       },
-      "critChance": 0,
+      "critChance": 0.05,
       "critBonus": 0,
       "tags": [
         "weapon",
@@ -3144,7 +3159,7 @@
     },
     "mist_veil": {
       "name": "Velo de bajareque",
-      "description": "Nube de niebla: los enemigos de dentro no pueden usar desplazamientos.",
+      "description": "Nube de niebla que te oculta mientras estés dentro: los enemigos te pierden de vista, y si atacas te delatas un momento. Los que entran no pueden usar desplazamientos.",
       "icon": "🌫️",
       "element": "air",
       "classId": "storm_weaver",
@@ -3166,7 +3181,8 @@
           "radius": 3,
           "duration": 6,
           "every": 1,
-          "effects": []
+          "effects": [],
+          "veil": "cloud_veil"
         },
         {
           "type": "zone",
@@ -3918,7 +3934,7 @@
     },
     "charcoal_cloud": {
       "name": "Nube de carbón",
-      "description": "Nube de carbón: los enemigos de dentro no pueden usar desplazamientos.",
+      "description": "Nube de carbón que te oculta mientras estés dentro: los enemigos te pierden de vista, y si atacas te delatas un momento. Los que entran no pueden usar desplazamientos.",
       "icon": "💨",
       "element": "fire",
       "classId": "mangrove_hunter",
@@ -3940,7 +3956,8 @@
           "radius": 3,
           "duration": 5,
           "every": 1,
-          "effects": []
+          "effects": [],
+          "veil": "cloud_veil"
         },
         {
           "type": "zone",
@@ -3979,7 +3996,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 110,
       "resourceCost": 20,
-      "cooldown": 7,
+      "cooldown": 7.5,
       "globalCooldown": 0.5,
       "castTime": 0,
       "range": 14,
@@ -4026,7 +4043,7 @@
       "classId": "mangrove_hunter",
       "unlockLevel": 165,
       "resourceCost": 28,
-      "cooldown": 15.5,
+      "cooldown": 16,
       "globalCooldown": 0.5,
       "castTime": 0,
       "range": 12,

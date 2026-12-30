@@ -527,6 +527,31 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -556,6 +581,31 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -589,6 +639,31 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -618,6 +693,31 @@
               "stat": "discovery",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -651,6 +751,31 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -680,6 +805,31 @@
               "stat": "castStability",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -739,6 +889,31 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -768,6 +943,31 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -801,6 +1001,31 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -830,6 +1055,31 @@
               "stat": "discovery",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -863,6 +1113,31 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -892,6 +1167,31 @@
               "stat": "castStability",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -951,6 +1251,36 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -980,6 +1310,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -1013,6 +1373,36 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -1042,6 +1432,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -1075,6 +1495,36 @@
               "value": 2
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -1104,6 +1554,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -1163,6 +1643,36 @@
               "value": 3
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -1192,6 +1702,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -1225,6 +1765,36 @@
               "value": 3
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -1254,6 +1824,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -1287,6 +1887,36 @@
               "value": 3
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
+            }
+          ]
         }
       ]
     },
@@ -1316,6 +1946,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -1375,6 +2035,36 @@
               "value": 4
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1404,6 +2094,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 4
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1437,6 +2157,36 @@
               "value": 4
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1466,6 +2216,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 4
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1499,6 +2279,36 @@
               "value": 4
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1528,6 +2338,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 4
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1587,6 +2427,36 @@
               "value": 5
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1616,6 +2486,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1649,6 +2549,36 @@
               "value": 5
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1678,6 +2608,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1711,6 +2671,36 @@
               "value": 5
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1740,6 +2730,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1799,6 +2819,36 @@
               "value": 6
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1828,6 +2878,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 6
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1861,6 +2941,36 @@
               "value": 6
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1890,6 +3000,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 6
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -1923,6 +3063,36 @@
               "value": 6
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -1952,6 +3122,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 6
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2011,6 +3211,36 @@
               "value": 6
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2040,6 +3270,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 6
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2073,6 +3333,36 @@
               "value": 6
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2102,6 +3392,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 6
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2135,6 +3455,36 @@
               "value": 6
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2164,6 +3514,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 6
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2223,6 +3603,36 @@
               "value": 7
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2252,6 +3662,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 7
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2285,6 +3725,36 @@
               "value": 7
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2314,6 +3784,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 7
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2347,6 +3847,36 @@
               "value": 7
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2376,6 +3906,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 7
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2435,6 +3995,36 @@
               "value": 8
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2464,6 +4054,36 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 8
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2497,6 +4117,36 @@
               "value": 8
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2526,6 +4176,36 @@
               "stat": "discovery",
               "op": "flat",
               "value": 8
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2559,6 +4239,36 @@
               "value": 8
             }
           ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
         }
       ]
     },
@@ -2588,6 +4298,36 @@
               "stat": "castStability",
               "op": "flat",
               "value": 8
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -2630,6 +4370,16 @@
               "stat": "vitality",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 2
             }
           ]
         },
@@ -2696,6 +4446,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -2727,6 +4487,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -2754,6 +4524,16 @@
               "stat": "vitality",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 2
             }
           ]
         },
@@ -2820,6 +4600,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -2847,6 +4637,16 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 25
             }
           ]
         },
@@ -2882,6 +4682,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -2893,6 +4703,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -2949,6 +4764,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -2960,6 +4785,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -2980,6 +4810,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -2991,6 +4831,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -3011,6 +4856,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3022,6 +4877,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -3078,6 +4938,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3089,6 +4959,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -3109,6 +4984,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3120,6 +5005,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -3140,6 +5030,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3151,6 +5051,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3207,6 +5112,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3218,6 +5133,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3238,6 +5158,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3249,6 +5179,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3269,6 +5204,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3280,6 +5225,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3336,6 +5286,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3347,6 +5307,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3367,6 +5332,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3378,6 +5353,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3398,6 +5378,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3409,6 +5399,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3465,6 +5460,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3476,6 +5481,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3496,6 +5506,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3507,6 +5527,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3527,6 +5552,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3538,6 +5573,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3594,6 +5634,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3605,6 +5655,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3625,6 +5680,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3636,6 +5701,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3656,6 +5726,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3667,6 +5747,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3723,6 +5808,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3734,6 +5829,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 6
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3754,6 +5854,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3765,6 +5875,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3785,6 +5900,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 10
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3796,6 +5921,11 @@
               "stat": "vitality",
               "op": "flat",
               "value": 30
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3852,6 +5982,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3863,6 +6003,11 @@
               "stat": "castStability",
               "op": "flat",
               "value": 6
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3883,6 +6028,16 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
           "pieces": 4,
           "modifiers": [
             {
@@ -3894,6 +6049,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -3915,6 +6075,36 @@
               "stat": "will",
               "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.01
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -3960,6 +6150,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.01
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 1
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4001,6 +6221,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4017,6 +6267,11 @@
               "stat": "tackle",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -4042,6 +6297,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4058,6 +6343,11 @@
               "stat": "discovery",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -4083,6 +6373,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4099,6 +6419,11 @@
               "stat": "escape",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 25
             }
           ]
         }
@@ -4124,6 +6449,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4140,6 +6495,11 @@
               "stat": "slowResist",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4165,6 +6525,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4181,6 +6571,11 @@
               "stat": "discovery",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4206,6 +6601,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4222,6 +6647,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4247,6 +6677,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4263,6 +6723,11 @@
               "stat": "tackle",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4288,6 +6753,36 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4304,6 +6799,11 @@
               "stat": "discovery",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4334,6 +6834,41 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4360,6 +6895,11 @@
               "stat": "slowResist",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4390,6 +6930,41 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
@@ -4416,6 +6991,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4440,6 +7020,41 @@
             },
             {
               "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
               "op": "flat",
               "value": 5
             }
@@ -4472,6 +7087,11 @@
               "stat": "tackle",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4496,6 +7116,41 @@
             },
             {
               "stat": "flow",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
               "op": "flat",
               "value": 5
             }
@@ -4528,6 +7183,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4552,6 +7212,41 @@
             },
             {
               "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
               "op": "flat",
               "value": 5
             }
@@ -4584,6 +7279,11 @@
               "stat": "slowResist",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4608,6 +7308,41 @@
             },
             {
               "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.03
+            },
+            {
+              "stat": "ward",
               "op": "flat",
               "value": 5
             }
@@ -4640,6 +7375,11 @@
               "stat": "escape",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -4711,8 +7451,88 @@
         }
       ]
     },
-    "mid_105_earth": {
-      "name": "de Valle de Antón: Tierra Labrada",
+    "mid_105_earth_faena": {
+      "name": "de Valle de Antón: Tierra Labrada (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_earth_camino": {
+      "name": "de Valle de Antón: Tierra Labrada (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_earth_fiesta": {
+      "name": "de Valle de Antón: Tierra Labrada (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -4720,49 +7540,119 @@
             {
               "stat": "strength",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "tackle",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.earth",
+              "stat": "strength",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "tackle",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_105_fire": {
-      "name": "de Valle de Antón: Fogón Vivo",
+    "mid_105_fire_faena": {
+      "name": "de Valle de Antón: Fogón Vivo (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_fire_camino": {
+      "name": "de Valle de Antón: Fogón Vivo (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_fire_fiesta": {
+      "name": "de Valle de Antón: Fogón Vivo (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -4770,49 +7660,119 @@
             {
               "stat": "intellect",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "healingPower",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.fire",
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "healingPower",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_105_air": {
-      "name": "de Valle de Antón: Brisa Alta",
+    "mid_105_air_faena": {
+      "name": "de Valle de Antón: Brisa Alta (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_air_camino": {
+      "name": "de Valle de Antón: Brisa Alta (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_air_fiesta": {
+      "name": "de Valle de Antón: Brisa Alta (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -4820,49 +7780,119 @@
             {
               "stat": "agility",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "escape",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.air",
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "escape",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_105_water": {
-      "name": "de Valle de Antón: Marea Clara",
+    "mid_105_water_faena": {
+      "name": "de Valle de Antón: Marea Clara (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_water_camino": {
+      "name": "de Valle de Antón: Marea Clara (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_water_fiesta": {
+      "name": "de Valle de Antón: Marea Clara (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -4870,49 +7900,119 @@
             {
               "stat": "flow",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "discovery",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.water",
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "discovery",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_105_frost": {
-      "name": "de Valle de Antón: Sereno Frío",
+    "mid_105_frost_faena": {
+      "name": "de Valle de Antón: Sereno Frío (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_frost_camino": {
+      "name": "de Valle de Antón: Sereno Frío (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_frost_fiesta": {
+      "name": "de Valle de Antón: Sereno Frío (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -4920,49 +8020,119 @@
             {
               "stat": "calm",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "slowResist",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.frost",
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "slowResist",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_105_lightning": {
-      "name": "de Valle de Antón: Relámpago Lejano",
+    "mid_105_lightning_faena": {
+      "name": "de Valle de Antón: Relámpago Lejano (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.04
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_lightning_camino": {
+      "name": "de Valle de Antón: Relámpago Lejano (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_105_lightning_fiesta": {
+      "name": "de Valle de Antón: Relámpago Lejano (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -4970,49 +8140,39 @@
             {
               "stat": "will",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "castStability",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.lightning",
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "castStability",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_125_earth": {
-      "name": "de Isla Iguana: Tierra Labrada",
+    "mid_125_earth_camino": {
+      "name": "de Isla Iguana: Tierra Labrada (camino)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5020,37 +8180,12 @@
             {
               "stat": "strength",
               "op": "flat",
-              "value": 10
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.earth",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
+          "pieces": 3,
           "modifiers": [
             {
               "stat": "maxHealth",
@@ -5058,261 +8193,51 @@
               "value": 100
             }
           ]
-        }
-      ]
-    },
-    "mid_125_fire": {
-      "name": "de Isla Iguana: Fogón Vivo",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "intellect",
-              "op": "flat",
-              "value": 10
-            }
-          ]
         },
         {
           "pieces": 4,
           "modifiers": [
             {
-              "stat": "damage.fire",
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.earth",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
+              "value": 50
+            },
             {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
             }
           ]
         }
       ]
     },
-    "mid_125_air": {
-      "name": "de Isla Iguana: Brisa Alta",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "agility",
-              "op": "flat",
-              "value": 10
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.air",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
-            }
-          ]
-        }
-      ]
-    },
-    "mid_125_water": {
-      "name": "de Isla Iguana: Marea Clara",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "flow",
-              "op": "flat",
-              "value": 10
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.water",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
-            }
-          ]
-        }
-      ]
-    },
-    "mid_125_frost": {
-      "name": "de Isla Iguana: Sereno Frío",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "calm",
-              "op": "flat",
-              "value": 10
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.frost",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
-            }
-          ]
-        }
-      ]
-    },
-    "mid_125_lightning": {
-      "name": "de Isla Iguana: Relámpago Lejano",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "will",
-              "op": "flat",
-              "value": 10
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.lightning",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
-            }
-          ]
-        }
-      ]
-    },
-    "mid_145_earth": {
-      "name": "de Cerro Hoya: Tierra Labrada",
+    "mid_125_earth_fiesta": {
+      "name": "de Isla Iguana: Tierra Labrada (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5320,49 +8245,39 @@
             {
               "stat": "strength",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "tackle",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "damage.earth",
+              "stat": "strength",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "tackle",
               "op": "flat",
               "value": 3
             },
             {
-              "stat": "critChance",
+              "stat": "maxResource",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 100
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_145_fire": {
-      "name": "de Cerro Hoya: Fogón Vivo",
+    "mid_125_fire_camino": {
+      "name": "de Isla Iguana: Fogón Vivo (camino)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5370,37 +8285,12 @@
             {
               "stat": "intellect",
               "op": "flat",
-              "value": 10
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.fire",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
+          "pieces": 3,
           "modifiers": [
             {
               "stat": "maxHealth",
@@ -5408,11 +8298,91 @@
               "value": 100
             }
           ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
         }
       ]
     },
-    "mid_145_air": {
-      "name": "de Cerro Hoya: Brisa Alta",
+    "mid_125_fire_fiesta": {
+      "name": "de Isla Iguana: Fogón Vivo (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "healingPower",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "healingPower",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_air_camino": {
+      "name": "de Isla Iguana: Brisa Alta (camino)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5420,37 +8390,12 @@
             {
               "stat": "agility",
               "op": "flat",
-              "value": 10
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.air",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
+          "pieces": 3,
           "modifiers": [
             {
               "stat": "maxHealth",
@@ -5458,11 +8403,91 @@
               "value": 100
             }
           ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
         }
       ]
     },
-    "mid_145_water": {
-      "name": "de Cerro Hoya: Marea Clara",
+    "mid_125_air_fiesta": {
+      "name": "de Isla Iguana: Brisa Alta (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "escape",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "escape",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_water_camino": {
+      "name": "de Isla Iguana: Marea Clara (camino)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5470,37 +8495,12 @@
             {
               "stat": "flow",
               "op": "flat",
-              "value": 10
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.water",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
+          "pieces": 3,
           "modifiers": [
             {
               "stat": "maxHealth",
@@ -5508,11 +8508,91 @@
               "value": 100
             }
           ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
         }
       ]
     },
-    "mid_145_frost": {
-      "name": "de Cerro Hoya: Sereno Frío",
+    "mid_125_water_fiesta": {
+      "name": "de Isla Iguana: Marea Clara (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "discovery",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "discovery",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_frost_camino": {
+      "name": "de Isla Iguana: Sereno Frío (camino)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5520,37 +8600,12 @@
             {
               "stat": "calm",
               "op": "flat",
-              "value": 10
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.frost",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
+          "pieces": 3,
           "modifiers": [
             {
               "stat": "maxHealth",
@@ -5558,11 +8613,91 @@
               "value": 100
             }
           ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
         }
       ]
     },
-    "mid_145_lightning": {
-      "name": "de Cerro Hoya: Relámpago Lejano",
+    "mid_125_frost_fiesta": {
+      "name": "de Isla Iguana: Sereno Frío (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "slowResist",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "slowResist",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_125_lightning_camino": {
+      "name": "de Isla Iguana: Relámpago Lejano (camino)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5570,37 +8705,12 @@
             {
               "stat": "will",
               "op": "flat",
-              "value": 10
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.lightning",
-              "op": "flat",
-              "value": 3
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
+          "pieces": 3,
           "modifiers": [
             {
               "stat": "maxHealth",
@@ -5608,11 +8718,91 @@
               "value": 100
             }
           ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
         }
       ]
     },
-    "mid_165_earth": {
-      "name": "de Río Sambú: Tierra Labrada",
+    "mid_125_lightning_fiesta": {
+      "name": "de Isla Iguana: Relámpago Lejano (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "castStability",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "castStability",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_earth_faena": {
+      "name": "de Cerro Hoya: Tierra Labrada (faena)",
       "bonuses": [
         {
           "pieces": 2,
@@ -5620,28 +8810,18 @@
             {
               "stat": "strength",
               "op": "flat",
-              "value": 15
+              "value": 5
             }
           ]
         },
         {
-          "pieces": 4,
+          "pieces": 3,
           "modifiers": [
-            {
-              "stat": "damage.earth",
-              "op": "flat",
-              "value": 4
-            },
             {
               "stat": "critChance",
               "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
+              "value": 0.02
+            },
             {
               "stat": "critBonus",
               "op": "flat",
@@ -5650,569 +8830,69 @@
           ]
         },
         {
-          "pieces": 8,
+          "pieces": 4,
           "modifiers": [
             {
-              "stat": "maxHealth",
+              "stat": "critChance",
               "op": "flat",
-              "value": 150
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_165_fire": {
-      "name": "de Río Sambú: Fogón Vivo",
+    "mid_145_earth_camino": {
+      "name": "de Cerro Hoya: Tierra Labrada (camino)",
       "bonuses": [
         {
           "pieces": 2,
           "modifiers": [
             {
-              "stat": "intellect",
+              "stat": "ward",
               "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.fire",
-              "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
-              "stat": "critChance",
+              "stat": "resist.earth",
               "op": "flat",
-              "value": 0.01
+              "value": 3
             }
           ]
         },
         {
-          "pieces": 6,
+          "pieces": 3,
           "modifiers": [
             {
-              "stat": "critBonus",
+              "stat": "ward",
               "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
+              "value": 6
+            },
             {
-              "stat": "maxHealth",
+              "stat": "resist.earth",
               "op": "flat",
-              "value": 150
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
       ]
     },
-    "mid_165_air": {
-      "name": "de Río Sambú: Brisa Alta",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "agility",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.air",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_165_water": {
-      "name": "de Río Sambú: Marea Clara",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "flow",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.water",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_165_frost": {
-      "name": "de Río Sambú: Sereno Frío",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "calm",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.frost",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_165_lightning": {
-      "name": "de Río Sambú: Relámpago Lejano",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "will",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.lightning",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_185_earth": {
-      "name": "de Punta Burica: Tierra Labrada",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "strength",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.earth",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_185_fire": {
-      "name": "de Punta Burica: Fogón Vivo",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "intellect",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.fire",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_185_air": {
-      "name": "de Punta Burica: Brisa Alta",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "agility",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.air",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_185_water": {
-      "name": "de Punta Burica: Marea Clara",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "flow",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.water",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_185_frost": {
-      "name": "de Punta Burica: Sereno Frío",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "calm",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.frost",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "mid_185_lightning": {
-      "name": "de Punta Burica: Relámpago Lejano",
-      "bonuses": [
-        {
-          "pieces": 2,
-          "modifiers": [
-            {
-              "stat": "will",
-              "op": "flat",
-              "value": 15
-            }
-          ]
-        },
-        {
-          "pieces": 4,
-          "modifiers": [
-            {
-              "stat": "damage.lightning",
-              "op": "flat",
-              "value": 4
-            },
-            {
-              "stat": "critChance",
-              "op": "flat",
-              "value": 0.01
-            }
-          ]
-        },
-        {
-          "pieces": 6,
-          "modifiers": [
-            {
-              "stat": "critBonus",
-              "op": "flat",
-              "value": 0.05
-            }
-          ]
-        },
-        {
-          "pieces": 8,
-          "modifiers": [
-            {
-              "stat": "maxHealth",
-              "op": "flat",
-              "value": 150
-            }
-          ]
-        }
-      ]
-    },
-    "pot_065_power": {
-      "name": "del Trapiche Viejo",
+    "mid_145_earth_fiesta": {
+      "name": "de Cerro Hoya: Tierra Labrada (fiesta)",
       "bonuses": [
         {
           "pieces": 2,
@@ -6220,7 +8900,42 @@
             {
               "stat": "power",
               "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_fire_faena": {
+      "name": "de Cerro Hoya: Fogón Vivo (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
             }
           ]
         },
@@ -6228,9 +8943,1759 @@
           "pieces": 4,
           "modifiers": [
             {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_fire_camino": {
+      "name": "de Cerro Hoya: Fogón Vivo (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_fire_fiesta": {
+      "name": "de Cerro Hoya: Fogón Vivo (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
               "stat": "power",
               "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_air_faena": {
+      "name": "de Cerro Hoya: Brisa Alta (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
               "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_air_camino": {
+      "name": "de Cerro Hoya: Brisa Alta (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_air_fiesta": {
+      "name": "de Cerro Hoya: Brisa Alta (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_water_faena": {
+      "name": "de Cerro Hoya: Marea Clara (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_water_camino": {
+      "name": "de Cerro Hoya: Marea Clara (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_water_fiesta": {
+      "name": "de Cerro Hoya: Marea Clara (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_frost_faena": {
+      "name": "de Cerro Hoya: Sereno Frío (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_frost_camino": {
+      "name": "de Cerro Hoya: Sereno Frío (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_frost_fiesta": {
+      "name": "de Cerro Hoya: Sereno Frío (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_lightning_faena": {
+      "name": "de Cerro Hoya: Relámpago Lejano (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_lightning_camino": {
+      "name": "de Cerro Hoya: Relámpago Lejano (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 6
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            }
+          ]
+        }
+      ]
+    },
+    "mid_145_lightning_fiesta": {
+      "name": "de Cerro Hoya: Relámpago Lejano (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_earth_faena": {
+      "name": "de Río Sambú: Tierra Labrada (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_earth_camino": {
+      "name": "de Río Sambú: Tierra Labrada (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_earth_fiesta": {
+      "name": "de Río Sambú: Tierra Labrada (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_fire_faena": {
+      "name": "de Río Sambú: Fogón Vivo (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_fire_camino": {
+      "name": "de Río Sambú: Fogón Vivo (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_fire_fiesta": {
+      "name": "de Río Sambú: Fogón Vivo (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_air_faena": {
+      "name": "de Río Sambú: Brisa Alta (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_air_camino": {
+      "name": "de Río Sambú: Brisa Alta (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_air_fiesta": {
+      "name": "de Río Sambú: Brisa Alta (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_water_faena": {
+      "name": "de Río Sambú: Marea Clara (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_water_camino": {
+      "name": "de Río Sambú: Marea Clara (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_water_fiesta": {
+      "name": "de Río Sambú: Marea Clara (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_frost_faena": {
+      "name": "de Río Sambú: Sereno Frío (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_frost_camino": {
+      "name": "de Río Sambú: Sereno Frío (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_frost_fiesta": {
+      "name": "de Río Sambú: Sereno Frío (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_lightning_faena": {
+      "name": "de Río Sambú: Relámpago Lejano (faena)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "pieces": 5,
+          "modifiers": [
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.02
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 3
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_lightning_camino": {
+      "name": "de Río Sambú: Relámpago Lejano (camino)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_165_lightning_fiesta": {
+      "name": "de Río Sambú: Relámpago Lejano (fiesta)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_earth_gala": {
+      "name": "de Punta Burica: Tierra Labrada (gala)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "strength",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 8
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_fire_gala": {
+      "name": "de Punta Burica: Fogón Vivo (gala)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 8
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_air_gala": {
+      "name": "de Punta Burica: Brisa Alta (gala)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 8
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_water_gala": {
+      "name": "de Punta Burica: Marea Clara (gala)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 8
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_frost_gala": {
+      "name": "de Punta Burica: Sereno Frío (gala)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "calm",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 8
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "mid_185_lightning_gala": {
+      "name": "de Punta Burica: Relámpago Lejano (gala)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 15
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 4
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
+          "pieces": 6,
+          "modifiers": [
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "pieces": 8,
+          "modifiers": [
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 100
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 200
+            },
+            {
+              "stat": "ward",
+              "op": "flat",
+              "value": 8
+            },
+            {
+              "stat": "moveSpeed",
+              "op": "percent",
+              "value": 5
+            }
+          ]
+        }
+      ]
+    },
+    "pot_065_power_alhaja": {
+      "name": "del Trapiche Viejo (alhajas)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    "pot_065_power_abrigo": {
+      "name": "del Trapiche Viejo (abrigo)",
+      "bonuses": [
+        {
+          "pieces": 2,
+          "modifiers": [
+            {
+              "stat": "power",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
             }
           ]
         }
@@ -6243,9 +10708,24 @@
           "pieces": 2,
           "modifiers": [
             {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
               "stat": "power",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -6256,13 +10736,23 @@
               "stat": "power",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
       ]
     },
-    "pot_105_power": {
-      "name": "del Tambor Mayor",
+    "pot_105_power_alhaja": {
+      "name": "del Tambor Mayor (alhajas)",
       "bonuses": [
         {
           "pieces": 2,
@@ -6270,17 +10760,32 @@
             {
               "stat": "power",
               "op": "flat",
-              "value": 5
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
             }
           ]
-        },
+        }
+      ]
+    },
+    "pot_105_power_abrigo": {
+      "name": "del Tambor Mayor (abrigo)",
+      "bonuses": [
         {
-          "pieces": 4,
+          "pieces": 2,
           "modifiers": [
             {
               "stat": "power",
               "op": "flat",
-              "value": 5
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
             }
           ]
         }
@@ -6293,9 +10798,24 @@
           "pieces": 2,
           "modifiers": [
             {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
               "stat": "power",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -6305,14 +10825,24 @@
             {
               "stat": "power",
               "op": "flat",
-              "value": 10
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
       ]
     },
-    "pot_145_power": {
-      "name": "de la Marejada",
+    "pot_145_power_alhaja": {
+      "name": "de la Marejada (alhajas)",
       "bonuses": [
         {
           "pieces": 2,
@@ -6320,17 +10850,32 @@
             {
               "stat": "power",
               "op": "flat",
-              "value": 10
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
             }
           ]
-        },
+        }
+      ]
+    },
+    "pot_145_power_abrigo": {
+      "name": "de la Marejada (abrigo)",
+      "bonuses": [
         {
-          "pieces": 4,
+          "pieces": 2,
           "modifiers": [
             {
               "stat": "power",
               "op": "flat",
-              "value": 10
+              "value": 15
+            },
+            {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 100
             }
           ]
         }
@@ -6343,9 +10888,24 @@
           "pieces": 2,
           "modifiers": [
             {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
               "stat": "power",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -6356,6 +10916,16 @@
               "stat": "power",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -6368,9 +10938,24 @@
           "pieces": 2,
           "modifiers": [
             {
+              "stat": "maxHealth",
+              "op": "flat",
+              "value": 150
+            }
+          ]
+        },
+        {
+          "pieces": 3,
+          "modifiers": [
+            {
               "stat": "power",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -6381,6 +10966,16 @@
               "stat": "power",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -6415,32 +11010,92 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
               "stat": "damage.earth",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.fire",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.air",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.water",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "critChance",
               "op": "flat",
-              "value": 0.02
+              "value": 0.01
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -6480,37 +11135,107 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
               "stat": "damage.fire",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.air",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.water",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.frost",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "damage.lightning",
               "op": "flat",
-              "value": 3
+              "value": 1
             },
             {
               "stat": "critChance",
               "op": "flat",
-              "value": 0.02
+              "value": 0.01
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -6545,32 +11270,92 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.frost",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.frost",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
               "stat": "damage.air",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.water",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.frost",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.lightning",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "critChance",
               "op": "flat",
-              "value": 0.02
+              "value": 0.01
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }
@@ -6610,37 +11395,107 @@
           ]
         },
         {
+          "pieces": 3,
+          "modifiers": [
+            {
+              "stat": "resist.earth",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.fire",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.air",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.water",
+              "op": "flat",
+              "value": 3
+            },
+            {
+              "stat": "resist.lightning",
+              "op": "flat",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "pieces": 4,
+          "modifiers": [
+            {
+              "stat": "damage.earth",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.fire",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.air",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.water",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "damage.lightning",
+              "op": "flat",
+              "value": 1
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.01
+            }
+          ]
+        },
+        {
           "pieces": 5,
           "modifiers": [
             {
               "stat": "damage.earth",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.fire",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.air",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.water",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "damage.lightning",
               "op": "flat",
-              "value": 4
+              "value": 2
             },
             {
               "stat": "critChance",
               "op": "flat",
-              "value": 0.02
+              "value": 0.01
+            },
+            {
+              "stat": "maxResource",
+              "op": "flat",
+              "value": 50
             }
           ]
         }

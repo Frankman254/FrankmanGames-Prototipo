@@ -95,6 +95,7 @@ export class SpellPreviewer {
                 scaling: d.def.scaling ?? 0,
                 critChance: s.critChance,
                 critBonus: s.critBonus,
+                extraPower: d.extraPower,
             };
             const pMin = previewHit(hitMin, this.host.character, target.stats, this.host.damageRules);
             // Max: con bonus máximo de selfStack.
@@ -105,6 +106,7 @@ export class SpellPreviewer {
                 scaling: d.def.scaling ?? 0,
                 critChance: s.critChance,
                 critBonus: s.critBonus,
+                extraPower: d.extraPower,
             };
             const pMax = previewHit(hitMax, this.host.character, target.stats, this.host.damageRules);
             const lv = (v: number): number => this.host.levelScaled(v, this.host.character, target);

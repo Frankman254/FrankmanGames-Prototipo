@@ -28,7 +28,7 @@ Se conservan sin cambios: seis elementos, ocho primarias RPG V4 y su escalado el
 - **No hay cuota por elemento.** Cada clase reparte sus hechizos según su identidad: puede tener muchos de sus elementos de afinidad, pocos de otros y ninguno de alguno.
 - Lo que sí se busca en toda clase, como guía y no como regla: algo de movilidad o posición, algo de terreno, algo de apoyo, alguna mejora propia y, si encaja, una invocación.
 - La libertad de builds se mantiene: las ocho primarias y los seis elementos siguen permitiendo jugar una clase con elementos fuera de su afinidad.
-- Los 11 universales de pergamino siguen aparte. `Dominio de arma` mejora únicamente los ataques hechos con un arma equipada; no multiplica hechizos ni ataques desarmados.
+- Los 11 universales de pergamino siguen aparte. `Dominio de arma` da Potencia (350 al rango máximo, 400 en crítico) únicamente a los ataques hechos con un arma equipada; no multiplica hechizos ni ataques desarmados.
 
 Las tablas de abajo reúnen 48 hechizos nuevos. El creador autorizó completar la línea el 2026-11-15. El reparto no impone una cuota por elemento: cada entrada se conserva por su función e identidad de clase y puede pulirse durante su entrega sin cambiar elementos actuales.
 

@@ -51,8 +51,9 @@ describe('CONJ-01: conjuntos de equipo y barra', () => {
 
     it('dos anillos intercambiados de mano vuelven cada uno a la suya', () => {
         const c = hero();
+        // Distintos: el mismo anillo dos veces ya no se puede (creador, 2026-12-30).
         const r1 = give(c, itemFor('ring'));
-        const r2 = give(c, itemFor('ring'));
+        const r2 = give(c, itemFor('ring', itemFor('ring')));
         c.equip(r1, 'ring1');
         c.equip(r2, 'ring2');
         const l = captureLoadout(c, 'Anillos');

@@ -154,6 +154,7 @@ export const EN_SENTENCES: readonly [RegExp, string][] = [
     p('\\+# de daño por metro de choque durante # s', '+$1 damage per meter of collision for $2 s'),
     p('\\+# de daño a (.+) \\(gasta el estado\\)', '+$1 damage to $2 (uses up the status)'),
     p('\\+# de daño a (.+)', '+$1 damage to $2'),
+    p('nube de # m durante # s que oculta a quien está dentro', '$1 m cloud for $2 s that hides whoever is inside'),
     p('zona de # m durante # s', '$1 m area for $2 s'),
     p('disipa (.+)', 'dispels $1'),
     // Ficha del hechizo

@@ -134,8 +134,12 @@ describe('equipo y sets', () => {
         expect(s.equip(wand.uid).ok).toBe(true);
         expect(h.inventory.find(oldWeapon.uid)).not.toBeNull();
         expect(h.weapon()?.id).toBe('copper_wand');
-        h.give('copper_ring', 2);
-        const rings = h.inventory.slots.filter((x) => x?.itemId === 'copper_ring');
+        // Dos anillos distintos: el mismo dos veces ya no se puede (creador, 2026-12-30).
+        const other = Object.values(content().items).find((d) => d.slot === 'ring' && d.level <= 1 && d.id !== 'copper_ring')!;
+        const rings = ['copper_ring', other.id].map((id) => {
+            h.give(id);
+            return h.inventory.slots.find((x) => x?.itemId === id)!;
+        });
         expect(s.equip(rings[0]!.uid).ok).toBe(true);
         expect(s.equip(rings[1]!.uid).ok).toBe(true);
         expect(s.equipment().ring1?.uid).toBe(rings[0]!.uid);

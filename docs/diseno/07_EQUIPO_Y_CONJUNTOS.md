@@ -73,7 +73,7 @@ Creador, 2026-12-29: «Sí, pruébalo», a quitar al Espíritu el recurso máxim
 
 ### Huecos del catálogo (EQ-HUECOS-01, 2026-12-30, `PROPUESTA`)
 
-El creador preguntó si había piezas «cada 5 lvl», «de cada elemento», «de potencia» y de «bi, tri, cuadra y quintuple elemento». Faltaban y dijo «Sí, créalos». Se añadieron 355 piezas en 41 conjuntos sin tocar ninguna anterior: 1.419 equipables y 179 conjuntos.
+El creador preguntó si había piezas «cada 5 lvl», «de cada elemento», «de potencia» y de «bi, tri, cuadra y quintuple elemento». Faltaban y dijo «Sí, créalos». Se añadieron 355 piezas sin tocar ninguna anterior: 1.419 equipables. Repartidas primero en 41 conjuntos y luego en 86 (EQ-CONJ-02): 224 en total.
 
 | Familia | Niveles | Qué da y qué cede |
 |---|---|---|
@@ -87,12 +87,32 @@ El creador preguntó si había piezas «cada 5 lvl», «de cada elemento», «de
 - Los bloques intermedios pegan como la ruta siguiente, entre un 8 % menos y un 16 % más según la clase, con menos vida.
 - Al 200, armadura de Precisión con joyas de Potencia pega entre un 7 y un 17 % más que con joyas de un elemento. Con el primer borrador llegaba al 33 % y se bajó. La armadura de Precisión ya era la que más pegaba (57–85 % sobre la ruta) y no se tocó.
 - Cinco elementos con Potencia pega entre un 14 y un 59 % más que la ruta completa del 192, y menos que Precisión.
-- La regla de enfriamiento ≥ daño ÷ 60 se cumple sin cambiar hechizos, pero justa: Estuario helado va en 15,43 de 15,5. Más equipo de nivel 200 obligará a alargarlo.
+- La regla de enfriamiento ≥ daño ÷ 60 se cumple sin cambiar hechizos, pero justa: Estuario helado va en 15,43 de 15,5. Con los premios de EQ-CONJ-02 ya no cabía: subió a 16 s, y Flecha de niebla de 7 a 7,5 s.
 - Con todas las piezas de recurso se suman 300 puntos: 957 en la Vanguardia, 997 en el Cazador y 1.057 en la Tejedora.
 
 **Dónde se consiguen:** el herrero las vende todas. Las de nivel 105 o más caen también en la isla de Navidad; la probabilidad de que caiga equipo es la misma, repartida entre más piezas. Hasta que Codex haga los suyos (CDX-ICO-17), usan el icono de una pieza parecida. Puestas en el héroe se ven con el modelo 3D de esa misma pieza.
 
 **Sigue faltando:** entre un bloque y otro (por ejemplo, 116–124) hay muy pocas piezas.
+
+### Tamaños y premios de conjunto (EQ-CONJ-02, 2026-12-30, `PROPUESTA`)
+
+El creador pidió conjuntos de varios tamaños, para llevar dos o tres a la vez, con el premio grande al completarlos ([decisión](00_DECISIONES.md)). Con una pieza no hay premio. La ficha enseña el total de cada escalón.
+
+| Piezas | Dónde | Qué da al completarlo |
+|---|---|---|
+| 2 | Potencia 65, 105 y 145 (alhajas y abrigo) y las parejas sueltas de 145 y 165 | Algo leve: 10 o 15 de Potencia, o 5 de resistencia fija, y 100 de vida |
+| 3 | Bloque 105: faena (arma, guantes, anillo), camino (pecho, cinturón, botas) y fiesta (sombrero, amuleto, capa) | 50 de recurso y todo lo anterior. Se llevan los tres a la vez |
+| 3, 4 y 5 | Bloques 125, 145 y 165, y Potencia 85, 125, 165 y 185 | 50 de recurso; los de 5 suman velocidad |
+| 8 | Bloque 185 (gala) | 100 de recurso, 200 de vida, 8 de resistencia fija y 5 % de velocidad |
+| 6 y 8 | Rutas por elemento, que ya existían | A las 6, resistencia de su elemento y fija; a las 8, vida y recurso |
+
+- **Armas:** cuentan como parte en la faena. Dos armas del mismo conjunto cuentan una vez.
+- **Recurso** (nuestro PA): 25 entre los niveles 40 y 84, y 50 desde el 85. Solo se da al completar.
+- **Resistencia fija** (`ward`), nueva: resta su cifra a cada golpe, después del porcentaje y sin quitar más de la mitad. La dan escudos, cinturones, pechos y conjuntos.
+- **Alcance:** no existe todavía como característica (EQ-PUNTOS-01).
+- **Sin tocar:** los conjuntos con historia propia (Darién, Tulivieja y otros).
+- **Generadores**, en este orden: `scripts/balance/setLadders.mjs` y `scripts/balance/generateGapSets.mjs`.
+- **Esperas:** Estuario helado, 15,5 → 16 s, y Flecha de niebla, 7 → 7,5 s, por la regla de daño ÷ 60.
 
 ## Revisión 2026-11-18 (EQ-07)
 

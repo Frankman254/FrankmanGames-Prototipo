@@ -78,6 +78,9 @@ class Puffs {
     }
 }
 
+/** Cuánto se ve el héroe mientras una nube lo oculta. */
+const VEILED_VISIBILITY = 0.4;
+
 export class PlayerAvatar {
     /** Pasos vistos y distancia (cm) entre el pie de apoyo y el suelo en cada uno. */
     footsteps = 0;
@@ -99,6 +102,8 @@ export class PlayerAvatar {
     private readonly puffs: Puffs;
     private readonly ghost: GhostBody;
     private readonly foot = new Vector3();
+    /** RD-05: modelo dibujado a medias por estar en una nube; null = ninguno. */
+    private veiledModel: CharacterModel | null = null;
     private visualYaw: number | null = null;
     /** CLA-OFI-01: el clip propio del oficio está sonando (para cortarlo al dejar de trabajar). */
     private workGesture: string | null = null;
@@ -132,6 +137,14 @@ export class PlayerAvatar {
         this.missingWorkClips = new Set();
         this.workGesture = null;
         return old;
+    }
+
+    private setVeiled(on: boolean): void {
+        const was = this.veiledModel;
+        if (was === (on ? this.current : null)) return;
+        if (was) for (const mesh of was.root.getChildMeshes()) mesh.visibility = 1;
+        this.veiledModel = on ? this.current : null;
+        if (on) for (const mesh of this.current.root.getChildMeshes()) mesh.visibility = VEILED_VISIBILITY;
     }
 
     /** Sucesos de la simulación que disparan animaciones de una vez. */
@@ -273,6 +286,8 @@ export class PlayerAvatar {
         m.root.setEnabled(!ghost);
         this.ghost.root.setEnabled(ghost);
         if (ghost) this.ghost.sync(x, y, z, p.facing, moving, dt);
+        // RD-05: en una nube se ve a medias, para que el jugador sepa que está oculto.
+        this.setVeiled(p.concealed === true);
         if (!p.alive) m.setEmissive(0, 0, 0);
         else if (p.invulnerable > 0) m.setEmissive(0.25, 0.35, 0.45);
         else m.setEmissive(0, 0, 0);

@@ -27,6 +27,8 @@ export interface ZoneSpec {
     every: number;
     effects: Effect[];
     power: number;
+    /** RD-05: estado que oculta a los del bando del lanzador que están dentro. */
+    veil?: StatusDef;
 }
 
 /** Trampa invisible (combate táctico): lo que pone `TrapEffect`. */
@@ -98,7 +100,11 @@ export abstract class Effect {
 
 export class DamageEffect extends Effect {
     readonly targeting = 'hit';
-    constructor(readonly def: Extract<EffectDef, { type: 'damage' }>) {
+    /** `extraPower`: Potencia solo para este golpe (Dominio de arma en el ataque básico). */
+    constructor(
+        readonly def: Extract<EffectDef, { type: 'damage' }>,
+        readonly extraPower = 0,
+    ) {
         super();
     }
     apply(ctx: EffectContext, target: Actor, power: number): void {
@@ -115,6 +121,7 @@ export class DamageEffect extends Effect {
             scaling: d.scaling ?? 0,
             critChance: ctx.critChance,
             critBonus: ctx.critBonus,
+            ...(this.extraPower ? { extraPower: this.extraPower } : {}),
             ...(ctx.critRollFor ? { critRoll: ctx.critRollFor(target) } : {}),
         });
     }
@@ -356,12 +363,14 @@ export class SummonEffect extends Effect {
 export class ZoneEffect extends Effect {
     readonly targeting = 'self';
     readonly children: Effect[];
+    private readonly veil: StatusDef | undefined;
     constructor(
         readonly def: Extract<EffectDef, { type: 'zone' }>,
         content: RpgContent,
     ) {
         super();
         this.children = def.effects.map((e) => createEffect(e, content));
+        this.veil = def.veil === undefined ? undefined : need(content.statuses[def.veil], `estado ${def.veil}`);
     }
     apply(ctx: EffectContext, _target: Actor, power: number): void {
         ctx.zone({
@@ -370,6 +379,7 @@ export class ZoneEffect extends Effect {
             every: this.def.every,
             effects: this.children,
             power,
+            ...(this.veil ? { veil: this.veil } : {}),
         });
     }
 }

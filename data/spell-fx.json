@@ -891,6 +891,7 @@
     "hawk_eye": {"color": [1, 0.78, 0.3], "pieces": [{"form": "crown", "pattern": "eye", "width": 0.55}, {"form": "rise", "pattern": "feather", "count": 2, "width": 0.24, "height": 0.4, "radius": 0.5, "lift": 0.9, "speed": 0.6}]},
     "ward_ranged": {"color": [0.8, 0.72, 0.68], "pieces": [{"form": "band", "pattern": "smoke", "height": 0.9, "radius": 0.8, "lift": 0.1, "speed": 1.4, "alpha": 0.55}, {"form": "crown", "pattern": "shield", "width": 0.52}]},
     "ward_melee": {"color": [0.62, 0.7, 0.95], "pieces": [{"form": "band", "pattern": "wave", "height": 1.0, "radius": 0.78, "lift": 0, "speed": 0.8, "alpha": 0.6}, {"form": "crown", "pattern": "shield", "width": 0.52}]},
+    "cloud_veil": {"color": [0.7, 0.78, 0.8], "pieces": [{"form": "band", "pattern": "smoke", "height": 0.7, "radius": 0.7, "lift": 0.05, "speed": 0.8, "alpha": 0.4}]},
     "self_stack": {"color": [1, 0.6, 0.25], "pieces": [{"form": "orbit", "pattern": "chevron", "count": 1, "width": 0.34, "radius": 0.6, "lift": 0.95, "speed": 1.8}]},
     "buff_power": {"color": [1, 0.45, 0.2], "pieces": [{"form": "rise", "pattern": "chevron", "count": 3, "width": 0.26, "radius": 0.5, "lift": 0.9, "speed": 1}, {"form": "band", "pattern": "flame", "height": 0.28, "radius": 0.6, "lift": 0, "speed": 0.8, "alpha": 0.7}]},
     "buff_critChance": {"color": [1, 0.85, 0.3], "pieces": [{"form": "crown", "pattern": "sight", "width": 0.52}, {"form": "orbit", "pattern": "star", "count": 2, "width": 0.18, "radius": 0.6, "lift": 0.6, "speed": 2.4}]},

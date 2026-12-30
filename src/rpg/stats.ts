@@ -46,6 +46,7 @@ export const SHEET_ORDER: StatId[] = [
     'discovery',
     'castStability',
     'elementalDamage',
+    'ward',
 ];
 
 export const ELEMENT_STATS: StatId[] = [

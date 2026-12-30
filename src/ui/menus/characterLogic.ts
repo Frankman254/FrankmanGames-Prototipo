@@ -191,10 +191,10 @@ export function playerPowers(s: GameSessionApi, stats: { get(stat: StatId): numb
         .find((def) => def?.weapon);
     const weapon = held?.weapon ?? content.rules.unarmed;
     // El mismo golpe que arma `Casting.basicAttack` con la mano principal.
-    const power = held ? 1 + Math.max(0, stats.get('weaponPower')) / 100 : 1;
     const basic: HitSpec = {
-        min: weapon.min * power,
-        max: weapon.max * power,
+        min: weapon.min,
+        max: weapon.max,
+        extraPower: held ? Math.max(0, stats.get('weaponPower')) : 0,
         element: weapon.element,
         scaling: content.rules.basicScaling,
         critChance: 0,

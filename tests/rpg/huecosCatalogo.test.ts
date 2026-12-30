@@ -6,6 +6,8 @@ import { loadGameData } from '../../src/data';
 const { rpg } = loadGameData();
 const items = Object.values(rpg.items);
 const ofSet = (id: string) => items.filter((i) => i.setId === id);
+// Desde EQ-CONJ-02 un bloque se reparte en varios conjuntos: sus piezas se buscan por id.
+const ofBlock = (id: string) => items.filter((i) => i.id.startsWith(`${id}_`));
 const PRIMARIES = {
     earth: 'strength',
     fire: 'intellect',
@@ -20,14 +22,14 @@ describe('huecos del catálogo de equipo', () => {
     it.each([105, 125, 145, 165, 185])('nivel %i: los diez huecos y los seis elementos', (level) => {
         const block = items.filter((i) => i.id.startsWith(`mid_${level}_`));
         expect(new Set(block.map((i) => i.slot)).size).toBe(10);
-        for (const el of Object.keys(PRIMARIES)) expect(ofSet(`mid_${level}_${el}`), el).toHaveLength(8);
+        for (const el of Object.keys(PRIMARIES)) expect(ofBlock(`mid_${level}_${el}`), el).toHaveLength(8);
         expect(block.every((i) => i.level === level)).toBe(true);
     });
 
     it('un bloque intermedio no supera en primaria, daño ni vida a la ruta siguiente', () => {
         for (const [level, next] of Object.entries({ 105: '06', 125: '07', 145: '08', 165: '09', 185: '10' }))
             for (const [el, primary] of Object.entries(PRIMARIES))
-                for (const piece of ofSet(`mid_${level}_${el}`)) {
+                for (const piece of ofBlock(`mid_${level}_${el}`)) {
                     const above = ofSet(`route_${next}_${el}`).find((i) => i.slot === piece.slot)!;
                     for (const stat of [primary, `damage.${el}`, 'maxHealth'])
                         expect(top(piece, stat), `${piece.id} ${stat}`).toBeLessThanOrEqual(top(above, stat));
@@ -36,7 +38,9 @@ describe('huecos del catálogo de equipo', () => {
 
     it('hay un conjunto de potencia cada 20 niveles desde el 65: sin primaria y con daño a todos los elementos', () => {
         const sets = Object.keys(rpg.sets).filter((id) => id.startsWith('pot_'));
-        expect(sets.map((id) => ofSet(id)[0]!.level).sort((a, b) => a - b)).toEqual([65, 85, 105, 125, 145, 165, 185]);
+        expect([...new Set(sets.map((id) => ofSet(id)[0]!.level))].sort((a, b) => a - b)).toEqual([
+            65, 85, 105, 125, 145, 165, 185,
+        ]);
         for (const id of sets)
             for (const piece of ofSet(id)) {
                 const stats = piece.rolls.map((r) => r.stat as string);

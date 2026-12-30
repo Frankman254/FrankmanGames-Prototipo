@@ -1,7 +1,8 @@
 // Textos y modelos de tooltip; los valores localizados usan el idioma actual.
 import { coins, tr, trf } from '../../i18n';
-import { TWO_HANDED_KINDS } from '../../rpg/contracts';
+import { PRIMARY_STATS, TWO_HANDED_KINDS } from '../../rpg/contracts';
 import { rankDistance, statusAtRank } from '../../rpg/effects';
+import { setCounts, setSize, setTiers } from '../../rpg/items';
 import { scaleAreaDef, spellCooldown, spellCost } from '../../rpg/spells';
 import { CRIT_COLOR, ELEMENT_COLOR, itemIcon, spellIcon } from './icons';
 import type {
@@ -131,7 +132,7 @@ const BASE_LABEL: Record<string, string> = {
     resourceRegen: 'Regeneración de recurso',
     power: 'Potencia',
     damagePercent: 'Daño',
-    weaponPower: 'Dominio de arma',
+    weaponPower: 'Potencia con armas',
     experienceGain: 'Aprendizaje',
     critChance: 'Probabilidad de crítico',
     critBonus: 'Daño crítico',
@@ -146,6 +147,7 @@ const BASE_LABEL: Record<string, string> = {
     discovery: 'Hallazgo',
     castStability: 'Concentración',
     elementalDamage: 'Daño a todos los elementos',
+    ward: 'Resistencia fija',
 };
 
 /** «1 brizna», «2,5 briznas». */
@@ -230,6 +232,45 @@ export function formatModValue(m: Pick<StatModifier, 'stat' | 'op' | 'value'>): 
 /** "+3 Fuerza", "+5 % Velocidad", "+2 % Probabilidad de crítico". */
 export function formatModifier(m: Pick<StatModifier, 'stat' | 'op' | 'value'>): string {
     return `${formatModValue(m)} ${tr(statLabel(m.stat))}`;
+}
+
+type Bonus = Pick<StatModifier, 'stat' | 'op' | 'value'>;
+
+/**
+ * Bonos de conjunto en pocas líneas: la misma cifra en tres o más elementos (o características) va en una sola.
+ * `stat` es la característica de la línea si solo hay una, para darle su color.
+ */
+export function setBonusLines(mods: readonly Bonus[]): { text: string; stat?: StatId }[] {
+    const family = (s: StatId): string | null =>
+        s.startsWith('resist.')
+            ? 'resist'
+            : s.startsWith('damage.')
+              ? 'damage'
+              : (PRIMARY_STATS as readonly string[]).includes(s)
+                ? 'primary'
+                : null;
+    const out: { text: string; stat?: StatId }[] = [];
+    const done = new Set<Bonus>();
+    for (const m of mods) {
+        if (done.has(m)) continue;
+        const kind = family(m.stat);
+        const same = kind ? mods.filter((o) => family(o.stat) === kind && o.op === m.op && o.value === m.value) : [m];
+        if (same.length < 3) {
+            out.push({ text: formatModifier(m), stat: m.stat });
+            continue;
+        }
+        for (const o of same) done.add(o);
+        const list =
+            kind === 'primary'
+                ? same.map((o) => tr(statLabel(o.stat))).join(', ')
+                : same.length === Object.keys(ELEMENT_LABEL).length
+                  ? tr(kind === 'resist' ? 'Resistencia a todos los elementos' : 'Daño a todos los elementos')
+                  : trf(kind === 'resist' ? 'Resistencia a {list}' : 'Daño de {list}', {
+                        list: same.map((o) => tr(ELEMENT_LABEL[o.stat.split('.')[1] as Element])).join(', '),
+                    });
+        out.push({ text: `${formatModValue(m)} ${list}` });
+    }
+    return out;
 }
 
 /** Nombre legible de la fuente de un modificador ("item:it4" → nombre del objeto). */
@@ -377,21 +418,19 @@ export function itemTooltip(it: ItemInstance, ctx: ItemTipContext): TipLine[] {
     if (def.setId) {
         const set = ctx.content.sets[def.setId];
         if (set) {
-            const worn = Object.values(ctx.equipment).filter(
-                (e) => e && ctx.content.items[e.itemId]?.setId === def.setId,
-            ).length;
-            const total = Object.values(ctx.content.items).filter((d) => d.setId === def.setId).length;
+            const worn = setCounts(ctx.content, ctx.equipment).get(def.setId) ?? 0;
+            const total = setSize(ctx.content, def.setId);
             lines.push({ kind: 'sep' });
             lines.push({ kind: 'set', text: `${set.name} (${worn}/${total})`, active: worn > 0 });
-            for (const b of set.bonuses) {
-                const active = worn >= b.pieces;
+            for (const b of setTiers(set, worn)) {
+                const { active } = b;
                 lines.push({ kind: 'set', text: `(${b.pieces} piezas)`, active });
-                for (const modifier of b.modifiers)
+                for (const { text, stat } of setBonusLines(b.modifiers))
                     lines.push({
                         kind: 'set',
-                        text: `  ${formatModifier(modifier)}`,
+                        text: `  ${text}`,
                         active,
-                        color: active ? statColor(modifier.stat) : undefined,
+                        color: active && stat ? statColor(stat) : undefined,
                     });
             }
         }
@@ -454,8 +493,7 @@ function useText(use: NonNullable<ContentDb['items'][string]['use']>, content: C
         }[use.part];
     const wait = use.cooldown > 0 ? ` · espera ${trim(use.cooldown, 1)} s` : '';
     if (use.kind === 'recall') return `Al usar: vuelves a tu última Piedra Pintada${wait}`;
-    if (use.kind === 'dungeonReturn')
-        return `Al usar: vuelves a la entrada de la mazmorra${wait}`;
+    if (use.kind === 'dungeonReturn') return `Al usar: vuelves a la entrada de la mazmorra${wait}`;
     const does = use.effects.map((e) => effectText(e, content, 1));
     if (pulse > 0) does.unshift(`recupera ${pulse} de ${(content.energy?.name ?? 'pulso').toLowerCase()}`);
     return `Al usar: ${does.join('; ')}${wait}`;
@@ -503,6 +541,8 @@ export function effectText(
         }
         case 'zone':
             // Sin efectos por pulso (nubes que desorientan): lo que pasa dentro lo dice la descripción.
+            if (e.veil)
+                return `nube de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s que oculta a quien está dentro`;
             if (!e.effects.length) return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s`;
             return `zona de ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s; cada ${trim(e.every, 1)} s: ${e.effects.map((x) => effectText(x, content, scale, level, rank)).join(', ')}`;
         case 'blink':
@@ -585,6 +625,8 @@ function statusMechanics(s: StatusDef, content: ContentDb, scale: number): strin
                   : tr('Inmune a daño, perjuicios y empujones'),
         );
     if (s.reflect) out.push(tr('Devuelve el 100 % de los hechizos de un objetivo'));
+    if (s.conceal)
+        out.push(trf('Los enemigos no te ven; atacar te delata {n} s', { n: trim(s.conceal.revealSeconds, 1) }));
     if (s.rewind) out.push(tr('Al acabar, vuelves al sitio y a la vida que tenías'));
     const hd = s.hinder;
     if (hd?.cooldownSlow)
@@ -682,7 +724,12 @@ const hitsOf = (sp: SpellDef) =>
 function statsShare(total: { min: number; max: number }, base: { min: number; max: number }): TipLine | null {
     const plus = Math.round((total.min + total.max - base.min - base.max) / 2);
     if (plus <= 0) return null;
-    return { kind: 'stat', text: `  ${trf('+{n} por tus características', { n: plus })}`, tone: 'implicit', color: '#a89c86' };
+    return {
+        kind: 'stat',
+        text: `  ${trf('+{n} por tus características', { n: plus })}`,
+        tone: 'implicit',
+        color: '#a89c86',
+    };
 }
 
 export function spellTooltip(
@@ -713,10 +760,15 @@ export function spellTooltip(
         { kind: 'sub', text: `Rango ${rank}/${sp.maxRank} · ${origin} · ${ELEMENT_LABEL[sp.element]}` },
         { kind: 'sep' },
         { kind: 'fact', label: 'Coste', value: `${cost} de ${resourceName.toLowerCase()}` },
-        { kind: 'fact', label: 'Enfriamiento', value: sp.cooldown ? `${trim(spellCooldown(sp, rank), 2)} s` : 'ninguno' },
+        {
+            kind: 'fact',
+            label: 'Enfriamiento',
+            value: sp.cooldown ? `${trim(spellCooldown(sp, rank), 2)} s` : 'ninguno',
+        },
     ];
     // Lo que sale del lanzador (cono, línea) llega hasta donde dice su zona: ahí el alcance no manda.
-    if (sp.range && rangeMatters(sp.area)) lines.push({ kind: 'fact', label: 'Alcance', value: `${trim(sp.range, 1)} m` });
+    if (sp.range && rangeMatters(sp.area))
+        lines.push({ kind: 'fact', label: 'Alcance', value: `${trim(sp.range, 1)} m` });
     if (sp.castTime) lines.push({ kind: 'fact', label: 'Lanzamiento', value: `${trim(sp.castTime, 2)} s` });
     // GCD-01 opción A (creador 2026-11-24): se lanza encima de otro hechizo.
     if (sp.offGlobalCooldown) lines.push({ kind: 'fact', label: 'Ritmo', value: 'libre: no frena a los demás' });
@@ -760,7 +812,10 @@ export function spellTooltip(
         const range = (x: { min: number; max: number }): string => `${Math.round(x.min)}–${Math.round(x.max)}`;
         const text =
             final && e.type === 'damage'
-                ? trf('Daño base: {range} de {element}', { range: range(baseOf(e)), element: tr(ELEMENT_LABEL[e.element]) })
+                ? trf('Daño base: {range} de {element}', {
+                      range: range(baseOf(e)),
+                      element: tr(ELEMENT_LABEL[e.element]),
+                  })
                 : healed && e.type === 'heal'
                   ? trf('Curación base: {range}', { range: range(baseOf(e)) })
                   : capitalize(effectText(e, content, scale, level, rank));
@@ -812,7 +867,12 @@ export function spellTooltip(
             } else if (e.type === 'status') {
                 const s = content.statuses[e.statusId];
                 const chance = e.chance !== undefined && e.chance < 1 ? ` (${Math.round(e.chance * 100)} %)` : '';
-                lines.push({ kind: 'stat', text: `${s?.name ?? e.statusId}${chance}`, tone: 'rolled', color: CRIT_COLOR });
+                lines.push({
+                    kind: 'stat',
+                    text: `${s?.name ?? e.statusId}${chance}`,
+                    tone: 'rolled',
+                    color: CRIT_COLOR,
+                });
                 lines.push(...statusDetailLines(e, content, scale, rank, true));
             } else if (e.type === 'shield') {
                 const amt = Math.round((e.amount + (e.perLevel ?? 0) * level) * scale * 1.5);
@@ -836,7 +896,8 @@ export function spellTooltip(
         if (sp.effects.some((e) => e.type !== 'status' || !(e.rankModifiers || e.rankCounter)))
             nextParts.push(`+${sp.perRank.effectPercent} % efectos`);
         nextParts.push(`coste ${spellCost(content, sp, rank + 1, level)}`);
-        if (sp.perRank.cooldownPercent && sp.cooldown) nextParts.push(`espera ${trim(spellCooldown(sp, rank + 1), 2)} s`);
+        if (sp.perRank.cooldownPercent && sp.cooldown)
+            nextParts.push(`espera ${trim(spellCooldown(sp, rank + 1), 2)} s`);
         lines.push({ kind: 'hint', text: `Siguiente rango: ${nextParts.join(', ')}` });
     }
     return lines;

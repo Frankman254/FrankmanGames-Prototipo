@@ -269,6 +269,7 @@ const STAT_IDS: readonly string[] = [
     'discovery',
     'castStability',
     'elementalDamage',
+    'ward',
     ...ELEMENTS.map((e) => `damage.${e}`),
     ...ELEMENTS.map((e) => `resist.${e}`),
 ];
@@ -592,6 +593,7 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
                 duration: r.num(o, 'duration', { min: every }),
                 every,
                 effects,
+                ...(o['veil'] === undefined ? {} : { veil: r.str(o, 'veil') }),
             };
         }
     }
@@ -771,6 +773,14 @@ function parseStatus(id: string, o: Obj, r: Reader): StatusDef {
         if (h['castDelay'] !== undefined) s.hinder.castDelay = hr.num(h, 'castDelay', { min: 0, max: 5 });
         if (h['failChance'] !== undefined) s.hinder.failChance = hr.num(h, 'failChance', { min: 0, max: 1 });
         if (s.kind !== 'debuff') r.fail('kind', 'un control (hinder) es un perjuicio (debuff)');
+    }
+    if (o['conceal'] !== undefined) {
+        const cr = r.child('conceal');
+        const c = cr.obj(o['conceal']);
+        s.conceal = {
+            seenWithin: cr.num(c, 'seenWithin', { min: 0, max: 20 }),
+            revealSeconds: cr.num(c, 'revealSeconds', { min: 0, max: 20 }),
+        };
     }
     return s;
 }
@@ -2065,6 +2075,8 @@ function checkReferences(c: RpgContent, archetypes: readonly string[]): void {
         list.forEach((e, i) => {
             if (e.type === 'status' && !c.statuses[e.statusId])
                 fail(file, `${path}[${i}].statusId`, `estado desconocido "${e.statusId}"`);
+            if (e.type === 'zone' && e.veil !== undefined && !c.statuses[e.veil]?.conceal)
+                fail(file, `${path}[${i}].veil`, `estado que oculte desconocido "${e.veil}"`);
             if (e.type === 'summon' && !c.pets[e.archetype])
                 fail(file, `${path}[${i}].archetype`, `mascota desconocida "${e.archetype}"`);
             if (e.type === 'zone' || e.type === 'trap') checkEffects(file, `${path}[${i}].effects`, e.effects);

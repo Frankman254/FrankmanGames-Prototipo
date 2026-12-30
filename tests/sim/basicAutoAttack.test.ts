@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { loadGameData, type GameData } from '../../src/data';
 import type { BasicAttackDef } from '../../src/data/schema';
 import { Character } from '../../src/rpg/character';
+import type { EffectDef } from '../../src/rpg/contracts';
+import { DamageEffect, statusAtRank } from '../../src/rpg/effects';
 import { GameSession } from '../../src/rpg/session';
 import type { GameEvent } from '../../src/sim/events';
 import { Rng } from '../../src/core/rng';
@@ -77,11 +79,37 @@ describe('ataque básico automático: datos', () => {
         expect(w.ability('basic')).toMatchObject({ damageMin: unarmed.damageMin, damageMax: unarmed.damageMax });
         const sword = s.inventory().slots.find((item) => item?.itemId === 'short_sword')!;
         expect(s.equip(sword.uid).ok).toBe(true);
-        const weapon = base.rpg.items['short_sword']!.weapon!;
-        const mastered = w.ability('basic');
-        expect(mastered.damageMin).toBeCloseTo(weapon.min * 1.2);
-        expect(mastered.damageMax).toBeCloseTo(weapon.max * 1.2);
+        const extra = (w.basicAttack().effects[0] as DamageEffect).extraPower;
+        expect(extra).toBe(50);
         expect(w.spell('weapon_mastery').name).toBe('Dominio de arma');
+    });
+});
+
+describe('Dominio de arma por rango', () => {
+    // Creador, 2026-12-30: «en nivel maximo puedes poner que da 350% de potencia solo a daño con armas, y critico un 400%».
+    const mastery = base.rpg.spells['weapon_mastery']!;
+    const fx = mastery.effects[0] as Extract<EffectDef, { type: 'status' }>;
+    const atRank = (rank: number, crit: boolean) =>
+        statusAtRank(fx, base.rpg.statuses['weapon_mastery']!, rank, 1, crit).status;
+
+    it('al rango máximo da 350 de Potencia con armas, y 400 si sale crítico', () => {
+        expect(mastery.maxRank).toBe(6);
+        expect(atRank(6, false).modifiers).toEqual([{ stat: 'weaponPower', op: 'flat', value: 350 }]);
+        expect(atRank(6, true).modifiers).toEqual([{ stat: 'weaponPower', op: 'flat', value: 400 }]);
+    });
+
+    it('vale lo mismo que 350 de Potencia en el golpe con arma, y nada en los hechizos', () => {
+        const { w, s } = arena(base);
+        expect(s.equip(s.inventory().slots.find((i) => i?.itemId === 'short_sword')!.uid).ok).toBe(true);
+        const e = dummy(w);
+        const spell = Object.keys(base.rpg.spells).find((id) => w.previewDamage(id, e.id))!;
+        const [hit, cast] = [w.previewDamage('basic', e.id)!, w.previewDamage(spell, e.id)!];
+        w.character.stats.set('prueba', [{ stat: 'power', op: 'flat', value: 350 }]);
+        const wanted = w.previewDamage('basic', e.id)!;
+        expect(wanted.min).toBeGreaterThan(hit.min);
+        w.character.stats.set('prueba', [{ stat: 'weaponPower', op: 'flat', value: 350 }]);
+        expect(w.previewDamage('basic', e.id)).toEqual(wanted);
+        expect(w.previewDamage(spell, e.id)).toEqual(cast);
     });
 });
 

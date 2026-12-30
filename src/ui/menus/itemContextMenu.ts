@@ -1,10 +1,11 @@
 import { MOUNT_CAMO } from '../../rpg/mountColor';
+import { setTiers } from '../../rpg/items';
 import { petSkinOf, petSkinOptions, skinnedPetOf } from '../../rpg/petSkins';
 import { tr } from '../../i18n';
 import { EQUIP_SLOTS, type CommandResult, type EquipmentView, type ItemInstance } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { button, clear, h } from './dom';
-import { formatModifier, itemTooltip, type TipLine } from './format';
+import { itemTooltip, setBonusLines, type TipLine } from './format';
 import { mountLookOptions } from './mountLooks';
 import { UI_LAYER_Z } from './windows';
 
@@ -221,7 +222,8 @@ export function showItemContextMenu(
         if (actions.destroy) menu.append(actionButton('Destruir', actions.destroy));
         if ((def?.mount?.variants?.length ?? 0) > 1 && s.setItemLook)
             menu.append(button('Cambiar apariencia', showLooks, 'small'));
-        if (skinnedPetOf(s.content, def) && s.setItemLook) menu.append(button('Cambiar apariencia', showSkins, 'small'));
+        if (skinnedPetOf(s.content, def) && s.setItemLook)
+            menu.append(button('Cambiar apariencia', showSkins, 'small'));
         menu.append(
             button('Información', () => showLines('Información del objeto', itemInformationLines(ctx, inst)), 'small'),
         );
@@ -233,10 +235,15 @@ export function showItemContextMenu(
                 const members = Object.values(s.content.items).filter((item) => item.setId === set.id);
                 const lines: TipLine[] = [
                     { kind: 'text', text: set.name },
-                    ...members.map((item): TipLine => ({ kind: 'text', text: `• ${tr(item.name)} · nivel ${item.level}` })),
-                    ...set.bonuses.map((bonus): TipLine => ({
+                    ...members.map((item): TipLine => ({
                         kind: 'text',
-                        text: `${bonus.pieces} piezas: ${bonus.modifiers.map(formatModifier).join(', ')}`,
+                        text: `• ${tr(item.name)} · nivel ${item.level}`,
+                    })),
+                    ...setTiers(set).map((bonus): TipLine => ({
+                        kind: 'text',
+                        text: `${bonus.pieces} piezas: ${setBonusLines(bonus.modifiers)
+                            .map((l) => l.text)
+                            .join(', ')}`,
                     })),
                 ];
                 showLines('Conjunto', lines);

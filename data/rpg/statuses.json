@@ -246,7 +246,7 @@
     },
     "weapon_mastery": {
       "name": "Dominio de arma",
-      "description": "La práctica afina únicamente los ataques básicos del arma equipada.",
+      "description": "Más potencia, solo para los golpes con el arma.",
       "icon": "⚔",
       "kind": "buff",
       "duration": 12,
@@ -255,7 +255,7 @@
         {
           "stat": "weaponPower",
           "op": "flat",
-          "value": 20
+          "value": 50
         }
       ]
     },
@@ -302,6 +302,19 @@
       "modifiers": [],
       "hinder": {
         "family": "disorient"
+      }
+    },
+    "cloud_veil": {
+      "name": "Oculto",
+      "description": "La nube te tapa: los enemigos de fuera no te ven. Si atacas, te delatas un momento.",
+      "icon": "🌫️",
+      "kind": "buff",
+      "duration": 6,
+      "maxStacks": 1,
+      "modifiers": [],
+      "conceal": {
+        "seenWithin": 0.5,
+        "revealSeconds": 1.5
       }
     },
     "body_lock": {

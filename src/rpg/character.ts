@@ -526,6 +526,12 @@ export class Character extends Actor {
                 if (s !== target && this.equipment.slots[s]?.itemId === def.id)
                     return fail('Esa huaca ya la llevas puesta');
         }
+        // Creador, 2026-12-30: «no podemos ponernos 2 veces el mismo anillo debe decir ya estas
+        // equipado». Solo se cambia por otro igual si se pide el hueco donde ya está.
+        if (def.slot === 'ring')
+            for (const s of options)
+                if (s !== slot && this.equipment.slots[s]?.itemId === def.id)
+                    return fail('Ya lo llevas equipado: elige otro anillo');
         return OK;
     }
 
@@ -813,6 +819,8 @@ export class Character extends Actor {
         }
         const offhand = c.equipment.get('offhand');
         if (offhand && isTwoHanded(c.weapon())) loose.push(c.equipment.take('offhand')!);
+        // Dos anillos iguales de una partida anterior: el segundo vuelve a la mochila, no se pierde.
+        if (c.equipment.get('ring2')?.itemId === (c.equipment.get('ring1')?.itemId ?? '')) loose.push(c.equipment.take('ring2')!);
         for (const inst of loose) c.inventory.addTransferred(inst);
         // Rastrear rangos subidos al cargar, para el resumen posterior.
         const rankUpsOnLoad: { spellId: string; rank: number }[] = [];

@@ -195,6 +195,7 @@ describe('T05: matriz categoría × franja', () => {
             'maxResource',
             'power',
             'elementalDamage',
+            'ward',
             'weaponPower',
             'critChance',
             'critBonus',

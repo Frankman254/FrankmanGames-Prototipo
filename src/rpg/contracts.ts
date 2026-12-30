@@ -47,7 +47,7 @@ export type StatId =
     | 'power'
     /** % de daño de los monstruos (nivel y rango). Nunca lo dan hechizos ni objetos: los jugadores usan `power`. */
     | 'damagePercent'
-    | 'weaponPower' // % de daño sólo para ataques básicos con arma
+    | 'weaponPower' // Potencia sólo para ataques básicos con arma
     | 'experienceGain' // % de XP de personaje; sólo equipo especializado y con coste de combate
     | 'critChance' // 0..1
     | 'critBonus' // +x al multiplicador de crítico
@@ -68,6 +68,8 @@ export type StatId =
     | 'castStability'
     /** EQ-07 (creador, 2026-11-18): daño plano añadido a todos los elementos; solo piezas de Potencia (seis elementos). */
     | 'elementalDamage'
+    /** Resistencia fija (creador, 2026-12-30: «resistencias fijas y %»): resta N a cada golpe recibido, tras el %, y nunca más de la mitad. */
+    | 'ward'
     | `damage.${Element}` // daño plano añadido de ese elemento
     | `resist.${Element}`; // % de reducción de ese elemento (tope en datos)
 
@@ -175,7 +177,8 @@ export type EffectDef =
       }
     | { type: 'summon'; archetype: string; count: number; duration: number }
     /** Añadido (rama A): zona persistente que aplica `effects` a los enemigos dentro cada `every` s. En `summon`, `archetype` = id de `PetDef`. */
-    | { type: 'zone'; radius: number; duration: number; every: number; effects: EffectDef[] }
+    /** `veil`: estado (con `conceal`) que lleva quien la puso y sus aliados mientras están dentro. */
+    | { type: 'zone'; radius: number; duration: number; every: number; effects: EffectDef[]; veil?: string }
     // Combate v2: desplazamientos de los hechizos de clase (no hay evasión genérica).
     /** El lanzador aparece en el punto apuntado (a ≤ maxDistance), sin necesitar línea de visión. */
     | { type: 'blink'; maxDistance: number }
@@ -368,6 +371,11 @@ export interface StatusDef {
      * decrecientes por familia (`data/rpg/tactics.json`).
      */
     hinder?: HinderDef;
+    /**
+     * RD-05: oculto. Los enemigos no lo ven ni lo persiguen salvo a `seenWithin` m (borde a
+     * borde); atacar lo delata `revealSeconds` s.
+     */
+    conceal?: { seenWithin: number; revealSeconds: number };
 }
 
 export const HINDER_FAMILIES = ['exhaust', 'daze', 'disorient'] as const;

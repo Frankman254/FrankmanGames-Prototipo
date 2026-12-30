@@ -176,8 +176,9 @@ export class Casting {
                 projectileSpeed: wd.range > RANGED_WEAPON_REACH ? BASIC_PROJECTILE_SPEED : null,
                 critChance: 0,
                 critBonus: 0,
-                power: 1 + weaponPower / 100,
-                effects: [new DamageEffect(effect as Extract<EffectDef, { type: 'damage' }>)],
+                power: 1,
+                // Potencia solo del arma: escala como las demás; un % sobre la tirada no se notaba a nivel 200.
+                effects: [new DamageEffect(effect as Extract<EffectDef, { type: 'damage' }>, weaponPower)],
             };
             this.spellCache.set(key, s);
         }
@@ -482,6 +483,9 @@ export class Casting {
             ...(s.area.type !== 'single' && s.area.type !== 'self' ? { aim: copy(aim) } : {}),
             hand,
         });
+        // RD-05: atacar desde una nube delata un momento.
+        const veil = ch.statuses.list.find((x) => x.def.conceal)?.def.conceal;
+        if (veil && s.effects.some((e) => e.targeting === 'hit')) this.host.slot.exposed = veil.revealSeconds;
         // HECHIZO-AVISO: la sesión sabe que ya lanzó un hechizo (no el golpe básico).
         if (s.id !== BASIC_ID) ch.emit({ type: 'spellCast', spellId: s.id });
         // Crítico compartido por lanzamiento (creador 2026-11-20: «un solo dado para el propio

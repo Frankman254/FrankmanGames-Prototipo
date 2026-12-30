@@ -7,11 +7,12 @@ import {
     type CompendiumItem,
     type CompendiumZone,
 } from '../../rpg/compendium';
+import { setTiers } from '../../rpg/items';
 import { ELEMENTS, type Element } from '../../rpg/contracts';
 import { creatureLabel, creatureNamed, distinctZones, zoneLevels } from './compendiumLabels';
 import type { UiContext } from './context';
 import { button, h } from './dom';
-import { ELEMENT_LABEL, RARITY_LABEL, statLabel, formatModValue, weightText } from './format';
+import { ELEMENT_LABEL, RARITY_LABEL, statLabel, formatModValue, setBonusLines, weightText } from './format';
 import { ELEMENT_COLOR, RARITY_COLOR, itemIcon } from './icons';
 import { Panel } from './panel';
 import type { CreaturePreview3d } from './compendiumPreview';
@@ -379,12 +380,11 @@ export class CompendiumPanel extends Panel {
             if (setDef) {
                 this.detail.appendChild(h('h4', { text: `Conjunto: ${setDef.name}` }));
                 const setList = h('div.comp-set-bonuses');
-                for (const b of setDef.bonuses) {
+                for (const b of setTiers(setDef)) {
                     const bonusRow = h('div.comp-set-bonus');
                     bonusRow.appendChild(h('span.comp-set-pieces', { text: `(${b.pieces} piezas)` }));
-                    for (const mod of b.modifiers) {
-                        bonusRow.appendChild(h('span.comp-set-mod', { text: formatModValue(mod) }));
-                    }
+                    for (const { text } of setBonusLines(b.modifiers))
+                        bonusRow.appendChild(h('span.comp-set-mod', { text }));
                     setList.appendChild(bonusRow);
                 }
                 this.detail.appendChild(setList);

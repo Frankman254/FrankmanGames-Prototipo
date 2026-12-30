@@ -10,6 +10,7 @@ import {
     type StatId,
     type StatLine,
 } from '../../rpg/contracts';
+import { setCounts, setSize, setTiers } from '../../rpg/items';
 import { artIcon, portraitImg } from './artIcons';
 import { playerPowers, previewSpend, sheetFrom, type PowerLine, type SpendPreview } from './characterLogic';
 import { sourceName, type UiContext } from './context';
@@ -20,6 +21,7 @@ import {
     formatModifier,
     formatStatValue,
     pulseText,
+    setBonusLines,
     statColor,
     statLabel,
     type TipLine,
@@ -44,8 +46,9 @@ const DERIVED_HINT: Partial<Record<StatId, string>> = {
     // La fila dice «carga» a secas porque no cabe más; aquí, entera.
     strength: 'Daño de tierra y capacidad de carga',
     power: 'Aumenta todo el daño que haces',
-    weaponPower: 'Aumenta el daño del ataque básico con arma',
+    weaponPower: 'Potencia que solo cuenta para los ataques con arma',
     elementalDamage: 'Se suma a cada golpe, sea del elemento que sea',
+    ward: 'Resta esta cantidad a cada golpe que recibes, hasta la mitad del golpe',
     critChance: 'Se suma al crítico propio de cada hechizo',
     critBonus: 'Daño extra cuando un golpe es crítico',
     cooldownReduction: 'Tus hechizos vuelven antes',
@@ -89,7 +92,7 @@ const GROUPS: { id: string; title: string; stats: StatId[] }[] = [
             'healingPower',
         ],
     },
-    { id: 'defense', title: 'Defensa', stats: ['healthRegen', 'slowResist', 'tackle', 'escape'] },
+    { id: 'defense', title: 'Defensa', stats: ['ward', 'healthRegen', 'slowResist', 'tackle', 'escape'] },
     {
         id: 'utility',
         title: 'Utilidad',
@@ -736,24 +739,22 @@ export class CharacterPanel extends Panel {
     /** Conjuntos con piezas puestas: cuántas y qué escalones están activos (plegado). */
     private renderSets(): void {
         const s = this.ctx.session();
-        const worn = new Map<string, number>();
-        for (const it of Object.values(s.equipment())) {
-            const setId = it ? s.content.items[it.itemId]?.setId : undefined;
-            if (setId && s.content.sets[setId]) worn.set(setId, (worn.get(setId) ?? 0) + 1);
-        }
+        const worn = setCounts(s.content, s.equipment());
         if (worn.size === 0) return;
         const names: string[] = [];
         const body = h('div');
         for (const [setId, count] of worn) {
             const set = s.content.sets[setId]!;
-            const total = Object.values(s.content.items).filter((d) => d.setId === setId).length;
+            const total = setSize(s.content, setId);
             const title = trf('{set} ({count}/{total})', { set: tr(set.name), count, total });
             names.push(title);
             body.appendChild(h('div.eq-set-name', { text: title }));
-            for (const b of set.bonuses)
+            for (const b of setTiers(set, count))
                 body.appendChild(
-                    h(`div.eq-set-bonus${count >= b.pieces ? '.on' : ''}` as 'div', {
-                        text: `(${b.pieces}) ${b.modifiers.map(formatModifier).join(', ')}`,
+                    h(`div.eq-set-bonus${b.active ? '.on' : ''}` as 'div', {
+                        text: `(${b.pieces}) ${setBonusLines(b.modifiers)
+                            .map((l) => l.text)
+                            .join(', ')}`,
                     }),
                 );
         }

@@ -45,7 +45,7 @@ import {
 } from './damage';
 import { EnemySystem, type Enemy, type EnemyContext } from './enemies';
 import { SharedPlay, type SharedHost, type SharedOptions } from './sharedPlay';
-import { makePlayerBody, makeSlot, type PlayerSlot, type TargetRef } from './participants';
+import { concealment, makePlayerBody, makeSlot, type PlayerSlot, type TargetRef } from './participants';
 import type { GameEvent } from './events';
 import { slide, stepAlongPath, type Mover } from './movement';
 import { buildZoneGrid, type NavGrid } from './navGrid';
@@ -88,6 +88,8 @@ export interface Body extends Mover {
 
 export interface Player extends Body, CombatState {
     spectral?: boolean;
+    /** RD-05: oculto en una nube (el render lo dibuja traslúcido). */
+    readonly concealed?: boolean;
     /** Destino final pedido por el jugador (para el marcador del render). */
     moveTarget: Vec2 | null;
     /** Vida y recurso son los del `Character` (accesores). */
@@ -474,6 +476,10 @@ export class World implements SessionWorld {
                 get level() {
                     return ch.level;
                 },
+                // RD-05: dentro de una nube, y sin haber atacado hace poco, no lo ven de lejos.
+                get seenWithin() {
+                    return concealment(world.slots[0]!);
+                },
                 // F21: volando alto no te ven.
                 get hidden() {
                     return (world.slots[0]!.player.flight?.altitude ?? 0) >= FLIGHT.stealthAltitude;
@@ -857,6 +863,9 @@ export class World implements SessionWorld {
                 },
                 get level() {
                     return ch.level;
+                },
+                get seenWithin() {
+                    return concealment(sl);
                 },
             };
         });
@@ -2491,6 +2500,33 @@ export class World implements SessionWorld {
         }
     }
 
+    /**
+     * RD-05: las nubes de su bando ocultan a los jugadores que están dentro. El estado `veil` dura
+     * lo que la nube y se va al salir; se ve en el HUD como cualquier otro.
+     */
+    private tickVeils(dt: number): void {
+        for (const sl of this.slots) {
+            sl.exposed = Math.max(0, sl.exposed - dt);
+            const on = sl.character.statuses;
+            let cloud: Zone | undefined;
+            if (sl.player.alive)
+                for (const z of this.zones)
+                    if (
+                        z.veil &&
+                        z.caster.team === 'player' &&
+                        dist(z.pos, sl.player.pos) <= z.radius &&
+                        z.remaining > (cloud?.remaining ?? 0)
+                    )
+                        cloud = z;
+            for (const s of [...on.list]) if (s.def.conceal && s.def.id !== cloud?.veil!.id) on.remove(s.def.id);
+            if (!cloud) continue;
+            const veil = cloud.veil!;
+            const cur = on.get(veil.id);
+            if (cur) cur.remaining = cloud.remaining;
+            else this.applyStatus(cloud.caster, sl.character, veil, cloud.remaining);
+        }
+    }
+
     private zoneBeat(z: World['zones'][number]): void {
         const ctx = this.context(z.caster, z.tag, z.pos, 0);
         const shape: PlacedShape = { def: { type: 'circle', radius: z.radius }, origin: z.pos, dir: 0 };
@@ -3003,6 +3039,7 @@ export class World implements SessionWorld {
         this.tickPending(dt);
         this.tickMissiles(dt);
         this.tickZones(dt);
+        this.tickVeils(dt);
         this.walls.tick(dt);
         this.weather?.tick(dt, this.night);
 
