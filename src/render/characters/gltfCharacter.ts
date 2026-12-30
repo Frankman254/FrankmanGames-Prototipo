@@ -39,9 +39,9 @@ import {
 import { addFaceOverlay, applyBrows, browPiece, softenFaceAlpha, type FaceMaterial } from './faceDetails';
 import { applyBodyMass, massMeters, residualWidth } from './bodyMass';
 import {
+    coversPart,
     FLAT_HAIR_HEADS,
     inSkinnedSet,
-    ISTMO_PIECES,
     pieceItemId,
     SKINNED_DROPS,
     SKINNED_SETS,
@@ -394,7 +394,7 @@ export class GltfCharacter implements CharacterModel {
             ];
             for (const m of [...this.meshes]) {
                 const part = m.name.slice(m.name.indexOf(':') + 1).replace(/_primitive\d+$/, '');
-                if (!drop.includes(part) && ![...fitted].some((id) => ISTMO_PIECES[id]?.test(part))) continue;
+                if (!drop.includes(part) && ![...fitted].some((id) => coversPart(id, part))) continue;
                 this.meshes.splice(this.meshes.indexOf(m), 1);
                 m.dispose(false, false);
             }

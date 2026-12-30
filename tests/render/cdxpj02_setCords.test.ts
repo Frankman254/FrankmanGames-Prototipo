@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cordClipFor, cordLevels, cordRotations, dampLevels, eulerXYZ, flareScale, panelForward, panelOffset, panelScale } from '../../src/render/characters/setCordsMath';
-import { inSkinnedSet, ISTMO_PIECES, pieceItemId, skinnedSetUrl } from '../../src/render/characters/skinnedSet';
+import { COMPAS_PIECES, coversPart, inSkinnedSet, ISTMO_PIECES, pieceItemId, skinnedSetUrl } from '../../src/render/characters/skinnedSet';
 
 const len = (q: readonly number[]) => Math.hypot(...q);
 
@@ -72,6 +72,20 @@ describe('CDX-PJ-02: controles del ajuar con piel', () => {
         expect(ISTMO_PIECES['tulivieja_robe']!.test('Ropa2')).toBe(true);
         expect(ISTMO_PIECES['tulivieja_robe']!.test('Botas')).toBe(false);
         expect(ISTMO_PIECES['bi_perla_coiba_back']!.test('Identidad_arco_insignia')).toBe(false);
+    });
+    it('CDX-ICO-12: sombrero, casaca y mochila del Compás, con archivo para cada héroe', async () => {
+        for (const k of ['cazador', 'centinela', 'oraculo', 'cazador_f', 'centinela_f', 'oraculo_f'])
+            expect(skinnedSetUrl('compas', k), k).toBeTruthy();
+        const { items } = (await import('../../data/rpg/items.json')).default as unknown as { items: Record<string, unknown> };
+        expect(Object.keys(COMPAS_PIECES)).toHaveLength(9);
+        for (const id of Object.keys(COMPAS_PIECES)) expect(items[id], id).toBeTruthy();
+        expect(inSkinnedSet('compas', 'tri_compas_aire_hielo_rayo_chest')).toBe(true);
+        expect(inSkinnedSet('compas', 'tri_compas_aire_hielo_rayo_hands')).toBe(false);
+        expect(coversPart('tri_compas_aire_hielo_rayo_chest', 'Mangas')).toBe(true);
+        // El cinto del héroe asomaba a trozos por la casaca.
+        expect(coversPart('tri_compas_aire_hielo_rayo_chest', 'Cinto_1')).toBe(true);
+        expect(coversPart('tri_compas_aire_hielo_rayo_chest', 'Ropa2')).toBe(false);
+        expect(coversPart('tri_compas_aire_hielo_rayo_back', 'Capa')).toBe(true);
     });
 });
 

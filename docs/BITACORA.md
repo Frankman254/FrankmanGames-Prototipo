@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · CDX-ICO-12: el Compás puesto en los héroes (Claude coordinador)
+
+- Sombrero, casaca y mochila de las tres variantes del Compás, modelados por Codex, se ven puestos en los seis héroes. Guantes y botas siguen sin modelo propio.
+- El cinto del héroe asomaba a trozos por la casaca. Ahora la casaca lo quita, igual que la ropa del torso y las mangas.
+- Visto en Electron, quietos y corriendo por el mapa, con arco, espada y escudo, lanza, bastón, y varita y rodela.
+- Evidencia: `work/claude-lote29/qa/evidencia-compas/`, `qa/cmp1.js`.
+
 ## 2026-12-30 · EQ-CONJ-02: conjuntos por tramos, anillos, nubes y Dominio de arma (Claude coordinador)
 
 - Conjuntos de 2 a 8 piezas con premio por tramo. Reglas y medidas en `diseno/07_EQUIPO_Y_CONJUNTOS.md`.

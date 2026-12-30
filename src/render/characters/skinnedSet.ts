@@ -36,8 +36,8 @@ const FILES: Record<string, string> = import.meta.glob('/assets/models/sets/*/*.
     eager: true,
 });
 
-/** Conjuntos con piezas a medida con piel (prefijo del id de objeto = id del conjunto, salvo `istmo`). */
-export const SKINNED_SETS = ['diablica_espeja', 'iguanera', 'istmo'] as const;
+/** Conjuntos con piezas a medida con piel (prefijo del id de objeto = id del conjunto, salvo los de `LOOSE_PIECES`). */
+export const SKINNED_SETS = ['diablica_espeja', 'iguanera', 'istmo', 'compas'] as const;
 
 const BACK_COVERS = /^Capa$|^Identidad_arco_(carcaj|correa|enganche|sujecion)$/;
 
@@ -53,13 +53,39 @@ export const ISTMO_PIECES: Readonly<Record<string, RegExp | null>> = {
     tri_tambor_azuero_back: BACK_COVERS,
 };
 
+const COMPAS_VARIANTS = ['tri_compas_aire_hielo_rayo', 'tri_compas_tierra_aire_rayo', 'tri_compas_tierra_fuego_agua'];
+
+/** Sombrero, casaca y mochila de las tres variantes del Compás, en `sets/compas/`. Guantes y botas, sin modelo. */
+export const COMPAS_PIECES: Readonly<Record<string, RegExp | null>> = Object.fromEntries(
+    COMPAS_VARIANTS.flatMap((v) => [
+        [`${v}_head`, null],
+        [`${v}_chest`, /^(Ropa|Mangas|Cinto_1|Cinto_2)$|^Identidad_/],
+        [`${v}_back`, BACK_COVERS],
+    ]),
+);
+
+/** Archivos con piezas elegidas por id exacto. */
+const LOOSE_PIECES: Readonly<Record<string, Readonly<Record<string, RegExp | null>>>> = {
+    istmo: ISTMO_PIECES,
+    compas: COMPAS_PIECES,
+};
+
 /** ¿Ese objeto se busca en el archivo de ese conjunto? */
 export function inSkinnedSet(setId: string, itemId: string): boolean {
-    return setId === 'istmo' ? itemId in ISTMO_PIECES : itemId.startsWith(`${setId}_`);
+    const loose = LOOSE_PIECES[setId];
+    return loose ? itemId in loose : itemId.startsWith(`${setId}_`);
+}
+
+/** ¿Esa pieza suelta tapa esa parte del héroe? */
+export function coversPart(itemId: string, part: string): boolean {
+    return Object.values(LOOSE_PIECES).some((pieces) => pieces[itemId]?.test(part));
 }
 
 /** Tocados sin capucha que también piden el pelo aplastado: con el normal, asoma por la copa. */
-export const FLAT_HAIR_HEADS: ReadonlySet<string> = new Set(['bi_perla_coiba_head']);
+export const FLAT_HAIR_HEADS: ReadonlySet<string> = new Set([
+    'bi_perla_coiba_head',
+    ...COMPAS_VARIANTS.map((v) => `${v}_head`),
+]);
 
 /** Ruta del archivo del conjunto para ese héroe, si existe. */
 export function skinnedSetUrl(setId: string, heroKey: string): string | undefined {
