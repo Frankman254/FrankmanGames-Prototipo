@@ -6,6 +6,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 
 - Sombrero, casaca y mochila de las tres variantes del Compás, modelados por Codex, se ven puestos en los seis héroes. Guantes y botas siguen sin modelo propio.
 - El cinto del héroe asomaba a trozos por la casaca. Ahora la casaca lo quita, igual que la ropa del torso y las mangas.
+- Queda un defecto pequeño: al doblar el brazo, el codo asoma un poco por la manga. El retoque del modelo está en la cola de Codex.
 - Visto en Electron, quietos y corriendo por el mapa, con arco, espada y escudo, lanza, bastón, y varita y rodela.
 - Evidencia: `work/claude-lote29/qa/evidencia-compas/`, `qa/cmp1.js`.
 
