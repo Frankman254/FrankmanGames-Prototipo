@@ -47,6 +47,8 @@ import {
 } from './schema';
 import { parseLighting } from './worldSchema';
 import type { LightingDef } from '../world/dayNight';
+import sitesJson from '../../data/sites.json';
+import { parseSites, type SitesDef } from './sitesSchema';
 import { parseWeather, type WeatherDef } from './weatherSchema';
 import { parseZones, type ZonesDef } from './zonesSchema';
 
@@ -63,6 +65,8 @@ export interface GameData {
   zones: ZonesDef;
   /** Tiempo por zona y noche (`data/weather.json`); sin él no hay tiempo ni noche con efecto. */
   weather?: WeatherDef;
+  /** MAPA-SITIOS-01: hitos, cofres con guardia y cofres escondidos (`data/sites.json`). */
+  sites?: SitesDef;
   /** Ciclo de luz (`data/lighting.json`); su duración gobierna el reloj de la simulación. */
   lighting: LightingDef;
   /** Guardado: intervalo de autoguardado y copia de seguridad (`data/save.json`). */
@@ -97,6 +101,8 @@ export function rpgRawFiles(): RpgRawFiles {
 export function loadGameData(): GameData {
   const zone = parseZone(zoneJson);
   const enemies = parseEnemies(enemiesJson);
+  const rpg = parseRpgContent(rpgRawFiles(), Object.keys(enemies.archetypes));
+  const zones = parseZones(zonesJson, enemies.archetypes);
   return {
     camera: parseCamera(cameraJson),
     zone,
@@ -104,8 +110,13 @@ export function loadGameData(): GameData {
     player: parsePlayer(playerJson),
     enemies,
     encounter: parseEncounter(encounterJson, enemies.archetypes, zone),
-    rpg: parseRpgContent(rpgRawFiles(), Object.keys(enemies.archetypes)),
-    zones: parseZones(zonesJson, enemies.archetypes),
+    rpg,
+    zones,
+    sites: parseSites(sitesJson, {
+      archetypes: Object.keys(enemies.archetypes),
+      tables: Object.keys(rpg.lootTables),
+      zones: zones.zones.map((z) => z.id),
+    }),
     weather: parseWeather(weatherJson),
     lighting: parseLighting(lightingJson),
     save: parseSave(saveJson),

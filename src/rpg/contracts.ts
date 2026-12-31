@@ -13,6 +13,7 @@
 // ─── Estadísticas ───────────────────────────────────────────────────────────
 
 import type { ChallengeResult } from './challenges';
+import type { SiteLogSave } from './siteLog';
 import type { LoadoutPins, LoadoutSave, LoadoutView } from './loadouts';
 import type { Appearance } from './appearance';
 import type { MakeoverChange, MakeoverPart } from './makeover';
@@ -1051,6 +1052,8 @@ export interface SaveData {
     fairyUnlocked?: boolean;
     /** PN1-26c: bichos seguidos sin soltar el botín de zona, por «zona:objeto» (protección contra rachas). */
     dropStreaks?: Record<string, number>;
+    /** MAPA-SITIOS-01: hitos descubiertos y cofres abiertos. Falta = ninguno. */
+    sites?: SiteLogSave;
     /** HZ-REAC-01: partida de prueba con las reacciones entre elementos encendidas. Falta = apagadas. */
     testReactions?: boolean;
     /** CONJ-01: conjuntos de equipo y barra. Falta = ninguno. */

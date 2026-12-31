@@ -248,6 +248,7 @@ export function parseVegetation(raw: unknown): VegetationDef {
         ...(q['model'] === undefined ? {} : { model: c2.str(q, 'model') }),
         ...(q['node'] === undefined ? {} : { node: c2.str(q, 'node') }),
         style: (q['style'] === undefined ? 'default' : c2.str(q, 'style', PROP_STYLES)) as PropStyle,
+        ...(q['scale'] === undefined ? {} : { scale: c2.num(q, 'scale', { min: 0.2, max: 10 }) }),
         x: c2.num(q, 'x'),
         y: c2.num(q, 'y'),
         w: c2.num(q, 'w', { min: 0.1 }),

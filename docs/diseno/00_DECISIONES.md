@@ -454,3 +454,9 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Palabras:** «Zonas viejas», a la pregunta «¿Qué hago ahora: botín y jefes de las zonas viejas, o mapas?». Los mapas van después.
 - **Cómo se tradujo:** piezas de conjunto de Chame a Ancón (BOTIN-ZONAS-01) y mecánica para los jefes que faltaban (JEFE-SELLO-02).
 - Las cifras, los pasos y los textos son `PROPUESTA`.
+
+## Decisión del creador (2026-12-31): los mapas
+
+- **Palabras:** «Sí, los mapas», a la pregunta «¿Sigo con los mapas?».
+- **Cómo se tradujo:** cinco lugares con hito, cofre con guardia y cofre escondido (MAPA-SITIOS-01).
+- Los nombres, las pistas, las guardias, el botín y los 30 minutos son `PROPUESTA`.

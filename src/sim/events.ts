@@ -78,6 +78,9 @@ type GameEventBody =
     | { type: 'fishEscape'; reason: 'early' | 'late' }
     /** Se intentó pescar en agua sin banco de peces. */
     | { type: 'fishNoShoal' }
+    | { type: 'siteFound'; siteId: string }
+    | { type: 'siteCleared'; chestId: string }
+    | { type: 'siteChest'; chestId: string }
     | { type: 'gatherStart'; nodeId: number }
     | { type: 'gatherDone'; nodeId: number; itemId: string; quantity: number }
     | { type: 'gatherStop' }

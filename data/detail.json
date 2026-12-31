@@ -6,9 +6,11 @@
     "default": { "on": 90, "off": 105 },
     "farola": { "on": 70, "off": 85 },
     "pozo": { "on": 70, "off": 85 },
-    "trapiche": { "on": 90, "off": 105 },
+    "trapiche": { "on": 120, "off": 135 },
     "castillo": { "on": 150, "off": 165 },
-    "iglesia": { "on": 150, "off": 165 }
+    "iglesia": { "on": 150, "off": 165 },
+    "simbolos_istmo": { "on": 150, "off": 165 },
+    "escenografia_regional": { "on": 120, "off": 135 }
   },
   "_stream": "Mundo por páginas, en metros desde el jugador: load se pide y se puebla; pasado drop se suelta. inFlight, peticiones a la vez al otro hilo.",
   "stream": { "load": 224, "drop": 304, "inFlight": 4 },

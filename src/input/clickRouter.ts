@@ -25,6 +25,7 @@ export const CLICK_PRIORITY = [
     'npc',
     'boat',
     'loot',
+    'worldChest',
     'gatherNode',
     'station',
     'water',

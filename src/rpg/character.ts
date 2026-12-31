@@ -48,6 +48,7 @@ import type { Vec2 } from '../core/vec2';
 import { SpectralState } from './spectral';
 import { ProfessionLog } from './professions';
 import { progressionGainsOf } from './progressionConfig';
+import { SiteLog } from './siteLog';
 import { normalizeLoadoutPins, normalizeLoadouts, type LoadoutPins, type LoadoutSave } from './loadouts';
 
 export type Hand = 'weapon' | 'offhand';
@@ -111,6 +112,8 @@ export class Character extends Actor {
     fairyUnlocked = true;
     /** PN1-26c: racha sin botín de zona (la llave de la Cueva), por «zona:objeto». Se guarda. */
     dropStreaks = new Map<string, number>();
+    /** MAPA-SITIOS-01: hitos que ya vio y cofres del mundo que ya abrió. */
+    sites = new SiteLog();
     /** HZ-REAC-01: partida de prueba con las reacciones entre elementos encendidas. */
     testReactions = false;
 
@@ -731,6 +734,7 @@ export class Character extends Actor {
             ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
             ...(this.fairyUnlocked ? {} : { fairyUnlocked: false }),
             ...(this.testReactions ? { testReactions: true } : {}),
+            ...(this.sites.toSave() ? { sites: this.sites.toSave()! } : {}),
             ...(this.dropStreaks.size ? { dropStreaks: Object.fromEntries(this.dropStreaks) } : {}),
             ...(this.loadouts.some(Boolean) ? { loadouts: structuredClone(this.loadouts) } : {}),
             ...(this.loadoutPins.some((n) => n !== null) ? { loadoutPins: [...this.loadoutPins] } : {}),
@@ -866,6 +870,7 @@ export class Character extends Actor {
         c.testReactions = save.testReactions === true;
         c.loadouts = normalizeLoadouts(save.loadouts);
         c.loadoutPins = normalizeLoadoutPins(save.loadoutPins);
+        c.sites = new SiteLog(save.sites);
         for (const [k, v] of Object.entries(save.dropStreaks ?? {}))
             if (Number.isFinite(v) && v >= 0) c.dropStreaks.set(k, Math.floor(v));
         c.restore();

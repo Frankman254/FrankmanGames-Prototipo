@@ -58,6 +58,8 @@ export const KIND_TEXT: Readonly<Record<string, KindText>> = {
     up: { label: 'Escalera de subida', use: 'Lleva al piso anterior.' },
     return: { label: 'Hilo de retorno' },
     chest: { label: 'Cofre cerrado', use: 'Acércate para abrirlo.' },
+    chestOpened: { label: 'Cofre abierto' },
+    hito: { label: 'Lugar descubierto' },
     zone: { label: 'Zona' },
 };
 

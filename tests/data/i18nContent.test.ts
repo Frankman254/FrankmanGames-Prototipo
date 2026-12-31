@@ -9,6 +9,7 @@ import enContent from '../../data/i18n/en.content.json';
 import enUi from '../../data/i18n/en.ui.json';
 import { hasTranslation, setLanguage, tr } from '../../src/i18n';
 import { collectDataTexts } from '../../src/i18nTexts';
+import { loadGameData } from '../../src/data';
 import { CHALLENGES } from '../../src/rpg/challenges';
 import { BOSS_SEALS } from '../../src/sim/bossSeal';
 import { NAVIDAD, NAVIDAD_TITULO } from '../../src/world/navidad';
@@ -48,6 +49,10 @@ for (const z of NAVIDAD.rincones.filter((r) => r.campo)) texts.set(z.nombre, 'da
 texts.set(NAVIDAD_TITULO, 'data/navidad.json');
 
 // Protección de los jefes y retos del combate.
+for (const q of loadGameData().sites!.sites) {
+    texts.set(q.name, 'data/sites.json');
+    for (const c of q.chests) for (const t of [c.name, c.clue, c.text]) if (t) texts.set(t, 'data/sites.json');
+}
 for (const seal of BOSS_SEALS.values()) for (const p of seal.pasos) texts.set(p.texto, 'data/bosses.json');
 for (const c of Object.values(CHALLENGES.retos))
     for (const t of [c.nombre, c.texto]) texts.set(t, 'data/rpg/challenges.json');

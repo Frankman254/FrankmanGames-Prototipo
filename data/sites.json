@@ -1,0 +1,110 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "MAPA-SITIOS-01 (creador, 2026-12-31: «Sí, los mapas»). Sitios del mundo: un hito que se ve de lejos, un cofre con guardia y un cofre escondido por zona. El hito se dibuja y bloquea desde data/vegetation.json; el camino y los claros, desde data/terrain.json. Nombres, textos y cifras provisionales.",
+  "rules": {
+    "_nota": "Metros y segundos. wakeRadius: a esta distancia de un jugador sale la guardia. calmRadius: con todos más lejos que esto corre respawnSeconds para que la guardia vuelva. refillMinutes: minutos de reloj real hasta que el cofre con guardia se llena otra vez para el mismo personaje. guardRadius: a cuánto del cofre se ponen.",
+    "wakeRadius": 60,
+    "calmRadius": 45,
+    "respawnSeconds": 600,
+    "refillMinutes": 30,
+    "openRange": 2.4,
+    "guardRadius": 4.5
+  },
+  "sites": [
+    {
+      "id": "trapiche_viejo",
+      "zone": "cane_pese",
+      "name": "Trapiche viejo de Pesé",
+      "x": -232, "y": 384, "radius": 26,
+      "chests": [
+        {
+          "id": "trapiche_guardia", "name": "Cofre del capataz", "x": -266, "y": 376, "rotDeg": 90,
+          "table": "chame_elite", "rolls": 5, "goldFactor": 3,
+          "guards": ["chame_grandcrab", "chame_crab", "chame_crab", "chame_heron"],
+          "clue": "Dentro hay una hoja suelta: «El libro de cuentas del antiguo dueño quedó loma abajo, al sureste del trapiche»."
+        },
+        {
+          "id": "trapiche_secreto", "name": "Baúl de las cuentas", "x": -212, "y": 332, "rotDeg": 0,
+          "table": "chame_elite", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "Un libro de cuentas viejo: páginas de zafra, nombres tachados y una deuda que nadie pagó."
+        }
+      ]
+    },
+    {
+      "id": "plaza_danza",
+      "zone": "parrita",
+      "name": "Plaza de la danza",
+      "x": 62, "y": 498, "radius": 24,
+      "chests": [
+        {
+          "id": "plaza_guardia", "name": "Cofre de las cintas", "x": -76, "y": 490, "rotDeg": 90,
+          "table": "boquete_elite", "rolls": 5, "goldFactor": 3,
+          "guards": ["boquete_foreman", "boquete_picker", "boquete_picker", "boquete_quetzal"],
+          "clue": "Entre las cintas hay un papel: «Donde se firmó quedó la tinta. Al sureste de la plaza, entre los árboles»."
+        },
+        {
+          "id": "plaza_secreto", "name": "Baúl manchado de tinta", "x": 86, "y": 472, "rotDeg": 270,
+          "table": "boquete_elite", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "La tapa tiene una mancha de tinta seca. Alguien firmó algo aquí."
+        }
+      ]
+    },
+    {
+      "id": "sombrero_loma",
+      "zone": "ocua",
+      "name": "El sombrero de la loma",
+      "x": -466, "y": 452, "radius": 26,
+      "chests": [
+        {
+          "id": "sombrero_guardia", "name": "Cofre de los tejedores", "x": -418, "y": 500, "rotDeg": 0,
+          "table": "baru_elite", "rolls": 5, "goldFactor": 3,
+          "guards": ["baru_elder", "baru_jaguar", "baru_jaguar", "baru_lookout"],
+          "clue": "Un nudo de paja señala al suroeste: «detrás del sombrero, donde la loma vuelve a bajar»."
+        },
+        {
+          "id": "sombrero_secreto", "name": "Baúl de paja", "x": -484, "y": 422, "rotDeg": 180,
+          "table": "baru_elite", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "Un sombrero a medio tejer. Quien lo empezó pensaba volver."
+        }
+      ]
+    },
+    {
+      "id": "arpia_macanas",
+      "zone": "macanas",
+      "name": "La arpía de Las Macanas",
+      "x": -215, "y": 590, "radius": 26,
+      "chests": [
+        {
+          "id": "arpia_guardia", "name": "Cofre del nido", "x": -258, "y": 560, "rotDeg": 90,
+          "table": "darien_elite", "rolls": 5, "goldFactor": 3,
+          "guards": ["darien_harpy", "darien_neque", "darien_neque", "darien_blowgun"],
+          "clue": "Una pluma larga con una marca: «la estatua no mira al mar: mira a la loma del este»."
+        },
+        {
+          "id": "arpia_secreto", "name": "Baúl de la loma", "x": -156, "y": 586, "rotDeg": 270,
+          "table": "darien_elite", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "Plumas atadas con hilo rojo. Es una ofrenda, y es reciente."
+        }
+      ]
+    },
+    {
+      "id": "bote_varado",
+      "zone": "sarigua",
+      "name": "El bote varado de Sarigua",
+      "x": -44, "y": 628, "radius": 26,
+      "chests": [
+        {
+          "id": "bote_guardia", "name": "Cofre de la carga", "x": -86, "y": 646, "rotDeg": 90,
+          "table": "bocas_elite", "rolls": 5, "goldFactor": 3,
+          "guards": ["bocas_captain", "bocas_pirate", "bocas_frog", "bocas_siren"],
+          "clue": "La lista de carga dice que falta un baúl: «lo bajamos al norte, donde se acaba la salina»."
+        },
+        {
+          "id": "bote_secreto", "name": "Baúl que falta", "x": -66, "y": 700, "rotDeg": 180,
+          "table": "bocas_elite", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "Sal, sogas y una bitácora sin la última página."
+        }
+      ]
+    }
+  ]
+}

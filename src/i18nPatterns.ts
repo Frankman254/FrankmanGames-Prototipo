@@ -60,6 +60,11 @@ export const EN_SENTENCES: readonly [RegExp, string][] = [
     p('Hechizo aprendido: (.+)', 'Spell learned: $1'),
     // Avisos de las reglas (src/rpg y src/sim)
     p('Hacen falta (\\d+) puntos', 'You need $1 points'),
+    p('Descubres: (.+)', 'You discover: $1'),
+    p('(.+): ya se puede abrir', '$1: it can be opened now'),
+    p('(.+): ya está vacío', '$1: already empty'),
+    p('(.+): se llena en (\\d+) min', '$1: refills in $2 min'),
+    p('(.+): primero derrota a su guardia', '$1: defeat its guard first'),
     p('(.+) sube a nivel (\\d+)', '$1 rises to level $2'),
     p('Aprendes (.+)', 'You learn $1'),
     p('Requiere nivel (\\d+)', 'Requires level $1'),

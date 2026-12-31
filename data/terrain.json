@@ -88,7 +88,12 @@
     {"_nota":"REB-14 Iguanera: playa de los cangrejos → roca marcada.","width":1.8,"points":[{"x":742,"y":166},{"x":752,"y":157},{"x":760,"y":150}]},
     {"_nota":"REB-03 Pedasol: plaza → loma de los duendes.","width":1.8,"points":[{"x":437,"y":2},{"x":437,"y":-16},{"x":422,"y":-30},{"x":410,"y":-36}]},
     {"_nota":"REB-03 Sabanas: fonda del camino → corotú (hito).","width":2.4,"points":[{"x":334,"y":96},{"x":326,"y":120},{"x":308,"y":144}]},
-    {"_nota":"REB-03 Sabanas: corotú → Piedra tapada (secreto).","width":1.8,"points":[{"x":306,"y":162},{"x":322,"y":178},{"x":332,"y":185}]}
+    {"_nota":"REB-03 Sabanas: corotú → Piedra tapada (secreto).","width":1.8,"points":[{"x":306,"y":162},{"x":322,"y":178},{"x":332,"y":185}]},
+    {"_nota":"MAPA-SITIOS-01 Cañaverales: camino → trapiche viejo (hito).","width":2.4,"points":[{"x":-230,"y":420},{"x":-226,"y":406},{"x":-230,"y":393}]},
+    {"_nota":"MAPA-SITIOS-01 Parrita: Chitrí → plaza de la danza (hito).","width":2.6,"points":[{"x":12,"y":488},{"x":36,"y":492},{"x":52,"y":497}]},
+    {"_nota":"MAPA-SITIOS-01 Ocúa: camino → el sombrero de la loma (hito).","width":2.4,"points":[{"x":-345,"y":420},{"x":-372,"y":436},{"x":-410,"y":446},{"x":-440,"y":446},{"x":-456,"y":450}]},
+    {"_nota":"MAPA-SITIOS-01 Las Macanas: camino → la arpía (hito).","width":2.4,"points":[{"x":-166,"y":420},{"x":-186,"y":452},{"x":-196,"y":490},{"x":-208,"y":530},{"x":-214,"y":582}]},
+    {"_nota":"MAPA-SITIOS-01 Sarigua: camino → el bote varado (hito).","width":2.4,"points":[{"x":-65,"y":590},{"x":-60,"y":606},{"x":-52,"y":618}]}
   ],
   "_ponds": "Estanques para pescar (Slice 05). Deben coincidir con los `spots` de data/rpg/fishing.json (lo comprueba un test).",
   "ponds": [
@@ -120,7 +125,22 @@
     {"_nota":"REB-03 Pedasol: claro de la loma de los duendes.","x":408,"y":-36,"radius":10,"falloff":6,"dirt":0.25},
     {"_nota":"REB-03 Sabanas: el corotú enorme y solo (hito).","x":300,"y":152,"radius":14,"falloff":8,"dirt":0.15},
     {"_nota":"REB-03 Sabanas: comejenal junto a las cercas.","x":380,"y":90,"radius":10,"falloff":6,"dirt":0.3},
-    {"_nota":"REB-03 Sabanas: sabana abierta de los gallotes.","x":262,"y":170,"radius":12,"falloff":8,"dirt":0.15}
+    {"_nota":"REB-03 Sabanas: sabana abierta de los gallotes.","x":262,"y":170,"radius":12,"falloff":8,"dirt":0.15},
+    {"_nota":"MAPA-SITIOS-01 Trapiche viejo de Pesé (hito).","x":-232,"y":384,"radius":13,"falloff":8,"dirt":0.35},
+    {"_nota":"MAPA-SITIOS-01 Cofre del capataz.","x":-266,"y":376,"radius":8,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Baúl de las cuentas.","x":-212,"y":332,"radius":3.5,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Plaza de la danza (hito).","x":62,"y":498,"radius":14,"falloff":8,"dirt":0.5},
+    {"_nota":"MAPA-SITIOS-01 Cofre de las cintas.","x":-76,"y":490,"radius":8,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Baúl manchado de tinta.","x":86,"y":472,"radius":3.5,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 El sombrero de la loma (hito).","x":-466,"y":452,"radius":12,"falloff":8,"dirt":0.2},
+    {"_nota":"MAPA-SITIOS-01 Cofre de los tejedores.","x":-418,"y":500,"radius":8,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Baúl de paja.","x":-484,"y":422,"radius":3.5,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 La arpía de Las Macanas (hito).","x":-215,"y":590,"radius":11,"falloff":8,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Cofre del nido.","x":-258,"y":560,"radius":8,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Baúl de la loma.","x":-156,"y":586,"radius":3.5,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 El bote varado de Sarigua (hito).","x":-44,"y":628,"radius":13,"falloff":8,"dirt":0.3},
+    {"_nota":"MAPA-SITIOS-01 Cofre de la carga.","x":-86,"y":646,"radius":8,"falloff":4,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-01 Baúl que falta.","x":-66,"y":700,"radius":2.5,"falloff":14,"dirt":0.25}
   ],
   "splatResolution": 1024,
   "dirtNoise": { "scale": 22, "octaves": 3, "persistence": 0.5, "threshold": 0.7 },

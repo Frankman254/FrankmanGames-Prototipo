@@ -152,6 +152,11 @@ La plantilla es Villa Raspadura (VIA-01…05), que se replica en las demás prov
   - el tooltip muestra la misma cifra que usa el combate.
 - **Se comprueba con:** las pruebas de cobertura (cada objeto visible tiene nodo e icono) y, en Electron, el objeto puesto.
 
+### 4.4.1 Lugar con cofre en el mapa
+- **Datos:** `data/sites.json` (posición, guardia, botín y pista); el hito, en `data/vegetation.json`; su camino, en `data/terrain.json`.
+- **Código:** `src/sim/worldSites.ts` (reglas) y `src/render/siteView.ts` (cofres).
+- **Se comprueba con:** `tests/world/mapaSitios01.test.ts` y una vuelta a pie en Electron.
+
 ### 4.5 Monstruo, familia o jefe
 - **Decide el creador:** las familias y su hábitat (04_BESTIARIO, BES-01 y BES-02).
 - **Datos:**

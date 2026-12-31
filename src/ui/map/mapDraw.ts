@@ -258,7 +258,8 @@ export type MarkerKind =
     | 'up'
     | 'return'
     | 'chest'
-    | 'chestOpened';
+    | 'chestOpened'
+    | 'hito';
 
 /** Zona de una misión: círculo relleno y borde a trazos, en el color de las misiones (F08). */
 export function drawQuestArea(
@@ -310,6 +311,7 @@ export const MARKER_ART: Readonly<Record<MarkerKind, string>> = {
     return: 'return',
     chest: 'chest',
     chestOpened: 'chest_open',
+    hito: 'hito',
 };
 /** Medio lado del pictograma, en veces el tamaño base del marcador. */
 export const MARKER_HALF = 1.45;
@@ -412,6 +414,7 @@ export function drawMarker(
             ctx.closePath();
             break;
         case 'flag':
+        case 'hito':
             ctx.moveTo(-s * 0.5, s * 1);
             ctx.lineTo(-s * 0.5, -s * 1.1);
             ctx.lineTo(s * 0.9, -s * 0.6);

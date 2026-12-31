@@ -2,6 +2,22 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · MAPA-SITIOS-01: lugares con cofre en cinco zonas (Claude coordinador)
+
+Cada lugar tiene hito, camino, cofre con guardia (un élite y tres más) y cofre escondido con pista. Ficha de diversión:
+
+1. **Qué decide:** si se desvía del camino, si pelea con la guardia y si busca el escondido.
+2. **Qué ve antes:** el hito, la fogata, el cofre y el aviso de que tiene guardia.
+3. **Quien lo hace muy bien:** lee la pista y saca el segundo cofre; los retos de combate le dan más botín.
+4. **Con qué se toca:** jefes protegidos y retos de combate; familias y botín de cada zona.
+5. **Cuándo se descansa:** el camino y el hito quedan fuera de la vista de la guardia.
+6. **Si pierde:** la guardia sigue ahí y puede volver enseguida.
+7. **Qué se elegiría siempre:** no sé; hay que mirar si sale a cuenta repetir solo el trapiche cada 30 minutos.
+8. **En grupo:** no para el mundo, pero falta llevarlo al mapa compartido.
+9. **Cómo se probó:** pruebas de `mapaSitios01` y Electron: recorrido completo con clics en el trapiche; los otros cuatro cofres con guardia solo se vieron, no se jugaron. Los cinco escondidos se abrieron por orden directa.
+
+En Electron salieron dos fallos, ya corregidos: el cofre quedaba enterrado si aparecías a su lado, y la guardia seguía «peleando» en pantalla al irte lejos. Evidencia: `work/claude-lote29/qa/shots/{sit_m,cof_m,sec_m}.jpg`.
+
 ## 2026-12-31 · JEFE-SELLO-02 y BOTIN-ZONAS-01: jefes y botín de las zonas viejas (Claude coordinador)
 
 | Jefe | Cómo se abre |

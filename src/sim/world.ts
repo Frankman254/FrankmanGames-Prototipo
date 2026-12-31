@@ -66,6 +66,7 @@ import { LootSystem, type LootHost } from './loot';
 import { PetKeeper, type PetHost } from './petKeeper';
 import type { LevelZoneDef, ZonesDef } from '../data/zonesSchema';
 import { levelRangeOf, sizeForLevel, type LevelRange } from './levelRange';
+import { WorldSites, type SiteHost } from './worldSites';
 import { levelDiffMultiplier, levelStatBlock, rewardScale, rollLevel, rollZoneDrops, ZoneMap, ZonePopulation } from './zones';
 import { isNight, WeatherSystem } from './weather';
 import { edgeDistance, evaluateTackle, type LockMode } from './lock';
@@ -592,6 +593,10 @@ export class World implements SessionWorld {
                 z.originY ?? 0,
             );
             this.population.populate();
+            // MAPA-SITIOS-01: sólo los de las zonas de este mapa; en el mapa compartido, todavía no.
+            const known = data.sites?.sites.filter((s) => data.zones.zones.some((q) => q.id === s.zone)) ?? [];
+            if (known.length > 0 && !opts.shared)
+                this.sites = new WorldSites({ ...data.sites!, sites: known }, this.makeSiteHost(opts.seed ?? data.loadTest.seed));
             if (opts.bossLairs ?? COMEJENAL_MAYOR_LAIR.encendido) this.bossLair = COMEJENAL_MAYOR_LAIR;
         } else if (opts.encounter !== false) {
             for (const s of data.encounter.spawns) {
@@ -646,6 +651,7 @@ export class World implements SessionWorld {
                 this.population.tick(dt);
             }
             this.gatherField?.tick(dt);
+            this.sites?.elapse(dt);
             this.shoals?.tick(dt);
             for (let i = this.loot.length - 1; i >= 0; i--) {
                 const l = this.loot[i]!;
@@ -2871,6 +2877,7 @@ export class World implements SessionWorld {
 
     /** Recoge el sedal sin premio (moverse, atacar, lanzar, evadir, morir). */
     private stopFishing(): void {
+        this.sites?.stop();
         this.fishingManager.stop();
     }
 
@@ -2977,6 +2984,75 @@ export class World implements SessionWorld {
     }
 
     /** Deja de recoger (moverse, atacar, lanzar, morir). */
+    /** MAPA-SITIOS-01: hitos y cofres del mundo abierto (null en interiores y en el mapa compartido). */
+    sites: WorldSites | null = null;
+    /** Hora de reloj en ms para los cofres que se vuelven a llenar; `main` pone la del equipo. */
+    wallClock: () => number = () => this.time * 1000;
+
+    /** Clic en un cofre del mundo: ir y abrirlo. */
+    commandSiteChest(chestId: string): boolean {
+        if (this.dialogueNpc !== null) return false;
+        this.pendingCast = null;
+        return this.sites?.command(chestId) ?? false;
+    }
+
+    /** Adaptador de `World` al puerto de los sitios (mismo patrón que `makeGatherHost`). */
+    private makeSiteHost(seed: number): SiteHost {
+        const w = this;
+        // Generador propio: los sitios no mueven la secuencia del resto de la simulación.
+        const rng = new Rng(seed ^ 0x517e);
+        return {
+            get player() {
+                return w.player;
+            },
+            get character() {
+                return w.character;
+            },
+            get content() {
+                return w.content;
+            },
+            rng,
+            now: () => w.wallClock(),
+            active: (p) => w.data.zone.shared?.isActive(p.x, p.y) ?? true,
+            settle: (p) => {
+                const cell = w.grid.nearestWalkable(p, 8);
+                return cell < 0 ? null : w.grid.center(cell);
+            },
+            spawn: (archetype, at, zoneId) => {
+                const zone = w.data.zones.zones.find((z) => z.id === zoneId)!;
+                const bonus = zone.spawns.find((s) => s.archetype === archetype)?.levelBonus ?? 0;
+                return w.spawnEnemy(archetype, at, rollLevel(rng, zone, bonus, at, w.levelRangeOf(archetype)), zoneId).id;
+            },
+            alive: (id) => {
+                const e = w.enemies.get(id);
+                return e !== undefined && e.state !== 'dead';
+            },
+            engaged: (id) => {
+                const e = w.enemies.get(id);
+                return e !== undefined && e.state !== 'dead' && e.state !== 'idle';
+            },
+            wake: (id) => {
+                const e = w.enemies.get(id);
+                if (e && e.state === 'idle' && !e.returning && w.someoneToFight()) {
+                    e.state = 'acquire';
+                    e.stateTime = 0;
+                }
+            },
+            despawn: (id) => w.removeEnemy(id),
+            walkTo: (t) => w.walkTo(t),
+            pushEvent: (e) => w.events.push(e),
+            dropLoot: (at, itemId, quantity) => {
+                if (itemId === null) w.dropLoot(at, null, quantity);
+                else w.dropLoot(at, w.character.items.create(itemId, quantity));
+            },
+            stopOther: () => {
+                w.stopFishing();
+                w.stopGathering();
+                w.talkTarget = null;
+            },
+        };
+    }
+
     private stopGathering(): void {
         this.gatherManager.stop();
     }
@@ -3171,6 +3247,7 @@ export class World implements SessionWorld {
         this.lootSystem.tick(dt);
         this.tickFishing(dt);
         this.tickGathering(dt);
+        this.sites?.tick(dt);
         this.checkOutcome();
         this.tickEncounter(dt);
         if (this.chasers.list.length > 0 && !this.character.spectral.active) {

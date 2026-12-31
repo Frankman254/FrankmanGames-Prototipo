@@ -17,6 +17,7 @@ import { CHASER_RENDER_MODES } from './render/chaserView';
 import { GridView } from './render/gridView';
 import { LootView } from './render/lootView';
 import { SealView } from './render/sealView';
+import { SiteView } from './render/siteView';
 import { sealOf } from './sim/bossSeal';
 import { NpcView } from './render/npcView';
 import { WaterView } from './render/waterView';
@@ -263,6 +264,8 @@ function nearestAltar() {
 }
 const lootView = new LootView(view.scene, data.rpg.rules.rarityColor, view.heights, loadFx());
 const sealView = new SealView(view.scene, view.heights);
+// MAPA-SITIOS-01: cofres del mundo abierto (data/sites.json).
+const siteView = new SiteView(view.scene, view.heights);
 const waterView = new WaterView(view.scene, overworld.def, view.heights);
 // PN1-26: luciérnagas de ambiente (data/fireflies.json), de noche.
 const fireflyView = new FireflyView(view.scene, view.heights, data.weather?.night ?? null);
@@ -903,6 +906,19 @@ function gatherLabel(p: GatherPick | null): { text: string; color: string } | nu
         color: ready ? '#bfe8a8' : '#d98a7a',
     };
 }
+/** MAPA-SITIOS-01: rótulo de un cofre del mundo: su nombre y qué le falta para abrirse. */
+function siteChestLabel(id: string): { text: string; color: string } | null {
+    const c = siteView.view(id);
+    if (!c) return null;
+    const name = tr(c.name);
+    if (c.waitMs === Infinity) return { text: `${name} · ${tr('vacío')}`, color: '#b9ab93' };
+    if (c.waitMs > 0) {
+        const wait = trf('se llena en {min} min', { min: Math.ceil(c.waitMs / 60_000) });
+        return { text: `${name} · ${wait}${c.clue ? `\n${tr(c.clue)}` : ''}`, color: '#b9ab93' };
+    }
+    if (c.guards > 0) return { text: `${name} · ${trf('guardias: {n}', { n: c.guards })}`, color: '#d98a7a' };
+    return { text: `${name} · ${tr('haz clic para abrir')}`, color: '#ffe9b0' };
+}
 // Combate v2: daño esperado bajo el cursor mientras se apunta un hechizo.
 const aimCards = new AimCards(document.getElementById('hud')!);
 const dv = devVisual();
@@ -1333,6 +1349,12 @@ function worldClickTargets(e: { offsetX: number; offsetY: number; timeStamp: num
             world.commandPickup(lootId);
             return consume();
         },
+        // MAPA-SITIOS-01: clic sobre un cofre del mundo = ir a abrirlo.
+        worldChest: () => {
+            const chestId = siteView.pick(x, y);
+            if (chestId === null || !world.commandSiteChest(chestId)) return false;
+            return consume();
+        },
         // Clic sobre un recurso = ir a recogerlo. Sin consumir, mantener el botón un instante
         // repetía «caminar» y cancelaba la recolección.
         gatherNode: () => {
@@ -1681,6 +1703,7 @@ function installWorld(w: World): void {
         away = null;
     }
     world = w;
+    world.wallClock = Date.now; // MAPA-SITIOS-01: los cofres se llenan con el reloj del equipo
     world.aimProvider = cursorAim;
     // Creador 2026-11-20: fuera de alcance, el personaje se acerca andando y lanza.
     world.approachToCast = true;
@@ -1696,6 +1719,7 @@ function installWorld(w: World): void {
     view.resetRun();
     lootView.reset();
     sealView.reset();
+    siteView.reset();
     combatLog.clear();
     benchHud?.hideOutcome();
     clock.reset();
@@ -1816,6 +1840,8 @@ if (import.meta.env.DEV) {
             view,
             /** PJ-H02: PNJ en pantalla (QA de modelos). */
             npcView,
+            /** MAPA-SITIOS-01: cofres del mundo (QA de clics). */
+            siteView,
             perf,
             clickLatency,
             bench: benchRunner.bench,
@@ -2637,6 +2663,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     waterView.sync(world, view.player.model.root.position, frameSeconds, view.player.model.workToolTip?.() ?? null);
     fireflyView.sync(world, world.player.pos, frameSeconds);
     gatherView.sync(world);
+    siteView.sync(world, frameSeconds);
     zoneBorder.sync(view.rig.zoneCell);
     if (menus) {
         const head = view.player.model.root.position;
@@ -2669,7 +2696,13 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     if (lootLabelTimer <= 0) {
         lootLabelTimer = 0.1;
         const id = lootView.pick(view.scene, input.x, input.y);
-        const label = id === null ? gatherLabel(gatherView.pick(input.x, input.y)) : lootView.label(world, id);
+        const chestId = id === null ? siteView.pick(input.x, input.y) : null;
+        const label =
+            chestId !== null
+                ? siteChestLabel(chestId)
+                : id === null
+                  ? gatherLabel(gatherView.pick(input.x, input.y))
+                  : lootView.label(world, id);
         if (label) lootLabel.show(label.text, label.color, input.x, input.y);
         else lootLabel.hide();
     }
@@ -2813,6 +2846,36 @@ const withDungeonFacts = (l: MapLandmark): MapLandmark => {
     return d ? { ...l, ...dungeonFacts(d) } : l;
 };
 
+/** MAPA-SITIOS-01: hitos descubiertos y su cofre con guardia. El escondido no sale: se busca con la pista. */
+function siteLandmarks(): MapLandmark[] {
+    const sites = world.sites;
+    if (!sites) return [];
+    const views = new Map(sites.views().map((v) => [v.id, v]));
+    return sites.def.sites
+        .filter((q) => world.character.sites.seen.has(q.id))
+        .flatMap((q): MapLandmark[] => [
+            { kind: 'hito', x: q.x, y: q.y, name: q.name, known: true },
+            ...q.chests
+                .filter((c) => !c.secret)
+                .map((c): MapLandmark => {
+                    const v = views.get(c.id);
+                    const wait = v?.waitMs ?? 0;
+                    return {
+                        kind: wait > 0 ? 'chestOpened' : 'chest',
+                        x: c.x,
+                        y: c.y,
+                        name: c.name,
+                        known: true,
+                        ...(wait > 0
+                            ? { detail: trf('se llena en {min} min', { min: Math.ceil(wait / 60_000) }) }
+                            : v && v.guards > 0
+                              ? { detail: trf('guardias: {n}', { n: v.guards }) }
+                              : {}),
+                    };
+                }),
+        ]);
+}
+
 /** Minimapa y mapa grande: jugador, cámara, marcadores, piedras de viaje y objetivo de la misión. */
 function mapFrame(s: GameSession): MapFrame {
     // F09: landmarks del mundo (castillo, iglesia, etc.) como marcadores del mapa.
@@ -2863,7 +2926,7 @@ function mapFrame(s: GameSession): MapFrame {
                   known: true,
                   ...(dungeons[b.dungeon] ? dungeonFacts(dungeons[b.dungeon]!) : {}),
               }))
-            : [...landmarks, ...dungeonLandmarks(dungeons)]
+            : [...landmarks, ...siteLandmarks(), ...dungeonLandmarks(dungeons)]
         ).map(withDungeonFacts),
         dungeonFloor: crypt?.floor ?? null,
         dungeonFeatures,

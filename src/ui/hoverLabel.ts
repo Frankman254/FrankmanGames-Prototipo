@@ -16,7 +16,10 @@ export class HoverLabel {
             background: 'rgba(10,12,16,.78)',
             border: '1px solid rgba(255,255,255,.15)',
             textShadow: '0 0 3px #000',
-            whiteSpace: 'nowrap',
+            // Un nombre va en una línea; una pista larga (cofres del mundo) dobla.
+            whiteSpace: 'pre-line',
+            width: 'max-content',
+            maxWidth: '420px',
             transform: 'translate(-50%, -140%)',
             display: 'none',
             zIndex: '5',

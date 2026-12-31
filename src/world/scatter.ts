@@ -149,6 +149,8 @@ export interface PropDef {
     node?: string;
     /** Acabado visual reutilizable; `golden` es la prueba PBR del banco. */
     style?: PropStyle;
+    /** Tamaño del modelo (1 = el del archivo); la huella `w`/`d` va aparte. Sólo `landmark`. */
+    scale?: number;
     x: number;
     y: number;
     /** Huella en X y Z del mundo (el rectángulo que bloquea). */
@@ -196,6 +198,7 @@ export function flattenProps(props: readonly PropDef[]): FlatProp[] {
                 ...(q.model === undefined ? {} : { model: q.model }),
                 ...(q.node === undefined ? {} : { node: q.node }),
                 ...(q.solids === undefined ? {} : { solids: q.solids }),
+                ...(q.scale === undefined ? {} : { scale: q.scale }),
                 style: q.style ?? 'default',
                 x: p.x + q.x * cos + q.y * sin,
                 y: p.y - q.x * sin + q.y * cos,

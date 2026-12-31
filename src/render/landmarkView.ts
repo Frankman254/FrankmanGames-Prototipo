@@ -60,8 +60,16 @@ const NATURE_SIZE: Record<string, readonly [number, number, number]> = {
 };
 
 /** PN1-06: modelo y, si es de un catálogo, nodo de un prop `landmark`. */
-export function landmarkPiece(p: { model?: string; node?: string }): Pick<LandmarkPlacement, 'model' | 'node'> {
-    return p.node ? { model: p.model!, node: p.node } : { model: p.model! };
+export function landmarkPiece(p: {
+    model?: string;
+    node?: string;
+    scale?: number;
+}): Pick<LandmarkPlacement, 'model' | 'node' | 'scaleX' | 'scaleY' | 'scaleZ'> {
+    return {
+        model: p.model!,
+        ...(p.node ? { node: p.node } : {}),
+        ...(p.scale === undefined ? {} : { scaleX: p.scale, scaleY: p.scale, scaleZ: p.scale }),
+    };
 }
 
 /** Adapta una pieza del catálogo de suelo a la huella de un prop existente. */
