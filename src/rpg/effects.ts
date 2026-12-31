@@ -122,6 +122,7 @@ export class DamageEffect extends Effect {
             critChance: ctx.critChance,
             critBonus: ctx.critBonus,
             ...(this.extraPower ? { extraPower: this.extraPower } : {}),
+            ...(d.lifesteal ? { lifesteal: d.lifesteal } : {}),
             ...(ctx.critRollFor ? { critRoll: ctx.critRollFor(target) } : {}),
         });
     }
@@ -132,7 +133,10 @@ export class HealEffect extends Effect {
     constructor(readonly def: Extract<EffectDef, { type: 'heal' }>) {
         super();
     }
-    /** V4: Curación escala con Intelecto y bonificación explícita de healingPower (nunca con mainStat de clase). */
+    /**
+     * V4: Curación escala con Intelecto y bonificación explícita de healingPower (nunca con mainStat de clase).
+     * `flatHealing` se suma entero a cada cura y a cada pulso, como el daño de un elemento a cada golpe.
+     */
     amount(ctx: EffectContext, power: number): number {
         const c = ctx.caster;
         const intellect = c.stats.get('intellect');
@@ -143,7 +147,7 @@ export class HealEffect extends Effect {
         const casterLevel = ctx.caster.level;
         const levelBonus = perLevel * casterLevel;
         const base = (ctx.rng.range(this.def.min, this.def.max) + levelBonus) * power + (this.def.scaling ?? 0) * intellect;
-        return Math.floor(base * bonusMult);
+        return Math.floor(base * bonusMult + c.stats.get('flatHealing'));
     }
     apply(ctx: EffectContext, target: Actor, power: number): void {
         ctx.heal(target, this.amount(ctx, power));
@@ -192,11 +196,19 @@ export function statusAtRank(
             duration: base,
         };
     const mult = (crit ? 1.5 : 1) * power;
+    // La cura continua crece con el rango; lo del nivel y la Inteligencia lo suma cada pulso. El
+    // crítico ya la alarga, así que no la multiplica.
+    const heal = status.tick?.effect.type === 'heal' && power !== 1 ? status.tick.effect : null;
+    const tick = heal && {
+        every: status.tick!.every,
+        effect: { ...heal, min: heal.min * power, max: heal.max * power, perLevel: (heal.perLevel ?? 0) * power },
+    };
     return {
         status:
-            mult !== 1 && status.modifiers.length > 0
+            mult !== 1 && (status.modifiers.length > 0 || tick)
                 ? {
                       ...status,
+                      ...(tick ? { tick } : {}),
                       // A la milésima: el crítico y el enfriamiento van en fracciones (0,1); una décima las falsea.
                       modifiers: status.modifiers.map((m) => ({ ...m, value: Math.round(m.value * mult * 1000) / 1000 })),
                   }

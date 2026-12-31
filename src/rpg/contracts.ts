@@ -62,6 +62,8 @@ export type StatId =
     | 'escape'
     /** Curación V4: Intelecto y bonos explícitos de curación. */
     | 'healingPower'
+    /** Puntos de vida que se suman a cada cura (creador, 2026-12-30: «los sets no dan curas fijas»). */
+    | 'flatHealing'
     /** Progresión V4: Hallazgo (Caudal), peso relativo de botín raro sin inflación. */
     | 'discovery'
     /** Combate táctico V4: Concentración (Voluntad), resistencia a fallos/retrasos por embotamiento. */
@@ -134,6 +136,8 @@ export type EffectDef =
           element: Element;
           scaling?: number;
           /** Daño adicional por nivel del lanzador (se suma a min/max antes de power). */ perLevel?: number;
+          /** Parte del daño hecho que cura a quien pega: 0,5 = la mitad (creador, 2026-12-30). */
+          lifesteal?: number;
       }
     | {
           type: 'heal';

@@ -144,6 +144,7 @@ const BASE_LABEL: Record<string, string> = {
     tackle: 'Placaje',
     escape: 'Huida',
     healingPower: 'Poder de curación',
+    flatHealing: 'Curas fijas',
     discovery: 'Hallazgo',
     castStability: 'Concentración',
     elementalDamage: 'Daño a todos los elementos',
@@ -556,7 +557,7 @@ export function effectText(
         case 'wall':
             return `deja un muro de hielo de ${trim(e.length, 1)} × ${trim(e.thickness, 1)} m durante ${trim(e.duration, 1)} s`;
         case 'trap':
-            return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s); al pisarla: ${e.effects.map((x) => effectText(x, content, scale, level, rank)).join(', ')}`;
+            return `trampa invisible (${trim(e.radius, 1)} m, ${trim(e.duration, 0)} s)${e.effects.length ? `; al pisarla: ${e.effects.map((x) => effectText(x, content, scale, level, rank)).join(', ')}` : ''}`;
         case 'reveal':
             return `revela las trampas a ${trim(e.radius, 1)} m durante ${trim(e.duration, 1)} s`;
         case 'chain': {
@@ -603,14 +604,25 @@ export function effectText(
 }
 
 /** Lo que hace un estado además de sus estadísticas, siempre con su cifra. */
-function statusMechanics(s: StatusDef, content: ContentDb, scale: number): string[] {
+function statusMechanics(
+    s: StatusDef,
+    content: ContentDb,
+    scale: number,
+    /** Lo que cura cada pulso con las características del jugador. */
+    pulse?: { min: number; max: number },
+    level = 0,
+): string[] {
     const out: string[] = [];
     if (s.counter) out.push(trf('Devuelve {n} % del daño cuerpo a cuerpo recibido', { n: trim(s.counter.percent, 1) }));
     if (s.tick)
         out.push(
             trf('Cada {every} s: {effect}', {
                 every: trim(s.tick.every, 1),
-                effect: tr(effectText(s.tick.effect, content, scale)),
+                effect: tr(
+                    pulse && s.tick.effect.type === 'heal'
+                        ? `cura ${pulse.min}–${pulse.max}`
+                        : effectText(s.tick.effect, content, scale, level),
+                ),
             }) + (s.maxStacks > 1 ? ` ${trf('(se acumula {n} veces)', { n: s.maxStacks })}` : ''),
         );
     if (s.control === 'stun') out.push(tr('No puede moverse ni lanzar'));
@@ -652,6 +664,8 @@ export function statusDetailLines(
     scale: number,
     rank = 1,
     crit = false,
+    pulse?: { min: number; max: number },
+    level = 0,
 ): TipLine[] {
     const def = content.statuses[e.statusId];
     if (!def) return [];
@@ -660,7 +674,14 @@ export function statusDetailLines(
     const texts = [
         ...(duration > 0 ? [`${tr('Duración:')} ${trim(duration, 1)} s`] : []),
         ...s.modifiers.map((m) => formatModifier(m)),
-        ...statusMechanics(s, content, 1),
+        ...statusMechanics(s, content, 1, pulse, level),
+        ...(pulse && s.tick?.effect.type === 'heal'
+            ? [
+                  trf('En total: {range} de vida por lanzamiento', {
+                      range: [pulse.min, pulse.max].map((n) => Math.round((n * duration) / s.tick!.every)).join('–'),
+                  }),
+              ]
+            : []),
     ];
     return texts.map((t) => ({ kind: 'stat', text: `  ${t}`, tone: 'implicit', color }));
 }
@@ -720,6 +741,15 @@ const hitsOf = (sp: SpellDef) =>
         .flatMap((e) => (e.type === 'trap' ? e.effects : [e]))
         .filter((e): e is Extract<SpellDef['effects'][number], { type: 'damage' }> => e.type === 'damage');
 
+/** «fuego» o «fuego y tierra». */
+export const elementsText = (elements: readonly Element[]): string =>
+    elements.map((e) => ELEMENT_LABEL[e] as string).reduce((a, b) => (a ? `${a} y ${b}` : b), '');
+
+/** Elementos con los que pega un hechizo, el principal primero. */
+export const spellElements = (sp: SpellDef): Element[] => [
+    ...new Set<Element>([sp.element, ...hitsOf(sp).map((e) => e.element)]),
+];
+
 /** Lo que tus características añaden al golpe medio, ya calculado (creador, 2026-12-29: «lo que da ya calculado sin %»). */
 function statsShare(total: { min: number; max: number }, base: { min: number; max: number }): TipLine | null {
     const plus = Math.round((total.min + total.max - base.min - base.max) / 2);
@@ -746,6 +776,8 @@ export function spellTooltip(
         final?: { min: number; max: number; critMin?: number; critMax?: number };
         /** Lo que cura de verdad con las características del jugador. */
         heal?: { min: number; max: number };
+        /** Lo que cura cada pulso de su cura continua. */
+        pulse?: { min: number; max: number };
     },
 ): TipLine[] {
     const extra = Math.max(0, rank - 1);
@@ -757,7 +789,7 @@ export function spellTooltip(
     const origin = sp.classId ? (content.classes[sp.classId]?.name ?? sp.classId) : 'Universal';
     const lines: TipLine[] = [
         { kind: 'title', text: sp.name, rarity: sp.classId ? 'rare' : 'uncommon', icon: spellIcon(sp) },
-        { kind: 'sub', text: `Rango ${rank}/${sp.maxRank} · ${origin} · ${ELEMENT_LABEL[sp.element]}` },
+        { kind: 'sub', text: `Rango ${rank}/${sp.maxRank} · ${origin} · ${elementsText(spellElements(sp))}` },
         { kind: 'sep' },
         { kind: 'fact', label: 'Coste', value: `${cost} de ${resourceName.toLowerCase()}` },
         {
@@ -787,15 +819,35 @@ export function spellTooltip(
     });
     const sum = (list: { min: number; max: number }[]): { min: number; max: number } =>
         list.reduce((a, x) => ({ min: a.min + x.min, max: a.max + x.max }), { min: 0, max: 0 });
+    const hitElements = tr(elementsText([...new Set(hitsOf(sp).map((e) => e.element))]));
     if (final) {
         lines.push({
             kind: 'stat',
-            text: trf('Daño final: {range}', { range: `${final.min}–${final.max}` }),
+            text: trf('Daño final: {range} de {element}', {
+                range: `${final.min}–${final.max}`,
+                element: hitElements,
+            }),
             tone: 'rolled',
             color: '#ffe9b0',
         });
         const share = statsShare(final, sum(hitsOf(sp).map(baseOf)));
         if (share) lines.push(share);
+    }
+    // Todos los golpes de un hechizo que roba vida roban la misma parte.
+    const steal = hitsOf(sp).find((e) => e.lifesteal)?.lifesteal ?? 0;
+    const stealLine = (min: number, max: number): string =>
+        trf(
+            steal >= 1
+                ? 'Roba vida: te cura {range} (todo lo que pega)'
+                : 'Roba vida: te cura {range} ({p} % de lo que pega)',
+            {
+                range: `${Math.floor(min * steal)}–${Math.floor(max * steal)}`,
+                p: trim(steal * 100, 0),
+            },
+        );
+    if (steal) {
+        const hit = final ?? sum(hitsOf(sp).map(baseOf));
+        lines.push({ kind: 'stat', text: stealLine(hit.min, hit.max), tone: 'rolled', color: '#9fe0a0' });
     }
     if (healed) {
         lines.push({
@@ -807,8 +859,26 @@ export function spellTooltip(
         const share = statsShare(healed, sum(sp.effects.flatMap((e) => (e.type === 'heal' ? [baseOf(e)] : []))));
         if (share) lines.push(share);
     }
-    for (const e of sp.effects) {
-        const color = e.type === 'damage' ? ELEMENT_COLOR[e.element] : e.type === 'heal' ? '#9fe0a0' : undefined;
+    // El golpe de una trampa va en su propia línea, con su elemento y su color (creador, 2026-12-30:
+    // «veo trampa de brasa que no dice a que elemento pega»); la de la trampa se queda con el resto.
+    const shown = sp.effects.flatMap((e): SpellDef['effects'] =>
+        e.type === 'trap'
+            ? [
+                  ...e.effects.filter((x) => x.type === 'damage'),
+                  { ...e, effects: e.effects.filter((x) => x.type !== 'damage') },
+              ]
+            : [e],
+    );
+    for (const e of shown) {
+        const pulse = e.type === 'zone' ? e.effects.find((x) => x.type === 'damage') : undefined;
+        const color =
+            e.type === 'damage'
+                ? ELEMENT_COLOR[e.element]
+                : pulse?.type === 'damage'
+                  ? ELEMENT_COLOR[pulse.element]
+                  : e.type === 'heal'
+                    ? '#9fe0a0'
+                    : undefined;
         const range = (x: { min: number; max: number }): string => `${Math.round(x.min)}–${Math.round(x.max)}`;
         const text =
             final && e.type === 'damage'
@@ -821,7 +891,7 @@ export function spellTooltip(
                   : capitalize(effectText(e, content, scale, level, rank));
         lines.push({ kind: 'stat', text, tone: 'implicit', color });
         // Sub-desglose limpio para estados: duración, cada mod, narrativa
-        if (e.type === 'status') lines.push(...statusDetailLines(e, content, scale, rank));
+        if (e.type === 'status') lines.push(...statusDetailLines(e, content, scale, rank, false, player?.pulse, level));
     }
     // --- GOLPE CRÍTICO ---
     if (sp.critChance > 0) {
@@ -837,9 +907,19 @@ export function spellTooltip(
         if (final?.critMin !== undefined)
             lines.push({
                 kind: 'stat',
-                text: trf('Daño final: {range}', { range: `${final.critMin}–${final.critMax}` }),
+                text: trf('Daño final: {range} de {element}', {
+                    range: `${final.critMin}–${final.critMax}`,
+                    element: hitElements,
+                }),
                 tone: 'rolled',
                 color: CRIT_COLOR,
+            });
+        if (steal && final?.critMin !== undefined)
+            lines.push({
+                kind: 'stat',
+                text: stealLine(final.critMin, final.critMax ?? final.critMin),
+                tone: 'rolled',
+                color: '#9fe0a0',
             });
         for (const e of sp.effects) {
             if (e.type === 'damage') {
@@ -873,7 +953,7 @@ export function spellTooltip(
                     tone: 'rolled',
                     color: CRIT_COLOR,
                 });
-                lines.push(...statusDetailLines(e, content, scale, rank, true));
+                lines.push(...statusDetailLines(e, content, scale, rank, true, player?.pulse, level));
             } else if (e.type === 'shield') {
                 const amt = Math.round((e.amount + (e.perLevel ?? 0) * level) * scale * 1.5);
                 const dur = Math.round(e.duration * 1.5);

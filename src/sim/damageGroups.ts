@@ -39,3 +39,23 @@ export function groupDamage(events: readonly GameEvent[]): Map<DamageEvent, Dama
     }
     return out;
 }
+
+export type HealEvent = Extract<GameEvent, { type: 'heal' }>;
+
+/**
+ * Curas de una misma fuente que entran a la vez en el mismo objetivo (dos acumulaciones, un robo de
+ * vida a varios enemigos): suma en la primera; las demás no aparecen. Sueltas se pisan en pantalla y
+ * «+36 +36» se lee «+3636».
+ */
+export function groupHeals(events: readonly GameEvent[]): Map<HealEvent, number> {
+    const out = new Map<HealEvent, number>();
+    const first = new Map<string, HealEvent>();
+    for (const e of events) {
+        if (e.type !== 'heal') continue;
+        const k = `${e.targetId}|${e.source}`;
+        const f = first.get(k) ?? e;
+        first.set(k, f);
+        out.set(f, (out.get(f) ?? 0) + e.amount);
+    }
+    return out;
+}

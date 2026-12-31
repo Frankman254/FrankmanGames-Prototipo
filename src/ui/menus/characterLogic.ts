@@ -3,7 +3,7 @@
 // con el desglose del personaje, y el daño de los efectos compilados y `previewHit` del combate.
 import type { RpgContent } from '../../rpg/content';
 import type { Element, GameSessionApi, PrimaryStat, StatDelta, StatId, StatLine } from '../../rpg/contracts';
-import { DamageEffect, HealEffect, TrapEffect, type EffectContext } from '../../rpg/effects';
+import { DamageEffect, HealEffect, TrapEffect, type EffectContext, statusAtRank } from '../../rpg/effects';
 import { compileSpell } from '../../rpg/spells';
 import { statPointCost, type PointCosts } from '../../rpg/statCapital';
 import { StatSheet, type Mod } from '../../rpg/stats';
@@ -167,8 +167,42 @@ function playerAttacker(s: GameSessionApi, content: RpgContent, stats: AttackerP
     };
 }
 
+/** Lo que cura cada pulso del estado que deja un hechizo, con la misma cuenta que el combate. */
+function healPulse(
+    content: RpgContent,
+    spellId: string,
+    rank: number,
+    level: number,
+    attacker: AttackerProfile,
+): { min: number; max: number } | null {
+    const def = content.spells[spellId];
+    if (!def) return null;
+    const power = 1 + ((rank - 1) * def.perRank.effectPercent) / 100;
+    for (const e of def.effects) {
+        const status = e.type === 'status' ? content.statuses[e.statusId] : undefined;
+        if (e.type !== 'status' || !status) continue;
+        const tick = statusAtRank(e, status, rank, power, false).status.tick;
+        if (tick?.effect.type !== 'heal') continue;
+        const effect = new HealEffect(tick.effect);
+        const at = (end: 'min' | 'max'): number =>
+            effect.amount(
+                {
+                    caster: { level, stats: attacker.stats },
+                    rng: { range: (min: number, max: number) => (end === 'min' ? min : max) },
+                } as unknown as EffectContext,
+                1,
+            );
+        return { min: at('min'), max: at('max') };
+    }
+    return null;
+}
+
 /** Daño y cura finales de un hechizo con las características actuales, antes de las resistencias del objetivo. */
-export function finalPower(s: GameSessionApi, spellId: string, rank: number): { final?: PowerLine; heal?: PowerLine } {
+export function finalPower(
+    s: GameSessionApi,
+    spellId: string,
+    rank: number,
+): { final?: PowerLine; heal?: PowerLine; pulse?: { min: number; max: number } } {
     const content = rulesOf(s);
     if (!content) return {};
     const p = s.player();
@@ -176,7 +210,8 @@ export function finalPower(s: GameSessionApi, spellId: string, rank: number): { 
     const lines = spellPower(content, spellId, rank, p.level, attacker);
     const final = lines.find((l) => l.kind === 'damage');
     const heal = lines.find((l) => l.kind === 'heal');
-    return { ...(final ? { final } : {}), ...(heal ? { heal } : {}) };
+    const pulse = healPulse(content, spellId, rank, p.level, attacker);
+    return { ...(final ? { final } : {}), ...(heal ? { heal } : {}), ...(pulse ? { pulse } : {}) };
 }
 
 /** Ataque básico (mano principal) y hechizos aprendidos del jugador con las cifras de `stats`. */

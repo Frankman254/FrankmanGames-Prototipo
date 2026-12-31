@@ -30,6 +30,8 @@ const VALID_SECONDARY = new Set([
     'tackle',
     'escape',
     'healingPower',
+    // Curas fijas (creador, 2026-12-30: «los sets no dan curas fijas»).
+    'flatHealing',
     'discovery',
     'castStability',
     'weaponPower',

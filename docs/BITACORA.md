@@ -2,6 +2,29 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · HZ-BASE-01: daño base con tope, dos elementos, Vendaje de luz y robo de vida (Claude coordinador)
+
+- 36 hechizos bajan su daño base: a nivel 200 y rango 6 ninguno pasa de unos 200 (Cadena de brasa, de 435 a 118). Parte de lo que pierden pasa a depender del equipo.
+- 27 hechizos pegan con dos elementos. La ficha dice siempre el elemento, también en la Mina de brasa.
+- Vendaje de luz cura 20 s y sus dos acumulaciones se mantienen. La cura continua sube con nivel, rango, Inteligencia y Curas, igual que en Puntada de lluvia. «Regeneración», de 6 s, queda igual para mascotas y objetos.
+- «Curas fijas» nueva, en 37 premios de conjunto.
+- 18 hechizos que ya existían curan la mitad de lo que pegan: uno por elemento y clase.
+- Las curas que entran a la vez se suman en una cifra. Antes dos «+36» se pisaban y se leía «+3636».
+- Visto en Electron: libro de hechizos, dos acumulaciones y robo de vida en combate.
+- Evidencia: `work/claude-lote29/qa/hzaplica.py`, `qa/hzduelo.ts`, `qa/bs*.js`, `qa/shots/bs-*.jpg`.
+
+## 2026-12-30 · CDX-ENE-02: Jaguar Anciano (Codex)
+
+- Cuerpo y patas en una superficie continua, manto canoso con rosetas, cicatriz y collar corto. El GLB tiene 5.900 triángulos. Conserva los 16 huesos, los nombres de materiales para los tintes y los datos de los cinco clips.
+- Se reabrió en Blender y se evaluaron 55 poses. Veinte vistas en Electron, también a escala junto al caballo. Evidencia en `work/codex-cdxene02/jaguar_anciano/`. Pendientes de integración, color bajo luz del mapa y contacto con el terreno durante la caída.
+- Pedido del creador en la cola de Claude. El catálogo tiene 110 capas y 26 mochilas, además de un capote y un lazo. Cuatro capas toman prestado el modelo de una mochila. Queda comprobar las siluetas que se ven en el juego.
+
+## 2026-12-30 · CDX-ICO-12: mangas del Compás y dos prendas de torso (Codex)
+
+- Las mangas del Compás ganaron holgura en codos y brazales. El antes y después usa las mismas poses de carrera y disparo, con 432 vistas de prueba total. `work/codex-iconos/cdx-ico-12/ajuste-compas-mangas/`.
+- Se ajustaron la coraza de las Esclusas y la casaca de la Nube del Barú en los seis héroes con 540 vistas de reposo, caminata y carrera. `work/codex-iconos/cdx-ico-12/ajuste-esclusas-baru/`.
+- Las dos entregas están en la cola de Claude para comprobarlas con accesorios en los mapas.
+
 ## 2026-12-30 · CDX-ICO-12: el Compás puesto en los héroes (Claude coordinador)
 
 - Sombrero, casaca y mochila de las tres variantes del Compás, modelados por Codex, se ven puestos en los seis héroes. Guantes y botas siguen sin modelo propio.

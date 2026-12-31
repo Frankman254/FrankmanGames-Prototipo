@@ -5,7 +5,7 @@
 import { grouped, trf } from '../i18n';
 import type { Element } from '../rpg/contracts';
 import type { GameEvent } from '../sim/events';
-import { groupDamage, type DamageEvent, type DamageGroup } from '../sim/damageGroups';
+import { groupDamage, groupHeals, type DamageEvent, type DamageGroup, type HealEvent } from '../sim/damageGroups';
 import type { World } from '../sim/world';
 import { bandLabel } from '../sim/zones';
 import type { ChatCategory, ChatPart } from './chatLog';
@@ -19,6 +19,7 @@ export class CombatLog {
 
     /** Golpes de este fotograma, con los de varios elementos ya sumados. */
     private groups = new Map<DamageEvent, DamageGroup>();
+    private heals = new Map<HealEvent, number>();
 
     constructor(private readonly sink: CombatSink) {}
 
@@ -26,9 +27,11 @@ export class CombatLog {
     handle(world: World, events: readonly GameEvent[]): void {
         this.world = world;
         this.groups = groupDamage(events);
+        this.heals = groupHeals(events);
         for (const e of events) {
             // Sumado en la línea de otro golpe del mismo lanzamiento.
             if (e.type === 'damage' && !this.groups.has(e)) continue;
+            if (e.type === 'heal' && !this.heals.has(e)) continue;
             // DW-01: recordar la mano del último ataque básico para etiquetar el daño.
             if (e.type === 'cast' && e.ability === 'basic' && e.hand) {
                 this.lastBasicHand = e.hand;
@@ -145,7 +148,7 @@ export class CombatLog {
             case 'heal': {
                 // Regeneración natural no aparece en el chat para no inundarlo.
                 if (e.source === 'regen') return null;
-                const rounded = Math.round(e.amount);
+                const rounded = Math.round(this.heals.get(e) ?? e.amount);
                 // No mostrar curas fraccionarias que redondean a 0 (evita inundar el chat).
                 // Cubre statuses con tick de curación.
                 if (rounded < 1) return null;

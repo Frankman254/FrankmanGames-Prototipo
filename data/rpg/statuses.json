@@ -166,6 +166,44 @@
         }
       }
     },
+    "light_mending": {
+      "name": "Vendas de luz",
+      "description": "Las vendas siguen cerrando heridas cada segundo.",
+      "icon": "🩹",
+      "kind": "buff",
+      "duration": 20,
+      "maxStacks": 2,
+      "modifiers": [],
+      "tick": {
+        "every": 1,
+        "effect": {
+          "type": "heal",
+          "min": 2,
+          "max": 3,
+          "perLevel": 0.1,
+          "scaling": 0.06
+        }
+      }
+    },
+    "rain_mending": {
+      "name": "Llovizna que cura",
+      "description": "La llovizna sigue curando cada segundo.",
+      "icon": "💧",
+      "kind": "buff",
+      "duration": 16,
+      "maxStacks": 2,
+      "modifiers": [],
+      "tick": {
+        "every": 1,
+        "effect": {
+          "type": "heal",
+          "min": 1,
+          "max": 2,
+          "perLevel": 0.05,
+          "scaling": 0.04
+        }
+      }
+    },
     "haste": {
       "name": "Prisa",
       "description": "Se mueve más rápido y recarga antes.",

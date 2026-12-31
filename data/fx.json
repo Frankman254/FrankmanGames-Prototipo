@@ -214,6 +214,22 @@
         0.5
       ]
     },
+    "light_mending": {
+      "visual": "aura",
+      "color": [
+        0.4,
+        1,
+        0.5
+      ]
+    },
+    "rain_mending": {
+      "visual": "aura",
+      "color": [
+        0.4,
+        1,
+        0.5
+      ]
+    },
     "haste": {
       "visual": "aura",
       "color": [

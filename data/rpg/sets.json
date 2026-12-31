@@ -581,6 +581,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -943,6 +948,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -1310,6 +1320,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 2
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -1702,6 +1717,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             }
           ]
         },
@@ -2094,6 +2114,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
@@ -2486,6 +2511,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
@@ -2878,6 +2908,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 6
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 4
             }
           ]
         },
@@ -3270,6 +3305,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 6
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 4
             }
           ]
         },
@@ -3662,6 +3702,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 7
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 5
             }
           ]
         },
@@ -4054,6 +4099,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 8
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 5
             }
           ]
         },
@@ -4483,6 +4533,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 1
             }
           ]
         },
@@ -4508,6 +4563,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 1
             }
           ]
         }
@@ -4637,6 +4697,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             }
           ]
         },
@@ -4662,6 +4727,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             }
           ]
         }
@@ -4806,6 +4876,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 5
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
             }
           ]
         },
@@ -4831,6 +4906,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
             },
             {
               "stat": "maxResource",
@@ -4980,6 +5060,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 4
             }
           ]
         },
@@ -5005,6 +5090,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 4
             },
             {
               "stat": "maxResource",
@@ -5154,6 +5244,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 5
             }
           ]
         },
@@ -5179,6 +5274,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 5
             },
             {
               "stat": "maxResource",
@@ -5328,6 +5428,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 10
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 6
             }
           ]
         },
@@ -5353,6 +5458,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 6
             },
             {
               "stat": "maxResource",
@@ -5502,6 +5612,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 7
             }
           ]
         },
@@ -5527,6 +5642,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 7
             },
             {
               "stat": "maxResource",
@@ -5676,6 +5796,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 8
             }
           ]
         },
@@ -5701,6 +5826,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 8
             },
             {
               "stat": "maxResource",
@@ -5850,6 +5980,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 15
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 9
             }
           ]
         },
@@ -5875,6 +6010,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 9
             },
             {
               "stat": "maxResource",
@@ -6024,6 +6164,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 20
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 10
             }
           ]
         },
@@ -6049,6 +6194,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 10
             },
             {
               "stat": "maxResource",
@@ -6649,6 +6799,11 @@
               "value": 4
             },
             {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 50
@@ -6993,6 +7148,11 @@
               "value": 3
             },
             {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 50
@@ -7183,6 +7343,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 4
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 3
             },
             {
               "stat": "maxResource",
@@ -7666,6 +7831,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             }
           ]
         },
@@ -7681,6 +7851,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             },
             {
               "stat": "maxResource",
@@ -8356,6 +8531,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             }
           ]
         },
@@ -8371,6 +8551,11 @@
               "stat": "healingPower",
               "op": "flat",
               "value": 3
+            },
+            {
+              "stat": "flatHealing",
+              "op": "flat",
+              "value": 2
             },
             {
               "stat": "maxResource",

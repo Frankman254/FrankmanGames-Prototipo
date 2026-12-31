@@ -14,7 +14,7 @@ import {
     TransformNode,
 } from '@babylonjs/core';
 import type { GameData } from '../data';
-import { groupDamage } from '../sim/damageGroups';
+import { groupDamage, groupHeals } from '../sim/damageGroups';
 import { isQuietHeal, type GameEvent } from '../sim/events';
 import type { World } from '../sim/world';
 import type { Overworld } from '../world/overworld';
@@ -438,6 +438,7 @@ export class ArenaView {
         // Números flotantes y subida de nivel.
         const at = this.tmp;
         const groups = groupDamage(events);
+        const heals = groupHeals(events);
         const heightOf = (id: number): number => this.enemies.heightOf(id) ?? this.heightOfOther(id);
         for (const e of events) {
             if (e.type === 'damage') {
@@ -452,10 +453,10 @@ export class ArenaView {
                 e.type === 'heal' &&
                 !isQuietHeal(e) &&
                 this.showDamageNumbers &&
-                e.amount >= 1 &&
+                (heals.get(e) ?? 0) >= 1 &&
                 this.spellFx.entityPos(world, e.targetId, at, heightOf(e.targetId) + 0.3)
             )
-                this.floating.heal(e.amount, at);
+                this.floating.heal(heals.get(e)!, at);
             else if (e.type === 'levelUp' && this.spellFx.entityPos(world, world.player.id, at, 0))
                 this.floating.levelUp(e.level, at.clone(), this.player.model.height);
             else if (e.type === 'reaction' && this.spellFx.entityPos(world, e.targetId, at, heightOf(e.targetId) + 0.6))

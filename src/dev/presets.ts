@@ -111,6 +111,7 @@ const SIMPLE_MOD_STATS = [
     'tackle',
     'escape',
     'healingPower',
+    'flatHealing',
     'discovery',
     'castStability',
     'elementalDamage',

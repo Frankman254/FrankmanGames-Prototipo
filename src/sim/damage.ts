@@ -46,6 +46,8 @@ export interface HitSpec {
     critRoll?: boolean;
     /** Potencia que vale solo para este golpe (Dominio de arma en el ataque básico); se suma a la del atacante. */
     extraPower?: number;
+    /** Parte del daño hecho que cura a quien pega (0,5 = la mitad). */
+    lifesteal?: number;
 }
 
 export interface DamageRules {

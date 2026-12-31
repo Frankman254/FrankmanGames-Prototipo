@@ -402,3 +402,12 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Anillos:** «no podemos ponernos 2 veces el mismo anillo debe decir ya estas equipado para que el jugador elija otro anillo».
 - **Ocultarse:** «un hechizo que dice que nos vuelve invisibles en una zona pero aun asi los enemigos nos ven». Cumple la decisión de las nubes del 2026-12-04 (RD-05).
 - **Dominio de arma:** «en nivel maximo puedes poner que da 350% de potencia solo a daño con armas, y critico un 400%». Se aplica como Potencia, la misma característica del equipo, contada solo en los golpes con arma. Los rangos 1 a 5 (50, 100, 150, 200 y 250) y el 5 % de crítico del hechizo son `PROPUESTA`.
+
+## Decisión del creador (2026-12-30): daño base, elementos, curas y robo de vida
+
+- **Daño base:** «vanguardia de brasa y creo que tejedora de tormentas tienen hechizos con demasiado daño base, veo uno que dice 500 cadena de brasa, y hay otros mas asi, revisa todos los hechizos del juego para evitar eso».
+- **Elementos:** «trampa de brasa que no dice a que elemento pega» y «no todos los hechizos deben ser de un solo elemento debe haber un balance».
+- **Curas:** «vendaje de luz esta tambien mal balanceado, dice que se acumula 2 veces pero el efecto no dura nada, ademas la curacion continua no le afecta el multiplicador de curas (inteligencia) ademas los sets no dan curas fijas como en dofus, la cura continua del hechizo deberia ser mas grande para que sea un hechizo mas util».
+- **Robo de vida:** «por cada clase deberian tener al menos un hechizo por cada elemento que robe vida al enemigo con eso me refiero que si el hechizo pega 500 te cures 250» y «lo que puede hacer es modificar algunos hechizos para que roben vida de los ya existentes».
+- **Más adelante:** «pueden tambien haber hechizos que roben el 100% de lo que peguen pero sera mas adelante». No se ha hecho ninguno.
+- Los topes, los hechizos elegidos y las cifras de cura son `PROPUESTA`. La mitad es suya.

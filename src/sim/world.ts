@@ -324,7 +324,7 @@ export class World implements SessionWorld {
     private readonly enemyHash: SpatialHash;
     private readonly enemyCtx: EnemyContext;
     private readonly damageRules: DamageRules;
-    private readonly effectCache = new Map<EffectDef, Effect>();
+    private readonly effectCache = new WeakMap<EffectDef, Effect>();
     private events: GameEvent[] = [];
     private nextId = 1;
     private get attackRepath(): number {
@@ -1560,13 +1560,7 @@ export class World implements SessionWorld {
             critBonus,
             ...(critRollFor ? { critRollFor } : {}),
             damage: (t, h) => w.dealDamage(caster, t, h, tag),
-            heal: (t, amount) => {
-                const healed = t.heal(amount);
-                if (healed > 0) {
-                    w.events.push({ type: 'heal', targetId: t.id, amount: healed, source: tag });
-                    w.sharedPlay?.creditHeal(caster, t, healed);
-                }
-            },
+            heal: (t, amount) => w.healTarget(caster, t, amount, tag),
             restoreResource: (t, amount) => {
                 if (t instanceof Character) t.resource = Math.min(t.maxResource, t.resource + amount);
             },
@@ -1591,6 +1585,13 @@ export class World implements SessionWorld {
     /** `SessionWorld`: consumibles usados desde el inventario durante la partida. */
     effectContext(tag: string): EffectContext {
         return this.context(this.character, tag, copy(this.player.pos), this.player.facing);
+    }
+
+    private healTarget(caster: Actor, target: Actor, amount: number, tag: string): void {
+        const healed = target.heal(amount);
+        if (healed <= 0) return;
+        this.events.push({ type: 'heal', targetId: target.id, amount: healed, source: tag });
+        this.sharedPlay?.creditHeal(caster, target, healed);
     }
 
     private dealDamage(source: Actor, target: Actor, hit: HitSpec, tag: string): void {
@@ -1676,6 +1677,8 @@ export class World implements SessionWorld {
         this.events.push(event);
         event.effectiveAmount = target.takeDamage(amount);
         if (foe) this.sharedPlay!.creditDamage(source, foe, event.effectiveAmount);
+        // Robo de vida (creador, 2026-12-30: «si el hechizo pega 500 te cures 250»): sobre la cifra que se ve.
+        if (hit.lifesteal && source.alive) this.healTarget(source, source, Math.floor(amount * hit.lifesteal), tag ?? 'lifesteal');
         // HZ-04b-defensa: shareDamage — si el objetivo tiene share_damage activo, transfiere % al aliado.
         this.shareDamageToAlly(target, amount, source);
         if (!reflexive) this.counterHit(source, target, amount, hit.element);

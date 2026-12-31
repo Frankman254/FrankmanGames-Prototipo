@@ -4,7 +4,7 @@
   "spells": {
     "fiery_slash": {
       "name": "Tajo sísmico",
-      "description": "Golpe corto de tierra con carga acumulativa. Cada lanzamiento suma daño al siguiente.",
+      "description": "Golpe corto de tierra con carga acumulativa. Cada lanzamiento suma daño al siguiente. Te cura la mitad de lo que pega.",
       "icon": "🪨",
       "element": "earth",
       "classId": "ember_vanguard",
@@ -25,7 +25,8 @@
           "max": 37,
           "perLevel": 0.05,
           "element": "earth",
-          "scaling": 0.27
+          "scaling": 0.27,
+          "lifesteal": 0.5
         },
         {
           "type": "selfStack",
@@ -216,7 +217,7 @@
     },
     "searing_mark": {
       "name": "Marca abrasadora",
-      "description": "Marca de fuego a distancia: pega poco, pero quema varios segundos.",
+      "description": "Marca de fuego a distancia: pega poco, pero quema varios segundos. Te cura la mitad de lo que pega.",
       "icon": "🔥",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -235,9 +236,10 @@
           "type": "damage",
           "min": 25,
           "max": 32,
-          "perLevel": 0.4,
+          "perLevel": 0.14,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.47,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -318,9 +320,9 @@
           "type": "damage",
           "min": 28,
           "max": 36,
-          "perLevel": 1.2,
+          "perLevel": 0.21,
           "element": "fire",
-          "scaling": 0.3
+          "scaling": 0.5
         },
         {
           "type": "pull",
@@ -411,9 +413,9 @@
           "type": "damage",
           "min": 10,
           "max": 13,
-          "perLevel": 0.9,
+          "perLevel": 0.41,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.5
         },
         {
           "type": "selfStack",
@@ -436,7 +438,7 @@
     },
     "glacial_lance": {
       "name": "Lanza glacial",
-      "description": "Lanza un proyectil de escarcha en línea recta que atraviesa a todos los que encuentra.",
+      "description": "Lanza un proyectil de escarcha en línea recta que atraviesa a todos los que encuentra. Te cura la mitad de lo que pega.",
       "icon": "🗡️",
       "element": "frost",
       "classId": "storm_weaver",
@@ -459,7 +461,8 @@
           "max": 30,
           "perLevel": 0.1,
           "element": "frost",
-          "scaling": 0.31
+          "scaling": 0.31,
+          "lifesteal": 0.5
         }
       ],
       "maxRank": 6,
@@ -631,7 +634,7 @@
     },
     "voltaic_arc": {
       "name": "Arco voltaico",
-      "description": "Arco de electricidad en cono que aturde brevemente.",
+      "description": "Arco de electricidad en cono que aturde brevemente. Te cura la mitad de lo que pega.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -654,7 +657,8 @@
           "max": 30,
           "perLevel": 0.05,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.4,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -946,7 +950,7 @@
         },
         {
           "type": "status",
-          "statusId": "regeneration"
+          "statusId": "light_mending"
         }
       ],
       "maxRank": 6,
@@ -1155,7 +1159,7 @@
     },
     "ember_mine": {
       "name": "Mina de brasa",
-      "description": "Coloca una mina de brasa en el suelo. Explota y quema cuando un enemigo la pisa.",
+      "description": "Coloca una mina de fuego en el suelo. Explota y quema cuando un enemigo la pisa.",
       "icon": "💣",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -1181,9 +1185,9 @@
               "type": "damage",
               "min": 26,
               "max": 34,
-              "perLevel": 0.25,
+              "perLevel": 0.23,
               "element": "fire",
-              "scaling": 0.4
+              "scaling": 0.41
             },
             {
               "type": "status",
@@ -1209,7 +1213,7 @@
     },
     "stunning_pommel": {
       "name": "Golpe aturdidor",
-      "description": "Golpe de rayo que deja embotado al objetivo: su próximo hechizo tarda más o se le pierde.",
+      "description": "Golpe de rayo que deja embotado al objetivo: su próximo hechizo tarda más o se le pierde. Te cura la mitad de lo que pega.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "ember_vanguard",
@@ -1228,9 +1232,10 @@
           "type": "damage",
           "min": 28,
           "max": 36,
-          "perLevel": 1.2,
+          "perLevel": 0.21,
           "element": "lightning",
-          "scaling": 0.3
+          "scaling": 0.5,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -1254,7 +1259,7 @@
     },
     "leaden_gale": {
       "name": "Vendaval de plomo",
-      "description": "Golpe de escarcha en cono que agota a los enemigos.",
+      "description": "Golpe de hielo y aire en cono que agota a los enemigos.",
       "icon": "🌬️",
       "element": "frost",
       "classId": "storm_weaver",
@@ -1273,11 +1278,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 20,
-          "perLevel": 0.08,
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.048,
           "element": "frost",
-          "scaling": 0.3
+          "scaling": 0.18
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 8,
+          "perLevel": 0.032,
+          "element": "air",
+          "scaling": 0.12
         },
         {
           "type": "status",
@@ -1301,7 +1314,7 @@
     },
     "vertigo_whistle": {
       "name": "Silbido de vértigo",
-      "description": "Silbido que desorienta al enemigo a distancia.",
+      "description": "Silbido que desorienta al enemigo a distancia. Te cura la mitad de lo que pega.",
       "icon": "🌪️",
       "element": "air",
       "classId": "storm_weaver",
@@ -1320,9 +1333,10 @@
           "type": "damage",
           "min": 14,
           "max": 18,
-          "perLevel": 0.6,
+          "perLevel": 0.29,
           "element": "air",
-          "scaling": 0.3
+          "scaling": 0.39,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -1481,7 +1495,7 @@
     },
     "powder_arrow": {
       "name": "Flecha de pólvora",
-      "description": "Flecha con pólvora que estalla: aparta a los enemigos y los deja ardiendo.",
+      "description": "Flecha de fuego y tierra que estalla: aparta a los enemigos y los deja ardiendo.",
       "icon": "💥",
       "element": "fire",
       "classId": "mangrove_hunter",
@@ -1500,11 +1514,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 12,
-          "max": 17,
-          "perLevel": 0.4,
+          "min": 7,
+          "max": 10,
+          "perLevel": 0.18,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.258
+        },
+        {
+          "type": "damage",
+          "min": 5,
+          "max": 7,
+          "perLevel": 0.12,
+          "element": "earth",
+          "scaling": 0.172
         },
         {
           "type": "knockback",
@@ -1622,9 +1644,9 @@
           "type": "damage",
           "min": 12,
           "max": 17,
-          "perLevel": 0.35,
+          "perLevel": 0.3,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.41
         }
       ],
       "maxRank": 6,
@@ -1644,7 +1666,7 @@
     },
     "gale_star": {
       "name": "Estrella de vendaval",
-      "description": "Estrella de viento: daña en varias direcciones y se lleva a los enemigos lejos de ti.",
+      "description": "Estrella de viento: daña en varias direcciones y se lleva a los enemigos lejos de ti. Te cura la mitad de lo que pega.",
       "icon": "✦",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -1667,7 +1689,8 @@
           "max": 24,
           "perLevel": 0.13,
           "element": "air",
-          "scaling": 0.28
+          "scaling": 0.28,
+          "lifesteal": 0.5
         },
         {
           "type": "knockback",
@@ -1692,7 +1715,7 @@
     },
     "piercing_shot": {
       "name": "Disparo perforante",
-      "description": "Disparo en línea recta que atraviesa a todos y los aparta un poco.",
+      "description": "Disparo en línea recta que atraviesa a todos y los aparta un poco. Te cura la mitad de lo que pega.",
       "icon": "➶",
       "element": "water",
       "classId": "mangrove_hunter",
@@ -1713,9 +1736,10 @@
           "type": "damage",
           "min": 15,
           "max": 21,
-          "perLevel": 0.4,
+          "perLevel": 0.28,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.43,
+          "lifesteal": 0.5
         },
         {
           "type": "knockback",
@@ -1789,7 +1813,7 @@
     },
     "vine_arrow": {
       "name": "Flecha de enredadera",
-      "description": "Flecha de enredadera que inmoviliza al objetivo.",
+      "description": "Flecha de enredadera que inmoviliza al objetivo. Te cura la mitad de lo que pega.",
       "icon": "🌿",
       "element": "earth",
       "classId": "mangrove_hunter",
@@ -1808,9 +1832,10 @@
           "type": "damage",
           "min": 7,
           "max": 10,
-          "perLevel": 0.5,
+          "perLevel": 0.33,
           "element": "earth",
-          "scaling": 0.3
+          "scaling": 0.35,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -1834,7 +1859,7 @@
     },
     "powder_dash": {
       "name": "Carga de pólvora",
-      "description": "Carga hacia adelante dejando una estela de pólvora.",
+      "description": "Carga hacia adelante dejando una estela de pólvora. Te cura la mitad de lo que pega.",
       "icon": "🔥",
       "element": "fire",
       "classId": "mangrove_hunter",
@@ -1858,7 +1883,8 @@
           "max": 9,
           "perLevel": 0.3,
           "element": "fire",
-          "scaling": 0.3
+          "scaling": 0.3,
+          "lifesteal": 0.5
         },
         {
           "type": "dash",
@@ -1932,7 +1958,7 @@
     },
     "arrow_downpour": {
       "name": "Lluvia de flechas",
-      "description": "Lluvia de flechas que cae en un área grande y empapa a los enemigos.",
+      "description": "Lluvia de flechas de agua y rayo que cae en un área grande y empapa a los enemigos.",
       "icon": "🌧️",
       "element": "water",
       "classId": "mangrove_hunter",
@@ -1951,11 +1977,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 20,
-          "perLevel": 0.4,
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.24,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.24
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 8,
+          "perLevel": 0.16,
+          "element": "lightning",
+          "scaling": 0.16
         },
         {
           "type": "status",
@@ -2028,7 +2062,7 @@
     },
     "thunder_maul": {
       "name": "Mazo de trueno",
-      "description": "Golpe pesado de rayo en área que deja carga estática.",
+      "description": "Golpe pesado de rayo y tierra en área que deja carga estática.",
       "icon": "🔨",
       "element": "lightning",
       "classId": "ember_vanguard",
@@ -2046,11 +2080,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 18,
-          "max": 25,
-          "perLevel": 0.3,
+          "min": 11,
+          "max": 15,
+          "perLevel": 0.162,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.246
+        },
+        {
+          "type": "damage",
+          "min": 7,
+          "max": 10,
+          "perLevel": 0.108,
+          "element": "earth",
+          "scaling": 0.164
         },
         {
           "type": "status",
@@ -2075,7 +2117,7 @@
     },
     "midday_cinder": {
       "name": "Brasa del mediodía",
-      "description": "Lanza una brasa de fuego que quema a los enemigos.",
+      "description": "Lanza una brasa de fuego que quema a los enemigos. Te cura la mitad de lo que pega.",
       "icon": "🔥",
       "element": "fire",
       "classId": "storm_weaver",
@@ -2096,9 +2138,10 @@
           "type": "damage",
           "min": 16,
           "max": 22,
-          "perLevel": 0.4,
+          "perLevel": 0.28,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.43,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -2123,7 +2166,7 @@
     },
     "clay_spire": {
       "name": "Aguja de arcilla",
-      "description": "Dispara una aguja de arcilla que inmoviliza al objetivo.",
+      "description": "Dispara una aguja de arcilla que inmoviliza al objetivo. Te cura la mitad de lo que pega.",
       "icon": "🪨",
       "element": "earth",
       "classId": "storm_weaver",
@@ -2142,9 +2185,10 @@
           "type": "damage",
           "min": 19,
           "max": 25,
-          "perLevel": 0.7,
+          "perLevel": 0.27,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.5,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -2167,7 +2211,7 @@
     },
     "dew_arrow": {
       "name": "Flecha de rocío",
-      "description": "Flecha de rocío que hiela a los enemigos en un área.",
+      "description": "Flecha de rocío que hiela a los enemigos en un área. Te cura la mitad de lo que pega.",
       "icon": "❄️",
       "element": "frost",
       "classId": "mangrove_hunter",
@@ -2190,7 +2234,8 @@
           "max": 19,
           "perLevel": 0.3,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.4,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -2215,7 +2260,7 @@
     },
     "lightning_arrow": {
       "name": "Flecha de relámpago",
-      "description": "Flecha de relámpago que deja carga estática.",
+      "description": "Flecha de relámpago que deja carga estática. Te cura la mitad de lo que pega.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "mangrove_hunter",
@@ -2236,9 +2281,10 @@
           "type": "damage",
           "min": 18,
           "max": 25,
-          "perLevel": 0.4,
+          "perLevel": 0.27,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.44,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -2317,7 +2363,7 @@
     },
     "waterspout": {
       "name": "Remolino de agua",
-      "description": "Lanza un remolino de agua que empapa a los enemigos y los junta en el centro.",
+      "description": "Lanza un remolino de agua y hielo que empapa a los enemigos y los junta en el centro. Te cura la mitad de lo que pega.",
       "icon": "🌊",
       "element": "water",
       "classId": "storm_weaver",
@@ -2336,11 +2382,21 @@
       "effects": [
         {
           "type": "damage",
-          "min": 16,
-          "max": 22,
-          "perLevel": 0.4,
+          "min": 10,
+          "max": 13,
+          "perLevel": 0.168,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.258,
+          "lifesteal": 0.5
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 9,
+          "perLevel": 0.112,
+          "element": "frost",
+          "scaling": 0.172,
+          "lifesteal": 0.5
         },
         {
           "type": "pull",
@@ -2521,7 +2577,7 @@
     },
     "guarapo_splash": {
       "name": "Baldazo de guarapo",
-      "description": "Salpica agua a los enemigos cercanos, empapándolos.",
+      "description": "Salpica agua a los enemigos cercanos, empapándolos. Te cura la mitad de lo que pega.",
       "icon": "💧",
       "element": "water",
       "classId": "ember_vanguard",
@@ -2544,7 +2600,8 @@
           "max": 20,
           "perLevel": 0.2,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.4,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -2569,7 +2626,7 @@
     },
     "night_dew": {
       "name": "Sereno",
-      "description": "Golpe de escarcha a corta distancia que frena al objetivo.",
+      "description": "Golpe de escarcha a corta distancia que frena al objetivo. Te cura la mitad de lo que pega.",
       "icon": "🌙",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -2588,9 +2645,10 @@
           "type": "damage",
           "min": 17,
           "max": 23,
-          "perLevel": 0.8,
+          "perLevel": 0.18,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.5,
+          "lifesteal": 0.5
         },
         {
           "type": "status",
@@ -2613,7 +2671,7 @@
     },
     "flint_spark": {
       "name": "Chispa de pedernal",
-      "description": "Chispa de rayo que salta a enemigos cercanos.",
+      "description": "Chispa de rayo y tierra que salta a enemigos cercanos.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "ember_vanguard",
@@ -2630,11 +2688,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 17,
-          "max": 23,
-          "perLevel": 0.5,
+          "min": 10,
+          "max": 14,
+          "perLevel": 0.168,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.276
+        },
+        {
+          "type": "damage",
+          "min": 7,
+          "max": 9,
+          "perLevel": 0.112,
+          "element": "earth",
+          "scaling": 0.184
         },
         {
           "type": "chain",
@@ -2706,7 +2772,7 @@
     },
     "bellows": {
       "name": "Fuelle",
-      "description": "Sopla aire con fuerza, empujando a los enemigos.",
+      "description": "Sopla aire caliente con fuerza: daña con aire y fuego y empuja a los enemigos.",
       "icon": "🌬️",
       "element": "air",
       "classId": "ember_vanguard",
@@ -2725,11 +2791,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 20,
-          "perLevel": 0.11,
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.066,
           "element": "air",
-          "scaling": 0.4
+          "scaling": 0.24
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 8,
+          "perLevel": 0.044,
+          "element": "fire",
+          "scaling": 0.16
         },
         {
           "type": "knockback",
@@ -2807,7 +2881,7 @@
     },
     "machete_whirl": {
       "name": "Molinete",
-      "description": "Carga en línea con el machete, dañando todo a tu paso.",
+      "description": "Carga en línea con el machete, dañando todo a tu paso. Te cura la mitad de lo que pega.",
       "icon": "🌪️",
       "element": "air",
       "classId": "ember_vanguard",
@@ -2831,7 +2905,8 @@
           "max": 27,
           "perLevel": 0.25,
           "element": "air",
-          "scaling": 0.4
+          "scaling": 0.4,
+          "lifesteal": 0.5
         },
         {
           "type": "dash",
@@ -2902,7 +2977,7 @@
     },
     "cold_ash": {
       "name": "Ceniza fría",
-      "description": "Nube de ceniza fría que agota a los enemigos cercanos.",
+      "description": "Nube de ceniza de hielo y fuego que agota a los enemigos cercanos.",
       "icon": "🌫️",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -2920,11 +2995,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 20,
-          "max": 27,
-          "perLevel": 0.25,
+          "min": 12,
+          "max": 16,
+          "perLevel": 0.15,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.24
+        },
+        {
+          "type": "damage",
+          "min": 8,
+          "max": 11,
+          "perLevel": 0.1,
+          "element": "fire",
+          "scaling": 0.16
         },
         {
           "type": "status",
@@ -3014,7 +3097,7 @@
     },
     "river_shoulder": {
       "name": "Hombro de río",
-      "description": "Carga de agua que golpea y empuja a los enemigos.",
+      "description": "Carga de agua y tierra que golpea y empuja a los enemigos.",
       "icon": "🌊",
       "element": "water",
       "classId": "ember_vanguard",
@@ -3034,11 +3117,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 24,
-          "max": 33,
-          "perLevel": 0.4,
+          "min": 14,
+          "max": 20,
+          "perLevel": 0.198,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.252
+        },
+        {
+          "type": "damage",
+          "min": 10,
+          "max": 13,
+          "perLevel": 0.132,
+          "element": "earth",
+          "scaling": 0.168
         },
         {
           "type": "knockback",
@@ -3066,7 +3157,7 @@
     },
     "frozen_furrow": {
       "name": "Helada del surco",
-      "description": "Un surco de hielo que avanza en línea e inmoviliza a los enemigos en su camino.",
+      "description": "Un surco de hielo y tierra que avanza en línea e inmoviliza a los enemigos en su camino.",
       "icon": "❄️",
       "element": "frost",
       "classId": "ember_vanguard",
@@ -3085,11 +3176,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 28,
-          "max": 38,
-          "perLevel": 0.35,
+          "min": 17,
+          "max": 23,
+          "perLevel": 0.18,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.246
+        },
+        {
+          "type": "damage",
+          "min": 11,
+          "max": 15,
+          "perLevel": 0.12,
+          "element": "earth",
+          "scaling": 0.164
         },
         {
           "type": "status",
@@ -3113,7 +3212,7 @@
     },
     "volcanic_fury": {
       "name": "Furia volcánica",
-      "description": "Explosión volcánica: el golpe más fuerte de la Vanguardia. Deja ardiendo.",
+      "description": "Explosión de fuego y tierra: el golpe más fuerte de la Vanguardia. Deja ardiendo.",
       "icon": "🌋",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -3131,11 +3230,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 48,
-          "max": 65,
-          "perLevel": 1,
+          "min": 29,
+          "max": 39,
+          "perLevel": 0.204,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.3
+        },
+        {
+          "type": "damage",
+          "min": 19,
+          "max": 26,
+          "perLevel": 0.136,
+          "element": "earth",
+          "scaling": 0.2
         },
         {
           "type": "status",
@@ -3215,7 +3322,7 @@
     },
     "drizzle_needle": {
       "name": "Aguja de llovizna",
-      "description": "Golpe de agua a larga distancia que empapa.",
+      "description": "Golpe de agua y hielo a larga distancia que empapa.",
       "icon": "💧",
       "element": "water",
       "classId": "storm_weaver",
@@ -3232,11 +3339,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 14,
-          "max": 19,
-          "perLevel": 0.4,
+          "min": 8,
+          "max": 11,
+          "perLevel": 0.12,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.276
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 8,
+          "perLevel": 0.08,
+          "element": "frost",
+          "scaling": 0.184
         },
         {
           "type": "status",
@@ -3284,8 +3399,7 @@
         },
         {
           "type": "status",
-          "statusId": "regeneration",
-          "duration": 4
+          "statusId": "rain_mending"
         }
       ],
       "maxRank": 6,
@@ -3306,7 +3420,7 @@
     },
     "spindle_gust": {
       "name": "Huso de viento",
-      "description": "Ráfaga de viento que empuja y hiela a los enemigos.",
+      "description": "Ráfaga de aire y hielo que empuja y hiela a los enemigos.",
       "icon": "🌬️",
       "element": "air",
       "classId": "storm_weaver",
@@ -3325,11 +3439,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 20,
-          "perLevel": 0.2,
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.12,
           "element": "air",
-          "scaling": 0.4
+          "scaling": 0.24
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 8,
+          "perLevel": 0.08,
+          "element": "frost",
+          "scaling": 0.16
         },
         {
           "type": "knockback",
@@ -3378,9 +3500,9 @@
           "type": "damage",
           "min": 17,
           "max": 23,
-          "perLevel": 0.4,
+          "perLevel": 0.28,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.43
         },
         {
           "type": "status",
@@ -3404,7 +3526,7 @@
     },
     "warp_tide": {
       "name": "Urdimbre de marea",
-      "description": "Línea de agua que pega más a los empapados.",
+      "description": "Línea de agua y hielo que pega más a los empapados.",
       "icon": "🌊",
       "element": "water",
       "classId": "storm_weaver",
@@ -3423,11 +3545,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 19,
-          "max": 26,
-          "perLevel": 0.4,
+          "min": 11,
+          "max": 16,
+          "perLevel": 0.156,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.264
+        },
+        {
+          "type": "damage",
+          "min": 8,
+          "max": 10,
+          "perLevel": 0.104,
+          "element": "frost",
+          "scaling": 0.176
         },
         {
           "type": "bonusVsStatus",
@@ -3452,7 +3582,7 @@
     },
     "dry_lightning": {
       "name": "Rayo seco",
-      "description": "Rayo seco en cono que daña sin dejar marca.",
+      "description": "Rayo seco en cono: daña con fuego y rayo sin dejar marca.",
       "icon": "⚡",
       "element": "fire",
       "classId": "storm_weaver",
@@ -3471,11 +3601,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 29,
-          "max": 40,
-          "perLevel": 0.5,
+          "min": 17,
+          "max": 24,
+          "perLevel": 0.18,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.276
+        },
+        {
+          "type": "damage",
+          "min": 12,
+          "max": 16,
+          "perLevel": 0.12,
+          "element": "lightning",
+          "scaling": 0.184
         }
       ],
       "maxRank": 6,
@@ -3494,7 +3632,7 @@
     },
     "landslip": {
       "name": "Derrumbe",
-      "description": "Derrumbe de tierra en línea que empuja a los enemigos.",
+      "description": "Derrumbe de tierra y agua en línea que empuja a los enemigos.",
       "icon": "🪨",
       "element": "earth",
       "classId": "storm_weaver",
@@ -3513,11 +3651,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 26,
-          "max": 35,
-          "perLevel": 0.45,
+          "min": 16,
+          "max": 21,
+          "perLevel": 0.192,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.264
+        },
+        {
+          "type": "damage",
+          "min": 10,
+          "max": 14,
+          "perLevel": 0.128,
+          "element": "water",
+          "scaling": 0.176
         },
         {
           "type": "knockback",
@@ -3540,7 +3686,7 @@
     },
     "cloudburst": {
       "name": "Reventón de nube",
-      "description": "Explosión de agua a larga distancia que empapa.",
+      "description": "Explosión de agua y rayo a larga distancia que empapa.",
       "icon": "🌧️",
       "element": "water",
       "classId": "storm_weaver",
@@ -3559,11 +3705,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 33,
-          "max": 45,
-          "perLevel": 0.6,
+          "min": 20,
+          "max": 27,
+          "perLevel": 0.162,
           "element": "water",
-          "scaling": 0.4
+          "scaling": 0.294
+        },
+        {
+          "type": "damage",
+          "min": 13,
+          "max": 18,
+          "perLevel": 0.108,
+          "element": "lightning",
+          "scaling": 0.196
         },
         {
           "type": "status",
@@ -3587,7 +3741,7 @@
     },
     "thunder_weave": {
       "name": "Tejido de trueno",
-      "description": "Tejido de rayo en estrella que deja carga estática.",
+      "description": "Tejido de rayo y hielo en estrella que deja carga estática.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -3606,11 +3760,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 29,
-          "max": 40,
-          "perLevel": 0.25,
+          "min": 17,
+          "max": 24,
+          "perLevel": 0.15,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.24
+        },
+        {
+          "type": "damage",
+          "min": 12,
+          "max": 16,
+          "perLevel": 0.1,
+          "element": "frost",
+          "scaling": 0.16
         },
         {
           "type": "status",
@@ -3634,7 +3796,7 @@
     },
     "tempest_crown": {
       "name": "Corona de tempestad",
-      "description": "La tormenta más poderosa: aturde y daña en área.",
+      "description": "La tormenta más poderosa: rayo y aire que aturden y dañan en área.",
       "icon": "👑",
       "element": "lightning",
       "classId": "storm_weaver",
@@ -3652,11 +3814,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 41,
-          "max": 55,
-          "perLevel": 1,
+          "min": 25,
+          "max": 33,
+          "perLevel": 0.234,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.3
+        },
+        {
+          "type": "damage",
+          "min": 16,
+          "max": 22,
+          "perLevel": 0.156,
+          "element": "air",
+          "scaling": 0.2
         },
         {
           "type": "status",
@@ -3732,7 +3902,7 @@
     },
     "eel_arrow": {
       "name": "Flecha de anguila",
-      "description": "Flecha de rayo que salta del objetivo a los enemigos empapados.",
+      "description": "Flecha de rayo y agua que salta del objetivo a los enemigos empapados.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "mangrove_hunter",
@@ -3749,11 +3919,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 14,
-          "max": 18,
-          "perLevel": 0.3,
+          "min": 8,
+          "max": 11,
+          "perLevel": 0.12,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.258
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 7,
+          "perLevel": 0.08,
+          "element": "water",
+          "scaling": 0.172
         },
         {
           "type": "chain",
@@ -3885,7 +4063,7 @@
     },
     "heron_feather": {
       "name": "Pluma de garza",
-      "description": "Flecha que hiela al objetivo y lo manda hacia atrás. Cuanto más rango, más lejos lo manda.",
+      "description": "Flecha de hielo y aire que hiela al objetivo y lo manda hacia atrás. Cuanto más rango, más lejos lo manda.",
       "icon": "🪶",
       "element": "frost",
       "classId": "mangrove_hunter",
@@ -3902,11 +4080,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 19,
-          "max": 26,
-          "perLevel": 0.5,
+          "min": 11,
+          "max": 16,
+          "perLevel": 0.094,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.282
+        },
+        {
+          "type": "damage",
+          "min": 8,
+          "max": 10,
+          "perLevel": 0.062,
+          "element": "air",
+          "scaling": 0.188
         },
         {
           "type": "knockback",
@@ -3990,7 +4176,7 @@
     },
     "fog_arrow": {
       "name": "Flecha de neblina",
-      "description": "Flecha de neblina que hiela y frena a los enemigos.",
+      "description": "Flecha de hielo y agua que hiela y frena a los enemigos.",
       "icon": "🌫️",
       "element": "frost",
       "classId": "mangrove_hunter",
@@ -4009,11 +4195,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 18,
-          "max": 24,
-          "perLevel": 0.3,
+          "min": 11,
+          "max": 14,
+          "perLevel": 0.162,
           "element": "frost",
-          "scaling": 0.4
+          "scaling": 0.246
+        },
+        {
+          "type": "damage",
+          "min": 7,
+          "max": 10,
+          "perLevel": 0.108,
+          "element": "water",
+          "scaling": 0.164
         },
         {
           "type": "status",
@@ -4072,7 +4266,7 @@
               "type": "damage",
               "min": 25,
               "max": 34,
-              "perLevel": 0.16,
+              "perLevel": 0.08,
               "element": "frost",
               "scaling": 0.3
             }
@@ -4108,7 +4302,7 @@
     },
     "final_quiver": {
       "name": "Carcaj final",
-      "description": "El último recurso del cazador: estrella de viento devastadora que barre a todos hacia atrás.",
+      "description": "El último recurso del cazador: estrella de aire y rayo que barre a todos hacia atrás.",
       "icon": "🏹",
       "element": "air",
       "classId": "mangrove_hunter",
@@ -4127,11 +4321,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 48,
-          "max": 65,
-          "perLevel": 0.28,
+          "min": 29,
+          "max": 39,
+          "perLevel": 0.168,
           "element": "air",
-          "scaling": 0.4
+          "scaling": 0.24
+        },
+        {
+          "type": "damage",
+          "min": 19,
+          "max": 26,
+          "perLevel": 0.112,
+          "element": "lightning",
+          "scaling": 0.16
         },
         {
           "type": "knockback",
@@ -4399,7 +4601,7 @@
     },
     "magma_ram": {
       "name": "Ariete de magma",
-      "description": "Una oleada de magma que avanza en línea, empuja a los enemigos y los deja ardiendo.",
+      "description": "Una oleada de fuego y tierra que avanza en línea, empuja a los enemigos y los deja ardiendo.",
       "icon": "🌋",
       "element": "fire",
       "classId": "ember_vanguard",
@@ -4418,11 +4620,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 31,
-          "max": 42,
-          "perLevel": 0.4,
+          "min": 19,
+          "max": 25,
+          "perLevel": 0.174,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.258
+        },
+        {
+          "type": "damage",
+          "min": 12,
+          "max": 17,
+          "perLevel": 0.116,
+          "element": "earth",
+          "scaling": 0.172
         },
         {
           "type": "knockback",
@@ -4561,9 +4771,9 @@
           "type": "damage",
           "min": 26,
           "max": 35,
-          "perLevel": 0.6,
+          "perLevel": 0.22,
           "element": "fire",
-          "scaling": 0.4
+          "scaling": 0.5
         },
         {
           "type": "bonusVsStatus",
@@ -4864,7 +5074,7 @@
     },
     "mangrove_spike": {
       "name": "Púa de mangle",
-      "description": "Púas de mangle que brotan en cruz, apartan un poco a los enemigos y los inmovilizan.",
+      "description": "Púas de tierra y agua que brotan en cruz, apartan un poco a los enemigos y los inmovilizan.",
       "icon": "🌿",
       "element": "earth",
       "classId": "mangrove_hunter",
@@ -4883,11 +5093,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 15,
-          "max": 20,
-          "perLevel": 0.4,
+          "min": 9,
+          "max": 12,
+          "perLevel": 0.174,
           "element": "earth",
-          "scaling": 0.4
+          "scaling": 0.258
+        },
+        {
+          "type": "damage",
+          "min": 6,
+          "max": 8,
+          "perLevel": 0.116,
+          "element": "water",
+          "scaling": 0.172
         },
         {
           "type": "knockback",
@@ -5126,7 +5344,7 @@
     },
     "thunder_flock": {
       "name": "Bandada de trueno",
-      "description": "Bandada de trueno que salta entre múltiples enemigos.",
+      "description": "Bandada de rayo y aire que salta entre múltiples enemigos.",
       "icon": "⚡",
       "element": "lightning",
       "classId": "mangrove_hunter",
@@ -5143,11 +5361,19 @@
       "effects": [
         {
           "type": "damage",
-          "min": 30,
-          "max": 41,
-          "perLevel": 0.5,
+          "min": 18,
+          "max": 25,
+          "perLevel": 0.174,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.276
+        },
+        {
+          "type": "damage",
+          "min": 12,
+          "max": 16,
+          "perLevel": 0.116,
+          "element": "air",
+          "scaling": 0.184
         },
         {
           "type": "chain",
@@ -5190,9 +5416,9 @@
           "type": "damage",
           "min": 20,
           "max": 27,
-          "perLevel": 0.4,
+          "perLevel": 0.35,
           "element": "lightning",
-          "scaling": 0.4
+          "scaling": 0.41
         },
         {
           "type": "chain",

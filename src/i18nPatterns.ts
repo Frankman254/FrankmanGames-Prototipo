@@ -121,6 +121,8 @@ export const EN_SENTENCES: readonly [RegExp, string][] = [
     p('Invoca: (.+)', 'Summons: $1'),
     p('zona de # m durante # s; cada # s: (.+)', '$1 m area for $2 s; every $3 s: $4'),
     p('trampa invisible \\(# m, # s\\); al pisarla: (.+)', 'invisible trap ($1 m, $2 s); when stepped on: $3'),
+    p('trampa invisible \\(# m, # s\\)', 'invisible trap ($1 m, $2 s)'),
+    p('(tierra|fuego|aire|agua|hielo|rayo) y (tierra|fuego|aire|agua|hielo|rayo)', '$1 and $2'),
     p('#–# de daño de (\\S+)', '$1–$2 $3 damage'),
     p('cura #–#', 'heals $1–$2'),
     p('escudo de # durante # s', '$1 shield for $2 s'),

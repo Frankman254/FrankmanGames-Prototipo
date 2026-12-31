@@ -266,6 +266,7 @@ const STAT_IDS: readonly string[] = [
     'tackle',
     'escape',
     'healingPower',
+    'flatHealing',
     'discovery',
     'castStability',
     'elementalDamage',
@@ -402,6 +403,7 @@ export function parseEffect(r: Reader, raw: unknown): EffectDef {
                 scaling: r.num(o, 'scaling', { min: 0, def: 0 }),
             };
             if (o['perLevel'] !== undefined) e.perLevel = r.num(o, 'perLevel', { min: 0, max: 100 });
+            if (o['lifesteal'] !== undefined) e.lifesteal = r.num(o, 'lifesteal', { min: 0, max: 1 });
             return e;
         }
         case 'heal': {

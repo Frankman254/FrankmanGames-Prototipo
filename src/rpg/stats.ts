@@ -43,6 +43,7 @@ export const SHEET_ORDER: StatId[] = [
     'tackle',
     'escape',
     'healingPower',
+    'flatHealing',
     'discovery',
     'castStability',
     'elementalDamage',

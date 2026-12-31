@@ -96,6 +96,23 @@ La tabla completa por clase, con todos los hechizos, está en `work/claude-balan
 
 De 36 combinaciones (6 semillas y 3 clases, con y sin reacciones), 35 quedan por encima de 10 s; antes eran 30. La única por debajo es la del Cazador con la semilla 5, con 9,5 s, que antes daba 8,05 s.
 
+### Daño base, dos elementos y robo de vida (HZ-BASE-01, 2026-12-30, `PROPUESTA`)
+
+Daño base a nivel 200 y rango 6, sin equipo:
+
+| Grupo | Tope |
+|---|---|
+| Rápidos (enfriamiento de 4 s o menos) | 90 |
+| Normales | 120 |
+| Caros, lentos o de nivel 135 en adelante, y Chispa | 150 |
+| Los de nivel 200 | 200 |
+
+El redondeo puede pasar el tope hasta un 5 %. Las zonas que siguen pegando suman aparte, como en Estero helado. Los enfriamientos no bajan aunque baje el daño.
+
+- **Dos elementos:** el primero se queda el 60 % y el segundo el 40 %.
+- **Robo de vida (la mitad de lo que pega):** Vanguardia: Marca abrasadora (fuego), Tajo sísmico (tierra), Molinete (aire), Baldazo de guarapo (agua), Golpe aturdidor (rayo) y Sereno (hielo). Tejedora: Brasa del mediodía (fuego), Aguja de arcilla (tierra), Silbido de vértigo (aire), Remolino de agua (agua y hielo), Arco voltaico (rayo) y Lanza glacial (hielo). Cazador: Carga de pólvora (fuego), Flecha de enredadera (tierra), Estrella de vendaval (aire), Disparo perforante (agua), Flecha de relámpago (rayo) y Flecha de rocío (hielo).
+- **Vendaje de luz:** 20 s y 2 acumulaciones. A nivel 200 y rango 6, con 500 de Inteligencia, unos 65 de vida por segundo cada una: unos 1.300 por lanzamiento. Antes duraba 6 s y daba 2 o 3 por segundo.
+
 ## 4. Pociones y tónico (`data/rpg/items.json`)
 
 | Objeto | Antes | Después | Justificación |

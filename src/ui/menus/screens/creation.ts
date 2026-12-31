@@ -16,7 +16,7 @@ import { button, clear, h, setTranslatedAttribute } from '../dom';
 import { artIcon, portraitImg } from '../artIcons';
 import { figureSvg, lookEditor, type LookEditor } from './lookEditor';
 import { frontBackdrop, compassMark } from './frontArt';
-import { ELEMENT_LABEL, capitalize, formatStatValue, spellTooltip, statLabel } from '../format';
+import { ELEMENT_LABEL, capitalize, formatStatValue, spellElements, spellTooltip, statLabel } from '../format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from '../icons';
 import type { Tooltip } from '../tooltip';
 
@@ -183,7 +183,9 @@ export function creationScreen(
                     'div.cr-spell-name',
                     null,
                     h('b', { text: sp.name }),
-                    h('span.cr-el', { style: `--el:${ELEMENT_COLOR[sp.element]}`, text: ELEMENT_LABEL[sp.element] }),
+                    ...spellElements(sp).map((e) =>
+                        h('span.cr-el', { style: `--el:${ELEMENT_COLOR[e]}`, text: ELEMENT_LABEL[e] }),
+                    ),
                 ),
                 h('div.cr-spell-desc', { text: sp.description }),
                 h('div.cr-spell-meta', {
