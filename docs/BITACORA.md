@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · Biblia de diversión (Claude coordinador)
+
+- Guía nueva, `docs/diseno/09_BIBLIA_DE_DIVERSION.md`: los 20 principios que trajo el creador, comparados con lo que ya hay en el juego. Todo lo propuesto es `PROPUESTA`; no cambia el juego.
+- **Hallazgo:** las 15 reacciones entre elementos tienen motor, pruebas y pestaña en el libro de hechizos, pero nada las enciende al jugar. La opción `devReactions` se guarda y no llega a `World`.
+- **Hallazgo:** ninguna de las 107 fichas de `data/rpg/enemies.json` es débil al rayo ni al hielo (aire 39, fuego 35, tierra 18, agua 14).
+
 ## 2026-12-30 · HZ-COSTE-01: hechizos a mitad de coste, preparación de los fuertes y partidas con los mejores equipos (Claude coordinador)
 
 - Todos los hechizos cuestan la mitad, con una sola palanca: `spellCostScale` en `data/rpg/progression.json`.

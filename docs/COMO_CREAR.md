@@ -20,7 +20,7 @@ Si una receta y el código no coinciden, manda el código. La receta se corrige 
 
 | Paso | Qué se hace | Dónde |
 |---|---|---|
-| 1. Ficha | Qué es, por qué existe y con qué se conecta. Los nombres son provisionales | La ficha de diseño que toca en `docs/diseno/` (mundo en 01, clases en 02, hechizos en 03, bestiario en 04, equipo en 07). No se crean documentos nuevos |
+| 1. Ficha | Qué es, por qué existe y con qué se conecta. Los nombres son provisionales. Se contesta la ficha de diversión de [09](diseno/09_BIBLIA_DE_DIVERSION.md#4-ficha-de-diversión) | La ficha de diseño que toca en `docs/diseno/` (mundo en 01, clases en 02, hechizos en 03, bestiario en 04, equipo en 07). No se crean documentos nuevos |
 | 2. Tarea | Fila en `docs/TAREAS.md` con el contrato mínimo de AGENTS.md: ID, autorización citada, archivos, validación y aceptación | `docs/TAREAS.md` |
 | 3. Datos | JSON `PROPUESTA` con ids ASCII estables en inglés o en español sin tildes. Un id no se renombra después | `data/` |
 | 4. Arte y audio | Modelo, icono, textura, música o sonido, cada uno con su receta (§4) | `assets/` y `scripts/` |

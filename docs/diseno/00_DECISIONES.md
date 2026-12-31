@@ -418,3 +418,8 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Preparación:** «algunos como los mas potentes deberian castearse y los mas debiles tener animaciones mas rapidas, puedes alargar un poco las animaciones, tal como hiciste con carcaj final».
 - **Partidas:** «arma las mejores combinaciones de las 3 clases para nivel 200 150 y 100».
 - Los hechizos elegidos, sus segundos y la velocidad de los gestos son `PROPUESTA`.
+
+## Decisión del creador (2026-12-30): guía de diversión
+
+- **Encargo:** «analiza estos principios y apuntalos en un md de biblia de guia para aplicarlos en nuestro juego y que quede lo mejor posible». Está en [09 Biblia de diversión](09_BIBLIA_DE_DIVERSION.md).
+- La guía orienta lo que se cree. Sus ideas y cifras son `PROPUESTA`: ninguna mecánica queda autorizada por estar escrita ahí.

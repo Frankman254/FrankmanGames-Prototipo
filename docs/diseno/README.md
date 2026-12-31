@@ -15,6 +15,7 @@ Estos documentos dicen **qué se va a construir y por qué**. Los agentes los le
 | [06 Plan de implementación](06_PLAN_IMPLEMENTACION.md) | En qué orden se construye, con qué dependencias y pruebas |
 | [07 Equipo y conjuntos](07_EQUIPO_Y_CONJUNTOS.md) | Cómo escala el equipo, qué amplitud tiene cada franja y qué sets regionales faltan |
 | [08 Ajustes de recurso y enfriamientos](08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md) | Cada ajuste de BAL-RECURSO (recurso, enfriamientos, pociones, botín, comercios), antes y después, con su justificación |
+| [09 Biblia de diversión](09_BIBLIA_DE_DIVERSION.md) | Qué hace divertida cada cosa: 20 principios, qué tenemos de cada uno, qué falta y una ficha para revisar lo que se crea |
 
 ## Estado (respuesta del creador, 2026-11-13)
 

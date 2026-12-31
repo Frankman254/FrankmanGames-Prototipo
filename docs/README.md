@@ -23,6 +23,7 @@ Empieza aquí. Revisado el 2026-11-17; limpieza del 2026-12-18: TAREAS y ACCIONE
 | Dónde vive cada responsabilidad del código y **dónde se añade cada tipo de contenido** | [Arquitectura](ARQUITECTURA.md) |
 | **Cómo se crea cada cosa** (mapa, ciudad, clase, hechizo, mecánica, objeto, monstruo, PNJ, misión, evento, modelo, icono, música…) y sus reglas | [Cómo crear](COMO_CREAR.md) |
 | Qué contenido se construye y por qué | [Dirección de diseño](diseno/README.md) |
+| **Cómo hacer divertido lo que creas** (20 principios y ficha de diversión) | [Biblia de diversión](diseno/09_BIBLIA_DE_DIVERSION.md) |
 | Recorrido automático en Electron | [Prueba rápida](PRUEBAS_RAPIDAS.md) y [herramientas de QA](HERRAMIENTAS_QA.md) |
 | Mochila, comercio y banco | [Inventario y banco](INVENTARIO_BANCO.md) |
 | Evidencia de progresión y balance | `npm run balance:v3` y auditorías de `scripts/balance/`; los informes V2 y V3 están en el [histórico](historico/balance/FrankmanGames_Auditoria_Progresion_Balance_V2_PA_PM_Briznas.md) |
