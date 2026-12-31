@@ -694,6 +694,7 @@ export class GameHud {
             slot.root.classList.toggle('poor', !!id && st?.affordable === false);
             slot.root.classList.toggle('ready', !!id && rem <= 0 && st?.affordable !== false);
             // UI-15: aviso de «fuera de alcance».
+            slot.root.classList.toggle('queued', !!id && st?.queued === true);
             slot.root.classList.toggle('outOfRange', !!id && st?.inRange === false);
         });
         if (spellsChanged) {

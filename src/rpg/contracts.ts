@@ -969,6 +969,8 @@ export interface HotbarSlotState {
     affordable: boolean;
     /** El objetivo está al alcance y hay línea de visión. Falta (= true) en sesiones antiguas. */
     inRange?: boolean;
+    /** Está en la cola: saldrá en cuanto acabe el que se prepara. */
+    queued?: boolean;
 }
 
 /** P09: sexo del personaje (modelo o figura). Guardados antiguos: masculino. */

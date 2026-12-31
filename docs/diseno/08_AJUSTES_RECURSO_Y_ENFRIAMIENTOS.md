@@ -65,6 +65,12 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
      - EQ-PUNTOS-01, paso 1: Estero helado pasa de 13,5 a 15,5 s y Flecha de niebla de 6,5 a 7 s, por la misma regla. Detalle en [07_EQUIPO_Y_CONJUNTOS](07_EQUIPO_Y_CONJUNTOS.md).
      - Con equipo a nivel 200, un hechizo medio gasta el 14–16 % del recurso (antes, el 8,5–9,6 %) y los más fuertes, hasta el 44 %. Lo vigila `tests/rpg/resourceBalance.test.ts`.
 
+   - **Cambio del creador (2026-12-31)** (HZ-RITMO-01; cifras `PROPUESTA` salvo los 0,1 s):
+     - El bloqueo común pasa a 0,1 s en todos. Chispa pasa sus 0,8 s a enfriamiento propio.
+     - Se guardan hasta tres hechizos en cola.
+     - Suben de coste 19 hechizos de la Tejedora. Lanzando todo sin parar, el maná se agota a los 4–6 s; antes, a los 15–20 s.
+     - Ningún otro enfriamiento cambia. Seis se quedan cortos según la regla 1; están en `ACCIONES_CREADOR.md`.
+
 **Hechizos que suben** (potencia = daño medio por lanzamiento a nivel 200):
 
 | Clase | Hechizo | Potencia | Enfriamiento antes → después |

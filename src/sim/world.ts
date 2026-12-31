@@ -157,6 +157,9 @@ export interface Zone extends ZoneSpec {
     tag: string;
 }
 
+/** Desde cuántos segundos se dibuja el enfriamiento global en la barra. */
+const SHOWN_GCD = 0.2;
+
 interface PendingHit {
     remaining: number;
     run: () => void;
@@ -366,8 +369,8 @@ export class World implements SessionWorld {
         this.slots[this.active]!.regenAccum = v;
     }
     /**
-     * JUG-06 / CLA-COLA: cola de órdenes. Guarda una sola orden: la última pulsación hecha
-     * cuando faltan `commandQueueWindow` segundos o menos para quedar libre.
+     * JUG-06 / CLA-COLA: cola de hechizos, en el orden pulsado (`commandQueueSize`): lo que se pulsa
+     * mientras lanza otro, durante el enfriamiento global o al final de su propia espera.
      */
     private get _castQueue(): PlayerSlot['castQueue'] {
         return this.slots[this.active]!.castQueue;
@@ -1671,9 +1674,9 @@ export class World implements SessionWorld {
         const roll = resolveHit(this.rng, hit, reflexive ? null : this.profile(source), target.stats, this.damageRules);
         const scaled = reflexive ? roll.amount : this.levelScaled(roll.amount, source, target);
         const weathered = this.weatherScaled(scaled, hit.element, target.pos);
-        // HZ-04b: la reacción se decide antes del daño porque el Choque térmico sube este mismo golpe.
+        // La reacción se decide antes del daño porque multiplica este mismo golpe (creador, 2026-12-31).
         const reaction = reflexive ? null : this.reactionOf(source, target, hit.element, tag);
-        const gain = boost * (reaction?.effect === 'bonusDamage' ? 1 + (reaction.bonusPercent ?? 0) / 100 : 1);
+        const gain = boost * (reaction?.damageMultiplier ?? 1);
         const amount = gain === 1 ? weathered : Math.round(weathered * gain);
         const event: Extract<GameEvent, { type: 'damage' }> = {
             type: 'damage',
@@ -1764,7 +1767,7 @@ export class World implements SessionWorld {
         };
         switch (reaction.effect) {
             case 'bonusDamage':
-                return; // ya va en el golpe
+                return; // solo multiplica, y eso ya va en el golpe
             case 'status':
                 return status(target, reaction.statusId, reaction.duration);
             case 'stun':
@@ -1777,8 +1780,6 @@ export class World implements SessionWorld {
                     this.displacement.knockback(e, at, reaction.knockback ?? 0);
                 return;
             case 'zone':
-                if (reaction.id === 'vapor')
-                    for (const e of this.reactionFoes(source, at, radius)) e.statuses.remove('burn');
                 this.addZone(source, tag, at, {
                     radius,
                     duration: reaction.duration ?? 0,
@@ -2374,7 +2375,8 @@ export class World implements SessionWorld {
             const s = this.casting.spell(spellId);
             let remaining = p.cooldowns[s.id] ?? 0;
             let total = s.cooldown;
-            if (p.gcd > remaining && p.gcdTotal > 0 && !s.def?.offGlobalCooldown) {
+            // Un global de una décima no se enseña: solo haría parpadear toda la barra.
+            if (p.gcd > remaining && p.gcdTotal > SHOWN_GCD && !s.def?.offGlobalCooldown) {
                 remaining = p.gcd;
                 total = p.gcdTotal;
             }
@@ -2396,6 +2398,7 @@ export class World implements SessionWorld {
                 cooldownTotal: Math.max(total, remaining),
                 affordable: p.resource >= s.cost,
                 inRange,
+                queued: this._castQueue.some((q) => q.spellId === s.id),
             };
         });
     }
@@ -2598,6 +2601,7 @@ export class World implements SessionWorld {
                   (ch.inventory.bagWeight > ch.inventory.maxWeight ? 0.5 : 1);
         if (control === 'stun') {
             p.casting = null;
+            this._castQueue.length = 0;
             return;
         }
 

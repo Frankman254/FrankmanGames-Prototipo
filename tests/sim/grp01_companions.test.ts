@@ -101,11 +101,11 @@ describe('GRP-01: compañeros simulados', () => {
             ],
             {
                 seed: 9,
-                // Enemigos dos niveles por encima: desde GCD-01 (hechizos libres del GCD) el
-                // grupo de nivel 6 los barría en ~2 s y no daba tiempo a que eligieran objetivos.
+                // Enemigos por encima del grupo: con el enfriamiento global de 0,1 s (creador, 2026-12-31) los
+                // de nivel 8 caían antes de llegar a pegar y no daba tiempo a que eligieran objetivos.
                 enemies: [
-                    { archetype: 'melee', count: 3, level: 8 },
-                    { archetype: 'ranged', count: 2, level: 8 },
+                    { archetype: 'melee', count: 3, level: 20 },
+                    { archetype: 'ranged', count: 2, level: 20 },
                 ],
             },
         );

@@ -428,3 +428,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 
 - **Encargo:** «Sí, enciéndelas», a la pregunta «¿Enciendo las reacciones entre elementos en una partida de prueba?». Vale para una sola partida de prueba (HZ-REAC-01).
 - No aprueba encenderlas en el juego normal ni sus cifras, que siguen siendo `PROPUESTA`.
+
+## Decisión del creador (2026-12-31): reacciones que multiplican, maná de la Tejedora y ritmo de hechizos
+
+- **Reacciones:** «la idea es que con las reacciones al activarse los daños aumenten, ejemplo un enemigo mojado de cae fuego eso genera una reaccion y esa reaccion debe multiplizar el daño con un multiplicador personalizado para cada reaccion, pueden haber reacciones mas fuertes que otras». Los multiplicadores son `PROPUESTA`. No aprueba encenderlas en el juego normal.
+- **Maná:** «los hechizos de la tejedora no usan casi mana y ella tiene 500 de mana por lo que aun tirando rafaga de hechizos no se acaba su mana».
+- **Bloqueo entre hechizos y cola:** «debes meter el enfriamiento global de 0.1 seg o inclusive poner en cola los hechizos lanzados ya que algunos tineen animaciones». Sustituye a los 0,5 s.
+- **Estrella de vendaval:** «deberia atraer los enemigos al centro de la estrella de vendabal y no alejarlos si la idea es juntarlos para reventarlos a todos juntos».

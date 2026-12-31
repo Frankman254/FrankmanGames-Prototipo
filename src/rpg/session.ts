@@ -718,7 +718,7 @@ export class GameSession implements GameSessionApi {
     castHotbar(index: number): CommandResult {
         if (!this.world) return fail('No hay partida en marcha');
         const block = this.world.castSlot(index);
-        return block === null ? OK : fail(CAST_BLOCK_TEXT[block]);
+        return block === null || block === 'queued' ? OK : fail(CAST_BLOCK_TEXT[block]);
     }
 
     hotbarState(): HotbarSlotState[] {

@@ -12,27 +12,16 @@ import { finalPower } from './characterLogic';
 import { spellTooltip } from './format';
 import { ELEMENT_COLOR, namedIcon, spellIcon } from './icons';
 import { Panel } from './panel';
+import reactionsJson from '../../../data/rpg/reactions.json';
 import { rankTable, type RankRow } from './spellRanks';
 import { slotKeyLabel } from '../spellAccess';
 import { renderLoadoutBar } from './loadoutBar';
 
-/** Datos estáticos de reacciones — se leen de reactions.json en build. */
-const REACTIONS_DATA = typeof import.meta !== 'undefined'
-    ? (import.meta.glob('../../../../data/rpg/reactions.json', { eager: true, query: '?raw' }) as Record<string, string>)
-    : {};
-
-function loadReactions(): { marks: Record<string, string>; reactions: Array<{ id: string; label: string; pair: [string, string]; description: string }> } {
-    try {
-        const raw = (REACTIONS_DATA['../../data/rpg/reactions.json'] ?? '') as string;
-        const data = raw ? JSON.parse(raw) : null;
-        if (data && data.reactions) return data;
-    } catch { /* fallback */ }
-    // Fallback hardcoded si el import falla.
-    return {
-        marks: { fire: 'mark_fire', water: 'mark_water', frost: 'mark_frost', lightning: 'mark_lightning', earth: 'mark_earth' },
-        reactions: [],
-    };
-}
+/** Marcas y reacciones que enseña el libro. */
+export const REACTIONS = reactionsJson as unknown as {
+    marks: Record<string, string>;
+    reactions: { id: string; label: string; pair: [string, string]; damageMultiplier: number; description: string }[];
+};
 
 /** Nombre legible de un elemento, traducido. */
 function elementLabel(elem: string): string {
@@ -335,7 +324,7 @@ export class SpellbookPanel extends Panel {
 
     private renderReactions(): void {
         clear(this.reactionsContent);
-        const data = loadReactions();
+        const data = REACTIONS;
 
         // Nota explicativa arriba.
         this.reactionsContent.appendChild(h('p.reactions-intro', {
@@ -391,7 +380,8 @@ export class SpellbookPanel extends Panel {
                     text: elementLabel(elem1) + ' + ' + elementLabel(elem2),
                 }));
                 info.appendChild(pairEl);
-                info.appendChild(h('div.reaction-desc', { text: rx.description }));
+                const boost = trf('Multiplica el golpe por {x}.', { x: String(rx.damageMultiplier).replace('.', ',') });
+                info.appendChild(h('div.reaction-desc', { text: `${boost} ${tr(rx.description)}` }));
                 card.append(iconWrap, info);
                 reactionsList.appendChild(card);
             }

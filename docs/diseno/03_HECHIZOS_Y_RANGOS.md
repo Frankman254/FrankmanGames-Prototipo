@@ -400,12 +400,12 @@ Si un elemento distinto golpea a un objetivo marcado, salta la reacción y las d
 
 | Par | Reacción | Efecto |
 |---|---|---|
-| Agua + fuego | Vaho | Nube de 3 m: los de dentro ven reducido el alcance de sus hechizos y se apaga la Quemadura |
+| Agua + fuego | Vaho | Nube de 3 m: los de dentro ven reducido el alcance de sus hechizos (desde el 2026-12-31 ya no apaga la Quemadura) |
 | Agua + escarcha | Congelado | Inmovilizado 1,5 s |
 | Agua + rayo | Calambre | El rayo salta a todos los mojados cercanos, con +30 % de daño |
 | Agua + tierra | Barrial | Zona de barro de 3 m que ralentiza un 40 % durante 4 s |
 | Agua + aire | Chubasco | Empapa a todos los enemigos en 4 m |
-| Fuego + escarcha | Choque térmico | +40 % de daño en ese golpe |
+| Fuego + escarcha | Choque térmico | El multiplicador más alto (×1,9, `PROPUESTA`). Desde el 2026-12-31 toda reacción multiplica el golpe con su cifra de `data/rpg/reactions.json` |
 | Fuego + rayo | Estallido | Explosión de 3 m con empuje |
 | Fuego + tierra | Lava | Zona ardiente de 3 m durante 4 s |
 | Fuego + aire | Incendio | La Quemadura pasa a los enemigos en 4 m |

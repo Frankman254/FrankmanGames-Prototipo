@@ -46,6 +46,8 @@ export type ReactionKind = (typeof REACTION_KINDS)[number];
 export interface ReactionVisual {
     id: string;
     label: string;
+    /** Por cuánto multiplica el golpe que la dispara: sale junto al nombre. */
+    multiplier: number;
     color: Rgb;
     kind: ReactionKind;
     /** Segundos que dura la zona/efecto continuo (0 para los instantáneos). */
@@ -57,6 +59,7 @@ export interface ReactionVisual {
 interface ReactionRow {
     id: string;
     label: string;
+    damageMultiplier: number;
     effect: string;
     duration?: number;
     radius?: number;
@@ -97,7 +100,7 @@ export function reactionVisual(id: string): ReactionVisual | null {
     const radius = sim.radius ?? 0;
     const duration =
         sim.duration ?? DEFAULT_SECONDS[fx.kind] ?? (radius > 0 ? 1.0 : 0.7);
-    return { id, label: sim.label, color: fx.color, kind: fx.kind, duration, radius };
+    return { id, label: sim.label, multiplier: sim.damageMultiplier, color: fx.color, kind: fx.kind, duration, radius };
 }
 
 /** Todas las reacciones con ficha en `fx.json` (para la prueba de cobertura). */
@@ -130,7 +133,8 @@ export class ReactionFx {
     play(reactionId: string, at: Vector3): void {
         const v = reactionVisual(reactionId);
         if (!v) return; // id desconocido: sin efecto, sin romper
-        this.floating.show(tr(v.label), at.add(this.tmp.set(0, 0.5, 0)), v.color, 1.5, 2.2, { px: 60 });
+        const name = `${tr(v.label)} ×${String(v.multiplier).replace('.', ',')}`;
+        this.floating.show(name, at.add(this.tmp.set(0, 0.5, 0)), v.color, 1.5, 2.2, { px: 60 });
         this.spawn(v, at);
     }
 

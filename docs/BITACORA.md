@@ -2,6 +2,17 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · HZ-RITMO-01: reacciones que multiplican, maná que se gasta y hechizos en cola (Claude coordinador)
+
+- **Reacciones** (solo en la partida de prueba). Cada una multiplica el golpe que la provoca, de ×1,25 (Chubasco) a ×1,9 (Choque térmico), y su nombre sale con la cifra. En Electron, Brasa del mediodía pegó 350 a un saco mojado y 206–211 a los secos. Vaho ya no apaga la quemadura. A nivel 200, con reacciones, contra uno y contra seis: Vanguardia +6 % y +24 %, Cazador +16 % y +24 %, Tejedora +31 % y +66 %.
+- **Maná.** 19 hechizos de la Tejedora cuestan más. Lanzando todo sin parar se queda seca a los 4,3 / 6,3 / 6,1 s (niveles 100 / 150 / 200); antes, a los 19,6 / 14,7 / 14,5 s. En Electron, de 507 a 29 en 2,8 s.
+- **0,1 s entre hechizos y cola de tres**, en orden y con borde dorado en la barra.
+- **Efecto secundario.** Al lanzar más rápido sube el daño por segundo a nivel 100 / 150 / 200: Tejedora de 633 / 567 / 706 a 1184 / 1086 / 1229; Cazador de 869 / 1052 / 1019 a 1554 / 1591 / 1629; Vanguardia de 1089 / 1356 / 1770 a 1727 / 2103 / 2446. No se compensó: lo decide el creador.
+- **Estrella de vendaval** atrae al centro. En Electron, cuatro sacos a 2,8 m quedaron entre 0,66 y 1,05 m. Se paran a un cuerpo del centro para quedar apiñados y no en fila.
+- **Fallo corregido.** La pestaña Reacciones del libro salía sin ninguna reacción por una ruta mal escrita. Ahora enseña las 15 con su multiplicador.
+- **Pruebas que cambian de cifra** porque el creador cambió la regla: el bloqueo de 0,1 s, la cola de tres y los multiplicadores. Los enfriamientos y duelos que no cumplen quedan nombrados en `hzBal_hechizos` y `hz04c_medida`. En `grp01_companions` los enemigos pasan de nivel 8 a 20 para que duren lo bastante.
+- Evidencia: `work/claude-lote29/qa/{mana_*,reac_*}.txt`, `qa/shots/{hoja1,hoja2}.png`.
+
 ## 2026-12-30 · HZ-REAC-01: reacciones entre elementos en una partida de prueba (Claude coordinador)
 
 - **Qué hay.** «Partidas de prueba» → «Tejedora 100 · reacciones encendidas». Es la única con reacciones; la opción viaja con su guardado (`testReactions`). El resto del juego no cambia: 83 medidas de daño por hechizo y clase dan la misma cifra que la versión anterior.

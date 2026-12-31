@@ -1191,7 +1191,7 @@ const slotGate = (index: number, spell: Parameters<NonNullable<World['slotGate']
 /** Lanza lo apuntado hacia el cursor; si no se puede, lo dice. */
 function fireSlot(index: number): void {
     const block = world.commandCastSlot(index, cursorAim());
-    if (block) menus?.toast(CAST_BLOCK_TEXT[block], 'warn');
+    if (block && block !== 'queued') menus?.toast(CAST_BLOCK_TEXT[block], 'warn');
 }
 /** Hechizo que se está apuntando (para el indicador del suelo). */
 function aimingSpell(): string | null {

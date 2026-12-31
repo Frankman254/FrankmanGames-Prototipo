@@ -144,7 +144,9 @@ export class Displacement {
     pullTo(target: Actor, to: Vec2, distance: number): void {
         const b = this.host.bodyOf(target);
         if (!b || !target.alive || this.isStationaryEnemy(target) || this.host.isImmune(target)) return;
-        const move = Math.min(distance, dist(b.pos, to));
+        // Se para a un cuerpo del centro, por el lado en que estaba: si todos cayeran en el mismo punto,
+        // al separarse quedarían en fila en vez de apiñados.
+        const move = Math.min(distance, dist(b.pos, to) - this.host.radiusOf(target));
         if (move <= 1e-3) return;
         this.push(b, Math.atan2(to.y - b.pos.y, to.x - b.pos.x), move);
         b.path.length = 0;

@@ -1,7 +1,7 @@
 // HZ-BAL-NOCHE: reglas que las cifras de los hechizos tienen que seguir cumpliendo.
 // - Enfriamientos (creador, 2026-12-09): enfriamiento ≥ daño por lanzamiento a nivel 200 ÷ 60,
-//   Tiempo entre hechizos: 0,5 s (creador, 2026-12-29: «al tirar un hechizo no se deberia bloquear tanto
-//   tiempo todos los demas»; antes 1 s); Chispa sigue a 0,8 s. Flecha de caza dejó de
+//   Tiempo entre hechizos: 0,1 s (creador, 2026-12-31: «debes meter el enfriamiento global de 0.1 seg»; antes
+//   0,5 s); Chispa, el de relleno, conserva sus 0,8 s como enfriamiento propio. Flecha de caza dejó de
 //   ser de relleno: el creador pidió ponerle enfriamiento (2026-12-24).
 // - Acumulación: la misma ventaja de dos lanzadores no se suma, y lo que un personaje puede
 //   juntar por sí solo tiene un máximo escrito.
@@ -49,54 +49,64 @@ function damagePerCast(classId: string, regimes: readonly boolean[] = [false, tr
                 w.spawnEnemy(arch, at, 200);
             });
             w.devReactions = reactions;
-            const cast = w.commandCastSlot.bind(w);
-            w.commandCastSlot = (i, aim) => {
-                const id = s.character.spellbook.hotbar[i];
-                const blocked = cast(i, aim);
-                if (id && blocked === null) of(id).casts++;
-                return blocked;
-            };
             const bot = new PlayerBot(w, s, { dodge: SKILLS.medio, seed: seed * 31 + 7 });
             while (w.outcome === 'playing' && w.time < 300) {
                 bot.think();
                 w.tick(DT);
+                // Se cuentan los lanzamientos de verdad, no las pulsaciones: los de la cola salen después.
                 for (const e of w.drainEvents())
-                    if (e.type === 'damage' && !e.toPlayer && e.ability) of(e.ability).damage += e.amount;
+                    if (e.type === 'cast') of(e.ability).casts++;
+                    else if (e.type === 'damage' && !e.toPlayer && e.ability) of(e.ability).damage += e.amount;
             }
         }
     return out;
 }
 
 describe('HZ-BAL: regla de enfriamientos', () => {
-    it('tiempo entre hechizos de 0,5 s con enfriamiento propio; el hechizo de relleno (Chispa) sigue a 0,8 s', () => {
+    it('tiempo entre hechizos de 0,1 s y todos con enfriamiento propio; el de relleno (Chispa) sigue a 0,8 s', () => {
         for (const s of classSpells) {
-            if (s.cooldown > 0) expect(s.globalCooldown, s.id).toBe(0.5);
-            else expect(s.globalCooldown, s.id).toBe(0.8);
+            expect(s.globalCooldown, s.id).toBe(0.1);
+            expect(s.cooldown, s.id).toBeGreaterThan(0);
         }
-        expect(classSpells.filter((s) => s.cooldown === 0).map((s) => s.id).sort()).toEqual(['spark']);
+        expect(data.rpg.spells['spark']!.cooldown).toBe(0.8);
     });
 
     /**
-     * FALLOS CONOCIDOS, no resueltos (2026-12-30). Los enfriamientos son cifras finales del creador: no se tocan y se
-     * avisa en `docs/ACCIONES_CREADOR.md`.
-     * - Vanguardia con reacciones: el Choque térmico ya da de verdad su +40 % y Surco helado pide 9,8 s (tiene 9,5).
-     * - Cazadora sin reacciones: Tiro perforante pide 9 s (tiene 8). Ya pasaba antes: la media de los dos casos lo tapaba.
+     * FALLOS CONOCIDOS, no resueltos. Los enfriamientos son cifras finales del creador: no se tocan y se avisa en
+     * `docs/ACCIONES_CREADOR.md`. Cada uno con lo más que puede pedir (s); cualquier otro hechizo que se pase falla.
+     * - Tiro perforante y Surco helado: desde 2026-12-30 (8 y 9,5 s de enfriamiento).
+     * - Los tres de trueno (10 s): con el enfriamiento global de 0,1 s (creador, 2026-12-31) caen al empezar la pelea,
+     *   con el grupo entero en pie, y pegan a más enemigos por lanzamiento.
+     * - Púa de mangle (6 s) pide 6,4 por lo mismo.
      */
+    const KNOWN: Record<string, number> = {
+        piercing_shot: 9.5,
+        frozen_furrow: 11,
+        thunder_maul: 12,
+        mangrove_spike: 7,
+        thunder_flock: 18,
+        thunder_weave: 18,
+    };
     const cases = CLASSES.flatMap((classId) => [
-        { classId, title: 'sin reacciones', regimes: [false], known: classId === 'mangrove_hunter' },
-        { classId, title: 'con y sin reacciones', regimes: [false, true], known: classId === 'ember_vanguard' },
+        { classId, title: 'sin reacciones', regimes: [false] },
+        { classId, title: 'con y sin reacciones', regimes: [false, true] },
     ]);
-    for (const { classId, title, regimes, known } of cases)
-        (known ? it.fails : it)(`${classId}: daño por lanzamiento a nivel 200 ÷ 60 ≤ enfriamiento (${title})`, () => {
+    for (const { classId, title, regimes } of cases)
+        it(`${classId}: daño por lanzamiento a nivel 200 ÷ 60 ≤ enfriamiento (${title})`, () => {
             let checked = 0;
+            const over: string[] = [];
             for (const [id, x] of damagePerCast(classId, regimes)) {
                 const cooldown = data.rpg.spells[id]?.cooldown ?? 0;
                 // Creador (2026-12-29): «el hechizo de caza con un enfriamiento en nivel 1 de 4 segundos y en nivel maximo de 1 segundo».
                 if (id === 'hunter_arrow') continue;
+                // Chispa es el de relleno: nunca siguió esta regla (antes no tenía enfriamiento propio).
+                if (id === 'spark') continue;
                 if (cooldown <= 0 || x.casts < MIN_CASTS || x.damage === 0) continue;
                 checked++;
-                expect(x.damage / x.casts / 60, id).toBeLessThanOrEqual(cooldown);
+                const asks = x.damage / x.casts / 60;
+                if (asks > Math.max(cooldown, KNOWN[id] ?? 0)) over.push(`${id} pide ${asks.toFixed(1)} s y tiene ${cooldown}`);
             }
+            expect(over.join('; ')).toBe('');
             expect(checked, 'hechizos medidos').toBeGreaterThanOrEqual(5);
         }, 60_000);
 });

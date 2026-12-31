@@ -57,7 +57,8 @@ describe('coste y espera por rango (creador, 2026-12-29)', () => {
                 expect(spellCooldown(s, r), s.id).toBeLessThanOrEqual(spellCooldown(s, r - 1));
             }
             expect(spellCost(rpg, s, s.maxRank, 200), s.id).toBeGreaterThan(spellCost(rpg, s, 1, 200));
-            if (s.cooldown > 0) expect(spellCooldown(s, s.maxRank), s.id).toBeLessThan(s.cooldown);
+            // Chispa es la de relleno: sus 0,8 s no bajan con el rango (antes eran su enfriamiento global).
+            if (s.id !== 'spark') expect(spellCooldown(s, s.maxRank), s.id).toBeLessThan(s.cooldown);
         }
     });
 });

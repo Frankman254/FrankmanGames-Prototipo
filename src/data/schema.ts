@@ -236,8 +236,10 @@ export interface PlayerDef {
   clickAttackRadius: number;
   /** Radio (m) para hablar con un PNJ al clic en el suelo cerca de él. */
   clickTalkRadius: number;
-  /** Ventana (s) para encolar un hechizo pulsado durante una animación. 0 = desactivado. */
+  /** Segundos de enfriamiento propio que puede faltarle a un hechizo para guardarlo en la cola. 0 = sin cola. */
   commandQueueWindow: number;
+  /** Cuántos hechizos distintos caben en la cola. */
+  commandQueueSize: number;
   /** Radio (m) de asistencia al apuntar. Si el cursor cae dentro de este radio de un enemigo, se pega al más cercano. 0 = desactivado. */
   aimAssistRadius: number;
   /** CAM-PUL-01: radio (m) alrededor del personaje en el que un clic no lo mueve. */
@@ -280,6 +282,7 @@ export function parsePlayer(raw: unknown): PlayerDef {
     clickAttackRadius: r.num(o, 'clickAttackRadius', { min: 0.1, max: 10 }),
     clickTalkRadius: r.num(o, 'clickTalkRadius', { min: 0.1, max: 10 }),
     commandQueueWindow: r.num(o, 'commandQueueWindow', { min: 0, max: 2, def: 0.3 }),
+    commandQueueSize: r.num(o, 'commandQueueSize', { min: 1, max: 6, int: true, def: 3 }),
     aimAssistRadius: r.num(o, 'aimAssistRadius', { min: 0, max: 5, def: 1.5 }),
     clickDeadZone: r.num(o, 'clickDeadZone', { min: 0, max: 5, def: 0 }),
     holdRepathMinDistance: r.num(o, 'holdRepathMinDistance', { min: 0, max: 5, def: 0 }),

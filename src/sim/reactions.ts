@@ -42,8 +42,8 @@ export interface ElementalReaction {
     statusId?: string;
     /** Duración del estado o del stun. */
     duration?: number;
-    /** % de daño extra (para bonusDamage). */
-    bonusPercent?: number;
+    /** Por cuánto se multiplica el golpe que la dispara (siempre más de 1). */
+    damageMultiplier: number;
     /** Radio de la zona o del burst. */
     radius?: number;
     /** Número de saltos (para chain). */

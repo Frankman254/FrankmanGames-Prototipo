@@ -69,13 +69,21 @@ describe('HZ-REAC-01: las 15 reacciones', () => {
         expect(t.has(0, 'mark_fire')).toBe(false);
     });
 
-    it('Choque térmico: +40 % en ese golpe', () => {
-        const alone = damage(arena(true).hit(0, 'frost'), arena(true).foes[0]!.id);
+    // Creador (2026-12-31): «esa reaccion debe multiplizar el daño con un multiplicador personalizado para cada reaccion».
+    it.each(loadReactions().reactions.map((r) => [r.label, r] as const))('%s multiplica el golpe que la dispara', (_n, r) => {
+        const [a, b] = r.pair[0] === 'air' ? [r.pair[1], r.pair[0]] : r.pair;
+        const first = (ev: GameEvent[]) => ev.flatMap((e) => (e.type === 'damage' && e.ability === 'prueba' ? [e.amount] : []))[0]!;
+        const alone = first(arena(true).hit(0, b));
         const t = arena(true);
-        t.hit(0, 'fire');
-        const both = damage(t.hit(0, 'frost'), t.foes[0]!.id);
-        expect(alone).toBeGreaterThan(0);
-        expect(both).toBe(Math.round(alone * 1.4));
+        t.hit(0, a);
+        expect(r.damageMultiplier).toBeGreaterThan(1);
+        expect(Math.abs(first(t.hit(0, b)) - alone * r.damageMultiplier)).toBeLessThanOrEqual(1);
+    });
+
+    it('no todas multiplican lo mismo: el Choque térmico es la que más', () => {
+        const list = loadReactions().reactions;
+        expect(new Set(list.map((r) => r.damageMultiplier)).size).toBeGreaterThan(5);
+        expect([...list].sort((a, b) => b.damageMultiplier - a.damageMultiplier)[0]!.id).toBe('thermal_shock');
     });
 
     it('Calambre: salta solo a los mojados, con +30 %', () => {
@@ -84,7 +92,9 @@ describe('HZ-REAC-01: las 15 reacciones', () => {
         t.hit(1, 'water');
         const ev = t.hit(0, 'lightning');
         const first = damage(ev, t.foes[0]!.id);
-        expect(damage(ev, t.foes[1]!.id) / first).toBeCloseTo(1.3, 1);
+        // El primero lleva el multiplicador de la reacción; el salto, solo su +30 %.
+        const cramp = loadReactions().reactions.find((r) => r.id === 'cramp')!.damageMultiplier;
+        expect(damage(ev, t.foes[1]!.id) / (first / cramp)).toBeCloseTo(1.3, 1);
         expect(damage(ev, t.foes[2]!.id)).toBe(0);
     });
 
@@ -108,7 +118,7 @@ describe('HZ-REAC-01: las 15 reacciones', () => {
         expect(t.w.zones).toHaveLength(0);
     });
 
-    it('Barrial frena, Ventisca deja marca de escarcha, Vaho apaga la quemadura', () => {
+    it('Barrial frena, Ventisca deja marca de escarcha, y Vaho no apaga la quemadura', () => {
         const mud = arena(true);
         mud.hit(0, 'water');
         mud.hit(0, 'earth');
@@ -129,7 +139,8 @@ describe('HZ-REAC-01: las 15 reacciones', () => {
         foe.statuses.apply(data.rpg.statuses['burn'], { source: c });
         fog.hit(0, 'fire');
         fog.hit(0, 'water');
-        expect(fog.has(0, 'burn')).toBe(false);
+        // Ninguna reacción le quita daño al jugador.
+        expect(fog.has(0, 'burn')).toBe(true);
     });
 
     it('Incendio y Chubasco alcanzan a los de alrededor; Toma de tierra aturde', () => {

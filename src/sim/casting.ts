@@ -290,7 +290,8 @@ export class Casting {
         if (this.host.character.spectral.active) return 'spectral';
         const p = this.host.player;
         if (!p.alive) return 'dead';
-        if (p.casting) return 'busy';
+        // Con cola se puede ir apuntando el siguiente mientras se prepara otro.
+        if (p.casting && this.host.playerRules.commandQueueWindow <= 0) return 'busy';
         const control = this.host.character.control;
         if (control === 'stun' || control === 'silence') return 'control';
         if (this.movesCaster(s) && isDisoriented(this.host.character.statuses)) return 'disoriented';
@@ -355,17 +356,9 @@ export class Casting {
             }
         }
         if (block) {
-            // CLA-COLA: si está ocupado o en GCD y le falta poco para quedar libre, la orden se
-            // guarda y sustituye a la que hubiera (la última pulsación manda).
-            const window = this.host.playerRules.commandQueueWindow;
-            if ((block === 'busy' || block === 'gcd') && window > 0 && this.freeIn() <= window) {
-                this.host.slot.castQueue.length = 0;
-                this.host.slot.castQueue.push({ spellId, aim });
-                this.host.emit({ type: 'castBlocked', ability: s.id, reason: 'queued' as CastBlock });
-                return 'queued' as CastBlock;
-            }
-            this.host.emit({ type: 'castBlocked', ability: s.id, reason: block });
-            return block;
+            const reason = this.queueOrWhy(s, aim, block);
+            this.host.emit({ type: 'castBlocked', ability: s.id, reason });
+            return reason;
         }
         const e = s.area.type === 'single' ? this.targeting.singleTarget(s, targetId) : undefined;
         const to = e ? e.pos : aim.point;
@@ -454,27 +447,43 @@ export class Casting {
         return Math.max(p.gcd, p.casting.remaining + Math.max(0, gcdAfter));
     }
 
-    /** JUG-06: intenta lanzar el primer hechizo de la cola si el jugador ya está libre. */
-    tryDequeue(): void {
-        if (this.host.slot.castQueue.length === 0) return;
+    /**
+     * Cola de hechizos (creador, 2026-12-31: «poner en cola los hechizos lanzados»). Lo que se pulsa
+     * mientras otro se prepara o corre el enfriamiento global sale después, en el orden pulsado.
+     * Volver a pulsar uno ya guardado solo le cambia el apuntado; con la cola llena, la última
+     * pulsación sustituye a la última guardada. Devuelve 'queued' o por qué no se guarda.
+     */
+    private queueOrWhy(s: CompiledSpell, aim: Aim, block: CastBlock): CastBlock {
+        const { commandQueueWindow: window, commandQueueSize: size } = this.host.playerRules;
+        const waiting = block === 'busy' || block === 'gcd';
+        if (window <= 0 || (!waiting && block !== 'cooldown')) return block;
         const p = this.host.player;
-        // Solo si no está ocupado ni en GCD.
-        if (p.casting || p.gcd > 0) return;
-        const next = this.host.slot.castQueue.shift()!;
-        const s = this.spell(next.spellId);
-        let targetId = next.aim.targetId;
-        if (s.area.type === 'single' && targetId === null) targetId = this.targeting.targetFor(s, next.aim);
-        const block = this.checkCast(s, targetId, next.aim.point);
-        if (block) {
-            this.host.emit({ type: 'castBlocked', ability: s.id, reason: block });
-            // Si falló, intentar el siguiente en el siguiente tick.
-            return;
+        const free = this.freeIn();
+        const own = p.casting?.ability === s.id ? this.cooldownOf(s) : (p.cooldowns[s.id] ?? 0);
+        // El que aún va a estar en espera cuando toque no se guarda.
+        if (own > free + window) return waiting && p.casting?.ability === s.id ? block : 'cooldown';
+        // El golpe del arma se repite solo: basta con guardar el pulsado al final.
+        if (s.id === BASIC_ID && free > window) return block;
+        if (p.resource < s.cost) return 'resource';
+        const queue = this.host.slot.castQueue;
+        const at = queue.findIndex((q) => q.spellId === s.id);
+        if (at >= 0) queue[at] = { spellId: s.id, aim };
+        else {
+            if (queue.length >= size) queue.pop();
+            queue.push({ spellId: s.id, aim });
         }
-        const e = s.area.type === 'single' ? this.targeting.singleTarget(s, targetId) : undefined;
-        const to = e ? e.pos : next.aim.point;
-        const dir = distSq(to, p.pos) > 1e-9 ? Math.atan2(to.y - p.pos.y, to.x - p.pos.x) : p.facing;
-        if (s.area.type === 'single' && !this.targeting.allyCast(s)) p.lastTarget = targetId;
-        this.startCast(s, targetId, dir, copy(next.aim.point));
+        return 'queued';
+    }
+
+    /** Lanza el siguiente de la cola si el jugador ya está libre. El que espera su enfriamiento deja pasar a los demás. */
+    tryDequeue(): void {
+        const p = this.host.player;
+        const queue = this.host.slot.castQueue;
+        if (queue.length === 0 || p.casting || p.gcd > 0) return;
+        const at = queue.findIndex((q) => (p.cooldowns[q.spellId] ?? 0) <= 0);
+        if (at < 0) return;
+        const [next] = queue.splice(at, 1);
+        this.commandCast(next!.spellId, next!.aim);
     }
 
     /** Paga el coste, arranca enfriamientos y aplica los efectos. Sin tirada de acierto. */

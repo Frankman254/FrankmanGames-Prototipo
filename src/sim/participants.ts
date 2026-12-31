@@ -15,7 +15,7 @@ export interface PlayerSlot {
     readonly character: Character;
     /** Hechizo pedido fuera de alcance: anda hasta poder lanzarlo (ver `World.approachToCast`). */
     pendingCast: { spellId: string; targetId: number | null; point: Vec2 } | null;
-    /** JUG-06 / CLA-COLA: una sola orden guardada. */
+    /** JUG-06 / CLA-COLA: hechizos guardados, en orden. */
     readonly castQueue: { spellId: string; aim: Aim }[];
     /** Regeneración acumulada hasta emitir un `heal` de al menos 1. */
     regenAccum: number;
