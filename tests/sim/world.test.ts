@@ -29,7 +29,7 @@ describe('World (esqueleto)', () => {
         const p = w.player;
         const path = [{ x: p.pos.x + 2, y: p.pos.y }];
         const moveTarget = { ...path[0]! };
-        const casting = { ability: 'basic', targetId: null, dir: 0, aim: { ...p.pos }, remaining: 1 };
+        const casting = { ability: 'basic', targetId: null, dir: 0, aim: { ...p.pos }, remaining: 1, total: 1 };
         p.path = path;
         p.moveTarget = moveTarget;
         p.attackTarget = 77;
@@ -63,7 +63,7 @@ describe('World (esqueleto)', () => {
         const p = w.player;
         p.attackTarget = 77;
         p.pickupTarget = 88;
-        p.casting = { ability: 'basic', targetId: null, dir: 0, aim: { ...p.pos }, remaining: 1 };
+        p.casting = { ability: 'basic', targetId: null, dir: 0, aim: { ...p.pos }, remaining: 1, total: 1 };
         const target = { x: p.pos.x + MOVE_COMMAND_TOLERANCE * 2, y: p.pos.y };
         w.commandMove(target);
         expect(p.attackTarget).toBeNull();

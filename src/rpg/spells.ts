@@ -192,7 +192,9 @@ export function spellCost(
     level: number,
 ): number {
     const dearer = 1 + (def.perRank.costPercent * Math.max(0, rank - 1)) / 100;
-    return Math.max(0, Math.round(def.resourceCost * dearer * levelCostFactor(content, level)));
+    if (def.resourceCost <= 0) return 0;
+    const scale = content.progression.spellCostScale ?? 1;
+    return Math.max(1, Math.round(def.resourceCost * scale * dearer * levelCostFactor(content, level)));
 }
 
 /** Enfriamiento propio con ese rango: cada rango lo acorta (creador, 2026-12-29). */

@@ -109,6 +109,7 @@ import {
 } from './screens/modals';
 import { titleScreen } from './screens/title';
 import { setReservedCorner, UI_LAYER_Z, WindowLayout } from './windows';
+import { CastBar, type CastView } from './castBar';
 import { BossBar, CombatBar, WorldInfo, type BossView, type Combatant, type WorldInfoView } from './worldHud';
 import { ShopPanel } from './shop';
 import { SpoilsPanel } from './spoils';
@@ -228,6 +229,8 @@ export interface MenusController {
     onMinimapWalk(fn: (button: number, at: { x: number; y: number }) => void): void;
     /** Cada fotograma: mapa y zona de arriba, y enemigos con agro para la barra de combate. */
     setWorld(info: WorldInfoView, combatants: readonly Combatant[], boss?: BossView | null): void;
+    /** Cada fotograma: el hechizo que está preparando el jugador, o null. */
+    setCast(c: CastView | null): void;
     /** Pantalla de muerte con un botón para reaparecer. */
     showDeath(
         where: string,
@@ -525,6 +528,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let worldInfo: WorldInfo | null = null;
     let combatBar: CombatBar | null = null;
     let bossBar: BossBar | null = null;
+    let castBar: CastBar | null = null;
     let spoils: SpoilsPanel | null = null;
     let wasSpectral = false;
     let minimap: Minimap | null = null;
@@ -936,6 +940,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         worldInfo = new WorldInfo();
         combatBar = new CombatBar(ctx);
         bossBar = new BossBar();
+        castBar = new CastBar();
         spoils = new SpoilsPanel(ctx);
         const bar = combatBar;
         bar.ctxRestore = () => hudLayout.refresh('combat-bar');
@@ -951,6 +956,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             hud.el,
             worldInfo.el,
             bossBar.el,
+            castBar.el,
             combatBar.el,
             tracker.el,
             equipHintCard.el,
@@ -1003,6 +1009,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         worldInfo = null;
         combatBar = null;
         bossBar = null;
+        castBar = null;
         spoils = null;
         hudLayout.setEditing(false);
         mapState.flush();
@@ -1874,6 +1881,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             combatBar?.update(list.filter((c) => !c.boss));
             inCombat = inCombatFrom(list);
             bossBar?.update(boss ?? null);
+        },
+        setCast(c) {
+            castBar?.update(c);
         },
         setMapWorld(w) {
             mapState.setWorld(w);

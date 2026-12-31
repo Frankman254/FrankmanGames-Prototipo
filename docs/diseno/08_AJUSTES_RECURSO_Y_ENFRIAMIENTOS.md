@@ -113,6 +113,20 @@ El redondeo puede pasar el tope hasta un 5 %. Las zonas que siguen pegando suman
 - **Robo de vida (la mitad de lo que pega):** Vanguardia: Marca abrasadora (fuego), Tajo sísmico (tierra), Molinete (aire), Baldazo de guarapo (agua), Golpe aturdidor (rayo) y Sereno (hielo). Tejedora: Brasa del mediodía (fuego), Aguja de arcilla (tierra), Silbido de vértigo (aire), Remolino de agua (agua y hielo), Arco voltaico (rayo) y Lanza glacial (hielo). Cazador: Carga de pólvora (fuego), Flecha de enredadera (tierra), Estrella de vendaval (aire), Disparo perforante (agua), Flecha de relámpago (rayo) y Flecha de rocío (hielo).
 - **Vendaje de luz:** 20 s y 2 acumulaciones. A nivel 200 y rango 6, con 500 de Inteligencia, unos 65 de vida por segundo cada una: unos 1.300 por lanzamiento. Antes duraba 6 s y daba 2 o 3 por segundo.
 
+### Coste a la mitad y preparación (HZ-COSTE-01, 2026-12-30, `PROPUESTA`)
+
+Medido con el bot lanzando sin parar 40 s y el equipo que más pega, a nivel 200. «Seco» es tener menos del 12 % del recurso.
+
+| Clase | Hechizos por segundo, antes → ahora | Primera vez seco, antes → ahora | Tiempo seco, antes → ahora |
+|---|---|---|---|
+| Vanguardia | 0,72 → 1,24 | 1,6 → 5,1 s | 93 → 74 % |
+| Tejedora | 0,82 → 1,12 | 2,0 → 19,5 s | 81 → 38 % |
+| Cazador | 0,61 → 0,96 | 1,5 → 10,8 s | 90 → 57 % |
+
+- Con la bolsa llena salen unos 10 hechizos medios a nivel 200; antes, unos 5.
+- **Preparación:** 1,2 s Furia volcánica, Corona de tempestad y Carcaj final; de 0,4 a 1,1 s los otros 27. Nova de escarcha sigue instantánea porque es para escapar.
+- **Helada del surco:** de 9 a 9,5 s de enfriamiento.
+
 ## 4. Pociones y tónico (`data/rpg/items.json`)
 
 | Objeto | Antes | Después | Justificación |

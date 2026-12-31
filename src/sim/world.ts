@@ -102,7 +102,7 @@ export interface Player extends Body, CombatState {
     basicCharges: number;
     basicRecharge: number;
     /** Lanzamiento con `castTime` en curso. */
-    casting: { ability: string; targetId: number | null; dir: number; aim: Vec2; remaining: number } | null;
+    casting: { ability: string; targetId: number | null; dir: number; aim: Vec2; remaining: number; total: number } | null;
     /** Enemigo al que va a dar un ataque básico (se acerca si hace falta). */
     attackTarget: number | null;
     /** Último enemigo atacado: objetivo por defecto de los hechizos de un objetivo. */
@@ -2614,9 +2614,7 @@ export class World implements SessionWorld {
             c.remaining -= dt;
             if (c.remaining <= 0) {
                 p.casting = null;
-                const block = this.casting.checkCast(s, c.targetId, c.aim);
-                if (block) this.events.push({ type: 'castBlocked', ability: s.id, reason: block });
-                else this.casting.execute(s, c.targetId, c.dir, c.aim);
+                this.casting.finishCast(s, c.targetId, c.aim);
                 // JUG-06: al acabar el lanzamiento, intentar procesar la cola.
                 this.casting.tryDequeue();
             }

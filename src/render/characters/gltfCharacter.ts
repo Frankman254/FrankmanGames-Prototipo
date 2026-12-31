@@ -22,6 +22,7 @@ import { pickStride, type Stride } from '../../world/locomotion';
 import { modelPartsFor, type BodyType, type CharacterLook } from '../../world/look';
 import type { AnimState } from '../../world/rigs';
 import type { AssetCache } from '../assetCache';
+import { spellSpeed } from './castPace';
 import type { CharacterModel, PlayOptions } from './characterModel';
 import ajusteEquipo from '../../../data/art/ajusteEquipo.json';
 import posesManos from '../../../data/art/poses_manos.json';
@@ -53,6 +54,7 @@ import { RiderPose } from './riderPose';
 import { IRIS_SELF_LIGHT, isVroidHero, lightIris, paletteGain, type IrisMaterial } from './eyeTint';
 import { drawsBow, freeProfile, handGrips, handProfiles } from './gripPose';
 import { HandGrip, type BakedHands } from './handGrip';
+import { RunningLegs } from './runningLegs';
 import { RestGestures } from './restGestures';
 import type { WorkTool } from './workAnim';
 import { mountWorkTool, toolTip } from './workTools';
@@ -77,10 +79,6 @@ type Tintable = { name: string; albedoColor?: Color3; emissiveColor?: Color3 };
 const SOLO = -1;
 const GHOST_GLOW = new Color3(0.25, 0.35, 0.55);
 
-/** Velocidad de un clip de hechizo para que su impacto (`t` de `seconds`) caiga al final del aviso. */
-export function spellSpeed(t: number, seconds: number, telegraphSeconds: number): number {
-    return Math.min(3, Math.max(0.25, (t * seconds) / Math.max(0.05, telegraphSeconds)));
-}
 /** Segundos de entrada y de salida de un clip suelto (saludo, máscara, emote). */
 const GESTURE_BLEND = 0.22;
 const MIN_WEIGHT = 0.001;
@@ -152,6 +150,8 @@ export class GltfCharacter implements CharacterModel {
     private secondaryBones: Array<Array<{ node: TransformNode; restPos: Vec3 }>> = [];
     /** Ajuares con piel montados (CDX-PJ-02). */
     private readonly skinnedSets: SkinnedSet[] = [];
+    /** Piernas que corren mientras se lanza andando. */
+    private legs: RunningLegs | null = null;
     /** Inercia pendiente para aplicar en el observer. */
     private inertiaVec: Vec3 = { x: 0, y: 0, z: 0 };
     /** MASC-SKINS: variante de material (`KHR_materials_variants`) pedida y la ya puesta. */
@@ -264,6 +264,10 @@ export class GltfCharacter implements CharacterModel {
                     this.riderPose = new RiderPose(this.root, this.joints);
                     const rest = new RestGestures(this.root, this.joints);
                     if (rest.ok) this.rest = rest;
+                }
+                if (look) {
+                    const legs = new RunningLegs(this.joints);
+                    if (legs.ok) this.legs = legs;
                 }
                 // PERS-PUL-01: los dedos se cierran según el arma; los ejes se miden en reposo.
                 if (look && isVroidHero(entry.file)) {
@@ -787,6 +791,7 @@ export class GltfCharacter implements CharacterModel {
         this.runCarry += (carry - this.runCarry) * Math.min(1, dt * 10);
         this.handGrip?.setRunning(this.runCarry);
         this.rest?.update(dt, c.state === 'idle' && !this.gesture && !this.pose);
+        this.legs?.update(dt, c.state === 'cast' && moveSpeed > 0.3 && !this.pose, ...this.runClipAt(moveSpeed));
         // Con un clip suelto en curso, el grupo base solo cede su peso (`blendGesture`):
         // el gesto termina solo (no en bucle) y devuelve el peso al estado base.
         if (this.gesture) {
@@ -959,7 +964,16 @@ export class GltfCharacter implements CharacterModel {
             this.poseObserver = this.sceneRef.onAfterAnimationsObservable.add(() => this.applyPoseAndSecondary());
     }
 
+    /** Clip de correr que toca a esta velocidad y su ritmo. */
+    private runClipAt(moveSpeed: number): [AnimationGroup | null, number] {
+        const list = this.entry.strides.run;
+        const s = list ? list[pickStride(list, -1, moveSpeed)] : undefined;
+        const clip = (s && this.named(s.clip)) ?? this.groups.get('run') ?? null;
+        return [clip, Math.min(this.entry.maxAnimRate, Math.max(0.3, moveSpeed / (s?.speed ?? this.entry.runSpeed)))];
+    }
+
     private applyPoseAndSecondary(): void {
+        this.legs?.apply();
         if (this.pose) this.riderPose?.apply(this.poseMount, this.cur?.state === 'idle' && !this.gesture);
         this.rest?.apply();
         // El clip del oficio trae sus propios dedos, cerrados sobre la herramienta.

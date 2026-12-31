@@ -3,6 +3,7 @@ import { rebuildOnContextRestore } from './render/contextRestore';
 import { loadGameData } from './data';
 import { routeClick, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
 import { coins, tr, trf } from './i18n';
+import { ELEMENT_COLOR } from './ui/menus/icons';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
 import { casaCreadorDoor, isCasaCreador } from './world/casaCreador';
 import { StreetView } from './render/streetView';
@@ -2620,6 +2621,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
             } else if (world.player.path.length === 0) stationTarget = null;
         }
         menus.setWorld(worldInfo(), combatants(), bossView());
+        menus.setCast(castView());
     }
     if (menus && session) menus.setMap(mapFrame(session));
     npcView.sync(world, frameSeconds, (id) => session?.questLog.markerState(id) ?? null);
@@ -2905,6 +2907,19 @@ function bossEnemy(): (typeof world.enemies.list)[number] | undefined {
             e.state !== 'dead' &&
             ((e.state !== 'idle' && !e.returning) || Math.hypot(e.pos.x - p.x, e.pos.y - p.y) < BOSS_BAR_RANGE),
     );
+}
+
+/** Lo que enseña la barrita de preparación: hechizo, lo que le falta y el color de su elemento. */
+function castView(): { name: string; remaining: number; total: number; color: string } | null {
+    const c = world.player.casting;
+    if (!c) return null;
+    const s = world.spell(c.ability);
+    return {
+        name: tr(s.name),
+        remaining: c.remaining,
+        total: c.total,
+        color: ELEMENT_COLOR[s.def?.element ?? 'earth'],
+    };
 }
 
 function bossView(): { name: string; phase: string; health: number; maxHealth: number; enraged: boolean } | null {

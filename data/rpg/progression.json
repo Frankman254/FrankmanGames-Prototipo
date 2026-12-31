@@ -5,6 +5,8 @@
   "_spellCostPerLevel": "PROPUESTA (2026-12-24): el recurso debe importar a nivel alto. Coste = base · rango · (1 + 0,02 · (nivel − 1)): ×5 a nivel 200. La reserva y la regeneración de cada clase suben con el nivel en classes.json.",
   "_spiritRegen": "PROPUESTA (creador, 2026-12-24: «37/s … no se acabe la barra nunca»): Espíritu da +0,05 % de regeneración por punto (era 0,25 %). A nivel 200 con ~440 de Espíritu, de 47/s a 27/s: un hechizo medio cuesta lo que se regenera en ~2,7 s, igual que a niveles bajos.",
   "spellCostPerLevel": 0.02,
+  "_spellCostScale": "PROPUESTA (creador, 2026-12-30: «debes bajarle el coste a la mitad para ver como se siente el juego despues de eso»): multiplica el coste de TODOS los hechizos. 1 = los costes escritos en spells.json.",
+  "spellCostScale": 0.5,
   "_spellRankFactors": "PROPUESTA — Para un hechizo aprendido en U, con máximo M: el rango r se alcanza en U + ceil((M−U)·factor[r−1]). Los factores '6' son PROPUESTA (HZ-02, 2026-11-17).",
   "spellRankFactors": {
     "5": [0.10, 0.25, 0.50, 0.90],

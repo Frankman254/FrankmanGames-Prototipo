@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadWorldData } from '../../src/data/worldData';
 import { parseAssets } from '../../src/data/worldSchema';
-import { spellSpeed } from '../../src/render/characters/gltfCharacter';
+import { spellSpeed } from '../../src/render/characters/castPace';
 
 const ROOT = join(__dirname, '..', '..');
 const gltf = { kind: 'gltf', file: 'assets/a/b.glb', runSpeed: 4, clips: { idle: 'Idle' } };

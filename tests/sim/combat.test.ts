@@ -90,11 +90,12 @@ describe('hechizos del jugador', () => {
         for (const e of [front, side, back]) e.health = 1e6;
         const cone = w.spell('voltaic_arc');
         expect(w.commandCast('voltaic_arc', aim(20, 10))).toBeNull();
-        const ev = w.drainEvents();
+        // Se prepara un momento antes de salir (creador, 2026-12-30).
+        const ev = run(w, cone.castTime + 0.02);
         expect(damageTo(ev, front.id)).toHaveLength(1);
         expect(damageTo(ev, side.id)).toHaveLength(0);
         expect(damageTo(ev, back.id)).toHaveLength(0);
-        expect(w.player.cooldowns['voltaic_arc']).toBeCloseTo(cone.cooldown);
+        expect(w.player.cooldowns['voltaic_arc']).toBeCloseTo(cone.cooldown, 1);
         run(w, cone.globalCooldown + 0.05);
         w.player.resource = w.player.maxResource;
         expect(w.commandCast('voltaic_arc', aim(20, 10))).toBe('cooldown');

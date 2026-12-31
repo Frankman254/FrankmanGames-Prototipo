@@ -446,7 +446,7 @@
       "resourceCost": 22,
       "cooldown": 14,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.7,
       "range": 0,
       "area": {
         "type": "line",
@@ -578,7 +578,7 @@
       "resourceCost": 35,
       "cooldown": 10,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.6,
       "range": 10,
       "area": {
         "type": "circle",
@@ -642,7 +642,7 @@
       "resourceCost": 28,
       "cooldown": 8,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.5,
       "range": 0,
       "area": {
         "type": "cone",
@@ -1966,7 +1966,7 @@
       "resourceCost": 24,
       "cooldown": 17.5,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.7,
       "range": 12,
       "area": {
         "type": "circle",
@@ -2070,7 +2070,7 @@
       "resourceCost": 24,
       "cooldown": 10,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.7,
       "range": 0,
       "area": {
         "type": "circle",
@@ -2125,7 +2125,7 @@
       "resourceCost": 24,
       "cooldown": 7,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.4,
       "range": 11,
       "area": {
         "type": "circle",
@@ -2268,7 +2268,7 @@
       "resourceCost": 21,
       "cooldown": 11,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.6,
       "range": 0,
       "area": {
         "type": "line",
@@ -2371,7 +2371,7 @@
       "resourceCost": 24,
       "cooldown": 7,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.4,
       "range": 11,
       "area": {
         "type": "circle",
@@ -2937,7 +2937,7 @@
       "resourceCost": 24,
       "cooldown": 14,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.5,
       "range": 8,
       "area": {
         "type": "line",
@@ -2985,7 +2985,7 @@
       "resourceCost": 22,
       "cooldown": 8,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.6,
       "range": 0,
       "area": {
         "type": "circle",
@@ -3163,9 +3163,9 @@
       "classId": "ember_vanguard",
       "unlockLevel": 165,
       "resourceCost": 26,
-      "cooldown": 9,
+      "cooldown": 9.5,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.8,
       "range": 0,
       "area": {
         "type": "line",
@@ -3220,7 +3220,7 @@
       "resourceCost": 40,
       "cooldown": 20,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 1.2,
       "range": 0,
       "area": {
         "type": "circle",
@@ -3382,7 +3382,7 @@
       "resourceCost": 22,
       "cooldown": 14,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.6,
       "range": 8,
       "area": {
         "type": "circle",
@@ -3487,7 +3487,7 @@
       "resourceCost": 22,
       "cooldown": 8,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.5,
       "range": 10,
       "area": {
         "type": "circle",
@@ -3534,7 +3534,7 @@
       "resourceCost": 24,
       "cooldown": 7,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.6,
       "range": 12,
       "area": {
         "type": "line",
@@ -3590,7 +3590,7 @@
       "resourceCost": 30,
       "cooldown": 8,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.8,
       "range": 12,
       "area": {
         "type": "cone",
@@ -3640,7 +3640,7 @@
       "resourceCost": 28,
       "cooldown": 9,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.9,
       "range": 12,
       "area": {
         "type": "line",
@@ -3694,7 +3694,7 @@
       "resourceCost": 35,
       "cooldown": 12,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 1.1,
       "range": 15,
       "area": {
         "type": "circle",
@@ -3749,7 +3749,7 @@
       "resourceCost": 32,
       "cooldown": 10,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 1.0,
       "range": 12,
       "area": {
         "type": "star",
@@ -3804,7 +3804,7 @@
       "resourceCost": 40,
       "cooldown": 20,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 1.2,
       "range": 0,
       "area": {
         "type": "circle",
@@ -4184,7 +4184,7 @@
       "resourceCost": 20,
       "cooldown": 7.5,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.5,
       "range": 14,
       "area": {
         "type": "circle",
@@ -4239,7 +4239,7 @@
       "resourceCost": 28,
       "cooldown": 16,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.9,
       "range": 12,
       "area": {
         "type": "circle",
@@ -4310,7 +4310,7 @@
       "resourceCost": 40,
       "cooldown": 27.5,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 1.2,
       "range": 15,
       "area": {
         "type": "star",
@@ -4562,7 +4562,7 @@
       "resourceCost": 24,
       "cooldown": 21,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.8,
       "range": 0,
       "area": {
         "type": "circle",
@@ -4609,7 +4609,7 @@
       "resourceCost": 30,
       "cooldown": 10,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.9,
       "range": 0,
       "area": {
         "type": "line",
@@ -4760,7 +4760,7 @@
       "resourceCost": 22,
       "cooldown": 8,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.6,
       "range": 12,
       "area": {
         "type": "single"
@@ -5082,7 +5082,7 @@
       "resourceCost": 18,
       "cooldown": 6,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.5,
       "range": 12,
       "area": {
         "type": "cross",
@@ -5265,14 +5265,14 @@
       "resourceCost": 26,
       "cooldown": 12.5,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.8,
       "range": 12,
       "area": {
         "type": "circle",
         "radius": 3,
         "atTarget": true
       },
-      "projectileSpeed": null,
+      "projectileSpeed": 10,
       "effects": [
         {
           "type": "damage",
@@ -5352,7 +5352,7 @@
       "resourceCost": 28,
       "cooldown": 10,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 1.0,
       "range": 14,
       "area": {
         "type": "single"
@@ -5405,7 +5405,7 @@
       "resourceCost": 30,
       "cooldown": 14,
       "globalCooldown": 0.5,
-      "castTime": 0,
+      "castTime": 0.9,
       "range": 13,
       "area": {
         "type": "single"

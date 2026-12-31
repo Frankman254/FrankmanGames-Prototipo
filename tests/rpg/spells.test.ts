@@ -70,7 +70,7 @@ describe('libro de hechizos', () => {
         const r3 = compileSpell(content(), def, 3);
         expect(r1.power).toBe(1);
         expect(r3.power).toBeCloseTo(1 + (2 * def.perRank.effectPercent) / 100);
-        expect(r3.cost).toBe(Math.round(def.resourceCost * (1 + (2 * def.perRank.costPercent) / 100)));
+        expect(r3.cost).toBe(Math.round(def.resourceCost * (content().progression.spellCostScale ?? 1) * (1 + (2 * def.perRank.costPercent) / 100)));
         expect(r3.effects).toHaveLength(def.effects.length);
     });
 });

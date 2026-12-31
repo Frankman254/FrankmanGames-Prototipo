@@ -197,8 +197,11 @@ describe('integración: estados y efectos', () => {
         e.health = 1e6;
         // HZ-04d: range 10m — lanzar sobre el enemigo (dentro de rango).
         expect(w.commandCast('static_field', aim(15, 10))).toBeNull();
+        // Se prepara antes de salir (creador, 2026-12-30: «los mas potentes deberian castearse»).
+        expect(w.zones).toHaveLength(0);
+        const early = run(w, w.spell('static_field').castTime + 0.05);
         expect(w.zones).toHaveLength(1);
-        const ev = run(w, 6);
+        const ev = [...early, ...run(w, 6)];
         const sfDmg = damageTo(ev, e.id).filter((d) => d.ability === 'static_field');
         // HZ-04d: zone 2.5m, 5s, cada 1s → 5 ticks de daño en 6s
         expect(sfDmg.length).toBeGreaterThanOrEqual(5);

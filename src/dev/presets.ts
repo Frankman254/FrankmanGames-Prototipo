@@ -2,6 +2,7 @@
 // desde `data/dev/presets.json` (clase, nivel, puntos, equipo con tiradas
 // fijas, hechizos y barra, mascota y lugar). Se cargan como cualquier
 // guardado, así que prueban también el camino real de carga.
+import bestJson from '../../data/dev/mejores.json';
 import presetsJson from '../../data/dev/presets.json';
 import { Reader } from '../data/validate';
 import { Character } from '../rpg/character';
@@ -474,4 +475,11 @@ let cached: PresetsFile | null = null;
 export function loadPresets(): PresetsFile {
     cached ??= parsePresets(presetsJson);
     return cached;
+}
+
+let best: PresetsFile | null = null;
+/** Las combinaciones que más pegan a nivel 100, 150 y 200 (`scripts/balance/mejoresEquipos.ts`). */
+export function loadBestPresets(): PresetsFile {
+    best ??= parsePresets(bestJson);
+    return best;
 }

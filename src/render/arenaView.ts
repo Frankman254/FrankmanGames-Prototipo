@@ -47,6 +47,7 @@ import { customMountColors, isCustomMountLook } from '../rpg/mountColor';
 import { PaintStyle } from './paintStyle';
 import { SceneLook } from './sceneLook';
 import { RIDE_SEAT_DROP } from './characters/gltfCharacter';
+import { castPace } from './characters/castPace';
 import { PlayerAvatar } from './characters/playerAvatar';
 import { currentWork } from './characters/workAnim';
 import type { AnimEvent } from '../world/anim';
@@ -246,6 +247,10 @@ export class ArenaView {
             this.scene,
             createCharacter(this.scene, 'player', 'player', playerEntry, chars.animation, this.assets),
             this.heights,
+            (id) => {
+                const s = id === 'basic' ? null : this.lastWorld?.spell(id);
+                return s?.def ? castPace(s.def.resourceCost, s.castTime) : 1;
+            },
         );
         const fx = loadFx();
         const spellProfiles = loadSpellFx();

@@ -112,6 +112,8 @@ describe('modos de lanzamiento: opción y mundo', () => {
         expect(input.aiming).toBe(lance);
         expect(input.release(lance).kind).toBe('cast');
         expect(w.commandCastSlot(lance, { point: { x: 14, y: 10 }, targetId: null })).toBeNull();
+        // La lanza se prepara un momento antes de salir (creador, 2026-12-30).
+        for (let t = 0; t < w.spell('glacial_lance').castTime + 0.05; t += 1 / 60) w.tick(1 / 60);
         expect(w.drainEvents().some((e) => e.type === 'cast' && e.ability === 'glacial_lance')).toBe(true);
         // Un hechizo sobre uno mismo sale al pulsar; uno en enfriamiento se bloquea antes de apuntar.
         const mirror = w.character.spellbook.hotbar.indexOf('storm_mirror');

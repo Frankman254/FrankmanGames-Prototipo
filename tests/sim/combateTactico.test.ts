@@ -149,7 +149,7 @@ describe('trampas invisibles', () => {
             ready(w);
             w.zones.length = 0;
             w.commandCast(id, aim(p.x + 9.5, p.y));
-            run(w, 0.5);
+            run(w, 0.5 + w.spell(id).castTime);
             if (id === 'flood_furrow') expect(w.zones).toHaveLength(1);
             for (const z of w.zones) expect(Math.hypot(z.pos.x - p.x, z.pos.y - p.y)).toBeLessThanOrEqual(8.01);
         }

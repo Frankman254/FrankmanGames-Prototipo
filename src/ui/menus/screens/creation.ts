@@ -8,6 +8,7 @@
 import { PREVIEW_MOTIONS } from '../../../world/previewMotion';
 import type { CharacterSex, ClassDef, ContentDb, Element, SpellDef } from '../../../rpg/contracts';
 import { defaultAppearance, type Appearance } from '../../../rpg/appearance';
+import { spellCost } from '../../../rpg/spells';
 import { validateName, NAME_MAX } from '../../../rpg/makeover';
 import { tr, trf } from '../../../i18n';
 import { notice } from '../../devConsole';
@@ -190,7 +191,7 @@ export function creationScreen(
                 h('div.cr-spell-desc', { text: sp.description }),
                 h('div.cr-spell-meta', {
                     text: [
-                        sp.resourceCost > 0 ? `${sp.resourceCost} de ${resName}` : 'sin coste',
+                        sp.resourceCost > 0 ? `${spellCost(content, sp, 1, 1)} de ${resName}` : 'sin coste',
                         sp.cooldown > 0 ? `recarga ${sp.cooldown} s` : 'sin recarga',
                     ].join(' · '),
                 }),

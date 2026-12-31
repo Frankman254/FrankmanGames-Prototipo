@@ -2,6 +2,17 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · HZ-COSTE-01: hechizos a mitad de coste, preparación de los fuertes y partidas con los mejores equipos (Claude coordinador)
+
+- Todos los hechizos cuestan la mitad, con una sola palanca: `spellCostScale` en `data/rpg/progression.json`.
+- 30 hechizos fuertes se preparan entre 0,4 y 1,2 s, y se puede andar mientras tanto. Barrita con el nombre, luz en la mano y piernas que corren (antes resbalaban). El recurso se paga al salir. Los baratos hacen el gesto hasta un 50 % más rápido.
+- Nueve partidas de prueba nuevas, las primeras del menú: la combinación que más pega de cada clase a nivel 100, 150 y 200 (`scripts/balance/mejoresEquipos.ts` → `data/dev/mejores.json`).
+- Helada del surco sube de 9 a 9,5 s por la regla de enfriamientos: con más recurso se lanza en grupos más grandes.
+- **Fallo conocido, sin resolver:** con el coste a la mitad, dos de los seis duelos espejo de nivel 200 bajan de 10 s (8,4 y 8,6). El mínimo no se ha tocado; esas dos pruebas quedan marcadas con `it.fails`.
+- Los mínimos de coste de `resourceBalance.test.ts` van multiplicados por la misma palanca.
+- Visto en Electron: menú, partidas de Tejedora 200 y Cazador 150, carga parado y andando, y cura de Vendaje de luz.
+- Evidencia: `work/claude-lote29/qa/mejbot-*.txt`, `qa/espejo.txt`, `qa/shots/{mp1,carga,carga2,andar2,andar3}.jpg`.
+
 ## 2026-12-30 · HZ-BASE-01: daño base con tope, dos elementos, Vendaje de luz y robo de vida (Claude coordinador)
 
 - 36 hechizos bajan su daño base: a nivel 200 y rango 6 ninguno pasa de unos 200 (Cadena de brasa, de 435 a 118). Parte de lo que pierden pasa a depender del equipo.

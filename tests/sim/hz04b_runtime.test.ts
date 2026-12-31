@@ -119,7 +119,7 @@ describe('HZ-04b en combate', () => {
                     30,
                 );
             expect(w.commandCast('warp_tide', aim(16, 10))).toBeNull();
-            return run(w, 1)
+            return run(w, 1 + w.spell('warp_tide').castTime)
                 .filter((x): x is Extract<GameEvent, { type: 'damage' }> => x.type === 'damage' && x.targetId === e.id)
                 .reduce((sum, x) => sum + x.amount, 0);
         };

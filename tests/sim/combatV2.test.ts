@@ -310,7 +310,9 @@ describe('áreas: fuego amigo por hechizo', () => {
         const e = w.spawnEnemy('melee', { x: 16, y: 10 });
         still(e);
         expect(w.commandCast('glacial_lance', aim(20, 10))).toBeNull();
-        const ev = w.drainEvents();
+        // Se prepara un momento antes de salir (creador, 2026-12-30).
+        // Solo cuenta la lanza: mientras se prepara, la mascota ya puede morder.
+        const ev = run(w, w.spell('glacial_lance').castTime + 0.02).filter((x) => x.type !== 'damage' || x.ability === 'glacial_lance');
         expect(damageTo(ev, e.id)).toHaveLength(1);
         expect(damageTo(ev, pet.id)).toHaveLength(1);
         expect(damageTo(ev, w.player.id)).toHaveLength(0);

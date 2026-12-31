@@ -1949,6 +1949,7 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
         defaultItemWeight: pr.num(po, 'defaultItemWeight', { min: 0.01, def: 1 }),
         weightUnit: typeof po['weightUnit'] === 'string' && po['weightUnit'].trim() ? po['weightUnit'] : 'briznas',
         spellCostPerLevel: pr.num(po, 'spellCostPerLevel', { min: 0, max: 1, def: 0 }),
+        spellCostScale: pr.num(po, 'spellCostScale', { min: 0, max: 2, def: 1 }),
         spellRankFactors: (() => {
             if (po['spellRankFactors'] === undefined) return undefined;
             const fr = pr.child('spellRankFactors');

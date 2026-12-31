@@ -11,6 +11,7 @@ import { pickGait, type Gait } from '../../world/locomotion';
 import type { AnimState } from '../../world/rigs';
 import type { HeightField } from '../../world/terrain';
 import type { CharacterModel } from './characterModel';
+import { spellSpeed } from './castPace';
 import { GhostBody } from './ghostBody';
 import { workAnim, type WorkKind } from './workAnim';
 
@@ -87,6 +88,9 @@ export class PlayerAvatar {
     readonly footError = new FrameStats(64);
     /** Recuento de eventos de animación por tipo (los recoge `main`). */
     private oneShot: AnimState | null = null;
+    /** Hechizo que se está preparando, y el último preparado que aún no ha salido. */
+    private preparing: Player['casting'] = null;
+    private prepared: string | null = null;
     /** DW-01: si el último ataque básico fue con la mano izquierda, espejar el modelo. */
     private offhandAttack = false;
     /** Emote en curso: id del emote y tiempo restante (para los de bucle). */
@@ -114,6 +118,8 @@ export class PlayerAvatar {
         scene: Scene,
         private current: CharacterModel,
         private readonly ground: HeightField,
+        /** Velocidad del gesto de cada hechizo: los flojos salen más rápidos. */
+        private readonly castPace: (ability: string) => number = () => 1,
     ) {
         this.puffs = new Puffs(scene);
         this.ghost = new GhostBody(scene);
@@ -169,7 +175,24 @@ export class PlayerAvatar {
         else if (e.type === 'damage' && e.toPlayer && this.model.state !== 'evade') s = 'hit';
         if (s === null) return;
         this.oneShot = s;
-        this.model.play(s, { restart: true });
+        // La preparación ya llevó el gesto hasta el momento del golpe: solo queda soltarlo.
+        if (e.type === 'cast' && this.prepared === e.ability && this.model.state === 'cast') {
+            this.model.play('cast', { speed: 1 });
+            this.prepared = null;
+            return;
+        }
+        this.model.play(s, { restart: true, speed: e.type === 'cast' ? this.castPace(e.ability) : 1 });
+    }
+
+    /** Gesto de un hechizo que se prepara: el golpe del clip cae justo al acabar la preparación. */
+    private playPreparing(c: NonNullable<Player['casting']>): void {
+        const m = this.model;
+        if (this.preparing === c) return;
+        this.preparing = c;
+        this.prepared = c.ability;
+        this.oneShot = null;
+        this.cancelEmote();
+        m.play('cast', { restart: true, speed: spellSpeed(m.impactTime('cast'), m.clipSeconds('cast'), c.total) });
     }
 
     /**
@@ -255,10 +278,10 @@ export class PlayerAvatar {
         if (!p.alive) {
             if (m.state !== 'death') m.play('death');
             this.oneShot = null;
+        } else if (p.casting) {
+            this.playPreparing(p.casting);
         } else if (this.oneShot && !m.finished && m.state === this.oneShot) {
             // Deja terminar el golpe, el hechizo, la evasión o el impacto.
-        } else if (p.casting) {
-            m.play('cast');
         } else if (this.emoteActive && m.gesturing) {
             // El emote está en curso: no tocar la animación.
         } else if (this.emoteActive && !m.gesturing) {

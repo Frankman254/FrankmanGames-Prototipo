@@ -9,6 +9,11 @@ import { xpToNext } from '../../src/rpg/progression';
 import { Rng } from '../../src/core/rng';
 
 const data = loadGameData();
+/**
+ * Creador (2026-12-30): «debes bajarle el coste a la mitad para ver como se siente el juego». Los mínimos de abajo se
+ * fijaron con el coste entero; bajan con la misma palanca y vuelven solos si se sube.
+ */
+const COST_SCALE = data.rpg.progression.spellCostScale ?? 1;
 
 function hero(classId: string, spirit = 0, level = 1): Character {
     const c = Character.create(data.rpg, classId, 'Recursos', new Rng(1));
@@ -59,7 +64,7 @@ describe('presupuesto de recursos', () => {
                 .filter((s) => s.classId === classId && !s.devOnly)
                 .map((s) => compileSpell(data.rpg, s, s.maxRank, 200).cost);
             const average = costs.reduce((a, b) => a + b, 0) / costs.length;
-            expect(average / c.stats.get('resourceRegen'), classId).toBeGreaterThan(2.5);
+            expect(average / c.stats.get('resourceRegen'), classId).toBeGreaterThan(2.5 * COST_SCALE);
         }
     });
 
@@ -134,9 +139,9 @@ describe('BAL-RECURSO: a nivel alto y con equipo el recurso pesa, pero cabe una 
                     .map((s) => compileSpell(gear.rpg, s, rankAtLevel(s, level, progression.maxLevel, progression.spellRankFactors!), level).cost)
                     .sort((a, b) => b - a);
                 const share = costs.reduce((a, b) => a + b, 0) / costs.length / c.maxResource;
-                expect(share).toBeGreaterThan(0.11);
+                expect(share).toBeGreaterThan(0.11 * COST_SCALE);
                 expect(5 * share).toBeLessThan(1);
-                if (level === 200) expect(costs[0]! / c.maxResource).toBeGreaterThan(0.33);
+                if (level === 200) expect(costs[0]! / c.maxResource).toBeGreaterThan(0.33 * COST_SCALE);
             });
 });
 

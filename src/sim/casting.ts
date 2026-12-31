@@ -396,10 +396,31 @@ export class Casting {
         }
         const castTime = s.castTime + extra;
         if (castTime > 0) {
-            p.casting = { ability: s.id, targetId, dir, aim, remaining: castTime };
+            p.casting = { ability: s.id, targetId, dir, aim, remaining: castTime, total: castTime };
             return;
         }
         this.execute(s, targetId, dir, aim);
+    }
+
+    /**
+     * Suelta un hechizo ya preparado. Quien lanza pudo andar mientras tanto: sale desde donde está
+     * ahora hacia donde está ahora el blanco, y un punto que quedó algo lejos se trae al alcance.
+     */
+    finishCast(s: CompiledSpell, targetId: number | null, aim: Vec2): void {
+        let block = this.checkCast(s, targetId, aim);
+        const near = block === 'range' ? this.targeting.clampAimToRange(s, aim) : null;
+        if (near) {
+            aim = near;
+            block = this.checkCast(s, targetId, aim);
+        }
+        if (block) {
+            this.host.emit({ type: 'castBlocked', ability: s.id, reason: block });
+            return;
+        }
+        const p = this.host.player;
+        const to = (s.area.type === 'single' ? this.targeting.singleTarget(s, targetId)?.pos : undefined) ?? aim;
+        if (distSq(to, p.pos) > 1e-9) p.facing = Math.atan2(to.y - p.pos.y, to.x - p.pos.x);
+        this.execute(s, targetId, p.facing, aim);
     }
 
     /**

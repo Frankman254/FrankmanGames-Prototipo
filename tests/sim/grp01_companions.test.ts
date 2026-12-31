@@ -300,7 +300,7 @@ describe('GRP-01: compañeros simulados', () => {
         expect(w.character.learnSpell('rain_stitch').ok).toBe(true);
         w.player.resource = w.player.maxResource;
         expect(w.commandCast('rain_stitch', aim(near.player.pos.x, near.player.pos.y, ids[1]!))).toBeNull();
-        const heals = run(w, 0.3).filter(
+        const heals = run(w, 0.3 + w.spell('rain_stitch').castTime).filter(
             (x): x is Extract<GameEvent, { type: 'heal' }> => x.type === 'heal' && x.source === 'rain_stitch',
         );
         expect(heals.map((h) => h.targetId)).toEqual([ids[0]]);

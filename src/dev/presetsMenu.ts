@@ -14,6 +14,7 @@ import {
     addLevelCatalog,
     addPowerKit,
     buildPresetSave,
+    loadBestPresets,
     loadPresets,
     type PresetDef,
     type PresetWorld,
@@ -49,6 +50,8 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
     const { data, dungeonDef, home, world: pw } = src;
     const file = loadPresets();
     const manualPresetsById = new Map(file.presets.map((p) => [p.id, p]));
+    const best = loadBestPresets().presets;
+    const bestById = new Map(best.map((p) => [p.id, p]));
     const acquisition = buildAcquisitionIndex(data);
     const placeable = new Map<string, boolean>();
     const tiers = tierProfiles(data, (zoneId) => {
@@ -84,6 +87,7 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
     );
     return {
         groups: [
+            bestGroup(best),
             ...(file.presets.length
                 ? [
                       {
@@ -147,6 +151,8 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
         };
         const manualPreset = manualPresetsById.get(id);
         if (manualPreset) return dressed(buildPresetSave(qaRpg, manualPreset, pw, file.allStones), manualPreset);
+        const bestPreset = bestById.get(id);
+        if (bestPreset) return buildPresetSave(qaRpg, bestPreset, pw, true);
         const spellPreset = spellPresetsById.get(id);
         if (spellPreset) return dressed(buildPresetSave(qaRpg, spellPreset, pw, file.allStones), spellPreset);
         const setPreset = setPresetsById.get(id);
@@ -187,6 +193,22 @@ function balancedProfile(p: PresetDef): BalanceProfile {
         build: 'balanced',
         equipmentTier: 'optimized-obtainable',
         band: { id: p.id, label: p.name, level: p.level, zone: null, territory: 'hypothetical' },
+    };
+}
+
+function bestGroup(presets: readonly PresetDef[]): PresetGroup {
+    return {
+        name: tr('Las que más pegan · nivel 100, 150 y 200'),
+        entries: presets.map((p) => ({
+            id: p.id,
+            name: p.name,
+            description: p.description,
+            group: p.group,
+            role: p.role,
+            classId: p.classId,
+            level: p.level,
+            place: 'Villa Raspadura',
+        })),
     };
 }
 

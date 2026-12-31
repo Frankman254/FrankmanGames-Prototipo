@@ -128,6 +128,7 @@ export class SpellFx {
     private readonly arcDir = new Vector3();
     /** Punto apuntado del último lanzamiento con tiempo de carga (la sim lo guarda en `casting`). */
     private castingAim: Vec2 | null = null;
+    private nextCharge = 0;
     private time = 0;
     /** Anillo del alcance mientras se carga un hechizo (Opciones → Juego). */
     showRange = true;
@@ -805,6 +806,24 @@ export class SpellFx {
         });
     }
 
+    /** Luz que se junta en la mano mientras se prepara un hechizo: crece hasta soltarlo. */
+    private chargeGlow(world: World, ability: string, part: number): void {
+        this.nextCharge = this.time + 0.07;
+        const col = this.fx.elements[elementOf(world, ability)];
+        const color = this.signature?.get(ability)?.color ?? col.color;
+        const hand = this.hand(new Vector3());
+        this.bursts.burst(hand, {
+            count: 2 + Math.round(5 * part),
+            color,
+            core: col.core,
+            radius: 0.12 + 0.2 * part,
+            speed: [0.1, 0.5 + part],
+            size: [0.06 + 0.06 * part, 0.14 + 0.2 * part],
+            life: [0.15, 0.32],
+            gravity: 0,
+        });
+    }
+
     sync(world: World, frameSeconds: number): void {
         this.time += frameSeconds;
         this.world = world;
@@ -816,7 +835,9 @@ export class SpellFx {
             const at = id === world.player.id ? world.player.pos : world.participant(id)?.player.pos;
             if (at) this.stood.set(id, { x: at.x, y: at.y });
         }
-        if (world.player.casting) this.castingAim = world.player.casting.aim;
+        const casting = world.player.casting;
+        if (casting) this.castingAim = casting.aim;
+        if (casting && this.time >= this.nextCharge) this.chargeGlow(world, casting.ability, 1 - casting.remaining / casting.total);
         this.syncRangeRing(world);
         this.syncAim(world);
         // Efectos activos de perfil.

@@ -3158,6 +3158,37 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     background: linear-gradient(90deg, #7d241c, var(--hp));
     transition: width 0.15s linear;
 }
+/* Preparación del hechizo: bajo el personaje, sin tapar la pelea. */
+.cast-bar {
+    position: absolute;
+    z-index: 7;
+    top: 60%;
+    left: 50%;
+    width: 170px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    text-align: center;
+}
+.cast-name {
+    display: block;
+    margin-bottom: 3px;
+    font-size: var(--fs-12, 12px);
+    font-weight: 700;
+    color: #fff4e4;
+    text-shadow: 0 1px 2px #000, 0 0 5px #000;
+}
+.cast-track {
+    height: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.75);
+    border-radius: var(--br-pill);
+    background: rgba(16, 9, 12, 0.8);
+}
+.cast-fill {
+    height: 100%;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cast) 55%, white), var(--cast));
+    transform-origin: 0 50%;
+}
 .progress-bar {
     position: relative;
     overflow: hidden;

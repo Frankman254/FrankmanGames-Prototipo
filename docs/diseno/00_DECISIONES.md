@@ -411,3 +411,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Robo de vida:** «por cada clase deberian tener al menos un hechizo por cada elemento que robe vida al enemigo con eso me refiero que si el hechizo pega 500 te cures 250» y «lo que puede hacer es modificar algunos hechizos para que roben vida de los ya existentes».
 - **Más adelante:** «pueden tambien haber hechizos que roben el 100% de lo que peguen pero sera mas adelante». No se ha hecho ninguno.
 - Los topes, los hechizos elegidos y las cifras de cura son `PROPUESTA`. La mitad es suya.
+
+## Decisión del creador (2026-12-30): coste a la mitad y hechizos que se preparan
+
+- **Coste:** «los hechizos estan usando mucho recurso y sin sentido sin tomar en cuenta la utilidad de cada uno pienso que debes bajarle el coste a la mitad para ver como se siente el juego despues de eso». Es una prueba: se decide después de jugarlo.
+- **Preparación:** «algunos como los mas potentes deberian castearse y los mas debiles tener animaciones mas rapidas, puedes alargar un poco las animaciones, tal como hiciste con carcaj final».
+- **Partidas:** «arma las mejores combinaciones de las 3 clases para nivel 200 150 y 100».
+- Los hechizos elegidos, sus segundos y la velocidad de los gestos son `PROPUESTA`.

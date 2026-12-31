@@ -32,8 +32,13 @@ describe('hechizos generales', () => {
                 const before = c.resource;
                 const pets = w.pets.length;
                 expect(w.commandCast(id, { point: { ...e.pos }, targetId: e.id }), `${classId} ${id}`).toBeNull();
-                for (let i = 0; i < 90; i++) w.tick(1 / 60);
-                expect(c.resource, id).toBeLessThan(before);
+                // Se mira al salir el hechizo: con el coste a la mitad (creador, 2026-12-30) en segundo y medio ya se ha repuesto.
+                let least = c.resource;
+                for (let i = 0; i < 90; i++) {
+                    w.tick(1 / 60);
+                    least = Math.min(least, c.resource);
+                }
+                expect(least, id).toBeLessThan(before);
                 const summon = rpg.spells[id]!.effects.find((x) => x.type === 'summon');
                 if (summon?.type === 'summon') {
                     expect(w.pets.length, id).toBe(pets + 1);

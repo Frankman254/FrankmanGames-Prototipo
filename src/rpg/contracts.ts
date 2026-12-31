@@ -667,6 +667,8 @@ export interface ContentDb {
         /** Factores de rango automático por maxRank (opcional; sin él, todo queda en rango 1). */
         /** Lo que sube el coste de recurso de los hechizos por nivel del lanzador (0,025 = +2,5 % por nivel sobre 1). */
         spellCostPerLevel?: number;
+        /** Multiplica el coste de todos los hechizos (creador, 2026-12-30: a la mitad). Sin él, 1. */
+        spellCostScale?: number;
         spellRankFactors?: { [maxRank: string]: number[] | undefined };
     };
 }
