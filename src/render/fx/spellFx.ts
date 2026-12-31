@@ -1016,6 +1016,8 @@ export class SpellFx {
         const seen = new Set<number>();
         for (const z of world.zones) {
             seen.add(z.id);
+            // Las zonas de las reacciones las dibuja `ReactionFx`.
+            if (z.tag.startsWith('reaction:')) continue;
             let v = this.zones.get(z.id);
             const y = this.ground.sample(z.pos.x, z.pos.y);
             const sig = this.signature?.get(z.tag);

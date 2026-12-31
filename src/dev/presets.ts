@@ -84,6 +84,8 @@ export interface PresetDef {
     noKit?: boolean;
     /** Sexo explícito de las partidas de revisión visual. */
     sex?: CharacterSex;
+    /** HZ-REAC-01: con las reacciones entre elementos encendidas (solo esta partida). */
+    reactions?: boolean;
     /** Nombre del personaje (por defecto "Prueba"); si no se pone, el HUD no muestra el nombre del preset. */
     characterName?: string;
 }
@@ -416,6 +418,7 @@ export function buildPresetSave(
     const save: SaveData = {
         ...base,
         ...(p.sex ? { sex: p.sex } : {}),
+        ...(p.reactions ? { testReactions: true } : {}),
         label: `Prueba · ${p.name}`,
         level,
         xp: 0,
@@ -482,4 +485,42 @@ let best: PresetsFile | null = null;
 export function loadBestPresets(): PresetsFile {
     best ??= parsePresets(bestJson);
     return best;
+}
+
+/** Barra de la partida de reacciones: los golpes de los seis elementos primero, uno por tecla. */
+const REACTION_BAR = [
+    'spark',
+    'midday_cinder',
+    'waterspout',
+    'clay_spire',
+    'rime_shard',
+    'vertigo_whistle',
+    'drizzle_needle',
+    'kiln_thread',
+    'spindle_gust',
+    'loom_roots',
+    'static_field',
+];
+
+/**
+ * HZ-REAC-01 (creador, 2026-12-30: «Sí, enciéndelas»): la única partida con las reacciones entre
+ * elementos encendidas. Es la Tejedora 100 que más pega, con los seis elementos a mano, junto a quien
+ * lleva al Patio de los Sacos: los sacos aguantan dos golpes seguidos y aún no hay monstruos de su nivel.
+ */
+export function reactionPresets(): PresetDef[] {
+    const base = loadBestPresets().presets.find((p) => p.id === 'mejor_storm_weaver_100');
+    if (!base) return [];
+    return [
+        {
+            ...base,
+            id: 'reacciones_tejedora_100',
+            name: 'Tejedora 100 · reacciones encendidas',
+            description:
+                'Pide a Chelo Yute que te lleve al Patio de los Sacos. Pega a un saco con un elemento y enseguida con otro: salta la reacción, con su nombre.',
+            role: 'prueba',
+            hotbar: [...REACTION_BAR, ...base.hotbar.filter((id) => id && !REACTION_BAR.includes(id))],
+            place: { kind: 'zone', zone: 'raspadura', x: 133, y: 128 },
+            reactions: true,
+        },
+    ];
 }

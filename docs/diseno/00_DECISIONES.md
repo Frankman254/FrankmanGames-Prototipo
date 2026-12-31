@@ -423,3 +423,8 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 
 - **Encargo:** «analiza estos principios y apuntalos en un md de biblia de guia para aplicarlos en nuestro juego y que quede lo mejor posible». Está en [09 Biblia de diversión](09_BIBLIA_DE_DIVERSION.md).
 - La guía orienta lo que se cree. Sus ideas y cifras son `PROPUESTA`: ninguna mecánica queda autorizada por estar escrita ahí.
+
+## Decisión del creador (2026-12-30): reacciones entre elementos a prueba
+
+- **Encargo:** «Sí, enciéndelas», a la pregunta «¿Enciendo las reacciones entre elementos en una partida de prueba?». Vale para una sola partida de prueba (HZ-REAC-01).
+- No aprueba encenderlas en el juego normal ni sus cifras, que siguen siendo `PROPUESTA`.

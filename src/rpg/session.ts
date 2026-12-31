@@ -426,6 +426,10 @@ export class GameSession implements GameSessionApi {
         return this.character.fairy ? { ...this.character.fairy } : null;
     }
 
+    reactionsOn(): boolean {
+        return this.character.testReactions;
+    }
+
     fairyUnlocked(): boolean {
         return this.character.fairyUnlocked;
     }

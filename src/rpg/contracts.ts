@@ -835,6 +835,8 @@ export interface GameSessionApi {
     setFairyLook?(look: FairyLookSave): CommandResult;
     /** PN1-02: ¿ya acompaña el hada a este personaje? Falta = sí (sesiones de prueba). */
     fairyUnlocked?(): boolean;
+    /** HZ-REAC-01: ¿esta partida lleva encendidas las reacciones entre elementos? */
+    reactionsOn?(): boolean;
     useItem(uid: string): CommandResult;
     /** Confirma una pócima de cambio: aplica lo que esa pócima permite y la gasta. */
     applyMakeover?(uid: string, change: MakeoverChange): CommandResult;
@@ -1046,6 +1048,8 @@ export interface SaveData {
     fairyUnlocked?: boolean;
     /** PN1-26c: bichos seguidos sin soltar el botín de zona, por «zona:objeto» (protección contra rachas). */
     dropStreaks?: Record<string, number>;
+    /** HZ-REAC-01: partida de prueba con las reacciones entre elementos encendidas. Falta = apagadas. */
+    testReactions?: boolean;
     /** CONJ-01: conjuntos de equipo y barra. Falta = ninguno. */
     loadouts?: (LoadoutSave | null)[];
     /** Conjuntos fijados en la barra de objetos. Falta = ninguno. */

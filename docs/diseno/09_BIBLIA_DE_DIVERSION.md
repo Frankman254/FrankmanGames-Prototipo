@@ -85,7 +85,7 @@ La meta del tablero es que una persona nueva juegue del nivel 1 al 10, disfrute 
 
 | Orden | Qué | Principios | Por qué ahora | Tamaño |
 |---|---|---|---|---|
-| **1** | **Encender las reacciones entre elementos en una partida de prueba** | 6, 20 | Las 15 están hechas y salen en el libro de hechizos, pero hoy no ocurren al jugar | Pequeño; luego hay que medir el daño |
+| **1** | **Encender las reacciones entre elementos en una partida de prueba** | 6, 20 | **Hecho el 2026-12-30 (HZ-REAC-01):** el creador lo pidió y ya se puede probar. Falta su opinión | Fue mediano: la mayoría estaba a medias |
 | **2** | **«Te faltó esto»:** al caer ante un jefe, enseñar cuánta vida le quedaba | 13 | Convierte la derrota en ganas de repetir y no toca ninguna cifra | Pequeño |
 | **3** | **Que se vea a qué le teme cada monstruo** | 7 | 106 de 107 fichas ya tienen una debilidad, pero solo se lee en el compendio | Pequeño |
 | **4** | **Golpear devuelve recurso** | 8 | Responde a la queja del recurso premiando pelear, no esperar | Mediano; cambia el equilibrio |
@@ -181,7 +181,7 @@ Las tres son de tipos distintos: una de ataque, una de aguante y una rara. En gr
 **La idea.** Dos cosas flojas que juntas son una barbaridad. Descubrirlo es el premio.
 
 **Qué tenemos.** Buena base:
-- 15 reacciones entre elementos, escritas y con pruebas, **pero sin encender en la partida** (ver el principio 20);
+- 15 reacciones entre elementos, **encendidas solo en una partida de prueba** (ver el principio 20);
 - hechizos que gastan un estado para pegar más: Urdimbre de marea contra mojados, Hilo de fogón y Horno de mangle contra quemados;
 - conjuntos que se mezclan, armas que cuentan para el conjunto y 27 hechizos de dos elementos.
 
@@ -364,10 +364,12 @@ Las tres son de tipos distintos: una de ataque, una de aguante y una rara. En gr
 #### 20 · Reglas que chocan 🟡
 **La idea.** En lugar de escribir cada situación, se escriben reglas sencillas que valen para todos y se cruzan solas.
 
-**Qué tenemos.** Seis elementos. Clima que cambia el daño: la lluvia debilita el fuego. Trampas, campos, empujones, nubes que ocultan. Y las 15 reacciones, que tienen motor, pruebas y pestaña en el libro de hechizos, **pero ninguna parte del juego las enciende**: existe una opción guardada que no llega al combate. Quien lea esa pestaña verá reglas que hoy no ocurren.
+**Qué tenemos.** Seis elementos. Clima que cambia el daño: la lluvia debilita el fuego. Trampas, campos, empujones, nubes que ocultan. Y las 15 reacciones, **encendidas solo en la partida de prueba «Tejedora 100 · reacciones encendidas»** (HZ-REAC-01). El libro de hechizos dice en cada partida si están encendidas.
+
+**Corrección (2026-12-30).** Esta guía decía que las 15 estaban hechas. No era así: unas once hacían poco o nada (el aire no reaccionaba, el +40 % no se sumaba, los charcos no aparecían y los saltos no pegaban). Ya hacen lo que promete su ficha.
 
 **Para aplicarlo.**
-- Encenderlas primero en una partida de prueba, medir el daño y que el creador las juzgue. Él ya pidió que existieran (2026-11-19).
+- Que el creador las juzgue en la partida de prueba. El daño ya está medido en la entrada HZ-REAC-01 de la bitácora.
 - Después, que el mundo entre en juego: la lluvia moja, el agua conduce el rayo, el viento lleva el fuego.
 - Que valga para los dos bandos, y que se vea venir.
 - Regla para toda mecánica nueva: que toque **al menos otras dos** que ya existan.

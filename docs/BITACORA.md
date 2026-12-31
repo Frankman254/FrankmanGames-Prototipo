@@ -2,6 +2,24 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-30 · HZ-REAC-01: reacciones entre elementos en una partida de prueba (Claude coordinador)
+
+- **Qué hay.** «Partidas de prueba» → «Tejedora 100 · reacciones encendidas». Es la única con reacciones; la opción viaja con su guardado (`testReactions`). El resto del juego no cambia: 83 medidas de daño por hechizo y clase dan la misma cifra que la versión anterior.
+- **Corrección.** La entrada de la Biblia decía que las 15 tenían motor y solo faltaba encenderlas. Unas once estaban a medias. Se completaron: el aire reacciona, el +40 % se suma, Calambre y Tormenta pegan a los de al lado, los charcos existen y las marcas se ven.
+- **Daño medido** (robot, 24 peleas de 30 s, los equipos que más pegan, monstruos que no mueren; margen entre 2 y 8 puntos):
+
+| Clase | Un monstruo, niv. 100 / 150 / 200 | Seis monstruos, niv. 100 / 150 / 200 |
+|---|---|---|
+| Vanguardia | −4 % / −8 % / −8 % | +5 % / −2 % / −2 % |
+| Cazadora | +9 % / +9 % / 0 % | +8 % / +8 % / **+22 %** |
+| Tejedora | +7 % / +7 % / −6 % | +1 % / −3 % / **+76 %** |
+
+- **Por qué baja la Vanguardia.** Vaho (fuego y agua) apaga la quemadura que ella misma puso.
+- **Por qué sube tanto la Tejedora 200.** Calambre: un hechizo de rayo que da a seis mojados salta seis veces, cada una a los otros cinco.
+- **Provisional, sin cifra del creador:** los charcos hacen efecto cada 1 s; solo reaccionan los golpes del jugador a los monstruos; las quemaduras no reaccionan. Vaho no reduce el alcance y Estallido solo empuja, porque sus datos no dan cifra.
+- **Regla de enfriamientos.** Dos hechizos no la cumplen y quedan como fallo conocido en `tests/balance/hzBal_hechizos.test.ts`: Surco helado con reacciones (pide 9,8 s, tiene 9,5) y Tiro perforante sin ellas (pide 9, tiene 8). El segundo ya pasaba: la media con y sin reacciones lo tapaba.
+- Evidencia: `tests/sim/hzReac01_efectos.test.ts`, `work/claude-lote29/qa/reac2_*.out`, `qa/shots/hoja_r.jpg`.
+
 ## 2026-12-30 · Biblia de diversión (Claude coordinador)
 
 - Guía nueva, `docs/diseno/09_BIBLIA_DE_DIVERSION.md`: los 20 principios que trajo el creador, comparados con lo que ya hay en el juego. Todo lo propuesto es `PROPUESTA`; no cambia el juego.

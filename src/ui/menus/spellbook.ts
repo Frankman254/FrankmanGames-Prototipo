@@ -342,6 +342,12 @@ export class SpellbookPanel extends Panel {
             text: 'Cada elemento deja una marca de 6 s en el objetivo. Otro elemento distinto la convierte en una reacción, con 2 s de espera por objetivo.',
         }));
 
+        this.reactionsContent.appendChild(h('p.reactions-intro', {
+            text: this.ctx.session().reactionsOn?.()
+                ? 'En esta partida de prueba están encendidas.'
+                : 'Están en prueba: en esta partida están apagadas.',
+        }));
+
         // Las 5 marcas elementales.
         const marksSection = h('section.reactions-section');
         marksSection.appendChild(h('h3', { text: 'Marcas elementales' }));

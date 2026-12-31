@@ -16,6 +16,7 @@ import {
     buildPresetSave,
     loadBestPresets,
     loadPresets,
+    reactionPresets,
     type PresetDef,
     type PresetWorld,
 } from './presets';
@@ -52,6 +53,7 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
     const manualPresetsById = new Map(file.presets.map((p) => [p.id, p]));
     const best = loadBestPresets().presets;
     const bestById = new Map(best.map((p) => [p.id, p]));
+    const reactions = reactionPresets();
     const acquisition = buildAcquisitionIndex(data);
     const placeable = new Map<string, boolean>();
     const tiers = tierProfiles(data, (zoneId) => {
@@ -87,7 +89,8 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
     );
     return {
         groups: [
-            bestGroup(best),
+            showcaseList(tr('Reacciones entre elementos · solo aquí están encendidas'), reactions, 'Villa Raspadura'),
+            showcaseList(tr('Las que más pegan · nivel 100, 150 y 200'), best, 'Villa Raspadura'),
             ...(file.presets.length
                 ? [
                       {
@@ -151,7 +154,7 @@ export function devPresetsMenu(src: PresetsMenuSource): DevPresetsMenu {
         };
         const manualPreset = manualPresetsById.get(id);
         if (manualPreset) return dressed(buildPresetSave(qaRpg, manualPreset, pw, file.allStones), manualPreset);
-        const bestPreset = bestById.get(id);
+        const bestPreset = bestById.get(id) ?? reactions.find((p) => p.id === id);
         if (bestPreset) return buildPresetSave(qaRpg, bestPreset, pw, true);
         const spellPreset = spellPresetsById.get(id);
         if (spellPreset) return dressed(buildPresetSave(qaRpg, spellPreset, pw, file.allStones), spellPreset);
@@ -196,9 +199,9 @@ function balancedProfile(p: PresetDef): BalanceProfile {
     };
 }
 
-function bestGroup(presets: readonly PresetDef[]): PresetGroup {
+function showcaseList(name: string, presets: readonly PresetDef[], place: string): PresetGroup {
     return {
-        name: tr('Las que más pegan · nivel 100, 150 y 200'),
+        name,
         entries: presets.map((p) => ({
             id: p.id,
             name: p.name,
@@ -207,7 +210,7 @@ function bestGroup(presets: readonly PresetDef[]): PresetGroup {
             role: p.role,
             classId: p.classId,
             level: p.level,
-            place: 'Villa Raspadura',
+            place,
         })),
     };
 }

@@ -111,6 +111,8 @@ export class Character extends Actor {
     fairyUnlocked = true;
     /** PN1-26c: racha sin botín de zona (la llave de la Cueva), por «zona:objeto». Se guarda. */
     dropStreaks = new Map<string, number>();
+    /** HZ-REAC-01: partida de prueba con las reacciones entre elementos encendidas. */
+    testReactions = false;
 
     constructor(
         readonly content: RpgContent,
@@ -728,6 +730,7 @@ export class Character extends Actor {
             professions: this.professions.toSave(),
             ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
             ...(this.fairyUnlocked ? {} : { fairyUnlocked: false }),
+            ...(this.testReactions ? { testReactions: true } : {}),
             ...(this.dropStreaks.size ? { dropStreaks: Object.fromEntries(this.dropStreaks) } : {}),
             ...(this.loadouts.some(Boolean) ? { loadouts: structuredClone(this.loadouts) } : {}),
             ...(this.loadoutPins.some((n) => n !== null) ? { loadoutPins: [...this.loadoutPins] } : {}),
@@ -860,6 +863,7 @@ export class Character extends Actor {
         c.setActivePet(save.activePetItemUid);
         c.fairy = normalizeFairyLookSave(save.fairy);
         c.fairyUnlocked = save.fairyUnlocked !== false;
+        c.testReactions = save.testReactions === true;
         c.loadouts = normalizeLoadouts(save.loadouts);
         c.loadoutPins = normalizeLoadoutPins(save.loadoutPins);
         for (const [k, v] of Object.entries(save.dropStreaks ?? {}))

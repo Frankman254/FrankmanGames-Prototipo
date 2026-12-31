@@ -4,7 +4,8 @@
 // El mismo objetivo tiene 2 s de espera entre reacciones.
 // Detrás de opción de desarrollo, apagada por defecto en producción.
 
-import type { Element } from '../rpg/contracts';
+import reactionsJson from '../../data/rpg/reactions.json';
+import type { EffectDef, Element } from '../rpg/contracts';
 
 /** Una marca elemental asociada a un elemento. */
 export const ELEMENTAL_MARKS: Record<Element, string | null> = {
@@ -53,6 +54,8 @@ export interface ElementalReaction {
     damageBonus?: number;
     /** Empuje del burst. */
     knockback?: number;
+    /** Lo que hace cada segundo la zona sobre los rivales que están dentro. */
+    zoneEffects?: readonly EffectDef[];
 }
 
 /** Carga las reacciones desde data/rpg/reactions.json. */
@@ -60,14 +63,8 @@ export function loadReactions(): {
     reactions: readonly ElementalReaction[];
     byPair: Map<string, ElementalReaction>;
 } {
-    // Carga sincrónica desde datos empaquetados por Vite.
-    // En producción, `reactionsData` se importa como JSON.
-    const raw = typeof require !== 'undefined'
-        ? require('../../data/rpg/reactions.json')
-        : null;
-
-    // Fallback: reacciones hardcoded si la carga falla (tests sin Vite).
-    const reactions: readonly ElementalReaction[] = raw?.reactions ?? FALLBACK_REACTIONS;
+    // El JSON importado pierde el tipo de las parejas y de los efectos: frontera interna del repo.
+    const { reactions } = reactionsJson as unknown as { reactions: readonly ElementalReaction[] };
     const byPair = new Map<string, ElementalReaction>();
     for (const r of reactions) {
         byPair.set(pairKey(...r.pair), r);
@@ -75,24 +72,16 @@ export function loadReactions(): {
     return { reactions, byPair };
 }
 
-/** Reacciones de respaldo para tests sin Vite. */
-const FALLBACK_REACTIONS: readonly ElementalReaction[] = [
-    { id: 'vapor', label: 'Vaho', pair: ['fire', 'water'], effect: 'zone', statusId: 'reaction_vapor', duration: 4, radius: 3 },
-    { id: 'frozen_reaction', label: 'Congelado', pair: ['frost', 'water'], effect: 'status', statusId: 'frozen', duration: 1.5 },
-    { id: 'cramp', label: 'Calambre', pair: ['lightning', 'water'], effect: 'chain', jumps: 5, radius: 5, onlyStatus: 'soaked', damageBonus: 0.3 },
-    { id: 'mud', label: 'Barrial', pair: ['earth', 'water'], effect: 'zone', statusId: 'reaction_mud', duration: 4, radius: 3 },
-    { id: 'squall', label: 'Chubasco', pair: ['air', 'water'], effect: 'spread', statusId: 'soaked', radius: 4 },
-    { id: 'thermal_shock', label: 'Choque térmico', pair: ['fire', 'frost'], effect: 'bonusDamage', bonusPercent: 40 },
-    { id: 'explosion', label: 'Estallido', pair: ['fire', 'lightning'], effect: 'burst', radius: 3, knockback: 2 },
-    { id: 'lava', label: 'Lava', pair: ['earth', 'fire'], effect: 'zone', duration: 4, radius: 3 },
-    { id: 'firestorm', label: 'Incendio', pair: ['air', 'fire'], effect: 'spread', statusId: 'mark_fire', radius: 4 },
-    { id: 'fracture', label: 'Quiebre', pair: ['frost', 'lightning'], effect: 'status', statusId: 'reaction_fracture', duration: 5 },
-    { id: 'hard_frost', label: 'Helada dura', pair: ['earth', 'frost'], effect: 'status', statusId: 'reaction_hardFrost', duration: 5 },
-    { id: 'blizzard', label: 'Ventisca', pair: ['air', 'frost'], effect: 'zone', statusId: 'mark_frost', duration: 4, radius: 4 },
-    { id: 'grounding', label: 'Toma de tierra', pair: ['earth', 'lightning'], effect: 'stun', duration: 1 },
-    { id: 'storm', label: 'Tormenta', pair: ['air', 'lightning'], effect: 'chain', jumps: 3, radius: 5 },
-    { id: 'dust_storm', label: 'Polvareda', pair: ['air', 'earth'], effect: 'status', statusId: 'disoriented', duration: 3 },
-] as const;
+/** Elemento de un estado de marca (`mark_fire` → `fire`), o null si no lo es. */
+export function markElement(statusId: string): Element | null {
+    for (const [element, id] of Object.entries(ELEMENTAL_MARKS)) if (id === statusId) return element as Element;
+    return null;
+}
+
+/** Los daños de estados y de las propias reacciones no marcan ni reaccionan: solo los golpes. */
+export function canReact(tag: string | null): boolean {
+    return !tag?.startsWith('status:') && !tag?.startsWith('reaction:');
+}
 
 /** Clave ordenada para buscar en el mapa. */
 export function pairKey(a: Element, b: Element): string {
@@ -159,6 +148,28 @@ export class ElementalMarkTracker {
         // Sin marca previa o sin reacción: se establece la nueva marca.
         this.marks.set(targetId, { element, remaining: MARK_DURATION });
         return null;
+    }
+
+    /**
+     * Golpe de aire: no deja marca, esparce la que encuentra. Si hay marca y no está en espera,
+     * la gasta y devuelve su reacción.
+     */
+    applyAir(targetId: number, byPair: Map<string, ElementalReaction>): ElementalReaction | null {
+        const existing = this.marks.get(targetId);
+        if (!existing || (this.cooldowns.get(targetId) ?? 0) > 0) return null;
+        const reaction = findReaction(byPair, existing.element, 'air');
+        if (!reaction) return null;
+        this.marks.delete(targetId);
+        this.cooldowns.set(targetId, REACTION_COOLDOWN);
+        return reaction;
+    }
+
+    /** Pone una marca sin golpe (la deja una zona); no pisa la que ya hubiera de otro elemento. */
+    mark(targetId: number, element: Element): boolean {
+        const existing = this.marks.get(targetId);
+        if (existing && existing.element !== element) return false;
+        this.marks.set(targetId, { element, remaining: MARK_DURATION });
+        return true;
     }
 
     /**

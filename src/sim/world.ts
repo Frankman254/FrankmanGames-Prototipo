@@ -70,9 +70,12 @@ import { WallSystem } from './walls';
 import { insideLot, insideStreet } from '../world/urbanizacion';
 import type { Element } from '../rpg/contracts';
 import {
+    canReact,
+    ELEMENTAL_MARKS,
     ElementalMarkTracker,
-    MARK_DURATION,
     loadReactions,
+    MARK_DURATION,
+    markElement,
     type ElementalReaction,
 } from './reactions';
 
@@ -351,7 +354,7 @@ export class World implements SessionWorld {
      * o, si no hay, uno mismo. 0 = como siempre (caen en uno mismo sin apuntar).
      */
     selfBuffReach = 0;
-    /** HZ-04b: reacciones elementales (activadas por devReactions). */
+    /** HZ-04b: reacciones elementales. Apagadas salvo en la partida de prueba que las lleva (`Character.testReactions`). */
     private reactionTracker: ElementalMarkTracker | null = null;
     private reactionByPair: Map<string, ElementalReaction> | null = null;
     devReactions = false;
@@ -558,6 +561,7 @@ export class World implements SessionWorld {
         const { byPair } = loadReactions();
         this.reactionByPair = byPair;
         this.reactionTracker = new ElementalMarkTracker();
+        this.devReactions = opts.character?.testReactions ?? false;
         World.liveInstanceCountValue++;
     }
 
@@ -1438,6 +1442,10 @@ export class World implements SessionWorld {
 
     /** Etiqueta legible de una fuente de daño (hechizo, estado, mascota…). */
     labelOf(source: string): string {
+        if (source.startsWith('reaction:')) {
+            const id = source.slice('reaction:'.length);
+            return loadReactions().reactions.find((r) => r.id === id)?.label ?? id;
+        }
         return this.casting.labelOf(source);
     }
 
@@ -1633,12 +1641,12 @@ export class World implements SessionWorld {
      * diferencia de nivel, daño y, si el objetivo tiene contra y el golpe es
      * cuerpo a cuerpo, la devolución. `reflexive` = la propia contra (sin
      * estadísticas del atacante ni diferencia de nivel, y no se contraataca).
-     * Devuelve el daño hecho (0 si se anuló).
+     * `boost` multiplica la cifra final (salto de una reacción). Devuelve el daño hecho (0 si se anuló).
      */
-    private strike(source: Actor, target: Actor, hit: HitSpec, tag: string | null, reflexive = false): number {
+    private strike(source: Actor, target: Actor, hit: HitSpec, tag: string | null, reflexive = false, boost = 1): number {
         // El golpe se resuelve en la plaza de quien lo recibe: su evasión, su forma espectral y sus avisos.
         const seat = this.slotIndexOf(target);
-        if (seat >= 0 && seat !== this.active) return this.inSlot(seat, () => this.strike(source, target, hit, tag, reflexive));
+        if (seat >= 0 && seat !== this.active) return this.inSlot(seat, () => this.strike(source, target, hit, tag, reflexive, boost));
         // SRV-02: a un enemigo de la pelea de otros no se le toca.
         const foe = this.sharedPlay && target instanceof EnemyActor ? this.enemies.get(target.id) : undefined;
         if (foe && !this.sharedPlay!.engage(source, foe)) return 0;
@@ -1662,7 +1670,11 @@ export class World implements SessionWorld {
         }
         const roll = resolveHit(this.rng, hit, reflexive ? null : this.profile(source), target.stats, this.damageRules);
         const scaled = reflexive ? roll.amount : this.levelScaled(roll.amount, source, target);
-        const amount = this.weatherScaled(scaled, hit.element, target.pos);
+        const weathered = this.weatherScaled(scaled, hit.element, target.pos);
+        // HZ-04b: la reacción se decide antes del daño porque el Choque térmico sube este mismo golpe.
+        const reaction = reflexive ? null : this.reactionOf(source, target, hit.element, tag);
+        const gain = boost * (reaction?.effect === 'bonusDamage' ? 1 + (reaction.bonusPercent ?? 0) / 100 : 1);
+        const amount = gain === 1 ? weathered : Math.round(weathered * gain);
         const event: Extract<GameEvent, { type: 'damage' }> = {
             type: 'damage',
             sourceId: source.id,
@@ -1682,13 +1694,7 @@ export class World implements SessionWorld {
         // HZ-04b-defensa: shareDamage — si el objetivo tiene share_damage activo, transfiere % al aliado.
         this.shareDamageToAlly(target, amount, source);
         if (!reflexive) this.counterHit(source, target, amount, hit.element);
-        // HZ-04b: reacciones elementales (solo si activadas).
-        if (this.devReactions && this.reactionTracker && this.reactionByPair && !reflexive) {
-            const reaction = this.reactionTracker.apply(target.id, hit.element, this.reactionByPair);
-            if (reaction && target.alive) {
-                this.applyReaction(reaction, source, target);
-            }
-        }
+        if (reaction) this.applyReaction(reaction, source, target, hit);
         return amount;
     }
 
@@ -1714,105 +1720,86 @@ export class World implements SessionWorld {
         });
     }
 
-    /** HZ-04b: aplica el efecto de una reacción elemental. */
-    private applyReaction(reaction: ElementalReaction, source: Actor, target: Actor): void {
+    /**
+     * HZ-04b: marca al monstruo golpeado y devuelve la reacción que salta, si salta. Solo con las
+     * reacciones encendidas y para golpes del bando del jugador sobre monstruos.
+     */
+    private reactionOf(source: Actor, target: Actor, element: Element, tag: string | null): ElementalReaction | null {
+        const tracker = this.reactionTracker;
+        if (!this.devReactions || !tracker || !this.reactionByPair || !canReact(tag)) return null;
+        if (source.team !== 'player' || !(target instanceof EnemyActor)) return null;
+        const before = tracker.getMark(target.id);
+        const reaction =
+            element === 'air'
+                ? tracker.applyAir(target.id, this.reactionByPair)
+                : tracker.apply(target.id, element, this.reactionByPair);
+        const now = tracker.getMark(target.id);
+        if (before && before !== now) target.statuses.remove(ELEMENTAL_MARKS[before]!);
+        if (now && element !== 'air') this.showMark(source, target, now);
+        return reaction;
+    }
+
+    /** La marca se ve como un estado más del objetivo; no cambia ninguna cifra. */
+    private showMark(source: Actor, target: Actor, element: Element): void {
+        const def = this.content.statuses[ELEMENTAL_MARKS[element]!];
+        if (def) target.statuses.apply(def, { duration: MARK_DURATION, source });
+    }
+
+    /** Monstruos vivos a los que `source` puede dañar a ≤ `radius` m de `at`. */
+    private reactionFoes(source: Actor, at: Vec2, radius: number): EnemyActor[] {
+        return this.enemies.list
+            .filter((e) => e.state !== 'dead' && !e.hidden && this.mayHurt(source, e) && dist(e.pos, at) <= radius)
+            .map((e) => this.enemyActor(e));
+    }
+
+    /** HZ-04b: el efecto de una reacción, con las cifras de `data/rpg/reactions.json`. */
+    private applyReaction(reaction: ElementalReaction, source: Actor, target: Actor, hit: HitSpec): void {
+        const at = copy(target.pos);
+        const radius = reaction.radius ?? 0;
+        const tag = `reaction:${reaction.id}`;
+        this.events.push({ type: 'reaction', reactionId: reaction.id, targetId: target.id, sourceId: source.id });
+        const status = (to: Actor, id: string | undefined, duration?: number): void => {
+            const def = id ? this.content.statuses[id] : undefined;
+            if (def) this.applyStatus(source, to, def, duration ?? def.duration);
+        };
         switch (reaction.effect) {
-            case 'status': {
-                const def = this.content.statuses[reaction.statusId!];
-                if (def) {
-                    this.applyStatus(source, target, def, reaction.duration ?? def.duration);
-                }
-                break;
-            }
-            case 'stun': {
-                // Stun = estado frozen con control root, duración corta.
-                const def = this.content.statuses['frozen'];
-                if (def) {
-                    this.applyStatus(source, target, def, reaction.duration ?? 1);
-                }
-                break;
-            }
-            case 'bonusDamage': {
-                // El daño extra ya se aplicó en el golpe actual; se emite el evento.
-                this.events.push({
-                    type: 'reaction',
-                    reactionId: reaction.id,
-                    targetId: target.id,
-                    sourceId: source.id,
+            case 'bonusDamage':
+                return; // ya va en el golpe
+            case 'status':
+                return status(target, reaction.statusId, reaction.duration);
+            case 'stun':
+                return status(target, 'stunned', reaction.duration);
+            case 'spread':
+                for (const e of this.reactionFoes(source, at, radius)) status(e, reaction.statusId, MARK_DURATION);
+                return;
+            case 'burst':
+                for (const e of this.reactionFoes(source, at, radius))
+                    this.displacement.knockback(e, at, reaction.knockback ?? 0);
+                return;
+            case 'zone':
+                if (reaction.id === 'vapor')
+                    for (const e of this.reactionFoes(source, at, radius)) e.statuses.remove('burn');
+                this.addZone(source, tag, at, {
+                    radius,
+                    duration: reaction.duration ?? 0,
+                    every: 1,
+                    effects: (reaction.zoneEffects ?? []).map((d) => createEffect(d, this.content)),
+                    power: 1,
                 });
-                break;
-            }
+                return;
             case 'chain': {
-                // Salta a enemigos cercanos.
-                const enemies = this.enemies.list.filter((e) => e.state !== 'dead').map((e) => this.enemyActor(e));
+                // El mismo golpe, otra vez, sobre cada uno al que salta. «Mojado» es Empapado o con marca de agua.
+                const wet = (e: EnemyActor): boolean =>
+                    reaction.onlyStatus !== 'soaked' || e.statuses.has('soaked') || e.statuses.has('mark_water');
                 const jumped = chainTargets(
-                    { type: 'chain' as const, jumps: reaction.jumps ?? 3, radius: reaction.radius ?? 5, onlyStatus: reaction.onlyStatus },
-                    target.pos,
+                    { type: 'chain', jumps: reaction.jumps ?? 0, radius },
+                    at,
                     new Set([target.id]),
-                    enemies,
+                    this.reactionFoes(source, at, Infinity).filter(wet),
                 );
-                for (const j of jumped) {
-                    if (reaction.statusId) {
-                        const def = this.content.statuses[reaction.statusId];
-                        if (def) {
-                            this.applyStatus(source, j, def, reaction.duration ?? def.duration);
-                        }
-                    }
-                }
-                this.events.push({
-                    type: 'reaction',
-                    reactionId: reaction.id,
-                    targetId: target.id,
-                    sourceId: source.id,
-                });
-                break;
-            }
-            case 'spread': {
-                // Aplica el estado a todos los enemigos en el radio.
-                const enemies = this.enemies.list.filter((e) => e.state !== 'dead').map((e) => this.enemyActor(e));
-                for (const e of enemies) {
-                    if (dist(e.pos, target.pos) <= (reaction.radius ?? 4) && e.alive) {
-                        if (reaction.statusId) {
-                            const def = this.content.statuses[reaction.statusId!];
-                            if (def) {
-                                this.applyStatus(source, e, def, MARK_DURATION);
-                            }
-                        }
-                    }
-                }
-                this.events.push({
-                    type: 'reaction',
-                    reactionId: reaction.id,
-                    targetId: target.id,
-                    sourceId: source.id,
-                });
-                break;
-            }
-            case 'zone': {
-                // Crea una zona temporal en el objetivo.
-                this.events.push({
-                    type: 'reaction',
-                    reactionId: reaction.id,
-                    targetId: target.id,
-                    sourceId: source.id,
-                });
-                break;
-            }
-            case 'burst': {
-                // Empuje a los enemigos cercanos.
-                const enemies = this.enemies.list.filter((e) => e.state !== 'dead').map((e) => this.enemyActor(e));
-                for (const e of enemies) {
-                    if (dist(e.pos, target.pos) <= (reaction.radius ?? 3) && e.alive) {
-                        this.displacement.knockback(e, target.pos, reaction.knockback ?? 2);
-                    }
-                }
-                this.events.push({
-                    type: 'reaction',
-                    reactionId: reaction.id,
-                    targetId: target.id,
-                    sourceId: source.id,
-                });
-                break;
+                const { lifesteal: _sinRobo, ...base } = hit;
+                for (const e of jumped)
+                    this.strike(source, e, { ...base, element: 'lightning' }, tag, false, 1 + (reaction.damageBonus ?? 0));
             }
         }
     }
@@ -1845,6 +1832,12 @@ export class World implements SessionWorld {
         }
         if (this.character.spectral.active && (source.team === 'player' || target === this.character)) return;
         if (!target.alive) return;
+        // HZ-04b: una marca puesta por una zona (Ventisca) cuenta como marca de verdad.
+        const marked = markElement(def.id);
+        if (marked) {
+            if (this.devReactions && this.reactionTracker?.mark(target.id, marked)) this.showMark(source, target, marked);
+            return;
+        }
         // La inmunidad también para los perjuicios ajenos (no los propios).
         if (def.kind === 'debuff' && source !== target && this.isImmune(target)) {
             this.events.push({ type: 'immune', targetId: target.id, sourceId: source.id });
