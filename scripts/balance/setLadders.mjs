@@ -2,9 +2,9 @@
 // mitad]… con 1 pieza no da nada»; «por regla general apartir de 3 piezas ya van dando 1 pa, si es un set grande pueden
 // dar pm alcance y mas cosas»; parejas con «algo leve». Cifras propias, todas PROPUESTA.
 //
-//   node scripts/balance/setLadders.mjs     (añade los escalones a route_*, spec_*, bi_* y tri_*; se puede repetir)
+//   node scripts/balance/setLadders.mjs     (pone los escalones y el premio de completar a todos; se puede repetir)
 //
-// En este juego el equivalente a un PA son 50 de recurso máximo: solo sale con el conjunto completo.
+// El equivalente a un PA es recurso máximo y solo sale con el conjunto completo.
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -13,9 +13,25 @@ const mod = (stat, value, op = 'flat') => ({ stat, op, value });
 const step = (pieces, ...modifiers) => ({ pieces, modifiers: modifiers.flat() });
 const allResist = (v) => ELEMENTS.map((e) => mod(`resist.${e}`, v));
 
-/** Recurso máximo de un conjunto completo según su nivel. */
-export const completeResource = (level) => (level < 40 ? 0 : level < 85 ? 25 : 50);
-const resource = (level) => (completeResource(level) ? [mod('maxResource', completeResource(level))] : []);
+/**
+ * Un «PA» de este juego: un hechizo medio más por bolsa. 40–50 de recurso hasta el nivel 90 y 100 en el 200.
+ * Creador, 2026-12-31: «que los sets completos den el equivalente en recurso a los 12pa 6pm en dofus que es un
+ * personaje full optimizado». Un personaje sin nada equivale a 7 y 3, así que un conjunto de 8 da +5 y +3; el de 5,
+ * la mitad; el de 4, 2 PA; el de 3, 1 («apartir de 3 piezas ya van dando 1 pa»), y la pareja, ninguno.
+ */
+export const actionPoint = (level) => Math.round((15 + 0.42 * level) / 10) * 10;
+const POINTS = { 3: 1, 4: 2, 5: 2.5, 8: 5 };
+export const completeResource = (level, size) => Math.round((actionPoint(level) * (POINTS[size] ?? 0)) / 10) * 10;
+/** Los PA vuelven cada turno: cada 100 de recurso traen además 2 por segundo de regeneración. */
+export const completeRegen = (resource) => Math.max(1, Math.round(resource * 0.02));
+/** Los «PM»: velocidad, solo en los conjuntos grandes y creciendo con el nivel (al 200, +3 son 1,5 m/s: 25 %). */
+export const completeSpeed = (level, size) =>
+    (({ 5: [3, 8, 12], 8: [5, 15, 25] })[size] ?? [0, 0, 0])[level < 50 ? 0 : level < 120 ? 1 : 2];
+const reward = (level, size) => [
+    ...(completeResource(level, size) ? [mod('maxResource', completeResource(level, size))] : []),
+    ...(completeResource(level, size) ? [mod('resourceRegen', completeRegen(completeResource(level, size)))] : []),
+    ...(completeSpeed(level, size) ? [mod('moveSpeed', completeSpeed(level, size), 'percent')] : []),
+];
 const life = (level) => (level < 60 ? 50 : level < 150 ? 100 : 150);
 
 /** Lo que da cada oficio; se reparte en dos mitades: con una pieza menos se tiene la primera. */
@@ -55,7 +71,7 @@ export function ladder(o) {
                 5,
                 els.map((e) => mod(`damage.${e}`, d)),
                 mod('critChance', 0.01),
-                resource(level),
+                reward(level, 5),
             ),
         ];
     }
@@ -64,14 +80,14 @@ export function ladder(o) {
             step(2, mod(o.primary, 15)),
             step(4, mod(`damage.${o.el}`, 4), mod('critChance', 0.01)),
             step(6, mod('critBonus', 0.05), allResist(2)),
-            step(8, mod('maxResource', 100), mod('maxHealth', 200), mod('ward', 8), mod('moveSpeed', 5, 'percent')),
+            step(8, mod('maxHealth', 200), mod('ward', 8), reward(level, 8)),
         ];
     const h = half(role, o);
-    if (size === 3) return [step(2, h), step(3, h, resource(level))];
+    if (size === 3) return [step(2, h), step(3, h, reward(level, 3))];
     const first = role === 'power' ? [mod('maxHealth', life(level))] : [mod(o.primary, 5)];
-    if (size === 4) return [step(2, first), step(3, h), step(4, h, resource(level))];
+    if (size === 4) return [step(2, first), step(3, h), step(4, h, reward(level, 4))];
     const middle = role === 'camino' ? [mod('maxHealth', life(level))] : [mod(`damage.${o.el}`, 2)];
-    return [step(2, first), step(3, middle), step(4, h), step(5, h, resource(level), mod('moveSpeed', 3, 'percent'))];
+    return [step(2, first), step(3, middle), step(4, h), step(5, h, reward(level, 5))];
 }
 
 // ---- Escalones que faltaban en las familias que ya existían. Los que tenían no cambian ----
@@ -91,11 +107,11 @@ function added(id, set, level) {
     if (id.startsWith('route_'))
         return [
             step(6, mod(`resist.${own[0]}`, [2, 3, 5][band]), mod('ward', [1, 3, 5][band])),
-            step(8, mod('maxHealth', [25, 100, 200][band]), resource(level)),
+            step(8, mod('maxHealth', [25, 100, 200][band]), reward(level, 8)),
         ];
     if (id.startsWith('spec_') && !id.endsWith('_spirit')) {
         const third = id.endsWith('_endurance') ? mod('ward', [2, 5, 10][band]) : mod('maxHealth', [25, 50, 100][band]);
-        return [step(3, third), step(4, resource(level))];
+        return [step(3, third), step(4, reward(level, 4))];
     }
     if (/^(bi|tri)_/.test(id))
         return [
@@ -104,9 +120,16 @@ function added(id, set, level) {
                 own.map((e) => mod(`resist.${e}`, [1, 2, 3][band])),
             ),
             step(4, mod('critBonus', [0.01, 0.02, 0.03][band]), mod('ward', [1, 3, 5][band])),
-            step(5, resource(level)),
+            step(5, reward(level, 5)),
         ];
-    return [];
+    // Ánimo: su especialidad es el recurso, así que da un PA más que los otros conjuntos de cuatro.
+    if (id.endsWith('_spirit')) {
+        const amount = completeResource(level, 4) + actionPoint(level);
+        return [step(4, mod('maxResource', amount), mod('resourceRegen', completeRegen(amount) + 2))];
+    }
+    // Los de Aprendizaje solo dan experiencia (creador), y los que no tienen premios se quedan así.
+    const size = set.bonuses.at(-1)?.pieces ?? 0;
+    return id.startsWith('learning_') || level < 10 ? [] : [step(size, reward(level, size))];
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

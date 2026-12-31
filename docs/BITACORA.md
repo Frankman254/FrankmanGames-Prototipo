@@ -2,6 +2,25 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · EQ-FULL-01: medir a ritmo de persona y conjuntos completos con su recurso (Claude coordinador)
+
+- **Corrección.** Las medidas de HZ-RITMO-01 usaban un robot que lanza entre 1,6 y 3,4 hechizos por segundo. Una persona no puede. Ahora se mide a un hechizo cada 0,9 s, sin tónicos. A ese ritmo, pasar de 0,5 a 0,1 s entre hechizos sube el daño un 20 % en Cazador y Tejedora y nada en la Vanguardia (media de los tres niveles, tres peleas por caso: margen ancho). El +40–90 % de la entrada de abajo no vale para una persona.
+- **Tejedora.** Los 19 hechizos que se habían subido bajan: se queda una cuarta parte de aquella subida.
+- **Conjuntos completos.** Dan recurso, regeneración (2 por segundo cada 100 de recurso) y, los de 5 y 8 piezas, velocidad. El de 8 al nivel 185–200 da 450–500 de recurso, +9 o +10 de regeneración y +25 % de velocidad. Tabla en [07](diseno/07_EQUIPO_Y_CONJUNTOS.md).
+
+| Segundos hasta secarse, nivel 100 / 150 / 200 | Sin conjunto | Conjunto de 8 |
+|---|---|---|
+| Vanguardia | 21 / 21 / 8 | no se seca / no se seca / 39 |
+| Cazador | 27 / 27 / 19 | no se seca / no se seca / 52 |
+| Tejedora | 19 / 20 / 11 | 43 / 46 / 45 |
+
+- «No se seca» es en peleas de 60 s.
+- **Electron.** Tejedora 200 con conjunto completo en el Patio de los Sacos: 38 hechizos en 40 s, de 1207 a 294 de maná.
+- **Partidas de prueba.** Las nueve se recalcularon a ritmo de persona y hay tres nuevas de nivel 200 «· conjunto completo».
+- **Queda visto:** el conjunto de gala completo pega cerca de la mitad, o menos, que la mezcla que más pega (133–315 contra 342–617 por segundo en el robot). No se tocó.
+- **Pruebas que cambian de cifra** porque el creador cambió la regla: premios de `conj02_tamanos` y de Ánimo en `equipmentRoutes`. Dos pruebas nuevas vigilan que todo conjunto completo dé recurso y que el de 8 añada entre la mitad y el 85 % de la reserva.
+- Evidencia: `work/claude-lote29/qa/{h_*,hg_*}.txt`, `qa/shots/comp_*.jpg`.
+
 ## 2026-12-31 · HZ-RITMO-01: reacciones que multiplican, maná que se gasta y hechizos en cola (Claude coordinador)
 
 - **Reacciones** (solo en la partida de prueba). Cada una multiplica el golpe que la provoca, de ×1,25 (Chubasco) a ×1,9 (Choque térmico), y su nombre sale con la cifra. En Electron, Brasa del mediodía pegó 350 a un saco mojado y 206–211 a los secos. Vaho ya no apaga la quemadura. A nivel 200, con reacciones, contra uno y contra seis: Vanguardia +6 % y +24 %, Cazador +16 % y +24 %, Tejedora +31 % y +66 %.

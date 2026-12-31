@@ -107,12 +107,28 @@ El creador pidió conjuntos de varios tamaños, para llevar dos o tres a la vez,
 | 6 y 8 | Rutas por elemento, que ya existían | A las 6, resistencia de su elemento y fija; a las 8, vida y recurso |
 
 - **Armas:** cuentan como parte en la faena. Dos armas del mismo conjunto cuentan una vez.
-- **Recurso** (nuestro PA): 25 entre los niveles 40 y 84, y 50 desde el 85. Solo se da al completar.
+- **Recurso** (nuestro PA): solo se da al completar. Las cifras de la tabla de arriba se sustituyeron el 2026-12-31 por las de «Conjunto completo».
 - **Resistencia fija** (`ward`), nueva: resta su cifra a cada golpe, después del porcentaje y sin quitar más de la mitad. La dan escudos, cinturones, pechos y conjuntos.
 - **Alcance:** no existe todavía como característica (EQ-PUNTOS-01).
 - **Sin tocar:** los conjuntos con historia propia (Darién, Tulivieja y otros).
 - **Generadores**, en este orden: `scripts/balance/setLadders.mjs` y `scripts/balance/generateGapSets.mjs`.
 - **Esperas:** Estuario helado, 15,5 → 16 s, y Flecha de niebla, 7 → 7,5 s, por la regla de daño ÷ 60.
+
+### Conjunto completo = personaje optimizado (EQ-FULL-01, 2026-12-31, `PROPUESTA`)
+
+El creador pidió que los conjuntos completos den lo que en otros juegos es un personaje «full optimizado» ([decisión](00_DECISIONES.md)). Cada PA de más es un hechizo medio más por bolsa: 20 de recurso al nivel 12, 60 al 100 y 100 al 200.
+
+| Partes | PA de más | Recurso al 100 / 200 | Velocidad: antes del 50 / 50–119 / desde el 120 |
+|---:|---:|---|---|
+| 2 | 0 | — | — |
+| 3 | 1 | 60 / 100 | — |
+| 4 | 2 (Ánimo, 3) | 120 / 200 | — |
+| 5 | 2,5 | 150 / 250 | 3 / 8 / 12 % |
+| 8 | 5 | 300 / 500 | 5 / 15 / 25 % |
+
+- Cada 100 de recurso traen además 2 por segundo de regeneración, porque los PA vuelven cada turno. Ánimo suma 2 más.
+- Vale para todos los conjuntos desde el nivel 10, también los que tienen historia propia. Los de Aprendizaje siguen dando solo experiencia.
+- El generador es `scripts/balance/setLadders.mjs`.
 
 ## Revisión 2026-11-18 (EQ-07)
 

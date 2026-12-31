@@ -68,7 +68,7 @@ Además, cada nivel suma 0,4 de máximo (`statsPerLevel`); antes no sumaba nada.
    - **Cambio del creador (2026-12-31)** (HZ-RITMO-01; cifras `PROPUESTA` salvo los 0,1 s):
      - El bloqueo común pasa a 0,1 s en todos. Chispa pasa sus 0,8 s a enfriamiento propio.
      - Se guardan hasta tres hechizos en cola.
-     - Suben de coste 19 hechizos de la Tejedora. Lanzando todo sin parar, el maná se agota a los 4–6 s; antes, a los 15–20 s.
+     - Suben de coste 19 hechizos de la Tejedora. Lanzando todo sin parar, el maná se agota a los 4–6 s; antes, a los 15–20 s. **Corregido el mismo día** (EQ-FULL-01): ese ritmo no es humano y los costes bajaron a un cuarto de la subida. A un hechizo cada 0,9 s dura 11–20 s sin conjunto y 43–46 s con uno completo.
      - Ningún otro enfriamiento cambia. Seis se quedan cortos según la regla 1; están en `ACCIONES_CREADOR.md`.
 
 **Hechizos que suben** (potencia = daño medio por lanzamiento a nivel 200):

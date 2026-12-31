@@ -435,3 +435,10 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Maná:** «los hechizos de la tejedora no usan casi mana y ella tiene 500 de mana por lo que aun tirando rafaga de hechizos no se acaba su mana».
 - **Bloqueo entre hechizos y cola:** «debes meter el enfriamiento global de 0.1 seg o inclusive poner en cola los hechizos lanzados ya que algunos tineen animaciones». Sustituye a los 0,5 s.
 - **Estrella de vendaval:** «deberia atraer los enemigos al centro de la estrella de vendabal y no alejarlos si la idea es juntarlos para reventarlos a todos juntos».
+
+## Decisión del creador (2026-12-31): conjuntos completos y recurso que no se seca tanto
+
+- **Palabras:** «ya lo estaba probando, pero tus pruebas es porque tiras hechizos en rafaga humanamente imposible y eso sumado a que algunos ni se castean peor la cosa, la idea es que no se seque tanto y que los sets completos den el equivalente en recurso a los 12pa 6pm en dofus que es un personaje full optimizado».
+- **Cómo se tradujo:** el PA es recurso y su regeneración; el PM, velocidad. Las cifras son propias y `PROPUESTA` (EQ-FULL-01).
+- Sustituye a «25 entre los niveles 40 y 84, y 50 desde el 85» para los conjuntos completos.
+- Desde ahora el ritmo se mide como juega una persona: un hechizo cada 0,9 s.

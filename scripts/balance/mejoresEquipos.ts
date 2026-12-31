@@ -24,8 +24,8 @@ import { buildData, rawData } from './data';
 import { presetPointCosts } from '../../src/dev/presets';
 
 const SECONDS = 30;
-/** Lo que tarda la mano entre un hechizo y otro, además del enfriamiento global y la preparación. */
-const HAND_SECONDS = 0.15;
+/** Ritmo de una persona (creador, 2026-12-31): un hechizo cada 0,9 s, más lo que tarde en prepararse. */
+const HAND_SECONDS = 0.9;
 /** Los estados que queman tienen un tope de cargas: parte de lo que se relanza se pierde. */
 const STACK_SHARE = 0.5;
 const WEAPONS: Record<string, string[]> = {
@@ -96,7 +96,7 @@ function search(cls: string, level: number): object {
                 id: s.id,
                 d: s.hits.reduce((a, h) => a + dmg(h, s.c.critChance, s.c.critBonus) * h.times, 0) * s.spread,
                 cost: s.c.cost,
-                t: Math.max(s.c.globalCooldown, 0.5) + s.c.castTime + HAND_SECONDS,
+                t: Math.max(s.c.globalCooldown, HAND_SECONDS) + s.c.castTime,
                 max: s.c.cooldown > 0 ? 1 + SECONDS / (s.c.cooldown * cdr) : Infinity,
             }));
         let best = { total: -1, use: new Map<string, number>() };
@@ -252,9 +252,24 @@ if (args[0] === 'unir') {
             rollQuality: 1,
             characterName: 'Prueba',
         }));
+    // Un personaje de 200 con las ocho partes del conjunto de gala (creador, 2026-12-31: «un personaje full optimizado»).
+    for (const p of presets.filter((x) => x.level === 200)) {
+        const el = p.stats.will ? 'lightning' : 'fire';
+        const equipment = { ...p.equipment };
+        for (const d of Object.values(rpg.items))
+            if (d.setId === `mid_185_${el}_gala` && !d.weapon && d.slot !== 'offhand')
+                equipment[d.slot === 'ring' ? 'ring1' : d.slot!] = d.id;
+        presets.push({
+            ...p,
+            id: p.id.replace('mejor_', 'completo_'),
+            name: p.name.replace('la que más pega', 'conjunto completo'),
+            description: `Las ocho partes del conjunto ${rpg.sets[`mid_185_${el}_gala`]!.name}: más recurso, más regeneración y más velocidad, y menos daño que la que más pega. Tiradas al máximo.`,
+            equipment,
+        });
+    }
     writeFileSync('data/dev/mejores.json', JSON.stringify({
         _estado: 'PROPUESTA',
-        _nota: 'Las combinaciones que más daño sostienen 30 s por clase a nivel 100, 150 y 200. Lo genera scripts/balance/mejoresEquipos.ts: no se edita a mano.',
+        _nota: 'Las combinaciones que más daño sostienen 30 s por clase a nivel 100, 150 y 200, y un personaje de 200 con el conjunto completo. Lo genera scripts/balance/mejoresEquipos.ts: no se edita a mano.',
         allStones: true,
         presets,
     }, null, 2) + '\n');

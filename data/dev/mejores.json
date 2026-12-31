@@ -1,12 +1,12 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Las combinaciones que más daño sostienen 30 s por clase a nivel 100, 150 y 200. Lo genera scripts/balance/mejoresEquipos.ts: no se edita a mano.",
+  "_nota": "Las combinaciones que más daño sostienen 30 s por clase a nivel 100, 150 y 200, y un personaje de 200 con el conjunto completo. Lo genera scripts/balance/mejoresEquipos.ts: no se edita a mano.",
   "allStones": true,
   "presets": [
     {
       "id": "mejor_ember_vanguard_100",
       "name": "Vanguardia de Brasa 100 · la que más pega",
-      "description": "Conjuntos: del Clavo de Bayano (4) + de Lluvias de Bayano: Fogón Vivo (3) + de la Tulivieja (2). Puntos: 390 de Intelecto, 30 de Vitalidad. Tiradas al máximo.",
+      "description": "Conjuntos: del Clavo de Bayano (4) + de Lluvias de Bayano: Fogón Vivo (4). Puntos: 390 de Intelecto, 30 de Vitalidad. Tiradas al máximo.",
       "group": "media",
       "role": "daño",
       "classId": "ember_vanguard",
@@ -30,7 +30,7 @@
         "offhand": "titan_mace",
         "waist": "route_05_fire_waist",
         "ring1": "route_05_fire_ring",
-        "amulet": "tulivieja_amulet",
+        "amulet": "route_05_fire_amulet",
         "weapon": "relampago_mace",
         "ring2": "tulivieja_ring",
         "mount": "mount_falcopama_fire"
@@ -110,10 +110,11 @@
         }
       ],
       "hotbar": [
-        "hearth_ember",
         "searing_mark",
         "ember_whirl",
         "ember_mine",
+        "hearth_ring",
+        "ember_chain",
         "trick_totuma",
         "bulwark",
         "light_bandage",
@@ -141,9 +142,7 @@
         "call_heron",
         "call_diablico",
         "call_crab",
-        "ember_chain",
         "wind_pestle",
-        "hearth_ring",
         "wolf_spirit",
         "stunning_pommel",
         "rime_shard",
@@ -151,7 +150,8 @@
         "bramble_snare",
         "make_way",
         "gust",
-        "seer_dust"
+        "seer_dust",
+        "hearth_ember"
       ],
       "inventory": [
         {
@@ -175,7 +175,7 @@
     {
       "id": "mejor_ember_vanguard_150",
       "name": "Vanguardia de Brasa 150 · la que más pega",
-      "description": "Conjuntos: del Dardo de Cruces (4) + de Isla Iguana: Fogón Vivo (fiesta) (3) + de Campanas de Cruces: Fogón Vivo (2). Puntos: 490 de Intelecto, 40 de Vitalidad. Tiradas al máximo.",
+      "description": "Conjuntos: del Dardo de Cruces (4) + de Campanas de Cruces: Fogón Vivo (2) + de Cerro Hoya: Fogón Vivo (fiesta) (2). Puntos: 490 de Intelecto, 40 de Vitalidad. Tiradas al máximo.",
       "group": "alta",
       "role": "daño",
       "classId": "ember_vanguard",
@@ -194,12 +194,12 @@
         "head": "spec_07_precision_head",
         "chest": "spec_07_precision_chest",
         "offhand": "ambar_sword",
-        "waist": "mid_125_fire_waist",
+        "waist": "route_07_fire_waist",
         "feet": "spec_07_precision_feet",
-        "ring1": "mid_125_fire_ring",
-        "amulet": "mid_125_fire_amulet",
+        "ring1": "mid_145_fire_ring",
+        "amulet": "mid_145_fire_amulet",
         "hands": "spec_07_precision_hands",
-        "back": "route_07_fire_back",
+        "back": "mid_145_fire_back",
         "weapon": "mid_145_sword",
         "ring2": "route_07_fire_ring",
         "mount": "mount_falcopama_fire"
@@ -279,10 +279,11 @@
         }
       ],
       "hotbar": [
-        "hearth_ember",
         "searing_mark",
         "ember_whirl",
         "ember_mine",
+        "hearth_ring",
+        "ember_chain",
         "trick_totuma",
         "bulwark",
         "light_bandage",
@@ -314,9 +315,7 @@
         "call_heron",
         "call_diablico",
         "call_crab",
-        "ember_chain",
         "wind_pestle",
-        "hearth_ring",
         "wolf_spirit",
         "stunning_pommel",
         "rime_shard",
@@ -324,7 +323,8 @@
         "bramble_snare",
         "make_way",
         "gust",
-        "seer_dust"
+        "seer_dust",
+        "hearth_ember"
       ],
       "inventory": [
         {
@@ -455,7 +455,7 @@
         "searing_mark",
         "ember_whirl",
         "ember_mine",
-        "bellows",
+        "volcanic_fury",
         "trick_totuma",
         "bulwark",
         "light_bandage",
@@ -473,12 +473,12 @@
         "river_shoulder",
         "machete_whirl",
         "charge",
-        "volcanic_fury",
         "magma_ram",
         "numbing_stomp",
         "frozen_furrow",
         "cold_ash",
         "flood_furrow",
+        "bellows",
         "quarry_pull",
         "smoke_screen",
         "flint_spark",
@@ -631,8 +631,8 @@
         "hearth_ember",
         "tar_arrow",
         "powder_arrow",
+        "hearth_ring",
         "powder_dash",
-        "mangrove_spike",
         "trick_totuma",
         "light_bandage",
         "mud_cloak",
@@ -645,6 +645,7 @@
         "hawk_eye",
         "heron_leap",
         "cleansing_arrow",
+        "mangrove_spike",
         "charcoal_cloud",
         "heron_feather",
         "tide_pull",
@@ -658,7 +659,6 @@
         "arrow_downpour",
         "call_crab",
         "wind_pestle",
-        "hearth_ring",
         "vine_arrow",
         "wolf_spirit",
         "rime_shard",
@@ -693,7 +693,7 @@
     {
       "id": "mejor_mangrove_hunter_150",
       "name": "Cazador del Manglar 150 · la que más pega",
-      "description": "Conjuntos: del Dardo de Cruces (4) + de la Marejada (alhajas) (2) + de Campanas de Cruces: Fogón Vivo (2). Puntos: 490 de Intelecto, 40 de Vitalidad. Tiradas al máximo.",
+      "description": "Conjuntos: del Dardo de Cruces (4) + de Campanas de Cruces: Fogón Vivo (2) + de la Marejada (alhajas) (2). Puntos: 490 de Intelecto, 40 de Vitalidad. Tiradas al máximo.",
       "group": "alta",
       "role": "daño",
       "classId": "mangrove_hunter",
@@ -711,14 +711,14 @@
         "huaca6": "huaca_murcielago",
         "head": "spec_07_precision_head",
         "chest": "spec_07_precision_chest",
-        "waist": "mid_145_fire_waist",
+        "waist": "route_07_fire_waist",
         "feet": "spec_07_precision_feet",
         "ring1": "pot_145_power_ring",
         "amulet": "pot_145_power_amulet",
         "hands": "spec_07_precision_hands",
         "back": "route_07_fire_back",
         "weapon": "mid_145_crossbow",
-        "ring2": "route_07_fire_ring",
+        "ring2": "ambar_ring",
         "mount": "mount_falcopama_fire"
       },
       "spells": [
@@ -796,11 +796,12 @@
         }
       ],
       "hotbar": [
-        "hearth_ember",
         "tar_arrow",
         "powder_arrow",
+        "hearth_ring",
         "powder_dash",
         "kiln_burst",
+        "hearth_ember",
         "trick_totuma",
         "light_bandage",
         "macabre_shot",
@@ -830,7 +831,6 @@
         "arrow_downpour",
         "call_crab",
         "wind_pestle",
-        "hearth_ring",
         "vine_arrow",
         "wolf_spirit",
         "rime_shard",
@@ -865,14 +865,14 @@
     {
       "id": "mejor_mangrove_hunter_200",
       "name": "Cazador del Manglar 200 · la que más pega",
-      "description": "Conjuntos: de la Lanza del Istmo (4) + de Compás del Istmo: Fogón Vivo (2). Puntos: 580 de Intelecto, 10 de Vitalidad. Tiradas al máximo.",
+      "description": "Conjuntos: de la Lanza del Istmo (4) + de Punta Mala (4). Puntos: 490 de Intelecto, 280 de Calma. Tiradas al máximo.",
       "group": "alta",
       "role": "daño",
       "classId": "mangrove_hunter",
       "level": 200,
       "stats": {
-        "intellect": 580,
-        "vitality": 10
+        "intellect": 490,
+        "calm": 280
       },
       "equipment": {
         "huaca1": "huaca_rana",
@@ -883,12 +883,12 @@
         "huaca6": "huaca_murcielago",
         "head": "spec_10_precision_head",
         "chest": "spec_10_precision_chest",
-        "ring1": "niquel_ring",
+        "ring1": "pot_185_power_ring",
         "amulet": "pot_185_power_amulet",
         "hands": "spec_10_precision_hands",
         "feet": "spec_10_precision_feet",
-        "waist": "route_10_fire_waist",
-        "back": "route_10_fire_back",
+        "waist": "pot_185_power_waist",
+        "back": "pot_185_power_back",
         "weapon": "renio_crossbow",
         "ring2": "renio_ring",
         "mount": "mount_falcopama_fire"
@@ -968,10 +968,12 @@
         }
       ],
       "hotbar": [
-        "hearth_ember",
         "tar_arrow",
         "powder_arrow",
+        "hearth_ring",
         "powder_dash",
+        "frozen_estuary",
+        "dew_arrow",
         "trick_totuma",
         "light_bandage",
         "hunt_drum",
@@ -987,7 +989,6 @@
         "heron_leap",
         "final_quiver",
         "thunder_flock",
-        "frozen_estuary",
         "tuna_arrow",
         "tether_feather",
         "kiln_burst",
@@ -1000,14 +1001,12 @@
         "eel_arrow",
         "cold_snare",
         "lightning_arrow",
-        "dew_arrow",
         "estuary_arrow",
         "call_heron",
         "call_diablico",
         "arrow_downpour",
         "call_crab",
         "wind_pestle",
-        "hearth_ring",
         "vine_arrow",
         "wolf_spirit",
         "rime_shard",
@@ -1017,6 +1016,7 @@
         "reed_cross",
         "make_way",
         "gust",
+        "seer_dust",
         "hunter_arrow"
       ],
       "inventory": [
@@ -1063,10 +1063,10 @@
         "back": "route_05_lightning_back",
         "chest": "spec_05_precision_chest",
         "waist": "route_05_lightning_waist",
-        "ring1": "route_04_lightning_ring",
+        "ring1": "route_05_lightning_ring",
         "amulet": "route_05_lightning_amulet",
         "weapon": "tulivieja_staff",
-        "ring2": "route_05_lightning_ring",
+        "ring2": "route_04_lightning_ring",
         "mount": "mount_falcopama_lightning"
       },
       "spells": [
@@ -1145,7 +1145,6 @@
       ],
       "hotbar": [
         "spark",
-        "voltaic_arc",
         "static_field",
         "rain_stitch",
         "trick_totuma",
@@ -1175,6 +1174,7 @@
         "call_crab",
         "wind_pestle",
         "hearth_ring",
+        "voltaic_arc",
         "wolf_spirit",
         "glacial_lance",
         "rime_shard",
@@ -1406,6 +1406,536 @@
         "waist": "route_10_lightning_waist",
         "hands": "spec_10_precision_hands",
         "back": "route_10_lightning_back",
+        "weapon": "renio_orb",
+        "offhand": "mid_185_orb",
+        "ring2": "route_10_lightning_ring",
+        "mount": "mount_falcopama_lightning"
+      },
+      "spells": [
+        {
+          "spellId": "rime_shard",
+          "rank": 6
+        },
+        {
+          "spellId": "light_bandage",
+          "rank": 6
+        },
+        {
+          "spellId": "stone_skin",
+          "rank": 6
+        },
+        {
+          "spellId": "wolf_spirit",
+          "rank": 6
+        },
+        {
+          "spellId": "gust",
+          "rank": 6
+        },
+        {
+          "spellId": "time_echo",
+          "rank": 6
+        },
+        {
+          "spellId": "still_aegis",
+          "rank": 6
+        },
+        {
+          "spellId": "bramble_snare",
+          "rank": 6
+        },
+        {
+          "spellId": "seer_dust",
+          "rank": 6
+        },
+        {
+          "spellId": "weapon_mastery",
+          "rank": 6
+        },
+        {
+          "spellId": "hearth_ring",
+          "rank": 6
+        },
+        {
+          "spellId": "make_way",
+          "rank": 6
+        },
+        {
+          "spellId": "hearth_ember",
+          "rank": 6
+        },
+        {
+          "spellId": "wind_pestle",
+          "rank": 6
+        },
+        {
+          "spellId": "trick_totuma",
+          "rank": 6
+        },
+        {
+          "spellId": "call_diablico",
+          "rank": 6
+        },
+        {
+          "spellId": "call_crab",
+          "rank": 6
+        },
+        {
+          "spellId": "call_heron",
+          "rank": 6
+        }
+      ],
+      "hotbar": [
+        "spark",
+        "static_field",
+        "rain_stitch",
+        "trick_totuma",
+        "light_bandage",
+        "null_veil",
+        "gale_tempo",
+        "charged_loom",
+        "woven_power",
+        "weapon_mastery",
+        "storm_mirror",
+        "still_aegis",
+        "time_echo",
+        "stone_skin",
+        "storm_focus",
+        "frost_recoil",
+        "lightning_step",
+        "tempest_crown",
+        "cloudburst",
+        "thunder_weave",
+        "landslip",
+        "dry_lightning",
+        "kiln_thread",
+        "warp_tide",
+        "loom_roots",
+        "dispel_gust",
+        "spindle_gust",
+        "drizzle_needle",
+        "mist_veil",
+        "clay_spire",
+        "midday_cinder",
+        "waterspout",
+        "call_heron",
+        "call_diablico",
+        "storm_swap",
+        "call_crab",
+        "wind_pestle",
+        "hearth_ring",
+        "voltaic_arc",
+        "wolf_spirit",
+        "glacial_lance",
+        "rime_shard",
+        "vertigo_whistle",
+        "bramble_snare",
+        "make_way",
+        "gust",
+        "leaden_gale",
+        "seer_dust",
+        "hearth_ember",
+        "frost_nova"
+      ],
+      "inventory": [
+        {
+          "itemId": "health_potion",
+          "quantity": 20
+        },
+        {
+          "itemId": "resource_tonic",
+          "quantity": 20
+        }
+      ],
+      "pet": null,
+      "gold": 100000,
+      "place": {
+        "zone": "raspadura"
+      },
+      "timeOfDay": 0.4,
+      "rollQuality": 1,
+      "characterName": "Prueba"
+    },
+    {
+      "id": "completo_ember_vanguard_200",
+      "name": "Vanguardia de Brasa 200 · conjunto completo",
+      "description": "Las ocho partes del conjunto de Punta Burica: Fogón Vivo (gala): más recurso, más regeneración y más velocidad, y menos daño que la que más pega. Tiradas al máximo.",
+      "group": "alta",
+      "role": "daño",
+      "classId": "ember_vanguard",
+      "level": 200,
+      "stats": {
+        "intellect": 580,
+        "vitality": 10
+      },
+      "equipment": {
+        "huaca1": "huaca_rana",
+        "huaca2": "huaca_jaguar",
+        "huaca3": "huaca_aguila",
+        "huaca4": "huaca_caiman",
+        "huaca5": "huaca_tortuga",
+        "huaca6": "huaca_murcielago",
+        "head": "mid_185_fire_head",
+        "chest": "mid_185_fire_chest",
+        "ring1": "mid_185_fire_ring",
+        "amulet": "mid_185_fire_amulet",
+        "hands": "mid_185_fire_hands",
+        "feet": "mid_185_fire_feet",
+        "waist": "mid_185_fire_waist",
+        "back": "mid_185_fire_back",
+        "weapon": "renio_sword",
+        "offhand": "mid_185_sword",
+        "ring2": "renio_ring",
+        "mount": "mount_falcopama_fire"
+      },
+      "spells": [
+        {
+          "spellId": "rime_shard",
+          "rank": 6
+        },
+        {
+          "spellId": "light_bandage",
+          "rank": 6
+        },
+        {
+          "spellId": "stone_skin",
+          "rank": 6
+        },
+        {
+          "spellId": "wolf_spirit",
+          "rank": 6
+        },
+        {
+          "spellId": "gust",
+          "rank": 6
+        },
+        {
+          "spellId": "time_echo",
+          "rank": 6
+        },
+        {
+          "spellId": "still_aegis",
+          "rank": 6
+        },
+        {
+          "spellId": "bramble_snare",
+          "rank": 6
+        },
+        {
+          "spellId": "seer_dust",
+          "rank": 6
+        },
+        {
+          "spellId": "weapon_mastery",
+          "rank": 6
+        },
+        {
+          "spellId": "hearth_ring",
+          "rank": 6
+        },
+        {
+          "spellId": "make_way",
+          "rank": 6
+        },
+        {
+          "spellId": "hearth_ember",
+          "rank": 6
+        },
+        {
+          "spellId": "wind_pestle",
+          "rank": 6
+        },
+        {
+          "spellId": "trick_totuma",
+          "rank": 6
+        },
+        {
+          "spellId": "call_diablico",
+          "rank": 6
+        },
+        {
+          "spellId": "call_crab",
+          "rank": 6
+        },
+        {
+          "spellId": "call_heron",
+          "rank": 6
+        }
+      ],
+      "hotbar": [
+        "searing_mark",
+        "ember_whirl",
+        "ember_mine",
+        "volcanic_fury",
+        "trick_totuma",
+        "bulwark",
+        "light_bandage",
+        "anvil_rhythm",
+        "quema_wind",
+        "ash_ward",
+        "salt_crust",
+        "forge_fervor",
+        "weapon_mastery",
+        "retaliation",
+        "still_aegis",
+        "time_echo",
+        "stone_skin",
+        "iron_shout",
+        "river_shoulder",
+        "machete_whirl",
+        "charge",
+        "magma_ram",
+        "numbing_stomp",
+        "frozen_furrow",
+        "cold_ash",
+        "flood_furrow",
+        "bellows",
+        "quarry_pull",
+        "smoke_screen",
+        "flint_spark",
+        "night_dew",
+        "guarapo_splash",
+        "thunder_maul",
+        "salt_temper",
+        "tide_cleave",
+        "call_heron",
+        "call_diablico",
+        "call_crab",
+        "ember_chain",
+        "wind_pestle",
+        "hearth_ring",
+        "wolf_spirit",
+        "stunning_pommel",
+        "rime_shard",
+        "fiery_slash",
+        "bramble_snare",
+        "make_way",
+        "gust",
+        "seer_dust",
+        "hearth_ember"
+      ],
+      "inventory": [
+        {
+          "itemId": "health_potion",
+          "quantity": 20
+        },
+        {
+          "itemId": "resource_tonic",
+          "quantity": 20
+        }
+      ],
+      "pet": null,
+      "gold": 100000,
+      "place": {
+        "zone": "raspadura"
+      },
+      "timeOfDay": 0.4,
+      "rollQuality": 1,
+      "characterName": "Prueba"
+    },
+    {
+      "id": "completo_mangrove_hunter_200",
+      "name": "Cazador del Manglar 200 · conjunto completo",
+      "description": "Las ocho partes del conjunto de Punta Burica: Fogón Vivo (gala): más recurso, más regeneración y más velocidad, y menos daño que la que más pega. Tiradas al máximo.",
+      "group": "alta",
+      "role": "daño",
+      "classId": "mangrove_hunter",
+      "level": 200,
+      "stats": {
+        "intellect": 490,
+        "calm": 280
+      },
+      "equipment": {
+        "huaca1": "huaca_rana",
+        "huaca2": "huaca_jaguar",
+        "huaca3": "huaca_aguila",
+        "huaca4": "huaca_caiman",
+        "huaca5": "huaca_tortuga",
+        "huaca6": "huaca_murcielago",
+        "head": "mid_185_fire_head",
+        "chest": "mid_185_fire_chest",
+        "ring1": "mid_185_fire_ring",
+        "amulet": "mid_185_fire_amulet",
+        "hands": "mid_185_fire_hands",
+        "feet": "mid_185_fire_feet",
+        "waist": "mid_185_fire_waist",
+        "back": "mid_185_fire_back",
+        "weapon": "renio_crossbow",
+        "ring2": "renio_ring",
+        "mount": "mount_falcopama_fire"
+      },
+      "spells": [
+        {
+          "spellId": "rime_shard",
+          "rank": 6
+        },
+        {
+          "spellId": "light_bandage",
+          "rank": 6
+        },
+        {
+          "spellId": "stone_skin",
+          "rank": 6
+        },
+        {
+          "spellId": "wolf_spirit",
+          "rank": 6
+        },
+        {
+          "spellId": "gust",
+          "rank": 6
+        },
+        {
+          "spellId": "time_echo",
+          "rank": 6
+        },
+        {
+          "spellId": "still_aegis",
+          "rank": 6
+        },
+        {
+          "spellId": "bramble_snare",
+          "rank": 6
+        },
+        {
+          "spellId": "seer_dust",
+          "rank": 6
+        },
+        {
+          "spellId": "weapon_mastery",
+          "rank": 6
+        },
+        {
+          "spellId": "hearth_ring",
+          "rank": 6
+        },
+        {
+          "spellId": "make_way",
+          "rank": 6
+        },
+        {
+          "spellId": "hearth_ember",
+          "rank": 6
+        },
+        {
+          "spellId": "wind_pestle",
+          "rank": 6
+        },
+        {
+          "spellId": "trick_totuma",
+          "rank": 6
+        },
+        {
+          "spellId": "call_diablico",
+          "rank": 6
+        },
+        {
+          "spellId": "call_crab",
+          "rank": 6
+        },
+        {
+          "spellId": "call_heron",
+          "rank": 6
+        }
+      ],
+      "hotbar": [
+        "tar_arrow",
+        "powder_arrow",
+        "hearth_ring",
+        "powder_dash",
+        "frozen_estuary",
+        "dew_arrow",
+        "trick_totuma",
+        "light_bandage",
+        "hunt_drum",
+        "macabre_shot",
+        "mud_cloak",
+        "steady_aim",
+        "weapon_mastery",
+        "thorn_ward",
+        "still_aegis",
+        "time_echo",
+        "stone_skin",
+        "hawk_eye",
+        "heron_leap",
+        "final_quiver",
+        "thunder_flock",
+        "tuna_arrow",
+        "tether_feather",
+        "kiln_burst",
+        "fog_arrow",
+        "cleansing_arrow",
+        "mangrove_spike",
+        "charcoal_cloud",
+        "heron_feather",
+        "tide_pull",
+        "eel_arrow",
+        "cold_snare",
+        "lightning_arrow",
+        "estuary_arrow",
+        "call_heron",
+        "call_diablico",
+        "arrow_downpour",
+        "call_crab",
+        "wind_pestle",
+        "vine_arrow",
+        "wolf_spirit",
+        "rime_shard",
+        "piercing_shot",
+        "gale_star",
+        "bramble_snare",
+        "reed_cross",
+        "make_way",
+        "gust",
+        "seer_dust",
+        "hunter_arrow"
+      ],
+      "inventory": [
+        {
+          "itemId": "health_potion",
+          "quantity": 20
+        },
+        {
+          "itemId": "resource_tonic",
+          "quantity": 20
+        }
+      ],
+      "pet": null,
+      "gold": 100000,
+      "place": {
+        "zone": "raspadura"
+      },
+      "timeOfDay": 0.4,
+      "rollQuality": 1,
+      "characterName": "Prueba"
+    },
+    {
+      "id": "completo_storm_weaver_200",
+      "name": "Tejedora de Tormentas 200 · conjunto completo",
+      "description": "Las ocho partes del conjunto de Punta Burica: Relámpago Lejano (gala): más recurso, más regeneración y más velocidad, y menos daño que la que más pega. Tiradas al máximo.",
+      "group": "alta",
+      "role": "daño",
+      "classId": "storm_weaver",
+      "level": 200,
+      "stats": {
+        "will": 580,
+        "vitality": 10
+      },
+      "equipment": {
+        "huaca1": "huaca_rana",
+        "huaca2": "huaca_jaguar",
+        "huaca3": "huaca_aguila",
+        "huaca4": "huaca_caiman",
+        "huaca5": "huaca_tortuga",
+        "huaca6": "huaca_murcielago",
+        "head": "mid_185_lightning_head",
+        "chest": "mid_185_lightning_chest",
+        "ring1": "mid_185_lightning_ring",
+        "amulet": "mid_185_lightning_amulet",
+        "feet": "mid_185_lightning_feet",
+        "waist": "mid_185_lightning_waist",
+        "hands": "mid_185_lightning_hands",
+        "back": "mid_185_lightning_back",
         "weapon": "renio_orb",
         "offhand": "mid_185_orb",
         "ring2": "route_10_lightning_ring",
