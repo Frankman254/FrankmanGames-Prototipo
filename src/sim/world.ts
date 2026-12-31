@@ -51,6 +51,9 @@ import { slide, stepAlongPath, type Mover } from './movement';
 import { buildZoneGrid, type NavGrid } from './navGrid';
 import { Pathfinder } from './pathfinder';
 import { Rng } from '../core/rng';
+import type { ChallengeView } from '../rpg/challenges';
+import { ChallengeKeeper } from './challengeKeeper';
+import { SealKeeper, type SealView } from './sealKeeper';
 import { shapeHitsCircle, type PlacedShape } from './shapes';
 import { SpatialHash } from './spatialHash';
 import { clamp, copy, dist, distSq, type Vec2 } from '../core/vec2';
@@ -277,6 +280,8 @@ export class World implements SessionWorld {
     private readonly bossStates = new Map<number, BossState>();
     /** REB-18: guardianes del escudo de fase de cada jefe (ids de enemigo). */
     private readonly bossShields = new Map<number, number[]>();
+    /** Protección de los jefes que hay que abrir (`data/bosses.json` › `sellos`); apagada en el mapa compartido. */
+    private readonly seals: SealKeeper | null;
     /** REB-18: guarida activa en este mundo (null = apagada o sin mundo abierto). */
     private bossLair: BossLair | null = null;
     /** Id del jefe que vive en la guarida; null mientras no ha salido. */
@@ -286,6 +291,8 @@ export class World implements SessionWorld {
     readonly loot: GroundLoot[] = [];
     /** Combate en curso para el botín de fin de combate (`data/rpg/spoils.json`). */
     readonly encounter: Encounter;
+    /** Retos del combate en curso; sin ellos en el mapa compartido y con el botín al suelo. */
+    private readonly challenges: ChallengeKeeper | null;
     /** Sucesos ya contados por `encounter` (índice en `events`). */
     private encounterCursor = 0;
     /** Mascota activa (con amuleto) y aliados invocados. */
@@ -503,7 +510,33 @@ export class World implements SessionWorld {
             stealLoot: (src, radius) => this.lootSystem.steal(src, radius),
             newId: () => this.nextId++,
             emit: (e) => this.events.push(e),
+            blow: (src, shape) => this.seals?.blow(src, shape),
         };
+        this.challenges =
+            shared || this.content.spoils.lootMode !== 'window'
+                ? null
+                : new ChallengeKeeper(
+                      {
+                          enemies: this.enemies,
+                          playerId: () => this.player.id,
+                          playerMaxHealth: () => ch.maxHealth,
+                          usableSpells: () => this.usableSpells(),
+                          rollAgain: (a, rng) =>
+                              (this.lootSystem.roll(a, ch.stats.get('discovery'), rng)?.items ?? []).map((it) =>
+                                  ch.items.create(it.itemId, it.quantity),
+                              ),
+                      },
+                      new Rng((opts.seed ?? data.loadTest.seed) ^ 0x2e70),
+                  );
+        this.seals = shared
+            ? null
+            : new SealKeeper({
+                  grid: this.grid,
+                  enemies: this.enemies,
+                  players: () => this.slots.filter((s) => s.player.alive).map((s) => s.player.pos),
+                  spawnGuards: (boss, archetype, count, distance) => this.spawnGuards(boss, archetype, count, distance),
+                  emit: (e) => this.events.push(e),
+              });
         this.fishingManager = new FishingManager(this.makeFishingHost());
         this.trapManager = new TrapManager(this.makeTrapHost());
         this.flightManager = new FlightManager(this.makeFlightHost());
@@ -1273,6 +1306,7 @@ export class World implements SessionWorld {
             get encounter() {
                 return w.encounter;
             },
+            killed: (a) => w.challenges?.killed(a),
             get sharedPlay() {
                 return w.sharedPlay;
             },
@@ -1595,6 +1629,7 @@ export class World implements SessionWorld {
 
     /** `SessionWorld`: consumibles usados desde el inventario durante la partida. */
     effectContext(tag: string): EffectContext {
+        if (tag.startsWith('item:')) this.challenges?.usedItem();
         return this.context(this.character, tag, copy(this.player.pos), this.player.facing);
     }
 
@@ -1618,6 +1653,7 @@ export class World implements SessionWorld {
         if (a instanceof Character && a.spectral.active) return true;
         // REB-18: el jefe con el nido cerrado no recibe daño mientras vivan sus guardianes.
         if (a instanceof EnemyActor) {
+            if (this.seals?.isSealed(a.id)) return true;
             const st = this.bossStates.get(a.id);
             if (st && bossIsImmune(COMEJENAL_MAYOR_BOSS, st)) return true;
         }
@@ -2426,6 +2462,7 @@ export class World implements SessionWorld {
         const me = `player:${this.player.id}`;
         for (let i = this.encounterCursor; i < this.events.length; i++) {
             const ev = this.events[i]!;
+            this.challenges?.note(ev);
             if (ev.type === 'damage' && !ev.toPlayer && this.enemies.get(ev.targetId)) {
                 const who = this.participantOf(ev.sourceId);
                 if (who) enc.damage(who, ev.amount);
@@ -2438,20 +2475,25 @@ export class World implements SessionWorld {
         let aggro = 0;
         for (const e of this.enemies.list) if (e.state !== 'idle' && e.state !== 'dead' && !e.returning) aggro++;
         const result = enc.tick(dt, aggro, this.player.alive ? [me] : []);
+        this.challenges?.tick(dt, enc.active);
         if (!result) return;
+        const prize = this.challenges?.finish(result.wiped);
         const mine = result.allotments.find((a) => a.participant === me);
         if (!mine || (mine.gold === 0 && mine.items.length === 0 && mine.xp === 0)) return;
+        const bonusXp = this.bonusXp(Math.round(mine.xp * (prize?.xp ?? 0)));
+        const goals = prize?.results ?? [];
         this.character.emit({
             type: 'spoils',
             spoils: {
                 id: 0,
                 gold: mine.gold,
-                xp: mine.xp,
+                xp: mine.xp + bonusXp,
+                ...(goals.length > 0 ? { challenges: goals, bonusXp, bonusItems: prize!.items.length } : {}),
                 kills: result.kills,
                 foes: result.foes,
                 seconds: result.seconds,
                 share: mine.share,
-                items: mine.items,
+                items: prize ? [...mine.items, ...prize.items] : mine.items,
                 participants: result.allotments.map((a) => ({
                     id: a.participant,
                     name: a.participant === me ? this.character.name : a.participant,
@@ -2459,6 +2501,30 @@ export class World implements SessionWorld {
                 })),
             },
         });
+    }
+
+    /** XP de más por los retos cumplidos: se anuncia como cualquier otra. Devuelve la que dio. */
+    private bonusXp(amount: number): number {
+        const before = this.character.level;
+        if (amount <= 0 || before >= this.content.progression.maxLevel) return 0;
+        this.character.gainXp(amount);
+        this.events.push({ type: 'xp', amount });
+        for (let l = before + 1; l <= this.character.level; l++) this.events.push({ type: 'levelUp', level: l });
+        return amount;
+    }
+
+    /** Hechizos que ya puede lanzar a su nivel. */
+    private usableSpells(): number {
+        const ch = this.character;
+        let n = 0;
+        for (const [id, rank] of ch.spellbook.known)
+            if (rank > 0 && (this.content.spells[id]?.unlockLevel ?? 1) <= ch.level) n++;
+        return n;
+    }
+
+    /** Retos del combate en curso, para la barra de combate. */
+    challengeViews(): ChallengeView[] {
+        return this.challenges?.views() ?? [];
     }
 
     // ─── Tiempo ──────────────────────────────────────────────────────────────
@@ -2989,23 +3055,32 @@ export class World implements SessionWorld {
             m.stateTime = 0;
             m.path.length = 0;
         }
+        const ids = this.spawnGuards(boss, archetype, count, 2.5);
+        this.bossShields.set(boss.id, ids);
+    }
+
+    /** Protección de los jefes que pelean ahora, para la barra del jefe y el dibujo de sus objetos. */
+    sealViews(): SealView[] {
+        return this.seals?.views() ?? [];
+    }
+
+    /** Guardias de un jefe, ya en combate y a su alrededor; cuentan como invocaciones suyas. */
+    private spawnGuards(boss: Enemy, archetype: string, count: number, distance: number): number[] {
         const ids: number[] = [];
         // Al nivel del jefe (no a la diferencia de nivel de base de su arquetipo, que los subiría dos niveles).
         const lv = boss.level;
-        let made = 0;
         for (let k = 0; k < count; k++) {
             const ang = (k / count) * Math.PI * 2 + this.rng.range(-0.3, 0.3);
-            let p = { x: boss.pos.x + Math.cos(ang) * 2.5, y: boss.pos.y + Math.sin(ang) * 2.5 };
+            let p = { x: boss.pos.x + Math.cos(ang) * distance, y: boss.pos.y + Math.sin(ang) * distance };
             if (!this.grid.walkable(p)) p = copy(boss.pos);
             const m = this.enemies.spawn(this.nextId++, archetype, p, boss.id, lv, boss.zoneId);
             m.state = 'acquire';
             m.stateTime = 0;
             this.enemyActor(m);
             ids.push(m.id);
-            made++;
         }
-        this.bossShields.set(boss.id, ids);
-        if (made > 0) this.events.push({ type: 'summon', enemyId: boss.id, count: made });
+        if (ids.length > 0) this.events.push({ type: 'summon', enemyId: boss.id, count: ids.length });
+        return ids;
     }
 
     tick(dt: number): void {
@@ -3046,6 +3121,7 @@ export class World implements SessionWorld {
             const contacts = this.slots.map((_, k) => this.inSlot(k, () => this.enemyContacts()));
             this.enemies.tick(dt, this.enemyCtx);
             this.tickBossPhases(dt);
+            this.seals?.tick(dt);
             this.sharedPlay?.tick(dt);
             // Placaje de los enemigos que se separan andando del jugador (y de cada compañero).
             for (let k = 0; k < this.slots.length; k++) this.inSlot(k, () => this.enemyTackles(contacts[k]!));

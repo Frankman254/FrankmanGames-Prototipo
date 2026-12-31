@@ -9,6 +9,7 @@ import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ELEMENTS = ['earth', 'fire', 'air', 'water', 'frost', 'lightning'];
+const PRIMARIES = ['strength', 'intellect', 'agility', 'calm', 'flow', 'will', 'vitality'];
 const mod = (stat, value, op = 'flat') => ({ stat, op, value });
 const step = (pieces, ...modifiers) => ({ pieces, modifiers: modifiers.flat() });
 const allResist = (v) => ELEMENTS.map((e) => mod(`resist.${e}`, v));
@@ -32,6 +33,21 @@ const reward = (level, size) => [
     ...(completeResource(level, size) ? [mod('resourceRegen', completeRegen(completeResource(level, size)))] : []),
     ...(completeSpeed(level, size) ? [mod('moveSpeed', completeSpeed(level, size), 'percent')] : []),
 ];
+/**
+ * Creador, 2026-12-31: «deben dar mas bonus los de 8 piezas pero no a dar 2 pa y 2pm como equivalencia». Es daño: lo que le
+ * faltaba al conjunto de 8 frente a mezclar trozos era crítico y daño en los elementos que no son el suyo. Con esto pega
+ * entre el 64 y el 76 % de la mejor mezcla en el 200 (antes, la mitad), y a cambio no se seca y corre más.
+ */
+export const completeDamage = (level, primaries) => {
+    const band = level < 50 ? 0 : level < 120 ? 1 : 2;
+    const five = (v) => Math.max(5, Math.round(v / 5) * 5);
+    return [
+        ...primaries.map((p) => mod(p, five((level * 0.5) / primaries.length))),
+        mod('elementalDamage', level < 30 ? 2 : five(level * 0.3)),
+        mod('critChance', [0.05, 0.1, 0.15][band]),
+        mod('critBonus', [0.1, 0.25, 0.4][band]),
+    ];
+};
 const life = (level) => (level < 60 ? 50 : level < 150 ? 100 : 150);
 
 /** Lo que da cada oficio; se reparte en dos mitades: con una pieza menos se tiene la primera. */
@@ -80,7 +96,7 @@ export function ladder(o) {
             step(2, mod(o.primary, 15)),
             step(4, mod(`damage.${o.el}`, 4), mod('critChance', 0.01)),
             step(6, mod('critBonus', 0.05), allResist(2)),
-            step(8, mod('maxHealth', 200), mod('ward', 8), reward(level, 8)),
+            step(8, mod('maxHealth', 200), mod('ward', 8), completeDamage(level, [o.primary]), reward(level, 8)),
         ];
     const h = half(role, o);
     if (size === 3) return [step(2, h), step(3, h, reward(level, 3))];
@@ -104,10 +120,11 @@ function added(id, set, level) {
         .filter((s) => s.startsWith('damage.'))
         .map((s) => s.slice(7));
     const band = level < 50 ? 0 : level < 120 ? 1 : 2;
+    const primaries = set.bonuses[0]?.modifiers.map((m) => m.stat).filter((s) => PRIMARIES.includes(s)) ?? [];
     if (id.startsWith('route_'))
         return [
             step(6, mod(`resist.${own[0]}`, [2, 3, 5][band]), mod('ward', [1, 3, 5][band])),
-            step(8, mod('maxHealth', [25, 100, 200][band]), reward(level, 8)),
+            step(8, mod('maxHealth', [25, 100, 200][band]), completeDamage(level, primaries), reward(level, 8)),
         ];
     if (id.startsWith('spec_') && !id.endsWith('_spirit')) {
         const third = id.endsWith('_endurance') ? mod('ward', [2, 5, 10][band]) : mod('maxHealth', [25, 50, 100][band]);
@@ -129,7 +146,9 @@ function added(id, set, level) {
     }
     // Los de Aprendizaje solo dan experiencia (creador), y los que no tienen premios se quedan así.
     const size = set.bonuses.at(-1)?.pieces ?? 0;
-    return id.startsWith('learning_') || level < 10 ? [] : [step(size, reward(level, size))];
+    return id.startsWith('learning_') || level < 10
+        ? []
+        : [step(size, size === 8 ? completeDamage(level, primaries) : [], reward(level, size))];
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

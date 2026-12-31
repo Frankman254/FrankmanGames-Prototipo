@@ -110,7 +110,8 @@ import {
 import { titleScreen } from './screens/title';
 import { setReservedCorner, UI_LAYER_Z, WindowLayout } from './windows';
 import { CastBar, type CastView } from './castBar';
-import { BossBar, CombatBar, WorldInfo, type BossView, type Combatant, type WorldInfoView } from './worldHud';
+import { BossBar, FightGoals, CombatBar, WorldInfo, type BossView, type Combatant, type WorldInfoView } from './worldHud';
+import type { ChallengeView } from '../../rpg/challenges';
 import { ShopPanel } from './shop';
 import { SpoilsPanel } from './spoils';
 import { SpellbookPanel } from './spellbook';
@@ -228,7 +229,7 @@ export interface MenusController {
     /** MAPA-RUTA-01: clic en el minimapa: botón del ratón y punto del mundo que hay debajo. */
     onMinimapWalk(fn: (button: number, at: { x: number; y: number }) => void): void;
     /** Cada fotograma: mapa y zona de arriba, y enemigos con agro para la barra de combate. */
-    setWorld(info: WorldInfoView, combatants: readonly Combatant[], boss?: BossView | null): void;
+    setWorld(info: WorldInfoView, combatants: readonly Combatant[], boss?: BossView | null, goals?: readonly ChallengeView[]): void;
     /** Cada fotograma: el hechizo que está preparando el jugador, o null. */
     setCast(c: CastView | null): void;
     /** Pantalla de muerte con un botón para reaparecer. */
@@ -528,6 +529,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     let worldInfo: WorldInfo | null = null;
     let combatBar: CombatBar | null = null;
     let bossBar: BossBar | null = null;
+    let goalsBar: FightGoals | null = null;
     let castBar: CastBar | null = null;
     let spoils: SpoilsPanel | null = null;
     let wasSpectral = false;
@@ -940,6 +942,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         worldInfo = new WorldInfo();
         combatBar = new CombatBar(ctx);
         bossBar = new BossBar();
+        goalsBar = new FightGoals();
         castBar = new CastBar();
         spoils = new SpoilsPanel(ctx);
         const bar = combatBar;
@@ -958,6 +961,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             bossBar.el,
             castBar.el,
             combatBar.el,
+            goalsBar.el,
             tracker.el,
             equipHintCard.el,
             spellHintCard.el,
@@ -1009,6 +1013,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         worldInfo = null;
         combatBar = null;
         bossBar = null;
+        goalsBar = null;
         castBar = null;
         spoils = null;
         hudLayout.setEditing(false);
@@ -1876,11 +1881,12 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             // F27-INT: guardar el callback para pasarlo al crear/recrear ChatBox.
             emoteHandler = fn;
         },
-        setWorld(info, list, boss) {
+        setWorld(info, list, boss, goals) {
             worldInfo?.update(info);
             combatBar?.update(list.filter((c) => !c.boss));
             inCombat = inCombatFrom(list);
             bossBar?.update(boss ?? null);
+            goalsBar?.update(goals ?? []);
         },
         setCast(c) {
             castBar?.update(c);

@@ -31,7 +31,7 @@ describe('JL-44: cripta_rata, cripta_bruto, cripta_guardian en la cripta', () =>
             expect(arch!.level).toBe(2);
             expect(arch!.xp).toBe(10);
             expect(arch!.element).toBe('earth');
-            expect(arch!.lootTable).toBe('bone_imp');
+            expect(arch!.lootTable).toBe('cripta_huesos');
         });
 
         it('cripta_bruto existe con cifras coherentes', () => {
@@ -41,7 +41,7 @@ describe('JL-44: cripta_rata, cripta_bruto, cripta_guardian en la cripta', () =>
             expect(arch!.level).toBe(8);
             expect(arch!.xp).toBe(80);
             expect(arch!.element).toBe('earth');
-            expect(arch!.lootTable).toBe('bone_imp');
+            expect(arch!.lootTable).toBe('cripta_huesos');
             expect(arch!.stats!.damagePercent).toBe(15);
         });
 
@@ -52,7 +52,7 @@ describe('JL-44: cripta_rata, cripta_bruto, cripta_guardian en la cripta', () =>
             expect(arch!.level).toBe(12);
             expect(arch!.xp).toBe(140);
             expect(arch!.element).toBe('earth');
-            expect(arch!.lootTable).toBe('bone_imp');
+            expect(arch!.lootTable).toBe('pascua_comparsa');
             expect(arch!.stats!.damagePercent).toBe(15);
         });
 

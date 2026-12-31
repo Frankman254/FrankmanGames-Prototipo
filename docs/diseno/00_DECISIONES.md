@@ -442,3 +442,9 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Cómo se tradujo:** el PA es recurso y su regeneración; el PM, velocidad. Las cifras son propias y `PROPUESTA` (EQ-FULL-01).
 - Sustituye a «25 entre los niveles 40 y 84, y 50 desde el 85» para los conjuntos completos.
 - Desde ahora el ritmo se mide como juega una persona: un hechizo cada 0,9 s.
+
+## Decisión del creador (2026-12-31): jefes con mecánica, retos de combate y botín de Navidad
+
+- **Palabras:** «si subelo rey deben dar mas bonus los de 8 piezas pero no a dar 2 pa y 2pm como equivalencia. listo rey ahora basado en la bliblia para que el juego quede pro, vamos a desarrollar bien los contenidos mapas y mecanicas, ya que actualmente los jefes no tienen mecanicas unicas como en dofus u otros juegos y solo es pegar y pegar y deberian algunos tener ivulnerabilidad y tener un metodo de quitarsela por cierto tiempo, ademas agregar retos a los combates para incentivar al jugador en que jugar por jugar no es lo mismo que jugar lindo se gana mas. los retos deben multiplicar el % de drop y de xp ganada. ademas hay bichos en la isla de navidad que no dropean partes de set revisa los nuevos bichos si tienen drop en el bestiadario».
+- **Cómo se tradujo:** más daño en los conjuntos de 8 sin tocar su recurso ni su velocidad (EQ-FULL-02); cinco jefes protegidos (JEFE-SELLO-01); seis retos (RETO-01); piezas en los bichos que no soltaban (BOTIN-NAV-01).
+- Las cifras, los pasos de cada jefe y los nombres de los retos son `PROPUESTA`.

@@ -91,6 +91,8 @@ La meta del tablero es que una persona nueva juegue del nivel 1 al 10, disfrute 
 | **4** | **Golpear devuelve recurso** | 8 | Responde a la queja del recurso premiando pelear, no esperar | Mediano; cambia el equilibrio |
 | **5** | **Elegir una de tres bendiciones entre pisos** | 5, 6 | Haría distinta cada bajada a la cripta | Mediano |
 
+Fuera de esta lista, el creador pidió el 2026-12-31 jefes con mecánica propia y retos de combate: ya se pueden probar (JEFE-SELLO-01, RETO-01). Responden a «el jefe es largo, no difícil» y a «ya terminé esto, ¿para qué volver?».
+
 El 4 espera a que el creador pruebe el coste a la mitad: cambiar las dos cosas a la vez no dejaría saber cuál funcionó.
 
 **Para más adelante:** tentar la suerte en la cripta (2), marca propia de tiempo (16), momento de poder (10).
@@ -272,7 +274,7 @@ Las tres son de tipos distintos: una de ataque, una de aguante y una rara. En gr
 #### 11 · Remontada ⚪
 **La idea.** Quien va perdiendo recibe una oportunidad, no una victoria.
 
-**Qué tenemos.** Los escudos de jefe se apagan solos para que ninguna clase se quede atascada. No hay ayuda según cómo vas.
+**Qué tenemos.** Los escudos y la protección de los jefes se apagan solos para que ninguna clase se quede atascada. No hay ayuda según cómo vas.
 
 **Para aplicarlo.** Mejor como elección que como mano invisible: conjuntos o hechizos que brillan con poca vida. En grupo, un aliento para quien levanta a un compañero.
 

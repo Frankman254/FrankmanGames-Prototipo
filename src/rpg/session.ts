@@ -972,7 +972,22 @@ export class GameSession implements GameSessionApi {
         const foes = (Array.isArray(raw.foes) ? raw.foes : [])
             .filter((f) => f && typeof f.archetype === 'string' && Number.isFinite(f.level) && Number.isFinite(f.count))
             .map((f) => ({ archetype: f.archetype, level: f.level, count: f.count }));
-        this.addSpoils({ ...raw, items, participants, foes });
+        const whole = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
+        const challenges = (Array.isArray(raw.challenges) ? raw.challenges : [])
+            .filter(
+                (c) =>
+                    c && typeof c.name === 'string' && typeof c.won === 'boolean' && Number.isFinite(c.xp) && Number.isFinite(c.loot),
+            )
+            .map((c) => ({ name: c.name, won: c.won, xp: c.xp, loot: c.loot }));
+        this.addSpoils({
+            ...raw,
+            items,
+            participants,
+            foes,
+            challenges,
+            bonusXp: whole(raw.bonusXp),
+            bonusItems: whole(raw.bonusItems),
+        });
     }
 
     /**
@@ -1000,6 +1015,9 @@ export class GameSession implements GameSessionApi {
                   kills: cur.kills + v.kills,
                   foes: tallyFoes(cur.foes ?? [], v.foes ?? []),
                   seconds: cur.seconds + v.seconds,
+                  challenges: [...(cur.challenges ?? []), ...(v.challenges ?? [])],
+                  bonusXp: (cur.bonusXp ?? 0) + (v.bonusXp ?? 0),
+                  bonusItems: (cur.bonusItems ?? 0) + (v.bonusItems ?? 0),
                   items: [...cur.items, ...v.items.map(copy)],
               }
             : { ...v, id, items: v.items.map(copy), participants: v.participants.map((p) => ({ ...p })) };

@@ -12,6 +12,7 @@
 
 // ─── Estadísticas ───────────────────────────────────────────────────────────
 
+import type { ChallengeResult } from './challenges';
 import type { LoadoutPins, LoadoutSave, LoadoutView } from './loadouts';
 import type { Appearance } from './appearance';
 import type { MakeoverChange, MakeoverPart } from './makeover';
@@ -1543,4 +1544,9 @@ export interface SpoilsView {
     autoCloseSeconds?: number;
     /** Quiénes participaron en el último combate y su parte. */
     participants: { id: string; name: string; share: number }[];
+    /** Retos del combate y si se cumplieron. */
+    challenges?: ChallengeResult[];
+    /** Lo que dieron de más, ya contado en `xp` y en `items`. */
+    bonusXp?: number;
+    bonusItems?: number;
 }

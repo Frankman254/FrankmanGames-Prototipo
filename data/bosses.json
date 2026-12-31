@@ -4,6 +4,38 @@
     "_nota": "REB-18: dónde aparece cada jefe en el mundo abierto. Apagado por defecto: solo se enciende tras medir que cada clase puede ganarlo (npm run rebanada:medir). Sitio del `_jefe` de data/zones.json; nivel = tope de la banda 7–10 de su zona.",
     "comejenal_mayor": { "encendido": false, "zona": "sabanas_comejenal", "x": 380, "y": 90, "nivel": 10 }
   },
+  "sellos": {
+    "_nota": "Creador, 2026-12-31: «los jefes no tienen mecanicas unicas […] algunos deberian tener invulnerabilidad y un metodo de quitarsela por cierto tiempo». PROPUESTA: cada jefe de aquí pelea protegido; `pasos` son sus formas de abrirlo, en orden y en ciclo. Al cumplir el paso queda abierto `abiertoSegundos` y luego se vuelve a proteger. Si pasan `rendirseSegundos` sin lograrlo se abre solo la mitad del tiempo, para que nadie se quede atascado. tocar = pasar por encima de los objetos (`enOrden`: solo se enciende uno cada vez); golpe = que un ataque avisado del propio jefe caiga sobre el objeto; arrastrar = que el jefe se quede `segundos` junto al objeto; guardias = tumbar a los que llama.",
+    "frio_guardian": {
+      "abiertoSegundos": 20,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "arrastrar", "objeto": "fogon", "cantidad": 1, "puestos": 3, "distancia": 7, "segundos": 1.5, "texto": "Llévalo hasta un fogón para derretir su hielo" }]
+    },
+    "don_cascabelon": {
+      "abiertoSegundos": 16,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "golpe", "objeto": "campana", "cantidad": 1, "puestos": 3, "distancia": 5.5, "texto": "Ponte junto a una campana y que le pegue con su propio ataque" }]
+    },
+    "gran_pino_prendido": {
+      "abiertoSegundos": 15,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "tocar", "objeto": "bombillo", "cantidad": 4, "puestos": 4, "distancia": 7, "enOrden": true, "texto": "Apaga los bombillos según se enciendan" }]
+    },
+    "espeja_nochebuena": {
+      "abiertoSegundos": 14,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "guardias", "guardia": "nav_espejita", "cantidad": 3, "distancia": 4, "texto": "Rompe sus reflejos" }]
+    },
+    "papa_nico": {
+      "abiertoSegundos": 14,
+      "rendirseSegundos": 45,
+      "pasos": [
+        { "tipo": "tocar", "objeto": "farol", "cantidad": 3, "puestos": 3, "distancia": 7, "texto": "Enciende los faroles" },
+        { "tipo": "golpe", "objeto": "campana", "cantidad": 1, "puestos": 3, "distancia": 5.5, "texto": "Haz que su propio ataque toque una campana" },
+        { "tipo": "guardias", "guardia": "nav_tamborero", "cantidad": 2, "distancia": 4, "texto": "Calla a sus parranderos" }
+      ]
+    }
+  },
   "bosses": {
     "matriarca-hilo": {
       "id": "matriarca-hilo",

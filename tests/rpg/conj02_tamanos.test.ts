@@ -97,8 +97,12 @@ describe('tamaños de conjunto', () => {
     it('la ficha dice en cada escalón solo lo que cambia y junta los elementos con la misma cifra', () => {
         const last = (id: string) => setBonusLines(setTiers(rpg.sets[id]!).at(-1)!.modifiers).map((l) => l.text);
         expect(last('mid_185_fire_gala')).toEqual([
+            '+110 Intelecto',
+            '+16 % Probabilidad de crítico',
+            '+45 % Daño crítico',
             '+200 Vida máxima',
             '+8 Resistencia fija',
+            '+55 Daño a todos los elementos',
             '+450 Recurso máximo',
             '+9 Regeneración de recurso',
             '+25 % Velocidad',

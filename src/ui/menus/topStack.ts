@@ -48,6 +48,7 @@ const SLOTS: readonly Slot[] = [
     { selector: '.world-info', mode: 'top', isVisible: shown },
     { selector: '.boss-bar', mode: 'top', isVisible: shown },
     { selector: '.combat-bar', mode: 'top', isVisible: shown },
+    { selector: '.fight-goals', mode: 'top', isVisible: shown },
     { selector: '.spectral-guide', mode: 'top', isVisible: shown },
     { selector: '.levelup-banner', mode: 'top', isVisible: (el) => el.classList.contains('on') && el.offsetHeight > 0 },
     { selector: '.layer-toast', mode: 'padding', isVisible: (el) => el.childElementCount > 0 },

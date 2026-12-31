@@ -2,6 +2,25 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · JEFE-SELLO-01, RETO-01, BOTIN-NAV-01 y EQ-FULL-02: jefes que se abren, retos y botín (Claude coordinador)
+
+- **Jefes.** Mientras están protegidos llevan una burbuja, la barra de vida se pone azul y el texto dice qué hacer.
+
+| Jefe | Cómo se abre | Queda abierto |
+|---|---|---|
+| Guardián Congelado | llevarlo hasta un fogón | 20 s |
+| Don Cascabelón | que su propio ataque toque una campana | 16 s |
+| El Gran Pino Prendido | apagar cuatro bombillos según se encienden | 15 s |
+| La Espeja de Nochebuena | romper sus tres reflejos | 14 s |
+| Papá Nico | faroles, luego campana, luego sus parranderos | 14 s |
+
+- Si pasan 40 s (45 con Papá Nico) sin lograrlo, se abren solos la mitad del tiempo. Un golpe que ya venía en camino al salir la campana no cuenta.
+- **Retos.** Piel entera, Pies ligeros, De un tirón, En cadena, Repertorio y A palo seco. Tienen dado propio, así que no cambian los golpes ni el botín de siempre. En 400 peleas simuladas el botín de más quedó dentro de ±25 % de lo prometido. Si uno de los enemigos escapa o caes, no hay premio, pero no se pierde nada.
+- **Botín.** Un duende suelta pieza de los conjuntos nuevos un 14 % de las veces, su cargador un 25 %, y Don Cascabelón casi siempre. Siguen sin caer en ningún sitio unos 15 conjuntos (`route_04`, `route_10`, `learning_04` y `07` a `10`, `spec_04`, `05`, `07` y `09`, `bi_mangle_rojo`, `bi_bocas`, `bi_nube_baru` y `pot_065*`), y sin piezas de conjunto las criaturas de Chame, Cerro Punta, Barú, Darién, Bocas, Las Perlas, Fortuna y Ancón.
+- **Conjuntos de 8.** A ritmo de persona y nivel 200, el conjunto completo pasa a pegar un 76 % de lo que pega la mejor mezcla en Vanguardia (antes 51), un 72 % en Cazador (antes 44) y un 63 % en Tejedora (antes 39).
+- **Visto en Electron.** Los cuatro jefes de objetos con su burbuja; Papá Nico abierto al encender los faroles, cerrado otra vez con campanas y vencido, con un reto ganado en la ventana de botín; el botín nuevo en el compendio. No se ha jugado una pelea entera a mano: los pasos se hicieron moviendo al personaje con un guion y el golpe final también. La Espeja solo está probada en la simulación.
+- Evidencia: `work/claude-lote29/qa/shots/{sellos4,p3,bestiario2}.jpg`.
+
 ## 2026-12-31 · EQ-FULL-01: medir a ritmo de persona y conjuntos completos con su recurso (Claude coordinador)
 
 - **Corrección.** Las medidas de HZ-RITMO-01 usaban un robot que lanza entre 1,6 y 3,4 hechizos por segundo. Una persona no puede. Ahora se mide a un hechizo cada 0,9 s, sin tónicos. A ese ritmo, pasar de 0,5 a 0,1 s entre hechizos sube el daño un 20 % en Cazador y Tejedora y nada en la Vanguardia (media de los tres niveles, tres peleas por caso: margen ancho). El +40–90 % de la entrada de abajo no vale para una persona.

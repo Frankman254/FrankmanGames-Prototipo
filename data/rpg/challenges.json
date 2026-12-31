@@ -1,0 +1,15 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "Retos de combate (creador, 2026-12-31): «agregar retos a los combates para incentivar al jugador en que jugar por jugar no es lo mismo que jugar lindo se gana mas. los retos deben multiplicar el % de drop y de xp ganada». Al empezar un combate contra dos o más, o contra un jefe, sale un reto (dos con jefe). Si se cumple al ganar: XP del combate × (1 + xp) y, por cada enemigo caído, una probabilidad `botin` de otra tirada de su tabla de botín, que es lo mismo que multiplicar el botín por (1 + botin). Con dos cumplidos se suman. Perderlo no quita nada. umbral: lo que mide cada reto (parte de la vida, segundos, hechizos distintos, golpes avisados); jefeUmbral, lo mismo contra un jefe.",
+  "enemigosMinimos": 2,
+  "retosNormales": 1,
+  "retosJefe": 2,
+  "retos": {
+    "piel_entera": { "nombre": "Piel entera", "texto": "Pierde menos del {n} % de tu vida", "umbral": 40, "jefeUmbral": 90, "xp": 0.35, "botin": 0.35 },
+    "pies_ligeros": { "nombre": "Pies ligeros", "texto": "Que no te alcancen más de {n} ataques avisados", "umbral": 1, "jefeUmbral": 4, "xp": 0.3, "botin": 0.3 },
+    "de_un_tiron": { "nombre": "De un tirón", "texto": "Acaba en menos de {n} s", "umbral": 8, "porEnemigo": 6, "xp": 0.25, "botin": 0.2 },
+    "en_cadena": { "nombre": "En cadena", "texto": "Que no pasen más de {n} s entre una caída y la siguiente", "umbral": 8, "minimo": 3, "xp": 0.25, "botin": 0.25 },
+    "repertorio": { "nombre": "Repertorio", "texto": "Usa {n} hechizos distintos", "umbral": 3, "jefeUmbral": 5, "xp": 0.2, "botin": 0.2 },
+    "a_palo_seco": { "nombre": "A palo seco", "texto": "No uses pociones ni comida", "umbral": 0, "jefeUmbral": 0, "xp": 0.15, "botin": 0.2 }
+  }
+}

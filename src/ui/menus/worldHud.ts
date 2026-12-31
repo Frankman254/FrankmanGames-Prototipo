@@ -2,6 +2,7 @@
 // franja (como DOFUS); y la barra horizontal de enemigos en combate, que sólo
 // muestra a los que te persiguen y agrupa los idénticos (mismo tipo y nivel).
 // `main.ts` la alimenta cada fotograma con datos ya resueltos.
+import type { ChallengeView } from '../../rpg/challenges';
 import type { UiContext } from './context';
 import { h } from './dom';
 import { language, levelBand, tr, trf } from '../../i18n';
@@ -49,6 +50,8 @@ export interface BossView {
     health: number;
     maxHealth: number;
     enraged?: boolean;
+    /** Su protección, si tiene: qué hay que hacer para abrirla o cuánto le queda abierta. */
+    seal?: { sealed: boolean; text: string; done: number; total: number; openLeft: number } | null;
 }
 
 export class BossBar {
@@ -56,6 +59,7 @@ export class BossBar {
     private readonly name = h('strong.boss-name');
     private readonly phase = h('span.boss-phase');
     private readonly meter = new ProgressBar('boss-meter');
+    private readonly seal = h('div.boss-seal');
 
     constructor() {
         this.el = h(
@@ -63,6 +67,7 @@ export class BossBar {
             { 'aria-label': 'Vida del jefe' },
             h('div.boss-head', null, this.name, this.phase),
             h('div.boss-frame', null, this.meter.el),
+            this.seal,
         );
         this.el.hidden = true;
     }
@@ -78,7 +83,58 @@ export class BossBar {
             `${Math.ceil(Math.max(0, boss.health))} / ${Math.ceil(boss.maxHealth)}`,
         );
         this.el.classList.toggle('enraged', !!boss.enraged);
+        const s = boss.seal;
+        this.seal.hidden = !s;
+        this.el.classList.toggle('sealed', !!s?.sealed);
+        if (!s) return;
+        const count = s.total > 1 ? ` · ${s.done}/${s.total}` : '';
+        const text = s.sealed
+            ? `${tr('Protegido')} · ${tr(s.text)}${count}`
+            : trf('¡Sin protección! Pégale ahora: {n} s', { n: Math.ceil(s.openLeft) });
+        if (this.seal.textContent !== text) this.seal.textContent = text;
     }
+}
+
+/** Cuánto lleva cada reto, en la unidad que cuenta. */
+function goalProgress(c: ChallengeView): string {
+    if (c.now === null) return '';
+    const count = `${Math.min(c.now, 999)} / ${c.n}`;
+    if (c.id === 'piel_entera') return `${count} %`;
+    return c.id === 'de_un_tiron' || c.id === 'en_cadena' ? `${count} s` : count;
+}
+
+/** Retos del combate en curso: qué piden, cómo van y cuánto más dan. */
+export class FightGoals {
+    readonly el = h('section.fight-goals', { 'aria-label': 'Retos del combate' });
+    private key = '';
+
+    constructor() {
+        this.el.hidden = true;
+    }
+
+    update(list: readonly ChallengeView[]): void {
+        const key = `${language()}|${list.map((c) => `${c.id}:${c.now}:${c.n}:${c.broken}`).join('|')}`;
+        if (key === this.key) return;
+        this.key = key;
+        this.el.hidden = list.length === 0;
+        this.el.replaceChildren(
+            ...list.map((c) =>
+                h(
+                    `div.fg-row${c.broken ? '.broken' : ''}` as 'div',
+                    null,
+                    h('b', { text: tr(c.name) }),
+                    h('span.fg-text', { text: trf(c.text, { n: c.n }) }),
+                    h('span.fg-now', { text: c.broken ? tr('Perdido') : goalProgress(c) }),
+                    h('span.fg-prize', { text: goalPrize(c.xp, c.loot) }),
+                ),
+            ),
+        );
+    }
+}
+
+/** «+35 % XP · +35 % botín». */
+export function goalPrize(xp: number, loot: number): string {
+    return trf('+{xp} % XP · +{loot} % botín', { xp: Math.round(xp * 100), loot: Math.round(loot * 100) });
 }
 
 /** Agrupa los enemigos idénticos (tipo y nivel), en orden de aparición. */

@@ -2,7 +2,7 @@
 // que le tocaron al jugador. No es modal (el juego sigue). Clic en un objeto =
 // tomarlo; «Tomar todo» se lleva lo que quepa; se cierra sola tras
 // `autoCloseSeconds` y entonces recoge lo que quepa (lo demás cae a los pies).
-import { grouped, tr } from '../../i18n';
+import { grouped, tr, trf } from '../../i18n';
 import type { SpoilsView } from '../../rpg/contracts';
 import type { RpgContent } from '../../rpg/content';
 import type { UiContext } from './context';
@@ -10,6 +10,7 @@ import { button, clear, h } from './dom';
 import { itemTooltip } from './format';
 import { RARITY_COLOR, itemIcon, namedIcon } from './icons';
 import { Panel } from './panel';
+import { goalPrize } from './worldHud';
 
 /** Si los datos no lo dicen (sesiones sin `spoils.json`). */
 const DEFAULT_AUTO_CLOSE = 12;
@@ -114,6 +115,19 @@ export class SpoilsPanel extends Panel {
             h('span.spoils-total', { text: `${grouped(total)} ${total === 1 ? tr('objeto') : tr('objetos')}` }),
             ...(v.xp > 0 ? [h('span.spoils-total', { text: `+${grouped(v.xp)} XP` })] : []),
         );
+        for (const c of v.challenges ?? [])
+            this.summary.append(
+                h(
+                    `div.spoils-goal${c.won ? '.won' : ''}` as 'div',
+                    null,
+                    h('b', { text: `${c.won ? '✓' : '✗'} ${tr(c.name)}` }),
+                    h('span', { text: c.won ? goalPrize(c.xp, c.loot) : tr('Reto perdido') }),
+                ),
+            );
+        if (v.bonusXp || v.bonusItems)
+            this.summary.append(
+                h('div.spoils-goal.won', { text: trf('Por los retos: +{xp} XP y {n} objetos de más', { xp: grouped(v.bonusXp ?? 0), n: v.bonusItems ?? 0 }) }),
+            );
         clear(this.foes);
         for (const f of v.foes ?? []) {
             const name = (s.content as Partial<RpgContent>).enemies?.[f.archetype]?.name ?? f.archetype;

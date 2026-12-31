@@ -652,6 +652,26 @@
               "value": 25
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 100
@@ -728,6 +748,26 @@
               "value": 25
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 100
@@ -797,6 +837,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
             },
             {
               "stat": "maxResource",
@@ -870,6 +930,26 @@
               "value": 25
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 100
@@ -941,6 +1021,26 @@
               "value": 25
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 100
@@ -1010,6 +1110,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 5
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 2
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
             },
             {
               "stat": "maxResource",
@@ -1109,6 +1229,26 @@
               "value": 25
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 150
@@ -1185,6 +1325,26 @@
               "value": 25
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 150
@@ -1254,6 +1414,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
             },
             {
               "stat": "maxResource",
@@ -1327,6 +1507,26 @@
               "value": 25
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 150
@@ -1398,6 +1598,26 @@
               "value": 25
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 150
@@ -1467,6 +1687,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 25
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 10
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.05
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.1
             },
             {
               "stat": "maxResource",
@@ -1566,6 +1806,26 @@
               "value": 100
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 25
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 200
@@ -1642,6 +1902,26 @@
               "value": 100
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 25
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 200
@@ -1711,6 +1991,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 25
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -1784,6 +2084,26 @@
               "value": 100
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 25
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 200
@@ -1855,6 +2175,26 @@
               "value": 100
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 25
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 200
@@ -1924,6 +2264,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 25
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -2023,6 +2383,26 @@
               "value": 100
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 20
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2099,6 +2479,26 @@
               "value": 100
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 20
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2168,6 +2568,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 20
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -2241,6 +2661,26 @@
               "value": 100
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 20
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2312,6 +2752,26 @@
               "value": 100
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 20
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2381,6 +2841,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 20
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -2480,6 +2960,26 @@
               "value": 100
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 30
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2556,6 +3056,26 @@
               "value": 100
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 30
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2625,6 +3145,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 30
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -2698,6 +3238,26 @@
               "value": 100
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 30
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2769,6 +3329,26 @@
               "value": 100
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 30
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 250
@@ -2838,6 +3418,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 30
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -2937,6 +3537,26 @@
               "value": 100
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 300
@@ -3013,6 +3633,26 @@
               "value": 100
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 300
@@ -3082,6 +3722,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -3155,6 +3815,26 @@
               "value": 100
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 300
@@ -3226,6 +3906,26 @@
               "value": 100
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 300
@@ -3295,6 +3995,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 100
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 35
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -3394,6 +4114,26 @@
               "value": 200
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 65
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 40
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 350
@@ -3470,6 +4210,26 @@
               "value": 200
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 65
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 40
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 350
@@ -3539,6 +4299,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 65
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 40
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -3612,6 +4392,26 @@
               "value": 200
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 65
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 40
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 350
@@ -3683,6 +4483,26 @@
               "value": 200
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 65
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 40
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 350
@@ -3752,6 +4572,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 65
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 40
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -3851,6 +4691,26 @@
               "value": 200
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 75
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 400
@@ -3927,6 +4787,26 @@
               "value": 200
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 75
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 400
@@ -3996,6 +4876,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 75
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -4069,6 +4969,26 @@
               "value": 200
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 75
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 400
@@ -4140,6 +5060,26 @@
               "value": 200
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 75
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 400
@@ -4209,6 +5149,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 75
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 45
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -4308,6 +5268,26 @@
               "value": 200
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 85
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -4384,6 +5364,26 @@
               "value": 200
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 85
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -4453,6 +5453,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 85
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -4526,6 +5546,26 @@
               "value": 200
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 85
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -4597,6 +5637,26 @@
               "value": 200
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 85
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -4666,6 +5726,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 85
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 50
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -4765,6 +5845,26 @@
               "value": 200
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 60
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 500
@@ -4841,6 +5941,26 @@
               "value": 200
             },
             {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 60
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 500
@@ -4910,6 +6030,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 60
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -4983,6 +6123,26 @@
               "value": 200
             },
             {
+              "stat": "flow",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 60
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 500
@@ -5054,6 +6214,26 @@
               "value": 200
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 60
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 500
@@ -5123,6 +6303,26 @@
               "stat": "maxHealth",
               "op": "flat",
               "value": 200
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 60
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -8723,9 +9923,29 @@
           "pieces": 8,
           "modifiers": [
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "agility",
+              "op": "flat",
+              "value": 15
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 15
+            },
+            {
               "stat": "critChance",
               "op": "flat",
-              "value": 0.02
+              "value": 0.1
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.25
             },
             {
               "stat": "maxResource",
@@ -11728,6 +12948,26 @@
               "value": 8
             },
             {
+              "stat": "strength",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -11826,6 +13066,26 @@
               "stat": "ward",
               "op": "flat",
               "value": 8
+            },
+            {
+              "stat": "intellect",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -11928,6 +13188,26 @@
               "value": 8
             },
             {
+              "stat": "agility",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -12026,6 +13306,26 @@
               "stat": "ward",
               "op": "flat",
               "value": 8
+            },
+            {
+              "stat": "flow",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",
@@ -12128,6 +13428,26 @@
               "value": 8
             },
             {
+              "stat": "calm",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
+            },
+            {
               "stat": "maxResource",
               "op": "flat",
               "value": 450
@@ -12226,6 +13546,26 @@
               "stat": "ward",
               "op": "flat",
               "value": 8
+            },
+            {
+              "stat": "will",
+              "op": "flat",
+              "value": 95
+            },
+            {
+              "stat": "elementalDamage",
+              "op": "flat",
+              "value": 55
+            },
+            {
+              "stat": "critChance",
+              "op": "flat",
+              "value": 0.15
+            },
+            {
+              "stat": "critBonus",
+              "op": "flat",
+              "value": 0.4
             },
             {
               "stat": "maxResource",

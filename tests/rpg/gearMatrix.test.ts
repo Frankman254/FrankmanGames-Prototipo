@@ -267,8 +267,11 @@ describe('T05: matriz categoría × franja', () => {
                         expect(mod.value, `${set.id}: ${mod.stat}`).toBeLessThanOrEqual(10);
                     if (mod.stat.startsWith('damage.'))
                         expect(mod.value, `${set.id}: ${mod.stat}`).toBeLessThanOrEqual(7);
+                    // Creador, 2026-12-31: «deben dar mas bonus los de 8 piezas». Solo el premio de llevar las ocho
+                    // pasa del tope de crítico por línea; los demás escalones y conjuntos siguen en 4 %.
+                    const complete = mod.stat === 'critChance' && bonus.pieces === 8;
                     if (mod.stat === 'critChance' || mod.stat === 'cooldownReduction')
-                        expect(mod.value, `${set.id}: ${mod.stat}`).toBeLessThanOrEqual(0.04);
+                        expect(mod.value, `${set.id}: ${mod.stat}`).toBeLessThanOrEqual(complete ? 0.15 : 0.04);
                     if (mod.stat === 'power') expect(mod.value, `${set.id}: potencia`).toBeLessThanOrEqual(20);
                 }
     });

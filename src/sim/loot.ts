@@ -36,6 +36,8 @@ export interface LootHost {
     newId(): number;
     enemyActor(e: Enemy): EnemyActor;
     emit(e: GameEvent): void;
+    /** Cayó un enemigo que da recompensa (los retos lo apuntan por si toca botín de más). */
+    killed(a: EnemyActor): void;
     /** Llega a lo que el participante había ido a recoger. */
     tickArrivals(radius: number): void;
     /** Ejecuta `fn` como cada jugador que recoge (en una partida, solo el jugador). */
@@ -201,6 +203,7 @@ export class LootSystem {
             }
 
             if (isSummon) continue;
+            this.host.killed(a);
 
             let rewardedXp = 0;
             // Al nivel máximo la XP se pierde (`addXp`): ni se anuncia ni se suma al resumen del combate.
@@ -248,7 +251,7 @@ export class LootSystem {
     }
 
     /** Tirada de botín de un enemigo, o null si no tiene tabla. Nivel alto: más monedas y alguna tirada más. */
-    roll(a: EnemyActor, discovery: number): ReturnType<typeof rollLoot> | null {
+    roll(a: EnemyActor, discovery: number, rng: Rng = this.host.rng): ReturnType<typeof rollLoot> | null {
         const base = a.info.lootTable ? this.host.content.lootTables[a.info.lootTable] : undefined;
         if (!base) return null;
         const table =
@@ -263,6 +266,6 @@ export class LootSystem {
                           max: Math.round(base.gold.max * a.goldScale),
                       },
                   };
-        return rollLoot(this.host.rng, this.host.content, table, discovery);
+        return rollLoot(rng, this.host.content, table, discovery);
     }
 }

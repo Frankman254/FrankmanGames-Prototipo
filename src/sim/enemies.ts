@@ -109,6 +109,8 @@ export interface EnemyContext {
     stealLoot?(source: Enemy, radius: number): boolean;
     newId(): number;
     emit(e: GameEvent): void;
+    /** Un ataque avisado (no el básico) acaba de caer: puede abrir la protección de un jefe. */
+    blow?(source: Enemy, shape: PlacedShape): void;
 }
 
 /** Niveles base de cada arquetipo (fichas RPG) y curvas de escalado. */
@@ -625,6 +627,7 @@ export class EnemySystem {
             return;
         }
         if (at.effect === 'damage') {
+            if (!at.homing && at !== e.def.attack) ctx.blow?.(e, t);
             if (!ctx.players) {
                 if (at.homing) {
                     if (ctx.player.alive && !veiled(e, ctx.player)) ctx.launchHoming(e, at);

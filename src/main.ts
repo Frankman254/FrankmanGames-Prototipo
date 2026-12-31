@@ -16,6 +16,8 @@ import { connectPageWorker } from './render/pageSource';
 import { CHASER_RENDER_MODES } from './render/chaserView';
 import { GridView } from './render/gridView';
 import { LootView } from './render/lootView';
+import { SealView } from './render/sealView';
+import { BOSS_SEALS } from './sim/bossSeal';
 import { NpcView } from './render/npcView';
 import { WaterView } from './render/waterView';
 import { GatherView, type GatherPick } from './render/gatherView';
@@ -75,6 +77,7 @@ import { BenchHud } from './ui/benchHud';
 import { CombatLog } from './ui/combatLog';
 import { Input, MoveClickHold } from './ui/input';
 import { mountMenus, type Action, type MapFrame } from './ui/menus';
+import type { BossView } from './ui/menus/worldHud';
 import { buildMapFrame, buildMapWorld } from './ui/map/mapFeed';
 import type { MapLandmark } from './ui/map/mapState';
 import { dungeonFacts, dungeonLandmarks } from './ui/map/mapFeedLogic';
@@ -259,6 +262,7 @@ function nearestAltar() {
     )[0];
 }
 const lootView = new LootView(view.scene, data.rpg.rules.rarityColor, view.heights, loadFx());
+const sealView = new SealView(view.scene, view.heights);
 const waterView = new WaterView(view.scene, overworld.def, view.heights);
 // PN1-26: luciérnagas de ambiente (data/fireflies.json), de noche.
 const fireflyView = new FireflyView(view.scene, view.heights, data.weather?.night ?? null);
@@ -1691,6 +1695,7 @@ function installWorld(w: World): void {
     session?.attach(world);
     view.resetRun();
     lootView.reset();
+    sealView.reset();
     combatLog.clear();
     benchHud?.hideOutcome();
     clock.reset();
@@ -2575,6 +2580,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     // Mide la página: una de cada tres basta y no se nota.
     if (++stackTurn % 3 === 0) layoutTopStack();
     lootView.sync(world, alpha, frameSeconds);
+    sealView.sync(world, alpha, frameSeconds);
     gridView.sync(world.grid, world.player.pos.x, world.player.pos.y);
     syncWeather();
     stoneView.sync(frameSeconds, (id) => stones.knows(id));
@@ -2620,7 +2626,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
                 stationTarget = null;
             } else if (world.player.path.length === 0) stationTarget = null;
         }
-        menus.setWorld(worldInfo(), combatants(), bossView());
+        menus.setWorld(worldInfo(), combatants(), bossView(), world.challengeViews());
         menus.setCast(castView());
     }
     if (menus && session) menus.setMap(mapFrame(session));
@@ -2903,7 +2909,7 @@ function bossEnemy(): (typeof world.enemies.list)[number] | undefined {
     const p = world.player.pos;
     return world.enemies.list.find(
         (e) =>
-            (e.guardian || e.def.id === COMEJENAL_MAYOR_LAIR.archetype) &&
+            (e.guardian || BOSS_SEALS.has(e.def.id) || e.def.id === COMEJENAL_MAYOR_LAIR.archetype) &&
             e.state !== 'dead' &&
             ((e.state !== 'idle' && !e.returning) || Math.hypot(e.pos.x - p.x, e.pos.y - p.y) < BOSS_BAR_RANGE),
     );
@@ -2922,7 +2928,7 @@ function castView(): { name: string; remaining: number; total: number; color: st
     };
 }
 
-function bossView(): { name: string; phase: string; health: number; maxHealth: number; enraged: boolean } | null {
+function bossView(): BossView | null {
     const boss = bossEnemy();
     if (!boss) return null;
     return {
@@ -2931,5 +2937,6 @@ function bossView(): { name: string; phase: string; health: number; maxHealth: n
         health: boss.health,
         maxHealth: boss.def.maxHealth,
         enraged: false,
+        seal: world.sealViews().find((v) => v.enemyId === boss.id) ?? null,
     };
 }

@@ -84,6 +84,8 @@ type GameEventBody =
     | { type: 'fishStop' }
     // Zonas con franja de niveles: el jugador entra en otra zona (null = fuera de todas).
     | { type: 'zoneEnter'; zoneId: string | null }
+    /** La protección de un jefe avanzó, se abrió (`gaveUp` = sola, por tiempo) o volvió a cerrarse. */
+    | { type: 'bossSeal'; enemyId: number; state: 'open' | 'gaveUp' | 'closed' | 'progress' }
     // HZ-04b: reacciones elementales.
     | { type: 'reaction'; reactionId: string; targetId: number; sourceId: number };
 
