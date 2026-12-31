@@ -158,7 +158,7 @@ La plantilla es Villa Raspadura (VIA-01…05), que se replica en las demás prov
   - el monstruo, en `data/rpg/enemies.json`;
   - el botín, en `data/rpg/loot.json`;
   - la conducta, en `data/rpg/tactics.json`;
-  - si es jefe, sus fases en `data/bosses.json` (`src/sim/bossPhases.ts`); si pelea protegido, sus pasos en `sellos` del mismo archivo (`src/sim/bossSeal.ts`).
+  - si es jefe, sus fases en `data/bosses.json` (`src/sim/bossPhases.ts`); si pelea protegido, sus pasos en `sellos` del mismo archivo (`src/sim/bossSeal.ts`), y el objeto que lo abre en `src/render/sealProps.ts`.
 - **Arte:**
   - modelo propio por familia en `assets/models/<id>.glb`, con `scripts/blender/<id>.py` y `validar_<id>.py`, y su registro en `data/assets.json`;
   - retrato de bestiario en `assets/portraits/enemigo_<id>.png`.

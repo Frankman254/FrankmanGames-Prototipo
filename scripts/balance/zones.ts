@@ -80,7 +80,7 @@ export function runZoneWithSession(
 ): ZoneRun {
     assertFiniteSimulationLimit(o.limit);
     const d = openField(data);
-    const w = new World(d, { encounter: false, character: s.character, seed });
+    const w = new World(d, { encounter: false, character: s.character, seed, seals: false });
     s.attach(w);
     w.player.pos = { ...FIELD_CENTER };
     w.player.prevPos = { ...FIELD_CENTER };

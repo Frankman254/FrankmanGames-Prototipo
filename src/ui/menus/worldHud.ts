@@ -51,7 +51,7 @@ export interface BossView {
     maxHealth: number;
     enraged?: boolean;
     /** Su protección, si tiene: qué hay que hacer para abrirla o cuánto le queda abierta. */
-    seal?: { sealed: boolean; text: string; done: number; total: number; openLeft: number } | null;
+    seal?: { sealed: boolean; leak: number; text: string; done: number; total: number; openLeft: number } | null;
 }
 
 export class BossBar {
@@ -89,7 +89,7 @@ export class BossBar {
         if (!s) return;
         const count = s.total > 1 ? ` · ${s.done}/${s.total}` : '';
         const text = s.sealed
-            ? `${tr('Protegido')} · ${tr(s.text)}${count}`
+            ? `${s.leak > 0 ? tr('Casi no le entra el daño') : tr('Protegido')} · ${tr(s.text)}${count}`
             : trf('¡Sin protección! Pégale ahora: {n} s', { n: Math.ceil(s.openLeft) });
         if (this.seal.textContent !== text) this.seal.textContent = text;
     }
@@ -194,9 +194,7 @@ export class WorldInfo {
         this.coordsEl.textContent = trf('[{x}, {y}]', { x: v.coords[0], y: v.coords[1] });
         const bandLabel = v.band ?? '';
         const bandRange = /^niv\. (\d+)–(\d+)$/.exec(bandLabel);
-        const band = bandRange
-            ? levelBand(+bandRange[1]!, +bandRange[2]!)
-            : tr(bandLabel);
+        const band = bandRange ? levelBand(+bandRange[1]!, +bandRange[2]!) : tr(bandLabel);
         this.zoneEl.textContent = v.zone
             ? tr(v.zone) + (v.band ? trf(' · {band}', { band }) : '')
             : tr('Tierras salvajes');
@@ -240,7 +238,11 @@ export class CombatBar {
             this.list.appendChild(
                 h(
                     `div.cb-enemy.${diffClass(g.diff)}${g.casting ? '.casting' : ''}` as 'div',
-                    { title: trf('{name} · nivel {level}', { name: g.name, level: g.level }) + (g.count > 1 ? trf(' · {band}', { band: `${g.count} iguales` }) : '') },
+                    {
+                        title:
+                            trf('{name} · nivel {level}', { name: g.name, level: g.level }) +
+                            (g.count > 1 ? trf(' · {band}', { band: `${g.count} iguales` }) : ''),
+                    },
                     h(
                         'div.cb-head',
                         null,

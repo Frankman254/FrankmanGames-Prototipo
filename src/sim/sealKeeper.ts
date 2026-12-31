@@ -1,7 +1,7 @@
 // Lleva la protección de los jefes que pelean ahora (`bossSeal.ts`): la crea al empezar la pelea, pone
 // sus objetos y guardias, y la olvida si el jefe cae o vuelve a su sitio. Sin DOM ni Babylon.
 import type { Vec2 } from '../core/vec2';
-import { BOSS_SEALS, BossSeal, sealSpots, type SealDef, type SealKind, type SealObject } from './bossSeal';
+import { BOSS_SEALS, BossSeal, sealOf, sealSpots, type SealDef, type SealKind, type SealObject } from './bossSeal';
 import type { Enemy, EnemySystem } from './enemies';
 import type { GameEvent } from './events';
 import type { NavGrid } from './navGrid';
@@ -14,6 +14,8 @@ export interface SealHost {
     players(): Vec2[];
     /** Pone `count` guardias alrededor del jefe y devuelve sus ids. */
     spawnGuards(boss: Enemy, archetype: string, count: number, distance: number): number[];
+    /** Deja al jefe sin moverse ni actuar unos segundos. */
+    stun(boss: Enemy, seconds: number): void;
     emit(e: GameEvent): void;
 }
 
@@ -21,6 +23,8 @@ export interface SealHost {
 export interface SealView {
     enemyId: number;
     sealed: boolean;
+    /** Parte del daño que le entra protegido (0 = ninguna). */
+    leak: number;
     text: string;
     kind: SealKind;
     done: number;
@@ -39,9 +43,10 @@ export class SealKeeper {
         private readonly defs: ReadonlyMap<string, SealDef> = BOSS_SEALS,
     ) {}
 
-    /** ¿Este enemigo no recibe daño ahora? */
-    isSealed(enemyId: number): boolean {
-        return this.live.get(enemyId)?.seal.sealed ?? false;
+    /** Parte del daño que recibe este enemigo ahora: 0 si no le entra nada, 1 si está abierto o no es de estos. */
+    damageShare(enemyId: number): number {
+        const seal = this.live.get(enemyId)?.seal;
+        return seal?.sealed ? (seal.def.deja ?? 0) : 1;
     }
 
     /** Un ataque avisado de un enemigo acaba de caer. */
@@ -54,7 +59,7 @@ export class SealKeeper {
 
     tick(dt: number): void {
         for (const e of this.host.enemies.list) {
-            const def = this.defs.get(e.def.id);
+            const def = sealOf(e, this.defs);
             if (!def) continue;
             const fighting = e.state !== 'idle' && e.state !== 'dead' && !e.returning;
             const cur = this.live.get(e.id);
@@ -71,6 +76,7 @@ export class SealKeeper {
                 blows: this.blows.get(e.id) ?? [],
                 guards: entry.guards.filter((id) => this.alive(id)).length,
             });
+            if (what === 'open' && def.aturde) this.host.stun(e, def.aturde);
             if (what) this.host.emit({ type: 'bossSeal', enemyId: e.id, state: what });
         }
         for (const id of this.live.keys()) if (!this.host.enemies.get(id)) this.forget(id);
@@ -81,6 +87,7 @@ export class SealKeeper {
         return [...this.live].map(([enemyId, { seal }]) => ({
             enemyId,
             sealed: seal.sealed,
+            leak: seal.def.deja ?? 0,
             text: seal.step.texto,
             kind: seal.step.tipo,
             done: seal.done,

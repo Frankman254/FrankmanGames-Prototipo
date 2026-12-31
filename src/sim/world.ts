@@ -187,6 +187,8 @@ interface RewindMark {
 export interface WorldOptions {
     /** Poner los enemigos de `data/encounter.json` (por defecto sí). */
     encounter?: boolean;
+    /** `false`: jefes sin protección, para medir daño con jugadores simulados que no saben abrirla. */
+    seals?: boolean;
     /** Semilla del RNG (por defecto la de `data/loadtest.json`). */
     seed?: number;
     /** Personaje de la sesión; si falta, uno nuevo de la clase por defecto. */
@@ -528,13 +530,18 @@ export class World implements SessionWorld {
                       },
                       new Rng((opts.seed ?? data.loadTest.seed) ^ 0x2e70),
                   );
-        this.seals = shared
+        this.seals = shared || opts.seals === false
             ? null
             : new SealKeeper({
                   grid: this.grid,
                   enemies: this.enemies,
                   players: () => this.slots.filter((s) => s.player.alive).map((s) => s.player.pos),
                   spawnGuards: (boss, archetype, count, distance) => this.spawnGuards(boss, archetype, count, distance),
+                  stun: (boss, seconds) => {
+                      const def = data.rpg.statuses.stunned;
+                      const actor = this.enemyActor(boss);
+                      if (def) this.applyStatus(actor, actor, def, seconds);
+                  },
                   emit: (e) => this.events.push(e),
               });
         this.fishingManager = new FishingManager(this.makeFishingHost());
@@ -1653,7 +1660,7 @@ export class World implements SessionWorld {
         if (a instanceof Character && a.spectral.active) return true;
         // REB-18: el jefe con el nido cerrado no recibe daño mientras vivan sus guardianes.
         if (a instanceof EnemyActor) {
-            if (this.seals?.isSealed(a.id)) return true;
+            if (this.seals?.damageShare(a.id) === 0) return true;
             const st = this.bossStates.get(a.id);
             if (st && bossIsImmune(COMEJENAL_MAYOR_BOSS, st)) return true;
         }
@@ -1712,7 +1719,9 @@ export class World implements SessionWorld {
         const weathered = this.weatherScaled(scaled, hit.element, target.pos);
         // La reacción se decide antes del daño porque multiplica este mismo golpe (creador, 2026-12-31).
         const reaction = reflexive ? null : this.reactionOf(source, target, hit.element, tag);
-        const gain = boost * (reaction?.damageMultiplier ?? 1);
+        // Los jefes con media protección dejan pasar parte del golpe hasta que se abren.
+        const share = target instanceof EnemyActor ? (this.seals?.damageShare(target.id) ?? 1) : 1;
+        const gain = boost * share * (reaction?.damageMultiplier ?? 1);
         const amount = gain === 1 ? weathered : Math.round(weathered * gain);
         const event: Extract<GameEvent, { type: 'damage' }> = {
             type: 'damage',

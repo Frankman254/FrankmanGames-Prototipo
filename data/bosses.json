@@ -5,7 +5,7 @@
     "comejenal_mayor": { "encendido": false, "zona": "sabanas_comejenal", "x": 380, "y": 90, "nivel": 10 }
   },
   "sellos": {
-    "_nota": "Creador, 2026-12-31: «los jefes no tienen mecanicas unicas […] algunos deberian tener invulnerabilidad y un metodo de quitarsela por cierto tiempo». PROPUESTA: cada jefe de aquí pelea protegido; `pasos` son sus formas de abrirlo, en orden y en ciclo. Al cumplir el paso queda abierto `abiertoSegundos` y luego se vuelve a proteger. Si pasan `rendirseSegundos` sin lograrlo se abre solo la mitad del tiempo, para que nadie se quede atascado. tocar = pasar por encima de los objetos (`enOrden`: solo se enciende uno cada vez); golpe = que un ataque avisado del propio jefe caiga sobre el objeto; arrastrar = que el jefe se quede `segundos` junto al objeto; guardias = tumbar a los que llama.",
+    "_nota": "Creador, 2026-12-31: «los jefes no tienen mecanicas unicas […] algunos deberian tener invulnerabilidad y un metodo de quitarsela por cierto tiempo». PROPUESTA: cada jefe de aquí pelea protegido; `pasos` son sus formas de abrirlo, en orden y en ciclo. Al cumplir el paso queda abierto `abiertoSegundos` y luego se vuelve a proteger. Si pasan `rendirseSegundos` sin lograrlo se abre solo la mitad del tiempo, para que nadie se quede atascado. tocar = pasar por encima de los objetos (`enOrden`: solo se enciende uno cada vez); golpe = que un ataque avisado del propio jefe caiga sobre el objeto; arrastrar = que el jefe se quede `segundos` junto al objeto; guardias = tumbar a los que llama. `deja` = parte del daño que le entra protegido (0 si falta); `aturde` = segundos sin moverse al abrirse; `soloGuardian` = en el campo pelea sin protección.",
     "frio_guardian": {
       "abiertoSegundos": 20,
       "rendirseSegundos": 40,
@@ -33,6 +33,89 @@
         { "tipo": "tocar", "objeto": "farol", "cantidad": 3, "puestos": 3, "distancia": 7, "texto": "Enciende los faroles" },
         { "tipo": "golpe", "objeto": "campana", "cantidad": 1, "puestos": 3, "distancia": 5.5, "texto": "Haz que su propio ataque toque una campana" },
         { "tipo": "guardias", "guardia": "nav_tamborero", "cantidad": 2, "distancia": 4, "texto": "Calla a sus parranderos" }
+      ]
+    },
+    "crypt_warden": {
+      "abiertoSegundos": 18,
+      "rendirseSegundos": 30,
+      "deja": 0.4,
+      "soloGuardian": true,
+      "pasos": [{ "tipo": "tocar", "objeto": "cirio", "cantidad": 3, "puestos": 3, "distancia": 6, "texto": "Enciende los cirios para que la luz lo alcance" }]
+    },
+    "night_sato": {
+      "abiertoSegundos": 18,
+      "rendirseSegundos": 30,
+      "deja": 0.4,
+      "soloGuardian": true,
+      "pasos": [{ "tipo": "arrastrar", "objeto": "farol", "cantidad": 1, "puestos": 3, "distancia": 6, "segundos": 1, "texto": "Llévalo hasta un farol: a la luz pierde su sombra" }]
+    },
+    "juguete_rey": {
+      "abiertoSegundos": 18,
+      "rendirseSegundos": 35,
+      "deja": 0.25,
+      "pasos": [{ "tipo": "golpe", "objeto": "tinaja", "cantidad": 1, "puestos": 3, "distancia": 5.5, "texto": "Haz que rompa una tinaja: el agua ablanda su barro" }]
+    },
+    "pascua_mayor": {
+      "abiertoSegundos": 18,
+      "rendirseSegundos": 35,
+      "pasos": [{ "tipo": "tocar", "objeto": "regalo", "cantidad": 4, "puestos": 4, "distancia": 7, "texto": "Recoge los regalos que se robó" }]
+    },
+    "chame_grandcrab": {
+      "abiertoSegundos": 18,
+      "rendirseSegundos": 40,
+      "deja": 0.25,
+      "pasos": [{ "tipo": "arrastrar", "objeto": "nasa", "cantidad": 1, "puestos": 3, "distancia": 7, "segundos": 1.2, "texto": "Llévalo hasta una nasa para trabarle las tenazas" }]
+    },
+    "boquete_foreman": {
+      "abiertoSegundos": 18,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "guardias", "guardia": "boquete_picker", "cantidad": 2, "distancia": 4, "texto": "Tumba a sus dos peones" }]
+    },
+    "cerropunta_boar": {
+      "abiertoSegundos": 15,
+      "rendirseSegundos": 40,
+      "aturde": 2.5,
+      "pasos": [{ "tipo": "golpe", "objeto": "roca", "cantidad": 1, "puestos": 3, "distancia": 5.5, "texto": "Ponte junto a una roca y que se estrelle contra ella" }]
+    },
+    "la_espeja": {
+      "abiertoSegundos": 15,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "golpe", "objeto": "espejo", "cantidad": 2, "puestos": 4, "distancia": 5, "texto": "Haz que rompa dos espejos con su propio baile" }]
+    },
+    "baru_elder": {
+      "abiertoSegundos": 16,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "tocar", "objeto": "fumarola", "cantidad": 4, "puestos": 4, "distancia": 7, "enOrden": true, "texto": "Tapa las fumarolas según se enciendan" }]
+    },
+    "darien_harpy": {
+      "abiertoSegundos": 15,
+      "rendirseSegundos": 40,
+      "aturde": 2,
+      "pasos": [{ "tipo": "tocar", "objeto": "nido", "cantidad": 3, "puestos": 3, "distancia": 7, "texto": "Sacude sus nidos para que baje a defenderlos" }]
+    },
+    "bocas_captain": {
+      "abiertoSegundos": 16,
+      "rendirseSegundos": 40,
+      "aturde": 2,
+      "pasos": [{ "tipo": "golpe", "objeto": "barril", "cantidad": 2, "puestos": 4, "distancia": 5.5, "texto": "Haz que reviente dos barriles de pólvora con sus golpes" }]
+    },
+    "perlas_shark": {
+      "abiertoSegundos": 16,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "arrastrar", "objeto": "ancla", "cantidad": 1, "puestos": 3, "distancia": 7, "segundos": 1.2, "texto": "Llévalo hasta un ancla para que se enrede en su cadena" }]
+    },
+    "fortuna_titan": {
+      "abiertoSegundos": 16,
+      "rendirseSegundos": 40,
+      "pasos": [{ "tipo": "tocar", "objeto": "valvula", "cantidad": 3, "puestos": 3, "distancia": 7, "enOrden": true, "texto": "Abre las compuertas en orden para vaciarlo" }]
+    },
+    "ancon_driver": {
+      "abiertoSegundos": 15,
+      "rendirseSegundos": 40,
+      "aturde": 2,
+      "pasos": [
+        { "tipo": "golpe", "objeto": "poste", "cantidad": 1, "puestos": 3, "distancia": 5.5, "texto": "Ponte junto a un poste y que choque contra él" },
+        { "tipo": "guardias", "guardia": "ancon_pavo", "cantidad": 2, "distancia": 4, "texto": "Baja a sus dos pasajeros" }
       ]
     }
   },

@@ -11,7 +11,7 @@ import {
 } from '../rpg/challenges';
 import type { ItemInstance } from '../rpg/contracts';
 import type { EnemyActor } from '../rpg/enemy';
-import { BOSS_SEALS } from './bossSeal';
+import { sealOf } from './bossSeal';
 import type { Enemy, EnemySystem } from './enemies';
 import type { GameEvent } from './events';
 
@@ -71,7 +71,7 @@ export class ChallengeKeeper {
         if (!active) return;
         const foes = this.host.enemies.list.filter(fighting);
         if (!this.run) {
-            const boss = foes.some((e) => e.guardian || BOSS_SEALS.has(e.def.id));
+            const boss = foes.some((e) => e.guardian || sealOf(e) !== undefined);
             const ids = pickChallenges(this.rng, foes.length, boss, this.host.usableSpells(), this.last);
             if (ids.length === 0) return;
             this.last = ids;

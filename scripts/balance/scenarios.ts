@@ -207,7 +207,7 @@ export function runScenario(data: GameData, spec: RunSpec): RunResult {
         for (const id of spec.hotbar) if (id && !book.known.has(id)) book.learn(id);
         spec.hotbar.forEach((id, i) => (book.hotbar[i] = id));
     }
-    const w = new World(d, { encounter: arena, character: s.character, seed: spec.seed });
+    const w = new World(d, { encounter: arena, character: s.character, seed: spec.seed, seals: false });
     s.attach(w);
     if (!arena) {
         w.player.pos = { ...FIELD_CENTER };

@@ -448,3 +448,9 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Palabras:** «si subelo rey deben dar mas bonus los de 8 piezas pero no a dar 2 pa y 2pm como equivalencia. listo rey ahora basado en la bliblia para que el juego quede pro, vamos a desarrollar bien los contenidos mapas y mecanicas, ya que actualmente los jefes no tienen mecanicas unicas como en dofus u otros juegos y solo es pegar y pegar y deberian algunos tener ivulnerabilidad y tener un metodo de quitarsela por cierto tiempo, ademas agregar retos a los combates para incentivar al jugador en que jugar por jugar no es lo mismo que jugar lindo se gana mas. los retos deben multiplicar el % de drop y de xp ganada. ademas hay bichos en la isla de navidad que no dropean partes de set revisa los nuevos bichos si tienen drop en el bestiadario».
 - **Cómo se tradujo:** más daño en los conjuntos de 8 sin tocar su recurso ni su velocidad (EQ-FULL-02); cinco jefes protegidos (JEFE-SELLO-01); seis retos (RETO-01); piezas en los bichos que no soltaban (BOTIN-NAV-01).
 - Las cifras, los pasos de cada jefe y los nombres de los retos son `PROPUESTA`.
+
+## Decisión del creador (2026-12-31): zonas viejas
+
+- **Palabras:** «Zonas viejas», a la pregunta «¿Qué hago ahora: botín y jefes de las zonas viejas, o mapas?». Los mapas van después.
+- **Cómo se tradujo:** piezas de conjunto de Chame a Ancón (BOTIN-ZONAS-01) y mecánica para los jefes que faltaban (JEFE-SELLO-02).
+- Las cifras, los pasos y los textos son `PROPUESTA`.

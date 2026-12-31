@@ -17,7 +17,7 @@ import { CHASER_RENDER_MODES } from './render/chaserView';
 import { GridView } from './render/gridView';
 import { LootView } from './render/lootView';
 import { SealView } from './render/sealView';
-import { BOSS_SEALS } from './sim/bossSeal';
+import { sealOf } from './sim/bossSeal';
 import { NpcView } from './render/npcView';
 import { WaterView } from './render/waterView';
 import { GatherView, type GatherPick } from './render/gatherView';
@@ -2909,7 +2909,7 @@ function bossEnemy(): (typeof world.enemies.list)[number] | undefined {
     const p = world.player.pos;
     return world.enemies.list.find(
         (e) =>
-            (e.guardian || BOSS_SEALS.has(e.def.id) || e.def.id === COMEJENAL_MAYOR_LAIR.archetype) &&
+            (e.guardian || sealOf(e) || e.def.id === COMEJENAL_MAYOR_LAIR.archetype) &&
             e.state !== 'dead' &&
             ((e.state !== 'idle' && !e.returning) || Math.hypot(e.pos.x - p.x, e.pos.y - p.y) < BOSS_BAR_RANGE),
     );

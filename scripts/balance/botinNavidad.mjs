@@ -26,7 +26,8 @@ function table(note, base, gear, perKill, change = {}) {
     const t = { ...base, ...change };
     // BAL-RECURSO: todos sueltan el tónico de recurso al menos una de cada diez veces, también los jefes.
     const plain = t.entries
-        .filter((e) => !gear.some((g) => g.id === e.itemId))
+        // Las piezas de conjunto que la zona de partida ganó después (`botinZonas.mjs`) no se heredan.
+        .filter((e) => !gear.some((g) => g.id === e.itemId) && !items[e.itemId].setId)
         .map((e) => (e.itemId === 'resource_tonic' && perKill > 0.5 ? { ...e, weight: 3 } : e));
     const share = (1 - (1 - perKill) ** (1 / t.rolls)) / t.chance;
     const total = (plain.reduce((a, e) => a + heft(e), 0) * share) / (1 - share);

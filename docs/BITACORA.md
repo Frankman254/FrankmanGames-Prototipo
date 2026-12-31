@@ -2,6 +2,32 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · JEFE-SELLO-02 y BOTIN-ZONAS-01: jefes y botín de las zonas viejas (Claude coordinador)
+
+| Jefe | Cómo se abre |
+|---|---|
+| El Sacristán Sin Cabeza | encender tres cirios (deja pasar 40 % del daño) |
+| Sato Aullador de Medianoche | llevarlo a la luz de un farol (deja pasar 40 %) |
+| Rey de Barro | que rompa una tinaja de agua (deja pasar 25 %) |
+| Cangrejo Abuelo | llevarlo hasta una nasa (deja pasar 25 %) |
+| Diablo Mayor de la Pascua | recoger los cuatro regalos robados |
+| Capataz del Cafetal | tumbar a sus dos peones |
+| Saíno Mayor de la Fría | que se estrelle contra una roca; queda aturdido |
+| La Diablica Espejo | que rompa dos espejos |
+| Gran Jaguar del Barú | tapar cuatro fumarolas en orden |
+| Águila Harpía Real | sacudir sus tres nidos; queda aturdida |
+| Capitán Calipso | que reviente dos barriles; queda aturdido |
+| Tiburón Martillo Patrón | llevarlo hasta un ancla |
+| Coloso del Embalse | abrir tres compuertas en orden |
+| El Chofer Sin Frenos | que choque contra un poste (queda aturdido) o bajar a sus dos pasajeros |
+
+- Quedan abiertos de 15 a 18 s. Si no lo logras en 30–40 s, se abren solos la mitad.
+- **Botín.** Cada zona suelta conjuntos de su decena de nivel: 10 % más por muerte en los comunes y 35 % en los jefes. Boquete recibe menos porque solo hay una pieza nueva de nivel 20 a 29. Los conjuntos de 132 a 192 que no caían van a la isla de Navidad.
+- **Medidas de balance.** Los jugadores simulados de `zones.ts` y `scenarios.ts` pelean contra jefes sin protección, porque no saben abrirla: miden daño, no la duración real del jefe.
+- **Pruebas.** Cada jefe se abre en la prueba haciendo lo que pide su texto. En Electron se vieron los catorce y se abrieron Saíno, Rey de Barro y Sacristán. Capturas en `work/claude-lote29/qa/shots/` (`hoja_z*.jpg`, `hoja_r.jpg`, `bestiario_viejo.jpg`).
+- **Hallazgo.** Remolino de agua pide unos 12,6 s de enfriamiento y tiene 7; está en `ACCIONES_CREADOR.md`.
+- **Corrección.** La entrega anterior llamó «Alguacil» al Sacristán Sin Cabeza.
+
 ## 2026-12-31 · JEFE-SELLO-01, RETO-01, BOTIN-NAV-01 y EQ-FULL-02: jefes que se abren, retos y botín (Claude coordinador)
 
 - **Jefes.** Mientras están protegidos llevan una burbuja, la barra de vida se pone azul y el texto dice qué hacer.

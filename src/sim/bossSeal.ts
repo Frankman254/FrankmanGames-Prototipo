@@ -7,7 +7,25 @@ import type { Vec2 } from '../core/vec2';
 import { shapeHitsCircle, type PlacedShape } from './shapes';
 
 export type SealKind = 'tocar' | 'golpe' | 'arrastrar' | 'guardias';
-export type SealProp = 'fogon' | 'campana' | 'bombillo' | 'farol';
+const PROPS = [
+    'fogon',
+    'campana',
+    'bombillo',
+    'farol',
+    'cirio',
+    'tinaja',
+    'regalo',
+    'nasa',
+    'roca',
+    'fumarola',
+    'espejo',
+    'nido',
+    'barril',
+    'ancla',
+    'valvula',
+    'poste',
+] as const;
+export type SealProp = (typeof PROPS)[number];
 
 export interface SealStepDef {
     tipo: SealKind;
@@ -29,6 +47,12 @@ export interface SealStepDef {
 export interface SealDef {
     abiertoSegundos: number;
     rendirseSegundos: number;
+    /** Parte del daño que le entra protegido (0 = ninguna). */
+    deja?: number;
+    /** Segundos que queda aturdido al abrirse por haber cumplido el paso. */
+    aturde?: number;
+    /** Solo pelea protegido como guardián de un piso: en el campo es un bicho más. */
+    soloGuardian?: boolean;
     pasos: SealStepDef[];
 }
 
@@ -48,7 +72,6 @@ export const SEAL_BLOW_GRACE = 1.5;
 export const SEAL_DRAG_REACH = 1.2;
 
 const KINDS: readonly SealKind[] = ['tocar', 'golpe', 'arrastrar', 'guardias'];
-const PROPS: readonly SealProp[] = ['fogon', 'campana', 'bombillo', 'farol'];
 
 export function parseSeals(raw: Record<string, unknown>): Map<string, SealDef> {
     const out = new Map<string, SealDef>();
@@ -60,6 +83,8 @@ export function parseSeals(raw: Record<string, unknown>): Map<string, SealDef> {
         };
         const positive = (n: unknown): boolean => typeof n === 'number' && Number.isFinite(n) && n > 0;
         if (!positive(def.abiertoSegundos) || !positive(def.rendirseSegundos)) bad('los segundos deben ser positivos');
+        if (def.deja !== undefined && !(def.deja >= 0 && def.deja < 1)) bad('«deja» va de 0 a menos de 1');
+        if (def.aturde !== undefined && !positive(def.aturde)) bad('«aturde» debe ser positivo');
         if (!Array.isArray(def.pasos) || def.pasos.length === 0) bad('necesita al menos un paso');
         for (const p of def.pasos) {
             if (!KINDS.includes(p.tipo)) bad(`tipo desconocido «${p.tipo}»`);
@@ -81,6 +106,15 @@ export function parseSeals(raw: Record<string, unknown>): Map<string, SealDef> {
 export const BOSS_SEALS: ReadonlyMap<string, SealDef> = parseSeals(
     (bossesJson as { sellos: Record<string, unknown> }).sellos,
 );
+
+/** La protección con la que pelea este enemigo, si tiene. */
+export function sealOf(
+    e: { def: { id: string }; guardian: boolean },
+    defs: ReadonlyMap<string, SealDef> = BOSS_SEALS,
+): SealDef | undefined {
+    const def = defs.get(e.def.id);
+    return def?.soloGuardian && !e.guardian ? undefined : def;
+}
 
 /** Lo que pasa en el mundo en este tic. */
 export interface SealInput {
