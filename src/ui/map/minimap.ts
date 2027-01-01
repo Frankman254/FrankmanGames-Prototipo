@@ -8,7 +8,7 @@
 import { language, tr } from '../../i18n';
 import type { KeyValueStore } from '../menus/saveStore';
 import { interiorPixels, type InteriorColors, type InteriorGrid } from './interiorMap';
-import { h, setTranslatedAttribute } from '../menus/dom';
+import { h, setHidden, setTranslatedAttribute } from '../menus/dom';
 import {
     FogLayer,
     drawBackdrop,
@@ -263,10 +263,10 @@ export class Minimap {
     /** JL-103: actualizar la etiqueta del modo de cámara. */
     setCameraModeLabel(label: string | null, visible: boolean): void {
         if (visible && label) {
-            this.cameraModeLabel.hidden = false;
+            setHidden(this.cameraModeLabel, false);
             this.cameraModeLabel.textContent = label;
         } else {
-            this.cameraModeLabel.hidden = true;
+            setHidden(this.cameraModeLabel, true);
         }
     }
 

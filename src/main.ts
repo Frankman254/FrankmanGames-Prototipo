@@ -70,7 +70,7 @@ import { devVisual, onDevVisual } from './render/devVisual';
 import type { LockMode } from './sim/lock';
 import { CastInput, CAST_MODES, CAST_MODE_NAMES } from './sim/castModes';
 import { CAST_BLOCK_TEXT } from './sim/combat';
-import { button } from './ui/menus/dom';
+import { button, setHidden } from './ui/menus/dom';
 import { hotbarIndex } from './ui/menus/keybindings';
 import { accessState, onSpellAccess, spellAccess } from './ui/spellAccess';
 import { layoutTopStack } from './ui/menus/topStack';
@@ -1790,8 +1790,14 @@ const benchRunner = createBench(
     { humansOnly: benchHumansOnly, assets: benchAssets, counts: benchCounts },
 );
 
+/** WIN-04: cómo usa Chromium la tarjeta (solo en la ventana de escritorio). */
+const chromiumGpu = async (): Promise<string> => 
+    (await (
+        window as unknown as { frankmanDesktop?: { gpuStatus?(): Promise<string> } }
+    ).frankmanDesktop?.gpuStatus?.()) ?? '';
+
 // Opciones › Gráficos › «Medir este PC» (WIN-03): el medidor se carga solo si se pide.
-window.addEventListener(PC_PROBE_EVENT, () => void import('./dev/pcProbe').then((m) => m.runPcProbe(view)));
+window.addEventListener(PC_PROBE_EVENT, () => void import('./dev/pcProbe').then((m) => m.runPcProbe(view, chromiumGpu)));
 
 // Acceso de depuración desde la consola (sólo en `npm run dev`).
 if (import.meta.env.DEV) {
@@ -2597,7 +2603,7 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
             world.character.spectral.rememberFloor(crypt.floor);
         }
     }
-    spectralGuide.hidden = !world.character.spectral.active || !world.player.alive;
+    setHidden(spectralGuide, !world.character.spectral.active || !world.player.alive);
     if (!spectralGuide.hidden)
         spectralText.textContent =
             tr('Forma espectral · Busca ') +

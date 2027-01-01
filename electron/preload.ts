@@ -4,6 +4,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 const desktopBridge = {
     setFullScreen: (on: boolean): void => ipcRenderer.send('window:fullscreen', on === true),
     isFullScreen: (): Promise<boolean> => ipcRenderer.invoke('window:isfullscreen'),
+    gpuStatus: (): Promise<string> => ipcRenderer.invoke('window:gpu-status'),
     setWindowSize: (width: number, height: number): void => ipcRenderer.send('window:size', width, height),
 };
 

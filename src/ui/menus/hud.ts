@@ -11,7 +11,7 @@ import type { HotbarSlotState, ItemInstance, QuickUseKind } from '../../rpg/cont
 import { itemTip, type UiContext } from './context';
 import { Vitals } from './vitals';
 import { XpBar } from './xpBar';
-import { h, clear } from './dom';
+import { h, clear, setAttributeIfChanged, setHidden } from './dom';
 import { dropAttr } from './drag';
 import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
 import { finalPower } from './characterLogic';
@@ -647,7 +647,7 @@ export class GameHud {
         this.levelBadge.textContent = String(p.level);
         this.vitals.update(p);
         this.xpBar.update();
-        this.pointsDot.hidden = p.unspentStatPoints <= 0;
+        setHidden(this.pointsDot, p.unspentStatPoints <= 0);
 
         // Barra de hechizos.
         const book = s.spellbook();
@@ -718,7 +718,8 @@ export class GameHud {
                 pot.icon.innerHTML = def ? itemIcon(def) : '';
                 pot.root.classList.toggle('empty', !def);
             }
-            pot.root.setAttribute(
+            setAttributeIfChanged(
+                pot.root,
                 'aria-label',
                 trf('Poción rápida: {name}; tecla {key}', {
                     name: id

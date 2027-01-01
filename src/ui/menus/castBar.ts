@@ -1,5 +1,5 @@
 // Barrita de preparación del jugador (creador, 2026-12-30): qué hechizo se está cargando y cuánto le falta.
-import { h } from './dom';
+import { h, setHidden } from './dom';
 
 export interface CastView {
     name: string;
@@ -19,7 +19,7 @@ export class CastBar {
     }
 
     update(c: CastView | null): void {
-        this.el.hidden = !c;
+        setHidden(this.el, !c);
         if (!c) return;
         this.name.textContent = c.name;
         this.el.style.setProperty('--cast', c.color);

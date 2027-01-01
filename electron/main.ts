@@ -87,6 +87,15 @@ function createWindow(): void {
         if (event.sender === win.webContents) return win.isFullScreen();
         return false;
     });
+    // WIN-04: para «Medir este PC»: qué hace la tarjeta y qué se queda en el procesador.
+    ipcMain.handle('window:gpu-status', async (event): Promise<string> => {
+        if (event.sender !== win.webContents) return '';
+        const f = app.getGPUFeatureStatus();
+        const info = (await app.getGPUInfo('basic')) as { gpuDevice?: { vendorId: number; active?: boolean }[] };
+        const cards = (info.gpuDevice ?? []).map((g) => `${g.vendorId.toString(16)}${g.active ? '*' : ''}`);
+        const hz = Math.round(screen.getDisplayMatching(win.getBounds()).displayFrequency);
+        return `juntar capas ${f.gpu_compositing} · pintar ${f.rasterization} · lienzo ${f['2d_canvas']} · tarjetas ${cards.join(' ')} · pantalla ${hz} Hz`;
+    });
     ipcMain.on('window:size', (event, width: unknown, height: unknown) => {
         if (event.sender !== win.webContents || !WINDOW_SIZES.has(`${String(width)}x${String(height)}`)) return;
         if (win.isFullScreen()) return;

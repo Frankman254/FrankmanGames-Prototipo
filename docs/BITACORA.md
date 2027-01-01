@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · WIN-04: la interfaz en Windows (Claude coordinador)
+
+Medida del creador en su PC (RTX 3080, 3440×1369): normal 22,1 ms; sin interfaz 11,3; sin dibujar el mundo 16,5; sombras, faroles, animaciones, partículas y resolución ahorran entre 0,2 y 1,4.
+
+En el Mac el cálculo del mundo ocupa 0,07–0,09 ms de unos 10: no es falta de servidor. Ocultar la interfaz allí no ahorra nada medible, y Chromium no la repinta estando quieto. El coste de Windows apunta a juntar las capas de la interfaz con el lienzo del juego; es una hipótesis sin comprobar.
+
+Cambios: seis piezas se reescribían en cada fotograma sin cambiar (pociones, punto de características, barra de jefe, barra de preparación, guía espectral y modo de cámara). Ahora solo se escribe lo que cambia: los repasos de estilo bajan de 2,34 a 0,46 por fotograma. El medidor apaga la interfaz pieza a pieza y añade cómo usa Chromium la tarjeta y los hercios de la pantalla. Evidencia: `work/claude-lote29/qa/ui2.js`, `ui3.js`, `ui5.js`, `ui7.js` y `shots/win4_m.jpg`.
+
 ## 2026-12-31 · MAPA-SITIOS-02: el corotú solo y el árbol madre (Claude coordinador)
 
 Dos lugares más con el sistema de MAPA-SITIOS-01, en la zona de los primeros niveles: por eso la guardia es de tres y no de cuatro. El corotú cae en la Sabana de los Gallotes, así que lo cuidan gallotes; su cofre escondido queda en la zona vecina y se declara en el dato.

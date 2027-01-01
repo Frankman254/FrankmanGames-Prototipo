@@ -2,6 +2,20 @@
 import { tr } from '../../i18n';
 import { emitUiSound } from './uiSound';
 
+/** WIN-04: escribir aunque no cambie obliga a Chromium a repasar los estilos en cada fotograma. */
+export function setHidden(el: { hidden: boolean | string }, hidden: boolean): void {
+    if (el.hidden !== hidden) el.hidden = hidden;
+}
+
+/** WIN-04: como `setHidden`, para un atributo que se revisa en cada fotograma. */
+export function setAttributeIfChanged(
+    el: Pick<Element, 'getAttribute' | 'setAttribute'>,
+    key: string,
+    value: string,
+): void {
+    if (el.getAttribute(key) !== value) el.setAttribute(key, value);
+}
+
 type Child = Node | string | null | undefined | false;
 
 /** F07: texto original (español) de lo traducido al crear, para volver a traducirlo al cambiar de idioma. */

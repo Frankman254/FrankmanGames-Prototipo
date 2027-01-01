@@ -403,7 +403,7 @@ export function optionsModal(o: GameOptions, onChange: (o: GameOptions) => void,
                 h(
                     'div.opt-row.check',
                     null,
-                    h('span', { text: 'Qué frena el juego en este equipo (20 s)' }),
+                    h('span', { text: 'Qué frena el juego en este equipo (45 s)' }),
                     button('Medir', a.measurePc, 'small'),
                 ),
                 h('h4', { text: 'Detalle' }),

@@ -4,7 +4,7 @@
 // `main.ts` la alimenta cada fotograma con datos ya resueltos.
 import type { ChallengeView } from '../../rpg/challenges';
 import type { UiContext } from './context';
-import { h } from './dom';
+import { h, setHidden } from './dom';
 import { language, levelBand, tr, trf } from '../../i18n';
 import { ProgressBar } from './progressBar';
 
@@ -73,7 +73,7 @@ export class BossBar {
     }
 
     update(boss: BossView | null): void {
-        this.el.hidden = !boss;
+        setHidden(this.el, !boss);
         if (!boss) return;
         this.name.textContent = tr(boss.name);
         this.phase.textContent = tr(`${boss.phase}${boss.enraged ? ' · FURIA' : ''}`);

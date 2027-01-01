@@ -101,7 +101,7 @@ Solo lo que toca la rebanada del 1 al 10. Nada de esto frena el trabajo. Si algo
 - **Clic en el minimapa (MAPA-RUTA-01)**: haz clic en el minimapa para caminar hasta allí. La línea blanca de la ruta sale solo en el minimapa; en el mundo queda la marca del destino.
 - **La Cocuyera**: la cadena entera, de Chelo en la Fonda hasta el frasco del hada. Cuando estén PN1-26b y PN1-26c, también la llave, el guardián de la entrada y la salida.
 - **Rendimiento (WIN-02)**: lo primero, Villa Raspadura, que iba a 29 fps. En Windows, con `npm start` y en pantalla completa, por el pueblo y el campo. Anota dónde da tirones y cuánta memoria usa.
-- **Medidor (WIN-03)**: en Windows, `git pull origin master`, `npm ci` y `npm start`. Entra donde vaya lento, abre Opciones › Gráficos › «Qué frena el juego en este equipo» y pulsa Medir. No toques nada durante 20 segundos, pulsa Copiar y pega el texto en el chat.
+- **Medidor (WIN-03 y WIN-04)**: en Windows, `git pull origin master`, `npm ci` y `npm start`. Entra donde vaya lento, abre Opciones › Gráficos › «Qué frena el juego en este equipo» y pulsa Medir. No toques nada durante 45 segundos, pulsa Copiar y pega el texto en el chat. La primera medida (2026-12-31) señaló a la interfaz; la nueva versión dice qué pieza es (WIN-04).
 - **Hechizos libres (GCD-01)**: un ataque y enseguida una defensa o un movimiento; salen los dos.
 - **Barra de hechizos (HUD-ROJO-02/03, CLA-BAR1)**: ya no se pone roja al apuntar lejos.
 - **Creador de personaje (CLA-CR1)**: altura y complexión.

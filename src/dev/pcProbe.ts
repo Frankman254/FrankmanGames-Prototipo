@@ -59,6 +59,24 @@ async function sample(view: ArenaView, name: string): Promise<ProbeRow> {
     return { name, frame: median(frames), render: median(renders), gpu: gpu.length ? median(gpu) : null };
 }
 
+/** WIN-04: la interfaz, pieza a pieza: el minimapa es otro lienzo y el resto se reparte en capas. */
+const PIECES: [string, string][] = [
+    ['sin minimapa', '#menus .minimap'],
+    ['sin barra ni vida', '#menus .game-hud'],
+    ['sin chat', '#menus .chat'],
+    ['sin menú ni sitio', '#menus .sys-menu, #menus .world-info'],
+    ['sin datos de desarrollo', '#hud'],
+    ['solo sin menús', '#menus'],
+];
+
+function hide(selector: string): () => void {
+    const found = [...document.querySelectorAll<HTMLElement>(selector)];
+    // `visibility` y no `display`: el juego sigue revisando estas piezas y algunas cambian su propio `display`.
+    const old = found.map((e) => e.style.visibility);
+    for (const e of found) e.style.visibility = 'hidden';
+    return () => found.forEach((e, i) => (e.style.visibility = old[i]!));
+}
+
 /** Cada prueba apaga algo y devuelve cómo dejarlo como estaba. */
 function trials(view: ArenaView, keep: HTMLElement): [string, () => () => void][] {
     const { scene } = view;
@@ -76,6 +94,7 @@ function trials(view: ArenaView, keep: HTMLElement): [string, () => () => void][
                 return () => hidden.forEach((e, i) => (e.style.display = old[i]!));
             },
         ],
+        ...PIECES.map(([name, selector]): [string, () => () => void] => [name, () => hide(selector)]),
         [
             'mitad de resolución',
             () => {
@@ -137,7 +156,10 @@ function trials(view: ArenaView, keep: HTMLElement): [string, () => () => void][
 let running = false;
 
 /** Mide y enseña el resultado en un panel con botón de copiar. */
-export async function runPcProbe(view: ArenaView): Promise<string | null> {
+export async function runPcProbe(
+    view: ArenaView,
+    chromium: () => Promise<string> = async () => '',
+): Promise<string | null> {
     if (running) return null;
     running = true;
     const panel = document.createElement('div');
@@ -164,9 +186,10 @@ export async function runPcProbe(view: ArenaView): Promise<string | null> {
         await step('normal otra vez');
         const engine = view.scene.getEngine() as Engine;
         const { renderer } = engine.getGlInfo();
+        const system = await chromium().catch(() => '');
         const report = probeReport(
             rows,
-            `${renderer}\n${engine.getRenderWidth()}×${engine.getRenderHeight()} · mallas ${view.scene.getActiveMeshes().length} · bloques ${engine.supportsUniformBuffers ? 'sí' : 'no'}`,
+            `${system ? `${system}\n` : ''}${renderer}\n${engine.getRenderWidth()}×${engine.getRenderHeight()} · mallas ${view.scene.getActiveMeshes().length} · bloques ${engine.supportsUniformBuffers ? 'sí' : 'no'}`,
         );
         text.textContent = report;
         const copy = document.createElement('button');
