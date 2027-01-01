@@ -42,8 +42,16 @@ function setup(siteId: string, chestIndex = 0, at?: { x: number; y: number }) {
 }
 
 describe('MAPA-SITIOS-01 · dónde están', () => {
-    it('cada zona de Herrera tiene un hito, un cofre con guardia y uno escondido', () => {
-        expect(sites.sites.map((s) => s.zone).sort()).toEqual(['cane_pese', 'macanas', 'ocua', 'parrita', 'sarigua']);
+    it('cada zona con sitio tiene un hito, un cofre con guardia y uno escondido', () => {
+        expect(sites.sites.map((s) => s.zone).sort()).toEqual([
+            'canajagua',
+            'cane_pese',
+            'macanas',
+            'ocua',
+            'parrita',
+            'sabanas_gallotes',
+            'sarigua',
+        ]);
         for (const s of sites.sites) {
             expect(
                 s.chests.filter((c) => c.guards.length > 0),
@@ -53,7 +61,8 @@ describe('MAPA-SITIOS-01 · dónde están', () => {
                 s.chests.filter((c) => c.secret),
                 s.id,
             ).toHaveLength(1);
-            for (const p of [s, ...s.chests]) expect(zones.zoneAt(p)?.id, `${s.id} ${p.id}`).toBe(s.zone);
+            expect(zones.zoneAt(s)?.id, s.id).toBe(s.zone);
+            for (const c of s.chests) expect(zones.zoneAt(c)?.id, c.id).toBe(c.zone ?? s.zone);
         }
     });
 
@@ -120,6 +129,23 @@ describe('MAPA-SITIOS-01 · guardia y cofre', () => {
         expect(messages).toContain('Cofre del capataz: primero derrota a su guardia');
         expect(ch.sites.opened.size).toBe(0);
         expect(ids.every((id) => w.enemies.get(id)!.state !== 'idle')).toBe(true);
+    });
+
+    it.each(sites.sites.map((s) => s.id))('%s: sale su guardia con niveles de la zona y al caer se abre', (id) => {
+        const { w, chest, site, run, kill, ch } = setup(id);
+        run(0.1);
+        const ids = w.sites!.guardsOf(chest.id);
+        expect(ids.map((g) => w.enemies.get(g)!.def.id)).toEqual(chest.guards);
+        const zone = zones.get(chest.zone ?? site.zone)!;
+        for (const g of ids) {
+            expect(w.enemies.get(g)!.level).toBeGreaterThanOrEqual(zone.levelMin);
+            expect(w.enemies.get(g)!.level).toBeLessThanOrEqual(zone.levelMax + 2);
+        }
+        kill();
+        run(0.1);
+        w.commandSiteChest(chest.id);
+        run(0.2);
+        expect(ch.sites.opened.has(chest.id)).toBe(true);
     });
 
     it('sin guardia se abre, suelta oro y objetos, da la pista y se llena a los 30 minutos', () => {

@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "MAPA-SITIOS-01 (creador, 2026-12-31: «Sí, los mapas»). Sitios del mundo: un hito que se ve de lejos, un cofre con guardia y un cofre escondido por zona. El hito se dibuja y bloquea desde data/vegetation.json; el camino y los claros, desde data/terrain.json. Nombres, textos y cifras provisionales.",
+  "_nota": "MAPA-SITIOS-01 (creador, 2026-12-31: «Sí, los mapas») y MAPA-SITIOS-02 (2026-12-31: «Sí, hazlos»). Sitios del mundo: un hito que se ve de lejos, un cofre con guardia y un cofre escondido por zona. El hito se dibuja y bloquea desde data/vegetation.json; el camino y los claros, desde data/terrain.json. Nombres, textos y cifras provisionales.",
   "rules": {
     "_nota": "Metros y segundos. wakeRadius: a esta distancia de un jugador sale la guardia. calmRadius: con todos más lejos que esto corre respawnSeconds para que la guardia vuelva. refillMinutes: minutos de reloj real hasta que el cofre con guardia se llena otra vez para el mismo personaje. guardRadius: a cuánto del cofre se ponen.",
     "wakeRadius": 60,
@@ -103,6 +103,44 @@
           "id": "bote_secreto", "name": "Baúl que falta", "x": -66, "y": 700, "rotDeg": 180,
           "table": "bocas_elite", "rolls": 3, "goldFactor": 2, "secret": true,
           "text": "Sal, sogas y una bitácora sin la última página."
+        }
+      ]
+    },
+    {
+      "id": "corotu_solo",
+      "zone": "sabanas_gallotes",
+      "name": "El corotú solo",
+      "x": 300, "y": 152, "radius": 26,
+      "chests": [
+        {
+          "id": "corotu_guardia", "name": "Cofre de los gallotes", "x": 262, "y": 172, "rotDeg": 90,
+          "table": "alpha_wolf", "rolls": 5, "goldFactor": 3,
+          "guards": ["gallote_pelon", "gallote_pelon", "gallote_pelon"],
+          "clue": "Dentro hay un pedazo de lona con un mapa mal dibujado: «Taparon la piedra al final de la senda del corotú. Mira detrás»."
+        },
+        {
+          "id": "corotu_secreto", "zone": "sabanas", "name": "Baúl de la piedra tapada", "x": 338, "y": 193, "rotDeg": 0,
+          "table": "alpha_wolf", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "Debajo de unas estacas de medir hay una nota: «No enseñar esta piedra a nadie»."
+        }
+      ]
+    },
+    {
+      "id": "arbol_madre",
+      "zone": "canajagua",
+      "name": "El árbol madre de Canajagua",
+      "x": -140, "y": -14, "radius": 26,
+      "chests": [
+        {
+          "id": "arbol_guardia", "name": "Cofre de los duendes", "x": -95, "y": -34, "rotDeg": 90,
+          "table": "goblin_veteran", "rolls": 5, "goldFactor": 3,
+          "guards": ["goblin_veteran", "ranged", "trapper"],
+          "clue": "Dentro hay una pluma negra y una hoja: «La pavita canta en la hondonada, al sur del árbol madre. No la despiertes»."
+        },
+        {
+          "id": "arbol_secreto", "name": "Baúl del nido", "x": -128, "y": -60, "rotDeg": 0,
+          "table": "goblin_veteran", "rolls": 3, "goldFactor": 2, "secret": true,
+          "text": "Entre las plumas hay hilo dorado del árbol madre. La pavita se lo llevó para su nido."
         }
       ]
     }

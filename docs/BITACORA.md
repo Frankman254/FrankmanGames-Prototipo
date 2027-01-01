@@ -2,6 +2,12 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2026-12-31 · MAPA-SITIOS-02: el corotú solo y el árbol madre (Claude coordinador)
+
+Dos lugares más con el sistema de MAPA-SITIOS-01, en la zona de los primeros niveles: por eso la guardia es de tres y no de cuatro. El corotú cae en la Sabana de los Gallotes, así que lo cuidan gallotes; su cofre escondido queda en la zona vecina y se declara en el dato.
+
+Comprobado en Electron en los dos: cofre cerrado con la guardia viva, guardia vencida con hechizos, cofre abierto con un clic, botín, pista y cofre escondido. Capturas en `work/claude-lote29/qa/shots/p_*.jpg`. La prueba de guardia, niveles y apertura cubre ahora los siete lugares.
+
 ## 2026-12-31 · MAPA-SITIOS-01: lugares con cofre en cinco zonas (Claude coordinador)
 
 Cada lugar tiene hito, camino, cofre con guardia (un élite y tres más) y cofre escondido con pista. Ficha de diversión:

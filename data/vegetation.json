@@ -140,10 +140,14 @@
     {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": -73.2, "y": 487.8, "w": 1.4, "d": 1.4, "rotDeg": 0},
     {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": -415.6, "y": 497.8, "w": 1.4, "d": 1.4, "rotDeg": 0},
     {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": -255.2, "y": 557.8, "w": 1.4, "d": 1.4, "rotDeg": 0},
-    {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": -83.2, "y": 643.8, "w": 1.4, "d": 1.4, "rotDeg": 0}
+    {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": -83.2, "y": 643.8, "w": 1.4, "d": 1.4, "rotDeg": 0},
+    {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": 264.8, "y": 169.8, "w": 1.4, "d": 1.4, "rotDeg": 0},
+    {"kind": "landmark", "model": "utileria", "node": "prop_fogata", "x": -92.2, "y": -36.2, "w": 1.4, "d": 1.4, "rotDeg": 0},
+    {"_nota": "MAPA-SITIOS-02 el nido de la pavita (secreto).", "kind": "landmark", "model": "mazmorra_bosque", "node": "dz_bosque_prop_nido", "scale": 2.4, "x": -131, "y": -62.5, "w": 2.4, "d": 2.2, "rotDeg": 0}
   ],
   "exclusions": [{ "kind": "indio_desnudo", "x": 45.06, "y": 48.58 }, { "kind": "indio_desnudo", "x": 139.36, "y": 103.39 }],
   "placements": [
-    { "_nota": "REB-03 provisional: el corotú enorme y solo de Sabanas (hito), un corotú corriente a escala 4 hasta que haya modelo propio.", "kind": "corotu", "x": 300, "y": 152, "scale": 4, "rotDeg": 30 }
+    { "_nota": "REB-03 provisional: el corotú enorme y solo de Sabanas (hito), un corotú corriente a escala 4 hasta que haya modelo propio.", "kind": "corotu", "x": 300, "y": 152, "scale": 4, "rotDeg": 30 },
+    { "_nota": "MAPA-SITIOS-02: el árbol madre de Canajagua (hito), un guayacán en flor a escala 4 hasta que haya modelo propio.", "kind": "guayacan", "x": -140, "y": -14, "scale": 4, "rotDeg": 0 }
   ]
 }

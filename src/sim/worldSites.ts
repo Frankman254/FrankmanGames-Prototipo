@@ -74,7 +74,8 @@ export class WorldSites {
         for (const s of def.sites)
             for (const c of s.chests) {
                 this.chests.set(c.id, c);
-                if (c.guards.length) this.camps.push({ chest: c, zone: s.zone, guards: [], out: false, respawn: 0 });
+                if (c.guards.length)
+                    this.camps.push({ chest: c, zone: c.zone ?? s.zone, guards: [], out: false, respawn: 0 });
             }
     }
 

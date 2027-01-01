@@ -16,6 +16,8 @@ export interface SiteRules {
 export interface SiteChestDef {
     id: string;
     name: string;
+    /** Zona donde está, si no es la del sitio (un escondido puede caer en la vecina). */
+    zone?: string;
     x: number;
     y: number;
     rotDeg: number;
@@ -95,6 +97,7 @@ export function parseSites(
                 return {
                     id: unique(q, q.str(h, 'id')),
                     name: q.str(h, 'name'),
+                    ...(h['zone'] === undefined ? {} : { zone: q.str(h, 'zone', known?.zones) }),
                     x: q.num(h, 'x'),
                     y: q.num(h, 'y'),
                     rotDeg: q.num(h, 'rotDeg', { def: 0 }),

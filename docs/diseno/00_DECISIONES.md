@@ -460,3 +460,4 @@ Respuesta literal: «el hechizo de flecha de caza sigue sin enfriamiento y eso e
 - **Palabras:** «Sí, los mapas», a la pregunta «¿Sigo con los mapas?».
 - **Cómo se tradujo:** cinco lugares con hito, cofre con guardia y cofre escondido (MAPA-SITIOS-01).
 - Los nombres, las pistas, las guardias, el botín y los 30 minutos son `PROPUESTA`.
+- **Después, el mismo día:** «Sí, hazlos», a la pregunta «¿Hago también los lugares de Sabanas y Canajagua?». Son el corotú solo y el árbol madre (MAPA-SITIOS-02), también `PROPUESTA`.

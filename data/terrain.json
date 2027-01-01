@@ -93,7 +93,8 @@
     {"_nota":"MAPA-SITIOS-01 Parrita: Chitrí → plaza de la danza (hito).","width":2.6,"points":[{"x":12,"y":488},{"x":36,"y":492},{"x":52,"y":497}]},
     {"_nota":"MAPA-SITIOS-01 Ocúa: camino → el sombrero de la loma (hito).","width":2.4,"points":[{"x":-345,"y":420},{"x":-372,"y":436},{"x":-410,"y":446},{"x":-440,"y":446},{"x":-456,"y":450}]},
     {"_nota":"MAPA-SITIOS-01 Las Macanas: camino → la arpía (hito).","width":2.4,"points":[{"x":-166,"y":420},{"x":-186,"y":452},{"x":-196,"y":490},{"x":-208,"y":530},{"x":-214,"y":582}]},
-    {"_nota":"MAPA-SITIOS-01 Sarigua: camino → el bote varado (hito).","width":2.4,"points":[{"x":-65,"y":590},{"x":-60,"y":606},{"x":-52,"y":618}]}
+    {"_nota":"MAPA-SITIOS-01 Sarigua: camino → el bote varado (hito).","width":2.4,"points":[{"x":-65,"y":590},{"x":-60,"y":606},{"x":-52,"y":618}]},
+    {"_nota":"MAPA-SITIOS-02 Canajagua: camino → el árbol madre (hito).","width":2.4,"points":[{"x":-166,"y":148},{"x":-156,"y":118},{"x":-154,"y":86},{"x":-154,"y":58},{"x":-156,"y":30},{"x":-152,"y":8},{"x":-146,"y":-2}]}
   ],
   "_ponds": "Estanques para pescar (Slice 05). Deben coincidir con los `spots` de data/rpg/fishing.json (lo comprueba un test).",
   "ponds": [
@@ -140,7 +141,11 @@
     {"_nota":"MAPA-SITIOS-01 Baúl de la loma.","x":-156,"y":586,"radius":3.5,"falloff":4,"dirt":0.25},
     {"_nota":"MAPA-SITIOS-01 El bote varado de Sarigua (hito).","x":-44,"y":628,"radius":13,"falloff":8,"dirt":0.3},
     {"_nota":"MAPA-SITIOS-01 Cofre de la carga.","x":-86,"y":646,"radius":8,"falloff":4,"dirt":0.25},
-    {"_nota":"MAPA-SITIOS-01 Baúl que falta.","x":-66,"y":700,"radius":2.5,"falloff":14,"dirt":0.25}
+    {"_nota":"MAPA-SITIOS-01 Baúl que falta.","x":-66,"y":700,"radius":2.5,"falloff":14,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-02 El árbol madre de Canajagua (hito).","x":-140,"y":-14,"radius":12,"falloff":10,"dirt":0.2},
+    {"_nota":"MAPA-SITIOS-02 Cofre de los duendes.","x":-95,"y":-34,"radius":8,"falloff":6,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-02 Baúl del nido.","x":-128,"y":-60,"radius":3.5,"falloff":8,"dirt":0.25},
+    {"_nota":"MAPA-SITIOS-02 Baúl de la piedra tapada.","x":338,"y":193,"radius":2.5,"falloff":8,"dirt":0.25}
   ],
   "splatResolution": 1024,
   "dirtNoise": { "scale": 22, "octaves": 3, "persistence": 0.5, "threshold": 0.7 },
