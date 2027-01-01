@@ -32,7 +32,7 @@ const FOG_SUB = 4;
 const FOG_PAD = 3;
 /** Metros de roca que quedan a la vista junto al muro, y metros en los que la niebla se cierra del todo. */
 const FOG_CLEAR = 0.35;
-const FOG_CLOSE = 1.3;
+const FOG_CLOSE = 0.75;
 /** Metros de niebla más allá del piso: más que lo que alcanza la cámara alejada. */
 const FOG_REACH = 60;
 /** Distancia mayor que cabe en la textura (m). */
@@ -152,7 +152,7 @@ void main() {
   float body = low * 0.62 + high * 0.38;
   float d = texture2D(distanceMap, (p - area.xy) / area.zw).r * ${FOG_MAX_DISTANCE.toFixed(1)};
   // El borde se deshilacha: el ruido adelanta o atrasa la niebla sin llegar nunca al suelo.
-  float close = smoothstep(${FOG_CLEAR.toFixed(2)}, ${FOG_CLOSE.toFixed(2)}, d + (body - 0.5) * 1.1 * smoothstep(0.1, 0.9, d));
+  float close = smoothstep(${FOG_CLEAR.toFixed(2)}, ${FOG_CLOSE.toFixed(2)}, d + (body - 0.5) * 0.5 * smoothstep(0.3, 1.0, d));
   float crest = smoothstep(0.36, 0.72, body);
   vec3 col = mix(deep, mist, crest * 0.85 + slow * 0.15);
   float occ = 0.0;
@@ -171,6 +171,29 @@ export function fogColors(tint: readonly [number, number, number]): { deep: Colo
     };
 }
 
+/** Lo que la niebla necesita saber de un piso. */
+export type FogFloor = Pick<DungeonFloor, 'cells' | 'cols' | 'rows' | 'tileSize' | 'outline' | 'width' | 'depth'>;
+
+/** Tono cálido de la niebla que rodea casas, iglesia, castillo y banco. */
+export const ROOM_FOG_TINT: readonly [number, number, number] = [0.5, 0.44, 0.38];
+/** Altura de esa niebla (m): a ras de suelo, para que no tape los muros bajos ni la puerta. */
+export const ROOM_FOG_Y = 0.03;
+
+/** Una sala rectangular (castillo, iglesia, casas, banco) vista como piso: todo lo de dentro queda despejado. */
+export function roomFogFloor(width: number, depth: number): FogFloor {
+    const tileSize = 0.5;
+    const cols = Math.ceil(width / tileSize);
+    const rows = Math.ceil(depth / tileSize);
+    return {
+        cells: new Uint8Array(cols * rows).fill(1),
+        cols,
+        rows,
+        tileSize,
+        width: cols * tileSize,
+        depth: rows * tileSize,
+    };
+}
+
 /** Lámina de niebla de un piso. */
 export class DungeonFog {
     readonly mesh: Mesh;
@@ -178,7 +201,7 @@ export class DungeonFog {
     private readonly textures: RawTexture[];
     private time = 0;
 
-    constructor(scene: Scene, floor: DungeonFloor, y: number, tint: readonly [number, number, number]) {
+    constructor(scene: Scene, floor: FogFloor, y: number, tint: readonly [number, number, number]) {
         Effect.ShadersStore['dungeonFogVertexShader'] = VERTEX;
         Effect.ShadersStore['dungeonFogFragmentShader'] = FRAGMENT;
         const pad = FOG_PAD * floor.tileSize;

@@ -24,6 +24,7 @@ npm run dev        # o: npm run build; npm run package
 - **Si sale «Failed to fetch dynamically imported module»:** un adaptador de red que se reinicia corta las cargas (eventos NDIS 10400 en el Visor de eventos). `npm run dev` ya lo evita (`electron/devProxy.ts`); `npm run dev:web`, no.
 - **Qué probar:** el recorrido de nivel 1 de [ACCIONES_CREADOR](ACCIONES_CREADOR.md) y lo que diga «Esperan al creador» en TAREAS.
 - **Rendimiento (WIN-01):** sigue su contrato en TAREAS, con fps, p95 y uso de GPU y CPU en el Administrador de tareas. Con dos GPU, comprueba que Electron va en «alto rendimiento» y el monitor está en la 3080.
+- **Optimizar (WIN-06):** lee [OPTIMIZAR_WINDOWS](OPTIMIZAR_WINDOWS.md): qué se sabe, qué medir primero y qué probar según lo que salga.
 - **Evidencia** en `work/claude-win-<tarea>/`.
 
 ### Qué pasa al jugar en este PC (2026-12-19)

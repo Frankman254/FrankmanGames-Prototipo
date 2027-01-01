@@ -6,14 +6,20 @@ import type { StaticGeometry } from './staticModels';
 /** El canto del muro solo recibe la luz de ambiente, azulada: sin compensarla salía azul marino. */
 const CAP_TINT = [1.72, 1.5, 1.12] as const;
 
+/** La piedra fría lleva el canto casi negro: se confundía con el vacío y no se leía como muro. */
+const COLD_CAP_LEAST = 0.52;
+
 /** Tiñe de piedra neutra las caras de un remate que miran arriba. El color ya está en gamma. */
-export function warmCap(g: StaticGeometry): void {
+export function warmCap(g: StaticGeometry, cold = false): void {
     if (!g.colors) return;
     for (let v = 0; v < g.colors.length / 4; v++) {
         if (g.normals[v * 3 + 1]! < 0.6) continue;
         const i = v * 4;
-        const grey = 0.2126 * g.colors[i]! + 0.7152 * g.colors[i + 1]! + 0.0722 * g.colors[i + 2]!;
-        for (let j = 0; j < 3; j++) g.colors[i + j] = Math.min(1, grey * CAP_TINT[j]!);
+        const own = 0.2126 * g.colors[i]! + 0.7152 * g.colors[i + 1]! + 0.0722 * g.colors[i + 2]!;
+        // Lo oscuro sube mucho y lo claro, casi nada: conserva el dibujo. Puede pasar de 1; recortarlo lo azulaba.
+        const grey = cold ? COLD_CAP_LEAST + own * (1 - COLD_CAP_LEAST) : own;
+        const top = cold ? Infinity : 1;
+        for (let j = 0; j < 3; j++) g.colors[i + j] = Math.min(top, grey * CAP_TINT[j]!);
     }
 }
 

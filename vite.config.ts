@@ -52,6 +52,7 @@ export default defineConfig({
                 '**/dist-electron/**',
                 '**/data/dungeons/*/floors/*.json',
                 '**/data/maps/propios/*.json',
+                '**/data/interiores/*.json',
                 '**/data/maps/provinces/**/*.json',
                 ...WATCH_IGNORED_FILES.map((f) => `**/${EDITOR_FILES[f]}`),
             ],

@@ -3,9 +3,18 @@
 // `WorkspaceActions`; la lógica está en index.ts.
 import './workspace.css';
 import type { Field } from '../../editor/doc';
+import type { SceneKind } from '../../editor/sceneDoc';
 import { h } from './dom';
 import { edIcon, type EditorIcon } from './editorIcons';
 import { guideBody } from './guide';
+
+const SCENE_ICON: Record<SceneKind, EditorIcon> = { mundo: 'tree', mazmorra: 'door', propio: 'map', interior: 'house' };
+const SCENE_NAME: Record<SceneKind, string> = {
+    mundo: 'Mundo',
+    mazmorra: 'Mazmorra',
+    propio: 'Mapa propio',
+    interior: 'Interior',
+};
 
 export type WorkspaceTool = 'select' | 'move' | 'rotate' | 'scale' | 'add' | 'paint';
 
@@ -19,7 +28,7 @@ export interface Card {
 }
 
 export interface WorkspaceState {
-    scene: { kind: 'mundo' | 'mazmorra' | 'propio'; label: string };
+    scene: { kind: SceneKind; label: string };
     tool: WorkspaceTool;
     selected: { key: string; label: string; icon: EditorIcon; note?: string } | null;
     fields: Field[];
@@ -260,7 +269,7 @@ export class EditorWorkspace {
 
     private drawBar(s: WorkspaceState): HTMLElement[] {
         const a = this.act;
-        const sceneIcon: EditorIcon = s.scene.kind === 'propio' ? 'map' : s.scene.kind === 'mazmorra' ? 'door' : 'tree';
+        const sceneIcon: EditorIcon = SCENE_ICON[s.scene.kind];
         if (s.playing)
             return [
                 h('strong', { class: 'ed-scene-name' }, `Probando ${s.scene.label}`),
@@ -282,16 +291,7 @@ export class EditorWorkspace {
                     on: { click: () => a.maps() },
                 },
                 h('i', { html: edIcon(sceneIcon, 20) }),
-                h(
-                    'span',
-                    {},
-                    h(
-                        'small',
-                        {},
-                        s.scene.kind === 'propio' ? 'Mapa propio' : s.scene.kind === 'mazmorra' ? 'Mazmorra' : 'Mundo',
-                    ),
-                    s.scene.label,
-                ),
+                h('span', {}, h('small', {}, SCENE_NAME[s.scene.kind]), s.scene.label),
                 h('b', {}, '▾'),
             ),
             h(
@@ -429,6 +429,15 @@ export class EditorWorkspace {
                     }),
                 ),
                 h('p', { class: 'ed-note' }, 'Mantén el clic y arrastra. La rueda con Mayús cambia el tamaño.'),
+            ];
+        if (s.scene.kind === 'interior')
+            return [
+                h('h2', {}, 'Muebles de la sala'),
+                h(
+                    'p',
+                    { class: 'ed-note' },
+                    'Elige un mueble o una columna para moverlo o quitarlo. Con el pincel marcas por dónde se camina. Aquí dentro no se añaden piezas nuevas.',
+                ),
             ];
         return [
             h('h2', {}, 'Piezas'),

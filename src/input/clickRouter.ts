@@ -32,3 +32,13 @@ export const CLICK_PRIORITY = [
     'ground',
 ] as const;
 export type ClickTargetId = (typeof CLICK_PRIORITY)[number];
+
+/**
+ * Mantener el botón repite «caminar hacia el cursor» solo cuando el clic fue andar, volar o pelear.
+ * Una puerta, un cofre o un PNJ ya dieron su orden: repetir «caminar» encima la borraba, y un clic
+ * normal dura más que esa espera (creador, 2027-01-01: «al clicar la puerta no sirve»).
+ */
+const REPEATS_ON_HOLD: ReadonlySet<string> = new Set<ClickTargetId>(['flight', 'enemy', 'ground']);
+export function repeatsOnHold(claimed: string | null): boolean {
+    return claimed === null || REPEATS_ON_HOLD.has(claimed);
+}

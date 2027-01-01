@@ -118,7 +118,7 @@ describe('JL-99: auditoría nombre ↔ modelo', () => {
         }
     });
 
-    it('los animales no-perro con bestia genérica son discordancia alta', () => {
+    it('los animales que usaban la bestia genérica ya tienen su propio modelo (CDX-ENE-02 y CDX-JEFE-01)', () => {
         const animalBestia = [
             { id: 'perlas_oyster', name: 'Ostra Mordelona' },
             { id: 'perlas_shark', name: 'Tiburón Martillo Patrón' },
@@ -129,7 +129,7 @@ describe('JL-99: auditoría nombre ↔ modelo', () => {
             const m = rawData.mismatches.find((x: any) => x.id === id);
             expect(m, `${id} (${name}) no encontrado`).toBeDefined();
             if (m) {
-                expect(m.severity, `${id} (${name}) animal no-perro con bestia debe ser alta`).toBe('alta');
+                expect(m.severity, `${id} (${name}) debe llevar modelo propio`).toBe('ok');
             }
         }
     });

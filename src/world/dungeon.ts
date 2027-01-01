@@ -7,7 +7,7 @@
 //     (`Vec2.y` es la Z del render).
 import type { GameData } from '../data';
 import { loadDungeonFloorMap, type DungeonFloorMapDef } from '../data/dungeonFloorMap';
-import type { DungeonDef, DungeonFloorDef, DungeonThemeDef } from '../data/dungeonSchema';
+import type { ArenaSceneryDef, DungeonDef, DungeonFloorDef, DungeonThemeDef } from '../data/dungeonSchema';
 import type { LootTableDef } from '../rpg/contracts';
 import type { FishingSpotDef } from '../rpg/content';
 import { waterDistance, type NavGrid, type RectObstacle } from '../sim/navGrid';
@@ -113,6 +113,17 @@ export interface DungeonProp {
     scale: number;
 }
 
+/** Pieza de fondo de la sala del guardián, ya en metros del piso. */
+export interface DungeonScenery {
+    model: string;
+    x: number;
+    y: number;
+    /** Giro en radianes. */
+    rotation: number;
+    /** Estorba el paso: su huella está en `obstacles`. */
+    solid: boolean;
+}
+
 export interface DungeonFloor {
     /** 0 = primer piso. */
     index: number;
@@ -157,6 +168,8 @@ export interface DungeonFloor {
     wallTiles: Array<{ c: number; r: number }>;
     /** Muros fusionados en rectángulos (cámara). */
     wallRects: RectObstacle[];
+    /** Piezas de la sala del guardián (CDX-ARENA-01). */
+    scenery?: DungeonScenery[];
     /** Contorno con las esquinas redondeadas: lo que se dibuja y contra lo que se choca (MAZ-DISENO-01). */
     outline?: WallOutline;
 }
@@ -993,6 +1006,26 @@ function withTallStairs(f: DungeonFloor, keepPlace = false): DungeonFloor {
     };
 }
 
+/** Pone las piezas propias de la sala del guardián, con su huella cerrada al paso. */
+function withScenery(f: DungeonFloor): DungeonFloor {
+    const list = f.def.arena?.scenery;
+    const boss = f.spawns.find((s) => s.guardian);
+    if (!list || !boss) return f;
+    const at = (p: ArenaSceneryDef): Vec2 => ({ x: boss.pos.x + p.dx, y: boss.pos.y + p.dy });
+    return {
+        ...f,
+        scenery: list.map((p) => ({ model: p.model, ...at(p), rotation: (p.rotDeg * Math.PI) / 180, solid: !!p.size })),
+        obstacles: [
+            ...f.obstacles,
+            ...list.flatMap((p) => {
+                if (!p.size) return [];
+                const [w, d] = p.rotDeg % 180 === 0 ? p.size : [p.size[1], p.size[0]];
+                return [{ ...at(p), w, d }];
+            }),
+        ],
+    };
+}
+
 /** Subdivisiones de la baldosa en la roca de la rejilla de paso (0,375 m). */
 const ROCK_SUB = 4;
 
@@ -1570,7 +1603,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         (c, r) => roomOf[r * cols + c] === 1 && dry(tileCenter(ts, c, r)),
     );
 
-    return roundWalls(withTallStairs({
+    return withScenery(roundWalls(withTallStairs({
         index,
         map: floorMap,
         def: fd,
@@ -1601,7 +1634,7 @@ export function generateFloor(def: DungeonDef, index: number): DungeonFloor {
         obstacles: [...mergeRects(solid, cols, rows, ts), ...floorDecor.obstacles],
         wallTiles,
         wallRects: mergeRects(wallMask, cols, rows, ts),
-    }));
+    })));
 }
 
 /**

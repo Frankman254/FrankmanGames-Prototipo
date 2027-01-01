@@ -9,6 +9,7 @@ import type { Overworld } from '../world/overworld';
 import { atlasToShape } from '../world/pageContext';
 import { pageKey } from '../world/pages';
 import { PlantStand, spread, type PlantGroup } from './plantStand';
+import { skipDepthPass } from './depthPass';
 import { staticMesh } from './staticModels';
 import { grassMaterial, vegetationChunkState } from './vegetationView';
 
@@ -63,6 +64,22 @@ export function worldGrass(ow: Overworld): GrassSource {
  */
 const tuftSpan = (order: number): number => 1.35 - 0.4 * order;
 
+/**
+ * WIN-05: la cámara normal ve unos 26 m y el trozo mide 16: se dibujaba mucho pasto fuera de la
+ * pantalla. Cada trozo se descarta por cuartos, con menos holgura que los árboles.
+ */
+const CULL_SPLIT = 2;
+const GRASS_LEAVE_MARGIN = 4;
+
+/** Reparte las matas de un trozo en los cuadros con que se descarta; salen sólo los que tienen algo. */
+export function splitForCulling<T extends { x: number; z: number }>(list: readonly T[], x0: number, z0: number): T[][] {
+    const side = TILE_METERS / CULL_SPLIT;
+    const at = (v: number): number => Math.min(CULL_SPLIT - 1, Math.max(0, Math.floor(v / side)));
+    const out: T[][] = Array.from({ length: CULL_SPLIT * CULL_SPLIT }, () => []);
+    for (const t of list) out[at(t.z - z0) * CULL_SPLIT + at(t.x - x0)]!.push(t);
+    return out.filter((l) => l.length > 0);
+}
+
 /** Milisegundos por fotograma para hacer trozos nuevos. */
 const BUILD_BUDGET_MS = 2;
 
@@ -91,7 +108,9 @@ export class GrassBlocksView {
             m.setEnabled(false);
             return m;
         });
-        this.stands = this.bases.map((mesh) => new PlantStand([{ mesh, castShadow: false }]));
+        this.stands = this.bases.map((mesh) => new PlantStand([{ mesh, castShadow: false }], GRASS_LEAVE_MARGIN));
+        // Sin contorno negro: son dos tercios de los triángulos y se dibujaban dos veces.
+        for (const s of this.stands) for (const { mesh } of s.parts) skipDepthPass(mesh);
         this.observer = scene.onBeforeActiveMeshesEvaluationObservable.add(() => {
             for (const s of this.stands) s.refresh(scene.frustumPlanes);
         });
@@ -187,8 +206,8 @@ export class GrassBlocksView {
                           () => {
                               if (this.tiles.get(key) !== tile) return;
                               const items = list.map((t) => ({ ...t, rotY: t.turn, scale: t.scale * tuftSpan(spread({ ...t, rotY: t.turn })) }));
-                              const group = this.stands[kind]!.addGroup(items, GRASS_BLOCKS.ring, true);
-                              tile.groups.push({ kind, group });
+                              for (const part of splitForCulling(items, tile.x0, tile.z0))
+                                  tile.groups.push({ kind, group: this.stands[kind]!.addGroup(part, GRASS_BLOCKS.ring, true) });
                               this.apply(tile);
                           },
                       ],

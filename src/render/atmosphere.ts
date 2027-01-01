@@ -3,6 +3,7 @@
 // estrellas, farolas (sólo las `maxActive` más cercanas encienden luz real) y
 // una luz que acompaña al jugador (entera de noche, tenue de día: LUZ-03). Encima, el modo de
 // iluminación de Opciones › Desarrollo (LUZ-02, `lightModes.ts`).
+import { fogColors } from './dungeonFog';
 import { FAIRY } from './fairyData';
 import {
     Color3,
@@ -373,7 +374,9 @@ export class Atmosphere {
         this.ambient.specular.set(0, 0, 0);
         this.scene.fogDensity = this.workLight ? 0 : l.fogDensity;
         this.scene.fogColor.set(...l.fogColor);
-        this.scene.clearColor.set(l.fogColor[0], l.fogColor[1], l.fogColor[2], 1);
+        // El vacío toma el fondo de la neblina: si no, entre el muro y ella quedaba una franja negra.
+        const { deep } = fogColors(l.fogColor);
+        this.scene.clearColor.set(deep.r, deep.g, deep.b, 1);
         this.lanternMat.emissiveColor.set(0, 0, 0);
         if (this.lampPick-- <= 0) {
             this.lampPick = 15;

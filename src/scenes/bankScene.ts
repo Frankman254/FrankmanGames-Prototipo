@@ -1,5 +1,6 @@
 // Banco modelado en Blender (scripts/blender/interiores.py). El anfitrión decide qué vistas del
 // exterior ocultar y cambia el suelo compartido cuando switchInside se invoca.
+import { DungeonFog, ROOM_FOG_TINT, ROOM_FOG_Y, roomFogFloor } from '../render/dungeonFog';
 import { MeshBuilder, TransformNode, type AnimationGroup, type Mesh, type StandardMaterial } from '@babylonjs/core';
 import type { GameData } from '../data';
 import type { ArenaView } from '../render/arenaView';
@@ -80,6 +81,9 @@ export class BankScene {
     private chestOpen = false;
     private disposed = false;
 
+    /** Neblina alrededor de la sala. */
+    private readonly fog: DungeonFog;
+
     constructor(private readonly host: BankHost) {
         const scene = host.view.scene;
         this.exterior = new TransformNode('bank-exterior', scene);
@@ -147,6 +151,8 @@ export class BankScene {
         exit.position.set(10, 0, 0.3);
         this.targets.set(exit, { action: 'leave', pos: { x: 10, y: 2 } });
         goldOutline(exit);
+        this.fog = new DungeonFog(scene, roomFogFloor(20, 16), ROOM_FOG_Y, ROOM_FOG_TINT);
+        this.fog.mesh.parent = this.interior;
         this.interior.setEnabled(false);
     }
 
@@ -175,6 +181,7 @@ export class BankScene {
 
     update(dt: number): void {
         if (this.active) {
+            this.fog.update(dt);
             this.clerkModel?.update(dt, 0);
             this.closeChestWhenAway();
         }
@@ -284,6 +291,7 @@ export class BankScene {
         this.reset();
         this.targets.clear();
         this.clerkModel?.dispose();
+        this.fog.dispose();
         this.exterior.dispose();
         this.interior.dispose();
         for (const m of this.materials) m.dispose();

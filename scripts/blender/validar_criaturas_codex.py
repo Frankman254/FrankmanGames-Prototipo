@@ -1,4 +1,4 @@
-"""Valida las criaturas rehechas por Codex (CDX-VIEJO-07…12 y CDX-NAV-03). Uso: python3 scripts/blender/validar_criaturas_codex.py
+"""Valida las criaturas rehechas por Codex (CDX-VIEJO-07…12, CDX-NAV-03, CDX-ENE-02, CDX-JEFE-01 y CDX-ARENA-01). Uso: python3 scripts/blender/validar_criaturas_codex.py
 
 Comprueba lo que el juego da por hecho: los clips que nombra `data/assets.json`, pesos normalizados,
 menos de 10.000 triángulos, texturas de 1024 px como mucho y, en las mascotas, seis aspectos por malla.
@@ -17,9 +17,16 @@ PLANTILLAS = [
     'juguete_ovejita', 'juguete_soldadito', 'juguete_sapito', 'juguete_rey',
     'pascua_ratero', 'pascua_tamborero', 'pascua_vejiga', 'pascua_mayor',
     'frio_zorro', 'frio_tigrillo', 'frio_soplon', 'frio_guardian',
+    # CDX-ENE-02 (las versiones de validar_cangrejo, _fauna_perlas, _fauna_baru y _espantos_ancon son las viejas).
+    'cangrejo', 'calamar', 'ostra', 'mono_titi', 'jaguar_anciano',
+    # CDX-JEFE-01.
+    'perlas_shark', 'fortuna_titan', 'bocas_captain', 'boquete_foreman', 'ancon_driver',
 ]
 # Bocas de mazmorra de la isla de Navidad (CDX-NAV-03): piezas quietas, sin huesos.
 PORTALES = ['portal_nacimiento', 'portal_pascua', 'portal_hielo']
+# Piezas de las salas de jefe (CDX-ARENA-01): quietas; el agua es una lámina con textura.
+ARENAS = ['arena_costillar_perlas', 'arena_compuerta_fortuna', 'arena_proa_bocas', 'arena_beneficio_boquete',
+          'arena_frente_diablo_rojo', 'arena_agua_perlas']
 
 
 def leer(doc, raw, i):
@@ -89,6 +96,19 @@ def main():
         fallo = tri >= 10000 or not 4 < alto < 6 or bool(doc.get('images'))
         mal += fallo
         print(f'{nombre}: {tri} triángulos, {alto:.2f} m', 'mal' if fallo else 'bien')
+    zonas = json.loads((RAIZ / 'data/dungeon.json').read_text())['deep']['tiers']
+    huella = {p['model']: p.get('size') for z in zonas for p in z.get('arena', {}).get('scenery', [])}
+    for nombre in ARENAS:
+        datos = (RAIZ / 'assets/models' / f'{nombre}.glb').read_bytes()
+        doc = json.loads(datos[20:20 + struct.unpack_from('<I', datos, 12)[0]])
+        prims = [p for m in doc['meshes'] for p in m['primitives']]
+        tri = sum(doc['accessors'][p['indices']]['count'] // 3 for p in prims)
+        cajas = [doc['accessors'][p['attributes']['POSITION']] for p in prims]
+        ancho, fondo = (max(c['max'][k] for c in cajas) - min(c['min'][k] for c in cajas) for k in (0, 2))
+        talla = huella.get(nombre)
+        fallo = nombre not in huella or tri >= 10000 or bool(talla and (abs(ancho - talla[0]) > 0.1 or abs(fondo - talla[1]) > 0.1))
+        mal += fallo
+        print(f'{nombre}: {tri} triángulos, {ancho:.2f}x{fondo:.2f} m', 'mal' if fallo else 'bien')
     sys.exit(1 if mal else 0)
 
 

@@ -52,6 +52,19 @@ export interface DungeonArenaDef {
   motif: FloorMotif;
   /** Dos colores del dibujo; si faltan, los del tema. */
   colors?: [Rgb, Rgb];
+  /** Piezas propias de esta sala (CDX-ARENA-01). */
+  scenery?: ArenaSceneryDef[];
+}
+
+/** Una pieza de `assets/models/` colocada respecto al sitio del guardián. */
+export interface ArenaSceneryDef {
+  model: string;
+  /** Metros desde el guardián. */
+  dx: number;
+  dy: number;
+  rotDeg: number;
+  /** Ancho y fondo (m) que no se pisan; sin él es sólo adorno, como el agua baja. */
+  size?: [number, number];
 }
 
 export function parseArena(r: Reader, raw: unknown): DungeonArenaDef {
@@ -68,6 +81,23 @@ export function parseArena(r: Reader, raw: unknown): DungeonArenaDef {
     if (list.length !== 2) r.fail('colors', 'se esperaban dos colores');
     const holder = { a: list[0], b: list[1] };
     arena.colors = [rgb(r.child('colors'), holder, 'a'), rgb(r.child('colors'), holder, 'b')];
+  }
+  if (o['scenery'] !== undefined) {
+    const list = r.child('scenery');
+    arena.scenery = r.arr(o, 'scenery').map((raw, i) => {
+      const c = list.child(String(i));
+      const p = c.obj(raw);
+      const far = { min: -20, max: 20 };
+      const piece: ArenaSceneryDef = { model: c.str(p, 'model'), dx: c.num(p, 'dx', far), dy: c.num(p, 'dy', far), rotDeg: c.num(p, 'rotDeg', { min: -360, max: 360 }) };
+      if (p['size'] !== undefined) {
+        const size = c.arr(p, 'size');
+        if (size.length !== 2 || !size.every((v) => typeof v === 'number' && v > 0)) c.fail('size', 'se esperaban ancho y fondo');
+        // Huella en ejes de la sala: con otro giro el rectángulo no valdría.
+        if (piece.rotDeg % 90 !== 0) c.fail('rotDeg', 'una pieza que estorba gira de 90 en 90');
+        piece.size = size as [number, number];
+      }
+      return piece;
+    });
   }
   return arena;
 }

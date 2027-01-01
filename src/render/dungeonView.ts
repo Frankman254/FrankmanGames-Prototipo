@@ -23,6 +23,7 @@ import {
     type Scene,
 } from '@babylonjs/core';
 import { loadModelContainer } from './modelContainer';
+import { ownModelFile } from './modelFiles';
 import { quietInstantiate } from './assetCache';
 import { disposeWithHalo, goldOutline } from './interactOutline';
 import { liftDarks } from './dungeonKitTouch';
@@ -527,6 +528,7 @@ export class DungeonFloorView {
         this.buildDoors(floor, openDoors);
         this.buildBreakables(floor, broken);
         this.buildProps(floor);
+        this.buildScenery(floor);
         this.buildDecor(floor, false);
         if (kit) this.applyKit(kit, floor);
     }
@@ -941,6 +943,27 @@ export class DungeonFloorView {
             mesh.receiveShadows = true;
             mesh.isPickable = false;
         }
+    }
+
+    /** Piezas de la sala del guardián (CDX-ARENA-01). Las altas se abren si tapan al personaje. */
+    private buildScenery(floor: DungeonFloor): void {
+        for (const p of floor.scenery ?? [])
+            void ownModelFile(this.scene, p.model)
+                .then((container) => {
+                    if (this.disposed) return container.dispose();
+                    const root = new TransformNode(`dScenery-${p.model}`, this.scene);
+                    root.parent = this.root;
+                    root.position.set(p.x, 0, p.y);
+                    root.rotation.y = p.rotation;
+                    container.addAllToScene();
+                    for (const n of container.rootNodes) n.parent = root;
+                    for (const m of container.meshes) {
+                        m.isPickable = false;
+                        m.receiveShadows = true;
+                    }
+                    if (p.solid) for (const m of container.materials) new OcclusionPlugin(m);
+                })
+                .catch((e: unknown) => console.warn(`[dungeon] no se pudo cargar ${p.model}.glb`, e));
     }
 
     /** Piezas decorativas de utilería (crip_* de utileria_cripta.glb). */

@@ -1,10 +1,10 @@
-// Lo que el editor necesita de un documento, sea el mundo, una planta de mazmorra o un mapa propio.
+// Lo que el editor necesita de un documento, sea el mundo, una planta de mazmorra, un mapa propio o un interior.
 // La interfaz del editor habla sólo con esto: ninguna operación pregunta qué se está editando.
 import type { EditorDoc, EditorObject, Field } from './doc';
 import type { DungeonEditorDoc } from './dungeonDoc';
 import type { BrushMode } from './navBrush';
 
-export type SceneKind = 'mundo' | 'mazmorra' | 'propio';
+export type SceneKind = 'mundo' | 'mazmorra' | 'propio' | 'interior';
 
 export interface SceneDoc {
     readonly kind: SceneKind;

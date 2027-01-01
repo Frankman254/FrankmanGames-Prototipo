@@ -1,7 +1,7 @@
 // ARQ-01: el clic de andar pasa por una lista ordenada de objetivos, no por 15 `if` en main.ts.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { CLICK_PRIORITY, routeClick, type ClickTarget } from '../../src/input/clickRouter';
+import { CLICK_PRIORITY, repeatsOnHold, routeClick, type ClickTarget } from '../../src/input/clickRouter';
 
 /** Objetivos falsos: `hits` dice cuáles reclaman el clic; `seen` registra cuáles se miraron. */
 function fake(hits: string[], seen: string[]): ClickTarget[] {
@@ -35,6 +35,12 @@ describe('ARQ-01 · enrutador de clics', () => {
         before('gatherNode', 'water');
         expect(CLICK_PRIORITY.at(-1)).toBe('ground');
         expect(new Set(CLICK_PRIORITY).size).toBe(CLICK_PRIORITY.length);
+    });
+
+    it('mantener el botón no borra la orden de una puerta, un cofre o un PNJ', () => {
+        for (const id of ['building', 'npc', 'stone', 'boat', 'loot', 'worldChest', 'gatherNode', 'station', 'water'])
+            expect(repeatsOnHold(id), id).toBe(false);
+        for (const id of ['ground', 'enemy', 'flight']) expect(repeatsOnHold(id), id).toBe(true);
     });
 
     it('una lista vacía no reclama nada', () => {

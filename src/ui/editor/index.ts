@@ -29,6 +29,8 @@ import {
     type ScatterItem,
 } from '../../editor/doc';
 import { DungeonEditorDoc } from '../../editor/dungeonDoc';
+import { InteriorDoc } from '../../editor/interiorDoc';
+import type { InteriorContext } from '../../scenes/houseScene';
 import { EDITOR_SAVE_HEADER, EDITOR_SAVE_ROUTE } from '../../editor/files';
 import { ModalTransform, type ModalKind } from '../../editor/modalTransform';
 import { OwnMapDoc } from '../../editor/ownMapDoc';
@@ -77,6 +79,10 @@ export interface EditorHost {
         grid: NavGrid;
         apply(map: DungeonFloorMapDef): void;
     } | null;
+    /** Dentro del castillo o de la iglesia, el editor cambia sus muebles y su paso (EDITOR-INT-01). */
+    interior?(): InteriorContext | null;
+    /** Aquí no se puede editar (ya avisa al jugador). */
+    closed?(): boolean;
     /** Nombres del juego para la lista y las tarjetas. */
     names?: { enemy(id: string): string; npc(id: string): string; level(enemy: string): number };
     /** Mapas propios: el que se pisa ahora, entrar en uno, recolocar a sus habitantes y salir. */
@@ -174,7 +180,7 @@ export function mountEditor(host: EditorHost): EditorHandle {
     /** Sólo el mundo exterior tiene relieve; los mapas propios y las mazmorras son llanos. */
     const heights = {
         sample: (x: number, z: number): number =>
-            host.ownMaps?.current() || host.dungeon?.() ? 0 : view.heights.sample(x, z),
+            host.ownMaps?.current() || host.dungeon?.() || host.interior?.() ? 0 : view.heights.sample(x, z),
     };
     let workspace: EditorWorkspace | null = null;
     const say = (text: string): void => workspace?.notify(text);
@@ -248,14 +254,23 @@ export function mountEditor(host: EditorHost): EditorHandle {
         }
         return dungeonDoc;
     };
-    const current = (): SceneDoc => ownDoc() ?? (activeDungeonDoc() ? dungeonDocScene! : world);
+    const rooms = new Map<string, InteriorDoc>();
+    const roomDoc = (): InteriorDoc | null => {
+        const r = host.interior?.();
+        if (!r) return null;
+        let d = rooms.get(r.edit.sala);
+        if (!d) rooms.set(r.edit.sala, (d = new InteriorDoc(r, r.edit)));
+        return d;
+    };
+    const current = (): SceneDoc => ownDoc() ?? roomDoc() ?? (activeDungeonDoc() ? dungeonDocScene! : world);
     const scopeId = (): string => {
         const own = ownDoc();
-        return own ? `mapa:${own.map.id}` : (activeDungeonDoc()?.scopeId ?? 'overworld');
+        if (own) return `mapa:${own.map.id}`;
+        return roomDoc()?.file ?? activeDungeonDoc()?.scopeId ?? 'overworld';
     };
     const sceneLabel = (): string => {
         const d = host.dungeon?.();
-        return ownDoc()?.map.nombre ?? d?.title ?? 'Mundo exterior';
+        return ownDoc()?.map.nombre ?? host.interior?.()?.name ?? d?.title ?? 'Mundo exterior';
     };
 
     // ---- Estado --------------------------------------------------------------------
@@ -516,7 +531,9 @@ export function mountEditor(host: EditorHost): EditorHandle {
                         ? ownShelf(enemies, npcs)
                         : kind === 'mazmorra'
                           ? dungeonShelf()
-                          : worldShelf(doc),
+                          : kind === 'interior'
+                            ? { categories: [], cards: [] }
+                            : worldShelf(doc),
             };
             category = shelfCache.shelf.categories[0]?.id ?? '';
         }
@@ -773,7 +790,8 @@ export function mountEditor(host: EditorHost): EditorHandle {
         shelfCache = null;
         objectSearch = cardSearch = '';
         const own = ownDoc();
-        if (camScope !== scopeId() && (camScope !== '' || !stored || own)) {
+        const inside = host.interior?.();
+        if (camScope !== scopeId() && (camScope !== '' || !stored || own || inside)) {
             if (own) cam.focus = { x: OWN_MAP_ORIGIN.x + own.map.ancho / 2, y: OWN_MAP_ORIGIN.y + own.map.fondo / 2 };
             // Al salir de un mapa propio el modelo del jugador tarda un par de fotogramas en estar en su sitio.
             else toPlayer = 4;
@@ -782,7 +800,7 @@ export function mountEditor(host: EditorHost): EditorHandle {
             cam.distance = own ? Math.min(60, own.map.fondo * 0.8) : 30;
         }
         camScope = scopeId();
-        edView.setShown(own ? null : current().objects());
+        edView.setShown(own || inside ? null : current().objects());
         ownSynced = { version: -1, grass: -1, folk: own ? folkOf(own.map) : '' };
         sync(true);
         setTool('select');
@@ -792,6 +810,7 @@ export function mountEditor(host: EditorHost): EditorHandle {
 
     const folkOf = (m: OwnMapDef): string => JSON.stringify([m.criaturas, m.personajes]);
     let ownSynced = { version: -1, grass: -1, folk: '' };
+    let roomSynced = -1;
     function sync(force = false): void {
         const sd = current();
         const own = ownDoc();
@@ -812,6 +831,11 @@ export function mountEditor(host: EditorHost): EditorHandle {
                     host.ownMaps!.settle(own.map);
                 }
             }
+        }
+        const room = host.interior?.();
+        if (room && (force || roomSynced !== sd.version)) {
+            roomSynced = sd.version;
+            room.show(roomDoc()!.edit);
         }
         edView.update(() => sd.objects(), sd.version, cam.focus, force);
     }
@@ -837,6 +861,8 @@ export function mountEditor(host: EditorHost): EditorHandle {
             for (const s of ownMapSolids(own.map)) liveGrid.stamp(s, zone.navRadius);
             return liveGrid;
         }
+        const room = host.interior?.();
+        if (room) return (liveGrid = room.grid(roomDoc()!.edit));
         let navPaint: ReturnType<typeof parseNavPaint> | undefined;
         try {
             navPaint = parseNavPaint(doc.copyOf('navpaint'));
@@ -907,6 +933,11 @@ export function mountEditor(host: EditorHost): EditorHandle {
             if (openMap(own.map)) showPlaying(true);
             return;
         }
+        const room = host.interior?.();
+        if (room) {
+            room.apply(roomDoc()!.edit);
+            return showPlaying(true);
+        }
         playMode.setDocuments(activeDungeonDoc(), doc);
         if (!playMode.enterPlayMode()) warn('Ahora no se puede probar');
     }
@@ -917,6 +948,8 @@ export function mountEditor(host: EditorHost): EditorHandle {
         if (own) {
             // Pudo salir por la Piedra, morir o matar criaturas: el mapa vuelve a como está en el editor.
             openMap(own.map);
+            showPlaying(false);
+        } else if (camScope.startsWith('data/interiores/')) {
             showPlaying(false);
         } else {
             playMode.setDocuments(activeDungeonDoc(), doc);
@@ -960,11 +993,18 @@ export function mountEditor(host: EditorHost): EditorHandle {
             const own = ownDoc();
             const d = host.dungeon?.();
             const dd = activeDungeonDoc();
+            const room = host.interior?.();
             if (own) {
                 await writeFiles({ [own.file]: own.serialize() });
                 own.markSaved();
                 setOwnMap(structuredClone(own.map));
                 say(`«${own.map.nombre}» guardado`);
+            } else if (room) {
+                const r = roomDoc()!;
+                await writeFiles({ [r.file]: r.serialize() });
+                r.markSaved();
+                room.apply(r.edit);
+                say(`«${room.name}» guardado`);
             } else if (d && dd) {
                 const text = dd.serialize();
                 await writeFiles({ [dungeonFloorPath(d.dungeonId, d.floor.index)]: text });
@@ -1007,7 +1047,9 @@ export function mountEditor(host: EditorHost): EditorHandle {
     function exportJson(): void {
         const own = ownDoc();
         const dd = activeDungeonDoc();
+        const r = roomDoc();
         if (own) download(`${own.map.id}.json`, own.serialize());
+        else if (r) download(r.file.split('/').pop()!, r.serialize());
         else if (dd) download(dungeonFloorPath(dd.data.dungeon, dd.floor.index).split('/').pop()!, dd.serialize());
         else for (const f of doc.dirtyFiles()) download(EDITOR_FILES[f].split('/').pop()!, doc.serialize(f));
     }
@@ -1034,6 +1076,7 @@ export function mountEditor(host: EditorHost): EditorHandle {
 
     async function setActive(on: boolean): Promise<void> {
         if (on === active || (on && playing)) return;
+        if (on && host.closed?.()) return;
         if (!on) {
             if (op) endOp(false);
             // Si se cierra a mitad de un guardado, se espera a que acabe en vez de preguntar por él.

@@ -1,5 +1,6 @@
 // Interiores modelados en Blender (scripts/blender/interiores.py): dos tipos de casa y el
 // salón del castillo. Cada edificio del mapa lleva una puerta que se usa al llegar.
+import { DungeonFog, ROOM_FOG_TINT, ROOM_FOG_Y, roomFogFloor } from '../render/dungeonFog';
 import { AbstractMesh, MeshBuilder, TransformNode, type Mesh, type StandardMaterial } from '@babylonjs/core';
 import type { GameData } from '../data';
 import { goldOutline } from '../render/interactOutline';
@@ -11,7 +12,8 @@ import { staticMesh, staticTexture } from '../render/staticModels';
 import { BarriadaView } from '../render/barriadaView';
 import { NavidadView } from '../render/navidadView';
 import { OwnMapView } from '../render/ownMapView';
-import { NavGrid } from '../sim/navGrid';
+import { RoomPieces } from '../render/roomPieces';
+import { buildZoneGrid, NavGrid } from '../sim/navGrid';
 import { World } from '../sim/world';
 import type { Vec2 } from '../core/vec2';
 import {
@@ -36,7 +38,15 @@ import {
     navidadPiedra,
     navidadSolids,
 } from '../world/navidad';
-import { CASTILLO, IGLESIA } from '../world/interioresVilla';
+import { CASTILLO, CASTILLO_CELL, CASTILLO_NAV_RADIUS, IGLESIA, type RoomSolid } from '../world/interioresVilla';
+import {
+    esSalaEditable,
+    interiorEdit,
+    obstaculosDe,
+    setInteriorEdit,
+    sinCambios,
+    type InteriorEdit,
+} from '../world/interiorEdit';
 import { surfaceHeight, type Platform } from '../world/steps';
 import type { SwitchableHeightField } from '../world/switchableGround';
 import type { BankHost } from './bankScene';
@@ -125,7 +135,7 @@ interface Room {
     depth: number;
     zoom: number;
     /** Lo que bloquea el paso. */
-    solids: readonly { x: number; z: number; w: number; d: number; round?: boolean }[];
+    solids: readonly RoomSolid[];
     /** Suelos elevados a los que se sube andando: no son obstáculos. */
     platforms?: readonly Platform[];
     /** Sala hecha de un GLB entero de assets/models/ (CLA-CASA2), en vez de piezas de interiores.glb. */
@@ -142,6 +152,21 @@ interface Room {
     modelAt?: Vec2;
     /** CDX-PN1-03: mesas de oficio: el nodo del GLB que se pulsa, dónde se planta el jugador y qué oficio abre. */
     stations?: readonly { node: string; pos: Vec2; profession: string }[];
+}
+
+/** Lo que el editor necesita de la sala en la que se está (EDITOR-INT-01). */
+export interface InteriorContext {
+    name: string;
+    width: number;
+    depth: number;
+    solids: readonly RoomSolid[];
+    edit: InteriorEdit;
+    /** Por dónde se pisaría con esos cambios. */
+    grid(edit: InteriorEdit): NavGrid;
+    /** Solo lo que se ve. */
+    show(edit: InteriorEdit): void;
+    /** Lo que se ve y por dónde se anda, desde ya. */
+    apply(edit: InteriorEdit): void;
 }
 
 /** ED-MAPAS: la sala de un mapa propio; se rehace cada vez que se entra. */
@@ -208,6 +233,8 @@ export const ROOMS: Record<RoomId, Room> = {
         zoom: 16,
         // INTERIORES-01: el salón con su cocina, su cuartel, su biblioteca y la sala del consejo.
         model: 'castillo_interior',
+        cellSize: CASTILLO_CELL,
+        navRadius: CASTILLO_NAV_RADIUS,
         solids: CASTILLO.solids,
         platforms: CASTILLO.platforms,
     },
@@ -382,6 +409,8 @@ const ROOM_PIECES: Record<RoomId, ReadonlyArray<readonly [string, string]>> = {
 export class HouseScene {
     readonly exterior: TransformNode;
     private readonly rooms = new Map<RoomId, TransformNode>();
+    /** EDITOR-INT-01: los muebles de las salas que el editor puede cambiar. */
+    private readonly pieces = new Map<RoomId, RoomPieces>();
     private room: RoomId | null = null;
     private pending: Target | null = null;
     private outside: Vec2 | null = null;
@@ -436,6 +465,8 @@ export class HouseScene {
         this.door = door;
     }
 
+    /** Neblina que rodea cada sala cerrada. */
+    private readonly fogs = new Map<RoomId, DungeonFog>();
     private readonly door?: (name: string, d: HouseDoor, w: number, h: number, room: RoomId) => void;
 
     /** CLA-CASA2: la puerta de reja (hueco P1 de la planta) lleva a la sala de la casa del creador. */
@@ -490,6 +521,41 @@ export class HouseScene {
     /** ED-MAPAS: el mapa propio en el que está el jugador, o null. */
     get ownMap(): { def: OwnMapDef; view: OwnMapView } | null {
         return this.room === 'propio' ? this.propio : null;
+    }
+
+    /** EDITOR-INT-01: la sala en la que se está, si el editor la puede cambiar. */
+    get editable(): InteriorContext | null {
+        const sala = this.room;
+        if (!sala || !esSalaEditable(sala)) return null;
+        const room = ROOMS[sala];
+        const cellSize = room.cellSize ?? this.host.data.zone.cellSize;
+        const navRadius = room.navRadius ?? this.host.data.zone.navRadius;
+        const grid = (edit: InteriorEdit): NavGrid =>
+            buildZoneGrid(
+                {
+                    width: room.width,
+                    depth: room.depth,
+                    cellSize,
+                    navRadius,
+                    obstacles: obstaculosDe(room.solids, edit),
+                    navPaint: edit.navPaint,
+                },
+                [],
+            );
+        return {
+            name: room.name,
+            width: room.width,
+            depth: room.depth,
+            solids: room.solids,
+            edit: interiorEdit(sala) ?? sinCambios(sala, cellSize),
+            grid,
+            show: (edit) => this.pieces.get(sala)?.aplicar(edit),
+            apply: (edit) => {
+                setInteriorEdit(edit);
+                this.pieces.get(sala)?.aplicar(edit);
+                this.host.world().grid.copyFrom(grid(edit));
+            },
+        };
     }
 
     /** JL-254: ID de la sala actual (para guardar/cargar). */
@@ -567,6 +633,7 @@ export class HouseScene {
         const player = this.host.world().player.pos;
         this.ownMap?.view.update(1 / 60, atmosphere.state.lampsOn, player.x, player.y);
         if (this.room) this.residents?.update(1 / 60);
+        if (this.room) this.fogs.get(this.room)?.update(1 / 60);
         if (this.inNavidad) this.zonaNavidad();
         const target = this.pending;
         if (!target) return;
@@ -607,14 +674,8 @@ export class HouseScene {
                 ...(room.cellSize ? { cellSize: room.cellSize } : {}),
                 ...(room.navRadius ? { navRadius: room.navRadius } : {}),
                 playerStart: room.start ? { ...room.start } : { x: room.width / 2, y: 2.4 },
-                navPaint: undefined,
-                obstacles: room.solids.map((f) => ({
-                    x: f.x,
-                    y: f.z,
-                    w: f.w,
-                    d: f.d,
-                    ...(f.round ? { round: true } : {}),
-                })),
+                navPaint: interiorEdit(id)?.navPaint,
+                obstacles: obstaculosDe(room.solids, interiorEdit(id)),
             },
         };
         const w = this.makeWorld(data, true);
@@ -893,7 +954,7 @@ export class HouseScene {
             m.isPickable = false;
         }
         const room = ROOMS[id];
-        if (room.model) this.loadRoomModel(root, room);
+        if (room.model) this.loadRoomModel(root, room, id);
         const W = room.width;
         // La barriada y el mapa de Navidad salen por su piedra (buildBarriada, buildNavidad).
         if (room.outdoor) {
@@ -906,7 +967,17 @@ export class HouseScene {
         exit.material = this.material('wood');
         exit.isPickable = true;
         goldOutline(exit);
-        this.targets.set(exit, { action: 'leave', pos: room.exit ? { ...room.exit.pos } : { x: W / 2, y: 1.6 } });
+        const leave: Target = { action: 'leave', pos: room.exit ? { ...room.exit.pos } : { x: W / 2, y: 1.6 } };
+        this.targets.set(exit, leave);
+        // La hoja se ve de canto: una caja invisible más gruesa recibe también el clic en el marco y el umbral.
+        const catcher = MeshBuilder.CreateBox('house-exit-area', { width: 3, height: 2.8, depth: 1.1 }, scene);
+        catcher.position.set(exit.position.x, 1.4, exit.position.z);
+        catcher.parent = root;
+        catcher.isVisible = false;
+        this.targets.set(catcher, leave);
+        const fog = new DungeonFog(scene, roomFogFloor(W, room.depth), ROOM_FOG_Y, ROOM_FOG_TINT);
+        fog.mesh.parent = root;
+        this.fogs.set(id, fog);
         root.setEnabled(false);
     }
 
@@ -914,7 +985,7 @@ export class HouseScene {
      * El GLB va en coordenadas de la sala: Blender (X, Y) → (x, z) con el giro de 180° (el cargador de
      * glTF deja la X y la Y de Blender en −x y −z). Los muros que tapen al personaje se recortan.
      */
-    private loadRoomModel(root: TransformNode, room: Room): void {
+    private loadRoomModel(root: TransformNode, room: Room, id: RoomId): void {
         const scene = this.host.view.scene;
         const model = room.model!;
         const turn = new TransformNode(`${root.name}-model`, scene);
@@ -944,6 +1015,15 @@ export class HouseScene {
                         if (m.material) mats.add(m.material);
                     }
                 for (const m of mats) new OcclusionPlugin(m);
+                if (esSalaEditable(id)) {
+                    const pieces = new RoomPieces(
+                        root,
+                        entries.rootNodes.flatMap((n) => n.getChildMeshes(false)),
+                        room.solids,
+                    );
+                    this.pieces.set(id, pieces);
+                    pieces.aplicar(interiorEdit(id));
+                }
                 // CDX-PN1-03: las mesas de oficio se pulsan, con su contorno dorado.
                 for (const st of room.stations ?? []) {
                     const node = entries.rootNodes

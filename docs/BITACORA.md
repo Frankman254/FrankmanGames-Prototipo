@@ -2,6 +2,43 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2027-01-01 · Castillo, puertas, neblina, pasto y modelos de Codex (Claude coordinador)
+
+- **Castillo y editor (CASTILLO-01, EDITOR-INT-01).** Entradas despejadas y huellas ajustadas. El editor abierto dentro del castillo tocaba el mundo de fuera; ahora edita la sala.
+- **Puertas (PUERTA-01).** Con el botón pulsado más de 0,1 s, la orden de salir se cambiaba por la de caminar. Probado con clic sostenido en castillo, iglesia, casa y Cripta.
+- **Neblina (NIEBLA-INT-01)** en interiores, banco y mazmorras, y cantos de muro legibles.
+- **Pasto (WIN-05).** 43 % menos de triángulos en Villa Raspadura. Encargo para Windows en [OPTIMIZAR_WINDOWS](OPTIMIZAR_WINDOWS.md) (WIN-06).
+- **Codex.** Integrados cinco jefes, cinco criaturas, seis piezas de sala y las mangas del Compás. Las piezas cambian de pared respecto a la ubicación de Codex: salían de espaldas a la cámara. Calipso, Capataz y Chofer entran en su segunda versión, la de monstruos, aligerados a menos de 10.000 triángulos (`scripts/blender/aligerar_glb.py`).
+- Evidencia en `work/claude-lote29/qa/shots/`.
+
+## 2027-01-01 · CDX-JEFE-01: revisión de Calipso, Capataz y Chofer (Codex)
+
+Nuevas siluetas de monstruo en Blender. Calipso combina el cráneo de una morena con una tenaza, el Capataz está hecho de raíces de cafeto y el Chofer integra radiador, carrocería y garras. Cada jefe conserva sus 16 clips y queda por debajo de los 14.000 triángulos. Se evaluaron 366 poses por jefe en Blender. Comparativa y editables en `work/codex-cdx-jefe-01/monstruos-v2/`. Entrega actualizada para integración por Claude.
+
+## 2027-01-01 · CDX-JEFE-01 y CDX-ARENA-01 · Bocas, Boquete, Ancón y agua de Perlas (Codex)
+
+- Capitan Calipso, Capataz y Chofer listos en Blender, con la jerarquía y clips de los cuerpos vigentes, cadenas de tela y corrección de altura. Con Perlas y Fortuna se cierran los cinco modelos de CDX-JEFE-01.
+- Proa hundida, beneficio de café y frente de diablo rojo verificados en los pisos 60, 20 y 90. El agua decorativa de Perlas cubre la planta transitable del piso 70 y deja una señal de área de referencia por encima.
+- Evidencia, archivos y ubicaciones en `work/codex-cdx-jefe-01/` y `work/codex-cdx-arena-01/`. Pendiente la prueba de las mecánicas tras la integración.
+
+## 2027-01-01 · CDX-JEFE-01 y CDX-ARENA-01 · Perlas y Fortuna (Codex)
+
+- Tiburón Martillo Patrón con cicatrices, percebes y dorsal mellada. Nuevo clip de avance rápido sobre el rig acuático. Coloso con compuerta en el pecho y vetas de agua, sobre la jerarquía y las animaciones del cuerpo anterior, con apoyo corregido.
+- Costillar de ballena para el piso 70 y compuerta con vertedero para el 80. Geometría dentro de los presupuestos y ubicaciones de perímetro verificadas sobre la planta generada de cada piso. Quedan libres las baldosas de paso externas a las huellas.
+- Evidencia en `work/codex-cdx-jefe-01/` y `work/codex-cdx-arena-01/`. Queda probar las mecánicas con los modelos en el juego tras integración.
+
+## 2027-01-01 · CDX-ENE-02 · Remodelado del cangrejo y segunda tanda (Codex)
+
+- Cangrejo completo con caparazón, cara, patas y pinzas nuevas. 3.258 triángulos, 24 huesos y los cinco clips originales. Se revisó la unión de las pinzas durante la caminata y el ataque. La versión de `work/codex-cdxene02/cangrejo-v2/` sustituye la reparación anterior.
+- Cuatro modelos originales con cinco clips propios cada uno. Tiburón martillo con avance de cola a ras del suelo, calamar con brazos alternos, ostra con valvas articuladas, y tití con cuerpo continuo y cola anillada. Cada GLB se reabrió en Blender y se revisó en el visor.
+- Entregas y comparativas en `work/codex-cdxene02/`. Falta la prueba en los mapas que integra Claude.
+
+## 2027-01-01 · CDX-ENE-02 · Pinzas del cangrejo (Codex)
+
+- Los dos brazos son continuos hasta la palma. El dedo móvil nace dentro de la palma y gira sobre el pivote original. Se preservan caparazón, 24 huesos, cuatro materiales y cinco clips. El resultado tiene 1.494 triángulos.
+- En Blender se verificaron 121 fases de cada clip de caminata y ataque y 31 de cada clip restante. Se reabrió el GLB y se compararon los clips en Electron. Evidencia en `work/codex-cdxene02/cangrejo/`.
+- Queda en la cola de Claude la prueba en el mapa con el Machetero y el Abuelo.
+
 ## 2026-12-31 · WIN-04: la interfaz en Windows (Claude coordinador)
 
 Medida del creador en su PC (RTX 3080, 3440×1369): normal 22,1 ms; sin interfaz 11,3; sin dibujar el mundo 16,5; sombras, faroles, animaciones, partículas y resolución ahorran entre 0,2 y 1,4.

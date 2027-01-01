@@ -991,7 +991,10 @@
           "w": 19,
           "h": 19,
           "motif": "flor",
-          "colors": [[0.6, 0.2, 0.14], [0.9, 0.78, 0.5]]
+          "colors": [[0.6, 0.2, 0.14], [0.9, 0.78, 0.5]],
+          "scenery": [
+            {"model": "arena_beneficio_boquete", "dx": 0, "dy": 12, "rotDeg": 180, "size": [7.56, 2.26]}
+          ]
         }
       },
       {
@@ -1163,7 +1166,10 @@
           "w": 13,
           "h": 21,
           "motif": "estrella",
-          "colors": [[0.18, 0.28, 0.5], [0.86, 0.7, 0.34]]
+          "colors": [[0.18, 0.28, 0.5], [0.86, 0.7, 0.34]],
+          "scenery": [
+            {"model": "arena_proa_bocas", "dx": 8.5, "dy": 0, "rotDeg": 270, "size": [7.63, 2.17]}
+          ]
         }
       },
       {
@@ -1207,6 +1213,10 @@
               0.86,
               0.84
             ]
+          ],
+          "scenery": [
+            {"model": "arena_costillar_perlas", "dx": 2, "dy": 14, "rotDeg": 180, "size": [7.51, 2.27]},
+            {"model": "arena_agua_perlas", "dx": 0, "dy": 0, "rotDeg": 0}
           ]
         }
       },
@@ -1240,7 +1250,10 @@
           "w": 21,
           "h": 21,
           "motif": "greca",
-          "colors": [[0.34, 0.52, 0.64], [0.82, 0.92, 0.95]]
+          "colors": [[0.34, 0.52, 0.64], [0.82, 0.92, 0.95]],
+          "scenery": [
+            {"model": "arena_compuerta_fortuna", "dx": 0.5, "dy": 14, "rotDeg": 180, "size": [7.42, 2.36]}
+          ]
         }
       },
       {
@@ -1273,7 +1286,10 @@
           "w": 19,
           "h": 19,
           "motif": "pista",
-          "colors": [[0.68, 0.16, 0.14], [0.92, 0.74, 0.24]]
+          "colors": [[0.68, 0.16, 0.14], [0.92, 0.74, 0.24]],
+          "scenery": [
+            {"model": "arena_frente_diablo_rojo", "dx": 2.25, "dy": 11.75, "rotDeg": 180, "size": [6.28, 1.95]}
+          ]
         }
       }
     ]

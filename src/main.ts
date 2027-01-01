@@ -1,7 +1,8 @@
 import { createFrameLoop } from './app/frameLoop';
 import { rebuildOnContextRestore } from './render/contextRestore';
 import { loadGameData } from './data';
-import { routeClick, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
+import { ROOM_FOG_TINT } from './render/dungeonFog';
+import { routeClick, repeatsOnHold, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
 import { coins, tr, trf } from './i18n';
 import { ELEMENT_COLOR } from './ui/menus/icons';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
@@ -793,6 +794,7 @@ function switchInterior(inside: boolean, outdoor = false): void {
         inside && !outdoor
             ? {
                   ...dungeonDef.light,
+                  fogColor: [...ROOM_FOG_TINT],
                   // INTERIORES-01: relleno cálido; con el azul de la mazmorra los rincones salían morados.
                   ambient: 0.9,
                   skyColor: [0.56, 0.55, 0.56],
@@ -1135,6 +1137,13 @@ const editor = menus
               level: (id) => world.content.enemies[id]?.level ?? 1,
           },
           dungeon: () => crypt?.editorContext() ?? null,
+          interior: () => houses?.editable ?? null,
+          closed: () => {
+              // El banco y las casas pequeñas no tienen editor: abrirlo ahí cambiaría el mundo de fuera sin verlo.
+              const no = !!bank?.inside || (!!houses?.inside && !houses.editable && !houses.ownMap);
+              if (no) menus.toast('El editor no abre este sitio: sal afuera, o entra al castillo o a la iglesia', 'warn');
+              return no;
+          },
           ownMaps: houses
               ? {
                     current: () => houses.ownMap,
@@ -1263,7 +1272,8 @@ input.onPointerDown((e) => {
     clickConsumed = false;
     holdTimer = 0;
     moveHold = new MoveClickHold(moveBtn);
-    routeClick(worldClickTargets(e));
+    const claimed = routeClick(worldClickTargets(e));
+    if (!repeatsOnHold(claimed)) clickConsumed = true;
 });
 
 /**

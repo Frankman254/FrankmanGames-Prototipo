@@ -498,8 +498,9 @@ def castillo():
             r.box('trim', (a + b) / 2, 3.06, 11.8, b - a, 0.14, 0.54, 'muro')
     # --- Salón ---
     cx = 22.0
+    # CASTILLO-01: columnas, braseros y macetas lejos de los pasos laterales (z = 6 y z = 17,5).
     for x in (15.2, 28.8):
-        for z in (5.5, 10.5, 15.5):
+        for z in (2.6, 11.7, 20.8):
             r.box('trim', x, 0.16, z, 1.3, 0.32, 1.3)
             r.cyl('trim', x, 0.32, 0.55, z, 0.62, 0.5, 14)
             r.cyl('stone', x, 0.55, 5.4, z, 0.44, 0.4, 14)
@@ -511,7 +512,7 @@ def castillo():
             r.box('gilt', x + s * 0.5, 3.5, z, 0.03, 1.7, 0.12)
             r.box('gilt', x + s * 0.48, 4.64, z, 0.1, 0.09, 0.8)
     for x in (13.1, 30.9):
-        for z in (3.2, 8.0, 13.0):
+        for z in (3.0, 9.0, 14.4):
             brazier(r, x, z)
     r.box('carpet', cx, 0.012, 8.7, 3.4, 0.024, 16.4)
     for s in (-1, 1):
@@ -539,7 +540,7 @@ def castillo():
         r.box('blanket', cx + s * 2.6, ty + 0.55, 22.36, 0.84, 0.12, 0.8)
         r.box('darkwood', cx + s * 2.6, ty + 1.1, 22.85, 1.0, 1.3, 0.14)
         r.box('blanket', cx + s * 2.6, ty + 1.15, 22.77, 0.76, 0.9, 0.05)
-        candelabrum(r, cx + s * 3.6, 18.1, 1.7)
+        candelabrum(r, cx + s * 5.4, 19.9, 1.7)
         # Cortinajes recogidos detrás del trono.
         for i in range(6):
             u = 1.3 + i * 0.32
@@ -552,16 +553,17 @@ def castillo():
             r.rod('gilt', (cx + s * 8.2 - k * 0.98, 2.47, 23.36), (cx + s * 8.2 - k * 0.76, 2.68, 23.36), 0.05, 0.05, 6)
     r.box('gilt', cx, 5.75, 23.3, 6.6, 0.14, 0.2, 'muro')
     # Mesa del banquete, a la izquierda del pasillo, con bancas; vitrina y cofres a la derecha.
-    r.box('wood', 17.9, 0.82, 9.0, 1.5, 0.1, 6.4)
-    r.box('sheet', 17.9, 0.885, 9.0, 0.6, 0.02, 6.6)
-    for z in (6.4, 9.0, 11.6):
+    MZ = 11.7
+    r.box('wood', 17.9, 0.82, MZ, 1.5, 0.1, 5.2)
+    r.box('sheet', 17.9, 0.885, MZ, 0.6, 0.02, 5.4)
+    for z in (MZ - 2.1, MZ, MZ + 2.1):
         r.box('darkwood', 17.9, 0.4, z, 1.1, 0.78, 0.16)
     for x in (16.75, 19.05):
-        r.box('wood', x, 0.46, 9.0, 0.4, 0.07, 6.0)
-        for z in (6.4, 9.0, 11.6):
+        r.box('wood', x, 0.46, MZ, 0.4, 0.07, 4.8)
+        for z in (MZ - 2.1, MZ, MZ + 2.1):
             r.box('darkwood', x, 0.22, z, 0.32, 0.44, 0.12)
-    for i in range(6):
-        z = 6.5 + i
+    for i in range(5):
+        z = MZ - 2.05 + i
         for x in (17.42, 18.38):
             r.cyl('clay', x, 0.87, 0.9, z, 0.14, 0.17, 12)
             r.cyl('gilt', x + (0.05 if x < 17.9 else -0.05), 0.87, 1.03, z + 0.28, 0.03, 0.055, 8)
@@ -572,16 +574,16 @@ def castillo():
             for k in range(6):
                 a = T * k / 6
                 r.blob(('flowerRed', 'flowerYellow', 'leaf')[k % 3], 17.9 + math.cos(a) * 0.13, 1.04, z + math.sin(a) * 0.13, 0.08, 0.08, 0.08, 1)
-    r.box('wood', 26.2, 0.82, 9.0, 1.7, 0.1, 6.4)
-    r.box('wine', 26.2, 0.885, 9.0, 0.6, 0.02, 6.6)
-    for z in (6.4, 9.0, 11.6):
+    r.box('wood', 26.2, 0.82, MZ, 1.7, 0.1, 5.2)
+    r.box('wine', 26.2, 0.885, MZ, 0.6, 0.02, 5.4)
+    for z in (MZ - 2.1, MZ, MZ + 2.1):
         r.box('darkwood', 26.2, 0.4, z, 1.1, 0.78, 0.16)
     for x in (25.05, 27.35):
-        r.box('wood', x, 0.46, 9.0, 0.4, 0.07, 6.0)
-        for z in (6.4, 9.0, 11.6):
+        r.box('wood', x, 0.46, MZ, 0.4, 0.07, 4.8)
+        for z in (MZ - 2.1, MZ, MZ + 2.1):
             r.box('darkwood', x, 0.22, z, 0.32, 0.44, 0.12)
-    for i in range(6):
-        z = 6.5 + i
+    for i in range(5):
+        z = MZ - 2.05 + i
         for x in (25.7, 26.7):
             r.cyl('clay', x, 0.87, 0.9, z, 0.14, 0.17, 12)
         if i % 2 == 0:
@@ -590,10 +592,10 @@ def castillo():
             r.blob('clay', 26.2, 0.98, z, 0.26, 0.11, 0.16)
             r.cyl('gilt', 26.2, 0.875, 0.9, z, 0.32, 0.34, 14)
     for x in (13.3, 30.7):
-        for z in (10.6,):
+        for z in (11.7,):
             armor(r, x, z, 'wine' if x < 20 else 'blanket')
-    for x in (16.0, 28.0):
-        pot(r, x, 0, 17.6, 1.6, 'clay', 'hoja', int(x))
+    for x in (13.1, 30.9):
+        pot(r, x, 0, 22.8, 1.6, 'clay', 'hoja', int(x))
     # --- Cocina (abajo a la izquierda) ---
     r.box('stone', 1.6, 0.5, 9.9, 2.2, 1.0, 2.6)
     r.box('trim', 1.6, 1.04, 9.9, 2.4, 0.1, 2.8)
@@ -654,15 +656,15 @@ def castillo():
     r.cyl('wood', 9.3, 0, 2.0, 14.0, 0.07, 0.06, 8)
     r.box('wood', 9.3, 1.45, 14.0, 1.1, 0.09, 0.09)
     r.blob('burlap', 9.3, 1.95, 14.0, 0.2, 0.22, 0.2)
-    r.cyl('wood', 5.6, 0.74, 0.82, 15.6, 0.8, 0.8, 16)
-    r.cyl('darkwood', 5.6, 0, 0.74, 15.6, 0.22, 0.12, 8)
+    r.cyl('wood', 4.0, 0.74, 0.82, 14.0, 0.8, 0.8, 16)
+    r.cyl('darkwood', 4.0, 0, 0.74, 14.0, 0.22, 0.12, 8)
     for k in range(4):
         a = T * k / 4 + 0.5
-        r.cyl('wood', 5.6 + math.cos(a) * 1.2, 0.4, 0.46, 15.6 + math.sin(a) * 1.2, 0.24, 0.24, 10)
-        r.cyl('darkwood', 5.6 + math.cos(a) * 1.2, 0, 0.4, 15.6 + math.sin(a) * 1.2, 0.16, 0.1, 8)
-        r.cyl('clay', 5.6 + math.cos(a) * 0.5, 0.82, 0.98, 15.6 + math.sin(a) * 0.5, 0.06, 0.075, 8)
+        r.cyl('wood', 4.0 + math.cos(a) * 1.2, 0.4, 0.46, 14.0 + math.sin(a) * 1.2, 0.24, 0.24, 10)
+        r.cyl('darkwood', 4.0 + math.cos(a) * 1.2, 0, 0.4, 14.0 + math.sin(a) * 1.2, 0.16, 0.1, 8)
+        r.cyl('clay', 4.0 + math.cos(a) * 0.5, 0.82, 0.98, 14.0 + math.sin(a) * 0.5, 0.06, 0.075, 8)
     for k in range(6):
-        r.box('sheet', 5.45 + (k % 3) * 0.14, 0.835, 15.5 + (k // 3) * 0.18, 0.08, 0.02, 0.15, turn=k * 17)
+        r.box('sheet', 3.85 + (k % 3) * 0.14, 0.835, 15.5 + (k // 3) * 0.18, 0.08, 0.02, 0.15, turn=k * 17)
     # --- Biblioteca (arriba a la derecha) ---
     for i, x in enumerate((33.9, 36.6, 39.3, 42.0)):
         bookshelf(r, x, 23.15, 2.5, 'fondo', 20 + i)

@@ -31,6 +31,13 @@ Manos soldadas y dedos por tipo de arma en los seis héroes, carrera y paso nuev
 - Villa Raspadura en el Mac, en desarrollo a 1920 × 1080: 49–50 fps (antes 31–35), con 788 piezas dibujadas (antes 1.621). La vegetación se agrupa en `src/render/plantStand.ts`. Sin medir en Windows (WIN-02).
 - El juego dibuja en Windows por el mismo camino que en el Mac (`src/render/gpuPath.ts`) y trae un medidor en Opciones › Gráficos. Medido por el creador el 2026-12-31 en su PC (RTX 3080, 3440×1369): 22 ms por fotograma, 11 ms sin la interfaz. El cálculo del mundo no llega al 1 % del fotograma en el Mac (WIN-03).
 - La interfaz solo escribe lo que cambia, y el medidor la apaga pieza a pieza y dice cómo usa Chromium la tarjeta. Falta repetir la medida en Windows (WIN-04).
+- El pasto lejano se dibuja ralo: Villa Raspadura baja de 7,1 a 4,1 millones de triángulos por fotograma en el Mac (WIN-05). Qué medir y probar en Windows está en [OPTIMIZAR_WINDOWS](OPTIMIZAR_WINDOWS.md) (WIN-06).
+
+## Interiores y salas de jefe (2027-01-01)
+
+- El castillo tiene las entradas despejadas, y el editor (F12) edita la sala donde estás: piezas y zonas por donde se camina. Dentro no funcionan aún Duplicar, Girar ni Tamaño.
+- Fuera de las salas de las mazmorras, las casas, la iglesia, el castillo y el banco hay neblina, no negro. Las puertas obedecen aunque se mantenga pulsado el botón.
+- Cinco jefes de la Cripta tienen modelo propio y una pieza de escenario en su sala (pisos 20, 60, 70, 80, 90 y 100). Cangrejos, calamar, ostra, mono tití y el Gran Jaguar estrenan modelo.
 
 ## Estilos de la interfaz y chat (2026-12-27)
 

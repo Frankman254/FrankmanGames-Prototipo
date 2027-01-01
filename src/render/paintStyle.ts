@@ -6,6 +6,7 @@
 //  - color algo más saturado y cálido.
 // Añade profundidad y un pase de pantalla. Su coste debe medirse en cada GPU.
 import { Effect, PostProcess, type Camera, type DepthRenderer, type Scene } from '@babylonjs/core';
+import { depthList } from './depthPass';
 import { bindWindDepthMaterials, type WindDepthSync } from './windDepthMaterials';
 import {
     bindOcclusionUniforms,
@@ -147,6 +148,7 @@ export class PaintStyle {
         def: PaintStyleDef = PAINT_STYLE,
     ) {
         this.depth = scene.enableDepthRenderer(camera, false)!;
+        this.depth.getDepthMap().getCustomRenderList = depthList();
         // Las plantas se balancean en color; sin esto, el contorno de profundidad
         // se queda quieto y el borde baila.
         this.windDepth = bindWindDepthMaterials(this.depth, scene);

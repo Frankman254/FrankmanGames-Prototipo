@@ -35,6 +35,13 @@ describe('assets/models', () => {
             // INTERIORES-01: salas de la iglesia y del castillo.
             'iglesia_interior.glb',
             'castillo_interior.glb',
+            // CDX-ARENA-01: piezas de fondo de las salas de jefe.
+            'arena_agua_perlas.glb',
+            'arena_beneficio_boquete.glb',
+            'arena_compuerta_fortuna.glb',
+            'arena_costillar_perlas.glb',
+            'arena_frente_diablo_rojo.glb',
+            'arena_proa_bocas.glb',
             // CDX-MAZ-01…10: kits de mazmorra por tema.
             'mazmorra_losa.glb',
             'mazmorra_osario.glb',

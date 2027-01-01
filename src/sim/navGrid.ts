@@ -432,6 +432,13 @@ export class NavGrid {
         }
     }
 
+    /** Toma el paso de otra rejilla de las mismas medidas (el editor, al cambiar una sala en la que se está). */
+    copyFrom(other: NavGrid): void {
+        if (!this.dense || !other.dense || this.dense.length !== other.dense.length || this.cols !== other.cols)
+            throw new Error('NavGrid: las dos rejillas no miden lo mismo');
+        this.dense.set(other.dense);
+    }
+
     /** Aplica las celdas pintadas en el editor (se ignora si se pintó con otro tamaño de celda). */
     applyPaint(p: NavPaint): void {
         if (Math.abs(p.cellSize - this.cellSize) > 1e-9) return;

@@ -129,7 +129,7 @@ export function registerDungeonKit(name: string, data: ArrayBuffer): DungeonKit 
                 for (let j = 0; j < 3; j++)
                     g.colors[i + j] = Math.min(1, (grey + (g.colors[i + j]! - grey) * sat) * k) ** (1 / 2.2);
             }
-        if (/_(remate|marco_puerta|esquina_int|esquina_ext)$/.test(piece)) warmCap(g);
+        if (/_(remate|marco_puerta|esquina_int|esquina_ext)$/.test(piece)) warmCap(g, theme === 'losa');
         registerStaticPiece(piece, g);
     }
     const wall = pieces.get(`dz_${theme}_muro_a`)!.colors!;

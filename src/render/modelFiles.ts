@@ -15,6 +15,13 @@ export function hasModelFile(name: string): boolean {
     return URLS[`/assets/models/${name}.glb`] !== undefined;
 }
 
+/** Copia propia de un modelo, sin guardarla: quien la pide la borra entera con sus texturas. */
+export function ownModelFile(scene: Scene, name: string): Promise<AssetContainer> {
+    const url = URLS[`/assets/models/${name}.glb`];
+    if (!url) return Promise.reject(new Error(`[modelos] falta assets/models/${name}.glb`));
+    return loadModelContainer(url, scene);
+}
+
 /** Nombres de las mallas GLB del catálogo, para la paleta del modo edición. */
 export function modelFileNames(): string[] {
     return Object.keys(URLS)

@@ -96,7 +96,10 @@ export class PlantStand {
     private readonly high: number;
     private readonly picked: PlantGroup[] = [];
 
-    constructor(bases: ReadonlyArray<{ mesh: Mesh; castShadow: boolean }>) {
+    constructor(
+        bases: ReadonlyArray<{ mesh: Mesh; castShadow: boolean }>,
+        private readonly leaveMargin = LEAVE_MARGIN,
+    ) {
         let reach = 0;
         let low = Infinity;
         let high = -Infinity;
@@ -204,7 +207,8 @@ export class PlantStand {
     /** Antes de que el motor elija qué dibuja: rehace el búfer sólo si cambió lo que se ve. */
     refresh(planes: readonly Plane[]): void {
         for (const g of this.groups) {
-            const inView = g.count > 0 && (g.near || boxInFrustum(g, planes, g.inView ? LEAVE_MARGIN : ENTER_MARGIN));
+            const inView =
+                g.count > 0 && (g.near || boxInFrustum(g, planes, g.inView ? this.leaveMargin : ENTER_MARGIN));
             if (inView === g.inView) continue;
             g.inView = inView;
             this.dirty = true;
