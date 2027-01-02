@@ -170,15 +170,22 @@ describe('audio: mapeo de sucesos', () => {
         expect(combatStarted(0, 0, 0, 100, -Infinity)).toBe(false);
     });
 
-    it('los avisos son WAV PCM 16 bits mono a 44,1 kHz, cortos y presentes en el build', () => {
+    it('los avisos y el golpe elegidos por el creador (2027-01-01) son WAV PCM 16 bits estéreo a 44,1 kHz, con cuatro tomas cortas presentes en el build', () => {
         const bundled = bundledSamples();
-        for (const f of ['aviso_te_vieron.wav', 'aviso_golpe.wav', 'aviso_hechizo.wav']) {
+        const s = data.sfx.samples;
+        const tomas = ['alerted', 'telegraph', 'telegraph_spell', 'impact_physical'].flatMap((id) => {
+            expect(s[id]!.takes, id).toHaveLength(3);
+            return [s[id]!.file, ...s[id]!.takes!];
+        });
+        expect(new Set(tomas).size).toBe(16);
+        for (const f of tomas) {
             const b = readFileSync(join('src/audio/sfx/avisos', f));
             expect(b.toString('ascii', 0, 4), f).toBe('RIFF');
             expect([b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)], f).toEqual([
-                1, 1, 44100, 16,
+                1, 2, 44100, 16,
             ]);
-            expect(b.length, f).toBeLessThan(200_000);
+            expect(b.readUInt32LE(28), f).toBe(176_400);
+            expect(b.length / 176_400, f).toBeLessThan(1.5);
             expect(bundled[f], f).toBeTruthy();
         }
     });
@@ -423,7 +430,10 @@ describe('audio: muestras WAV generadas por código', () => {
         for (const [id, def] of Object.entries(s)) {
             expect([...wavs, ...avisos], id).toContain(def.file);
             expect(data.sfx.sounds[id], `${id}: receta de respaldo`).toBeDefined();
-            expect(bundled[def.file], def.file).toBeTruthy();
+            for (const f of [def.file, ...(def.takes ?? [])]) {
+                expect([...wavs, ...avisos], id).toContain(f);
+                expect(bundled[f], f).toBeTruthy();
+            }
         }
     });
 
@@ -432,6 +442,9 @@ describe('audio: muestras WAV generadas por código', () => {
         expect(() => parseSfx({ ...raw, samples: { nada: { file: 'a.wav' } } })).toThrow(/samples\.nada/);
         expect(() => parseSfx({ ...raw, samples: { heal: { file: '../../music/x.mp3' } } })).toThrow(
             /samples\.heal\.file/,
+        );
+        expect(() => parseSfx({ ...raw, samples: { heal: { file: 'a.wav', takes: ['../x.mp3'] } } })).toThrow(
+            /takes\.0/,
         );
     });
 
@@ -452,14 +465,18 @@ describe('audio: muestras WAV generadas por código', () => {
                 crit: { file: 'a.wav', gain: 1 },
                 crit_taken: { file: 'a.wav', gain: 1 },
                 heal: { file: 'b.wav', gain: 1 },
+                alerted: { file: 'c.wav', takes: ['a.wav', 'b.wav', 'falta.wav'], gain: 1 },
                 evade: { file: 'falta.wav', gain: 1 },
             },
         };
         const riff = `data:audio/wav;base64,${Buffer.from('RIFF....').toString('base64')}`;
         const junk = `data:audio/wav;base64,${Buffer.from('nope').toString('base64')}`;
-        const m = await loadSamples(ctx, sfx, { 'a.wav': riff, 'b.wav': junk });
-        expect([...m.keys()].sort()).toEqual(['crit', 'crit_taken']);
-        expect(calls).toBe(2);
+        const m = await loadSamples(ctx, sfx, { 'a.wav': riff, 'b.wav': junk, 'c.wav': riff });
+        expect([...m.keys()].sort()).toEqual(['alerted', 'crit', 'crit_taken']);
+        expect(m.get('crit')).toHaveLength(1);
+        // Las tomas que fallan o faltan se omiten; las demás quedan.
+        expect(m.get('alerted')).toHaveLength(2);
+        expect(calls).toBe(3);
         expect(new TextDecoder().decode(dataUrlBytes(riff))).toBe('RIFF....');
     });
 

@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Efectos sintetizados con Web Audio. samples: sonidos que, además, tienen una muestra WAV propia en src/audio/sfx/generated_original/ (generada por código a 44,1 kHz con scripts/generateSfx.mjs; gain = volumen de la muestra); si la muestra no se ha podido decodificar todavía, suena la receta sintetizada del mismo id (respaldo). Recetas: Cada sonido es una lista de capas que suenan a la vez (delay = segundos de retraso de la capa). wave: sine, square, triangle, sawtooth o noise (ruido blanco). freq → freqEnd = barrido de tono (Hz). attack/decay en segundos (envolvente lineal-exponencial). filter opcional (lowpass, highpass, bandpass) con barrido freq → freqEnd. vary: variación aleatoria de tono y volumen por reproducción (fracción). bus: sfx o ui. weaponKinds asigna a cada arma (id de data/rpg/items.json) un tipo de golpe; sin entrada, según su alcance.",
+  "_nota": "Efectos sintetizados con Web Audio. samples: sonidos que, además, tienen una muestra WAV propia en src/audio/sfx/generated_original/ (generada por código a 44,1 kHz con scripts/generateSfx.mjs; gain = volumen de la muestra) o en src/audio/sfx/avisos/ (sonidos por capas elegidos por el creador); takes = otras tomas del mismo sonido, que se alternan sin repetir la última; si la muestra no se ha podido decodificar todavía, suena la receta sintetizada del mismo id (respaldo). Recetas: Cada sonido es una lista de capas que suenan a la vez (delay = segundos de retraso de la capa). wave: sine, square, triangle, sawtooth o noise (ruido blanco). freq → freqEnd = barrido de tono (Hz). attack/decay en segundos (envolvente lineal-exponencial). filter opcional (lowpass, highpass, bandpass) con barrido freq → freqEnd. vary: variación aleatoria de tono y volumen por reproducción (fracción). bus: sfx o ui. weaponKinds asigna a cada arma (id de data/rpg/items.json) un tipo de golpe; sin entrada, según su alcance.",
   "weaponKinds": {
     "short_sword": "blade", "woodcutter_axe": "heavy", "smith_mace": "blunt",
     "oak_staff": "staff", "copper_wand": "wand", "storm_orb": "orb"
@@ -12,7 +12,7 @@
     "swing_staff":     { "file": "swing_staff_01.wav", "gain": 0.62 },
     "swing_wand":      { "file": "swing_wand_01.wav", "gain": 0.58 },
     "swing_orb":       { "file": "swing_orb_01.wav", "gain": 0.58 },
-    "impact_physical": { "file": "hit_blade_light_01.wav", "gain": 0.8 },
+    "impact_physical": { "file": "golpe_acierta_01.wav", "takes": ["golpe_acierta_02.wav", "golpe_acierta_03.wav", "golpe_acierta_04.wav"], "gain": 1.67 },
     "impact_earth":    { "file": "hit_blunt_01.wav", "gain": 0.85 },
     "impact_fire":     { "file": "spell_fire_impact_01.wav", "gain": 0.75 },
     "impact_frost":    { "file": "spell_frost_impact_01.wav", "gain": 0.7 },
@@ -42,9 +42,9 @@
     "cast_water":      { "file": "cast_water_01.wav", "gain": 0.7 },
     "cast_lightning":  { "file": "cast_lightning_01.wav", "gain": 0.7 },
     "heal":            { "file": "spell_heal_01.wav", "gain": 0.7 },
-    "alerted":         { "file": "aviso_te_vieron.wav", "gain": 0.9 },
-    "telegraph":       { "file": "aviso_golpe.wav", "gain": 0.8 },
-    "telegraph_spell": { "file": "aviso_hechizo.wav", "gain": 1.0 }
+    "alerted":         { "file": "aviso_te_vieron.wav", "takes": ["aviso_te_vieron_02.wav", "aviso_te_vieron_03.wav", "aviso_te_vieron_04.wav"], "gain": 1.6 },
+    "telegraph":       { "file": "aviso_golpe.wav", "takes": ["aviso_golpe_02.wav", "aviso_golpe_03.wav", "aviso_golpe_04.wav"], "gain": 1.87 },
+    "telegraph_spell": { "file": "aviso_hechizo.wav", "takes": ["aviso_hechizo_02.wav", "aviso_hechizo_03.wav", "aviso_hechizo_04.wav"], "gain": 1.32 }
   },
   "_footsteps": "Pasos por superficie (AUD-PUL-01): variaciones de src/audio/sfx/pasos/ (scripts/audio/render_pasos.py). Cada paso toma una distinta de la anterior, con la variación de tono y volumen de la receta footstep_<superficie>, que además suena de respaldo. gain = volumen de las muestras.",
   "footsteps": {

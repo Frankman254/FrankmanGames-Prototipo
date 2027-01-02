@@ -108,8 +108,11 @@ export class AudioDirector {
     // HZ-06: throttle para curas suaves — no más de una vez cada 1.5 s.
     private lastHealSoft = 0;
     private audioUnavailable = false;
-    /** Muestras WAV decodificadas por id de sonido (vacío hasta que terminan de cargar). */
-    private samples = new Map<string, AudioBuffer>();
+    /** Tomas WAV decodificadas por id de sonido (vacío hasta que terminan de cargar). */
+    private samples = new Map<string, AudioBuffer[]>();
+    private readonly takeRng = new Rng(20270101);
+    /** Última toma que sonó de cada id: la siguiente es otra. */
+    readonly lastTake = new Map<string, number>();
     /** Variaciones de los pasos por superficie (vacío hasta que cargan: suena la receta). */
     private steps = new Map<string, AudioBuffer[]>();
     private readonly stepRng = new Rng(20261203);
@@ -372,16 +375,20 @@ export class AudioDirector {
             gain *= Math.max(s.gain, c.minGain ?? 0);
         }
         const opts = { pan, gain, pitch: c.pitch ?? 1, delay: c.delay ?? 0 };
-        const sample = this.samples.get(c.sound);
-        const ok = sample
+        const takes = this.samples.get(c.sound);
+        const take = takes ? pickVariant(this.takeRng, takes.length, this.lastTake.get(c.sound) ?? -1) : 0;
+        const ok = takes
             ? e.playBuffer(
-                  sample,
+                  takes[take]!,
                   def.vary,
                   { ...opts, gain: gain * (this.data.sfx.samples[c.sound]?.gain ?? 1) },
                   def.bus,
               )
             : e.play(def, opts);
-        if (ok) this.played.set(c.sound, (this.played.get(c.sound) ?? 0) + 1);
+        if (ok) {
+            this.played.set(c.sound, (this.played.get(c.sound) ?? 0) + 1);
+            if (takes) this.lastTake.set(c.sound, take);
+        }
     }
 
     /** Un paso: superficie bajo el jugador y una variación distinta de la anterior. */

@@ -34,9 +34,11 @@ export interface SoundDef {
     layers: LayerDef[];
 }
 
-/** Muestra WAV de un sonido (archivo de src/audio/sfx/generated_original/). */
+/** Muestra WAV de un sonido (archivo de src/audio/sfx/generated_original/ o avisos/). */
 export interface SampleDef {
     file: string;
+    /** Otras tomas del mismo sonido: se alternan con `file` para que no suene repetido. */
+    takes?: string[];
     gain: number;
 }
 
@@ -185,7 +187,12 @@ export function parseSfx(raw: unknown): SfxDef {
             if (!sounds[id]) pr.fail(id, 'no hay receta con ese id (hace falta como respaldo)');
             const file = c.str(s, 'file');
             if (!/^[\w-]+\.wav$/.test(file)) c.fail('file', 'se esperaba un nombre de archivo .wav');
-            samples[id] = { file, gain: c.num(s, 'gain', { min: 0, max: 2, def: 1 }) };
+            const takes = (s['takes'] === undefined ? [] : c.arr(s, 'takes')).map((f, i) => {
+                if (typeof f !== 'string' || !/^[\w-]+\.wav$/.test(f))
+                    c.fail(`takes.${i}`, 'se esperaba un nombre de archivo .wav');
+                return f as string;
+            });
+            samples[id] = { file, takes, gain: c.num(s, 'gain', { min: 0, max: 2, def: 1 }) };
         }
     }
     const footsteps: Record<string, FootstepDef> = {};

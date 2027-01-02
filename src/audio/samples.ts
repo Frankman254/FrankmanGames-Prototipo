@@ -32,30 +32,35 @@ async function bytesOf(url: string): Promise<ArrayBuffer> {
     return url.startsWith('data:') ? dataUrlBytes(url) : (await fetch(url)).arrayBuffer();
 }
 
-/** Decodifica las muestras de `sfx.samples`; la promesa nunca falla (lo que falla se omite). */
+/** Decodifica las tomas de `sfx.samples` por id; la promesa nunca falla (lo que falla se omite). */
 export async function loadSamples(
     ctx: { decodeAudioData(data: ArrayBuffer): Promise<AudioBuffer> },
     sfx: SfxDef,
     files: Record<string, string> = bundledSamples(),
-): Promise<Map<string, AudioBuffer>> {
+): Promise<Map<string, AudioBuffer[]>> {
     const decoded = new Map<string, Promise<AudioBuffer | null>>();
-    const out = new Map<string, AudioBuffer>();
+    const out = new Map<string, AudioBuffer[]>();
     await Promise.all(
         Object.entries(sfx.samples).map(async ([id, s]) => {
-            const url = files[s.file];
-            if (!url) return;
-            if (!decoded.has(s.file))
-                decoded.set(
-                    s.file,
-                    bytesOf(url)
-                        .then((b) => ctx.decodeAudioData(b))
-                        .catch((e: unknown) => {
-                            console.warn('[audio] no se pudo decodificar', s.file, e);
-                            return null;
-                        }),
-                );
-            const buf = await decoded.get(s.file)!;
-            if (buf) out.set(id, buf);
+            const bufs = await Promise.all(
+                [s.file, ...(s.takes ?? [])].map((file) => {
+                    const url = files[file];
+                    if (!url) return null;
+                    if (!decoded.has(file))
+                        decoded.set(
+                            file,
+                            bytesOf(url)
+                                .then((b) => ctx.decodeAudioData(b))
+                                .catch((e: unknown) => {
+                                    console.warn('[audio] no se pudo decodificar', file, e);
+                                    return null;
+                                }),
+                        );
+                    return decoded.get(file)!;
+                }),
+            );
+            const ok = bufs.filter((b): b is AudioBuffer => b !== null);
+            if (ok.length > 0) out.set(id, ok);
         }),
     );
     return out;
