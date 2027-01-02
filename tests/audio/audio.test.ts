@@ -170,14 +170,14 @@ describe('audio: mapeo de sucesos', () => {
         expect(combatStarted(0, 0, 0, 100, -Infinity)).toBe(false);
     });
 
-    it('los avisos y el golpe elegidos por el creador (2027-01-01) son WAV PCM 16 bits estéreo a 44,1 kHz, con cuatro tomas cortas presentes en el build', () => {
+    it('los avisos, el golpe y las monedas elegidos por el creador (2027-01-01) son WAV PCM 16 bits estéreo a 44,1 kHz, con cuatro tomas cortas presentes en el build', () => {
         const bundled = bundledSamples();
         const s = data.sfx.samples;
-        const tomas = ['alerted', 'telegraph', 'telegraph_spell', 'impact_physical'].flatMap((id) => {
+        const tomas = ['alerted', 'telegraph', 'telegraph_spell', 'impact_physical', 'coins'].flatMap((id) => {
             expect(s[id]!.takes, id).toHaveLength(3);
             return [s[id]!.file, ...s[id]!.takes!];
         });
-        expect(new Set(tomas).size).toBe(16);
+        expect(new Set(tomas).size).toBe(20);
         for (const f of tomas) {
             const b = readFileSync(join('src/audio/sfx/avisos', f));
             expect(b.toString('ascii', 0, 4), f).toBe('RIFF');

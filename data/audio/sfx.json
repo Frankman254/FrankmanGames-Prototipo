@@ -44,7 +44,8 @@
     "heal":            { "file": "spell_heal_01.wav", "gain": 0.7 },
     "alerted":         { "file": "aviso_te_vieron.wav", "takes": ["aviso_te_vieron_02.wav", "aviso_te_vieron_03.wav", "aviso_te_vieron_04.wav"], "gain": 1.6 },
     "telegraph":       { "file": "aviso_golpe.wav", "takes": ["aviso_golpe_02.wav", "aviso_golpe_03.wav", "aviso_golpe_04.wav"], "gain": 1.87 },
-    "telegraph_spell": { "file": "aviso_hechizo.wav", "takes": ["aviso_hechizo_02.wav", "aviso_hechizo_03.wav", "aviso_hechizo_04.wav"], "gain": 1.32 }
+    "telegraph_spell": { "file": "aviso_hechizo.wav", "takes": ["aviso_hechizo_02.wav", "aviso_hechizo_03.wav", "aviso_hechizo_04.wav"], "gain": 1.32 },
+    "coins":           { "file": "monedas_01.wav", "takes": ["monedas_02.wav", "monedas_03.wav", "monedas_04.wav"], "gain": 1 }
   },
   "_footsteps": "Pasos por superficie (AUD-PUL-01): variaciones de src/audio/sfx/pasos/ (scripts/audio/render_pasos.py). Cada paso toma una distinta de la anterior, con la variación de tono y volumen de la receta footstep_<superficie>, que además suena de respaldo. gain = volumen de las muestras.",
   "footsteps": {
