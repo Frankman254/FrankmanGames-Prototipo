@@ -6,7 +6,7 @@ Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA
 
 - **Al caer ante un jefe (BIBLIA-02)** se ve su nombre, la vida que le quedaba y una raya en tu mejor intento. Un jefe dormido al lado no cuenta, y vencerlo borra la marca.
 - **En la pelea**, cada enemigo dice el elemento que teme y el golpe de ese elemento sale entre exclamaciones y algo mayor. El daño es el mismo de antes.
-- **Sonidos (AUD-AVISOS-02):** el creador rechazó las doce primeras opciones y la sesión de audio las rehace.
+- **Sonidos (AUD-AVISOS-02):** el creador rechazó las doce primeras opciones y la sesión de audio las rehízo. La segunda pasada espera su escucha en `work/claude-aud-avisos2/sonidos_basicos.html`.
 
 Evidencia: `work/claude-lote29/qa/shots/bib_aire.jpg`, `bib_cae1.jpg`, `bib_cae2.jpg` y `bib_num.jpg`.
 
