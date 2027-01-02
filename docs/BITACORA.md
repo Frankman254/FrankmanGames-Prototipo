@@ -2,6 +2,10 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2027-01-02 · La música vieja del gran salón (sesión de audio)
+
+El creador avisó de que en el gran salón del castillo sonaba música vieja. Los interiores no tienen zona y caían en la partitura generativa; ahora toman la canción del sitio de su puerta (19c9bdea). Comprobado en Electron en salón, iglesia, casa, patio y banco con `work/claude-aud-integrar/qa/salon.js`.
+
 ## 2027-01-01 · Cifras, ensayo de peleas, recurso como los PA y trazos (Claude coordinador)
 
 - **Cifras (CIFRAS-01):** vida en números en todas las barras; al pasar el puntero por un enemigo o un efecto sale su ficha completa.
