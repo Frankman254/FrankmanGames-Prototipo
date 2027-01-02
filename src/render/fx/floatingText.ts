@@ -26,6 +26,9 @@ interface Floater {
     pop: number;
 }
 
+/** El golpe al que teme el monstruo sale algo mayor; el crítico sigue siendo el más grande. */
+const WEAK_SCALE = 1.15;
+
 export class FloatingText {
     private readonly pool: Floater[] = [];
     private next = 0;
@@ -120,7 +123,7 @@ export class FloatingText {
     damage(g: DamageGroup, at: Vector3): void {
         const d = this.fx.damageNumbers;
         const v = devVisual();
-        const { crit } = g;
+        const { crit, weak } = g;
         const taken = g.first.toPlayer;
         const multi = g.parts.length > 1;
         const own = g.parts[0] ? d.elements[g.parts[0].element] : null;
@@ -129,9 +132,11 @@ export class FloatingText {
         // El crítico conserva el color de su elemento abajo y se baña de dorado claro arriba.
         const ink: DamageInk = crit ? { ...toned, top: d.critTop } : toned;
         const seconds = d.seconds * (crit ? 1.5 : multi ? 1.35 : 1);
-        const scale = (multi ? 1.25 : 1) * (crit ? d.critScale * v.critNumber : 1);
-        const text = `${taken ? '−' : ''}${Math.round(g.total)}`;
-        const n = this.show(text, at, ink, scale, seconds, { pop: crit ? d.critPop : 0 });
+        const scale = (multi ? 1.25 : 1) * (crit ? d.critScale * v.critNumber : 1) * (weak ? WEAK_SCALE : 1);
+        const amount = Math.round(g.total);
+        // Le duele de verdad: entre exclamaciones, para que se lea sin mirar ningún panel.
+        const text = weak ? `¡${amount}!` : `${taken ? '−' : ''}${amount}`;
+        const n = this.show(text, at, ink, scale, seconds, { pop: crit ? d.critPop : weak ? d.critPop * 0.5 : 0 });
         const h = d.size * scale * v.damageSize;
         // «Arriba» en pantalla: la cámara mira muy desde lo alto y la vertical del mundo se ve corta.
         const up = this.scene.activeCamera?.getDirection(Vector3.Up()) ?? Vector3.Up();

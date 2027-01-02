@@ -5,6 +5,9 @@ import { ROOM_FOG_TINT } from './render/dungeonFog';
 import { routeClick, repeatsOnHold, CLICK_PRIORITY, type ClickTarget, type ClickTargetId } from './input/clickRouter';
 import { coins, tr, trf } from './i18n';
 import { ELEMENT_COLOR } from './ui/menus/icons';
+import type { Element } from './rpg/contracts';
+import { fearedElements } from './rpg/fears';
+import { lifeLeft, parseAttempts, recordAttempt, type AttemptView, type BossAttempts } from './rpg/bossAttempts';
 import { dayLengthSeconds, dayPhaseName } from './world/dayNight';
 import { casaCreadorDoor, isCasaCreador } from './world/casaCreador';
 import { StreetView } from './render/streetView';
@@ -456,6 +459,22 @@ function saveStones(): void {
         localStorage.setItem(stoneKey(), JSON.stringify(stones.progress));
     } catch {
         /* sin almacenamiento: sólo dura la sesión */
+    }
+}
+/** Lo más cerca que se quedó de vencer a cada jefe, por personaje. */
+const attemptsKey = (): string => `frankmangames.intentos.${session?.character.name ?? '_'}`;
+function loadAttempts(): BossAttempts {
+    try {
+        return parseAttempts(JSON.parse(localStorage.getItem(attemptsKey()) ?? 'null'));
+    } catch {
+        return {};
+    }
+}
+function saveAttempts(list: BossAttempts): void {
+    try {
+        localStorage.setItem(attemptsKey(), JSON.stringify(list));
+    } catch {
+        /* sin almacenamiento: no hay marca del mejor intento */
     }
 }
 const boatKey = (): string => `frankmangames.lancha.${session?.character.name ?? '_'}`;
@@ -2551,6 +2570,7 @@ function frameEvents(frameSeconds: number, steps: number, simulationPaused: bool
     }
     if (session && !simulationPaused) playSeconds += frameSeconds;
     for (const e of events) {
+        if (e.type === 'enemyDeath') forgetAttempt(e.archetype);
         if (e.type !== 'outcome') continue;
         const run = telemetry.runs[telemetry.runs.length - 1]!;
         // Con la interfaz: pantalla de muerte y reaparecer en la Piedra Pintada; sin ella (medición), el resumen de siempre.
@@ -2568,7 +2588,7 @@ function frameEvents(frameSeconds: number, steps: number, simulationPaused: bool
             if (session) {
                 deathCtx.level = session.player().level;
             }
-            menus.showDeath(stones.respawn.name, respawn, session?.onDeath?.(), deathCtx);
+            menus.showDeath(stones.respawn.name, respawn, session?.onDeath?.(), deathCtx, bossAttempt());
         } else benchHud?.showOutcome(run, (id) => world.labelOf(id));
         notice(`[telemetría] partida ${run.run}: ${e.outcome} — ${JSON.stringify(run)}`, 'aviso');
     }
@@ -2960,6 +2980,7 @@ function combatants(): Array<{
     diff: number;
     casting: string | null;
     boss: boolean;
+    fears: Element[];
 }> {
     const out = [];
     const lvl = world.character.level;
@@ -2975,6 +2996,7 @@ function combatants(): Array<{
             diff: e.level - lvl,
             casting: e.state === 'telegraph' && e.current.name ? e.current.name : null,
             boss: e === boss,
+            fears: fearedElements(world.enemyActor(e).stats),
         });
     }
     return out;
@@ -3007,12 +3029,32 @@ function castView(): { name: string; remaining: number; total: number; color: st
     };
 }
 
+/** Al caer: el jefe con el que se peleaba y cuánta vida le quedaba. Uno dormido al lado no cuenta. */
+function bossAttempt(): AttemptView | null {
+    const boss = bossEnemy();
+    if (!boss || (boss.state === 'idle' && boss.health >= boss.def.maxHealth)) return null;
+    const left = lifeLeft(boss.health, boss.def.maxHealth);
+    const attempts = loadAttempts();
+    const best = recordAttempt(attempts, boss.def.id, left);
+    saveAttempts(attempts);
+    return { name: world.content.enemies[boss.def.id]?.name ?? boss.def.id, left, best };
+}
+
+/** Vencido: la próxima vez se empieza a contar de nuevo. */
+function forgetAttempt(archetype: string): void {
+    const attempts = loadAttempts();
+    if (!(archetype in attempts)) return;
+    delete attempts[archetype];
+    saveAttempts(attempts);
+}
+
 function bossView(): BossView | null {
     const boss = bossEnemy();
     if (!boss) return null;
     return {
         name: world.content.enemies[boss.def.id]?.name ?? boss.def.id,
         phase: trf('Nivel {level}', { level: boss.level }),
+        fears: fearedElements(world.enemyActor(boss).stats),
         health: boss.health,
         maxHealth: boss.def.maxHealth,
         enraged: false,

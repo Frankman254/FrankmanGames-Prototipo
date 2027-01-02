@@ -86,8 +86,8 @@ La meta del tablero es que una persona nueva juegue del nivel 1 al 10, disfrute 
 | Orden | Qué | Principios | Por qué ahora | Tamaño |
 |---|---|---|---|---|
 | **1** | **Encender las reacciones entre elementos en una partida de prueba** | 6, 20 | **Hecho el 2026-12-30 (HZ-REAC-01):** el creador lo pidió y ya se puede probar. Falta su opinión | Fue mediano: la mayoría estaba a medias |
-| **2** | **«Te faltó esto»:** al caer ante un jefe, enseñar cuánta vida le quedaba | 13 | Convierte la derrota en ganas de repetir y no toca ninguna cifra | Pequeño |
-| **3** | **Que se vea a qué le teme cada monstruo** | 7 | 106 de 107 fichas ya tienen una debilidad, pero solo se lee en el compendio | Pequeño |
+| **2** | **«Te faltó esto»:** al caer ante un jefe, enseñar cuánta vida le quedaba | 13 | **Hecho el 2027-01-01 (BIBLIA-02).** Falta la opinión del creador | Fue pequeño |
+| **3** | **Que se vea a qué le teme cada monstruo** | 7 | **Hecho el 2027-01-01 (BIBLIA-02).** Falta la opinión del creador | Fue pequeño |
 | **4** | **Golpear devuelve recurso** | 8 | Responde a la queja del recurso premiando pelear, no esperar | Mediano; cambia el equilibrio |
 | **5** | **Elegir una de tres bendiciones entre pisos** | 5, 6 | Haría distinta cada bajada a la cripta | Mediano |
 
@@ -199,7 +199,7 @@ Las tres son de tipos distintos: una de ataque, una de aguante y una rara. En gr
 #### 7 · Cada cosa tiene quien le gane 🟡
 **La idea.** Todo lo fuerte teme a algo, y se nota a simple vista.
 
-**Qué tenemos.** 106 de las 107 fichas de monstruo tienen un elemento que les duele, y el compendio lo enseña en colores. Pero durante la pelea no se ve. Y hay un hueco:
+**Qué tenemos.** 106 de las 107 fichas de monstruo tienen un elemento que les duele, y el compendio lo enseña en colores. En la pelea, la ficha de cada enemigo dice «Teme: aire» y el golpe que le duele sale entre exclamaciones, «¡273!» (BIBLIA-02). Pero hay un hueco:
 
 | Elemento | Fichas débiles a él |
 |---|---|
@@ -211,7 +211,6 @@ Las tres son de tipos distintos: una de ataque, una de aguante y una rara. En gr
 | **Hielo** | **0** |
 
 **Para aplicarlo.**
-- Una señal corta al apuntar o al pegar: el número con otro acabado cuando le duele.
 - Que el aspecto lo cuente: lo mojado teme al rayo, lo seco teme al fuego.
 - Repartir debilidades al rayo y al hielo. Cambia el equilibrio: decide el creador.
 - Grupos mezclados, para que no baste un solo elemento.
@@ -282,12 +281,12 @@ Las tres son de tipos distintos: una de ataque, una de aguante y una rara. En gr
 
 **Funciona si** se cuentan victorias «con un pelo de vida» y nadie se deja pegar a propósito.
 
-#### 13 · Por poco ⚪
+#### 13 · Por poco 🟡
 **La idea.** Al perder, enseñar lo cerca que estabas.
 
-**Qué tenemos.** La pantalla de derrota dice la zona, el piso, tu nivel y el Pulso perdido. No dice nada del rival.
+**Qué tenemos.** La pantalla de derrota dice la zona, el piso, tu nivel y el Pulso perdido. Ante un jefe enseña también su nombre, la vida que le quedaba, la frase y una raya en tu mejor intento (BIBLIA-02).
 
-**Para aplicarlo.** Al caer ante un jefe: su retrato, su barra con lo que le quedaba y una marca con tu mejor intento. Una frase corta: «Le quedaba poco: 12 %». Y debajo, el botón de volver.
+**Para aplicarlo.** Falta el retrato del jefe: todavía no hay retratos dibujados de ninguno.
 
 **El error.** Mentir. El número es siempre el de verdad, aunque sea 90 %.
 

@@ -11,6 +11,8 @@ export interface DamageGroup {
     first: DamageEvent;
     total: number;
     crit: boolean;
+    /** Alguno de los golpes es del elemento al que teme el monstruo. */
+    weak: boolean;
     /** Un sumando por elemento, en el orden en que entraron. Con uno solo, golpe normal. */
     parts: { element: Element; amount: number }[];
 }
@@ -31,9 +33,11 @@ export function groupDamage(events: readonly GameEvent[]): Map<DamageEvent, Dama
             g.parts.push({ element: el, amount: e.amount });
             g.total += e.amount;
             g.crit ||= e.crit;
+            g.weak ||= !!e.weak;
             continue;
         }
-        const n: DamageGroup = { first: e, total: e.amount, crit: e.crit, parts: el ? [{ element: el, amount: e.amount }] : [] };
+        const parts = el ? [{ element: el, amount: e.amount }] : [];
+        const n: DamageGroup = { first: e, total: e.amount, crit: e.crit, weak: !!e.weak, parts };
         out.set(e, n);
         if (el) open.set(k, n);
     }

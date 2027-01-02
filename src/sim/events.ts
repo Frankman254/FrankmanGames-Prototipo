@@ -15,6 +15,8 @@ type GameEventBody =
           crit: boolean;
           /** Elemento del golpe (los sucesos antiguos o compartidos pueden no traerlo). */
           element?: Element;
+          /** El monstruo teme a ese elemento: el número sale con otro acabado. */
+          weak?: true;
           toPlayer: boolean;
           ability: string | null;
       }

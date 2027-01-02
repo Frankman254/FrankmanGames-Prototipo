@@ -944,6 +944,14 @@ html.no-ui-anim .rotulo.relieve *::after {
         0 0 3px #000,
         0 1px 3px #000;
 }
+.boss-fear {
+    flex: none;
+    font: 700 var(--fs-13, 13px) var(--sans);
+    text-shadow:
+        0 0 3px #000,
+        0 0 4px #000,
+        0 1px 3px #000;
+}
 .boss-frame {
     position: relative;
     padding: 3px 16px;

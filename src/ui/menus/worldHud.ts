@@ -3,9 +3,12 @@
 // muestra a los que te persiguen y agrupa los idénticos (mismo tipo y nivel).
 // `main.ts` la alimenta cada fotograma con datos ya resueltos.
 import type { ChallengeView } from '../../rpg/challenges';
+import type { Element } from '../../rpg/contracts';
 import type { UiContext } from './context';
 import { h, setHidden } from './dom';
 import { language, levelBand, tr, trf } from '../../i18n';
+import { ELEMENT_LABEL } from './format';
+import { ELEMENT_COLOR } from './icons';
 import { ProgressBar } from './progressBar';
 
 export interface WorldInfoView {
@@ -31,6 +34,8 @@ export interface Combatant {
     diff: number;
     /** Preparando un hechizo con nombre (o null). */
     casting: string | null;
+    /** Elementos a los que teme. */
+    fears?: readonly Element[];
 }
 
 export interface CombatGroup {
@@ -42,10 +47,13 @@ export interface CombatGroup {
     maxHealth: number;
     diff: number;
     casting: string | null;
+    fears: readonly Element[];
 }
 
 export interface BossView {
     name: string;
+    /** Elementos a los que teme. */
+    fears?: readonly Element[];
     phase: string;
     health: number;
     maxHealth: number;
@@ -54,18 +62,30 @@ export interface BossView {
     seal?: { sealed: boolean; leak: number; text: string; done: number; total: number; openLeft: number } | null;
 }
 
+/** «Teme: fuego», en el color del elemento. Sin nada que temer, no se ve. */
+function paintFear(el: HTMLElement, fears: readonly Element[]): HTMLElement {
+    const text = fears.length
+        ? trf('Teme: {element}', { element: fears.map((f) => tr(ELEMENT_LABEL[f])).join(', ') })
+        : '';
+    if (el.textContent !== text) el.textContent = text;
+    el.hidden = !text;
+    if (fears[0]) el.style.color = ELEMENT_COLOR[fears[0]];
+    return el;
+}
+
 export class BossBar {
     readonly el: HTMLElement;
     private readonly name = h('strong.boss-name');
     private readonly phase = h('span.boss-phase');
     private readonly meter = new ProgressBar('boss-meter');
+    private readonly fear = h('span.boss-fear');
     private readonly seal = h('div.boss-seal');
 
     constructor() {
         this.el = h(
             'section.boss-bar',
             { 'aria-label': 'Vida del jefe' },
-            h('div.boss-head', null, this.name, this.phase),
+            h('div.boss-head', null, this.name, this.phase, this.fear),
             h('div.boss-frame', null, this.meter.el),
             this.seal,
         );
@@ -77,6 +97,7 @@ export class BossBar {
         if (!boss) return;
         this.name.textContent = tr(boss.name);
         this.phase.textContent = tr(`${boss.phase}${boss.enraged ? ' · FURIA' : ''}`);
+        paintFear(this.fear, boss.fears ?? []);
         this.meter.update(
             boss.health,
             boss.maxHealth,
@@ -158,6 +179,7 @@ export function groupCombatants(list: readonly Combatant[]): CombatGroup[] {
                 maxHealth: c.maxHealth,
                 diff: c.diff,
                 casting: c.casting,
+                fears: c.fears ?? [],
             });
         }
     }
@@ -253,7 +275,7 @@ export class CombatBar {
                         'div.cb-sub',
                         null,
                         h('span.cb-level', { text: levelBand(g.level, g.level) }),
-                        g.casting ? h('span.cb-cast', { text: g.casting }) : null,
+                        g.casting ? h('span.cb-cast', { text: g.casting }) : paintFear(h('span.cb-fear'), g.fears),
                     ),
                     h('div.cb-hp', null, h('div.fill', { style: `width:${pct}%` })),
                 ),

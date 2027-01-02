@@ -2,6 +2,14 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2027-01-01 · Cuánto te faltó y a qué le teme cada monstruo (Claude coordinador)
+
+- **Al caer ante un jefe (BIBLIA-02)** se ve su nombre, la vida que le quedaba y una raya en tu mejor intento. Un jefe dormido al lado no cuenta, y vencerlo borra la marca.
+- **En la pelea**, cada enemigo dice el elemento que teme y el golpe de ese elemento sale entre exclamaciones y algo mayor. El daño es el mismo de antes.
+- **Sonidos (AUD-AVISOS-02):** el creador rechazó las doce primeras opciones y la sesión de audio las rehace.
+
+Evidencia: `work/claude-lote29/qa/shots/bib_aire.jpg`, `bib_cae1.jpg`, `bib_cae2.jpg` y `bib_num.jpg`.
+
 ## 2027-01-01 · CDX-ARENA-01, cinco piezas de la Cripta y revisión cultural (Codex)
 
 Roca costera de Chame, peña del Saíno, retablo de la Diablica Espejo, relieve de jaguar para Barú y nido de harpía para Darién. Cinco modelos entre 3.252 y 5.740 triángulos. Se probaron las plantas y los encuadres de los pisos 10, 30, 40 y 50. La peña queda sin colocar porque el Saíno no es guardián en los pisos generados actualmente. Capturas, cajas, editables y exportaciones en `work/codex-cdx-arena-01/guardianes-cripta/`.

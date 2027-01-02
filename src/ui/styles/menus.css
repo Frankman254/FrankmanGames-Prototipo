@@ -3152,6 +3152,10 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.cb-fear {
+    font-weight: 700;
+    white-space: nowrap;
+}
 .cb-hp {
     height: 5px;
     margin-top: 3px;
@@ -3339,6 +3343,45 @@ body:not(.is-dragging):not(.hud-editing) .hud-slot-row.unused:not(.access-shown)
 .spoils-gold .coin svg {
     width: 16px;
     height: 16px;
+}
+/* «Te faltó esto»: la vida que le quedaba al jefe y una raya en el mejor intento. */
+.death-attempt {
+    margin: 4px 0 12px;
+}
+.death-attempt b {
+    font: 700 var(--fs-16, 16px) var(--serif);
+    color: var(--gold-hi);
+}
+.da-bar {
+    position: relative;
+    height: 14px;
+    margin: 6px 0 4px;
+    border: 1px solid #1a0b06;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #0e070a, #27131a);
+}
+.da-fill {
+    height: 100%;
+    background: linear-gradient(180deg, #ff8a6a 0%, #dd3036 32%, #97121f 72%, #6b0a18 100%);
+}
+.da-best {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    margin-left: -1px;
+    background: #ffe7a6;
+    box-shadow: 0 0 3px #000;
+}
+.death-attempt p {
+    margin: 0;
+}
+.da-left {
+    color: var(--ink);
+    font-weight: 700;
+}
+.da-note {
+    color: var(--ink-dim);
 }
 .energy-death {
     margin: 8px 0;

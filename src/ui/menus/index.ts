@@ -119,7 +119,8 @@ import { Tooltip } from './tooltip';
 import { onUiSound as subscribeUiSound, type UiSoundEvent } from './uiSound';
 import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
-import { BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
+import type { AttemptView } from '../../rpg/bossAttempts';
+import { attemptBlock, BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
 import { bannerAccent, bannerFrame, placeKind, type BannerKind } from './bannerFrame';
 import { devVisual, isRelief, onDevVisual } from '../../render/devVisual';
 import { applyUiTexture } from './uiTexture';
@@ -238,6 +239,8 @@ export interface MenusController {
         onRespawn: () => void,
         energy?: { lost: number; value: number; max: number; exhausted: boolean },
         context?: { zone?: string; floor?: number; level?: number },
+        /** Jefe ante el que se cayó: cuánto le quedaba. */
+        attempt?: AttemptView | null,
     ): void;
     /** Lista de Piedras Pintadas conocidas para viajar. */
     pickStone(
@@ -1903,7 +1906,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     : null;
             minimap?.setCameraModeLabel(label, options.showCameraModeLabel);
         },
-        showDeath(where, onRespawn, energy, ctx) {
+        showDeath(where, onRespawn, energy, ctx, attempt) {
             closeModals();
             const pulse = session?.player().energy;
             const spectral = session?.player().spectral?.active === true;
@@ -1921,6 +1924,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     deathTitle,
                     'death-modal',
                     undefined,
+                    attempt ? attemptBlock(attempt) : null,
                     h('p.death-text', {
                         text: deathMessage,
                     }),

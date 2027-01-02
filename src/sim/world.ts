@@ -1740,6 +1740,7 @@ export class World implements SessionWorld {
             toPlayer,
             ability: tag,
         };
+        if (!toPlayer && target instanceof EnemyActor && target.stats.get(`resist.${hit.element}`) < 0) event.weak = true;
         this.events.push(event);
         event.effectiveAmount = target.takeDamage(amount);
         if (foe) this.sharedPlay!.creditDamage(source, foe, event.effectiveAmount);

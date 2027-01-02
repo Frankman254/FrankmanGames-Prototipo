@@ -1,6 +1,8 @@
 // UI-16 / ARQ-05: cola de banners y texto de contexto de la pantalla de muerte,
 // sin DOM. `menus/index.ts` pinta; esto decide qué se ve, cuándo y cuánto dura.
 import { tr, trf } from '../../i18n';
+import { attemptPhrase, type AttemptView } from '../../rpg/bossAttempts';
+import { h } from './dom';
 
 /** Un banner de mayor prioridad interrumpe al de menor; uno igual o menor espera en cola. */
 export const BANNER_PRIORITY = {
@@ -79,6 +81,30 @@ export class BannerQueue<T extends { priority: number }> {
             this.timer = null;
         }
     }
+}
+
+/** «Te faltó esto»: el jefe, la vida que le quedaba y la marca del mejor intento anterior. */
+export function attemptBlock(a: AttemptView): HTMLElement {
+    const improved = a.best !== null && a.left < a.best;
+    return h(
+        'div.death-attempt',
+        null,
+        h('b', { text: tr(a.name) }),
+        h(
+            'div.da-bar',
+            null,
+            h('div.da-fill', { style: `width:${a.left}%` }),
+            a.best === null ? null : h('div.da-best', { style: `left:${a.best}%` }),
+        ),
+        h('p.da-left', { text: trf(attemptPhrase(a.left), { n: a.left }) }),
+        a.best === null
+            ? null
+            : h('p.da-note', {
+                  text: improved
+                      ? trf('Es tu mejor intento. Antes lo dejaste en {n} %', { n: a.best })
+                      : trf('Tu mejor intento: lo dejaste en {n} %', { n: a.best }),
+              }),
+    );
 }
 
 /** Contexto de la pantalla de muerte: « — zona, piso N, nivel N» (el nivel, el del personaje). */
