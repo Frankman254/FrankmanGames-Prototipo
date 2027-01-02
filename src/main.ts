@@ -1039,6 +1039,13 @@ const menus = benchMode
       });
 // Sin personaje en el título no hay a quién esperar.
 if (!document.querySelector('.roster-stage canvas')) giveTurn();
+/** Zona para la música: una casa, el castillo o el banco suenan como el sitio donde está su puerta. */
+function musicZone(): { zone: string | null; safe: boolean } {
+    if (houses?.inNavidad) return { zone: 'navidad', safe: false };
+    const door = bank?.inside ? BANK_LOCATION.returnPoint : houses?.inside ? houses.returnPoint : null;
+    const zone = door ? world.zoneMap.zoneAt(door) : world.currentZone;
+    return { zone: zone?.id ?? null, safe: zone?.safe ?? false };
+}
 const audio = benchMode
     ? null
     : mountAudio({
@@ -1049,7 +1056,7 @@ const audio = benchMode
           session: () => session,
           place: () => ({
               floor: crypt?.floor ?? null,
-              zone: houses?.inNavidad ? 'navidad' : (world.currentZone?.id ?? null),
+              ...musicZone(),
               guardian: crypt?.guardianFloor ?? false,
               dungeon: crypt?.inside ? crypt.def.id : null,
           }),

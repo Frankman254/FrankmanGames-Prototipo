@@ -30,7 +30,7 @@ import { AmbienceBedPlayer, AmbiencePlayer, MusicPlayer } from './players';
 import { ambienceLayers, approachLayers, pondDistance, type AmbienceLayers } from './ambienceBeds';
 import { ambienceMix, moodTargets } from './score';
 import { StingerPlayer, dangerCrossed } from './stingers';
-import { ContextMusicPlayer, isOpenWorldContext, musicContext, type MusicContext } from './contextMusic';
+import { ContextMusicPlayer, heardContext, isOpenWorldContext, musicContext, type MusicContext } from './contextMusic';
 import { REPLACED, VoicePlayer, enemyBank, voiceFor } from './voices';
 import type { UiSoundEvent } from '../ui/menus/uiSound';
 import type { MenuScreen } from '../ui/menus';
@@ -67,7 +67,15 @@ export interface AudioMount {
     menus: MenusLike | null;
     session: () => SessionLike | null;
     /** Sitio actual para la música local de pruebas (ver `localMusic.ts`; sólo en desarrollo): piso de la mazmorra o null, y zona. */
-    place?: () => { floor: number | null; zone: string | null; guardian?: boolean; dungeon?: string | null };
+    place?: () => {
+        floor: number | null;
+        /** En un interior (casa, castillo, banco), la zona de su puerta. */
+        zone: string | null;
+        /** La zona es un pueblo; si falta, se mira la zona del mundo. */
+        safe?: boolean;
+        guardian?: boolean;
+        dungeon?: string | null;
+    };
 }
 
 const ENGAGED = new Set(['pursue', 'telegraph', 'attack', 'recover']);
@@ -89,6 +97,7 @@ export class AudioDirector {
     /** Capas de ambiente fundidas que sonaron en el último cuadro (para QA). */
     ambienceLayers: AmbienceLayers | null = null;
     contextMusic: ContextMusicPlayer | null = null;
+    private lastPlaceMusic: MusicContext | null = null;
     stingers: StingerPlayer | null = null;
     /** AUD-VOZ-01: voces del héroe y de los enemigos. */
     voices: VoicePlayer | null = null;
@@ -487,7 +496,10 @@ export class AudioDirector {
         if (dangerCrossed(this.healthFrac, health, threat > 0, world.player.alive)) this.stingers?.play('danger');
         this.healthFrac = health;
         const sunY = this.m.view.atmosphere.state.toSun[1];
-        const here = this.m.place?.() ?? { floor: null, zone: world.currentZone?.id ?? null, guardian: false };
+        const here: ReturnType<NonNullable<AudioMount['place']>> = this.m.place?.() ?? {
+            floor: null,
+            zone: world.currentZone?.id ?? null,
+        };
         // AUD-COCUYERA: las charcas del terreno (`ponds`) suenan como los estanques, solo fuera.
         const outside = here.floor === null && !world.interior;
         const water = Math.min(
@@ -508,7 +520,7 @@ export class AudioDirector {
         this.music?.setZone(world.interior ? null : (world.currentZone?.id ?? null));
         this.music?.update(moodTargets(threat, world.fishing !== null), 1 - mix.day, dt);
         const screen = this.m.menus?.screen ?? 'game';
-        const town = here.floor === null && (world.currentZone?.safe ?? false);
+        const town = here.floor === null && (here.safe ?? world.currentZone?.safe ?? false);
         const zone = here.floor === null ? here.zone : null;
         const context: MusicContext | null = musicContext(
             screen,
@@ -525,7 +537,10 @@ export class AudioDirector {
             if (screen === 'game' && isOpenWorldContext(context)) this.localMusic.updatePlace(null, here.zone);
             else this.localMusic.update(['__contexto_empaquetado__']);
         }
-        this.contextMusic?.update(context, localMusicOverrides(context, this.localMusic?.active ?? false), here.floor);
+        // Una pelea no se recuerda: fuera de toda zona vuelve la canción del último sitio.
+        const heard = heardContext(context, this.lastPlaceMusic);
+        if (!heard.endsWith('_fight')) this.lastPlaceMusic = heard;
+        this.contextMusic?.update(heard, localMusicOverrides(context, this.localMusic?.active ?? false), here.floor);
         this.ambience?.update(
             {
                 ...mix,

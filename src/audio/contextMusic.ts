@@ -2,7 +2,7 @@
 // pueblo, pelea en un pueblo, la mazmorra y pelea de jefe en mazmorra»). Cada una
 // suena en bucle: portada, pueblo (zonas `safe`), pelea en pueblo, cripta y
 // guardián. Desde 2026-11-22 las regiones del mundo abierto también tienen pieza propia
-// (REGION_TRACK) y una de pelea en el camino; la partitura generativa queda de respaldo.
+// (REGION_TRACK) y una de pelea en el camino. La partitura generativa ya no suena (ver heardContext).
 // Mazmorra (creador, 2026-12-13, AUD-PUL-01): «cada que entramos a algun piso se elije al
 // azar la cancion», entre seis piezas propias («Las seis»). Los tres OGG de estudio de
 // `assets/dev_dungeon/` (otro juego, no publicables) ya no los pide ningún código; siguen
@@ -54,11 +54,16 @@ const PLACE_TRACKS: Partial<Record<MusicContext, readonly [TrackId, TrackId]>> =
     navidad: NAVIDAD_TRACKS,
 };
 
-/** Zona no segura → pieza de su región. Las zonas que no estén aquí siguen con la partitura generativa. */
+/** Zona no segura → pieza de su región. */
 export const REGION_TRACK: Readonly<Record<string, RegionTrack>> = {
     azuero: 'los_santos',
     canajagua: 'los_santos',
     sabanas: 'los_santos',
+    // Franjas de Los Santos: suenan como la región que las rodea.
+    pedasol_loma: 'los_santos',
+    sabanas_cocuyera: 'los_santos',
+    sabanas_comejenal: 'los_santos',
+    sabanas_gallotes: 'los_santos',
     cane_pese: 'herrera',
     parrita: 'herrera',
     ocua: 'herrera',
@@ -227,6 +232,17 @@ export function musicContext(
     const region = zone ? REGION_TRACK[zone] : undefined;
     if (region) return fighting ? 'field_fight' : `region:${region}`;
     return null;
+}
+
+/**
+ * Lo que suena cuando el sitio no tiene canción (mar abierto, el primer instante de un mundo): la última
+ * región o pueblo. Creador (2027-01-02): la partitura generativa vieja ya no debe oírse en el juego.
+ */
+export function heardContext(context: MusicContext | null, last: MusicContext | null): MusicContext {
+    if (context) return context;
+    return last && (last === 'town' || last.startsWith('town:') || last.startsWith('region:'))
+        ? last
+        : 'region:los_santos';
 }
 
 interface Playing {

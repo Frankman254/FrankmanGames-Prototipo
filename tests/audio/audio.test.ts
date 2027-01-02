@@ -19,6 +19,7 @@ import {
     ContextMusicPlayer,
     DUNGEON_TRACKS,
     DungeonPlaylist,
+    heardContext,
     musicContext,
     REGION_TRACK,
     TOWN_TRACK,
@@ -563,13 +564,24 @@ describe('audio: música por zona', () => {
         }
     });
 
+    // Creador (2027-01-02): en el gran salón del castillo sonaba la partitura generativa vieja.
+    it('sin canción propia suena la del último sitio, nunca la partitura generativa', () => {
+        expect(heardContext(null, null)).toBe('region:los_santos');
+        expect(heardContext(null, 'town:chitri')).toBe('town:chitri');
+        expect(heardContext(null, 'region:islas')).toBe('region:islas');
+        for (const last of ['title', 'crypt', 'guardian', 'navidad', 'field_fight'] as const)
+            expect(heardContext(null, last)).toBe('region:los_santos');
+        expect(heardContext('navidad', 'town')).toBe('navidad');
+    });
+
     it('cada región del mundo abierto tiene su pieza propia y la pelea en el camino la suya', () => {
         const zones = (
             JSON.parse(readFileSync('data/zones.json', 'utf8')) as { zones: { id: string; safe?: boolean }[] }
         ).zones;
-        // RD-02: las franjas locales de Sabanas no son regiones independientes ni tienen pista propia.
-        const localSubzones = new Set(['pedasol_loma', 'sabanas_cocuyera', 'sabanas_comejenal', 'sabanas_gallotes']);
-        const wild = zones.filter((z) => !z.safe && !localSubzones.has(z.id)).map((z) => z.id);
+        const wild = zones.filter((z) => !z.safe).map((z) => z.id);
+        // RD-02: las franjas locales de Sabanas no son regiones independientes: suenan como Los Santos.
+        for (const id of ['pedasol_loma', 'sabanas_cocuyera', 'sabanas_comejenal', 'sabanas_gallotes'])
+            expect(REGION_TRACK[id]).toBe('los_santos');
         expect(wild.length).toBeGreaterThan(10);
         for (const id of wild) {
             expect(REGION_TRACK[id], `${id} sin pieza: sonaría la generativa`).toBeDefined();
