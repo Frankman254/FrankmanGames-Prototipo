@@ -189,8 +189,7 @@ export class NpcView {
         }
         // Un mapa propio puede traer a alguien que ya existía fuera, y quedarse sin él al borrarlo.
         const here = new Set(world.npcs.map((n) => n.npcId));
-        for (const [id, els] of this.npcs)
-            if (els.model.root.isEnabled(false) && !here.has(id)) this.show(els, false);
+        for (const [id, els] of this.npcs) if (els.model.root.isEnabled(false) && !here.has(id)) this.show(els, false);
         this.stackSigns(dt);
         for (const n of world.npcs) {
             let els = this.npcs.get(n.npcId);
@@ -209,7 +208,11 @@ export class NpcView {
             const on = m.root.isEnabled(false);
             const near = Math.hypot(dx, dz) < (on ? HIDE_RANGE : SHOW_RANGE);
             if (near !== on) this.show(els, near);
-            if (!near) continue;
+            if (!near) {
+                // WIN-07: el modelo termina de cargar después de `show`, y arranca animado: se vuelve a parar.
+                m.setPaused?.(true);
+                continue;
+            }
             m.root.position.set(els.x, y, els.z);
             if (dx * dx + dz * dz < LOOK_RANGE * LOOK_RANGE)
                 m.root.rotation.y = npcYawTowardPlayer(els.x, els.z, p.x, p.y);
@@ -368,7 +371,20 @@ export class NpcView {
         marker.billboardMode = Mesh.BILLBOARDMODE_ALL;
         marker.isPickable = false;
         marker.setEnabled(false);
-        return { model, sign, coin, marker, marker3d: {}, phase: questMarkerPhase(id), x: 0, z: 0, signWidth, lift: 0, shrink: 1, signKey };
+        return {
+            model,
+            sign,
+            coin,
+            marker,
+            marker3d: {},
+            phase: questMarkerPhase(id),
+            x: 0,
+            z: 0,
+            signWidth,
+            lift: 0,
+            shrink: 1,
+            signKey,
+        };
     }
 
     /**

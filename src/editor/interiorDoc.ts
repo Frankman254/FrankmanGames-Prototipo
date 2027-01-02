@@ -1,5 +1,14 @@
-// Documento de un interior (EDITOR-INT-01): mover y quitar los muebles de la sala y pintar el paso.
-import { interiorFile, muebleId, mueblesDe, type InteriorEdit } from '../world/interiorEdit';
+// Documento de un interior (EDITOR-INT-01): mover, girar, copiar y quitar los muebles de la sala y pintar el paso.
+import {
+    esCopia,
+    interiorFile,
+    mueblesDe,
+    originalDe,
+    TAM_MAX,
+    TAM_MIN,
+    type InteriorEdit,
+    type MueblePuesto,
+} from '../world/interiorEdit';
 import type { RoomSolid } from '../world/interioresVilla';
 import type { EditorObject, Field } from './doc';
 import { History } from './history';
@@ -8,6 +17,7 @@ import type { SceneDoc } from './sceneDoc';
 
 const PRE = 'mueble:';
 const FILE = 'sala';
+const CAMPOS: Record<string, 'x' | 'z' | 'giro' | 'tam'> = { x: 'x', y: 'z', rotDeg: 'giro', scale: 'tam' };
 const r2 = (v: number): number => Math.round(v * 100) / 100;
 
 export class InteriorDoc implements SceneDoc {
@@ -94,53 +104,74 @@ export class InteriorDoc implements SceneDoc {
         return this.history.redoLabel;
     }
 
+    private lista(): MueblePuesto[] {
+        return mueblesDe(this.room.solids, { ...this.base, muebles: this.muebles }).filter((m) => !m.de.fijo);
+    }
+    private puesto(key: string): MueblePuesto | undefined {
+        return this.lista().find((m) => PRE + m.id === key);
+    }
     objects(): EditorObject[] {
-        return mueblesDe(this.room.solids, { ...this.base, muebles: this.muebles })
-            .filter((m) => !m.de.fijo)
-            .map(({ id, de, x, z }) => ({
-                key: PRE + id,
-                category: 'props',
-                kind: 'mueble',
-                label: de.que ?? 'Mueble',
-                x,
-                y: z,
-                rotDeg: 0,
-                shape: { type: 'box', w: de.w, d: de.d, h: 1.2 },
-            }));
+        return this.lista().map(({ id, de, x, z, giro, tam }) => ({
+            key: PRE + id,
+            category: 'props',
+            kind: 'mueble',
+            label: (de.que ?? 'Mueble') + (esCopia(id) ? ' (copia)' : ''),
+            x,
+            y: z,
+            rotDeg: giro,
+            shape: { type: 'box', w: de.w * tam, d: de.d * tam, h: 1.2 * tam },
+        }));
     }
     find(key: string): EditorObject | null {
         return this.objects().find((o) => o.key === key) ?? null;
     }
     fields(key: string): Field[] {
-        const o = this.find(key);
-        return o
+        const m = this.puesto(key);
+        return m
             ? [
-                  { name: 'x', label: 'X (m)', value: o.x, step: 0.25 },
-                  { name: 'y', label: 'Z (m)', value: o.y, step: 0.25 },
+                  { name: 'x', label: 'X (m)', value: m.x, step: 0.25 },
+                  { name: 'y', label: 'Z (m)', value: m.z, step: 0.25 },
+                  { name: 'rotDeg', label: 'Giro', value: m.giro, step: 90 },
+                  { name: 'scale', label: 'Tamaño', value: m.tam, step: 0.1 },
               ]
             : [];
     }
-    moveTo(key: string, x: number, y: number): string {
-        const de = this.room.solids.find((s) => PRE + muebleId(s) === key);
-        if (!de || de.fijo) return key;
+    /** Deja el mueble dentro de la sala; si queda como venía, no se apunta nada. */
+    private poner(id: string, de: RoomSolid, x: number, z: number, giroDeg: number, tamano: number): void {
+        const giro = (((Math.round(giroDeg / 90) * 90) % 360) + 360) % 360;
+        const tam = r2(Math.min(TAM_MAX, Math.max(TAM_MIN, tamano)));
+        const [w, d] = giro % 180 === 0 ? [de.w * tam, de.d * tam] : [de.d * tam, de.w * tam];
         const clamp = (v: number, size: number, max: number): number =>
-            r2(Math.min(max - size / 2, Math.max(size / 2, v)));
-        const to: [number, number] = [clamp(x, de.w, this.room.width), clamp(y, de.d, this.room.depth)];
-        if (to[0] === r2(de.x) && to[1] === r2(de.z)) delete this.muebles[muebleId(de)];
-        else this.muebles[muebleId(de)] = to;
+            size >= max ? r2(max / 2) : r2(Math.min(max - size / 2, Math.max(size / 2, v)));
+        const a = clamp(x, w, this.room.width);
+        const b = clamp(z, d, this.room.depth);
+        if (!esCopia(id) && a === r2(de.x) && b === r2(de.z) && giro === 0 && tam === 1) delete this.muebles[id];
+        else this.muebles[id] = tam !== 1 ? [a, b, giro, tam] : giro !== 0 ? [a, b, giro] : [a, b];
         this.version++;
+    }
+    private cambiar(key: string, v: Partial<Pick<MueblePuesto, 'x' | 'z' | 'giro' | 'tam'>>): string {
+        const m = this.puesto(key);
+        if (m && Object.values(v).every(Number.isFinite)) {
+            const n = { ...m, ...v };
+            this.poner(m.id, m.de, n.x, n.z, n.giro, n.tam);
+        }
         return key;
     }
+    moveTo(key: string, x: number, y: number): string {
+        return this.cambiar(key, { x, z: y });
+    }
     setField(key: string, name: string, value: number): string {
-        const o = this.find(key);
-        return o ? this.moveTo(key, name === 'x' ? value : o.x, name === 'y' ? value : o.y) : key;
+        const campo = CAMPOS[name];
+        return campo ? this.cambiar(key, { [campo]: value }) : key;
     }
     canRemove(key: string): boolean {
-        return this.find(key) !== null;
+        return this.puesto(key) !== undefined;
     }
     remove(key: string): boolean {
         if (!this.canRemove(key)) return false;
-        this.muebles[key.slice(PRE.length)] = null;
+        const id = key.slice(PRE.length);
+        if (esCopia(id)) delete this.muebles[id];
+        else this.muebles[id] = null;
         this.version++;
         return true;
     }
@@ -149,17 +180,23 @@ export class InteriorDoc implements SceneDoc {
         if (n) this.version++;
         return n;
     }
-    // Los muebles vienen con el modelo de la sala: ni giran, ni cambian de tamaño, ni se copian.
+    // Las salas se pisan en cuadrícula: los muebles giran de 90 en 90 para que su hueco siga siendo justo.
     rotStep(): number {
         return 90;
     }
-    setRot(key: string): string {
-        return key;
+    setRot(key: string, deg: number): string {
+        return this.cambiar(key, { giro: deg });
     }
-    scale(key: string): string {
-        return key;
+    scale(key: string, factor: number): string {
+        return this.cambiar(key, { tam: (this.puesto(key)?.tam ?? 1) * factor });
     }
-    duplicate(): string | null {
-        return null;
+    duplicate(key: string): string | null {
+        const m = this.puesto(key);
+        if (!m) return null;
+        const de = originalDe(m.id);
+        let n = 2;
+        while (this.muebles[`${de}#${n}`]) n++;
+        this.poner(`${de}#${n}`, m.de, m.x + 1, m.z, m.giro, m.tam);
+        return `${PRE}${de}#${n}`;
     }
 }

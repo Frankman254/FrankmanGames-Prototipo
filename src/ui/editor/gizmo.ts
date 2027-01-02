@@ -101,6 +101,7 @@ class EditorObjectProxy {
  */
 export class TransformGizmo {
     private readonly _manager: GizmoManager;
+    private readonly _layers: UtilityLayerRenderer[];
     private _proxy: EditorObjectProxy | null = null;
     private _currentKey: string | null = null;
     private _enabled = false;
@@ -132,6 +133,9 @@ export class TransformGizmo {
         // destruye con él y nada toca la vista previa.
         const layer = new UtilityLayerRenderer(_scene);
         const keepDepthLayer = new UtilityLayerRenderer(_scene);
+        // WIN-07: con el editor cerrado no hay asas que pintar; cada capa costaba un repaso por fotograma.
+        this._layers = [layer, keepDepthLayer];
+        for (const l of this._layers) l.shouldRender = false;
         this._manager = new GizmoManager(_scene, 0.06, layer, keepDepthLayer);
         this._manager.usePointerToAttachGizmos = false; // Control manual
         this._manager.enableAutoPicking = false;
@@ -249,6 +253,7 @@ export class TransformGizmo {
      */
     setEnabled(on: boolean): void {
         this._enabled = on;
+        for (const l of this._layers) l.shouldRender = on;
         if (!on) {
             this.detach();
         }

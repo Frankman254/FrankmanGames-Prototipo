@@ -2,6 +2,13 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2027-01-01 · Editor de salas y vecinos parados (Claude coordinador)
+
+- **Editor de salas (EDITOR-INT-02).** Duplicar, Girar y Tamaño funcionan dentro del castillo y la iglesia. Al salir sin guardar, la sala vuelve a lo guardado: antes quedaba dibujada una pieza que se atravesaba.
+- **Rendimiento (WIN-07).** El modelo de un vecino lejano terminaba de cargar después de la orden de pausa y se quedaba animado para siempre. Ahora se para y revive al llegar: probado en la Fonda del camino y el Muelle de Iguanera.
+- **Audio.** Encargados los avisos de combate nuevos (AUD-AVISOS-02).
+- Evidencia en `work/claude-lote29/qa/shots/` (`e4_hoja.jpg`, `e5_hoja.jpg`, `vn_hoja.jpg`).
+
 ## 2027-01-01 · Castillo, puertas, neblina, pasto y modelos de Codex (Claude coordinador)
 
 - **Castillo y editor (CASTILLO-01, EDITOR-INT-01).** Entradas despejadas y huellas ajustadas. El editor abierto dentro del castillo tocaba el mundo de fuera; ahora edita la sala.

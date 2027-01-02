@@ -83,6 +83,49 @@ describe('EDITOR-INT-01: editar una sala por dentro', () => {
         expect(doc.dirty()).toEqual([]);
     });
 
+    it('girar y agrandar cambian el hueco que ocupa, y volver atrás no deja rastro', () => {
+        const doc = nuevo();
+        const largo = salon.solids.find((s) => !s.fijo && !s.round && Math.abs(s.w - s.d) > 1)!;
+        const key = `mueble:${muebleId(largo)}`;
+        doc.moveTo(key, 22, 8);
+        doc.setRot(key, 90);
+        const hueco = (): { w: number; d: number } =>
+            obstaculosDe(salon.solids, doc.edit).find((o) => o.x === 22 && o.y === 8)!;
+        expect([hueco().w, hueco().d]).toEqual([largo.d, largo.w]);
+        doc.scale(key, 0.5);
+        expect(hueco().w).toBeCloseTo(largo.d / 2);
+        doc.scale(key, 100);
+        expect(doc.fields(key).find((f) => f.name === 'scale')!.value).toBe(2);
+        expect(parseInteriorEdit(JSON.parse(doc.serialize()))).toEqual(doc.edit);
+        doc.setField(key, 'scale', 1);
+        doc.setField(key, 'rotDeg', 360);
+        doc.moveTo(key, largo.x, largo.z);
+        expect(doc.dirty()).toEqual([]);
+    });
+
+    it('una copia ocupa su sitio, sigue aunque se quite el original y se borra sola', () => {
+        const doc = nuevo();
+        const key = `mueble:${muebleId(columna)}`;
+        const copia = doc.duplicate(key)!;
+        const otra = doc.duplicate(copia)!;
+        expect(new Set([key, copia, otra]).size).toBe(3);
+        doc.moveTo(copia, 22, 8);
+        expect(rejilla(doc.edit).walkable({ x: 22, y: 8 })).toBe(false);
+        doc.remove(key);
+        expect(doc.find(copia)).not.toBeNull();
+        expect(parseInteriorEdit(JSON.parse(doc.serialize()))).toEqual(doc.edit);
+        doc.remove(copia);
+        expect(rejilla(doc.edit).walkable({ x: 22, y: 8 })).toBe(true);
+        expect(doc.find(otra)).not.toBeNull();
+        expect(doc.edit.muebles).not.toHaveProperty(copia.slice(7));
+    });
+
+    it('un archivo con un giro o un tamaño imposible no se acepta', () => {
+        const base = sinCambios('salon', salon.cellSize!);
+        for (const malo of [[1, 2, 45], [1, 2, 0, 9], [1], [1, 2, 0, 1, 5]])
+            expect(() => parseInteriorEdit({ ...base, muebles: { a: malo } })).toThrow();
+    });
+
     it('las paredes no se ofrecen', () => {
         expect(nuevo().objects()).toHaveLength(salon.solids.filter((s) => !s.fijo).length);
         expect(

@@ -22,7 +22,7 @@ npm start
 
 ## 2. Lo que ya se sabe
 
-Medida del creador en Windows, 2026-12-31 (RTX 3080, D3D11, 3440×1369), **antes** de WIN-04 y WIN-05:
+Medida del creador en Windows, 2026-12-31 (RTX 3080, D3D11, 3440×1369), **antes** de WIN-04, WIN-05 y WIN-07:
 
 | Qué se apaga | ms por fotograma |
 |---|---|
@@ -47,6 +47,7 @@ Ya hecho; no lo repitas:
 | WIN-03 | Mismo camino gráfico que en el Mac (`src/render/gpuPath.ts`) y el medidor (`src/dev/pcProbe.ts`) |
 | WIN-04 | La interfaz solo escribe lo que cambia (`src/ui/menus/dom.ts`); el medidor la apaga pieza a pieza |
 | WIN-05 | El pasto lejano se dibuja ralo y no entra en el pase de profundidad: de 7,1 a 4,1 millones de triángulos por fotograma en Villa Raspadura, en el Mac |
+| WIN-07 | Los vecinos de otros pueblos seguían animándose apagados (15 de unos 20 en Villa Raspadura), y las capas del editor se repasaban con él cerrado. Con la CPU del Mac a la cuarta parte: de 34,5 a 27,8 ms |
 
 **La distancia de visión casi no ayuda.** En el Mac, con el zoom normal: 200 m, 9,6 ms; 120 m, 8,6 ms; 60 m, 9,4 ms y una neblina fea. No bajes el mínimo de 100 m sin una medida de Windows que lo justifique.
 

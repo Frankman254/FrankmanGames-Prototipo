@@ -1105,6 +1105,9 @@ export function mountEditor(host: EditorHost): EditorHandle {
         gizmo.setEnabled(false);
         gizmo.detach();
         held.clear();
+        // Lo que se ve en la sala es siempre lo que se pisa: fuera del editor, lo aplicado; dentro, el borrador.
+        const room = host.interior?.();
+        room?.show(on ? roomDoc()!.edit : room.edit);
         if (on) {
             moveCanvas();
             enterScope();

@@ -436,7 +436,7 @@ export class EditorWorkspace {
                 h(
                     'p',
                     { class: 'ed-note' },
-                    'Elige un mueble o una columna para moverlo o quitarlo. Con el pincel marcas por dónde se camina. Aquí dentro no se añaden piezas nuevas.',
+                    'Elige un mueble o una columna para moverlo, girarlo, cambiar su tamaño, duplicarlo o quitarlo. Con el pincel marcas por dónde se camina.',
                 ),
             ];
         return [
