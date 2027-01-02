@@ -14,6 +14,8 @@ Hay decisiones nuevas en la tabla, marcadas **Decisión nueva**. El resto son en
 
 - 2026-12-23: «ademas el juego no tiene cinematicas ni posiciones de camara atractivas como en otros juegos del mismo estilo». El coordinador debe concretar los momentos y las tomas de cámara originales del juego, preparar una prueba de encuadres y acordar su inclusión en la rebanada. El trabajo de Blender puede aportar escenas, animación y composición a esa prueba.
 
+- 2027-01-01: el creador pidió revisar a los jefes frente al lore panameño y señaló que faltan cuentos de terror. La Tulivieja Mayor ya figura como enemiga en Ancón con apariencia de chamán, pero el final de su historia está solo en diseño. Chivato y Silampa también están en diseño. La Pavita ya tiene una pista y un nido en Canajagua. Queda elegir qué relato pasa a producción. Revisión por jefe y fuentes en `work/codex-cdx-arena-01/NOTAS.md`.
+
 # Te llegarán para revisar
 
 Ninguna se activa en el juego sin tu visto bueno.

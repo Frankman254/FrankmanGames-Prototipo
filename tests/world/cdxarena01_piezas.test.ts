@@ -9,9 +9,19 @@ const def = loadDungeon(loadGameData());
 const floors = def.floors.flatMap((f, i) => (f.arena?.scenery ? [[i + 1, f.guardian!.archetype] as const] : []));
 
 describe('CDX-ARENA-01: las piezas de las salas de jefe no estorban', () => {
-    it('hay cinco jefes con pieza propia', () => {
+    it('hay nueve jefes con pieza propia', () => {
         expect(new Set(floors.map(([, boss]) => boss))).toEqual(
-            new Set(['perlas_shark', 'fortuna_titan', 'bocas_captain', 'boquete_foreman', 'ancon_driver']),
+            new Set([
+                'chame_grandcrab',
+                'boquete_foreman',
+                'la_espeja',
+                'baru_elder',
+                'darien_harpy',
+                'bocas_captain',
+                'perlas_shark',
+                'fortuna_titan',
+                'ancon_driver',
+            ]),
         );
     });
 
@@ -34,6 +44,11 @@ describe('CDX-ARENA-01: las piezas de las salas de jefe no estorban', () => {
         expect(inside(boss, 5)).toBe(false);
         // Al fondo y de frente: la cámara mira hacia +x/+y, y en la pared de acá sólo se vería la espalda.
         expect([180, 270]).toContain(Math.round((solid[0]!.rotation * 180) / Math.PI));
+        // Ni dentro de una escalera, una columna u otro mueble de la sala.
+        const cruces = f.obstacles
+            .slice(0, -1)
+            .filter((o) => Math.abs(o.x - box.x) < (o.w + box.w) / 2 && Math.abs(o.y - box.y) < (o.d + box.d) / 2);
+        expect(cruces).toEqual([]);
         for (const s of [f.upStairs, f.downStairs]) if (s) expect(inside(s, 1.5)).toBe(false);
         for (const d of f.doors) expect(inside(d, 3)).toBe(false);
         for (const c of f.chests) expect(inside(c.pos, 0.5)).toBe(false);

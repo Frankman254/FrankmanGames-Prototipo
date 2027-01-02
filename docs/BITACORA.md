@@ -2,12 +2,19 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2027-01-01 · CDX-ARENA-01, cinco piezas de la Cripta y revisión cultural (Codex)
+
+Roca costera de Chame, peña del Saíno, retablo de la Diablica Espejo, relieve de jaguar para Barú y nido de harpía para Darién. Cinco modelos entre 3.252 y 5.740 triángulos. Se probaron las plantas y los encuadres de los pisos 10, 30, 40 y 50. La peña queda sin colocar porque el Saíno no es guardián en los pisos generados actualmente. Capturas, cajas, editables y exportaciones en `work/codex-cdx-arena-01/guardianes-cripta/`.
+
+La revisión de los jefes distingue fauna y geografía, tradiciones vivas y espantos inventados para el juego. La Tulivieja Mayor usa la plantilla del chamán en Ancón. Su encuentro de historia en la Cripta, los Chivatos y la Silampa quedan pendientes. Fuentes y cruce con los datos en `work/codex-cdx-arena-01/NOTAS.md`.
+
 ## 2027-01-01 · Editor de salas y vecinos parados (Claude coordinador)
 
 - **Editor de salas (EDITOR-INT-02).** Duplicar, Girar y Tamaño funcionan dentro del castillo y la iglesia. Al salir sin guardar, la sala vuelve a lo guardado: antes quedaba dibujada una pieza que se atravesaba.
 - **Rendimiento (WIN-07).** El modelo de un vecino lejano terminaba de cargar después de la orden de pausa y se quedaba animado para siempre. Ahora se para y revive al llegar: probado en la Fonda del camino y el Muelle de Iguanera.
 - **Audio.** Encargados los avisos de combate nuevos (AUD-AVISOS-02).
-- Evidencia en `work/claude-lote29/qa/shots/` (`e4_hoja.jpg`, `e5_hoja.jpg`, `vn_hoja.jpg`).
+- **Salas de jefe (CDX-ARENA-01).** Integradas las piezas de Codex para los pisos 10, 30, 40 y 50. El altar de Barú cruzaba la escalera de bajada en la ubicación entregada: pasa a la pared de detrás del jefe, y `cdxarena01_piezas.test.ts` comprueba ahora que ninguna pieza cruce otro obstáculo. La peña del Saíno se queda en `work/`: ese jefe no guarda ningún piso.
+- Evidencia en `work/claude-lote29/qa/shots/` (`e4_hoja.jpg`, `e5_hoja.jpg`, `vn_hoja.jpg`, `ar_hoja.jpg`).
 
 ## 2027-01-01 · Castillo, puertas, neblina, pasto y modelos de Codex (Claude coordinador)
 

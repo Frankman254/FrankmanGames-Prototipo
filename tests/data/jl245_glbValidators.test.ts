@@ -20,7 +20,7 @@ const GROUP_COVERED = new Set([
   // validar_criaturas_codex.py (CDX-NAV-03)
   'juguete_ovejita.glb', 'juguete_soldadito.glb', 'juguete_sapito.glb', 'juguete_rey.glb', 'pascua_ratero.glb', 'pascua_tamborero.glb', 'pascua_vejiga.glb', 'pascua_mayor.glb', 'frio_zorro.glb', 'frio_tigrillo.glb', 'frio_soplon.glb', 'frio_guardian.glb', 'portal_nacimiento.glb', 'portal_pascua.glb', 'portal_hielo.glb',
   // validar_criaturas_codex.py (CDX-JEFE-01, CDX-ARENA-01)
-  'perlas_shark.glb', 'fortuna_titan.glb', 'bocas_captain.glb', 'boquete_foreman.glb', 'ancon_driver.glb', 'arena_costillar_perlas.glb', 'arena_compuerta_fortuna.glb', 'arena_proa_bocas.glb', 'arena_beneficio_boquete.glb', 'arena_frente_diablo_rojo.glb', 'arena_agua_perlas.glb',
+  'perlas_shark.glb', 'fortuna_titan.glb', 'bocas_captain.glb', 'boquete_foreman.glb', 'ancon_driver.glb', 'arena_costillar_perlas.glb', 'arena_compuerta_fortuna.glb', 'arena_proa_bocas.glb', 'arena_beneficio_boquete.glb', 'arena_frente_diablo_rojo.glb', 'arena_agua_perlas.glb', 'arena_roca_chame.glb', 'arena_retablo_espeja.glb', 'arena_altar_baru.glb', 'arena_nido_darien.glb',
   // validar_isla_navidad.py (ISLA-NAV-01)
   'isla_navidad.glb',
   // validar_navidad_familias.py (ISLA-NAV-01)

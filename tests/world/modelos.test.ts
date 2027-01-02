@@ -42,6 +42,10 @@ describe('assets/models', () => {
             'arena_costillar_perlas.glb',
             'arena_frente_diablo_rojo.glb',
             'arena_proa_bocas.glb',
+            'arena_roca_chame.glb',
+            'arena_retablo_espeja.glb',
+            'arena_altar_baru.glb',
+            'arena_nido_darien.glb',
             // CDX-MAZ-01…10: kits de mazmorra por tema.
             'mazmorra_losa.glb',
             'mazmorra_osario.glb',

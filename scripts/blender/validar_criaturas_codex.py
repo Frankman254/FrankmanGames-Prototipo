@@ -26,7 +26,8 @@ PLANTILLAS = [
 PORTALES = ['portal_nacimiento', 'portal_pascua', 'portal_hielo']
 # Piezas de las salas de jefe (CDX-ARENA-01): quietas; el agua es una lámina con textura.
 ARENAS = ['arena_costillar_perlas', 'arena_compuerta_fortuna', 'arena_proa_bocas', 'arena_beneficio_boquete',
-          'arena_frente_diablo_rojo', 'arena_agua_perlas']
+          'arena_frente_diablo_rojo', 'arena_agua_perlas',
+          'arena_roca_chame', 'arena_retablo_espeja', 'arena_altar_baru', 'arena_nido_darien']
 
 
 def leer(doc, raw, i):
