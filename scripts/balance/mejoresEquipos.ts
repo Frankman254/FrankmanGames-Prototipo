@@ -66,7 +66,7 @@ function search(cls: string, level: number): object {
     const known = Object.values(rpg.spells).filter((s) => !s.devOnly && (s.classId === cls || s.classId === null) && (s.unlockLevel ?? 1) <= level);
     const spells = known.map((def) => {
         const rank = def.classId ? rankAtLevel(def, level, rpg.progression.maxLevel, factors) : def.maxRank;
-        const c = compileSpell(rpg, def, rank, level);
+        const c = compileSpell(rpg, def, rank);
         const hits: { min: number; max: number; element: Element; scaling: number; times: number }[] = [];
         const add = (e: EffectDef, power: number, times: number): void => {
             if (e.type === 'damage') {

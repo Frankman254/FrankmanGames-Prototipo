@@ -101,6 +101,7 @@ import { grantAllItems } from './rpg/devItems';
 import { forceDeath, exhaustPulse, forceDeathAndExhaust } from './rpg/devDeath';
 import { SceneInspector } from './ui/dev/inspector';
 import { levelRangeOf } from './sim/levelRange';
+import { rehearsalBosses, rehearsalFoes, type Rehearsal } from './world/rehearsal';
 import { CAMERA_MODES, wheelNotches, type CameraMode, type FramingId } from './camera';
 import { clickMovesPlayer, enemyNearClick, holdShouldRepath } from './ui/clickMove';
 import { CAMERA_MODE_NAMES } from './ui/menus/screens/modals';
@@ -746,6 +747,9 @@ function respawn(): void {
 // cambio de escena a sus pisos.
 const dungeons = loadDungeons(data);
 const dungeonDef = dungeons[CRYPT_DUNGEON_ID]!;
+/** ENSAYO-01: la pelea que se ensaya; null en la partida normal. */
+let rehearsal: Rehearsal | null = null;
+const bosses = rehearsalBosses(Object.values(dungeons), data.rpg.enemies);
 // El mundo que se carga al caminar: el otro hilo calcula las páginas y aquí se pueblan.
 connectPageWorker(overworld.stream);
 overworld.stream.listen({
@@ -964,6 +968,16 @@ const benchHud = benchMode
 const menus = benchMode
     ? null
     : mountMenus(new RpgSessionFactory(data.rpg), {
+          foeCard: (id) => world.foeCard(id),
+          // ENSAYO-01: la próxima partida que se cargue monta esta pelea en vez de su sitio guardado.
+          rehearsal: {
+              bosses,
+              foes: rehearsalFoes(
+                  data.rpg.enemies,
+                  new Set([...bosses.map((b) => b.archetype), ...Object.values(data.enemies.archetypes).filter((e) => e.training).map((e) => e.id)]),
+              ),
+              stage: (r) => void (rehearsal = r),
+          },
           compendium: buildCompendium({
               content: data.rpg,
               archetypes: data.enemies.archetypes,
@@ -1543,6 +1557,11 @@ function placeWorld(): PlaceWorld {
 function enterPlace(place: SavePlace | null, seed: number, dungeonState?: DungeonSaveState | null): void {
     // Otra partida cargada sin cerrar el juego no hereda los cofres ni las puertas de la anterior.
     crypt?.clearState();
+    if (rehearsal) {
+        newWorld(seed, arriveAt(stones.respawn));
+        stageRehearsal(rehearsal);
+        return;
+    }
     if (session?.character.spectral.active && place?.scene === 'dungeon') {
         newWorld(seed, arriveAt(stones.respawn));
         return;
@@ -1595,6 +1614,17 @@ function enterPlace(place: SavePlace | null, seed: number, dungeonState?: Dungeo
     if (yaw !== null) view.rig.lookToward(yaw);
     const why = FALLBACK_TEXT[r.reason];
     if (why) menus?.toast(why, 'warn');
+}
+
+/** ENSAYO-01: monta la pelea elegida, con la vida y el recurso llenos. */
+function stageRehearsal(r: Rehearsal): void {
+    const { pick, level, count } = r;
+    const ready = pick.dungeon
+        ? crypt?.select(pick.dungeon) && crypt.enter(pick.floor, 'above') && crypt.stageGuardian(level)
+        : houses?.enterPractice({ ...world.player.pos });
+    if (ready && !pick.dungeon) houses?.stageFoes(pick.archetype, level, count);
+    if (!ready) menus?.toast(tr('Esa pelea no se puede montar'), 'warn');
+    session?.character.restore();
 }
 
 /** Dónde está el jugador ahora, para el guardado. */
@@ -2169,7 +2199,8 @@ menus?.onSession((s) => {
                 if (!room.inside && room.enterPractice({ ...world.player.pos })) npcView.setVisible(true);
             } else if (order === 'leave') {
                 if (room.inPractice) room.leave();
-            } else room.setBags(order.bags);
+            } else if (order === 'rehearse') menus?.openRehearsal();
+            else room.setBags(order.bags);
         }
         if (e.type === 'npcClip') npcView.playGesture(e.npcId, e.clip);
         // DUN-07: recompensa del guardián.
@@ -2570,7 +2601,7 @@ function frameEvents(frameSeconds: number, steps: number, simulationPaused: bool
     }
     if (session && !simulationPaused) playSeconds += frameSeconds;
     for (const e of events) {
-        if (e.type === 'enemyDeath') forgetAttempt(e.archetype);
+        if (e.type === 'enemyDeath' && !rehearsal) forgetAttempt(e.archetype);
         if (e.type !== 'outcome') continue;
         const run = telemetry.runs[telemetry.runs.length - 1]!;
         // Con la interfaz: pantalla de muerte y reaparecer en la Piedra Pintada; sin ella (medición), el resumen de siempre.
@@ -2608,7 +2639,10 @@ function frameEvents(frameSeconds: number, steps: number, simulationPaused: bool
                 (p.x - world.player.pos.x) ** 2 + (p.y - world.player.pos.y) ** 2 <= data.rpg.energy.rest.radius ** 2
             );
         });
-        if (resting) session.restEnergy(frameSeconds);
+        if (resting) {
+            session.restEnergy(frameSeconds);
+            session.fixStrokes?.();
+        }
     }
 }
 
@@ -2617,6 +2651,9 @@ function framePresent(frameSeconds: number, alpha: number, simulationPaused: boo
     if (!simulationPaused) updateBoatRide(frameSeconds);
     // UI-04: enemigo bajo el cursor para mostrar vida al hover.
     view.enemies.hoveredId = view.pickEnemy(input.x, input.y);
+    // CIFRAS-01: y su ficha, salvo que el puntero esté sobre la interfaz o apuntando un hechizo.
+    const canLook = canvas.matches(':hover') && castInput.aiming === null && !menus?.pointerCaptured;
+    menus?.hoverFoe(canLook ? view.enemies.hoveredId : null, canvas, input.x, input.y);
     view.sync(world, alpha, frameSeconds, !simulationPaused);
     resurrectorView.sync(world);
     // MUE-02: detectar la transición a espectral dentro de la cripta para recordar el piso.
@@ -2972,6 +3009,7 @@ function mapFrame(s: GameSession): MapFrame {
 
 /** Enemigos que te persiguen o atacan (con agro), para la barra de combate. */
 function combatants(): Array<{
+    id: number;
     archetype: string;
     name: string;
     level: number;
@@ -2988,6 +3026,7 @@ function combatants(): Array<{
     for (const e of world.enemies.list) {
         if (e.state === 'idle' || e.state === 'dead' || e.returning) continue;
         out.push({
+            id: e.id,
             archetype: e.def.id,
             name: world.content.enemies[e.def.id]?.name ?? e.def.id,
             level: e.level,
@@ -3036,8 +3075,9 @@ function bossAttempt(): AttemptView | null {
     const left = lifeLeft(boss.health, boss.def.maxHealth);
     const attempts = loadAttempts();
     const best = recordAttempt(attempts, boss.def.id, left);
-    saveAttempts(attempts);
-    return { name: world.content.enemies[boss.def.id]?.name ?? boss.def.id, left, best };
+    // Un ensayo enseña tu mejor intento, pero no lo cambia.
+    if (!rehearsal) saveAttempts(attempts);
+    return { name: world.content.enemies[boss.def.id]?.name ?? boss.def.id, ...left, best };
 }
 
 /** Vencido: la próxima vez se empieza a contar de nuevo. */
@@ -3052,6 +3092,7 @@ function bossView(): BossView | null {
     const boss = bossEnemy();
     if (!boss) return null;
     return {
+        id: boss.id,
         name: world.content.enemies[boss.def.id]?.name ?? boss.def.id,
         phase: trf('Nivel {level}', { level: boss.level }),
         fears: fearedElements(world.enemyActor(boss).stats),

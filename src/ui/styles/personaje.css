@@ -467,7 +467,8 @@
     font-weight: 400;
     color: var(--ink-dim);
 }
-.char-sets summary {
+.char-sets summary,
+.char-strokes summary {
     display: flex;
     align-items: baseline;
     gap: 8px;
@@ -475,7 +476,8 @@
     color: var(--ink-dim);
     cursor: pointer;
 }
-.char-sets summary h4 {
+.char-sets summary h4,
+.char-strokes summary h4 {
     border: 0;
 }
 .eq-set-name {
@@ -494,4 +496,40 @@
 .btn.char-more {
     grid-column: 1 / -1;
     justify-self: start;
+}
+/* TRAZOS-01 */
+.stroke-body {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+}
+.stroke-amounts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-11);
+}
+.stroke-row {
+    display: grid;
+    grid-template-columns: 88px 1fr 74px auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-size: var(--fs-sm);
+}
+.stroke-row .n {
+    color: var(--stat);
+}
+.stroke-row b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.stroke-bar {
+    height: 6px;
+    background: rgb(0 0 0 / 40%);
+}
+.stroke-bar i {
+    display: block;
+    height: 100%;
+    background: var(--stat);
 }

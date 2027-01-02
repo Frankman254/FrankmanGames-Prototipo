@@ -15,8 +15,8 @@ import { h, clear, setAttributeIfChanged, setHidden } from './dom';
 import { dropAttr } from './drag';
 import { CAST_MODE_NAMES, CAST_MODES } from '../../sim/castModes';
 import { finalPower } from './characterLogic';
-import { spellCost } from '../../rpg/spells';
 import { spellTooltip, type TipLine } from './format';
+import { bindStatusTip } from './figuresTip';
 import { itemIcon, namedIcon, spellIcon, statusIcon } from './icons';
 import { loadoutMark } from './loadoutIcons';
 import { HOTBAR_ROW, HOTBAR_SLOTS, type Action } from './keybindings';
@@ -677,9 +677,8 @@ export class GameHud {
                 // BAR-01: badge de rango (solo si > 1).
                 slot.rank.textContent = rk > 1 ? String(rk) : '';
             }
-            // El coste sube con el nivel: se mira siempre, no sólo al cambiar de hechizo.
             const spell = id ? s.content.spells[id] : undefined;
-            const cost = spell ? String(spellCost(s.content, spell, rankOf.get(spell.id) ?? 1, p.level)) : '';
+            const cost = spell ? String(spell.resourceCost) : '';
             if (slot.cost.textContent !== cost) slot.cost.textContent = cost;
             const rem = st?.cooldownRemaining ?? 0;
             const tot = st?.cooldownTotal ?? 0;
@@ -754,30 +753,14 @@ export class GameHud {
             this.statusKey = key;
             clear(this.statusRow);
             for (const st of list) {
-                const chargePrefix = 'selfStack_';
-                const spellId = st.statusId.startsWith(chargePrefix) ? st.statusId.slice(chargePrefix.length) : null;
-                const def = s.content.statuses[st.statusId] ?? (spellId ? s.content.statuses['self_stack'] : undefined);
+                const shown = s.statusFigures?.().find((f) => f.id === st.statusId);
+                const def = s.content.statuses[st.statusId] ?? shown?.def;
                 if (!def) continue;
-                const name = spellId ? `${def.name}: ${s.content.spells[spellId]?.name ?? spellId}` : def.name;
                 const el = h(`div.hud-status.${def.kind}` as 'div', { 'data-status': st.statusId });
                 el.innerHTML = statusIcon(def);
                 el.append(h('div.t'));
                 if (st.stacks > 1) el.append(h('div.n', { text: String(st.stacks) }));
-                this.ctx.tooltip.bind(el, () => {
-                    const cur = this.ctx
-                        .session()
-                        .player()
-                        .statuses.find((x) => x.statusId === st.statusId);
-                    return [
-                        { kind: 'title', text: name, rarity: def.kind === 'buff' ? 'uncommon' : 'common' },
-                        { kind: 'sub', text: def.kind === 'buff' ? 'Beneficio' : 'Perjuicio' },
-                        { kind: 'text', text: def.description },
-                        {
-                            kind: 'hint',
-                            text: cur ? trf('Quedan {time} s', { time: cur.remaining.toFixed(1) }) : tr('Terminado'),
-                        },
-                    ];
-                });
+                bindStatusTip(this.ctx, el, st.statusId, def);
                 this.statusRow.appendChild(el);
             }
         }
@@ -810,6 +793,7 @@ export class GameHud {
                         null,
                         h('div.pet-name', { text: def?.name ?? pet.petId }),
                         h('div.hud-meter.pet', null, h('div.fill')),
+                        h('div.pet-life'),
                     ),
                 );
             }
@@ -817,6 +801,9 @@ export class GameHud {
         if (pet) {
             const fill = this.petBox.querySelector<HTMLElement>('.fill');
             if (fill) fill.style.width = `${(100 * pet.health) / Math.max(1, pet.maxHealth)}%`;
+            const life = this.petBox.querySelector<HTMLElement>('.pet-life');
+            const text = `${Math.ceil(pet.health)} / ${Math.ceil(pet.maxHealth)}`;
+            if (life && life.textContent !== text) life.textContent = text;
         }
     }
 

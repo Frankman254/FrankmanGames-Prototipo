@@ -1,5 +1,6 @@
 // Hoja de personaje (UI-FICHA-01): quién soy y cómo de fuerte soy, repartir puntos viendo qué
 // gano, y de dónde sale cada cifra. Las cuentas están en `characterLogic.ts`.
+import { StrokesBox } from './strokes';
 import { grouped, tr, trf } from '../../i18n';
 import {
     ELEMENTS,
@@ -27,6 +28,7 @@ import {
     type TipLine,
 } from './format';
 import { ELEMENT_COLOR, namedIcon, statusIcon } from './icons';
+import { bindStatusTip, statusName } from './figuresTip';
 import { Panel } from './panel';
 
 /** Para qué sirve cada característica, en una frase corta. */
@@ -132,6 +134,7 @@ export class CharacterPanel extends Panel {
     private readonly pointsRow = h('div.points-row');
     private readonly primary = h('div.char-primary');
     private readonly secondary = h('div.char-secondary');
+    private readonly strokes: StrokesBox;
     private readonly amount: HTMLInputElement;
     private readonly chips = new Map<number, HTMLButtonElement>();
     private readonly rows = new Map<PrimaryStat, StatRowEls>();
@@ -162,7 +165,8 @@ export class CharacterPanel extends Panel {
         }) as HTMLInputElement;
         this.reset = button('', () => this.askReset(), 'small char-reset');
         this.buildSpending();
-        this.body.append(this.head, this.pointsRow, this.primary, this.secondary);
+        this.strokes = new StrokesBox(ctx, (r) => this.report(r));
+        this.body.append(this.head, this.pointsRow, this.primary, this.strokes.el, this.secondary);
     }
 
     // ─── Reparto: se construye una vez y después solo cambian las cifras, para que el foco y el
@@ -424,6 +428,7 @@ export class CharacterPanel extends Panel {
         this.figures.clear();
         this.renderHead(p);
         this.renderSpending();
+        this.strokes.render();
         this.renderSecondary(p);
         if (this.aim) this.showPreview();
     }
@@ -512,24 +517,17 @@ export class CharacterPanel extends Panel {
             this.who.appendChild(card);
         }
 
-        const active = p.statuses.filter((st) => s.content.statuses[st.statusId]);
+        const active = s.statusFigures?.() ?? [];
         if (active.length) {
             const list = h('div.char-statuses', { role: 'list', 'aria-label': 'Efectos activos' });
             for (const st of active) {
-                const def = s.content.statuses[st.statusId]!;
-                const chip = h(`div.char-status.${def.kind === 'buff' ? 'good' : 'bad'}` as 'div', {
+                const chip = h(`div.char-status.${st.def.kind === 'buff' ? 'good' : 'bad'}` as 'div', {
                     role: 'listitem',
                 });
-                chip.innerHTML = statusIcon(def);
-                chip.append(h('span', { text: st.stacks > 1 ? `${tr(def.name)} ×${st.stacks}` : def.name }));
-                this.ctx.tooltip.bind(chip, () => [
-                    { kind: 'title', text: def.name, rarity: 'common' },
-                    ...(def.modifiers ?? []).map((m): TipLine => ({
-                        kind: 'stat',
-                        text: formatModifier(m),
-                        tone: 'rolled',
-                    })),
-                ]);
+                const name = statusName(st, s.content);
+                chip.innerHTML = statusIcon(st.def);
+                chip.append(h('span', { text: st.stacks > 1 ? `${name} ×${st.stacks}` : name }));
+                bindStatusTip(this.ctx, chip, st.id, st.def);
                 list.appendChild(chip);
             }
             this.head.querySelector('.char-statuses')?.remove();

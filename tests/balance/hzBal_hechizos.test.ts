@@ -78,6 +78,8 @@ describe('HZ-BAL: regla de enfriamientos', () => {
      * - Los tres de trueno (10 s): con el enfriamiento global de 0,1 s (creador, 2026-12-31) caen al empezar la pelea,
      *   con el grupo entero en pie, y pegan a más enemigos por lanzamiento.
      * - Púa de mangle (6 s) pide 6,4 por lo mismo.
+     * - Huso de viento (6 s) y Chispa de pedernal (5 s): desde los costes por puntos (creador, 2027-01-01) se lanzan con el
+     *   grupo aún entero; piden hasta 9,4 y 5,9 s.
      */
     const KNOWN: Record<string, number> = {
         piercing_shot: 9.5,
@@ -86,6 +88,8 @@ describe('HZ-BAL: regla de enfriamientos', () => {
         mangrove_spike: 7,
         thunder_flock: 18,
         thunder_weave: 18,
+        spindle_gust: 10,
+        flint_spark: 6,
     };
     const cases = CLASSES.flatMap((classId) => [
         { classId, title: 'sin reacciones', regimes: [false] },

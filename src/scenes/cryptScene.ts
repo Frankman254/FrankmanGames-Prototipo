@@ -596,13 +596,7 @@ export class CryptScene {
                     pools: f.pools,
                 }),
         );
-        for (const s of f.spawns) {
-            const e = w.spawnEnemy(s.archetype, s.pos, s.level, null, s.guardian);
-            if (!s.size) continue;
-            // El cuerpo crece menos que el modelo: el jugador tiene que poder rodearlo.
-            e.size *= s.size;
-            e.radius *= Math.sqrt(s.size);
-        }
+        for (const s of f.spawns) this.spawnFoe(w, s, s.level);
         this.sprung.clear();
         this.baseBlocked = w.grid.blocked.slice();
         this.stampDoors(w, f);
@@ -610,6 +604,26 @@ export class CryptScene {
         this.showFloor(f);
         this.host.install(w);
         this.announceFloor(w, index, f);
+        return true;
+    }
+
+    private spawnFoe(w: World, s: DungeonFloor['spawns'][number], level: number): void {
+        const e = w.spawnEnemy(s.archetype, s.pos, level, null, s.guardian);
+        if (!s.size) return;
+        // El cuerpo crece menos que el modelo: el jugador tiene que poder rodearlo.
+        e.size *= s.size;
+        e.radius *= Math.sqrt(s.size);
+    }
+
+    /** ENSAYO-01: deja el piso solo con su guardián, al nivel pedido, y al jugador dentro de su sala. */
+    stageGuardian(level: number): boolean {
+        const f = this.floorData;
+        const boss = f?.spawns.find((s) => s.guardian);
+        if (!f || !boss) return false;
+        const w = this.host.world();
+        for (const e of [...w.enemies.list]) w.removeEnemy(e.id);
+        w.placePlayer(this.edgeOfArena(f, boss.pos, (p) => w.grid.walkable(p), 'near'));
+        this.spawnFoe(w, boss, level);
         return true;
     }
 
@@ -655,7 +669,7 @@ export class CryptScene {
         if (exit && !floor.downStairs) {
             const boss = floor.spawns.find((s) => s.guardian)?.pos ?? floor.arrivalFromAbove;
             const [spot] = cryptStaffSpots(
-                this.backOfArena(floor, boss, (p) => w.grid.walkable(p)),
+                this.edgeOfArena(floor, boss, (p) => w.grid.walkable(p), 'far'),
                 1,
                 (p) => w.grid.walkable(p),
                 floor.chests.map((chest) => chest.pos),
@@ -687,8 +701,8 @@ export class CryptScene {
         });
     }
 
-    /** Sitio junto al muro del fondo de la sala del jefe: al lado de él, su cuerpo lo tapaba. */
-    private backOfArena(floor: DungeonFloor, boss: Vec2, walkable: (p: Vec2) => boolean): Vec2 {
+    /** Sitio junto al muro de la sala del jefe, al fondo o del lado por el que se llega: al lado de él, su cuerpo lo tapaba. */
+    private edgeOfArena(floor: DungeonFloor, boss: Vec2, walkable: (p: Vec2) => boolean, side: 'near' | 'far'): Vec2 {
         const ts = floor.tileSize;
         const room = floor.rooms.find(
             (r) =>
@@ -697,14 +711,15 @@ export class CryptScene {
         if (!room) return boss;
         const reach = (Math.min(room.w, room.h) / 2) * ts - 3;
         const from = floor.arrivalFromAbove;
-        let best = boss;
+        const reachOf = (p: Vec2): number => Math.hypot(p.x - from.x, p.y - from.y) * (side === 'far' ? 1 : -1);
+        let best: Vec2 | null = null;
         for (let i = 0; i < 16; i++) {
             const a = (i / 16) * Math.PI * 2;
             const p = { x: boss.x + Math.cos(a) * reach, y: boss.y + Math.sin(a) * reach };
             if (!walkable(p)) continue;
-            if (Math.hypot(p.x - from.x, p.y - from.y) > Math.hypot(best.x - from.x, best.y - from.y)) best = p;
+            if (!best || reachOf(p) > reachOf(best)) best = p;
         }
-        return best;
+        return best ?? boss;
     }
 
     /** ¿Hay pelea cerca del jugador? (el guía no saca a nadie en combate). */
@@ -1004,6 +1019,7 @@ export class CryptScene {
                     type: 'guardianDefeated',
                     floor,
                     archetype: guardianSpawn.archetype,
+                    level: guardianSpawn.level,
                 });
                 break;
             }
@@ -1035,6 +1051,7 @@ export class CryptScene {
             type: 'guardianDefeated',
             floor,
             archetype: guardianSpawn.archetype,
+            level: guardianSpawn.level,
         });
     }
 

@@ -691,9 +691,7 @@ export class FakeSession implements GameSessionApi {
     }
 
     private spellCost(spellId: string): number {
-        const sp = this.content.spells[spellId]!;
-        const rank = this.known.find((k) => k.spellId === spellId)?.rank ?? 1;
-        return Math.round(sp.resourceCost * (1 + ((rank - 1) * sp.perRank.costPercent) / 100));
+        return this.content.spells[spellId]!.resourceCost;
     }
 
     private applySelf(e: EffectDef, scale: number): void {

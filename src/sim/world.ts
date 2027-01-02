@@ -60,6 +60,7 @@ import { clamp, copy, dist, distSq, type Vec2 } from '../core/vec2';
 import { Casting, type CastingHost } from './casting';
 import { Displacement, type DisplacementHost } from './displacement';
 import { SpellPreviewer, type SpellPreview, type SpellPreviewHost } from './spellPreview';
+import { foeBlow, foeResists, statusFigures, type DamageAdjust, type FoeCard, type StatusFigures } from './figures';
 import { areaPoint, Targeting } from './targeting';
 import { Interaction, type InteractionHost } from './interaction';
 import { LootSystem, type LootHost } from './loot';
@@ -72,7 +73,7 @@ import { isNight, WeatherSystem } from './weather';
 import { edgeDistance, evaluateTackle, type LockMode } from './lock';
 import { WallSystem } from './walls';
 import { insideLot, insideStreet } from '../world/urbanizacion';
-import type { Element } from '../rpg/contracts';
+import { ELEMENTS, type Element } from '../rpg/contracts';
 import {
     canReact,
     ELEMENTAL_MARKS,
@@ -1637,6 +1638,43 @@ export class World implements SessionWorld {
                 w.addZone(caster, tag, w.zonePoint(tag, origin, aim), { ...spec, friendlyFire: w.content.spells[tag]?.friendlyFire ?? false }),
             trap: (spec) => void w.placeTrap(caster, tag, areaPoint(w.content, tag, origin, aim), spec),
             reveal: (radius, duration) => w.reveal(caster, areaPoint(w.content, tag, origin, aim), radius, duration),
+        };
+    }
+
+    /** CIFRAS-01: diferencia de nivel y tiempo, como en un golpe de verdad. */
+    private readonly figureAdjust: DamageAdjust = (source, target, amount, element) =>
+        this.weatherScaled(this.levelScaled(amount, source, target), element, target.pos);
+
+    /** CIFRAS-01: cifras completas de los efectos que lleva `a` (por defecto, el jugador). */
+    statusFigures(a: Actor = this.character): StatusFigures[] {
+        return statusFigures(a, this.damageRules, this.figureAdjust);
+    }
+
+    /** CIFRAS-01: la ficha de un enemigo al pasar el puntero, o null si ya no está o no se ve. */
+    foeCard(id: number): FoeCard | null {
+        const e = this.enemies.get(id);
+        if (!e || e.state === 'dead' || e.hidden) return null;
+        const foe = this.enemyActor(e);
+        const blows = [e.def.attack, ...e.def.spells]
+            .filter((at) => at.damageMax > 0 && at.effect !== 'summon' && at.minLevel <= e.level)
+            .map((at) =>
+                foeBlow(
+                    foe,
+                    this.character,
+                    { ...at, name: at.name || null, element: at.element ?? foe.info.element },
+                    this.damageRules,
+                    this.figureAdjust,
+                ),
+            );
+        return {
+            id,
+            name: foe.name,
+            level: e.level,
+            health: Math.ceil(Math.max(0, e.health)),
+            maxHealth: e.def.maxHealth,
+            resists: foeResists(foe, ELEMENTS, this.damageRules),
+            blows,
+            statuses: this.statusFigures(foe),
         };
     }
 

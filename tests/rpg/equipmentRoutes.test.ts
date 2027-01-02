@@ -1,4 +1,4 @@
-import { actionPoint, completeResource } from '../../scripts/balance/setLadders.mjs';
+import { RESOURCE_POINT, completeResource } from '../../scripts/balance/setLadders.mjs';
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 import { ELEMENTS } from '../../src/rpg/contracts';
@@ -134,7 +134,7 @@ describe('rutas de equipo 1–200', () => {
 
             // Ánimo: spirit + resourceRegen (desde band >= 2). El recurso máximo es escaso (creador, 2026-12-29):
             // ya no sale en las piezas; lo da el conjunto con
-            // cuatro puestas. Cifras del 2026-12-31: tres hechizos medios de su nivel, a cualquier nivel.
+            // cuatro puestas. Un punto (50) más que los otros conjuntos de cuatro (creador, 2027-01-01).
             const spirit = items.filter((item) => item.setId === `spec_${String(band).padStart(2, '0')}_spirit`);
             const spiritStats = spirit.flatMap((item) => item.rolls.map((r) => r.stat));
             expect(spiritStats.includes('spirit'), `spirit band ${band}`).toBe(true);
@@ -143,7 +143,7 @@ describe('rutas de equipo 1–200', () => {
             expect(
                 bonus.modifiers.find((m) => m.stat === 'maxResource')?.value,
                 `spirit band ${band}`,
-            ).toBe(completeResource(spirit[0]!.level, 4) + actionPoint(spirit[0]!.level));
+            ).toBe(completeResource(spirit[0]!.level, 4) + RESOURCE_POINT);
             if (band >= 2) {
                 expect(spiritStats.includes('resourceRegen'), `spirit band ${band}`).toBe(true);
             }

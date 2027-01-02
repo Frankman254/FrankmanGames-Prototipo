@@ -1127,7 +1127,7 @@
         "effects": [
           {
             "type": "restoreResource",
-            "amount": 20,
+            "amount": 50,
             "percent": 25
           }
         ]
@@ -2626,7 +2626,7 @@
         "effects": [
           {
             "type": "restoreResource",
-            "amount": 20
+            "amount": 50
           }
         ]
       },
@@ -3229,7 +3229,7 @@
         "effects": [
           {
             "type": "restoreResource",
-            "amount": 25
+            "amount": 50
           },
           {
             "type": "status",
@@ -36438,7 +36438,7 @@
         {
           "stat": "maxResource",
           "op": "flat",
-          "value": 100
+          "value": 50
         }
       ],
       "rolls": [
@@ -64726,7 +64726,7 @@
         {
           "stat": "maxResource",
           "op": "flat",
-          "value": 100
+          "value": 50
         }
       ],
       "rolls": [

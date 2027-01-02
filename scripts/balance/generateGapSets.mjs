@@ -563,7 +563,7 @@ const RESOURCE = [
         'campanario_cape',
         185,
         'back',
-        100,
+        50,
         'Capa del campanario',
         'Belfry Cape',
         'Guarda el aire de la última campanada.',

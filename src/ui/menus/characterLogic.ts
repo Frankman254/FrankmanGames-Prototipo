@@ -107,7 +107,7 @@ function spellPower(
 ): PowerLine[] {
     const def = content.spells[spellId];
     if (!def) return [];
-    const spell = compileSpell(content, def, rank, level);
+    const spell = compileSpell(content, def, rank);
     const hits: HitSpec[] = [];
     const contextAt = (end: 'min' | 'max'): EffectContext =>
         ({

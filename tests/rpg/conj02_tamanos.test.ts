@@ -38,8 +38,8 @@ describe('tamaños de conjunto', () => {
         for (const stat of ['critChance', 'critBonus'])
             expect(total(id, 2, stat) * 2, stat).toBeCloseTo(total(id, 3, stat));
         expect(total(id, 2, 'maxResource')).toBe(0);
-        expect(total(id, 3, 'maxResource')).toBe(60);
-        expect(total(id, 3, 'resourceRegen')).toBe(1);
+        expect(total(id, 3, 'maxResource')).toBe(50);
+        expect(total(id, 3, 'resourceRegen')).toBe(3);
     });
 
     it('ningún conjunto de equipo da recurso antes de completarse, y las parejas nunca', () => {
@@ -60,7 +60,7 @@ describe('tamaños de conjunto', () => {
             if (size < 3 || level < 10 || s.id.startsWith('learning_')) continue;
             expect(total(s.id, size, 'maxResource'), s.id).toBeGreaterThan(0);
             expect(total(s.id, size, 'resourceRegen'), s.id).toBeGreaterThan(0);
-            expect(total(s.id, size, 'maxResource') % 10, s.id).toBe(0);
+            expect(total(s.id, size, 'maxResource') % 50, s.id).toBe(0);
             if (size >= 5) expect(total(s.id, size, 'moveSpeed'), s.id).toBeGreaterThan(0);
         }
         const of = (id: string, n: number) => total(id, n, 'maxResource');
@@ -69,16 +69,13 @@ describe('tamaños de conjunto', () => {
         expect(of('route_10_fire', 8)).toBeGreaterThan(of('route_05_fire', 8));
     });
 
-    it('un conjunto entero de 8 añade entre la mitad y el 85 % de la reserva de su nivel, para las tres clases', () => {
-        for (const id of ['route_03_fire', 'route_05_fire', 'route_07_fire', 'route_10_fire', 'mid_185_fire_gala']) {
-            const level = Math.min(...members(id).map((i) => i.level));
+    // Creador, 2027-01-01: 7 puntos sin nada a nivel 100; 2026-12-31: los conjuntos completos, «12pa 6pm» = 600 y 9 m/s.
+    it('un conjunto entero de 8 de nivel alto deja la reserva en 600 (12 puntos), para las tres clases', () => {
+        for (const id of ['route_07_fire', 'route_10_fire', 'mid_185_fire_gala'])
             for (const c of Object.values(rpg.classes)) {
-                const pool = c.resource.max + c.statsPerLevel.maxResource! * (level - 1);
-                const share = total(id, 8, 'maxResource') / pool;
-                expect(share, `${id} ${c.id}`).toBeGreaterThan(0.5);
-                expect(share, `${id} ${c.id}`).toBeLessThan(0.85);
+                const earned = rpg.progression.resourceMilestones!.reduce((n, m) => n + m.maxResource, 0);
+                expect(c.resource.max + earned + total(id, 8, 'maxResource'), `${id} ${c.id}`).toBe(600);
             }
-        }
     });
 
     it('los tríos del bloque 105 no se pisan: caben los tres a la vez', () => {
@@ -103,8 +100,8 @@ describe('tamaños de conjunto', () => {
             '+200 Vida máxima',
             '+8 Resistencia fija',
             '+55 Daño a todos los elementos',
-            '+450 Recurso máximo',
-            '+9 Regeneración de recurso',
+            '+250 Recurso máximo',
+            '+15 Regeneración de recurso',
             '+25 % Velocidad',
         ]);
         const gala = setTiers(rpg.sets['mid_185_fire_gala']!);

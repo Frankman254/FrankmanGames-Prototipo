@@ -48,6 +48,7 @@ import type {
     SpellbookView,
     SpoilsView,
     StatDelta,
+    StrokeView,
     StatusDef,
 } from './contracts';
 import type { RpgContent } from './content';
@@ -60,6 +61,7 @@ import { applyCraftQuality, professionRewardXp, type ProfessionView } from './pr
 import { fishCatalog, type FishCatalogEntry } from './fishCatalog';
 import { CAST_BLOCK_TEXT, type CastBlock } from '../sim/combat';
 import type { HitSpec } from '../sim/damage';
+import { statusFigures, type StatusFigures } from '../sim/figures';
 import type { Vec2 } from '../core/vec2';
 import { contentForSave } from './progressionConfig';
 import { equipHint, type EquipHint } from './equipHint';
@@ -88,6 +90,8 @@ export interface SessionWorld {
     hotbarState(): HotbarSlotState[];
     /** Slice 06: pone enemigos de una misión alrededor de un punto. */
     spawnQuestEnemies?(archetype: string, count: number, at: Vec2, radius: number, levelMax?: number): void;
+    /** CIFRAS-01: cifras completas de los efectos del jugador. */
+    statusFigures?(): StatusFigures[];
     /** PN1-26: ¿es de noche? (objetivos de «llegar de noche»). */
     readonly night?: boolean;
 }
@@ -217,6 +221,9 @@ export class GameSession implements GameSessionApi {
         if (world) this.questLog.respawnTargets();
     }
 
+    /** Jefe recién vencido que dio trazos: sus retos suman al acabar el combate. */
+    private strokeBoss: string | null = null;
+
     private onCharacterEvent(e: SessionEvent): void {
         switch (e.type) {
             case 'enemyKilled':
@@ -241,7 +248,20 @@ export class GameSession implements GameSessionApi {
             case 'loot':
                 this.questLog.refresh();
                 break;
+            case 'guardianDefeated': {
+                const gain = this.character.strokes.boss(e.archetype, e.level, this.character.level);
+                this.strokeBoss = gain ? e.archetype : null;
+                this.strokesChanged(gain ? 'boss' : 'low', gain?.sure ?? 0, gain?.fresh ?? 0);
+                break;
+            }
             case 'spoils':
+                // Los retos llegan al acabar el combate, después de caer el jefe.
+                if (this.strokeBoss && e.spoils.foes?.some((f) => f.archetype === this.strokeBoss)) {
+                    const met = (e.spoils.challenges ?? []).filter((c) => c.won).length;
+                    const extra = this.character.strokes.challenges(met);
+                    if (extra > 0) this.strokesChanged('challenge', 0, extra);
+                }
+                this.strokeBoss = null;
                 this.addSpoils(e.spoils);
                 break;
             default:
@@ -424,6 +444,12 @@ export class GameSession implements GameSessionApi {
 
     fairyLook(): FairyLookSave | null {
         return this.character.fairy ? { ...this.character.fairy } : null;
+    }
+
+    statusFigures(): StatusFigures[] {
+        if (this.world?.statusFigures) return this.world.statusFigures();
+        const { rules, progression } = this.content;
+        return statusFigures(this.character, { elementStat: rules.elementStat, resistCap: progression.resistCap });
     }
 
     reactionsOn(): boolean {
@@ -690,6 +716,30 @@ export class GameSession implements GameSessionApi {
         return this.done(this.character.spendStatPoints(stat, budget));
     }
 
+    strokes(): StrokeView {
+        const b = this.character.strokes;
+        return { sure: b.sure, fresh: b.fresh, next: b.nextFresh(), cap: b.rules.cap, drawn: { ...b.drawn } };
+    }
+
+    drawStrokes(stat: PrimaryStat, n: number): CommandResult {
+        return this.done(this.character.drawStrokes(stat, n));
+    }
+
+    eraseStrokes(): CommandResult {
+        return this.done(this.character.eraseStrokes());
+    }
+
+    /** Llegó junto a una Piedra Pintada: lo fresco se fija (lo llama `main.ts` al estar cerca). */
+    fixStrokes(): void {
+        const n = this.character.strokes.fix();
+        if (n > 0) this.strokesChanged('fixed', n, 0);
+    }
+
+    private strokesChanged(why: 'boss' | 'challenge' | 'fixed' | 'lost' | 'low', sure: number, fresh: number): void {
+        this.character.emit({ type: 'strokes', why, sure, fresh });
+        this.character.emit({ type: 'changed' });
+    }
+
     resetStatPoints(): CommandResult {
         return this.done(this.character.resetStatPoints());
     }
@@ -886,6 +936,8 @@ export class GameSession implements GameSessionApi {
                 exhausted: this.energy.exhausted,
                 justExhausted: false,
             };
+        const wet = this.character.strokes.fall();
+        if (wet > 0) this.strokesChanged('lost', 0, wet);
         const before = this.energy.value;
         const r = this.energy.die();
         if (r.value <= 0) this.character.spectral.die();

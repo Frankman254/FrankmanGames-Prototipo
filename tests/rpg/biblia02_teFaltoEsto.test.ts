@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attemptPhrase, lifeLeft, parseAttempts, recordAttempt, type BossAttempts } from '../../src/rpg/bossAttempts';
+import { attemptPhrase, lifeLeft, parseAttempts, recordAttempt, type BossAttempts, type LifeLeft } from '../../src/rpg/bossAttempts';
 import { fearedElements } from '../../src/rpg/fears';
 import { groupDamage, type DamageEvent } from '../../src/sim/damageGroups';
 import { Rng } from '../../src/core/rng';
@@ -10,31 +10,35 @@ import { World } from '../../src/sim/world';
 import { hero } from './helpers';
 
 describe('BIBLIA-02: cuánto te faltó', () => {
-    it('la cifra es la verdadera y un jefe vivo nunca sale a 0', () => {
-        expect(lifeLeft(120, 1000)).toBe(12);
-        expect(lifeLeft(1, 100000)).toBe(1);
-        expect(lifeLeft(905, 1000)).toBe(91);
-        expect(lifeLeft(1000, 1000)).toBe(100);
-        expect(lifeLeft(0, 0)).toBe(0);
+    it('la cifra es la vida verdadera y un jefe vivo nunca sale a 0', () => {
+        expect(lifeLeft(120, 1000)).toEqual({ left: 120, max: 1000 });
+        expect(lifeLeft(0.2, 100000)).toEqual({ left: 1, max: 100000 });
+        expect(lifeLeft(1000, 1000)).toEqual({ left: 1000, max: 1000 });
+        expect(lifeLeft(-5, 1000).left).toBe(0);
     });
 
-    it('solo dice «poco» cuando quedaba poco', () => {
-        expect(attemptPhrase(12)).toContain('poco');
-        expect(attemptPhrase(90)).not.toContain('poco');
+    it('solo dice «solo» cuando quedaba poco, y siempre con cifras de vida', () => {
+        expect(attemptPhrase(lifeLeft(120, 1000))).toMatch(/^Solo .*\{n\}.*\{max\}/);
+        expect(attemptPhrase(lifeLeft(900, 1000))).toMatch(/^Le .*\{n\}.*\{max\}/);
     });
 
     it('guarda el mejor intento de cada jefe y devuelve el anterior', () => {
         const a: BossAttempts = {};
-        expect(recordAttempt(a, 'x', 60)).toBeNull();
-        expect(recordAttempt(a, 'x', 20)).toBe(60);
-        expect(recordAttempt(a, 'x', 45)).toBe(20);
-        expect(a).toEqual({ x: 20 });
+        const at = (n: number): LifeLeft => lifeLeft(n, 1000);
+        expect(recordAttempt(a, 'x', at(600))).toBeNull();
+        expect(recordAttempt(a, 'x', at(200))).toEqual(at(600));
+        expect(recordAttempt(a, 'x', at(450))).toEqual(at(200));
+        // El mismo jefe con más vida: se compara qué parte le quedaba.
+        expect(recordAttempt(a, 'x', lifeLeft(300, 3000))).toEqual(at(200));
+        expect(a).toEqual({ x: { left: 300, max: 3000 } });
     });
 
-    it('lo guardado roto no entra', () => {
+    it('lo guardado roto o en porcentaje no entra', () => {
         expect(parseAttempts(null)).toEqual({});
         expect(parseAttempts([3])).toEqual({});
-        expect(parseAttempts({ a: 20, b: 'x', c: -1, d: 400 })).toEqual({ a: 20 });
+        expect(parseAttempts({ a: { left: 20, max: 90 }, b: 'x', c: 12, d: { left: 400, max: 90 } })).toEqual({
+            a: { left: 20, max: 90 },
+        });
     });
 });
 

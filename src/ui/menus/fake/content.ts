@@ -101,7 +101,7 @@ const SPELL_DEFAULTS = {
     castTime: 0,
     projectileSpeed: null,
     maxRank: 5,
-    perRank: { effectPercent: 12, costPercent: 4 },
+    perRank: { effectPercent: 12 },
     critChance: 0,
     critBonus: 0,
     tags: [] as string[],

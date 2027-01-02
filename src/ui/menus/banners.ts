@@ -1,7 +1,7 @@
 // UI-16 / ARQ-05: cola de banners y texto de contexto de la pantalla de muerte,
 // sin DOM. `menus/index.ts` pinta; esto decide qué se ve, cuándo y cuánto dura.
 import { tr, trf } from '../../i18n';
-import { attemptPhrase, type AttemptView } from '../../rpg/bossAttempts';
+import { attemptPhrase, shareLeft, type AttemptView } from '../../rpg/bossAttempts';
 import { h } from './dom';
 
 /** Un banner de mayor prioridad interrumpe al de menor; uno igual o menor espera en cola. */
@@ -85,7 +85,8 @@ export class BannerQueue<T extends { priority: number }> {
 
 /** «Te faltó esto»: el jefe, la vida que le quedaba y la marca del mejor intento anterior. */
 export function attemptBlock(a: AttemptView): HTMLElement {
-    const improved = a.best !== null && a.left < a.best;
+    const now = shareLeft(a);
+    const best = a.best && { ...a.best, share: shareLeft(a.best) };
     return h(
         'div.death-attempt',
         null,
@@ -93,17 +94,18 @@ export function attemptBlock(a: AttemptView): HTMLElement {
         h(
             'div.da-bar',
             null,
-            h('div.da-fill', { style: `width:${a.left}%` }),
-            a.best === null ? null : h('div.da-best', { style: `left:${a.best}%` }),
+            h('div.da-fill', { style: `width:${100 * now}%` }),
+            best ? h('div.da-best', { style: `left:${100 * best.share}%` }) : null,
         ),
-        h('p.da-left', { text: trf(attemptPhrase(a.left), { n: a.left }) }),
-        a.best === null
-            ? null
-            : h('p.da-note', {
-                  text: improved
-                      ? trf('Es tu mejor intento. Antes lo dejaste en {n} %', { n: a.best })
-                      : trf('Tu mejor intento: lo dejaste en {n} %', { n: a.best }),
-              }),
+        h('p.da-left', { text: trf(attemptPhrase(a), { n: a.left, max: a.max }) }),
+        best
+            ? h('p.da-note', {
+                  text:
+                      now < best.share
+                          ? trf('Es tu mejor intento. Antes lo dejaste en {n} de {max}', { n: best.left, max: best.max })
+                          : trf('Tu mejor intento: lo dejaste en {n} de {max}', { n: best.left, max: best.max }),
+              })
+            : null,
     );
 }
 

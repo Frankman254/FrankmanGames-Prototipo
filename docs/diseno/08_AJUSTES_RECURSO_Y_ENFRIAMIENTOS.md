@@ -7,6 +7,26 @@ Detalle de cada ajuste hecho el 2026-12-09 en BAL-RECURSO, con la cifra de antes
 - **Pociones sin enfriamiento:** orden del creador del 2026-12-09.
 - **Lo demás** (recurso, tónico, botín, comercios y partidas de prueba): sigue siendo `PROPUESTA`.
 
+## 0. Regla vigente del recurso (RECURSO-FIJO-01, 2027-01-01, `PROPUESTA`)
+
+Sustituye a las cifras de recurso y de coste de las secciones 2 y 3, que quedan como historia.
+
+- **Las tres clases iguales:** 300 de máximo y 20 por segundo. Al nivel 100, 50 más de máximo y 3 más por segundo (`resourceMilestones` en `data/rpg/progression.json`). Nada más sube con el nivel.
+- **Coste fijo:** de 20 a 140 según la potencia, siempre múltiplo de 5 e igual a cualquier nivel y rango.
+- **Para comparar:** 1 punto = 50 de recurso. Un turno son unos 15 s, lo que tarda la barra en llenarse sin equipo.
+
+| Equipo | Máximo por nivel |
+|---|---|
+| Sin conjunto | 300; 350 desde el 100 |
+| 3 piezas | De 300 a 400 |
+| 4 piezas | De 350 a 450 |
+| 5 piezas | De 350 a 500 |
+| 8 piezas | 400 del 12 al 32; 450 del 52 al 92; 500 del 100 al 112; 600 del 132 al 200 |
+
+- **Lo que se sale:** cuatro piezas de Espíritu regeneran de 10 a 18 puntos por turno con una barra de 8 a 10. Mezcladas con otros conjuntos llegan a 650 de máximo y 19 puntos por turno. Espera al creador.
+- **Hechizos en turnos:** 3 puntos tres veces por turno son 150 de recurso cada 5 s; 4 puntos dos veces, 200 cada 7,5 s; 7 puntos cada cuatro turnos, 350 cada 60 s. Hoy el más caro cuesta 140 (menos de 3 puntos): no hay ninguno de los que se cargan.
+- Informe completo: `work/claude-lote29/qa/recurso_por_tramos.html`.
+
 ## 1. Por qué se tocó
 
 El creador, el 2026-12-09, dijo de la regeneración de recurso: «la regeneracion de recurso esta muy baja a niveles bajos inclusive a niveles altos por lo que lanzar una rafaga de hechizos me deja sin recurso y no puedo pegar, debe estar equilibrado».

@@ -4,7 +4,7 @@
 //
 //   node scripts/balance/setLadders.mjs     (pone los escalones y el premio de completar a todos; se puede repetir)
 //
-// El equivalente a un PA es recurso máximo y solo sale con el conjunto completo.
+// El recurso máximo solo sale con el conjunto completo.
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -15,16 +15,17 @@ const step = (pieces, ...modifiers) => ({ pieces, modifiers: modifiers.flat() })
 const allResist = (v) => ELEMENTS.map((e) => mod(`resist.${e}`, v));
 
 /**
- * Un «PA» de este juego: un hechizo medio más por bolsa. 40–50 de recurso hasta el nivel 90 y 100 en el 200.
- * Creador, 2026-12-31: «que los sets completos den el equivalente en recurso a los 12pa 6pm en dofus que es un
- * personaje full optimizado». Un personaje sin nada equivale a 7 y 3, así que un conjunto de 8 da +5 y +3; el de 5,
- * la mitad; el de 4, 2 PA; el de 3, 1 («apartir de 3 piezas ya van dando 1 pa»), y la pareja, ninguno.
+ * Un punto de este juego son 50 de recurso, al nivel que sea. Creador, 2027-01-01: «en dofus 1 pa es lo mismo en nivel 1
+ * que en nivel 200»; 2026-12-31: «que los sets completos den el equivalente en recurso a los 12pa 6pm en dofus que es un
+ * personaje full optimizado». Sin nada se tienen 7 (350) desde el nivel 100, así que un conjunto de 8 de nivel alto da
+ * 5 más (600 en total). Lo que cambia con el nivel es cuántos puntos da un conjunto, no lo que vale cada uno.
  */
-export const actionPoint = (level) => Math.round((15 + 0.42 * level) / 10) * 10;
-const POINTS = { 3: 1, 4: 2, 5: 2.5, 8: 5 };
-export const completeResource = (level, size) => Math.round((actionPoint(level) * (POINTS[size] ?? 0)) / 10) * 10;
-/** Los PA vuelven cada turno: cada 100 de recurso traen además 2 por segundo de regeneración. */
-export const completeRegen = (resource) => Math.max(1, Math.round(resource * 0.02));
+export const RESOURCE_POINT = 50;
+const POINTS = { 3: [1, 1, 1], 4: [1, 1, 2], 5: [1, 2, 2], 8: [2, 3, 5] };
+export const completeResource = (level, size) =>
+    RESOURCE_POINT * (POINTS[size]?.[level < 50 ? 0 : level < 120 ? 1 : 2] ?? 0);
+/** Cada punto vuelve al mismo paso que los de base (300 a 20/s): 3 por segundo. */
+export const completeRegen = (resource) => (resource / RESOURCE_POINT) * 3;
 /** Los «PM»: velocidad, solo en los conjuntos grandes y creciendo con el nivel (al 200, +3 son 1,5 m/s: 25 %). */
 export const completeSpeed = (level, size) =>
     (({ 5: [3, 8, 12], 8: [5, 15, 25] })[size] ?? [0, 0, 0])[level < 50 ? 0 : level < 120 ? 1 : 2];
@@ -141,7 +142,7 @@ function added(id, set, level) {
         ];
     // Ánimo: su especialidad es el recurso, así que da un PA más que los otros conjuntos de cuatro.
     if (id.endsWith('_spirit')) {
-        const amount = completeResource(level, 4) + actionPoint(level);
+        const amount = completeResource(level, 4) + RESOURCE_POINT;
         return [step(4, mod('maxResource', amount), mod('resourceRegen', completeRegen(amount) + 2))];
     }
     // Los de Aprendizaje solo dan experiencia (creador), y los que no tienen premios se quedan así.

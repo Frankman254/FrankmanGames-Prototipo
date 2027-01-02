@@ -1,42 +1,52 @@
 // «Te faltó esto» (Biblia de diversión, principio 13): cuánta vida le quedaba al jefe al caer ante él
-// y cuál ha sido el mejor intento. La cifra es siempre la verdadera, aunque sea un 90 %.
+// y cuál ha sido el mejor intento. En cifras de vida (creador, 2027-01-01), no en porcentaje.
 
-/** Por jefe, lo mínimo que se le dejó (% de vida). Se borra al vencerlo. */
-export type BossAttempts = Record<string, number>;
-
-export interface AttemptView {
-    name: string;
-    /** % de vida que le quedaba en esta caída. */
+/** Vida que le quedaba y la que tiene entera. */
+export interface LifeLeft {
     left: number;
+    max: number;
+}
+
+/** Por jefe, lo mínimo que se le dejó. Se borra al vencerlo. */
+export type BossAttempts = Record<string, LifeLeft>;
+
+export interface AttemptView extends LifeLeft {
+    name: string;
     /** El mejor intento anterior; `null` si es el primero. */
-    best: number | null;
+    best: LifeLeft | null;
 }
 
-/** A partir de aquí se dice «poco». */
-const CLOSE = 25;
+/** Con esta parte de la vida o menos se dice «solo». */
+const CLOSE = 0.25;
 
-/** % que le quedaba, hacia arriba: si seguía vivo, nunca 0. */
-export function lifeLeft(health: number, maxHealth: number): number {
-    if (maxHealth <= 0) return 0;
-    return Math.min(100, Math.max(0, Math.ceil((100 * health) / maxHealth)));
+/** Vida que le quedaba, hacia arriba: si seguía vivo, nunca 0. */
+export function lifeLeft(health: number, maxHealth: number): LifeLeft {
+    const max = Math.max(1, Math.round(maxHealth));
+    return { left: Math.min(max, Math.max(0, Math.ceil(health))), max };
 }
+
+/** Parte de la vida que quedaba (0–1): el mismo jefe puede tener más vida otro día. */
+export const shareLeft = (l: LifeLeft): number => l.left / l.max;
 
 /** Apunta la caída; devuelve la marca anterior. */
-export function recordAttempt(attempts: BossAttempts, boss: string, left: number): number | null {
+export function recordAttempt(attempts: BossAttempts, boss: string, now: LifeLeft): LifeLeft | null {
     const best = attempts[boss] ?? null;
-    attempts[boss] = best === null ? left : Math.min(best, left);
+    if (!best || shareLeft(now) < shareLeft(best)) attempts[boss] = now;
     return best;
 }
 
-/** Lo guardado puede venir roto o de otra versión: solo pasan porcentajes de verdad. */
+/** Lo guardado puede venir roto o de otra versión: solo pasa vida de verdad. */
 export function parseAttempts(raw: unknown): BossAttempts {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-    return Object.fromEntries(
-        Object.entries(raw).filter(([, v]) => typeof v === 'number' && v > 0 && v <= 100),
-    ) as BossAttempts;
+    const out: BossAttempts = {};
+    for (const [boss, v] of Object.entries(raw)) {
+        const { left, max } = (v ?? {}) as Partial<LifeLeft>;
+        if (typeof left === 'number' && typeof max === 'number' && left > 0 && left <= max) out[boss] = { left, max };
+    }
+    return out;
 }
 
-/** Plantilla de la frase; `{n}` es el porcentaje. */
-export function attemptPhrase(left: number): string {
-    return left <= CLOSE ? 'Le quedaba poco: {n} %' : 'Le quedaba un {n} % de vida';
+/** Plantilla de la frase; `{n}` es la vida que quedaba y `{max}` la entera. */
+export function attemptPhrase(l: LifeLeft): string {
+    return shareLeft(l) <= CLOSE ? 'Solo le quedaban {n} de {max} de vida' : 'Le quedaban {n} de {max} de vida';
 }

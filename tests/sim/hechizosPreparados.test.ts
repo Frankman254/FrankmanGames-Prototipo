@@ -55,9 +55,9 @@ describe('hechizos con preparación', () => {
     });
 
     it('el gesto va más suelto cuanto más barato es el hechizo; el preparado dura lo que su preparación', () => {
-        expect(castPace(10, 0)).toBeGreaterThan(castPace(20, 0));
-        expect(castPace(20, 0)).toBeGreaterThan(castPace(40, 0));
-        expect(castPace(10, 0.8)).toBe(1);
+        expect(castPace(30, 0)).toBeGreaterThan(castPace(50, 0));
+        expect(castPace(50, 0)).toBeGreaterThan(castPace(80, 0));
+        expect(castPace(30, 0.8)).toBe(1);
     });
 
     it('al lanzar andando las piernas entran y salen poco a poco, y el paso da la vuelta', () => {

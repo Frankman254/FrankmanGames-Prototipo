@@ -72,10 +72,9 @@ describe('HZ-03: Calendario de hechizos hasta el 200', () => {
       expect(spells[id]!.effects.length).toBeGreaterThan(0);
     });
 
-    it.each(allNew)('"%s" tiene perRank con effectPercent y costPercent', (id) => {
+    it.each(allNew)('"%s" tiene perRank con effectPercent', (id) => {
       const pr = spells[id]!.perRank;
       expect(pr.effectPercent).toBeGreaterThan(0);
-      expect(pr.costPercent).toBeGreaterThan(0);
     });
   });
 

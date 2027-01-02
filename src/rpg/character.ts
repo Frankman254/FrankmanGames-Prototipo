@@ -43,6 +43,7 @@ import { addXp, xpToNext } from './progression';
 import { allocatedStatCapital, statPointCost, type PointCost, type PointCosts } from './statCapital';
 import { Spellbook, hotbarFillOrder } from './spells';
 import { effectiveRank, rankAtLevel } from './spellRank';
+import { StrokeBook } from './strokes';
 import { blockToMods, SHEET_ORDER, type Mod, type StatSheet } from './stats';
 import type { Vec2 } from '../core/vec2';
 import { SpectralState } from './spectral';
@@ -114,6 +115,8 @@ export class Character extends Actor {
     dropStreaks = new Map<string, number>();
     /** MAPA-SITIOS-01: hitos que ya vio y cofres del mundo que ya abrió. */
     sites = new SiteLog();
+    /** TRAZOS-01: mejora de las características base. */
+    strokes = new StrokeBook();
     /** HZ-REAC-01: partida de prueba con las reacciones entre elementos encendidas. */
     testReactions = false;
 
@@ -208,8 +211,15 @@ export class Character extends Actor {
         const levelMods = blockToMods(this.classDef.statsPerLevel).map((m) => ({ ...m, value: m.value * n }));
         if (this.content.progression.healthPerLevel > 0)
             levelMods.push({ stat: 'maxHealth', op: 'flat', value: this.content.progression.healthPerLevel * n });
+        for (const m of this.content.progression.resourceMilestones ?? [])
+            if (this.level >= m.level)
+                levelMods.push(
+                    { stat: 'maxResource', op: 'flat', value: m.maxResource },
+                    { stat: 'resourceRegen', op: 'flat', value: m.resourceRegen },
+                );
         this.stats.set('level', levelMods);
         this.stats.set('points', blockToMods(this.allocated as Record<StatId, number>));
+        this.stats.set('strokes', blockToMods(this.strokes.drawn as Record<StatId, number>));
         this.refreshCarryCapacity();
     }
 
@@ -322,6 +332,21 @@ export class Character extends Actor {
         }
         if (!raised) return fail(`Hacen falta ${this.costOfNextStatPoint(stat)} puntos`);
         this.refreshLevel();
+        return OK;
+    }
+
+    /** Pinta trazos fijos en una característica (TRAZOS-01). */
+    drawStrokes(stat: PrimaryStat, n: number): CommandResult {
+        if (!this.strokes.sure) return fail('No tienes trazos fijos por pintar');
+        if (!this.strokes.draw(stat, n)) return fail('Esa característica ya tiene todos sus trazos');
+        this.refreshLevel();
+        return OK;
+    }
+
+    eraseStrokes(): CommandResult {
+        if (!this.strokes.erase()) return fail('No hay trazos pintados');
+        this.refreshLevel();
+        this.clampPools();
         return OK;
     }
 
@@ -734,6 +759,7 @@ export class Character extends Actor {
             ...(this.fairy ? { fairy: { ...this.fairy } } : {}),
             ...(this.fairyUnlocked ? {} : { fairyUnlocked: false }),
             ...(this.testReactions ? { testReactions: true } : {}),
+            ...(this.strokes.toSave() ? { strokes: this.strokes.toSave()! } : {}),
             ...(this.sites.toSave() ? { sites: this.sites.toSave()! } : {}),
             ...(this.dropStreaks.size ? { dropStreaks: Object.fromEntries(this.dropStreaks) } : {}),
             ...(this.loadouts.some(Boolean) ? { loadouts: structuredClone(this.loadouts) } : {}),
@@ -783,6 +809,7 @@ export class Character extends Actor {
         c.xp = Math.max(0, save.xp);
         c.gold = Math.max(0, Math.floor(save.gold));
         c.unspentStatPoints = Math.max(0, Math.floor(save.unspentStatPoints));
+        c.strokes = new StrokeBook(save.strokes);
         for (const s of PRIMARY_STATS) {
             const v = save.allocated[s];
             if (v && v > 0) c.allocated[s] = Math.floor(v);

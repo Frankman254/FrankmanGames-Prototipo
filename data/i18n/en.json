@@ -810,5 +810,15 @@
  "Medidor": "Meter",
  "Qué frena el juego en este equipo (45 s)": "What slows the game on this computer (45 s)",
  "Medir": "Measure",
- "Se mide durante la partida": "It is measured during a game"
+ "Se mide durante la partida": "It is measured during a game",
+ "Entras directo a la pelea con tu personaje, la vida y el recurso llenos. Al salir vuelves a donde estabas: nada de lo que pase aquí se gana ni se pierde.": "You go straight into the fight with your character, life and resource full. When you leave you return to where you were: nothing here is gained or lost.",
+ "Es un ensayo: no pierdes Pulso ni nada tuyo.": "It is a rehearsal: you lose no Pulse and nothing of yours.",
+ "Jefes": "Bosses",
+ "Monstruos": "Monsters",
+ "Repetir": "Again",
+ "Elegir otro": "Pick another",
+ "Salir del ensayo": "Leave rehearsal",
+ "Trazos": "Strokes",
+ "Pintar de": "Paint by",
+ "Pintar": "Paint"
 }

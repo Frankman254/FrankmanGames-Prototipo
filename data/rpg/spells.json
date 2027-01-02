@@ -1,6 +1,6 @@
 {
   "_estado": "PROPUESTA",
-  "_nota": "Hechizos. classId null = universal (se aprende con pergamino). unlockLevel (por defecto 1) es el nivel requerido para ponerlo en la barra; además, la clase de origen lo aprende sola al alcanzarlo. Un pergamino puede enseñarlo antes, pero no se equipa hasta tener el nivel. Cualquier clase puede equipar cualquier hechizo conocido. area: self (sobre el lanzador), single (enemigo bajo el cursor o el último atacado; range = distancia entre bordes con línea de visión), circle (radius; atTarget = centrado en el punto apuntado, a ≤ range del lanzador), cone (length, angleDeg) y line (length, width) salen del lanzador hacia el cursor. Efectos: los de daño, empuje y perjuicios van a cada objetivo alcanzado; curación, escudo, mejoras, desplazamientos, recurso, invocación y zonas van al lanzador una vez. perRank: por rango sobre 1, +effectPercent % a los números de los efectos +costPercent % de coste (más cuanto más daña) y −cooldownPercent % de enfriamiento (creador, 2026-12-29). Daño: ver src/sim/damage.ts. Combate v2: los de un objetivo son teledirigidos (con projectileSpeed vuelan hasta el objetivo aunque se mueva; sin él llegan en el acto) y se pueden reenviar; friendlyFire = el área alcanza también a mascotas y aliados (nunca al lanzador); castWhileMoving = se lanza sin pararse. Combate táctico: trap = trampa invisible en el punto apuntado (círculo atTarget) o a los pies (self); se dispara cuando un rival la pisa y le aplica sus effects (daño, estado, empuje, atracción); maxActive y minSpacing opcionales (si no, data/rpg/tactics.json). reveal = revela las trampas rivales cercanas un rato. Hechizos de desplazamiento (dash, teleport, blink, recoil, swap): no se pueden usar desorientado. Desplazamientos: blink (al punto apuntado), swap (cambiar el sitio con el objetivo), pull (atraer al objetivo), recoil (saltar hacia atrás), knockback (empujar), dash (cargar). V3: cada hechizo declara su probabilidad de crítico propio (critChance, 5–30 %; PROPUESTA: básicos y utilitarios bajos, firmas pesadas hasta 25 %, controles 5 %); el crítico global del personaje (equipo/sets/mascotas/buffs, 0 sin ellos) se suma y la tirada es UNA por lanzamiento compartido entre todas las líneas de daño. `double_monsoon` es un hechizo de prueba multilínea (agua+tormenta) sólo para desarrollo (devOnly). offGlobalCooldown: true = hechizo libre, ni pone ni espera el enfriamiento global (GCD-01 opción A, creador 2026-11-24); la lista inicial son las defensas propias y los movimientos instantáneos, PROPUESTA. wall (RD-06, experimental, creador 2026-12-04): muro sólido temporal donde estaba el lanzador, de cara al punto apuntado (length × thickness m, duration s); bloquea el paso y la línea de visión y los enemigos lo rodean. Las cifras de Retroceso helado (4 × 0,8 m, 4 s) son PROPUESTA. Su descripción también es PROPUESTA.",
+  "_nota": "Hechizos. classId null = universal (se aprende con pergamino). unlockLevel (por defecto 1) es el nivel requerido para ponerlo en la barra; además, la clase de origen lo aprende sola al alcanzarlo. Un pergamino puede enseñarlo antes, pero no se equipa hasta tener el nivel. Cualquier clase puede equipar cualquier hechizo conocido. area: self (sobre el lanzador), single (enemigo bajo el cursor o el último atacado; range = distancia entre bordes con línea de visión), circle (radius; atTarget = centrado en el punto apuntado, a ≤ range del lanzador), cone (length, angleDeg) y line (length, width) salen del lanzador hacia el cursor. Efectos: los de daño, empuje y perjuicios van a cada objetivo alcanzado; curación, escudo, mejoras, desplazamientos, recurso, invocación y zonas van al lanzador una vez. perRank: por rango sobre 1, +effectPercent % a los números de los efectos y −cooldownPercent % de enfriamiento (creador, 2026-12-29). resourceCost no cambia ni con el rango ni con el nivel: 50 = un punto, como máximo 140 (creador, 2027-01-01). Daño: ver src/sim/damage.ts. Combate v2: los de un objetivo son teledirigidos (con projectileSpeed vuelan hasta el objetivo aunque se mueva; sin él llegan en el acto) y se pueden reenviar; friendlyFire = el área alcanza también a mascotas y aliados (nunca al lanzador); castWhileMoving = se lanza sin pararse. Combate táctico: trap = trampa invisible en el punto apuntado (círculo atTarget) o a los pies (self); se dispara cuando un rival la pisa y le aplica sus effects (daño, estado, empuje, atracción); maxActive y minSpacing opcionales (si no, data/rpg/tactics.json). reveal = revela las trampas rivales cercanas un rato. Hechizos de desplazamiento (dash, teleport, blink, recoil, swap): no se pueden usar desorientado. Desplazamientos: blink (al punto apuntado), swap (cambiar el sitio con el objetivo), pull (atraer al objetivo), recoil (saltar hacia atrás), knockback (empujar), dash (cargar). V3: cada hechizo declara su probabilidad de crítico propio (critChance, 5–30 %; PROPUESTA: básicos y utilitarios bajos, firmas pesadas hasta 25 %, controles 5 %); el crítico global del personaje (equipo/sets/mascotas/buffs, 0 sin ellos) se suma y la tirada es UNA por lanzamiento compartido entre todas las líneas de daño. `double_monsoon` es un hechizo de prueba multilínea (agua+tormenta) sólo para desarrollo (devOnly). offGlobalCooldown: true = hechizo libre, ni pone ni espera el enfriamiento global (GCD-01 opción A, creador 2026-11-24); la lista inicial son las defensas propias y los movimientos instantáneos, PROPUESTA. wall (RD-06, experimental, creador 2026-12-04): muro sólido temporal donde estaba el lanzador, de cara al punto apuntado (length × thickness m, duration s); bloquea el paso y la línea de visión y los enemigos lo rodean. Las cifras de Retroceso helado (4 × 0,8 m, 4 s) son PROPUESTA. Su descripción también es PROPUESTA.",
   "spells": {
     "fiery_slash": {
       "name": "Tajo sísmico",
@@ -9,7 +9,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 3,
-      "resourceCost": 12,
+      "resourceCost": 35,
       "cooldown": 6,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -38,7 +38,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -55,7 +54,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 1,
-      "resourceCost": 15,
+      "resourceCost": 45,
       "cooldown": 9.5,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -90,7 +89,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -109,7 +107,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 1,
-      "resourceCost": 18,
+      "resourceCost": 45,
       "cooldown": 5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -137,7 +135,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -156,7 +153,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 1,
-      "resourceCost": 10,
+      "resourceCost": 20,
       "cooldown": 16,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -204,7 +201,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -222,7 +218,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 5,
-      "resourceCost": 10,
+      "resourceCost": 25,
       "cooldown": 4,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -250,7 +246,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -267,7 +262,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 7,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 18,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -288,7 +283,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -306,7 +300,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 9,
-      "resourceCost": 14,
+      "resourceCost": 45,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -332,7 +326,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -350,7 +343,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 12,
-      "resourceCost": 15,
+      "resourceCost": 30,
       "cooldown": 18,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -381,7 +374,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -399,7 +391,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 1,
-      "resourceCost": 9,
+      "resourceCost": 20,
       "cooldown": 0.8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -426,8 +418,7 @@
       ],
       "maxRank": 6,
       "perRank": {
-        "effectPercent": 12,
-        "costPercent": 6
+        "effectPercent": 12
       },
       "critChance": 0.15,
       "critBonus": 0.25,
@@ -443,7 +434,7 @@
       "element": "frost",
       "classId": "storm_weaver",
       "unlockLevel": 5,
-      "resourceCost": 25,
+      "resourceCost": 70,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0.7,
@@ -468,7 +459,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -487,7 +477,7 @@
       "element": "frost",
       "classId": "storm_weaver",
       "unlockLevel": 1,
-      "resourceCost": 32,
+      "resourceCost": 95,
       "cooldown": 13,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -515,7 +505,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -535,7 +524,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 3,
-      "resourceCost": 15,
+      "resourceCost": 30,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -556,7 +545,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -575,7 +563,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 15,
-      "resourceCost": 39,
+      "resourceCost": 95,
       "cooldown": 10,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -620,7 +608,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -639,7 +626,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 7,
-      "resourceCost": 32,
+      "resourceCost": 80,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0.5,
@@ -669,7 +656,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -688,7 +674,7 @@
       "element": "frost",
       "classId": "storm_weaver",
       "unlockLevel": 13,
-      "resourceCost": 18,
+      "resourceCost": 40,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -711,7 +697,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -729,7 +714,7 @@
       "element": "frost",
       "classId": "storm_weaver",
       "unlockLevel": 9,
-      "resourceCost": 16,
+      "resourceCost": 45,
       "cooldown": 10,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -764,7 +749,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -784,7 +768,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 11,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 20,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -804,7 +788,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -822,7 +805,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 1,
-      "resourceCost": 10,
+      "resourceCost": 20,
       "cooldown": 16,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -870,7 +853,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -888,7 +870,7 @@
       "element": "frost",
       "classId": null,
       "unlockLevel": 5,
-      "resourceCost": 12,
+      "resourceCost": 30,
       "cooldown": 3,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -914,7 +896,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -931,7 +912,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 3,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 15,
       "globalCooldown": 0.1,
       "castTime": 0.5,
@@ -956,7 +937,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -973,7 +953,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 4,
-      "resourceCost": 18,
+      "resourceCost": 40,
       "cooldown": 25,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -992,7 +972,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -1009,7 +988,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 6,
-      "resourceCost": 30,
+      "resourceCost": 65,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -1029,7 +1008,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -1046,7 +1024,7 @@
       "element": "air",
       "classId": null,
       "unlockLevel": 2,
-      "resourceCost": 12,
+      "resourceCost": 30,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1073,7 +1051,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1092,7 +1069,7 @@
       "element": "lightning",
       "classId": null,
       "unlockLevel": 8,
-      "resourceCost": 15,
+      "resourceCost": 30,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1111,7 +1088,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -1128,7 +1104,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 10,
-      "resourceCost": 25,
+      "resourceCost": 55,
       "cooldown": 40,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1147,7 +1123,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -1164,7 +1139,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 2,
-      "resourceCost": 14,
+      "resourceCost": 30,
       "cooldown": 6,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1200,7 +1175,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1218,7 +1192,7 @@
       "element": "lightning",
       "classId": "ember_vanguard",
       "unlockLevel": 6,
-      "resourceCost": 12,
+      "resourceCost": 35,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1246,7 +1220,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -1264,7 +1237,7 @@
       "element": "frost",
       "classId": "storm_weaver",
       "unlockLevel": 2,
-      "resourceCost": 15,
+      "resourceCost": 60,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1301,7 +1274,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 22,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1319,7 +1291,7 @@
       "element": "air",
       "classId": "storm_weaver",
       "unlockLevel": 4,
-      "resourceCost": 14,
+      "resourceCost": 40,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1347,7 +1319,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -1365,7 +1336,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 3,
-      "resourceCost": 12,
+      "resourceCost": 25,
       "cooldown": 5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1400,7 +1371,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1418,7 +1388,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 2,
-      "resourceCost": 8,
+      "resourceCost": 20,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1438,7 +1408,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -1455,7 +1424,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
-      "resourceCost": 8,
+      "resourceCost": 35,
       "cooldown": 4,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1483,7 +1452,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 28,
         "cooldownPercent": 15
       },
       "critChance": 0.15,
@@ -1500,7 +1468,7 @@
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
-      "resourceCost": 16,
+      "resourceCost": 40,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1543,7 +1511,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1562,7 +1529,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 1,
-      "resourceCost": 10,
+      "resourceCost": 20,
       "cooldown": 16,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1610,7 +1577,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -1628,7 +1594,7 @@
       "element": "earth",
       "classId": "mangrove_hunter",
       "unlockLevel": 3,
-      "resourceCost": 14,
+      "resourceCost": 45,
       "cooldown": 5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1652,7 +1618,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1671,7 +1636,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 4,
-      "resourceCost": 16,
+      "resourceCost": 45,
       "cooldown": 23,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1702,7 +1667,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1721,7 +1685,7 @@
       "element": "water",
       "classId": "mangrove_hunter",
       "unlockLevel": 5,
-      "resourceCost": 15,
+      "resourceCost": 60,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1751,7 +1715,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 22,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1770,7 +1733,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 9,
-      "resourceCost": 10,
+      "resourceCost": 45,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1799,7 +1762,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 30,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1819,7 +1781,7 @@
       "element": "earth",
       "classId": "mangrove_hunter",
       "unlockLevel": 7,
-      "resourceCost": 12,
+      "resourceCost": 30,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -1847,7 +1809,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -1865,7 +1826,7 @@
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 11,
-      "resourceCost": 14,
+      "resourceCost": 35,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1895,7 +1856,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -1915,7 +1875,7 @@
       "element": "earth",
       "classId": "mangrove_hunter",
       "unlockLevel": 14,
-      "resourceCost": 14,
+      "resourceCost": 30,
       "cooldown": 18,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -1946,7 +1906,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -1964,7 +1923,7 @@
       "element": "water",
       "classId": "mangrove_hunter",
       "unlockLevel": 12,
-      "resourceCost": 24,
+      "resourceCost": 110,
       "cooldown": 17.5,
       "globalCooldown": 0.1,
       "castTime": 0.7,
@@ -2001,7 +1960,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 28,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2020,7 +1978,7 @@
       "element": "frost",
       "classId": "ember_vanguard",
       "unlockLevel": 18,
-      "resourceCost": 18,
+      "resourceCost": 45,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2049,7 +2007,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2068,7 +2025,7 @@
       "element": "lightning",
       "classId": "ember_vanguard",
       "unlockLevel": 20,
-      "resourceCost": 24,
+      "resourceCost": 60,
       "cooldown": 10,
       "globalCooldown": 0.1,
       "castTime": 0.7,
@@ -2104,7 +2061,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2123,7 +2079,7 @@
       "element": "fire",
       "classId": "storm_weaver",
       "unlockLevel": 18,
-      "resourceCost": 28,
+      "resourceCost": 70,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0.4,
@@ -2153,7 +2109,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2172,7 +2127,7 @@
       "element": "earth",
       "classId": "storm_weaver",
       "unlockLevel": 20,
-      "resourceCost": 23,
+      "resourceCost": 65,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2200,7 +2155,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -2217,7 +2171,7 @@
       "element": "frost",
       "classId": "mangrove_hunter",
       "unlockLevel": 18,
-      "resourceCost": 18,
+      "resourceCost": 45,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2247,7 +2201,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2266,7 +2219,7 @@
       "element": "lightning",
       "classId": "mangrove_hunter",
       "unlockLevel": 20,
-      "resourceCost": 21,
+      "resourceCost": 70,
       "cooldown": 11,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -2296,7 +2249,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2315,7 +2267,7 @@
       "element": "water",
       "classId": "ember_vanguard",
       "unlockLevel": 16,
-      "resourceCost": 18,
+      "resourceCost": 45,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2350,7 +2302,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2369,7 +2320,7 @@
       "element": "water",
       "classId": "storm_weaver",
       "unlockLevel": 16,
-      "resourceCost": 28,
+      "resourceCost": 70,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0.4,
@@ -2414,7 +2365,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2433,7 +2383,7 @@
       "element": "water",
       "classId": "mangrove_hunter",
       "unlockLevel": 16,
-      "resourceCost": 18,
+      "resourceCost": 45,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2468,7 +2418,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2487,7 +2436,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 20,
-      "resourceCost": 18,
+      "resourceCost": 40,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0.2,
@@ -2521,7 +2470,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 10,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -2538,7 +2486,7 @@
       "element": "water",
       "classId": null,
       "unlockLevel": 1,
-      "resourceCost": 20,
+      "resourceCost": 50,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0.25,
@@ -2566,7 +2514,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 8,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -2583,7 +2530,7 @@
       "element": "water",
       "classId": "ember_vanguard",
       "unlockLevel": 30,
-      "resourceCost": 14,
+      "resourceCost": 35,
       "cooldown": 5.5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2613,7 +2560,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2632,7 +2578,7 @@
       "element": "frost",
       "classId": "ember_vanguard",
       "unlockLevel": 35,
-      "resourceCost": 13,
+      "resourceCost": 30,
       "cooldown": 4,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2660,7 +2606,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -2677,7 +2622,7 @@
       "element": "lightning",
       "classId": "ember_vanguard",
       "unlockLevel": 40,
-      "resourceCost": 15,
+      "resourceCost": 35,
       "cooldown": 5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2713,7 +2658,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -2730,7 +2674,7 @@
       "element": "air",
       "classId": "ember_vanguard",
       "unlockLevel": 45,
-      "resourceCost": 18,
+      "resourceCost": 40,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2759,7 +2703,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2778,7 +2721,7 @@
       "element": "air",
       "classId": "ember_vanguard",
       "unlockLevel": 70,
-      "resourceCost": 16,
+      "resourceCost": 40,
       "cooldown": 6.5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -2816,7 +2759,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2834,7 +2776,7 @@
       "element": "frost",
       "classId": "ember_vanguard",
       "unlockLevel": 50,
-      "resourceCost": 22,
+      "resourceCost": 45,
       "cooldown": 15,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -2869,7 +2811,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -2887,7 +2828,7 @@
       "element": "air",
       "classId": "ember_vanguard",
       "unlockLevel": 100,
-      "resourceCost": 20,
+      "resourceCost": 50,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -2917,7 +2858,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2935,7 +2875,7 @@
       "element": "water",
       "classId": "ember_vanguard",
       "unlockLevel": 90,
-      "resourceCost": 24,
+      "resourceCost": 50,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0.5,
@@ -2964,7 +2904,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -2983,7 +2922,7 @@
       "element": "frost",
       "classId": "ember_vanguard",
       "unlockLevel": 110,
-      "resourceCost": 22,
+      "resourceCost": 55,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -3019,7 +2958,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3037,7 +2975,7 @@
       "element": "air",
       "classId": "ember_vanguard",
       "unlockLevel": 120,
-      "resourceCost": 26,
+      "resourceCost": 55,
       "cooldown": 18,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -3085,7 +3023,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -3103,7 +3040,7 @@
       "element": "water",
       "classId": "ember_vanguard",
       "unlockLevel": 150,
-      "resourceCost": 28,
+      "resourceCost": 70,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -3145,7 +3082,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3163,7 +3099,7 @@
       "element": "frost",
       "classId": "ember_vanguard",
       "unlockLevel": 165,
-      "resourceCost": 26,
+      "resourceCost": 65,
       "cooldown": 9.5,
       "globalCooldown": 0.1,
       "castTime": 0.8,
@@ -3200,7 +3136,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3218,7 +3153,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 200,
-      "resourceCost": 40,
+      "resourceCost": 135,
       "cooldown": 20,
       "globalCooldown": 0.1,
       "castTime": 1.2,
@@ -3254,7 +3189,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3272,7 +3206,7 @@
       "element": "air",
       "classId": "storm_weaver",
       "unlockLevel": 25,
-      "resourceCost": 16,
+      "resourceCost": 35,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -3309,7 +3243,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3328,7 +3261,7 @@
       "element": "water",
       "classId": "storm_weaver",
       "unlockLevel": 30,
-      "resourceCost": 12,
+      "resourceCost": 30,
       "cooldown": 3,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -3363,7 +3296,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -3380,7 +3312,7 @@
       "element": "water",
       "classId": "storm_weaver",
       "unlockLevel": 60,
-      "resourceCost": 22,
+      "resourceCost": 45,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -3406,7 +3338,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3426,7 +3357,7 @@
       "element": "air",
       "classId": "storm_weaver",
       "unlockLevel": 50,
-      "resourceCost": 21,
+      "resourceCost": 50,
       "cooldown": 6,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -3467,7 +3398,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3485,7 +3415,7 @@
       "element": "earth",
       "classId": "storm_weaver",
       "unlockLevel": 80,
-      "resourceCost": 26,
+      "resourceCost": 65,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0.5,
@@ -3514,7 +3444,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3532,7 +3461,7 @@
       "element": "water",
       "classId": "storm_weaver",
       "unlockLevel": 90,
-      "resourceCost": 28,
+      "resourceCost": 70,
       "cooldown": 7,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -3570,7 +3499,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3588,7 +3516,7 @@
       "element": "fire",
       "classId": "storm_weaver",
       "unlockLevel": 110,
-      "resourceCost": 34,
+      "resourceCost": 85,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0.8,
@@ -3620,7 +3548,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3638,7 +3565,7 @@
       "element": "earth",
       "classId": "storm_weaver",
       "unlockLevel": 135,
-      "resourceCost": 32,
+      "resourceCost": 80,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "castTime": 0.9,
@@ -3674,7 +3601,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3692,7 +3618,7 @@
       "element": "water",
       "classId": "storm_weaver",
       "unlockLevel": 190,
-      "resourceCost": 38,
+      "resourceCost": 110,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "castTime": 1.1,
@@ -3729,7 +3655,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3747,7 +3672,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 180,
-      "resourceCost": 35,
+      "resourceCost": 100,
       "cooldown": 10,
       "globalCooldown": 0.1,
       "castTime": 1.0,
@@ -3784,7 +3709,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3802,7 +3726,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 200,
-      "resourceCost": 42,
+      "resourceCost": 140,
       "cooldown": 20,
       "globalCooldown": 0.1,
       "castTime": 1.2,
@@ -3838,7 +3762,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3856,7 +3779,7 @@
       "element": "frost",
       "classId": "mangrove_hunter",
       "unlockLevel": 30,
-      "resourceCost": 12,
+      "resourceCost": 25,
       "cooldown": 6,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -3889,7 +3812,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -3908,7 +3830,7 @@
       "element": "lightning",
       "classId": "mangrove_hunter",
       "unlockLevel": 35,
-      "resourceCost": 14,
+      "resourceCost": 35,
       "cooldown": 4,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -3944,7 +3866,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -3961,7 +3882,7 @@
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 40,
-      "resourceCost": 16,
+      "resourceCost": 40,
       "cooldown": 6,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4014,7 +3935,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4032,7 +3952,7 @@
       "element": "water",
       "classId": "mangrove_hunter",
       "unlockLevel": 60,
-      "resourceCost": 16,
+      "resourceCost": 35,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4051,7 +3971,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4069,7 +3988,7 @@
       "element": "frost",
       "classId": "mangrove_hunter",
       "unlockLevel": 70,
-      "resourceCost": 14,
+      "resourceCost": 35,
       "cooldown": 5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4109,7 +4028,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -4126,7 +4044,7 @@
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 80,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4163,7 +4081,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4182,7 +4099,7 @@
       "element": "frost",
       "classId": "mangrove_hunter",
       "unlockLevel": 110,
-      "resourceCost": 20,
+      "resourceCost": 50,
       "cooldown": 7.5,
       "globalCooldown": 0.1,
       "castTime": 0.5,
@@ -4219,7 +4136,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4237,7 +4153,7 @@
       "element": "frost",
       "classId": "mangrove_hunter",
       "unlockLevel": 165,
-      "resourceCost": 28,
+      "resourceCost": 110,
       "cooldown": 16,
       "globalCooldown": 0.1,
       "castTime": 0.9,
@@ -4290,7 +4206,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 22,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4308,7 +4223,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 200,
-      "resourceCost": 40,
+      "resourceCost": 135,
       "cooldown": 27.5,
       "globalCooldown": 0.1,
       "castTime": 1.2,
@@ -4345,7 +4260,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4363,7 +4277,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 25,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 24,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4397,7 +4311,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4417,7 +4330,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 60,
-      "resourceCost": 22,
+      "resourceCost": 45,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4437,7 +4350,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4456,7 +4368,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 80,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -4476,7 +4388,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4494,7 +4405,7 @@
       "element": "lightning",
       "classId": "ember_vanguard",
       "unlockLevel": 135,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -4542,7 +4453,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4560,7 +4470,7 @@
       "element": "earth",
       "classId": "ember_vanguard",
       "unlockLevel": 180,
-      "resourceCost": 24,
+      "resourceCost": 80,
       "cooldown": 21,
       "globalCooldown": 0.1,
       "castTime": 0.8,
@@ -4588,7 +4498,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4607,7 +4516,7 @@
       "element": "fire",
       "classId": "ember_vanguard",
       "unlockLevel": 190,
-      "resourceCost": 30,
+      "resourceCost": 85,
       "cooldown": 10,
       "globalCooldown": 0.1,
       "castTime": 0.9,
@@ -4650,7 +4559,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -4668,7 +4576,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 40,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 24,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4702,7 +4610,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4722,7 +4629,7 @@
       "element": "air",
       "classId": "storm_weaver",
       "unlockLevel": 70,
-      "resourceCost": 16,
+      "resourceCost": 35,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4740,7 +4647,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4758,7 +4664,7 @@
       "element": "fire",
       "classId": "storm_weaver",
       "unlockLevel": 100,
-      "resourceCost": 26,
+      "resourceCost": 65,
       "cooldown": 8,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -4786,7 +4692,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -4803,7 +4708,7 @@
       "element": "lightning",
       "classId": "storm_weaver",
       "unlockLevel": 120,
-      "resourceCost": 22,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4850,7 +4755,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4870,7 +4774,7 @@
       "element": "air",
       "classId": "storm_weaver",
       "unlockLevel": 150,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4917,7 +4821,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4937,7 +4840,7 @@
       "element": "frost",
       "classId": "storm_weaver",
       "unlockLevel": 165,
-      "resourceCost": 22,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -4956,7 +4859,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -4976,7 +4878,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 25,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -5024,7 +4926,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5042,7 +4943,7 @@
       "element": "earth",
       "classId": "mangrove_hunter",
       "unlockLevel": 50,
-      "resourceCost": 18,
+      "resourceCost": 40,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -5062,7 +4963,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5080,7 +4980,7 @@
       "element": "earth",
       "classId": "mangrove_hunter",
       "unlockLevel": 90,
-      "resourceCost": 18,
+      "resourceCost": 45,
       "cooldown": 6,
       "globalCooldown": 0.1,
       "castTime": 0.5,
@@ -5123,7 +5023,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -5141,7 +5040,7 @@
       "element": "water",
       "classId": "mangrove_hunter",
       "unlockLevel": 100,
-      "resourceCost": 16,
+      "resourceCost": 35,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5159,7 +5058,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5177,7 +5075,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 120,
-      "resourceCost": 24,
+      "resourceCost": 50,
       "cooldown": 36,
       "globalCooldown": 0.1,
       "offGlobalCooldown": true,
@@ -5245,7 +5143,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5263,7 +5160,7 @@
       "element": "fire",
       "classId": "mangrove_hunter",
       "unlockLevel": 135,
-      "resourceCost": 26,
+      "resourceCost": 75,
       "cooldown": 12.5,
       "globalCooldown": 0.1,
       "castTime": 0.8,
@@ -5293,7 +5190,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 11,
         "areaPercent": 6,
         "cooldownPercent": 4
       },
@@ -5311,7 +5207,7 @@
       "element": "air",
       "classId": "mangrove_hunter",
       "unlockLevel": 150,
-      "resourceCost": 20,
+      "resourceCost": 45,
       "cooldown": 24,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5330,7 +5226,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5350,7 +5245,7 @@
       "element": "lightning",
       "classId": "mangrove_hunter",
       "unlockLevel": 180,
-      "resourceCost": 28,
+      "resourceCost": 95,
       "cooldown": 10,
       "globalCooldown": 0.1,
       "castTime": 1.0,
@@ -5386,7 +5281,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 16,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -5403,7 +5297,7 @@
       "element": "lightning",
       "classId": "mangrove_hunter",
       "unlockLevel": 158,
-      "resourceCost": 30,
+      "resourceCost": 75,
       "cooldown": 14,
       "globalCooldown": 0.1,
       "castTime": 0.9,
@@ -5431,7 +5325,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.15,
@@ -5449,7 +5342,7 @@
       "element": "earth",
       "classId": "mangrove_hunter",
       "unlockLevel": 190,
-      "resourceCost": 22,
+      "resourceCost": 45,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5496,7 +5389,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5516,7 +5408,7 @@
       "element": "fire",
       "classId": null,
       "unlockLevel": 8,
-      "resourceCost": 24,
+      "resourceCost": 60,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5540,7 +5432,6 @@
       "perRank": {
         "effectPercent": 12,
         "areaPercent": 6,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.1,
@@ -5558,7 +5449,7 @@
       "element": "earth",
       "classId": null,
       "unlockLevel": 3,
-      "resourceCost": 12,
+      "resourceCost": 30,
       "cooldown": 12,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5586,7 +5477,6 @@
       "perRank": {
         "effectPercent": 12,
         "areaPercent": 6,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.05,
@@ -5604,7 +5494,7 @@
       "element": "fire",
       "classId": null,
       "unlockLevel": 2,
-      "resourceCost": 9,
+      "resourceCost": 20,
       "cooldown": 2.5,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5626,7 +5516,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.1,
@@ -5643,7 +5532,7 @@
       "element": "air",
       "classId": null,
       "unlockLevel": 9,
-      "resourceCost": 15,
+      "resourceCost": 35,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5670,7 +5559,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.1,
@@ -5687,7 +5575,7 @@
       "element": "water",
       "classId": null,
       "unlockLevel": 10,
-      "resourceCost": 20,
+      "resourceCost": 50,
       "cooldown": 9,
       "globalCooldown": 0.1,
       "castTime": 0,
@@ -5716,7 +5604,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 12,
-        "costPercent": 6,
         "cooldownPercent": 4
       },
       "critChance": 0.1,
@@ -5734,7 +5621,7 @@
       "element": "fire",
       "classId": null,
       "unlockLevel": 14,
-      "resourceCost": 30,
+      "resourceCost": 65,
       "cooldown": 32,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -5754,7 +5641,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0,
@@ -5771,7 +5657,7 @@
       "element": "water",
       "classId": null,
       "unlockLevel": 12,
-      "resourceCost": 26,
+      "resourceCost": 55,
       "cooldown": 30,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -5791,7 +5677,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0,
@@ -5808,7 +5693,7 @@
       "element": "air",
       "classId": null,
       "unlockLevel": 16,
-      "resourceCost": 30,
+      "resourceCost": 65,
       "cooldown": 36,
       "globalCooldown": 0.1,
       "castTime": 0.6,
@@ -5828,7 +5713,6 @@
       "maxRank": 6,
       "perRank": {
         "effectPercent": 15,
-        "costPercent": 3,
         "cooldownPercent": 4
       },
       "critChance": 0,

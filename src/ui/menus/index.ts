@@ -110,6 +110,8 @@ import {
 import { titleScreen } from './screens/title';
 import { setReservedCorner, UI_LAYER_Z, WindowLayout } from './windows';
 import { CastBar, type CastView } from './castBar';
+import { foeTip } from './figuresTip';
+import type { FoeCard } from '../../sim/figures';
 import { BossBar, FightGoals, CombatBar, WorldInfo, type BossView, type Combatant, type WorldInfoView } from './worldHud';
 import type { ChallengeView } from '../../rpg/challenges';
 import { ShopPanel } from './shop';
@@ -120,6 +122,9 @@ import { onUiSound as subscribeUiSound, type UiSoundEvent } from './uiSound';
 import { FAIRY } from '../../render/fairyData';
 import { FAIRY_DEFAULT_COLOR } from '../../render/fairyLook';
 import type { AttemptView } from '../../rpg/bossAttempts';
+import { strokeNews } from './strokes';
+import { rehearsalBar, rehearsalDefeat, rehearsalModal, type RehearsalSource } from './screens/rehearsal';
+import type { Rehearsal } from '../../world/rehearsal';
 import { attemptBlock, BANNER_PRIORITY, bannerDuration, BannerQueue, deathContextText, inCombatFrom } from './banners';
 import { bannerAccent, bannerFrame, placeKind, type BannerKind } from './bannerFrame';
 import { devVisual, isRelief, onDevVisual } from '../../render/devVisual';
@@ -155,6 +160,10 @@ export interface MenusOptions {
     devPresets?: DevPresets;
     /** MUE-02: entra en la cripta en el piso indicado (0-indexado). null = piso 1. */
     enterDungeon?: (floor: number | null, dungeon?: string) => void;
+    /** ENSAYO-01: peleas que se pueden ensayar. */
+    rehearsal?: RehearsalSource;
+    /** CIFRAS-01: cifras de un enemigo del mundo, para su ficha. */
+    foeCard?: (id: number) => FoeCard | null;
     /** MUE-02: piso de la cripta donde murió, pendiente de retomar (y lo consume). null = ninguno. */
     takeCryptFloor?: () => number | null;
     /** UI-06: vista 3D del personaje en la mochila. */
@@ -193,6 +202,8 @@ export interface MenusController {
     readonly keys: KeyMap;
     /** JL-149: acceso de QA al HudLayout para cerrar edición y resetear posiciones. */
     readonly hudLayout: HudLayout;
+    /** ENSAYO-01: abre la ventana para elegir la pelea que se ensaya. */
+    openRehearsal(): void;
     /** Llamar una vez por fotograma con el tiempo real transcurrido. */
     frame(dt: number): void;
     /** Guarda el estado actual al completar un cambio de escena o lugar. */
@@ -231,6 +242,8 @@ export interface MenusController {
     onMinimapWalk(fn: (button: number, at: { x: number; y: number }) => void): void;
     /** Cada fotograma: mapa y zona de arriba, y enemigos con agro para la barra de combate. */
     setWorld(info: WorldInfoView, combatants: readonly Combatant[], boss?: BossView | null, goals?: readonly ChallengeView[]): void;
+    /** CIFRAS-01: enemigo del mundo bajo el puntero (null = ninguno): enseña su ficha junto a él. */
+    hoverFoe(id: number | null, at: HTMLElement, x: number, y: number): void;
     /** Cada fotograma: el hechizo que está preparando el jugador, o null. */
     setCast(c: CastView | null): void;
     /** Pantalla de muerte con un botón para reaparecer. */
@@ -469,6 +482,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         tooltip,
         drag,
         keys,
+        foeTip: (id) => {
+            const card = id === undefined ? null : (opts.foeCard?.(id) ?? null);
+            return card && session ? foeTip(card, session.content) : null;
+        },
         windows,
         toast,
         merchant: () => shop?.merchantId ?? null,
@@ -859,6 +876,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     function loadSlot(slot: number): void {
         flushAutosave();
+        dropRehearsal();
         const result = saves.readResult(slot);
         const readNotice = saveReadNotice(result, slot);
         const notice = trf(readNotice.template, readNotice.vars);
@@ -876,6 +894,11 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
 
     function saveTo(slot: number, quiet = false): void {
         if (!session) return;
+        // Lo que pasa en un ensayo no se escribe nunca: la partida de verdad es la de antes de entrar.
+        if (rehearsing) {
+            if (!quiet) toast('En un ensayo no se guarda. Sal primero.', 'warn');
+            return;
+        }
         sinceAutosave = 0;
         // Volver a guardar en la misma ranura conserva el nombre que le puso el jugador.
         const label = slot === currentSlot ? saves.read(slot)?.label : undefined;
@@ -895,8 +918,64 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         if (session && screen === 'game' && currentSlot !== null) saveTo(currentSlot, true);
     }
 
+    // ─── ENSAYO-01 ────────────────────────────────────────────────────────────
+
+    /** El ensayo en curso y la partida que espera fuera, tal como estaba al entrar. */
+    let rehearsing: { current: Rehearsal; save: SaveData; slot: number | null; test: boolean } | null = null;
+    let testSession = false;
+
+    function startRehearsal(r: Rehearsal): void {
+        if (!session || !opts.rehearsal) return;
+        if (!rehearsing) {
+            flushAutosave();
+            rehearsing = { current: r, save: session.save(), slot: currentSlot, test: testSession };
+        }
+        rehearsing.current = r;
+        currentSlot = null;
+        closeModals();
+        opts.rehearsal.stage(r);
+        // Siempre desde la partida de antes: repetir no arrastra pociones gastadas ni Pulso perdido.
+        setSession(factory.load(structuredClone(rehearsing.save), seed()), rehearsing.test);
+        gameLayer.appendChild(rehearsalBar(r, rehearsalActions));
+    }
+
+    function endRehearsal(): void {
+        const was = rehearsing;
+        if (!was) return;
+        dropRehearsal();
+        closeModals();
+        setSession(factory.load(was.save, seed()), was.test);
+        currentSlot = was.slot;
+    }
+
+    /** Olvida el ensayo sin volver a la partida: se carga otra o se sale al título. */
+    function dropRehearsal(): void {
+        rehearsing = null;
+        opts.rehearsal?.stage(null);
+    }
+
+    const rehearsalActions = {
+        again: (): void => {
+            if (rehearsing) startRehearsal(rehearsing.current);
+        },
+        other: (): void => openRehearsal(),
+        leave: endRehearsal,
+    };
+
+    function openRehearsal(): void {
+        const src = opts.rehearsal;
+        const p = session?.player();
+        if (!src || !p) return;
+        if (!rehearsing && p.spectral?.active) {
+            toast('Como espectro no puedes ensayar: busca antes a un Alzador.', 'warn');
+            return;
+        }
+        pushModal(rehearsalModal(src, p.level, { start: startRehearsal, back: popModal }), 'overlay');
+    }
+
     /** `test`: partida de prueba (UI-PUL-03): disposición por defecto para esta pantalla y sin guardarla. */
     function setSession(s: GameSessionApi, test = false): void {
+        testSession = test;
         hudPanelIcons.disconnect();
         for (const panel of panels()) panel.close();
         windows.useScratch(test);
@@ -944,7 +1023,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         storyScene = new StoryScenePanel(ctx);
         worldInfo = new WorldInfo();
         combatBar = new CombatBar(ctx);
-        bossBar = new BossBar();
+        bossBar = new BossBar(ctx);
         goalsBar = new FightGoals();
         castBar = new CastBar();
         spoils = new SpoilsPanel(ctx);
@@ -999,6 +1078,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
     function quitToTitle(): void {
         hudPanelIcons.disconnect();
         flushAutosave();
+        dropRehearsal();
         for (const panel of panels()) panel.close();
         closeModals();
         unsubscribe?.();
@@ -1100,6 +1180,14 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                 const floorNum = e.floor + 1;
                 showBanner('hazana', `¡Piso ${floorNum} superado!`, 'Guardián derrotado · cofre de recompensa', BANNER_PRIORITY.guardianDefeated);
                 chat?.system(`¡Piso ${floorNum} superado!`);
+                break;
+            }
+            case 'strokes': {
+                // En un ensayo no se gana ni se pierde nada: ni se anuncia.
+                if (rehearsing) break;
+                const text = strokeNews(e, s.strokes?.().next ?? 0);
+                toast(text, e.why === 'lost' || e.why === 'low' ? 'warn' : 'level');
+                chat?.system(text);
                 break;
             }
             case 'pulseLow': {
@@ -1204,6 +1292,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                     save: () => openSlots('save'),
                     load: () => openSlots('load'),
                     options: openOptions,
+                    ...(opts.rehearsal ? { rehearse: openRehearsal } : {}),
                     ...(opts.devPresets ? { presets: openPresets } : {}),
                     quitToTitle: () =>
                         ctx.confirm({
@@ -1518,6 +1607,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
                         }
                         data.sex = options.devPresetSex;
                         closeModals();
+                        dropRehearsal();
                         setSession(factory.load(data, seed()), true);
                         currentSlot = saves.firstEmpty();
                         if (currentSlot !== null) {
@@ -1798,6 +1888,7 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             return hudLayout;
         },
         flushAutosave,
+        openRehearsal,
         frame(dt: number) {
             if (!session || screen !== 'game') return;
             sinceAutosave += dt;
@@ -1884,6 +1975,9 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
             // F27-INT: guardar el callback para pasarlo al crear/recrear ChatBox.
             emoteHandler = fn;
         },
+        hoverFoe(id, at, x, y) {
+            tooltip.hover(at, id === null ? null : () => ctx.foeTip?.(id) ?? null, id, x, y);
+        },
         setWorld(info, list, boss, goals) {
             worldInfo?.update(info);
             combatBar?.update(list.filter((c) => !c.boss));
@@ -1908,6 +2002,10 @@ export function mountMenus(factory: GameSessionFactory, opts: MenusOptions = {})
         },
         showDeath(where, onRespawn, energy, ctx, attempt) {
             closeModals();
+            if (rehearsing) {
+                pushModal(rehearsalDefeat(attempt ? attemptBlock(attempt) : null, rehearsalActions), 'blocking', false);
+                return;
+            }
             const pulse = session?.player().energy;
             const spectral = session?.player().spectral?.active === true;
             const playerLevel = session?.player().level;

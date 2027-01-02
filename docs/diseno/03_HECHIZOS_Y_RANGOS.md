@@ -1,5 +1,7 @@
 # 03 · Hechizos y rangos
 
+> Desde el 2027-01-01 el coste de un hechizo es el mismo a cualquier nivel. La regla vigente está en [08, sección 0](08_AJUSTES_RECURSO_Y_ENFRIAMIENTOS.md); los costes de este documento son historia.
+
 Estado (creador, 2026-11-15):
 - **Rangos automáticos: regla ratificada** (R1–R4). Umbrales como `PROPUESTA` en datos. Nivel máximo previsto: 400, en estudio.
 - **Cuota de 5 hechizos por elemento: no aprobada.** Treinta hechizos por clase es una meta provisional.

@@ -143,7 +143,8 @@ describe('RD-06: Retroceso helado deja el muro', () => {
     it('el muro no cambia el daño ni el coste del hechizo', () => {
         const data = loadGameData();
         const s = data.rpg.spells['frost_recoil']!;
-        expect(s.resourceCost).toBe(16);
+        // Cifra del sistema de puntos (creador, 2027-01-01): cuesta lo mismo a cualquier nivel.
+        expect(s.resourceCost).toBe(45);
         const dmg = s.effects.find((x) => x.type === 'damage');
         expect(dmg).toMatchObject({ min: 9, max: 12 });
         expect(s.effects.find((x) => x.type === 'wall')).toEqual({ type: 'wall', ...SPEC });

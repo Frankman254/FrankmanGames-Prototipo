@@ -1903,6 +1903,16 @@
                 "next": null
               },
               {
+                "text": "Quiero ensayar contra un jefe o un monstruo.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "rehearse"
+                  }
+                ],
+                "next": null
+              },
+              {
                 "text": "¿Qué se hace allá?",
                 "next": "what"
               }
@@ -2001,6 +2011,16 @@
                     "type": "practice",
                     "order": "bags",
                     "bags": 0
+                  }
+                ],
+                "next": null
+              },
+              {
+                "text": "Quiero ensayar contra un jefe o un monstruo.",
+                "actions": [
+                  {
+                    "type": "practice",
+                    "order": "rehearse"
                   }
                 ],
                 "next": null

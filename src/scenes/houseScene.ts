@@ -787,6 +787,13 @@ export class HouseScene {
         for (const at of bagSpots(count)) w.spawnEnemy(BAG_ARCHETYPE, at, w.character.level);
     }
 
+    /** ENSAYO-01: en vez de sacos, `count` monstruos de ese tipo y nivel. */
+    stageFoes(archetype: string, level: number, count: number): void {
+        if (this.room !== 'practica') return;
+        this.setBags(0);
+        for (const at of bagSpots(count)) this.host.world().spawnEnemy(archetype, at, level);
+    }
+
     get inPractice(): boolean {
         return this.room === 'practica';
     }

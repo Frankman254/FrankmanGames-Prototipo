@@ -13,7 +13,9 @@
 // ─── Estadísticas ───────────────────────────────────────────────────────────
 
 import type { ChallengeResult } from './challenges';
+import type { StrokeSave } from './strokes';
 import type { SiteLogSave } from './siteLog';
+import type { StatusFigures } from '../sim/figures';
 import type { LoadoutPins, LoadoutSave, LoadoutView } from './loadouts';
 import type { Appearance } from './appearance';
 import type { MakeoverChange, MakeoverPart } from './makeover';
@@ -320,7 +322,7 @@ export interface SpellDef {
     effects: EffectDef[];
     maxRank: number;
     /** Por rango por encima de 1: % extra de efectos numéricos y de coste, y % menos de enfriamiento. */
-    perRank: { effectPercent: number; costPercent: number; areaPercent?: number; cooldownPercent?: number };
+    perRank: { effectPercent: number; areaPercent?: number; cooldownPercent?: number };
     critChance: number;
     critBonus: number;
     tags: string[];
@@ -667,10 +669,8 @@ export interface ContentDb {
         defaultItemWeight?: number;
         weightUnit?: string;
         /** Factores de rango automático por maxRank (opcional; sin él, todo queda en rango 1). */
-        /** Lo que sube el coste de recurso de los hechizos por nivel del lanzador (0,025 = +2,5 % por nivel sobre 1). */
-        spellCostPerLevel?: number;
-        /** Multiplica el coste de todos los hechizos (creador, 2026-12-30: a la mitad). Sin él, 1. */
-        spellCostScale?: number;
+        /** Recurso que se gana una sola vez al llegar a un nivel; entre medias no crece (creador, 2027-01-01). */
+        resourceMilestones?: { level: number; maxResource: number; resourceRegen: number }[];
         spellRankFactors?: { [maxRank: string]: number[] | undefined };
     };
 }
@@ -787,7 +787,9 @@ export type SessionEvent =
     /** HECHIZO-AVISO: el jugador lanzó un hechizo de su barra (no el golpe básico). */
     | { type: 'spellCast'; spellId: string }
     /** Un guardián de piso de mazmorra ha caído. `floor` es el índice del piso (0 = primero). */
-    | { type: 'guardianDefeated'; floor: number; archetype: string }
+    | { type: 'guardianDefeated'; floor: number; archetype: string; level: number }
+    /** TRAZOS-01: cambió lo que llevas: por un jefe, por sus retos, al fijarlos o al caer. */
+    | { type: 'strokes'; why: 'boss' | 'challenge' | 'fixed' | 'lost' | 'low'; sure: number; fresh: number }
     /** El mundo avisa de una captura en la pesca (itemId null = sólo monedas). */
     | { type: 'fished'; itemId: string | null }
     | { type: 'questAccepted'; questId: string }
@@ -817,7 +819,7 @@ export type SessionEvent =
     | { type: 'practice'; order: PracticeOrder };
 
 /** SACO-01: orden al templo de práctica. */
-export type PracticeOrder = 'enter' | 'leave' | { bags: number };
+export type PracticeOrder = 'enter' | 'leave' | 'rehearse' | { bags: number };
 
 /** Lo que la interfaz usa. La lógica lo implementa en `src/rpg/session.ts`. */
 export interface GameSessionApi {
@@ -837,6 +839,8 @@ export interface GameSessionApi {
     setFairyLook?(look: FairyLookSave): CommandResult;
     /** PN1-02: ¿ya acompaña el hada a este personaje? Falta = sí (sesiones de prueba). */
     fairyUnlocked?(): boolean;
+    /** CIFRAS-01: cifras completas de los efectos que lleva el personaje. Opcional. */
+    statusFigures?(): StatusFigures[];
     /** HZ-REAC-01: ¿esta partida lleva encendidas las reacciones entre elementos? */
     reactionsOn?(): boolean;
     useItem(uid: string): CommandResult;
@@ -868,6 +872,12 @@ export interface GameSessionApi {
     allocatedStatCapital(): number;
     /** Devuelve todos los puntos principales asignados a la reserva libre. */
     resetStatPoints(): CommandResult;
+    /** TRAZOS-01: trazos que llevas y los pintados en cada característica. */
+    strokes?(): StrokeView;
+    drawStrokes?(stat: PrimaryStat, n: number): CommandResult;
+    eraseStrokes?(): CommandResult;
+    /** Junto a una Piedra Pintada: los frescos pasan a fijos. */
+    fixStrokes?(): void;
     /** `slot` añadido en `equipo-objetos`: comparar en un hueco concreto (p. ej. la mano izquierda). */
     compareEquip(uid: string, slot?: EquipSlot): StatDelta[];
     /** Valor de venta (sin tienda todavía; se muestra en el tooltip). */
@@ -1002,6 +1012,15 @@ export interface ProgressionGains {
 }
 
 /** Formato activo. Los v1 y v2 sólo existen como entrada del migrador y respaldo. */
+export interface StrokeView {
+    sure: number;
+    fresh: number;
+    /** Frescos que dará el próximo jefe distinto. */
+    next: number;
+    cap: number;
+    drawn: Readonly<Partial<Record<PrimaryStat, number>>>;
+}
+
 export interface SaveData {
     version: 3;
     savedAt: string;
@@ -1054,6 +1073,8 @@ export interface SaveData {
     dropStreaks?: Record<string, number>;
     /** MAPA-SITIOS-01: hitos descubiertos y cofres abiertos. Falta = ninguno. */
     sites?: SiteLogSave;
+    /** TRAZOS-01: trazos ganados y pintados. Falta = ninguno. */
+    strokes?: StrokeSave;
     /** HZ-REAC-01: partida de prueba con las reacciones entre elementos encendidas. Falta = apagadas. */
     testReactions?: boolean;
     /** CONJ-01: conjuntos de equipo y barra. Falta = ninguno. */

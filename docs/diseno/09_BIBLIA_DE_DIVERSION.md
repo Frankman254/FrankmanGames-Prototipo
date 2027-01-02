@@ -422,3 +422,19 @@ Las pruebas automáticas dicen si algo funciona, no si gusta. Para eso:
 4. **Tres preguntas al terminar:** ¿qué hiciste?, ¿qué te venció?, ¿lo repetirías?
 5. **Medir lo que se pueda:** qué opción se elige, cuánto se tarda en volver tras caer, qué hechizos no se usan nunca.
 6. **Quitar también es mejorar.** Si no lo echa de menos nadie, fuera.
+
+---
+
+## 10. Ficha de los trazos (TRAZOS-01, 2027-01-01, `PROPUESTA`)
+
+Cada personaje lleva un dibujo. Un jefe de mazmorra vencido deja 2 trazos fijos y, si es distinto de los anteriores, también frescos: 1, 2, 3 y 4 según cuántos jefes distintos lleves seguidos. Cada reto cumplido contra ese jefe da 1 fresco más. Acercarse a una Piedra Pintada fija los frescos y empieza la cadena de cero; caer los borra. Cada trazo fijo pinta 1 punto de la característica que elijas, hasta 100 en cada una, y se puede borrar y repintar gratis. Un jefe más de 20 niveles por debajo solo cuenta la primera vez. No tocan los puntos de nivel.
+
+1. **Qué decide:** volver a la Piedra y asegurar, o seguir a otro jefe por más.
+2. **Qué ve antes:** cuántos frescos lleva y cuántos le dará el próximo jefe.
+3. **Qué gana quien lo hace muy bien:** hasta tres veces más trazos por jefe, y los de los retos.
+4. **Con qué se toca:** retos de combate, Piedras Pintadas, caída y mazmorras.
+5. **Cuándo se descansa:** en la Piedra; lo fijo no se pierde nunca.
+6. **Si pierde:** el aviso dice cuántos frescos se borraron; empieza otra cadena con el siguiente jefe.
+7. **Qué se elegiría siempre:** volver a la Piedra tras cada jefe si queda cerca. Hay que mirarlo jugando.
+8. **En grupo:** cada uno lleva sus trazos y su cadena; no para el mundo.
+9. **Cómo se prueba:** `tests/rpg/trazos01_mejora.test.ts` y, jugando, cuántos jefes encadena el creador antes de volver.

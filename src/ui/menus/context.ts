@@ -48,6 +48,8 @@ export interface UiContext {
         get(): { skin: string; color: string; enabled: boolean; unlocked: boolean };
         set(patch: { skin?: string; color?: string }): void;
     };
+    /** CIFRAS-01: la ficha de un enemigo del mundo, o null si ya no está. */
+    foeTip?(id: number | undefined): TipLine[] | null;
     /** UI-06: vista 3D del personaje para el muñeco de la mochila; sin ella, la silueta. */
     preview3d?: Preview3d;
 }

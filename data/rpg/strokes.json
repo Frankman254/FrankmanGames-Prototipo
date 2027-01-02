@@ -1,0 +1,9 @@
+{
+  "_estado": "PROPUESTA",
+  "_nota": "TRAZOS-01 (creador, 2027-01-01): mejora propia de las características base, con tope de 100 en cada una. cap = tope por característica. sure = trazos fijos por jefe. fresh = trazos frescos según cuántos jefes distintos seguidos se llevan (el último valor se repite). perChallenge = frescos por cada reto cumplido contra el jefe. levelGap = niveles que el jefe puede estar por debajo del jugador y seguir dando trazos; la primera victoria sobre cada jefe cuenta siempre.",
+  "cap": 100,
+  "sure": 2,
+  "fresh": [1, 2, 3, 4],
+  "perChallenge": 1,
+  "levelGap": 20
+}

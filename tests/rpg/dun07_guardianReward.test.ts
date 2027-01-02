@@ -64,7 +64,7 @@ describe('DUN-07: Recompensa del guardián', () => {
                 if (e.type === 'guardianDefeated') received = e;
             });
             // Simula la emisión del guardián derrotado.
-            s.character.emit({ type: 'guardianDefeated', floor: 4, archetype: 'crypt_warden' });
+            s.character.emit({ type: 'guardianDefeated', floor: 4, archetype: 'crypt_warden', level: 10 });
             expect(received).not.toBeNull();
             const ev = received as { type: string; floor: number; archetype: string };
             expect(ev.type).toBe('guardianDefeated');
@@ -97,7 +97,7 @@ describe('DUN-07: Recompensa del guardián', () => {
                 if (e.type === 'guardianDefeated') events.push('guardianDefeated');
             });
             s.character.emit({ type: 'enemyKilled', archetype: 'crypt_warden' });
-            s.character.emit({ type: 'guardianDefeated', floor: 4, archetype: 'crypt_warden' });
+            s.character.emit({ type: 'guardianDefeated', floor: 4, archetype: 'crypt_warden', level: 10 });
             expect(events).toEqual(['enemyKilled', 'guardianDefeated']);
         });
 
@@ -107,7 +107,7 @@ describe('DUN-07: Recompensa del guardián', () => {
             s.on((e) => {
                 if (e.type === 'guardianDefeated') floor = e.floor;
             });
-            s.character.emit({ type: 'guardianDefeated', floor: 4, archetype: 'crypt_warden' });
+            s.character.emit({ type: 'guardianDefeated', floor: 4, archetype: 'crypt_warden', level: 10 });
             expect(floor).toBe(4); // piso 5 en 1-based = 4 en 0-based
         });
     });

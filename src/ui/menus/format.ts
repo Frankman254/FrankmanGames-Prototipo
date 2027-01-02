@@ -3,7 +3,7 @@ import { coins, tr, trf } from '../../i18n';
 import { PRIMARY_STATS, TWO_HANDED_KINDS } from '../../rpg/contracts';
 import { rankDistance, statusAtRank } from '../../rpg/effects';
 import { setCounts, setSize, setTiers } from '../../rpg/items';
-import { scaleAreaDef, spellCooldown, spellCost } from '../../rpg/spells';
+import { scaleAreaDef, spellCooldown } from '../../rpg/spells';
 import { CRIT_COLOR, ELEMENT_COLOR, itemIcon, spellIcon } from './icons';
 import type {
     ContentDb,
@@ -288,6 +288,8 @@ export function sourceLabel(
             return 'Nivel';
         case 'points':
             return 'Puntos repartidos';
+        case 'strokes':
+            return 'Trazos pintados';
         case 'item': {
             const it = findItem(id);
             return it ? (content.items[it.itemId]?.name ?? 'Objeto') : 'Objeto';
@@ -604,7 +606,7 @@ export function effectText(
 }
 
 /** Lo que hace un estado además de sus estadísticas, siempre con su cifra. */
-function statusMechanics(
+export function statusMechanics(
     s: StatusDef,
     content: ContentDb,
     scale: number,
@@ -785,7 +787,7 @@ export function spellTooltip(
     const areaScale = sp.perRank.areaPercent ? 1 + (extra * sp.perRank.areaPercent) / 100 : 1;
     const scaledArea = scaleAreaDef(sp.area, areaScale);
     const level = player?.level ?? 1;
-    const cost = spellCost(content, sp, rank, level);
+    const cost = sp.resourceCost;
     const origin = sp.classId ? (content.classes[sp.classId]?.name ?? sp.classId) : 'Universal';
     const lines: TipLine[] = [
         { kind: 'title', text: sp.name, rarity: sp.classId ? 'rare' : 'uncommon', icon: spellIcon(sp) },
@@ -975,7 +977,6 @@ export function spellTooltip(
         // Los que llevan cifras por rango no siguen el porcentaje: se comparan en la tabla de rangos.
         if (sp.effects.some((e) => e.type !== 'status' || !(e.rankModifiers || e.rankCounter)))
             nextParts.push(`+${sp.perRank.effectPercent} % efectos`);
-        nextParts.push(`coste ${spellCost(content, sp, rank + 1, level)}`);
         if (sp.perRank.cooldownPercent && sp.cooldown)
             nextParts.push(`espera ${trim(spellCooldown(sp, rank + 1), 2)} s`);
         lines.push({ kind: 'hint', text: `Siguiente rango: ${nextParts.join(', ')}` });

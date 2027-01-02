@@ -111,12 +111,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 40
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -162,12 +162,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 40
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -218,12 +218,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -289,7 +289,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -365,7 +365,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -436,12 +436,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 130
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -512,7 +512,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -583,12 +583,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 130
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -679,7 +679,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -775,7 +775,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -866,7 +866,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -957,7 +957,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1048,7 +1048,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1139,7 +1139,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1251,12 +1251,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1347,12 +1347,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1438,12 +1438,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1529,12 +1529,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1620,12 +1620,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1711,12 +1711,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -1828,12 +1828,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -1924,12 +1924,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2015,12 +2015,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2106,12 +2106,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2197,12 +2197,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2288,12 +2288,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2405,12 +2405,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2501,12 +2501,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2592,12 +2592,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2683,12 +2683,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2774,12 +2774,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2865,12 +2865,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -2982,12 +2982,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3078,12 +3078,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3169,12 +3169,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3260,12 +3260,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3351,12 +3351,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3442,12 +3442,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3559,12 +3559,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3655,12 +3655,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3746,12 +3746,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3837,12 +3837,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -3928,12 +3928,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -4019,12 +4019,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -4136,12 +4136,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 350
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4232,12 +4232,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 350
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4323,12 +4323,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 350
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4414,12 +4414,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 350
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4505,12 +4505,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 350
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4596,12 +4596,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 350
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4713,12 +4713,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 400
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4809,12 +4809,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 400
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4900,12 +4900,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 400
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -4991,12 +4991,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 400
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5082,12 +5082,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 400
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5173,12 +5173,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 400
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5290,12 +5290,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5386,12 +5386,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5477,12 +5477,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5568,12 +5568,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5659,12 +5659,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5750,12 +5750,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5867,12 +5867,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 500
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 10
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -5963,12 +5963,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 500
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 10
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -6054,12 +6054,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 500
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 10
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -6145,12 +6145,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 500
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 10
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -6236,12 +6236,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 500
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 10
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -6327,12 +6327,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 500
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 10
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -6409,12 +6409,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 40
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -6445,12 +6445,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 8
             }
           ]
         }
@@ -6496,12 +6496,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 40
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -6557,12 +6557,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 40
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -6608,12 +6608,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -6644,12 +6644,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 90
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 8
             }
           ]
         }
@@ -6695,12 +6695,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -6756,12 +6756,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -6807,12 +6807,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -6843,12 +6843,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 120
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 8
             }
           ]
         }
@@ -6894,12 +6894,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -6955,12 +6955,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7006,12 +7006,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7042,12 +7042,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 8
             }
           ]
         }
@@ -7093,12 +7093,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7154,12 +7154,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7205,12 +7205,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7241,12 +7241,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 8
             }
           ]
         }
@@ -7292,12 +7292,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7353,12 +7353,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7404,12 +7404,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 120
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7440,12 +7440,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 8
             }
           ]
         }
@@ -7491,12 +7491,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 120
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7552,12 +7552,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 120
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -7603,12 +7603,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 140
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -7639,12 +7639,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 210
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 6
+              "value": 11
             }
           ]
         }
@@ -7690,12 +7690,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 140
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -7751,12 +7751,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 140
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -7802,12 +7802,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -7838,12 +7838,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 240
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 11
             }
           ]
         }
@@ -7889,12 +7889,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -7950,12 +7950,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -8001,12 +8001,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -8037,12 +8037,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 270
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 7
+              "value": 11
             }
           ]
         }
@@ -8088,12 +8088,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -8149,12 +8149,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -8200,12 +8200,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -8236,12 +8236,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 300
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 8
+              "value": 11
             }
           ]
         }
@@ -8287,12 +8287,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -8348,12 +8348,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -8429,12 +8429,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             },
             {
               "stat": "moveSpeed",
@@ -8515,12 +8515,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             },
             {
               "stat": "moveSpeed",
@@ -8606,7 +8606,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -8692,7 +8692,7 @@
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -8773,12 +8773,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 130
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -8859,12 +8859,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 130
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -8945,12 +8945,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 130
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9036,12 +9036,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 150
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9122,12 +9122,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9208,12 +9208,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9314,12 +9314,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9425,12 +9425,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9531,12 +9531,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 230
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9642,12 +9642,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 230
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9748,12 +9748,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 230
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9854,12 +9854,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 230
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -9950,12 +9950,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 150
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 9
             },
             {
               "stat": "moveSpeed",
@@ -10000,12 +10000,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10045,12 +10045,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10090,12 +10090,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10135,12 +10135,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10180,12 +10180,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10235,12 +10235,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10280,12 +10280,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10325,12 +10325,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10370,12 +10370,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10415,12 +10415,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10460,12 +10460,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10505,12 +10505,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10550,12 +10550,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10595,12 +10595,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10640,12 +10640,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10685,12 +10685,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10730,12 +10730,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10775,12 +10775,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 60
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10840,12 +10840,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -10890,12 +10890,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -10955,12 +10955,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -11015,12 +11015,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -11080,12 +11080,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -11130,12 +11130,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -11195,12 +11195,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -11245,12 +11245,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -11310,12 +11310,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -11360,12 +11360,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -11425,12 +11425,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -11475,12 +11475,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 70
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 1
+              "value": 3
             }
           ]
         }
@@ -11530,12 +11530,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -11575,12 +11575,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -11650,12 +11650,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -11695,12 +11695,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -11770,12 +11770,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -11815,12 +11815,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -11890,12 +11890,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -11935,12 +11935,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -12010,12 +12010,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -12055,12 +12055,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -12130,12 +12130,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -12175,12 +12175,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 80
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -12260,12 +12260,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -12370,12 +12370,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -12480,12 +12480,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -12590,12 +12590,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -12700,12 +12700,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -12810,12 +12810,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -12970,12 +12970,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -13090,12 +13090,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -13210,12 +13210,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -13330,12 +13330,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -13450,12 +13450,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -13570,12 +13570,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 450
+              "value": 250
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 9
+              "value": 15
             },
             {
               "stat": "moveSpeed",
@@ -13670,12 +13670,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 100
+              "value": 50
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 2
+              "value": 3
             }
           ]
         }
@@ -13765,12 +13765,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 140
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -13860,12 +13860,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 160
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 3
+              "value": 6
             }
           ]
         }
@@ -13915,12 +13915,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 180
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             }
           ]
         }
@@ -14040,12 +14040,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -14190,12 +14190,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 200
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 4
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -14320,12 +14320,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 6
             },
             {
               "stat": "moveSpeed",
@@ -14470,12 +14470,12 @@
             {
               "stat": "maxResource",
               "op": "flat",
-              "value": 250
+              "value": 100
             },
             {
               "stat": "resourceRegen",
               "op": "flat",
-              "value": 5
+              "value": 6
             },
             {
               "stat": "moveSpeed",

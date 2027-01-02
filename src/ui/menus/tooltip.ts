@@ -13,6 +13,8 @@ export class Tooltip {
     detailsHeld = false;
     private owner: HTMLElement | null = null;
     private provider: (() => TipLine[] | null) | null = null;
+    private live = false;
+    private hoverKey: unknown = null;
     private suppressed = false;
     private watching = false;
     /** Milisegundos con el ratón quieto encima antes de mostrarse (opción de la interfaz). */
@@ -31,12 +33,14 @@ export class Tooltip {
         window.addEventListener('blur', () => this.setDetails(false));
     }
 
-    bind(target: HTMLElement, lines: () => TipLine[] | null): void {
+    /** `live`: sus cifras cambian solas (tiempo que queda, vida): se rehace cuatro veces por segundo. */
+    bind(target: HTMLElement, lines: () => TipLine[] | null, live = false): void {
         target.addEventListener('pointerenter', (e) => {
             if (this.suppressed) return;
             this.cancel();
             this.owner = target;
             this.provider = lines;
+            this.live = live;
             this.last = { x: e.clientX, y: e.clientY };
             const open = (): void => {
                 this.pending = null;
@@ -97,8 +101,29 @@ export class Tooltip {
         this.cancel();
         this.owner = owner;
         this.provider = null;
+        this.live = false;
         this.last = { x, y };
         this.show(lines, x, y);
+    }
+
+    /** Lo que hay bajo el puntero en un lienzo, con cifras vivas. Se llama cada fotograma. */
+    hover(owner: HTMLElement, lines: (() => TipLine[] | null) | null, key: unknown, x: number, y: number): void {
+        if (!lines || this.suppressed) {
+            this.hoverKey = null;
+            return this.hideFor(owner);
+        }
+        // Otro elemento de la interfaz tiene la suya puesta: manda ese.
+        if (this.owner && this.owner !== owner) return;
+        if (this.owner === owner && this.hoverKey === key) {
+            if (x === this.last.x && y === this.last.y) return;
+            return this.moveFor(owner, x, y);
+        }
+        const first = lines();
+        if (!first) return this.hideFor(owner);
+        this.hoverKey = key;
+        this.showFor(owner, first, x, y);
+        this.provider = lines;
+        this.live = true;
     }
 
     /** Quita la tarjeta si es la de ese lienzo (no la de otro elemento). */
@@ -120,6 +145,7 @@ export class Tooltip {
     private watch(): void {
         if (this.watching || typeof requestAnimationFrame === 'undefined') return;
         this.watching = true;
+        let painted = performance.now();
         const look = (): void => {
             if (this.el.hidden || !this.owner) {
                 this.watching = false;
@@ -129,6 +155,15 @@ export class Tooltip {
                 this.watching = false;
                 this.hide();
                 return;
+            }
+            if (this.live && this.provider && performance.now() - painted > 250) {
+                painted = performance.now();
+                const lines = this.provider();
+                if (lines) this.show(lines, this.last.x, this.last.y);
+                else {
+                    this.watching = false;
+                    return this.hide();
+                }
             }
             requestAnimationFrame(look);
         };

@@ -710,7 +710,6 @@ function parseSpell(id: string, o: Obj, r: Reader): SpellDef {
         maxRank: r.num(o, 'maxRank', { int: true, min: 1, max: 10 }),
         perRank: {
             effectPercent: pr.num(per, 'effectPercent', { min: 0, max: 200 }),
-            costPercent: pr.num(per, 'costPercent', { min: 0, max: 50 }),
             ...(per['areaPercent'] !== undefined
                 ? { areaPercent: pr.num(per, 'areaPercent', { min: 0, max: 100, def: 0 }) }
                 : {}),
@@ -1421,8 +1420,8 @@ function parseAction(r: Reader, raw: unknown): DialogueAction {
     if (type === 'openShop' || type === 'leaveDungeon' || type === 'boardBoat') return { type };
     if (type === 'playClip') return { type, clip: r.str(o, 'clip') };
     if (type === 'practice') {
-        const order = r.str(o, 'order', ['enter', 'leave', 'bags']);
-        if (order !== 'bags') return { type, order: order as 'enter' | 'leave' };
+        const order = r.str(o, 'order', ['enter', 'leave', 'rehearse', 'bags']);
+        if (order !== 'bags') return { type, order: order as 'enter' | 'leave' | 'rehearse' };
         const bags = r.num(o, 'bags');
         if (!Number.isInteger(bags) || bags < 0 || bags > MAX_BAGS) r.fail('bags', `se esperaba un entero de 0 a ${MAX_BAGS}`);
         return { type, order: { bags } };
@@ -1948,8 +1947,18 @@ export function parseRpgContent(raw: RpgRawFiles, knownArchetypes: readonly stri
         inventoryMaxWeight: pr.num(po, 'inventoryMaxWeight', { min: 1, def: 150 }),
         defaultItemWeight: pr.num(po, 'defaultItemWeight', { min: 0.01, def: 1 }),
         weightUnit: typeof po['weightUnit'] === 'string' && po['weightUnit'].trim() ? po['weightUnit'] : 'briznas',
-        spellCostPerLevel: pr.num(po, 'spellCostPerLevel', { min: 0, max: 1, def: 0 }),
-        spellCostScale: pr.num(po, 'spellCostScale', { min: 0, max: 2, def: 1 }),
+        resourceMilestones:
+            po['resourceMilestones'] === undefined
+                ? []
+                : pr.arr(po, 'resourceMilestones').map((v, i) => {
+                      const mr = pr.child(`resourceMilestones[${i}]`);
+                      const m = mr.obj(v);
+                      return {
+                          level: mr.num(m, 'level', { int: true, min: 2 }),
+                          maxResource: mr.num(m, 'maxResource', { min: 0 }),
+                          resourceRegen: mr.num(m, 'resourceRegen', { min: 0 }),
+                      };
+                  }),
         spellRankFactors: (() => {
             if (po['spellRankFactors'] === undefined) return undefined;
             const fr = pr.child('spellRankFactors');

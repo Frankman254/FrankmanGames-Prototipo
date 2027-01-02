@@ -2,6 +2,23 @@
 
 Entradas desde el 2026-12-13. Las anteriores están en [historico/BITACORA_HASTA_2026-12-12](historico/BITACORA_HASTA_2026-12-12.md).
 
+## 2027-01-01 · Cifras, ensayo de peleas, recurso como los PA y trazos (Claude coordinador)
+
+- **Cifras (CIFRAS-01):** vida en números en todas las barras; al pasar el puntero por un enemigo o un efecto sale su ficha completa.
+- **Ensayo (ENSAYO-01):** del menú de pausa a cualquier jefe, con vida y recurso llenos, y de vuelta al mismo sitio sin ganar ni perder nada.
+- **Recurso (RECURSO-FIJO-01):** el coste de un hechizo ya no cambia con el nivel y el máximo casi tampoco. El informe de 1 a 200 traduce un turno a unos 15 s y enseña que el Espíritu se sale de la regla.
+- **Trazos (TRAZOS-01):** mejora de características ganada a los jefes. Encadenar jefes distintos da más, pero lo que no se fija en una Piedra Pintada se pierde al caer.
+
+Evidencia: `work/claude-lote29/qa/shots/cif_*.jpg`, `ens_*.jpg`, `rec_hechizo.jpg`, `tra_*.jpg` y `work/claude-lote29/qa/recurso_por_tramos.html`.
+
+## 2027-01-01 · Cinco sonidos básicos nuevos (sesión de audio)
+
+AUD-AVISOS-02: «te vieron», «te van a pegar», «te van a lanzar un hechizo», golpe que acierta y monedas, elegidos por el creador. Cuatro tomas de cada uno que se alternan, en `src/audio/sfx/avisos/` y registradas en PROCEDENCIA. Evidencia en `work/claude-aud-avisos2/`.
+
+## 2027-01-01 · CDX-TULI-01: la Tulivieja y el cascabel del río (Codex)
+
+Modelo anime de terror fluvial con ojo velado, mechones húmedos, sayo y colador roto. La Tulivieja conserva los 16 huesos y los siete clips del chamán e incorpora 14 articulaciones de pelo y tela. El cascabel se exporta por separado. Se validaron 427 poses y se fotografiaron ambos GLB en Electron. Editables, comparación y pruebas en `work/codex-cdx-tulivieja/`. El encuentro de la Cripta y la secuencia del río quedan en la cola de Claude.
+
 ## 2027-01-01 · Cuánto te faltó y a qué le teme cada monstruo (Claude coordinador)
 
 - **Al caer ante un jefe (BIBLIA-02)** se ve su nombre, la vida que le quedaba y una raya en tu mejor intento. Un jefe dormido al lado no cuenta, y vencerlo borra la marca.

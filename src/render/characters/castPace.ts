@@ -9,5 +9,5 @@ export function spellSpeed(t: number, seconds: number, telegraphSeconds: number)
 /** Velocidad del gesto de un hechizo sin preparación: cuanto más barato, más suelto. */
 export function castPace(resourceCost: number, castTime: number): number {
     if (castTime > 0) return 1;
-    return resourceCost <= 16 ? 1.5 : resourceCost <= 24 ? 1.25 : 1;
+    return resourceCost <= 40 ? 1.5 : resourceCost <= 55 ? 1.25 : 1;
 }

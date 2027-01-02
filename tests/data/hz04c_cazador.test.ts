@@ -65,8 +65,8 @@ describe('HZ-04c-cazador: 32 hechizos del Cazador del Manglar', () => {
     expect((spells.spells.final_quiver as SpellEntry).unlockLevel).toBe(200);
   });
 
-  it('arrow_downpour coste 24 (bajado de 50)', () => {
-    expect((spells.spells.arrow_downpour as SpellEntry).resourceCost).toBe(24);
+  it('arrow_downpour cuesta 110, algo más de dos puntos, a cualquier nivel (creador, 2027-01-01)', () => {
+    expect((spells.spells.arrow_downpour as SpellEntry).resourceCost).toBe(110);
   });
 
   it('hunter_arrow tiene selfStack (Carga)', () => {

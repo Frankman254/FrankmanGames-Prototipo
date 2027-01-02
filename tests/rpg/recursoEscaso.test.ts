@@ -1,5 +1,6 @@
 // EQ-PUNTOS-01. Creador, 2026-12-29: «en vez de un pa seria algo como 50 de punteria, y seria algo escaso que no
-// de cualquier parte». Una pieza con recurso da 50 (100 a nivel alto), fijo, y no da daño fijo.
+// de cualquier parte». Una pieza con recurso da 50, fijo, al nivel que sea, y no da daño fijo.
+// 2027-01-01: «en dofus 1 pa es lo mismo en nivel 1 que en nivel 200».
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data';
 
@@ -19,11 +20,10 @@ describe('recurso máximo escaso', () => {
         expect(giving.filter((i) => i.rolls.some((r) => r.stat === 'maxResource')).map((i) => i.id)).toEqual([]);
     });
 
-    it('cada una da 50 hasta el nivel 140 y 100 después, sin daño fijo', () => {
+    it('cada una da 50, un punto, sin daño fijo', () => {
         for (const i of giving) {
             const given = i.implicit.find((m) => m.stat === 'maxResource')!.value;
-            expect([50, 100], i.id).toContain(given);
-            if (i.level <= 140) expect(given, i.id).toBe(50);
+            expect(given, i.id).toBe(50);
             const flat = [...i.implicit, ...i.rolls].filter((m) => m.stat.startsWith('damage.') || m.stat === 'elementalDamage');
             expect(flat, i.id).toEqual([]);
         }

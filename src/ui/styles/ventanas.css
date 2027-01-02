@@ -756,6 +756,15 @@ input[type='search'] {
 .cb-hp {
     height: 4px;
 }
+/* CIFRAS-01: la vida en cifras bajo cada barra. */
+.cb-life,
+.pet-life {
+    display: block;
+    font: 600 var(--fs-10) var(--sans);
+    color: var(--ink);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
 .quest-tracker {
     right: 8px;
     width: 206px;
@@ -3019,4 +3028,32 @@ body:not([data-drag='loadout']) .hud-itembar.folded .hud-itembar-slots {
 .loadout-num {
     font-size: 1.35em;
     line-height: 1;
+}
+
+/* ENSAYO-01: cartel del ensayo, arriba a la izquierda: el único borde que no usan la barra del jefe, el minimapa ni el panel de abajo. */
+.rehearsal-bar {
+    position: absolute;
+    z-index: 7;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 360px;
+    padding: 8px 12px;
+    color: var(--ink);
+    background: rgba(0, 0, 0, 0.62);
+    border: 1px solid rgba(var(--edge-rgb), 0.7);
+    border-radius: var(--br-md);
+    pointer-events: auto;
+}
+.rehearsal-bar span {
+    color: var(--ink-dim);
+}
+.rehearsal-actions {
+    display: flex;
+    gap: 6px;
+}
+.rehearsal-row button {
+    flex: none;
 }

@@ -95,8 +95,9 @@ describe('HZ-04c-medida: nivel 1 (grupo pequeño < 30 s)', () => {
  * dos duelos bajan a unos 8,5 s. El mínimo de 10 s no se toca (el creador no quiso bajarlo); se avisa en
  * `docs/ACCIONES_CREADOR.md`. Con el enfriamiento global de 0,1 s (creador, 2026-12-31) se lanza más seguido y bajan
  * los otros dos: 8,2 s la Vanguardia sin reacciones y 9,5 s la Cazadora con ellas. `it.fails` se pone en rojo solo en cuanto vuelvan a pasar de 10 s: entonces se quita.
+ * Con los costes por puntos (creador, 2027-01-01) los de la Cazadora pasan otra vez de 10 s y ya se exigen.
  */
-const HALF_COST_DUELS = new Set(['ember_vanguard con', 'ember_vanguard sin', 'mangrove_hunter con', 'mangrove_hunter sin']);
+const HALF_COST_DUELS = new Set(['ember_vanguard con', 'ember_vanguard sin']);
 const duel = (key: string): typeof it | typeof it.fails => (HALF_COST_DUELS.has(key) ? it.fails : it);
 
 describe('HZ-04c-medida: nivel 200 (DPS y duelo espejo)', () => {

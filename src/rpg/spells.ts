@@ -179,32 +179,14 @@ export function scaleAreaDef(a: AreaDef, scale: number): AreaDef {
     }
 }
 
-/** Cuánto encarece los hechizos el nivel: a más reserva, más cuesta lanzar (creador, 2026-12-24). */
-export function levelCostFactor(content: Pick<ContentDb, 'progression'>, level: number): number {
-    return 1 + (content.progression.spellCostPerLevel ?? 0) * Math.max(0, level - 1);
-}
-
-/** Lo que cuesta lanzar el hechizo con ese rango y ese nivel: lo mismo en el juego, la ficha y la barra. */
-export function spellCost(
-    content: Pick<ContentDb, 'progression'>,
-    def: Pick<SpellDef, 'resourceCost' | 'perRank'>,
-    rank: number,
-    level: number,
-): number {
-    const dearer = 1 + (def.perRank.costPercent * Math.max(0, rank - 1)) / 100;
-    if (def.resourceCost <= 0) return 0;
-    const scale = content.progression.spellCostScale ?? 1;
-    return Math.max(1, Math.round(def.resourceCost * scale * dearer * levelCostFactor(content, level)));
-}
-
 /** Enfriamiento propio con ese rango: cada rango lo acorta (creador, 2026-12-29). */
 export function spellCooldown(def: Pick<SpellDef, 'cooldown' | 'perRank'>, rank: number): number {
     const less = ((def.perRank.cooldownPercent ?? 0) * Math.max(0, rank - 1)) / 100;
     return Math.round(def.cooldown * Math.max(0, 1 - less) * 100) / 100;
 }
 
-/** Por rango sobre 1: +effectPercent % de efecto, +costPercent % de coste y −cooldownPercent % de espera. */
-export function compileSpell(content: RpgContent, def: SpellDef, rank: number, level = 1): CompiledSpell {
+/** Por rango sobre 1: +effectPercent % de efecto y −cooldownPercent % de espera. El coste no cambia (creador, 2027-01-01). */
+export function compileSpell(content: RpgContent, def: SpellDef, rank: number): CompiledSpell {
     const extra = Math.max(0, rank - 1);
     const areaScale = def.perRank.areaPercent ? 1 + (def.perRank.areaPercent * extra) / 100 : 1;
     return {
@@ -212,7 +194,7 @@ export function compileSpell(content: RpgContent, def: SpellDef, rank: number, l
         name: def.name,
         def,
         rank,
-        cost: spellCost(content, def, rank, level),
+        cost: def.resourceCost,
         cooldown: spellCooldown(def, rank),
         globalCooldown: def.globalCooldown,
         castTime: def.castTime,

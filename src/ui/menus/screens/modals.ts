@@ -72,6 +72,8 @@ export interface PauseActions {
     quitToTitle(): void;
     /** Sólo desarrollo: abrir «Partidas de prueba». */
     presets?: () => void;
+    /** ENSAYO-01: elegir una pelea para probarla. */
+    rehearse?: () => void;
 }
 
 export function pauseModal(a: PauseActions, info: string): HTMLElement {
@@ -92,6 +94,7 @@ export function pauseModal(a: PauseActions, info: string): HTMLElement {
             action('Guardar partida', 'save_game', a.save),
             action('Cargar partida', 'load_game', a.load),
             action('Opciones', 'options', a.options),
+            a.rehearse ? action('Ensayar una pelea', 'test_game', a.rehearse) : null,
             a.presets ? action('Partidas de prueba', 'test_game', a.presets) : null,
             action('Salir al título', 'quit_to_title', a.quitToTitle),
         ),

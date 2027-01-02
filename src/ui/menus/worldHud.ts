@@ -25,6 +25,7 @@ export interface WorldInfoView {
 export interface Combatant {
     /** Ya sale en la barra del jefe: aquí no se repite. */
     boss?: boolean;
+    id?: number;
     archetype: string;
     name: string;
     level: number;
@@ -40,6 +41,8 @@ export interface Combatant {
 
 export interface CombatGroup {
     key: string;
+    /** El primero del grupo: es el que enseña su ficha. */
+    id?: number;
     name: string;
     level: number;
     count: number;
@@ -51,6 +54,7 @@ export interface CombatGroup {
 }
 
 export interface BossView {
+    id?: number;
     name: string;
     /** Elementos a los que teme. */
     fears?: readonly Element[];
@@ -80,8 +84,9 @@ export class BossBar {
     private readonly meter = new ProgressBar('boss-meter');
     private readonly fear = h('span.boss-fear');
     private readonly seal = h('div.boss-seal');
+    private id: number | undefined;
 
-    constructor() {
+    constructor(ctx?: UiContext) {
         this.el = h(
             'section.boss-bar',
             { 'aria-label': 'Vida del jefe' },
@@ -90,9 +95,11 @@ export class BossBar {
             this.seal,
         );
         this.el.hidden = true;
+        ctx?.tooltip.bind(this.el, () => ctx.foeTip?.(this.id) ?? null, true);
     }
 
     update(boss: BossView | null): void {
+        this.id = boss?.id;
         setHidden(this.el, !boss);
         if (!boss) return;
         this.name.textContent = tr(boss.name);
@@ -172,6 +179,7 @@ export function groupCombatants(list: readonly Combatant[]): CombatGroup[] {
         } else {
             out.set(key, {
                 key,
+                ...(c.id !== undefined ? { id: c.id } : {}),
                 name: c.name,
                 level: c.level,
                 count: 1,
@@ -236,7 +244,7 @@ export class CombatBar {
     private readonly list: HTMLElement;
     private key = '';
 
-    constructor(_ctx: UiContext) {
+    constructor(private readonly ctx: UiContext) {
         this.grip = h('div.cb-grip', { title: 'Arrastrar' });
         this.list = h('div.cb-list');
         this.el = h('div.combat-bar.hud-bar-zone', null, this.grip, this.list);
@@ -246,45 +254,58 @@ export class CombatBar {
 
     update(list: readonly Combatant[]): void {
         const groups = groupCombatants(list);
-        // Repintar sólo si algo cambió (vida redondeada al 2 %).
-        const key = groups
-            .map((g) => `${g.key}x${g.count}:${Math.round((50 * g.health) / g.maxHealth)}:${g.casting ?? ''}`)
-            .join('|');
-        if (key === this.key) return;
+        // Las tarjetas se rehacen si cambia quién pelea; la vida solo cambia su cifra y su barra.
+        const key = `${language()}|${groups.map((g) => `${g.key}:${g.id}x${g.count}:${g.casting ?? ''}`).join('|')}`;
+        if (key !== this.key) {
+            this.key = key;
+            this.rebuild(groups);
+        }
+        groups.slice(0, MAX_GROUPS).forEach((g, i) => {
+            const text = `${Math.ceil(Math.max(0, g.health))} / ${Math.ceil(g.maxHealth)}`;
+            const life = this.life[i]!;
+            if (life.text.textContent === text) return;
+            life.text.textContent = text;
+            life.fill.style.width = `${g.maxHealth > 0 ? Math.max(0, Math.min(100, (100 * g.health) / g.maxHealth)) : 0}%`;
+        });
+    }
+
+    private rebuild(groups: readonly CombatGroup[]): void {
         const wasHidden = this.el.hidden;
-        this.key = key;
         this.el.hidden = groups.length === 0;
+        this.life = [];
         this.list.replaceChildren();
         for (const g of groups.slice(0, MAX_GROUPS)) {
-            const pct = g.maxHealth > 0 ? Math.max(0, Math.min(100, (100 * g.health) / g.maxHealth)) : 0;
-            this.list.appendChild(
+            const fill = h('div.fill');
+            const text = h('span.cb-life');
+            this.life.push({ fill, text });
+            const card = h(
+                `div.cb-enemy.${diffClass(g.diff)}${g.casting ? '.casting' : ''}` as 'div',
+                null,
                 h(
-                    `div.cb-enemy.${diffClass(g.diff)}${g.casting ? '.casting' : ''}` as 'div',
-                    {
-                        title:
-                            trf('{name} · nivel {level}', { name: g.name, level: g.level }) +
-                            (g.count > 1 ? trf(' · {band}', { band: `${g.count} iguales` }) : ''),
-                    },
-                    h(
-                        'div.cb-head',
-                        null,
-                        h('span.cb-name', { text: g.name }),
-                        g.count > 1 ? h('span.cb-count', { text: `×${g.count}` }) : null,
-                    ),
-                    h(
-                        'div.cb-sub',
-                        null,
-                        h('span.cb-level', { text: levelBand(g.level, g.level) }),
-                        g.casting ? h('span.cb-cast', { text: g.casting }) : paintFear(h('span.cb-fear'), g.fears),
-                    ),
-                    h('div.cb-hp', null, h('div.fill', { style: `width:${pct}%` })),
+                    'div.cb-head',
+                    null,
+                    h('span.cb-name', { text: g.name }),
+                    g.count > 1 ? h('span.cb-count', { text: `×${g.count}` }) : null,
                 ),
+                h(
+                    'div.cb-sub',
+                    null,
+                    h('span.cb-level', { text: levelBand(g.level, g.level) }),
+                    g.casting ? h('span.cb-cast', { text: g.casting }) : paintFear(h('span.cb-fear'), g.fears),
+                ),
+                h('div.cb-hp', null, fill),
+                text,
             );
+            this.ctx.tooltip.bind(card, () => this.ctx.foeTip?.(g.id) ?? null, true);
+            this.list.appendChild(card);
         }
         if (groups.length > MAX_GROUPS)
             this.list.appendChild(h('div.cb-more', { text: `+${groups.length - MAX_GROUPS}` }));
         if (wasHidden && !this.el.hidden) this.ctxRestore?.();
     }
+
+    /** Cifra y barra de cada tarjeta, en orden. */
+    private life: { fill: HTMLElement; text: HTMLElement }[] = [];
 
     /** Lo pone el montaje: recoloca la barra en su sitio guardado al aparecer. */
     ctxRestore: (() => void) | null = null;
